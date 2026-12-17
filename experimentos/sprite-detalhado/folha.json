@@ -1,10 +1,10 @@
 {
  "quadro": [
-  128,
+  160,
   200
  ],
  "pes": [
-  64,
+  80,
   172
  ],
  "colunas": [
@@ -16,7 +16,15 @@
   "passo5",
   "passo6",
   "passo7",
-  "passo8"
+  "passo8",
+  "golpe1",
+  "golpe2",
+  "golpe3",
+  "golpe4",
+  "bloqueio",
+  "dano",
+  "caido",
+  "agachado"
  ],
  "linhas": [
   "baixo",

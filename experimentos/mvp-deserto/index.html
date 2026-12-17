@@ -11,41 +11,59 @@
   body { display: flex; align-items: center; justify-content: center; font-family: 'Pixelify Sans', system-ui, sans-serif; color: #f0e4c8; }
   #palco { position: relative; }
   canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+  #carregando { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 28px; color: #e8d6b0; background: #120d09; z-index: 50; }
   .tela { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px; text-align: center; }
   .tela.on { display: flex; }
-  #inicio { background: radial-gradient(ellipse at center, rgba(40, 26, 14, .55), rgba(12, 8, 5, .92)); }
-  #inicio h1 { font-size: 64px; margin: 0; letter-spacing: 6px; color: #f4d8a0; text-shadow: 4px 4px 0 #3a2210; }
-  #inicio p { margin: 0; font-size: 22px; max-width: 640px; line-height: 1.35; color: #e8d6b0; text-shadow: 2px 2px 0 #2a1a0c; }
-  #inicio .pisca { margin-top: 18px; font-size: 24px; color: #fff2cc; animation: pisca 1.2s steps(2) infinite; }
-  @keyframes pisca { 50% { opacity: .25; } }
+  #inicio { background: radial-gradient(ellipse at center, rgba(40, 26, 14, .5), rgba(12, 8, 5, .9)); justify-content: flex-start; padding-top: 11vh; box-sizing: border-box; }
+  #inicio h1 { font-size: 72px; margin: 0; letter-spacing: 8px; color: #f4d8a0; text-shadow: 4px 4px 0 #3a2210; }
+  #inicio p { margin: 0; font-size: 21px; max-width: 680px; line-height: 1.35; color: #e8d6b0; text-shadow: 2px 2px 0 #2a1a0c; }
   .caixa { background: #2a1c12; border: 4px solid #6e4e2e; box-shadow: 0 0 0 4px #160e08, 6px 6px 0 4px rgba(0,0,0,.35); padding: 14px 20px; }
   #dica { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); display: none; align-items: center; gap: 10px; font-size: 22px; white-space: nowrap; }
   #dica.on { display: flex; }
-  .botao { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 6px; background: #f0e4c8; color: #2a1c12; font-weight: 700; font-size: 20px; box-shadow: 0 3px 0 #8e7a5a; }
-  .botao.pad { border-radius: 50%; width: 30px; padding: 0; background: #e2b33a; color: #2a1c12; }
-  #aviso { position: absolute; left: 50%; top: 6%; transform: translateX(-50%); font-size: 22px; padding: 8px 16px; text-shadow: 2px 2px 0 #2a1a0c, -1px -1px 0 #2a1a0c; opacity: 0; transition: opacity .4s; white-space: nowrap; pointer-events: none; }
+  .botao { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 6px; background: #f0e4c8; color: #2a1c12; font-weight: 700; font-size: 18px; box-shadow: 0 3px 0 #8e7a5a; }
+  .botao.pad { border-radius: 50%; width: 30px; min-width: 0; padding: 0; background: #e2b33a; color: #2a1c12; }
+  #aviso { position: absolute; left: 50%; top: 6%; transform: translateX(-50%); font-size: 21px; padding: 8px 16px; opacity: 0; transition: opacity .4s; max-width: 80%; pointer-events: none; }
   #aviso.on { opacity: 1; }
   #fala { position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%); width: min(78%, 820px); display: none; font-size: 23px; line-height: 1.4; text-align: left; }
   #fala.on { display: block; }
   #fala b { color: #e2b33a; display: block; margin-bottom: 4px; }
   #fala .seguir { float: right; margin-top: 6px; font-size: 18px; color: #c8b490; display: flex; align-items: center; gap: 8px; }
-  #menu { background: rgba(12, 8, 5, .62); }
-  #menu h2, #fim h2 { margin: 0 0 6px; font-size: 40px; color: #f4d8a0; text-shadow: 3px 3px 0 #3a2210; }
-  .opcoes { display: flex; flex-direction: column; gap: 8px; min-width: 300px; }
-  .opcoes button { font: inherit; font-size: 24px; color: #e8d6b0; background: #2a1c12; border: 3px solid #5a3e24; padding: 8px 16px; cursor: pointer; }
-  .opcoes button.sel { background: #6e4e2e; color: #fff2cc; border-color: #e2b33a; }
-  #fim { background: rgba(12, 8, 5, .7); }
-  #fim p { font-size: 22px; max-width: 600px; margin: 0 0 8px; line-height: 1.35; }
-  #controles { font-size: 19px; line-height: 1.6; text-align: left; }
+  #menu { background: rgba(12, 8, 5, .6); z-index: 5; }
+  #menu[data-tipo="inicio"] { background: none; justify-content: flex-end; padding-bottom: 12vh; box-sizing: border-box; }
+  #menu[data-tipo="escolha"] { justify-content: flex-end; padding-bottom: 6vh; background: rgba(12, 8, 5, .25); box-sizing: border-box; }
+  #menuCaixa { display: flex; flex-direction: column; gap: 10px; min-width: 380px; max-width: 760px; max-height: 88vh; overflow: auto; }
+  #menu[data-tipo="inicio"] #menuCaixa { background: none; border: none; box-shadow: none; }
+  #menuTitulo { margin: 0; font-size: 34px; color: #f4d8a0; text-shadow: 3px 3px 0 #3a2210; }
+  #menuTitulo:empty { display: none; }
+  #menuExtra:empty { display: none; }
+  #menuExtra p { margin: 0 0 6px; font-size: 18px; }
+  #menuOpcoes { display: flex; flex-direction: column; gap: 6px; }
+  #menuOpcoes button { font: inherit; font-size: 22px; color: #e8d6b0; background: #2a1c12; border: 3px solid #5a3e24; padding: 6px 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left; }
+  #menuOpcoes button img { width: 32px; height: 32px; image-rendering: pixelated; }
+  #menuOpcoes button span { flex: 1; }
+  #menuOpcoes button small { font-size: 17px; color: #c8b490; }
+  #menuOpcoes button.sel { background: #6e4e2e; color: #fff2cc; border-color: #e2b33a; }
+  #menuOpcoes button.off { opacity: .45; }
+  #menuRodape { font-size: 17px; color: #c8b490; min-height: 22px; max-width: 560px; }
+  .dinheiro { display: flex; align-items: center; gap: 8px; font-size: 20px; color: #e2b33a; }
+  .dinheiro img { width: 32px; height: 32px; image-rendering: pixelated; }
+  #controles { font-size: 18px; line-height: 1.55; text-align: left; border-collapse: collapse; }
   #controles td { padding: 0 14px 0 0; }
   #controles th { text-align: left; color: #e2b33a; padding-right: 14px; }
+  .diario { text-align: left; font-size: 19px; line-height: 1.35; margin: 0; padding-left: 20px; max-width: 600px; }
+  .diario li { margin-bottom: 10px; }
+  .diario li.feita { color: #a8987a; }
+  .diario li.feita b { text-decoration: line-through; }
+  #mapaCv { width: 660px; height: 450px; border: 4px solid #6e4e2e; image-rendering: auto; }
+  textarea { width: 560px; height: 120px; font: 13px monospace; background: #f0e4c8; color: #2a1c12; border: 3px solid #6e4e2e; }
   #escuro { position: absolute; inset: 0; background: #0c0805; opacity: 0; pointer-events: none; transition: opacity 1.1s; }
   #escuro.on { opacity: 1; }
-  #fps { position: absolute; right: 8px; top: 6px; font-size: 16px; color: #fff2cc; text-shadow: 1px 1px 0 #000; display: none; }
+  #fps { position: absolute; right: 8px; bottom: 6px; font-size: 16px; color: #fff2cc; text-shadow: 1px 1px 0 #000; display: none; }
   #fps.on { display: block; }
 </style>
 </head>
 <body>
+<div id="carregando">Carregando a arte...</div>
 <div id="palco">
   <canvas id="tela"></canvas>
   <div id="dica" class="caixa"><span id="dicaBotao" class="botao">E</span><span id="dicaTexto"></span></div>
@@ -54,21 +72,19 @@
   <div id="escuro"></div>
   <div id="inicio" class="tela on">
     <h1>RAHAL</h1>
-    <p>Mini teste no deserto. Junte sucata nos montes espalhados pelas dunas e leve até a Zuleica, no ônibus do Posto 7.
-       Não esqueça da água: a sede não perdoa.</p>
-    <p class="pisca">Aperte qualquer tecla ou botão</p>
+    <p>Mini teste no deserto. Junte sucata, beba água, coma, durma, fale com as pessoas do Posto 7 e da Cisterna.
+       E cuidado com o acampamento do leste.</p>
   </div>
   <div id="menu" class="tela">
-    <h2>Pausa</h2>
-    <div class="opcoes" id="menuOpcoes"></div>
-  </div>
-  <div id="fim" class="tela">
-    <h2>O cantil é seu</h2>
-    <p>Fim do mini teste. Obrigado por jogar.</p>
-    <div class="opcoes" id="fimOpcoes"></div>
+    <div id="menuCaixa" class="caixa">
+      <h2 id="menuTitulo"></h2>
+      <div id="menuExtra"></div>
+      <div id="menuOpcoes"></div>
+      <div id="menuRodape"></div>
+    </div>
   </div>
   <div id="fps"></div>
 </div>
-<script type="module" src="jogo.js"></script>
+<script type="module" src="jogo.js?v=2"></script>
 </body>
 </html>

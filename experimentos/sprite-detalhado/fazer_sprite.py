@@ -30,14 +30,16 @@ from mathutils import Vector
 from PIL import Image
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-FW, FH = 128, 200        # quadro final, em pixels (1 unidade do Blender = 1 pixel)
-OX, OY = 64, 172         # onde ficam os pés dentro do quadro
+FW, FH = 160, 200        # quadro final, em pixels (1 unidade do Blender = 1 pixel)
+OX, OY = 80, 172         # onde ficam os pés dentro do quadro
 SS = 3                   # renderiza 3x maior e reduz
 ELEV = 30                # câmera: graus acima do horizonte (vista de cima em 3/4)
 DIRS = [('baixo', 0), ('baixo_direita', 45), ('direita', 90), ('cima_direita', 135),
         ('cima', 180), ('cima_esquerda', -135), ('esquerda', -90), ('baixo_esquerda', -45)]
 NPASSOS = 8
-QUADROS = ['parado'] + ['passo%d' % (i + 1) for i in range(NPASSOS)]
+QUADROS = (['parado'] + ['passo%d' % (i + 1) for i in range(NPASSOS)] +
+           ['golpe1', 'golpe2', 'golpe3', 'golpe4', 'bloqueio', 'dano', 'caido', 'agachado'])
+GOLPES = {'golpe1', 'golpe2', 'golpe3', 'golpe4'}   # quadros com a faca na mão
 
 # ---------- cores base (sRGB) ----------
 COR = {
@@ -307,6 +309,11 @@ def montar():
         bola('polegar_' + lado, 1.5, (-1.4 * s, -3.6, -3.2), 'pele', pun, esc=(1, 1, 2.0), rot=(math.radians(20), 0, 0))
         for i in range(4):
             bola('dedo_%s%d' % (lado, i), 1.25, (0.2 * s, -2.4 + i * 1.65, -8.6), 'pele', pun, esc=(1, 0.9, 2.2))
+    # faca na mão direita: só aparece nos quadros de golpe (a escala vai a zero nos outros)
+    faca = J['faca'] = vazio('faca', (0, -1, -6.5), J['punho_dir'])
+    caixa('faca_mao_cabo', (2.6, 6, 2.6), (0, 1.5, 0), 'tampa', faca, 0.6)
+    caixa('faca_mao_guarda', (4.2, 1.0, 3.4), (0, -1.8, 0), 'metal', faca, 0.3)
+    caixa('faca_mao_lamina', (1.0, 15, 3.0), (0, -9.5, 0.3), 'metal', faca, 0.4)
     # cabeça
     cab = J['cabeca'] = vazio('cabeca', (0, 0, 69), tr)
     bola('cranio', 13, (0, 0, 0), 'pele', cab, esc=(1, 0.95, 1.08), seg=28)
@@ -323,6 +330,9 @@ def montar():
               rot=(0, math.radians(9 * s), 0))
         caixa('costeleta_%d' % s, (1.6, 3.6, 6), (12.4 * s, -1.6, 2.4), 'cabelo', cab, 0.6)
     caixa('boca', (3.4, 0.8, 0.7), (0, -11.35, -7.3), 'boca', cab, 0.25)
+    if 'bandana' in COR:   # lenço cobrindo nariz e boca (bandidos)
+        bola('bandana', 13.3, (0, -0.4, -5.6), 'bandana', cab, esc=(1.0, 0.98, 0.55), seg=24)
+        bola('bandana_no', 2.6, (0, 12.4, -4.6), 'bandana', cab, esc=(1.3, 0.8, 1.0))
     cabelo(cab)
     return J
 
@@ -371,54 +381,103 @@ def cabelo(cab):
 
 
 # ---------- animação ----------
-def pose(J, quadro):
-    """Põe o boneco na pose do quadro: 0 = parado, 1..8 = passos da caminhada."""
+def pose(J, nome):
+    """Põe o boneco na pose do quadro pelo nome: parado, passo1..8, golpe1..4, bloqueio, dano, caido, agachado."""
     r = math.radians
-    def gira(nome, x=0.0, y=0.0, z=0.0):
-        J[nome].rotation_euler = (r(x), r(y), r(z))
-    if quadro == 0:
-        for lado, s in (('esq', -1), ('dir', 1)):
-            gira('coxa_' + lado, -2, 3 * -s)
-            gira('joelho_' + lado, 4)
-            gira('tornozelo_' + lado, -2, -3 * -s)
-            gira('ombro_' + lado, 2, 7 * -s)
-            gira('cotovelo_' + lado, -10)
-            gira('punho_' + lado, 0, 0, 0)
-        gira('tronco', 1)
-        gira('pelve')
-        gira('cabeca', -2)
-        J['pelve'].location.z = QUADRIL - 0.6
+
+    def gira(no, x=0.0, y=0.0, z=0.0):
+        J[no].rotation_euler = (r(x), r(y), r(z))
+
+    def pernas(esq, dir_, abre=3):
+        """esq e dir_ = (coxa, joelho). O tornozelo deixa o pé reto e o quadril fica na altura certa."""
+        alturas = []
+        for lado, s, (coxa, joelho) in (('esq', -1, esq), ('dir', 1, dir_)):
+            gira('coxa_' + lado, coxa, abre * -s)
+            gira('joelho_' + lado, joelho)
+            gira('tornozelo_' + lado, -(coxa + joelho), -abre * -s)
+            alturas.append(COXA * math.cos(r(coxa)) + CANELA * math.cos(r(coxa + joelho)))
+        J['pelve'].location.z = TORNOZELO + max(alturas)
+
+    def bracos(esq, dir_):
+        """(ombro para a frente/trás, ombro para fora, cotovelo, punho) de cada braço."""
+        for lado, s, (ox, oy, cot, pun) in (('esq', -1, esq), ('dir', 1, dir_)):
+            gira('ombro_' + lado, ox, oy * -s)
+            gira('cotovelo_' + lado, cot)
+            gira('punho_' + lado, pun)
+
+    J['faca'].scale = (1, 1, 1) if nome in GOLPES else (0, 0, 0)
+    gira('pelve')
+    if nome.startswith('passo'):
+        fase = 2 * math.pi * (int(nome[5:]) - 1) / NPASSOS
+        alturas = []
+        for lado, s, f in (('esq', -1, fase), ('dir', 1, fase + math.pi)):
+            coxa = -26 * math.sin(f)                         # negativo leva o pé para a frente
+            joelho = 6 + 34 * max(0.0, math.cos(f)) ** 1.4     # dobra no meio do balanço
+            gira('coxa_' + lado, coxa, 2 * -s)
+            gira('joelho_' + lado, joelho)
+            gira('tornozelo_' + lado, -(coxa + joelho) + 4 * math.sin(f), -2 * -s)
+            alturas.append(COXA * math.cos(r(coxa)) + CANELA * math.cos(r(coxa + joelho)))
+            braco = 22 * math.sin(f)                         # braço vai ao contrário da perna do mesmo lado
+            gira('ombro_' + lado, braco, 6 * -s)
+            gira('cotovelo_' + lado, -(10 + 22 * max(0.0, -math.sin(f))))
+            gira('punho_' + lado, -6 * max(0.0, -math.sin(f)))
+        # o pé de apoio fica sempre no chão: o quadril sobe e desce de verdade
+        J['pelve'].location.z = TORNOZELO + max(alturas)
+        gira('pelve', 0, 0, -4 * math.sin(fase))
+        gira('tronco', 5, 0, 7 * math.sin(fase))
+        gira('cabeca', -3, 0, -4 * math.sin(fase))
         return
-    fase = 2 * math.pi * (quadro - 1) / NPASSOS
-    alturas = []
-    for lado, s, f in (('esq', -1, fase), ('dir', 1, fase + math.pi)):
-        coxa = -26 * math.sin(f)                         # negativo leva o pé para a frente
-        joelho = 6 + 34 * max(0.0, math.cos(f)) ** 1.4     # dobra no meio do balanço
-        gira('coxa_' + lado, coxa, 2 * -s)
-        gira('joelho_' + lado, joelho)
-        gira('tornozelo_' + lado, -(coxa + joelho) + 4 * math.sin(f), -2 * -s)
-        t, k = r(coxa), r(coxa + joelho)
-        alturas.append(COXA * math.cos(t) + CANELA * math.cos(k))
-        braco = 22 * math.sin(f)                         # braço vai ao contrário da perna do mesmo lado
-        gira('ombro_' + lado, braco, 6 * -s)
-        gira('cotovelo_' + lado, -(10 + 22 * max(0.0, -math.sin(f))))
-        gira('punho_' + lado, -6 * max(0.0, -math.sin(f)))
-    # o pé de apoio fica sempre no chão: o quadril sobe e desce de verdade
-    J['pelve'].location.z = TORNOZELO + max(alturas)
-    gira('pelve', 0, 0, -4 * math.sin(fase))
-    gira('tronco', 5, 0, 7 * math.sin(fase))
-    gira('cabeca', -3, 0, -4 * math.sin(fase))
+    if nome == 'golpe1':      # prepara: faca lá atrás, por cima do ombro
+        pernas((-18, 14), (14, 10), 6)
+        bracos((-40, 12, -40, 0), (42, 22, -96, -10))
+        gira('tronco', -4, 0, 24); gira('cabeca', -4, 0, -16)
+    elif nome == 'golpe2':    # o golpe: o braço desce cortando para a frente
+        pernas((-22, 18), (16, 14), 6)
+        bracos((20, 12, -30, 0), (-96, 6, -12, 10))
+        gira('tronco', 10, 0, -16); gira('cabeca', -2, 0, 8)
+        J['pelve'].location.z -= 2
+    elif nome == 'golpe3':    # segue o movimento, cruzando o corpo
+        pernas((-22, 20), (16, 16), 6)
+        bracos((28, 14, -24, 0), (-58, -22, -22, 20))
+        gira('tronco', 14, 0, -26); gira('cabeca', -2, 0, 12)
+        J['pelve'].location.z -= 3
+    elif nome == 'golpe4':    # volta à guarda
+        pernas((-12, 10), (8, 8), 5)
+        bracos((-20, 10, -30, 0), (-34, 8, -36, 0))
+        gira('tronco', 6, 0, -8); gira('cabeca', -2)
+    elif nome == 'bloqueio':  # braços cruzados na frente do rosto, joelhos dobrados
+        pernas((-14, 22), (10, 22), 7)
+        bracos((-104, -26, -78, 0), (-98, -24, -82, 0))
+        gira('tronco', 8); gira('cabeca', 6)
+    elif nome == 'dano':      # levou o golpe: o corpo vai para trás
+        pernas((-6, 8), (16, 14), 7)
+        bracos((24, 30, -26, 0), (30, 26, -30, 0))
+        gira('tronco', -14, 0, 6); gira('cabeca', -16, 0, -8)
+    elif nome == 'caido':     # deitado de costas (o laço principal vira o corpo)
+        pernas((-4, 10), (-2, 6), 10)
+        bracos((-6, 34, -24, 0), (-4, 40, -30, 0))
+        gira('tronco', 0); gira('cabeca', 10, 0, 18)
+    elif nome == 'agachado':  # de cócoras, com as mãos à frente (catar, se esconder)
+        pernas((-78, 118), (-52, 120), 8)
+        bracos((-58, 10, -40, 0), (-48, 12, -34, 0))
+        gira('tronco', 26); gira('cabeca', -14)
+    else:                     # parado
+        pernas((-2, 4), (-2, 4), 3)
+        bracos((2, 7, -10, 0), (2, 7, -10, 0))
+        gira('tronco', 1); gira('cabeca', -2)
+        J['pelve'].location.z -= 0.6
 
 
 def animar(J):
     """Grava as poses como animação na linha do tempo (quadro 1 = parado, 2..9 = passos)."""
-    for i in range(len(QUADROS)):
-        pose(J, i)
+    for i, q in enumerate(QUADROS):
+        pose(J, q)
         for nome, o in J.items():
             if nome == 'raiz':
                 continue
             o.keyframe_insert('rotation_euler', frame=i + 1)
             o.keyframe_insert('location', frame=i + 1)
+            o.keyframe_insert('scale', frame=i + 1)
 
 
 # ---------- câmera, luz, render ----------
@@ -583,10 +642,19 @@ def main():
     tmp = tempfile.mkdtemp(prefix='rahal_hd_')
     so = [a for a in sys.argv if a.startswith('--so=')]
     dirs = [d for d in DIRS if not so or d[0] in so[0][5:].split(',')]
+    cols = [a for a in sys.argv if a.startswith('--colunas=')]
+    cols = cols[0][10:].split(',') if cols else QUADROS
     for dnome, ang in dirs:
         li = [d[0] for d in DIRS].index(dnome)
-        J['raiz'].rotation_euler.z = math.radians(ang)
         for ci, q in enumerate(QUADROS):
+            if q not in cols:
+                continue
+            if q == 'caido':   # caído é sempre igual: deitado de costas, cabeça para longe da câmera
+                J['raiz'].rotation_euler = (math.radians(-90), 0, 0)
+                J['raiz'].location = (0, 0, 24)
+            else:
+                J['raiz'].rotation_euler = (0, 0, math.radians(ang))
+                J['raiz'].location = (0, 0, 0)
             sc.frame_set(ci + 1)
             b = os.path.join(tmp, '%s_%s' % (dnome, q))
             for qual in ('luz', 'cor', 'prof'):

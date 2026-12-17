@@ -12,38 +12,38 @@
   canvas, img { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
   .moldura { border: 3px solid #3a2e22; background: #6f8f4e; }
   #campo { width: 960px; height: 540px; cursor: crosshair; }
-  #vitrine { width: 1024px; height: 800px; }
+  #vitrine { width: 1280px; height: 800px; }
   .lado { display: flex; gap: 24px; align-items: flex-end; }
   .lado figure { margin: 0; text-align: center; color: #b8aa8c; }
-  .lado img, .lado canvas { width: 384px; height: 600px; }
+  .lado img, .lado canvas { width: 480px; height: 600px; }
   kbd { background: #3a2e22; border-radius: 4px; padding: 1px 6px; color: #e8dcc4; }
 </style>
 </head>
 <body>
 <h1>O andarilho, versão detalhada</h1>
-<p>Modelo 3D montado por script no Blender, animado e convertido em pixel art: 128×200 por quadro, 8 direções,
-8 quadros de caminhada, 5 tons por cor com sombra fria e luz quente, contorno colorido e linhas internas.</p>
+<p>Modelo 3D montado por script no Blender, animado e convertido em pixel art: 160×200 por quadro, 8 direções,
+8 quadros de caminhada, golpe com faca, bloqueio, levar golpe, caído e agachado, 5 tons por cor com sombra fria e luz quente, contorno colorido e linhas internas.</p>
 
 <h2>Ande com ele</h2>
 <p>Teclado: <kbd>WASD</kbd> ou setas, <kbd>Shift</kbd> para correr. Controle: analógico esquerdo ou direcional, <kbd>B</kbd> segurado para correr. Mouse: clique para ir até o ponto.</p>
 <canvas id="campo" class="moldura" width="480" height="270"></canvas>
 
 <h2>As 8 direções</h2>
-<canvas id="vitrine" class="moldura" width="512" height="400"></canvas>
+<canvas id="vitrine" class="moldura" width="640" height="400"></canvas>
 
 <h2>Do 3D para o pixel</h2>
 <div class="lado">
   <figure><img src="render_baixo.png" alt="render 3D"><figcaption>render do Blender (3 vezes maior)</figcaption></figure>
-  <figure><canvas id="pixel" class="moldura" width="128" height="200"></canvas><figcaption>depois do pós-processo (ampliado 3 vezes)</figcaption></figure>
+  <figure><canvas id="pixel" class="moldura" width="160" height="200"></canvas><figcaption>depois do pós-processo (ampliado 3 vezes)</figcaption></figure>
 </div>
 
 <h2>A folha de sprites inteira</h2>
-<p>Colunas: parado e os 8 passos. Linhas: baixo, baixo-direita, direita, cima-direita, cima, cima-esquerda, esquerda, baixo-esquerda.</p>
+<p>Colunas: parado, os 8 passos, os 4 quadros do golpe, bloqueio, levar golpe, caído e agachado. Linhas: baixo, baixo-direita, direita, cima-direita, cima, cima-esquerda, esquerda, baixo-esquerda.</p>
 <img src="folha.png" class="moldura" alt="folha de sprites">
 
 <script type="module">
 const info = await (await fetch('folha.json')).json();
-const [FW, FH] = info.quadro, [OX, OY] = info.pes, NP = info.colunas.length - 1;
+const [FW, FH] = info.quadro, [OX, OY] = info.pes, NP = info.colunas.filter(c => c.startsWith('passo')).length;
 const folha = new Image(); folha.src = 'folha.png'; await folha.decode();
 
 // ---------- grama pixel a pixel (sempre igual) ----------
@@ -88,7 +88,7 @@ cv.addEventListener('mousedown', e => {
 });
 
 // ---------- vitrine: as 8 direções andando no lugar ----------
-const vt = document.getElementById('vitrine').getContext('2d'), chaoV = grama(512, 400, 5);
+const vt = document.getElementById('vitrine').getContext('2d'), chaoV = grama(640, 400, 5);
 const px = document.getElementById('pixel').getContext('2d');
 px.drawImage(folha, 0, 0, FW, FH, 0, 0, FW, FH);
 
@@ -128,7 +128,7 @@ function passo(agora) {
 
   vt.drawImage(chaoV, 0, 0);
   for (let i = 0; i < 8; i++) {
-    const x = 64 + (i % 4) * 128, y = 172 + Math.floor(i / 4) * 200;
+    const x = 80 + (i % 4) * 160, y = 172 + Math.floor(i / 4) * 200;
     sombra(vt, x, y);
     quadro(vt, i, 1 + Math.floor(t * 9.5) % NP, x, y);
   }

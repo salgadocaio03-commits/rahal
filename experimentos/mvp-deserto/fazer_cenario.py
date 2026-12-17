@@ -31,7 +31,8 @@ fs.COR.update({
     'galho': '#7e6448', 'ferrugem': '#8e4c2a', 'ferrugem_clara': '#b0703c', 'borracha': '#2e2a28',
     'madeira': '#93714a', 'madeira_escura': '#5e452c', 'agua': '#2c4656', 'corda': '#b89c6a',
     'lata': '#5e8682', 'lata_clara': '#78a09a', 'vidro': '#2a3a40', 'toldo': '#a8563a', 'toldo2': '#d8c8a0',
-    'pano': '#c4b48c', 'jarro': '#a8683e',
+    'pano': '#c4b48c', 'jarro': '#a8683e', 'brasa': '#3a2a22', 'osso': '#d8ccb0', 'lona_tenda': '#8a7a5a',
+    'pano_azul': '#4e6478', 'tinta_vermelha': '#9a3a2a',
 })
 fs.MANCHAS.update({
     'onibus': (0.035, [(0.0, 'ferrugem'), (0.36, 'ferrugem_clara'), (0.44, 'lata'), (0.66, 'lata_clara')]),
@@ -233,6 +234,129 @@ def onibus(raiz):
     # areia acumulada contra o ônibus
     for x, y, rx, ry, h in ((-84, 40, 40, 22, 20), (84, 42, 36, 20, 18), (-120, -20, 28, 30, 14), (130, 30, 24, 26, 12)):
         monte_areia(o, x, y, rx, ry, h)
+
+
+@peca('tenda', 260, 220, 130, 170, 46, 1.6)
+def tenda(raiz0):
+    """Barraca de lona dos bandidos: duas águas, com a entrada triangular virada para a câmera."""
+    raiz = vazio('tenda_giro', (0, 6, 0), raiz0, (0, 0, r(90)))
+    # as duas águas da lona: sobem do chão até a cumeeira, em forma de A
+    for s in (-1, 1):
+        caixa('lona%d' % s, (100, 86, 2.4), (0, s * 23.5, 36), 'lona_tenda', raiz, 0.8, rot=(r(-56 * s), 0, 0), dobra=1.4)
+        tubo('estaca%d' % s, 1.8, 1.8, 76, (52 * s, 0, 74), 'madeira_escura', raiz, lados=8)
+        tubo('corda_t%d' % s, 0.6, 0.6, 50, (52 * s, 0, 72), 'corda', raiz, rot=(r(150), r(-40 * s), 0), lados=6)
+    tubo('cumeeira_t', 2, 2, 108, (54, 0, 72), 'madeira_escura', raiz, rot=(0, r(90), 0), lados=8)
+    # a ponta da frente fica aberta: um triângulo escuro de sombra
+    me = bpy.data.meshes.new('porta')
+    me.from_pydata([(-49, -46, 0), (-49, 46, 0), (-49, 0, 70)], [], [(0, 1, 2)])
+    porta = bpy.data.objects.new('porta_tenda', me)
+    bpy.context.scene.collection.objects.link(porta)
+    fs._fim(porta, 'porta_tenda', 'brasa', raiz, (0, 0, 0), (0, 0, 0), liso=False)
+    caixa('saco_dormir', (40, 22, 7), (-20, 8, 4), 'pano_azul', raiz, 3, dobra=0.5)
+    monte_areia(raiz0, 0, 0, 60, 60, 6)
+    monte_areia(raiz, 0, 0, 70, 46, 6)
+
+
+@peca('fogueira', 120, 110, 60, 76, 22, 1.4)
+def fogueira(raiz):
+    """Fogueira apagada (o fogo e a luz são desenhados no jogo, animados)."""
+    for k in range(10):
+        a = k / 10 * 2 * math.pi
+        rocha('pedra%d' % k, 5.5, (math.cos(a) * 20, math.sin(a) * 20, 2), 'pedra' if k % 2 else 'pedra_escura', raiz,
+              (1.2, 1.0, 0.8), 1.5, k)
+    for k in range(4):
+        tubo('lenha%d' % k, 2.6, 2.2, 30, (math.cos(k * 1.6) * 10, math.sin(k * 1.6) * 10, 4), 'madeira_escura', raiz,
+             rot=(r(90), 0, k * 1.6 + 0.3), lados=8)
+    bola('brasas', 11, (0, 0, -1), 'brasa', raiz, esc=(1, 1, 0.25))
+
+
+@peca('lampiao', 70, 200, 35, 176, 8, 1.6)
+def lampiao(raiz):
+    """Poste de madeira com um lampião pendurado (a chama acende à noite, no jogo)."""
+    caixa('poste_l', (6, 6, 110), (0, 0, 55), 'madeira', raiz, 1.0)
+    caixa('braco_l', (22, 4, 4), (9, 0, 106), 'madeira_escura', raiz, 0.8)
+    tubo('gancho', 0.6, 0.6, 6, (18, 0, 104), 'metal', raiz, lados=6)
+    tubo('lampiao_base', 4.2, 4.2, 3, (18, 0, 86), 'metal', raiz, lados=12)
+    tubo('lampiao_vidro', 3.6, 3.6, 10, (18, 0, 96), 'sal', raiz, lados=12)
+    bola('lampiao_teto', 4.4, (18, 0, 97), 'metal', raiz, esc=(1, 1, 0.5))
+    for k in range(3):
+        caixa('pe_l%d' % k, (3, 14, 3), (math.cos(k * 2.1) * 6, math.sin(k * 2.1) * 6, 5), 'madeira_escura', raiz, 0.5,
+              rot=(r(40), 0, k * 2.1))
+    monte_areia(raiz, 0, 0, 12, 9, 4)
+
+
+@peca('cisterna', 360, 330, 180, 250, 0, 1.0)
+def cisterna(raiz):
+    """A cisterna: caixa d'água de metal sobre pernas, torneira com balde e a barraca da Dona Celeste."""
+    tubo('tanque', 46, 46, 70, (-40, 20, 150), 'onibus', raiz, lados=28)
+    bola('tampa_tanque', 46, (-40, 20, 150), 'chapa', raiz, esc=(1, 1, 0.22))
+    for k in range(3):
+        anel('aro_tanque%d' % k, 46.6, 1.4, (-40, 20, 90 + k * 25), 'metal', raiz)
+    for x, y in ((-72, -10), (-8, -10), (-72, 50), (-8, 50)):
+        caixa('perna%d_%d' % (x, y), (6, 6, 80), (x, y, 40), 'madeira_escura', raiz, 1.0)
+    caixa('travessa1', (70, 3, 3), (-40, -10, 40), 'madeira', raiz, 0.5, rot=(0, r(30), 0))
+    caixa('travessa2', (70, 3, 3), (-40, -10, 40), 'madeira', raiz, 0.5, rot=(0, r(-30), 0))
+    for k in range(8):   # escada
+        caixa('degrau%d' % k, (12, 2, 2), (2, -14, 8 + k * 10), 'madeira', raiz, 0.4)
+    for s in (-1, 1):
+        caixa('lado_escada%d' % s, (2, 2, 84), (2 + 6 * s, -14, 42), 'madeira_escura', raiz, 0.4)
+    tubo('cano_tanque', 2, 2, 60, (-40, -20, 82), 'metal', raiz, lados=8)
+    caixa('torneira', (3, 8, 3), (-40, -24, 24), 'metal', raiz, 0.6)
+    tubo('balde_c', 7, 6, 12, (-40, -30, 12), 'metal', raiz, lados=14)
+    # barraca da Dona Celeste: toldo azul, bancada com potes e cestos de tâmaras
+    for s in (-1, 1):
+        tubo('poste_b%d' % s, 2.2, 2.2, 80, (60 + 46 * s, -40, 80), 'madeira_escura', raiz, lados=8)
+        tubo('poste_bt%d' % s, 2.2, 2.2, 90, (60 + 46 * s, 30, 90), 'madeira_escura', raiz, lados=8)
+    caixa('toldo_b', (104, 82, 2.4), (60, -5, 84), 'pano_azul', raiz, 0.6, rot=(r(-8), 0, 0), dobra=0.6)
+    caixa('bancada_b', (80, 20, 26), (60, -34, 13), 'madeira', raiz, 1.4)
+    caixa('tampo_b', (86, 24, 3), (60, -34, 27.5), 'madeira_escura', raiz, 0.8)
+    for k, x in enumerate((30, 44, 58, 74, 88)):
+        if k % 2:
+            tubo('pote%d' % k, 4.4, 5.2, 10, (x, -36, 39), 'jarro', raiz, lados=12)
+        else:
+            tubo('cesto%d' % k, 6, 5, 7, (x, -36, 36), 'galho', raiz, lados=12)
+            bola('tamaras%d' % k, 5, (x, -36, 36), 'rolo', raiz, esc=(1, 1, 0.45))
+    caixa('saco_farinha', (16, 12, 18), (112, -20, 9), 'pano', raiz, 4, dobra=0.6)
+    for x, y, rx, ry, h in ((-40, 20, 70, 50, 8), (60, 0, 70, 50, 5)):
+        monte_areia(raiz, x, y, rx, ry, h)
+
+
+@peca('ossada', 500, 300, 240, 220, 0, 1.0)
+def ossada(raiz0):
+    """Costelas de um bicho gigante meio enterradas na areia: um marco no meio do deserto."""
+    raiz = vazio('ossada_giro', (0, 0, 0), raiz0, (0, 0, r(-28)))
+    tubo('espinha', 6, 4, 300, (150, 10, 10), 'osso', raiz, rot=(0, r(90), r(-6)), lados=12)
+    bpy.ops.mesh.primitive_cone_add(vertices=10, radius1=12, radius2=2, depth=46)
+    fs._fim(bpy.context.active_object, 'chifre', 'osso', raiz, (214, -10, 52), (r(-30), r(50), 0))
+    # cada costela é um arco: sai da espinha, abre para o lado e volta para dentro lá em cima
+    for k in range(9):
+        x = -130 + k * 32
+        alt = 1.0 - abs(k - 3.5) * 0.13
+        for s in (-1, 1):
+            junta = vazio('costela%d_%d' % (k, s), (x, 10 + s * 5, 8), raiz, (r(-60 * s), 0, 0))
+            for seg, (comp, curva) in enumerate(((44 * alt, 26), (40 * alt, 30), (36 * alt, 30), (26 * alt, 26))):
+                tubo('costela%d_%d_%d' % (k, s, seg), 3.8 - seg * 0.6, 3.2 - seg * 0.6, comp + 2, (0, 0, 0), 'osso', junta,
+                     rot=(r(180), 0, 0), lados=8)
+                junta = vazio('jc%d_%d_%d' % (k, s, seg), (0, 0, comp), junta, (r(curva * s), 0, 0))
+    bola('cranio_g', 40, (176, 0, 18), 'osso', raiz, esc=(1.4, 1, 0.8))
+    for s in (-1, 1):
+        bola('olho_g%d' % s, 9, (190 + 14 * s, -28, 30), 'brasa', raiz, esc=(1, 0.6, 0.8))
+    for x, y, rx, ry, h in ((-120, 30, 60, 40, 14), (60, 20, 90, 50, 12), (180, 10, 60, 50, 10)):
+        monte_areia(raiz, x, y, rx, ry, h)
+
+
+@peca('caixa_ferramentas', 70, 60, 35, 46, 0, 1.0)
+def caixa_ferramentas(raiz):
+    caixa('caixa_f', (24, 14, 12), (0, 0, 6), 'tinta_vermelha', raiz, 1.4)
+    caixa('alca_f', (14, 2, 3), (0, 0, 14), 'metal', raiz, 0.5)
+    caixa('trinco_f', (3, 1, 3), (0, -7.4, 8), 'metal', raiz, 0.3)
+
+
+@peca('esteira', 120, 90, 60, 60, 0, 1.0)
+def esteira(raiz):
+    caixa('esteira', (34, 70, 3), (0, 0, 1.5), 'galho', raiz, 1.0, dobra=0.3)
+    caixa('cobertor', (32, 36, 5), (0, 14, 4), 'pano_azul', raiz, 2.5, dobra=0.8)
+    caixa('travesseiro', (24, 12, 7), (0, -26, 5), 'pano', raiz, 3)
 
 
 def de_uma(nome):

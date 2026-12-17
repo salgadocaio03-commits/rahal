@@ -1,0 +1,39 @@
+{
+ "quadro": [
+  160,
+  200
+ ],
+ "pes": [
+  80,
+  172
+ ],
+ "colunas": [
+  "parado",
+  "passo1",
+  "passo2",
+  "passo3",
+  "passo4",
+  "passo5",
+  "passo6",
+  "passo7",
+  "passo8",
+  "golpe1",
+  "golpe2",
+  "golpe3",
+  "golpe4",
+  "bloqueio",
+  "dano",
+  "caido",
+  "agachado"
+ ],
+ "linhas": [
+  "baixo",
+  "baixo_direita",
+  "direita",
+  "cima_direita",
+  "cima",
+  "cima_esquerda",
+  "esquerda",
+  "baixo_esquerda"
+ ]
+}

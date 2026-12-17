@@ -58,8 +58,8 @@ As imagens de referência ficam em `docs/referencias/`.
 | `js/salvar.js` | Saves com versão, 3 espaços, exportar e importar, e as Opções. |
 | `tools/versao.py` | Carimba a versão em tudo. |
 | `experimentos/` | Testes fora do jogo. `blender-sprites/`: andarilho feito em 3D no Blender e virado pixel art na configuração do jogo (quadro 84×96, uns 70 px de altura; veja o LEIAME dela). |
-| `experimentos/sprite-detalhado/` | Andarilho bem detalhado feito no Blender: 128×200, 8 direções, 8 passos, página para andar com ele. |
-| `experimentos/mvp-deserto/` | Mini teste jogável no deserto com a arte do Blender: catar sucata, sede, poço, Zuleica no ônibus. |
+| `experimentos/sprite-detalhado/` | Andarilho bem detalhado feito no Blender: 160×200, 8 direções, caminhada, golpe, bloqueio, dano, caído e agachado. |
+| `experimentos/mvp-deserto/` | Mini jogo no deserto com a arte do Blender: dia e noite, fome/sede/sono, mochila e lojas, luta com bandidos, o Rastejante, tarefas, mapa e saves. Teste em `teste_mvp.py`. |
 | `tests/` | Testes em Python com Playwright. As fotos vão para `tests/out/` (fora do git). |
 
 ## Como rodar
