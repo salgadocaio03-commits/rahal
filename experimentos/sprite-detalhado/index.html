@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Rahal: sprite detalhado (experimento)</title>
+<style>
+  body { margin: 0; background: #1c1812; color: #e8dcc4; font: 16px/1.45 system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 22px; }
+  h1 { font-size: 22px; margin: 0; }
+  h2 { font-size: 17px; margin: 18px 0 0; color: #e8dcc4; }
+  p { margin: 0; max-width: 1024px; color: #b8aa8c; text-align: center; }
+  canvas, img { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+  .moldura { border: 3px solid #3a2e22; background: #6f8f4e; }
+  #campo { width: 960px; height: 540px; cursor: crosshair; }
+  #vitrine { width: 1024px; height: 800px; }
+  .lado { display: flex; gap: 24px; align-items: flex-end; }
+  .lado figure { margin: 0; text-align: center; color: #b8aa8c; }
+  .lado img, .lado canvas { width: 384px; height: 600px; }
+  kbd { background: #3a2e22; border-radius: 4px; padding: 1px 6px; color: #e8dcc4; }
+</style>
+</head>
+<body>
+<h1>O andarilho, versão detalhada</h1>
+<p>Modelo 3D montado por script no Blender, animado e convertido em pixel art: 128×200 por quadro, 8 direções,
+8 quadros de caminhada, 5 tons por cor com sombra fria e luz quente, contorno colorido e linhas internas.</p>
+
+<h2>Ande com ele</h2>
+<p>Teclado: <kbd>WASD</kbd> ou setas, <kbd>Shift</kbd> para correr. Controle: analógico esquerdo ou direcional, <kbd>B</kbd> segurado para correr. Mouse: clique para ir até o ponto.</p>
+<canvas id="campo" class="moldura" width="480" height="270"></canvas>
+
+<h2>As 8 direções</h2>
+<canvas id="vitrine" class="moldura" width="512" height="400"></canvas>
+
+<h2>Do 3D para o pixel</h2>
+<div class="lado">
+  <figure><img src="render_baixo.png" alt="render 3D"><figcaption>render do Blender (3 vezes maior)</figcaption></figure>
+  <figure><canvas id="pixel" class="moldura" width="128" height="200"></canvas><figcaption>depois do pós-processo (ampliado 3 vezes)</figcaption></figure>
+</div>
+
+<h2>A folha de sprites inteira</h2>
+<p>Colunas: parado e os 8 passos. Linhas: baixo, baixo-direita, direita, cima-direita, cima, cima-esquerda, esquerda, baixo-esquerda.</p>
+<img src="folha.png" class="moldura" alt="folha de sprites">
+
+<script type="module">
+const info = await (await fetch('folha.json')).json();
+const [FW, FH] = info.quadro, [OX, OY] = info.pes, NP = info.colunas.length - 1;
+const folha = new Image(); folha.src = 'folha.png'; await folha.decode();
+
+// ---------- grama pixel a pixel (sempre igual) ----------
+function grama(W, H, semente) {
+  let s = semente;
+  const sorte = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const verdes = ['#5f7e3f', '#66874a', '#6f8f4e', '#58763b'];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { g.fillStyle = verdes[Math.floor(sorte() * sorte() * 4)]; g.fillRect(x, y, 1, 1); }
+  for (let i = 0; i < W * H / 160; i++) {
+    const x = Math.floor(sorte() * W), y = Math.floor(sorte() * H);
+    g.fillStyle = '#4a6630'; g.fillRect(x, y, 1, 3); g.fillRect(x + 2, y + 1, 1, 2);
+    g.fillStyle = '#86a35c'; g.fillRect(x + 1, y - 1, 1, 3);
+  }
+  for (let i = 0; i < W * H / 1500; i++) {
+    const x = Math.floor(sorte() * W), y = Math.floor(sorte() * H);
+    g.fillStyle = sorte() < .5 ? '#e8dcc4' : '#d8b04a'; g.fillRect(x, y, 2, 2);
+  }
+  return c;
+}
+function sombra(g, x, y) {
+  g.fillStyle = 'rgba(28, 38, 18, .38)';
+  g.beginPath(); g.ellipse(x, y - 1, 20, 6, 0, 0, Math.PI * 2); g.fill();
+}
+function quadro(g, linha, col, x, y) {
+  g.drawImage(folha, col * FW, linha * FH, FW, FH, Math.round(x) - OX, Math.round(y) - OY, FW, FH);
+}
+// direção pelo ângulo: 0 = baixo, 1 = baixo-direita ... 7 = baixo-esquerda (mesma ordem das linhas)
+const direcao = (dx, dy) => ((Math.round(Math.atan2(dx, dy) / (Math.PI / 4)) % 8) + 8) % 8;
+
+// ---------- campo onde dá para andar ----------
+const cv = document.getElementById('campo'), g = cv.getContext('2d');
+const W = cv.width, H = cv.height, chao = grama(W, H, 11);
+const eu = { x: W / 2, y: H / 2 + 60, dir: 0, ph: 0, alvo: null };
+const teclas = new Set();
+addEventListener('keydown', e => { teclas.add(e.code); if (e.code.startsWith('Arrow')) e.preventDefault(); });
+addEventListener('keyup', e => teclas.delete(e.code));
+cv.addEventListener('mousedown', e => {
+  const r = cv.getBoundingClientRect();
+  eu.alvo = { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H };
+});
+
+// ---------- vitrine: as 8 direções andando no lugar ----------
+const vt = document.getElementById('vitrine').getContext('2d'), chaoV = grama(512, 400, 5);
+const px = document.getElementById('pixel').getContext('2d');
+px.drawImage(folha, 0, 0, FW, FH, 0, 0, FW, FH);
+
+let antes = 0, t = 0;
+function passo(agora) {
+  const dt = antes ? Math.min(.05, (agora - antes) / 1000) : 0; antes = agora; t += dt;
+  // entrada: teclado, controle e mouse
+  let mx = 0, my = 0, corre = teclas.has('ShiftLeft') || teclas.has('ShiftRight');
+  if (teclas.has('KeyA') || teclas.has('ArrowLeft')) mx -= 1;
+  if (teclas.has('KeyD') || teclas.has('ArrowRight')) mx += 1;
+  if (teclas.has('KeyW') || teclas.has('ArrowUp')) my -= 1;
+  if (teclas.has('KeyS') || teclas.has('ArrowDown')) my += 1;
+  for (const pad of navigator.getGamepads ? navigator.getGamepads() : []) {
+    if (!pad) continue;
+    const ax = pad.axes[0] || 0, ay = pad.axes[1] || 0;
+    if (Math.hypot(ax, ay) > .25) { mx += ax; my += ay; }
+    const b = i => pad.buttons[i] && pad.buttons[i].pressed;
+    if (b(14)) mx -= 1; if (b(15)) mx += 1; if (b(12)) my -= 1; if (b(13)) my += 1;
+    if (b(1)) corre = true;
+  }
+  if (mx || my) eu.alvo = null;
+  else if (eu.alvo) {
+    const dx = eu.alvo.x - eu.x, dy = eu.alvo.y - eu.y, d = Math.hypot(dx, dy);
+    if (d < 2) eu.alvo = null; else { mx = dx / d; my = dy / d; }
+  }
+  const m = Math.min(1, Math.hypot(mx, my));
+  if (m > 0) {
+    const vel = corre ? 120 : 62, n = Math.hypot(mx, my);
+    eu.x = Math.max(20, Math.min(W - 20, eu.x + mx / n * vel * m * dt));
+    eu.y = Math.max(OY - 20, Math.min(H - 4, eu.y + my / n * vel * m * dt));
+    eu.dir = direcao(mx, my);
+    eu.ph += dt * (corre ? 15 : 9.5) * m;
+  }
+  g.drawImage(chao, 0, 0);
+  sombra(g, eu.x, eu.y);
+  quadro(g, eu.dir, m > 0 ? 1 + Math.floor(eu.ph) % NP : 0, eu.x, eu.y);
+
+  vt.drawImage(chaoV, 0, 0);
+  for (let i = 0; i < 8; i++) {
+    const x = 64 + (i % 4) * 128, y = 172 + Math.floor(i / 4) * 200;
+    sombra(vt, x, y);
+    quadro(vt, i, 1 + Math.floor(t * 9.5) % NP, x, y);
+  }
+  requestAnimationFrame(passo);
+}
+requestAnimationFrame(passo);
+// para os testes
+window.__sprite = { eu, teclas };
+</script>
+</body>
+</html>

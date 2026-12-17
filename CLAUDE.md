@@ -58,6 +58,7 @@ As imagens de referência ficam em `docs/referencias/`.
 | `js/salvar.js` | Saves com versão, 3 espaços, exportar e importar, e as Opções. |
 | `tools/versao.py` | Carimba a versão em tudo. |
 | `experimentos/` | Testes fora do jogo. `blender-sprites/`: andarilho feito em 3D no Blender e virado pixel art na configuração do jogo (quadro 84×96, uns 70 px de altura; veja o LEIAME dela). |
+| `experimentos/sprite-detalhado/` | Andarilho bem detalhado feito no Blender: 128×200, 8 direções, 8 passos, página para andar com ele. |
 | `tests/` | Testes em Python com Playwright. As fotos vão para `tests/out/` (fora do git). |
 
 ## Como rodar
