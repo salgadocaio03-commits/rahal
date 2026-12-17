@@ -23,13 +23,14 @@ const KB = {
   zoomIn: ['Equal', 'NumpadAdd', 'KeyX'], zoomOut: ['Minus', 'NumpadSubtract', 'KeyZ'], map: ['KeyM'],
   pause: ['Escape', 'KeyP'], bag: ['Tab', 'KeyI'], sheet: ['KeyF'],
   ok: ['Enter', 'NumpadEnter', 'Space', 'KeyE'], back: ['Escape', 'Backspace'],
+  use: ['KeyU', 'KeyR'], drop: ['KeyG'], // só na mochila: usar/equipar (ou comprar/vender) e largar no chão
 };
 // índices do controle padrão
 const PAD = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, select: 8, start: 9, ls: 10, rs: 11, up: 12, down: 13, left: 14, right: 15 };
 const PADMAP = {
   run: [], crouch: ['lb'], interact: ['y'], attack: ['a'], heavy: ['x'], block: ['rb'], dodge: [], aimHigh: [],
   zoomIn: ['lt'], zoomOut: ['rt'], map: [], pause: ['start'], bag: ['select'], sheet: ['rs'],
-  ok: ['a'], back: ['b'],
+  ok: ['a'], back: ['b'], use: ['x'], drop: ['y'],
 };
 export const ACTIONS = Object.keys(KB);
 let padPrev = {};
@@ -112,8 +113,8 @@ export function pollInput(dt) {
 }
 // rótulo do botão para as dicas (muda entre teclado e controle)
 const LABEL = {
-  kb: { interact: 'E', run: 'Shift', crouch: 'Ctrl', zoom: 'Roda do mouse', map: 'M', pause: 'Esc', ok: 'Enter', back: 'Esc', attack: 'J', heavy: 'K', block: 'L', dodge: 'Espaço', sheet: 'F' },
-  pad: { interact: 'Y', run: 'B', crouch: 'LB', zoom: 'LT / RT', map: 'RT no zoom longe', pause: 'Start', ok: 'A', back: 'B', attack: 'A', heavy: 'X', block: 'RB', dodge: 'B', sheet: 'R3' },
+  kb: { interact: 'E', run: 'Shift', crouch: 'Ctrl', zoom: 'Roda do mouse', map: 'M', pause: 'Esc', ok: 'Enter', back: 'Esc', attack: 'J', heavy: 'K', block: 'L', dodge: 'Espaço', sheet: 'F', bag: 'Tab', use: 'U', drop: 'G', move: 'Enter' },
+  pad: { interact: 'Y', run: 'B', crouch: 'LB', zoom: 'LT / RT', map: 'RT no zoom longe', pause: 'Start', ok: 'A', back: 'B', attack: 'A', heavy: 'X', block: 'RB', dodge: 'B', sheet: 'R3', bag: 'Select', use: 'X', drop: 'Y', move: 'A' },
 };
 export const btn = a => LABEL[I.device][a] || a;
 // testes: apertar teclas sem teclado de verdade

@@ -1,6 +1,6 @@
 // Rahal: onde fica cada coisa no mapa da Fase 1 (dados puros, sem DOM; o trabalhador do chão também lê).
 // Coordenadas em tiles (32 px). O mapa tem 384 x 288 tiles.
-import { TS } from './core.js?v=0.3.0';
+import { TS } from './core.js?v=0.4.0';
 
 // lado de fora da mina (quem acorda sozinho no deserto, e o título do jogo)
 export const START = { x: 41.5 * TS, y: 67 * TS };

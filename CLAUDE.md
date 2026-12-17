@@ -52,6 +52,9 @@ As imagens de referência ficam em `docs/referencias/`.
 | `js/menus.js` | Menus em HTML que funcionam no controle e no mouse. |
 | `js/entrada.js` | Teclado, mouse e controle (Gamepad API), vibração e rótulos dos botões. |
 | `js/som.js` | Sons feitos na hora (WebAudio): vento, passos por tipo de chão, cliques, rádio. |
+| `js/itens.js` | Itens (peso, tamanho, preço), mochila em grade, roupa por partes, carga, fome/sede/sono e as lojas. Sem DOM. |
+| `js/mochila.js` | Tela da mochila e da troca com a loja, lado a lado, no controle, teclado e mouse. |
+| `js/icones.js` | Ícones dos itens (para a mochila) e os desenhos deles no chão, mais o monte de sucata. |
 | `js/salvar.js` | Saves com versão, 3 espaços, exportar e importar, e as Opções. |
 | `tools/versao.py` | Carimba a versão em tudo. |
 | `tests/` | Testes em Python com Playwright. As fotos vão para `tests/out/` (fora do git). |
@@ -67,6 +70,7 @@ Abra com `#dev` no fim do endereço para ligar `window.__dev` (teleporte, hora, 
 - `test_controles.py`: teclado e controle de Xbox simulado: andar, correr, agachar, zoom, mapa, pausa, salvar, exportar, importar, carregar, opções, mirante, conversa e borda do mapa.
 - `test_combate.py`: esgueirar, bloquear, mirar, esquivar, mancar, tipoia, sangrar e enfaixar, desmaiar e acordar, derrubar o guarda e pegar o porrete, save v2.
 - `test_fuga.py`: começar acorrentado, o desabamento, a fresta só agachado, luz e escuro, barulho, sino e troca de turno, forçar a argola, rádio, trapos, picareta, ser pego e voltar para a corrente, sair pela fresta e pela boca, save v3.
+- `test_cidade.py`: mochila (pegar, soltar, vestir, usar), comer, fome/sede/sono sem números, poço e cantil, loja (comprar, vender, sem sucata), mochila maior, peso que deixa lento, largar e pegar do chão, catar sucata, tala, clínica, cama, controle na mochila, save v4 e conversão do v3.
 - `test_estresse.py`: um minuto de botões aleatórios. O jogo precisa voltar ao normal e seguir andando.
 - `test_cpu.py`: tempo do código por quadro. A 640×360 dá 60 fps.
 - `test_fps.py`: fps por lugar e zoom, com efeitos Médio e Leve.
@@ -91,10 +95,15 @@ sobre uma placa de verdade. O número que vale é o fps no PC do Caio (Opções 
   cochila no salão. Eles veem melhor na luz, ouvem passos de quem corre e vão ver o barulho. A fresta só passa agachado.
   Sai pela fresta do túnel velho ou pela boca. Pego pelas Correntes, você acorda acorrentado de novo e perde o que tinha
   na mão (sem fim de jogo). A montanha cobre os túneis quando você está fora. Save v3.
+- **0.4.0** (Etapa 4 parte A, "Viver na cidade"): mochila em grade com peso (Tab/I ou Select), roupa por partes do corpo
+  que protege e muda o desenho, sucata como dinheiro. Loja no ônibus do Posto 7 (Zuleica) e barraca na Cisterna
+  (Dona Celeste), com a troca lado a lado. Fome, sede e sono leves, em barras sem números que só aparecem quando apertam.
+  Poço e cantil. Montes de sucata para catar uma vez por dia. Cama alugada na pousada e curandeira com tala. Faca.
+  Habilidades novas: Lâminas, Coleta e Comércio. Save v4.
 
 ## Próximas etapas da Fase 1 (aprovadas)
-4. Posto 7 e a cidade do sal (mochila, loja, moradores, conversas, fome, sede, sono,
-posto avançado da Ferrugem). 5. Acabamento (ar tremendo de calor, testes de estresse, revisão deste arquivo).
+4. Parte B: moradores com rotina, conversas com escolhas, posto avançado da Ferrugem, bandidos nas dunas
+(desfecho "roubado") e uma criatura grande para fugir. 5. Acabamento (ar tremendo de calor, testes de estresse, revisão deste arquivo).
 
 ## Backlog (ideias que o Caio não pediu; só entram se ele quiser)
 - Marcar pontos no mapa de papel com o controle.

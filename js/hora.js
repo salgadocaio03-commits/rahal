@@ -1,5 +1,5 @@
 // Rahal: hora do dia. 1 segundo de jogo = 1 minuto no mundo (um dia inteiro = 24 minutos).
-import { clamp, lerp, mixNum } from './core.js?v=0.3.0';
+import { clamp, lerp, mixNum } from './core.js?v=0.4.0';
 
 export const MIN_PER_SEC = 1;
 export const hourOf = t => ((t / 60) % 24 + 24) % 24;

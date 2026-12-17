@@ -1,6 +1,6 @@
 // Rahal: pessoa de ~64 px desenhada por esqueleto (membros com articulações), portada do protótipo.
 // Cada pose vira um canvas com contorno (img) e uma silhueta branca (sil) para a sombra; ficam guardados em cache.
-import { lerp, sh, hash, canvas, OL } from './core.js?v=0.3.0';
+import { lerp, sh, hash, canvas, OL } from './core.js?v=0.4.0';
 
 export const PCW = 84, PCH = 96, OX = 42, OY = 90;
 export const WANDER = { skin: '#c98e64', hair: '#3a281a', hat: '#b49a64', band: '#5a3a22', wrap: '#d4c8aa', scarf: '#9a4a36', poncho: '#8e8064', shirt: '#6e6250', pants: '#5a5244', patch: '#6e6450', boot: '#3a2a1c', pack: '#6a5838', roll: '#8a5e3e' };
@@ -88,7 +88,7 @@ function pick(h, ang, len) {
   L(h[0] - cs * 3, h[1] - sn * 3, ex, ey, 3, '#4a3020'); L(h[0] - cs * 3 - .5, h[1] - sn * 3 - .5, ex - .5, ey - .5, 1, '#7a5634');
   L(ex - sn * 7, ey + cs * 7, ex + sn * 6, ey - cs * 6, 3, '#55555c'); L(ex - sn * 7 - .5, ey + cs * 7 - .5, ex + sn * 6 - .5, ey - cs * 6 - .5, 1, '#9a9aa0');
 }
-const weapon = (s, h, a, len) => { if (s.wpn === 1) club(h, a, len); else if (s.wpn === 2) pick(h, a, len); else if (s.blade) blade(h, a, len); };
+const weapon = (s, h, a, len) => { if (s.wpn === 1) club(h, a, len); else if (s.wpn === 2) pick(h, a, len); else if (s.wpn === 3) blade(h, a, Math.min(len, 13)); else if (s.blade) blade(h, a, len); };
 
 // deitado (desacordado, de barriga para cima) ou rastejando (de bruços, braços puxando o chão)
 // desenhado em pé; o render gira 90 graus
@@ -229,7 +229,7 @@ export function quant(e, T) {
   const cp = lie && e.crawl && e.moving ? Math.floor(((e.ph % 6.283) + 6.283) % 6.283 / 6.283 * 4) : 0;
   return {
     dir: lie ? 'd' : e.dir, mv: !!e.moving && !lie, run: !!e.run, cr: !!e.crouch, leg: !!e.leg, arm: !!e.arm, tired: e.tired > 0, blade: !!e.blade, breath, ph, atk, scarf: sc,
-    hv: !!e.hv, aim: atk >= 0 ? (e.aim || 0) : 0, blk: !!e.blocking && atk < 0, fl: !!e.fl, wpn: e.wpn === 'porrete' ? 1 : e.wpn === 'picareta' ? 2 : 0, armD: !!e.armD, bnd: !!e.band,
+    hv: !!e.hv, aim: atk >= 0 ? (e.aim || 0) : 0, blk: !!e.blocking && atk < 0, fl: !!e.fl, wpn: e.wpn === 'porrete' ? 1 : e.wpn === 'picareta' ? 2 : e.wpn === 'faca' ? 3 : 0, armD: !!e.armD, bnd: !!e.band,
     wd: e.wd || 0, bd: e.bd || 0, lie, ko: !!e.ko, cp,
   };
 }

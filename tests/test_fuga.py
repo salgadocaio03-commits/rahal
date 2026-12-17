@@ -121,7 +121,7 @@ g.foto('fuga_picareta')
 
 # ---------- save versão 3 ----------
 g.ev('__dev.save(3)'); d = json.loads(g.ev("localStorage.getItem('rahal-slot3')"))
-ok(d['v'] == 3 and d.get('fuga') == 'solto' and d.get('radio') and d['wpn'] == 'picareta', 'o save leva a fuga, o rádio e a picareta (versão 3)')
+ok(d['v'] == 4 and d.get('fuga') == 'solto' and d.get('radio') and d['wpn'] == 'picareta', 'o save leva a fuga, o rádio e a picareta (versão 4)')
 g.ev("() => { __dev.P.radio = false; __dev.P.wpn = 'punho'; }"); g.ev('__dev.load(3)'); g.espera(.3)
 ok(g.ev('__dev.P.radio') and g.ev('__dev.P.wpn') == 'picareta' and not g.ev('!!__dev.P.chain'), 'carregar devolve o rádio, a picareta e você solto')
 velho = {'v': 2, 'when': 1, 'x': 1400, 'y': 2200, 'dir': 'd', 't': 400, 'disc': '', 'seen': [], 'giants': False, 'zoomIdx': 1, 'place': 'Planície de Sal', 'day': 1}

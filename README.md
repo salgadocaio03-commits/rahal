@@ -20,8 +20,12 @@ Pixel art vista de cima, feito para jogar no navegador, no teclado ou no control
 | Interagir / falar | E | Y |
 | Aproximar / afastar | Roda do mouse, X e Z | LT e RT |
 | Mapa de papel | M | RT no zoom mais longe |
+| Mochila | Tab ou I | Select (botão das duas janelas) |
+| Na mochila: pegar e soltar | Enter ou clique | A |
+| Na mochila: usar, vestir, comprar, vender | U ou clique direito | X |
+| Na mochila: largar no chão | G | Y |
 | Pausa | Esc | Start |
 
-Fase 1, Etapa 3 (versão 0.3.0): o jogo começa preso na mina. Fuja escondido ou na briga. As regras de trabalho e a lista de arquivos estão em `CLAUDE.md`.
+Fase 1, Etapa 4 parte A (versão 0.4.0): fuja da mina e viva na cidade do sal: mochila, loja, comida, água, cama e curandeira. As regras de trabalho e a lista de arquivos estão em `CLAUDE.md`.
 
 Licenças: PixiJS (MIT) em `vendor/`, fontes Nunito e Pixelify Sans (OFL) em `fonts/`.

@@ -1,9 +1,9 @@
 // Rahal: monta o mundo da Fase 1 (objetos, prédios, luzes, colisão). Os objetos ficam guardados por pedaço;
 // render.js só cria os sprites dos pedaços perto da câmera.
-import { TS, MW, MH, CH, NCX, NCY, Rng, hash, hyp } from './core.js?v=0.3.0';
-import { kindAt, K } from './terreno.js?v=0.3.0';
-import { roadY, BUILDINGS, PLAZA, MESA, BARRIER_X, START, MINE, mineTile, inMineBlock, DOORWAY } from './lugares.js?v=0.3.0';
-import { SPR, mkRoof } from './sprites.js?v=0.3.0';
+import { TS, MW, MH, CH, NCX, NCY, Rng, hash, hyp } from './core.js?v=0.4.0';
+import { kindAt, K } from './terreno.js?v=0.4.0';
+import { roadY, BUILDINGS, PLAZA, MESA, BARRIER_X, START, MINE, mineTile, inMineBlock, DOORWAY } from './lugares.js?v=0.4.0';
+import { SPR, mkRoof } from './sprites.js?v=0.4.0';
 
 export const solid = new Uint8Array(MW * MH);
 export const low = new Uint8Array(MW * MH);   // fresta baixa: só passa agachado (os guardas não passam)
@@ -14,6 +14,8 @@ export const TALL = [];                      // objetos que ficam transparentes 
 export const ROOFS = [];                     // telhados e cobertura do posto
 export const INTER = [];                     // coisas com que dá para interagir (mirante, morador)
 export const TUFTS = [];
+// montes de sucata (em tiles), perto das ruínas
+export const JUNK = [[124, 178.5], [265, 143], [74.5, 124.5], [113, 97], [255, 124], [170.5, 153], [93, 174], [202, 60], [344, 126]];
 
 function bucketOf(x, y) {
   const cx = Math.max(0, Math.min(NCX - 1, Math.floor(x / (CH * TS)))), cy = Math.max(0, Math.min(NCY - 1, Math.floor(y / (CH * TS))));
@@ -173,6 +175,12 @@ export function buildWorld() {
     put(s, T(x), T(y), o);
     if (s === 'tower') LIGHTS.push({ x: T(x) + 1, y: T(y) - 292, r: 22, c: 0xff4b3a, k: 'vermelha' });
   }
+
+  // ---- montes de sucata perto das ruínas (dá para catar uma vez por dia) ----
+  JUNK.forEach(([x, y], n) => {
+    put('junk', T(x), T(y), { solid: [Math.floor(x), Math.floor(y) - 1, 1, 1] });
+    INTER.push({ id: 'sucata', n, x: T(x), y: T(y) + 8, r: 42, label: 'Catar sucata' });
+  });
 
   // ---- barreira da Ferrugem: fecha a estrada no leste ----
   for (let i = -3; i <= 3; i++) {

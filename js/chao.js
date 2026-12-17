@@ -1,5 +1,5 @@
 // Rahal: trabalhador que pinta o chão fora da linha principal (o jogo não engasga ao abrir pedaços novos).
-import { paintChunk, tileKinds } from './terreno.js?v=0.3.0';
+import { paintChunk, tileKinds } from './terreno.js?v=0.4.0';
 
 self.onmessage = e => {
   const m = e.data;

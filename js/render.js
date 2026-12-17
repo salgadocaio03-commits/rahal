@@ -1,15 +1,15 @@
 // Rahal: desenho pela placa de vídeo (PixiJS 8).
 // Camadas do mundo: chão (pedaços) -> sombras (uma camada só) -> objetos e pessoas (ordem por y) -> partículas.
 // Por cima da tela: escuridão da noite recortada pelas luzes, cor da hora, gigantes na borda, vinheta.
-import * as PIXI from '../vendor/pixi.min.mjs?v=0.3.0';
-import { TS, MW, MH, PW, PH, CH, CPX, NCX, NCY, clamp, lerp, silhouette, canvas, hexNum, mixNum } from './core.js?v=0.3.0';
-import { SPR } from './sprites.js?v=0.3.0';
-import { OBJ, BUCKET, LIGHTS, ROOFS } from './mundo.js?v=0.3.0';
-import { PCW, PCH, OX, OY, poseCanvas, quant } from './pessoa.js?v=0.3.0';
-import { GIANTS, MINE } from './lugares.js?v=0.3.0';
-import { horizonSprites } from './gigantes.js?v=0.3.0';
-import { tintAt, darkAt, sunAt } from './hora.js?v=0.3.0';
-import { OPT } from './salvar.js?v=0.3.0';
+import * as PIXI from '../vendor/pixi.min.mjs?v=0.4.0';
+import { TS, MW, MH, PW, PH, CH, CPX, NCX, NCY, clamp, lerp, silhouette, canvas, hexNum, mixNum } from './core.js?v=0.4.0';
+import { SPR } from './sprites.js?v=0.4.0';
+import { OBJ, BUCKET, LIGHTS, ROOFS } from './mundo.js?v=0.4.0';
+import { PCW, PCH, OX, OY, poseCanvas, quant } from './pessoa.js?v=0.4.0';
+import { GIANTS, MINE } from './lugares.js?v=0.4.0';
+import { horizonSprites } from './gigantes.js?v=0.4.0';
+import { tintAt, darkAt, sunAt } from './hora.js?v=0.4.0';
+import { OPT } from './salvar.js?v=0.4.0';
 
 export const RD = {
   app: null, zoom: 3, zoomTarget: 3, zoomLevels: [4, 3, 2, 1], zoomIdx: 1,
@@ -61,7 +61,7 @@ export async function initRender(el) {
   RD.chainG = new PIXI.Graphics(); objLayer.addChild(RD.chainG);
   // pessoas: sprites próprios (atualizados a cada quadro)
   // chão: trabalhador e visão geral borrada por baixo enquanto o pedaço não chega
-  worker = new Worker(new URL('./chao.js?v=0.3.0', import.meta.url), { type: 'module' });
+  worker = new Worker(new URL('./chao.js?v=0.4.0', import.meta.url), { type: 'module' });
   worker.onmessage = onWorker;
   kindsReady = new Promise(res => { RD._kindsRes = res; });
   worker.postMessage({ type: 'kinds' });

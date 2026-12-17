@@ -2,9 +2,9 @@
 // tropeço, queda e levantar. Os atributos pesam muito: habilidade decide acerto e dano; bloqueio decide quanto passa;
 // diferença grande de força atravessa a guarda. Também tem a cabeça do guarda das Correntes (IA simples).
 // Sem DOM: efeitos (faísca, som, tremida, avisos) saem pelos ganchos H.
-import { clamp, hyp, lerp } from './core.js?v=0.3.0';
-import { PARTS, WEAPONS, hurt, knockedOut, effects, train, power, refreshMax, bodyTick } from './corpo.js?v=0.3.0';
-import { blocked, losClear, walkClear, findPath } from './mundo.js?v=0.3.0';
+import { clamp, hyp, lerp } from './core.js?v=0.4.0';
+import { PARTS, WEAPONS, hurt, knockedOut, effects, train, power, refreshMax, bodyTick } from './corpo.js?v=0.4.0';
+import { blocked, losClear, walkClear, findPath } from './mundo.js?v=0.4.0';
 
 const R = Math.random;
 export const DIRV = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] };
@@ -85,6 +85,10 @@ export function fightTick(f, dt, others, H) {
     } else if (a.k === 'band') {
       if (f.moving) f.act = null;
       else if (a.t >= a.dur) { f.act = null; if (H.bandaged) H.bandaged(f); }
+    } else if (a.k === 'cata') {
+      // catando sucata (ou outra coisa demorada com as mãos): andar interrompe
+      if (f.moving) f.act = null;
+      else if (a.t >= a.dur) { f.act = null; if (H.gathered) H.gathered(f, a); }
     } else if (a.k === 'getup') {
       if (a.t >= a.dur) f.act = null;
     }
@@ -101,7 +105,7 @@ export function fightTick(f, dt, others, H) {
   const lieTarget = f.ko || f.crawl ? 1 : ac && ac.k === 'getup' ? 1 - ac.t / ac.dur : 0;
   f.lieA = f.ko ? Math.min(1, f.lieA + dt * 3.2) : lieTarget >= f.lieA ? Math.min(lieTarget, f.lieA + dt * 3.2) : lieTarget;
   f.leg = fx.limp && !f.crawl; f.arm = fx.sling; f.armD = fx.armR === 0;
-  f.band = ac && ac.k === 'band';
+  f.band = ac && (ac.k === 'band' || ac.k === 'cata');
   // manchas de sangue e faixas no desenho
   let wd = 0, bd = 0;
   for (let i = 0; i < 6; i++) { const q = f.body.p[PARTS[i]]; if (q.band) bd |= 1 << i; else if (q.bleed > 0 || q.hp / q.max < .6) wd |= 1 << i; }
@@ -173,6 +177,8 @@ export function resolveHit(att, def, H) {
     blockedHit = true;
     up(def, 'bloqueio', .35, ratioD); up(def, 'resistencia', .02, ratioD);
   }
+  // a roupa segura parte do golpe na parte certa do corpo (e diminui a chance de abrir corte)
+  if (def.armor) { const ar = def.armor(part); dmg *= 1 - ar; if (cut && R() < ar * 1.5) cut = false; }
   // quem já está caído leva mais
   if (def.ko) dmg *= 1.3;
   const wasKo = def.ko;

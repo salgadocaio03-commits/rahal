@@ -1,7 +1,7 @@
 // Rahal: o chão. kindAt diz o tipo de chão em cada pixel; paintChunk pinta um pedaço de 512x512 pixel por pixel.
 // Sem DOM: roda no trabalhador (chao.js) e também no jogo (para passos, poeira e colocação de objetos).
-import { TS, MW, MH, PW, PH, CPX, hash, fb, cell, hex, clamp } from './core.js?v=0.3.0';
-import { roadY, ROAD_X0, TRAILS, BUILDINGS, PLAZA, YARD, rockAt, mineTile, RAIL } from './lugares.js?v=0.3.0';
+import { TS, MW, MH, PW, PH, CPX, hash, fb, cell, hex, clamp } from './core.js?v=0.4.0';
+import { roadY, ROAD_X0, TRAILS, BUILDINGS, PLAZA, YARD, rockAt, mineTile, RAIL } from './lugares.js?v=0.4.0';
 
 export const K = { SAL: 0, AREIA: 1, CASC: 2, ASF: 3, CONC: 4, ROCHA: 5, TERRA: 6, PISO: 7, PEDRA: 8, MINA: 9 };
 export const KNAME = ['sal', 'areia', 'cascalho', 'asfalto', 'concreto', 'rocha', 'terra batida', 'piso', 'parede da mina', 'chão da mina'];

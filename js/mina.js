@@ -1,12 +1,12 @@
 // Rahal: gente de dentro da Mina das Correntes (Etapa 3). Os dois guardas (a ronda com lanterna e o sentinela
 // que cochila no salão), os presos que cavam na galeria e o morto do desabamento. A lógica de cada guarda fica em
 // luta.js (guardTick); aqui ficam quem é cada um, onde mora e por onde anda.
-import { TS, hyp } from './core.js?v=0.3.0';
-import { mineTile, inDoorway } from './lugares.js?v=0.3.0';
-import { LIGHTS } from './mundo.js?v=0.3.0';
-import { GUARDA, PRESOS, MORTO } from './pessoa.js?v=0.3.0';
-import { newStats, newBody } from './corpo.js?v=0.3.0';
-import { sfx } from './som.js?v=0.3.0';
+import { TS, hyp } from './core.js?v=0.4.0';
+import { mineTile, inDoorway } from './lugares.js?v=0.4.0';
+import { LIGHTS } from './mundo.js?v=0.4.0';
+import { GUARDA, PRESOS, MORTO } from './pessoa.js?v=0.4.0';
+import { newStats, newBody } from './corpo.js?v=0.4.0';
+import { sfx } from './som.js?v=0.4.0';
 
 const T = v => v * TS;
 const tileOf = f => [Math.floor(f.x / TS), Math.floor(f.y / TS)];

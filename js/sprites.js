@@ -1,7 +1,7 @@
 // Rahal: arte feita em código. Cada desenho é feito uma vez num canvas ("crisp": paleta presa e contorno escuro)
 // e depois vira textura do PixiJS em render.js. Os primeiros vêm do protótipo da Terra Firme.
-import { TS, lerp, crisp, sh, Rng, canvas, hex, hash, fb, cell, RUST, METAL, CONC, BONE, WOOD, MUD, ROCK, CLOTH } from './core.js?v=0.3.0';
-import { MINE, mineTile } from './lugares.js?v=0.3.0';
+import { TS, lerp, crisp, sh, Rng, canvas, hex, hash, fb, cell, RUST, METAL, CONC, BONE, WOOD, MUD, ROCK, CLOTH } from './core.js?v=0.4.0';
+import { MINE, mineTile } from './lugares.js?v=0.4.0';
 
 export const SPR = {};       // nome -> canvas
 let R = new Rng(7);

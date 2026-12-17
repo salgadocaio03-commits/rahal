@@ -1,6 +1,6 @@
 // Rahal: som feito na hora com WebAudio (sem arquivos): vento de fundo, passos por tipo de chão, cliques de menu.
 // A música entra numa etapa seguinte; o volume dela já existe nas Opções.
-import { K } from './terreno.js?v=0.3.0';
+import { K } from './terreno.js?v=0.4.0';
 
 let AC = null, master, gSfx, gAmb, gMus, wind, windF, windG;
 export const VOL = { mus: .6, sfx: .8, amb: .7 };
