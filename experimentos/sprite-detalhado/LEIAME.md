@@ -2,7 +2,8 @@
 
 Não faz parte do jogo. Testa até onde dá para ir em detalhe com um modelo 3D convertido em pixel art.
 
-- `fazer_sprite.py`: monta por script o andarilho (rosto com nariz, orelhas, sobrancelhas e olhos com íris; cabelo
+- `fazer_sprite.py`: monta por script o andarilho (rosto delicado, com olhos escuros rentes à pele e um ponto de brilho,
+  nariz pequeno, orelhas e sobrancelhas finas; cabelo
   em mechas; mãos com dedos; camiseta com gola, barra e dobras no tecido; cinto com fivela, bolsinha e faca; calça
   camuflada com bolsos laterais; botas com sola, língua e cadarço; mochila com tampa, bolso, fivelas, cantil,
   mosquetão e saco de dormir amarrado; alças com regulagem e tira no peito). Anima uma caminhada de 8 quadros em
@@ -22,4 +23,5 @@ Para gerar de novo (Blender como módulo Python, testado com bpy 5.3.1 no Python
     pip install bpy
     python3 experimentos/sprite-detalhado/fazer_sprite.py --grande
 
-`--so=baixo,direita` gera só algumas direções, para testar mais rápido.
+`--so=baixo,direita` gera só algumas direções, para testar mais rápido. `--paleta=cores.json` troca as cores (outra
+pessoa) e `--saida=caminho/nome` muda onde a folha é gravada.

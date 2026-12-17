@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Rahal: mini teste no deserto</title>
+<style>
+  @font-face { font-family: 'Pixelify Sans'; font-weight: 500; src: url('../../fonts/pixelify-sans-latin-500-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Pixelify Sans'; font-weight: 700; src: url('../../fonts/pixelify-sans-latin-700-normal.woff2') format('woff2'); }
+  html, body { margin: 0; height: 100%; background: #120d09; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; font-family: 'Pixelify Sans', system-ui, sans-serif; color: #f0e4c8; }
+  #palco { position: relative; }
+  canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+  .tela { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px; text-align: center; }
+  .tela.on { display: flex; }
+  #inicio { background: radial-gradient(ellipse at center, rgba(40, 26, 14, .55), rgba(12, 8, 5, .92)); }
+  #inicio h1 { font-size: 64px; margin: 0; letter-spacing: 6px; color: #f4d8a0; text-shadow: 4px 4px 0 #3a2210; }
+  #inicio p { margin: 0; font-size: 22px; max-width: 640px; line-height: 1.35; color: #e8d6b0; text-shadow: 2px 2px 0 #2a1a0c; }
+  #inicio .pisca { margin-top: 18px; font-size: 24px; color: #fff2cc; animation: pisca 1.2s steps(2) infinite; }
+  @keyframes pisca { 50% { opacity: .25; } }
+  .caixa { background: #2a1c12; border: 4px solid #6e4e2e; box-shadow: 0 0 0 4px #160e08, 6px 6px 0 4px rgba(0,0,0,.35); padding: 14px 20px; }
+  #dica { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); display: none; align-items: center; gap: 10px; font-size: 22px; white-space: nowrap; }
+  #dica.on { display: flex; }
+  .botao { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 6px; background: #f0e4c8; color: #2a1c12; font-weight: 700; font-size: 20px; box-shadow: 0 3px 0 #8e7a5a; }
+  .botao.pad { border-radius: 50%; width: 30px; padding: 0; background: #e2b33a; color: #2a1c12; }
+  #aviso { position: absolute; left: 50%; top: 6%; transform: translateX(-50%); font-size: 22px; padding: 8px 16px; text-shadow: 2px 2px 0 #2a1a0c, -1px -1px 0 #2a1a0c; opacity: 0; transition: opacity .4s; white-space: nowrap; pointer-events: none; }
+  #aviso.on { opacity: 1; }
+  #fala { position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%); width: min(78%, 820px); display: none; font-size: 23px; line-height: 1.4; text-align: left; }
+  #fala.on { display: block; }
+  #fala b { color: #e2b33a; display: block; margin-bottom: 4px; }
+  #fala .seguir { float: right; margin-top: 6px; font-size: 18px; color: #c8b490; display: flex; align-items: center; gap: 8px; }
+  #menu { background: rgba(12, 8, 5, .62); }
+  #menu h2, #fim h2 { margin: 0 0 6px; font-size: 40px; color: #f4d8a0; text-shadow: 3px 3px 0 #3a2210; }
+  .opcoes { display: flex; flex-direction: column; gap: 8px; min-width: 300px; }
+  .opcoes button { font: inherit; font-size: 24px; color: #e8d6b0; background: #2a1c12; border: 3px solid #5a3e24; padding: 8px 16px; cursor: pointer; }
+  .opcoes button.sel { background: #6e4e2e; color: #fff2cc; border-color: #e2b33a; }
+  #fim { background: rgba(12, 8, 5, .7); }
+  #fim p { font-size: 22px; max-width: 600px; margin: 0 0 8px; line-height: 1.35; }
+  #controles { font-size: 19px; line-height: 1.6; text-align: left; }
+  #controles td { padding: 0 14px 0 0; }
+  #controles th { text-align: left; color: #e2b33a; padding-right: 14px; }
+  #escuro { position: absolute; inset: 0; background: #0c0805; opacity: 0; pointer-events: none; transition: opacity 1.1s; }
+  #escuro.on { opacity: 1; }
+  #fps { position: absolute; right: 8px; top: 6px; font-size: 16px; color: #fff2cc; text-shadow: 1px 1px 0 #000; display: none; }
+  #fps.on { display: block; }
+</style>
+</head>
+<body>
+<div id="palco">
+  <canvas id="tela"></canvas>
+  <div id="dica" class="caixa"><span id="dicaBotao" class="botao">E</span><span id="dicaTexto"></span></div>
+  <div id="aviso" class="caixa"></div>
+  <div id="fala" class="caixa"><b id="falaQuem"></b><span id="falaTexto"></span><span class="seguir"><span id="falaBotao" class="botao">E</span>seguir</span></div>
+  <div id="escuro"></div>
+  <div id="inicio" class="tela on">
+    <h1>RAHAL</h1>
+    <p>Mini teste no deserto. Junte sucata nos montes espalhados pelas dunas e leve até a Zuleica, no ônibus do Posto 7.
+       Não esqueça da água: a sede não perdoa.</p>
+    <p class="pisca">Aperte qualquer tecla ou botão</p>
+  </div>
+  <div id="menu" class="tela">
+    <h2>Pausa</h2>
+    <div class="opcoes" id="menuOpcoes"></div>
+  </div>
+  <div id="fim" class="tela">
+    <h2>O cantil é seu</h2>
+    <p>Fim do mini teste. Obrigado por jogar.</p>
+    <div class="opcoes" id="fimOpcoes"></div>
+  </div>
+  <div id="fps"></div>
+</div>
+<script type="module" src="jogo.js"></script>
+</body>
+</html>

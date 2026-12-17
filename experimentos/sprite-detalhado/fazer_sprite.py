@@ -50,7 +50,10 @@ COR = {
     'mochila': '#6a5838', 'lona': '#4a3c26', 'rolo': '#8a5e3e', 'cantil': '#5e6a52', 'tampa': '#2a2a28',
 }
 METAL = {'metal'}
+# materiais manchados: ruído -> rampa de cores (nome: escala do ruído, [(posição, cor), ...])
+MANCHAS = {'camo': (0.11, [(0.0, 'camo3'), (0.40, 'camo4'), (0.48, 'camo1'), (0.60, 'camo2')])}
 SEM_TONS = {'olho'}      # o preto do olho fica de uma cor só
+SEM_CONTORNO = set()     # cores que se misturam com o chão (areia amontoada) não ganham contorno
 
 
 def hex_rgb(h):
@@ -84,20 +87,20 @@ def material(nome):
     bsdf.inputs['Metallic'].default_value = 1.0 if nome in METAL else 0.0
     bsdf.inputs['Specular IOR Level'].default_value = 0.5 if nome in METAL else 0.15
     emi = nt.nodes.new('ShaderNodeEmission')
-    if nome == 'camo':
+    if nome in MANCHAS:
+        escala, cores = MANCHAS[nome]
         tc = nt.nodes.new('ShaderNodeTexCoord')
         nz = nt.nodes.new('ShaderNodeTexNoise')
-        nz.inputs['Scale'].default_value = 0.11
+        nz.inputs['Scale'].default_value = escala
         nz.inputs['Detail'].default_value = 1.0
         nz.inputs['Roughness'].default_value = 0.4
         nt.links.new(tc.outputs['Object'], nz.inputs['Vector'])
         rampa = nt.nodes.new('ShaderNodeValToRGB')
         rampa.color_ramp.interpolation = 'CONSTANT'
         el = rampa.color_ramp.elements
-        el[0].position, el[0].color = 0.0, lin(COR['camo3'])
-        el[1].position, el[1].color = 0.40, lin(COR['camo4'])
-        el.new(0.48).color = lin(COR['camo1'])
-        el.new(0.60).color = lin(COR['camo2'])
+        for i, (pos, c) in enumerate(cores):
+            e = el[i] if i < 2 else el.new(pos)
+            e.position, e.color = pos, lin(COR[c])
         nt.links.new(nz.outputs['Fac'], rampa.inputs['Fac'])
         nt.links.new(rampa.outputs['Color'], bsdf.inputs['Base Color'])
         nt.links.new(rampa.outputs['Color'], emi.inputs['Color'])
@@ -308,18 +311,18 @@ def montar():
     cab = J['cabeca'] = vazio('cabeca', (0, 0, 69), tr)
     bola('cranio', 13, (0, 0, 0), 'pele', cab, esc=(1, 0.95, 1.08), seg=28)
     bola('queixo', 8.5, (0, -4.6, -8.2), 'pele', cab, esc=(1.15, 1.0, 0.85))
-    bpy.ops.mesh.primitive_cone_add(vertices=10, radius1=2.6, radius2=0.8, depth=5.5)
-    nariz = bpy.context.active_object
-    _fim(nariz, 'nariz', 'pele', cab, (0, -13.3, -2.2), (math.radians(80), 0, 0))
+    # rosto delicado: tudo rente à pele, sem nada saltado
+    bola('nariz', 1.5, (0, -12.15, -2.8), 'pele', cab, esc=(1.0, 0.75, 1.35))
     for s in (-1, 1):
-        bola('orelha_%d' % s, 3.6, (12.6 * s, 0.6, -1.2), 'pele', cab, esc=(0.45, 0.9, 1.25))
-        bola('olho_branco_%d' % s, 2.5, (4.7 * s, -10.6, 1.0), 'olho_branco', cab, esc=(1.15, 1, 0.85))
-        bola('iris_%d' % s, 1.6, (4.7 * s, -12.5, 0.9), 'iris', cab)
-        bola('pupila_%d' % s, 0.9, (4.7 * s, -13.8, 0.9), 'olho', cab)
-        caixa('sobrancelha_%d' % s, (6.2, 1.6, 1.6), (4.8 * s, -11.8, 4.7), 'cabelo_escuro', cab, 0.5,
-              rot=(0, math.radians(-8 * s), 0))
+        bola('orelha_%d' % s, 3.4, (12.5 * s, 0.6, -1.2), 'pele', cab, esc=(0.4, 0.85, 1.2))
+        # olho escuro amendoado, quase achatado na pele, com um pontinho de brilho
+        bola('olho_%d' % s, 1.8, (4.2 * s, -11.75, 0.3), 'olho', cab, esc=(1.0, 0.4, 1.45))
+        bola('brilho_%d' % s, 0.7, (4.2 * s - 0.6, -12.35, 1.1), 'olho_branco', cab)
+        # sobrancelha fina e alta, com a ponta de dentro levantada: expressão tranquila
+        caixa('sobrancelha_%d' % s, (4.4, 0.8, 0.8), (4.5 * s, -11.5, 4.9), 'cabelo', cab, 0.25,
+              rot=(0, math.radians(9 * s), 0))
         caixa('costeleta_%d' % s, (1.6, 3.6, 6), (12.4 * s, -1.6, 2.4), 'cabelo', cab, 0.6)
-    caixa('boca', (5.2, 1.2, 1.0), (0, -12.0, -8.0), 'boca', cab, 0.3)
+    caixa('boca', (3.4, 0.8, 0.7), (0, -11.35, -7.3), 'boca', cab, 0.25)
     cabelo(cab)
     return J
 
@@ -352,10 +355,12 @@ def cabelo(cab):
                 continue
             if d.y < -0.15 and lat < 45:      # deixa o rosto e as têmporas livres
                 continue
+            if d.y < -0.25 and abs(d.x) > 0.4:  # nada caindo na lateral do rosto (aparece de perfil)
+                continue
             flui = (Vector((0, 0.55, -1)) - d * d.dot(Vector((0, 0.55, -1)))).normalized()
             curta = d.y < -0.3
             if curta:                         # franja curta, penteada para o lado
-                flui = (Vector((1.0, -0.2, -0.25)) - d * d.dot(Vector((1.0, -0.2, -0.25)))).normalized()
+                flui = (Vector((0.7, 0.2, -0.15)) - d * d.dot(Vector((0.7, 0.2, -0.15)))).normalized()
             p = d * (r + 0.6) + flui * 3.2
             m = bola('mecha%d' % n, 2.6, tuple(p), 'cabelo' if rnd.random() < 0.65 else 'cabelo_escuro', cab,
                      esc=(rnd.uniform(0.9, 1.25), 0.75, rnd.uniform(1.4, 1.7) if curta else rnd.uniform(2.0, 2.7)), seg=10)
@@ -489,6 +494,14 @@ def rampa(rgb, nome):
 
 
 PALETA = np.array([rampa(hex_rgb(COR[k]), k) for k in NOMES], np.uint8)   # (K, 5, 3)
+
+
+def refaz_paleta():
+    """Recalcula as cores conhecidas depois de mudar COR (outra roupa, peças de cenário)."""
+    global NOMES, BASES, PALETA
+    NOMES = list(COR)
+    BASES = np.array([hex_rgb(COR[k]) for k in NOMES], float)
+    PALETA = np.array([rampa(hex_rgb(COR[k]), k) for k in NOMES], np.uint8)
 LIMIARES = (0.42, 0.70, 1.02, 1.42)     # luz recebida / cor base -> tom 0..4
 
 
@@ -531,6 +544,8 @@ def pixelizar(arq_luz, arq_cor, arq_prof):
         dif = zz - vz
         linha |= cheio & vc & (((dif > 5) & (vk != k)) | (dif > 11))
     t = np.where(linha, np.maximum(0, t - 2), t)
+    # a areia amontoada não passa do tom do chão, para não fazer uma auréola clara em volta da peça
+    t = np.where(np.isin(k, [NOMES.index(n) for n in SEM_CONTORNO if n in NOMES]), np.minimum(t, 2), t)
     out = np.zeros((FH, FW, 4), np.uint8)
     out[..., :3] = PALETA[k, t]
     out[..., 3] = np.where(cheio, 255, 0)
@@ -542,7 +557,7 @@ def pixelizar(arq_luz, arq_cor, arq_prof):
         xs = slice(max(0, dx), FW + min(0, dx)); xd = slice(max(0, -dx), FW + min(0, -dx))
         alvo = np.zeros_like(cheio); alvo[yd, xd] = cheio[ys, xs]
         vk = np.zeros_like(k); vk[yd, xd] = k[ys, xs]
-        novo = alvo & ~cheio & (out[..., 3] == 0)
+        novo = alvo & ~cheio & (out[..., 3] == 0) & ~np.isin(vk, [NOMES.index(n) for n in SEM_CONTORNO if n in NOMES])
         cor = (PALETA[vk, 0].astype(float) * k_esc).astype(np.uint8)
         out[novo, :3] = cor[novo]
         out[novo, 3] = 255
@@ -552,6 +567,13 @@ def pixelizar(arq_luz, arq_cor, arq_prof):
 
 
 def main():
+    # --paleta=arquivo.json troca cores (outra pessoa); --saida=nome muda o nome da folha
+    for a in sys.argv:
+        if a.startswith('--paleta='):
+            with open(a[9:]) as f:
+                COR.update(json.load(f))
+            refaz_paleta()
+    saida = next((a[8:] for a in sys.argv if a.startswith('--saida=')), os.path.join(AQUI, 'folha'))
     bpy.ops.wm.read_factory_settings(use_empty=True)
     J = montar()
     animar(J)
@@ -573,11 +595,11 @@ def main():
             if '--grande' in sys.argv and q == 'parado':
                 os.replace(b + '_luz.png', os.path.join(AQUI, 'render_%s.png' % dnome))
         print('pronto:', dnome, flush=True)
-    Image.fromarray(folha).save(os.path.join(AQUI, 'folha.png'))
-    with open(os.path.join(AQUI, 'folha.json'), 'w') as f:
+    Image.fromarray(folha).save(saida + '.png')
+    with open(saida + '.json', 'w') as f:
         json.dump({'quadro': [FW, FH], 'pes': [OX, OY], 'colunas': QUADROS, 'linhas': [d[0] for d in DIRS]}, f, indent=1)
     cores = {tuple(c) for c in folha[folha[..., 3] > 0][:, :3]}
-    print('folha.png salva: %dx%d, %d cores' % (folha.shape[1], folha.shape[0], len(cores)))
+    print('%s.png salva: %dx%d, %d cores' % (saida, folha.shape[1], folha.shape[0], len(cores)))
 
 
 if __name__ == '__main__':
