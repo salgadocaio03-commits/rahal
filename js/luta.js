@@ -2,9 +2,9 @@
 // tropeço, queda e levantar. Os atributos pesam muito: habilidade decide acerto e dano; bloqueio decide quanto passa;
 // diferença grande de força atravessa a guarda. Também tem a cabeça do guarda das Correntes (IA simples).
 // Sem DOM: efeitos (faísca, som, tremida, avisos) saem pelos ganchos H.
-import { clamp, hyp, lerp } from './core.js?v=0.2.0';
-import { PARTS, WEAPONS, hurt, knockedOut, effects, train, power, refreshMax, bodyTick } from './corpo.js?v=0.2.0';
-import { blocked } from './mundo.js?v=0.2.0';
+import { clamp, hyp, lerp } from './core.js?v=0.3.0';
+import { PARTS, WEAPONS, hurt, knockedOut, effects, train, power, refreshMax, bodyTick } from './corpo.js?v=0.3.0';
+import { blocked, losClear, walkClear, findPath } from './mundo.js?v=0.3.0';
 
 const R = Math.random;
 export const DIRV = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] };
@@ -192,50 +192,132 @@ export function resolveHit(att, def, H) {
   }
 }
 
-// ---------- o guarda das Correntes ----------
-// estados: posto (parado perto do fogo), alerta, luta, volta (desistiu), caido
-export function guardTick(g, pl, dt, H, T) {
+// ---------- os guardas das Correntes ----------
+// estados: posto (parado; o sentinela cochila), ronda (anda a rota), turno (vai trocar de turno no salão),
+// investigar (ouviu algo), alerta (viu você), luta, volta (desistiu). ctx traz o mundo:
+// ctx.lit(x, y) = .45 no escuro até 1 na luz; ctx.inArea(f) = a pessoa ainda está na área do guarda
+const SEE = { cr: 70, walk: 150, run: 190 };
+export function canSee(g, pl, ctx) {
+  if (pl.ko) return false;
+  const dx = pl.x - g.x, dy = pl.y - g.y, d = hyp(dx, dy);
+  if (g.sleep) return d < 22;
+  const hunting = g.state === 'luta' || g.state === 'alerta';
+  let range = (pl.crouch || pl.crawl ? SEE.cr : pl.run ? SEE.run : SEE.walk) * (ctx && ctx.lit ? ctx.lit(pl.x, pl.y - 20) : 1);
+  if (hunting) range = Math.max(range * 1.6, 130);
+  if (d > range) return false;
+  if (g.cone && !hunting && d > 36) { const v = DIRV[g.dir]; if ((v[0] * dx + v[1] * dy) / d < .3) return false; }
+  return losClear(g.x, g.y - 20, pl.x, pl.y - 20);
+}
+// anda até um ponto, pela grade quando não dá para ir reto; devolve false se não tem como chegar
+function goTo(g, tx, ty, sp, dt, fx) {
+  const d = hyp(tx - g.x, ty - g.y); if (d < 3) return true;
+  let wx = tx, wy = ty;
+  if (!walkClear(g.x, g.y, tx, ty)) {
+    g.pathT = (g.pathT || 0) - dt;
+    if (!g.path || g.pathT <= 0 || hyp(g.pathTo[0] - tx, g.pathTo[1] - ty) > 40) { g.path = findPath(g.x, g.y, tx, ty); g.pathTo = [tx, ty]; g.pathT = .9; }
+    if (!g.path || !g.path.length) return false;
+    while (g.path.length > 1 && hyp(g.path[0][0] - g.x, g.path[0][1] - g.y) < 10) g.path.shift();
+    wx = g.path[0][0]; wy = g.path[0][1];
+  } else g.path = null;
+  const dx = wx - g.x, dy = wy - g.y, dd = hyp(dx, dy) || 1, s = sp * fx.spd * (fx.crawl ? .2 : 1);
+  if (!g.act) g.dir = dirOf(dx, dy);
+  g.moving = moveBy(g, dx / dd * Math.min(s, dd / dt), dy / dd * Math.min(s, dd / dt), dt); g.ph += dt * s * .105; g.run = sp > 90;
+  if (!g.moving) g.pathT = 0;
+  return true;
+}
+const say = (H, g, t) => { if (H.say) H.say(g, t); };
+const pickLine = (arr, g) => arr[(g.lineI = ((g.lineI || 0) + 1) % arr.length)];
+export function guardTick(g, pl, dt, H, T, ctx = {}) {
   const fx = effects(g.body);
   g.moving = false; g.run = false; g.crouch = false;
-  const dp = hyp(pl.x - g.x, pl.y - g.y), dHome = hyp(g.x - g.home.x, g.y - g.home.y), plHome = hyp(pl.x - g.home.x, pl.y - g.home.y);
-  const plDown = pl.ko;
+  const dp = hyp(pl.x - g.x, pl.y - g.y), plDown = pl.ko;
   g.cd = (g.cd || 0) - dt;
+  g.mark = '';
   if (g.ko) {
     g.koT += dt;
     if (g.koT > g.koTime) {
-      // acorda: o corpo melhorou um pouco
       for (const k in g.body.p) { const q = g.body.p[k]; q.hp = Math.max(q.hp, q.max * .5); q.dis = false; q.bleed = 0; }
       g.body.blood = Math.max(g.body.blood, .7);
-      getUp(g); g.state = dp < 160 && !plDown ? 'luta' : 'volta';
-      if (H.say) H.say(g, dp < 160 ? 'Agora você vai ver…' : 'Ugh… minha cabeça.');
+      getUp(g); g.sleep = false; g.state = dp < 160 && !plDown ? 'luta' : 'volta';
+      say(H, g, dp < 160 ? 'Agora você vai ver…' : 'Ugh… minha cabeça.');
     }
     return;
   }
   if (g.act && g.act.k !== 'atk') { g.blocking = false; return; }
-  const walk = (tx, ty, sp) => {
-    const dx = tx - g.x, dy = ty - g.y, d = hyp(dx, dy); if (d < 2) return;
-    const s = sp * fx.spd * (fx.crawl ? .2 : 1);
-    if (!g.act) g.dir = dirOf(dx, dy);
-    g.moving = moveBy(g, dx / d * s, dy / d * s, dt); g.ph += dt * s * .105; g.run = sp > 90;
-  };
+  const seen = canSee(g, pl, ctx);
+  if (seen) { g.lastSeen = [pl.x, pl.y]; g.lostT = 0; } else g.lostT = (g.lostT || 0) + dt;
+  const calm = g.state === 'posto' || g.state === 'ronda' || g.state === 'turno' || g.state === 'volta' || g.state === 'investigar';
+  // viu: alerta
+  // preso acorrentado não é fuga: o guarda dá uma bronca, confere a argola e vai embora
+  if (calm && seen && !plDown && ctx.chained && ctx.chained()) {
+    if (g.state === 'investigar' && hyp(pl.x - g.x, pl.y - g.y) < 120) { say(H, g, pickLine(['Quieto aí. Essa argola não sai.', 'Barulho de novo e você apanha.', 'Volta a cavar.'], g)); if (ctx.scold) ctx.scold(g); g.state = 'volta'; }
+  } else if (calm && seen && !plDown) {
+    g.sleep = false; g.state = 'alerta'; g.alertT = .7;
+    say(H, g, g.met ? pickLine(['Você de novo!', 'Achei você!', 'Olha quem voltou.'], g) : g.area ? 'Ei! Um preso solto!' : 'Ei! Você aí! Volta pra mina!');
+    g.met = true;
+  }
+  // ouviu: vai ver (quem dorme acorda)
+  if (g.hear && (calm || g.state === 'posto')) {
+    const h = g.hear; g.hear = null;
+    if (g.state !== 'alerta') {
+      if (g.sleep) { g.sleep = false; g.sleepT = 18 + R() * 8; say(H, g, 'Hm? Quem tá aí?'); }
+      else if (g.state !== 'investigar') say(H, g, pickLine(['Ouvi alguma coisa.', 'Quem tá aí?', 'Hm?'], g));
+      g.state = 'investigar'; g.inv = [h.x, h.y]; g.invT = 0; g.lookT = 0;
+    }
+  } else g.hear = null;
+  const homeX = g.home.x, homeY = g.home.y, dHome = hyp(g.x - homeX, g.y - homeY);
   switch (g.state) {
     case 'posto': {
-      g.dir = 'r';
-      const see = plDown ? 0 : pl.crouch ? 60 : pl.run ? 170 : 130;
-      if (dp < see) { g.state = 'alerta'; g.alertT = .7; if (H.say) H.say(g, g.met ? 'Você de novo!' : 'Ei! Você aí! Volta pra mina!'); g.met = true; }
-      else if (dHome > 6) walk(g.home.x, g.home.y, 40);
+      // o sentinela cochila e acorda; os outros olham em volta de vez em quando
+      if (g.sleeper) {
+        g.sleepT = (g.sleepT ?? 20) - dt;
+        if (g.sleepT <= 0) { g.sleep = !g.sleep; g.sleepT = g.sleep ? 28 + R() * 16 : 14 + R() * 8; if (!g.sleep) say(H, g, pickLine(['Hã… tô acordado.', '*boceja*', 'Que frio aqui embaixo.'], g)); }
+      }
+      if (dHome > 6) goTo(g, homeX, homeY, 40, dt, fx);
+      else g.dir = g.sleep ? g.homeDir || 'd' : (g.cone && Math.sin(T * .35 + g.seed) > .82 ? (Math.sin(T * .9 + g.seed) > 0 ? 'u' : 'd') : g.homeDir || 'r');
+      if (g.sleep) { g.mark = 'z'; g.crouch = true; }
+      if (g.route) g.state = 'ronda';
+      break;
+    }
+    case 'ronda': {
+      const w = g.route[g.ri % g.route.length];
+      if (g.waitT > 0) { g.waitT -= dt; g.dir = w[3] || g.dir; if (g.waitT <= 0) g.ri++; break; }
+      if (hyp(w[0] - g.x, w[1] - g.y) < 8) { if (w[2]) g.waitT = w[2]; else g.ri++; break; }
+      goTo(g, w[0], w[1], 46, dt, fx);
+      break;
+    }
+    case 'turno': {
+      // troca de turno: vai até o salão, conversa e volta para a ronda
+      const p = g.turnoPos;
+      if (hyp(p.x - g.x, p.y - g.y) > 8) goTo(g, p.x, p.y, 50, dt, fx);
+      else { g.dir = p.dir || 'l'; g.turnoT -= dt; if (g.turnoT <= 0) { g.state = 'ronda'; } }
+      break;
+    }
+    case 'investigar': {
+      g.mark = '?';
+      const [ix, iy] = g.inv; g.invT += dt;
+      const ok = hyp(ix - g.x, iy - g.y) < 14 || g.invT > 12 || !goTo(g, ix, iy, 52, dt, fx);
+      if (ok) {
+        // chegou (ou não tem como chegar): olha em volta e desiste
+        g.lookT += dt; g.dir = 'lurd'[Math.floor(g.lookT * 1.2) % 4];
+        if (g.lookT > 3.4) { g.state = 'volta'; say(H, g, pickLine(['Deve ser rato.', 'Nada. Essa mina ainda vai cair.', 'Hmpf.'], g)); }
+      }
       break;
     }
     case 'alerta':
-      g.dir = dirOf(pl.x - g.x, pl.y - g.y);
-      g.alertT -= dt; if (g.alertT <= 0) g.state = 'luta';
+      g.mark = '!'; g.dir = dirOf(pl.x - g.x, pl.y - g.y);
+      g.alertT -= dt; if (g.alertT <= 0) { g.state = 'luta'; g.fightT = 0; }
       break;
     case 'luta': {
-      if (plDown) { g.state = 'volta'; g.blocking = false; if (H.say) H.say(g, 'Fica aí. Depois eu te levo de volta.'); break; }
-      if (plHome > 330) { g.state = 'volta'; g.blocking = false; if (H.say) H.say(g, 'Vai, some daqui. Não vou correr atrás de você.'); break; }
+      g.fightT = (g.fightT || 0) + dt; if (g.fightT < 1.2) g.mark = '!';
+      if (plDown) { g.state = 'volta'; g.blocking = false; say(H, g, 'Fica aí. Depois eu te levo de volta.'); break; }
+      if (g.area ? !ctx.inArea(pl) : hyp(pl.x - homeX, pl.y - homeY) > (g.leash || 330)) {
+        g.state = 'volta'; g.blocking = false; say(H, g, g.area ? 'Pode correr. As Correntes acham você lá fora.' : 'Vai, some daqui. Não vou correr atrás de você.'); break;
+      }
+      // perdeu você de vista: vai até onde viu por último
+      if (g.lostT > 4) { g.state = 'investigar'; g.inv = g.lastSeen || [pl.x, pl.y]; g.invT = 0; g.lookT = 0; g.blocking = false; say(H, g, 'Onde você se meteu?'); break; }
       const reach = W(g).reach;
       const plAtk = pl.act && pl.act.k === 'atk' && !pl.act.hit;
-      // reage ao golpe do jogador: bloqueia ou dá um passo para trás
       if (plAtk && dp < reach + 20 && !g.act && !g.reacted) {
         g.reacted = true;
         const r = R();
@@ -245,15 +327,14 @@ export function guardTick(g, pl, dt, H, T) {
       if (!plAtk) g.reacted = false;
       if (g.blocking) { g.blockT -= dt; g.dir = dirOf(pl.x - g.x, pl.y - g.y); if (g.blockT <= 0) g.blocking = false; break; }
       if (g.act) break;
-      // cansado ou muito ferido: recua um pouco
-      if (g.stam < .15 || g.tired > 0) { walk(g.x + (g.x - pl.x), g.y + (g.y - pl.y), 45); g.dir = dirOf(pl.x - g.x, pl.y - g.y); break; }
-      if (dp > reach + 2) walk(pl.x, pl.y, dp > 120 ? 105 : 62);
-      else if (dp < reach * .55) { walk(g.x + (g.x - pl.x), g.y + (g.y - pl.y), 40); g.dir = dirOf(pl.x - g.x, pl.y - g.y); }
+      if (g.stam < .15 || g.tired > 0) { goTo(g, g.x + (g.x - pl.x), g.y + (g.y - pl.y), 45, dt, fx); g.dir = dirOf(pl.x - g.x, pl.y - g.y); break; }
+      const tx = seen ? pl.x : g.lastSeen ? g.lastSeen[0] : pl.x, ty = seen ? pl.y : g.lastSeen ? g.lastSeen[1] : pl.y;
+      if (dp > reach + 2 || !seen) { if (!goTo(g, tx, ty, dp > 120 ? 105 : 62, dt, fx) && dp > reach + 30) g.lostT += dt * 2; }
+      else if (dp < reach * .55) { goTo(g, g.x + (g.x - pl.x), g.y + (g.y - pl.y), 40, dt, fx); g.dir = dirOf(pl.x - g.x, pl.y - g.y); }
       else {
         g.dir = dirOf(pl.x - g.x, pl.y - g.y);
-        // anda de lado devagar, esperando a hora
         const sx = -(pl.y - g.y) / dp, sy = (pl.x - g.x) / dp, side = Math.sin(T * .9 + g.seed) > 0 ? 1 : -1;
-        if (g.cd > .3) { moveBy(g, sx * side * 18 * fx.spd, sy * side * 18 * fx.spd, dt); }
+        if (g.cd > .3) moveBy(g, sx * side * 18 * fx.spd, sy * side * 18 * fx.spd, dt);
         if (g.cd <= 0) {
           const heavy = R() < .3, r = R(), aim = r < .62 ? 0 : r < .85 ? -1 : 1;
           if (startAttack(g, heavy, aim, pl)) g.cd = .7 + R() * .9 + (heavy ? .3 : 0);
@@ -261,11 +342,13 @@ export function guardTick(g, pl, dt, H, T) {
       }
       break;
     }
-    case 'volta':
+    case 'volta': {
       g.blocking = false;
-      if (!plDown && dp < 60 && plHome < 300) { g.state = 'luta'; break; }
-      if (dHome > 8) walk(g.home.x, g.home.y, 50); else { g.state = 'posto'; }
+      if (!plDown && dp < 60 && seen && (g.area ? ctx.inArea(pl) : hyp(pl.x - homeX, pl.y - homeY) < 300)) { g.state = 'luta'; g.fightT = 2; break; }
+      if (g.route) { g.state = 'ronda'; break; }
+      if (dHome > 8) { if (!goTo(g, homeX, homeY, 50, dt, fx)) { g.x = homeX; g.y = homeY; } } else g.state = 'posto';
       break;
+    }
   }
   stamTick(g, dt, g.run || g.blocking);
 }

@@ -1,15 +1,15 @@
 // Rahal: desenho pela placa de vídeo (PixiJS 8).
 // Camadas do mundo: chão (pedaços) -> sombras (uma camada só) -> objetos e pessoas (ordem por y) -> partículas.
 // Por cima da tela: escuridão da noite recortada pelas luzes, cor da hora, gigantes na borda, vinheta.
-import * as PIXI from '../vendor/pixi.min.mjs?v=0.2.0';
-import { TS, MW, MH, PW, PH, CH, CPX, NCX, NCY, clamp, lerp, silhouette, canvas, hexNum } from './core.js?v=0.2.0';
-import { SPR } from './sprites.js?v=0.2.0';
-import { OBJ, BUCKET, LIGHTS, ROOFS } from './mundo.js?v=0.2.0';
-import { PCW, PCH, OX, OY, poseCanvas, quant } from './pessoa.js?v=0.2.0';
-import { GIANTS } from './lugares.js?v=0.2.0';
-import { horizonSprites } from './gigantes.js?v=0.2.0';
-import { tintAt, darkAt, sunAt } from './hora.js?v=0.2.0';
-import { OPT } from './salvar.js?v=0.2.0';
+import * as PIXI from '../vendor/pixi.min.mjs?v=0.3.0';
+import { TS, MW, MH, PW, PH, CH, CPX, NCX, NCY, clamp, lerp, silhouette, canvas, hexNum, mixNum } from './core.js?v=0.3.0';
+import { SPR } from './sprites.js?v=0.3.0';
+import { OBJ, BUCKET, LIGHTS, ROOFS } from './mundo.js?v=0.3.0';
+import { PCW, PCH, OX, OY, poseCanvas, quant } from './pessoa.js?v=0.3.0';
+import { GIANTS, MINE } from './lugares.js?v=0.3.0';
+import { horizonSprites } from './gigantes.js?v=0.3.0';
+import { tintAt, darkAt, sunAt } from './hora.js?v=0.3.0';
+import { OPT } from './salvar.js?v=0.3.0';
 
 export const RD = {
   app: null, zoom: 3, zoomTarget: 3, zoomLevels: [4, 3, 2, 1], zoomIdx: 1,
@@ -56,9 +56,12 @@ export async function initRender(el) {
   screenLayer.addChild(darkSpr, hazeSpr);
   initGiants();
   screenLayer.addChild(vigSpr);
+  // a montanha por cima dos túneis (some quando você entra) e a corrente presa ao pé
+  RD.cover = new PIXI.Sprite(TEX.monte); RD.cover.position.set(MINE.x0 * TS, MINE.y0 * TS); RD.cover.zIndex = (MINE.y1 + 1) * TS; objLayer.addChild(RD.cover);
+  RD.chainG = new PIXI.Graphics(); objLayer.addChild(RD.chainG);
   // pessoas: sprites próprios (atualizados a cada quadro)
   // chão: trabalhador e visão geral borrada por baixo enquanto o pedaço não chega
-  worker = new Worker(new URL('./chao.js?v=0.2.0', import.meta.url), { type: 'module' });
+  worker = new Worker(new URL('./chao.js?v=0.3.0', import.meta.url), { type: 'module' });
   worker.onmessage = onWorker;
   kindsReady = new Promise(res => { RD._kindsRes = res; });
   worker.postMessage({ type: 'kinds' });
@@ -67,7 +70,7 @@ export async function initRender(el) {
 }
 export const kinds = () => RD.kindsArr;
 
-const KCOL = ['#e2dbc8', '#cda672', '#8e7458', '#45413c', '#8a857a', '#6e5a4c', '#a8805a', '#b07a4e'];
+const KCOL = ['#e2dbc8', '#cda672', '#8e7458', '#45413c', '#8a857a', '#6e5a4c', '#a8805a', '#b07a4e', '#241c16', '#5c5246'];
 function onWorker(e) {
   const m = e.data;
   if (m.type === 'kinds') {
@@ -247,8 +250,8 @@ function updateLights(dark, tint, T) {
     if (L.k === 'vermelha') { if (Math.sin(T * 3) < .2) continue; }
     place(L.x, L.y, r, L.c, true);
   }
-  // o próprio jogador enxerga um pouco em volta (lua)
-  if (RD.playerLight) place(RD.playerLight.x, RD.playerLight.y - 20, 80, 0x3a4664, false);
+  // o próprio jogador enxerga um pouco em volta (lua lá fora; na mina, o resto de luz que chega)
+  if (RD.playerLight) place(RD.playerLight.x, RD.playerLight.y - 20, RD.under > .5 ? 64 : 80, RD.under > .5 ? 0x3a3430 : 0x3a4664, false);
   app.renderer.render({ container: darkCont, target: darkRT, clear: true, clearColor: amb });
 }
 
@@ -290,20 +293,39 @@ export function render(st, T) {
   if (shadowSpr.visible) {
     shadowCont.position.set(-vx, -vy);
     app.renderer.render({ container: shadowCont, target: shadowRT, clear: true });
-    shadowSpr.position.set(vx, vy); shadowSpr.alpha = sun.alpha;
+    shadowSpr.position.set(vx, vy); shadowSpr.alpha = sun.alpha * (1 - (st.under || 0));
   }
+  // montanha e corrente
+  RD.cover.alpha = 1 - (st.under || 0); RD.cover.visible = RD.cover.alpha > .01;
+  drawChain(st.chain);
   // coisas que se mexem (bolas de feno) com sombra redonda
   syncDyn(st.dyn || []);
   // partículas
   syncParticles(st.parts);
-  // luz, cor da hora e névoa
-  const dark = darkAt(st.hour);
+  // luz, cor da hora e névoa (debaixo da terra é sempre quase noite)
+  const under = st.under || 0;
+  RD.under = under;
+  const dark = Math.max(darkAt(st.hour), under * .9);
   RD.playerLight = st.player;
-  updateLights(dark, tintAt(st.hour), T);
-  hazeSpr.visible = OPT.poeira && OPT.efx !== 'leve'; hazeSpr.alpha = (.13 + .07 * wind) * (1 - dark);
+  updateLights(dark, under > 0 ? mixNum(tintAt(st.hour), 0xd0c8c0, under) : tintAt(st.hour), T);
+  hazeSpr.visible = OPT.poeira && OPT.efx !== 'leve'; hazeSpr.alpha = (.13 + .07 * wind) * (1 - dark) * (1 - under);
   vigSpr.visible = OPT.vinheta && OPT.efx !== 'leve';
   updateGiants(st.camX, st.camY, clamp(dark * 1.6, 0, 1), T);
+  for (const g of GS) g.c.alpha *= 1 - under;
   app.renderer.render(app.stage);
+}
+// corrente: elos de ferro da argola na parede até o tornozelo, caindo um pouco quando está frouxa
+function drawChain(c) {
+  const g = RD.chainG; g.clear();
+  if (!c) { g.visible = false; return; }
+  g.visible = true;
+  const dx = c.x1 - c.x0, dy = c.y1 - c.y0, d = Math.hypot(dx, dy), n = Math.max(3, Math.ceil(d / 3)), sag = Math.max(0, (c.len - d) * .45);
+  g.rect(Math.round(c.x0) - 2, Math.round(c.y0) - 2, 5, 4).fill(0x2a2a2e); g.rect(Math.round(c.x0) - 1, Math.round(c.y0) - 2, 3, 1).fill(0x9a9aa0);
+  for (let i = 1; i <= n; i++) {
+    const t = i / n, x = Math.round(c.x0 + dx * t), y = Math.round(c.y0 + dy * t + Math.sin(t * Math.PI) * sag);
+    g.rect(x, y, 2, 2).fill(i % 2 ? 0x55555c : 0x74747a); g.rect(x, y, 1, 1).fill(0xa8a8ae);
+  }
+  g.zIndex = Math.max(c.y0, c.y1) + 1;
 }
 function setShadow(s, x, y, sun) {
   const L = Math.hypot(sun.skx, sun.sky);

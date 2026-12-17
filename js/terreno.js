@@ -1,10 +1,10 @@
 // Rahal: o chão. kindAt diz o tipo de chão em cada pixel; paintChunk pinta um pedaço de 512x512 pixel por pixel.
 // Sem DOM: roda no trabalhador (chao.js) e também no jogo (para passos, poeira e colocação de objetos).
-import { TS, MW, MH, PW, PH, CPX, hash, fb, cell, hex, clamp } from './core.js?v=0.2.0';
-import { roadY, ROAD_X0, TRAILS, BUILDINGS, PLAZA, YARD, rockAt } from './lugares.js?v=0.2.0';
+import { TS, MW, MH, PW, PH, CPX, hash, fb, cell, hex, clamp } from './core.js?v=0.3.0';
+import { roadY, ROAD_X0, TRAILS, BUILDINGS, PLAZA, YARD, rockAt, mineTile, RAIL } from './lugares.js?v=0.3.0';
 
-export const K = { SAL: 0, AREIA: 1, CASC: 2, ASF: 3, CONC: 4, ROCHA: 5, TERRA: 6, PISO: 7 };
-export const KNAME = ['sal', 'areia', 'cascalho', 'asfalto', 'concreto', 'rocha', 'terra batida', 'piso'];
+export const K = { SAL: 0, AREIA: 1, CASC: 2, ASF: 3, CONC: 4, ROCHA: 5, TERRA: 6, PISO: 7, PEDRA: 8, MINA: 9 };
+export const KNAME = ['sal', 'areia', 'cascalho', 'asfalto', 'concreto', 'rocha', 'terra batida', 'piso', 'parede da mina', 'chão da mina'];
 
 // trilhas pré-calculadas em pixels, com caixa de contorno para descartar rápido
 const TR = TRAILS.map(t => {
@@ -32,6 +32,8 @@ export function trailDist(px, py) {
 const BPX = BUILDINGS.map(b => ({ x0: b.x0 * TS, y0: b.y0 * TS, x1: (b.x1 + 1) * TS, y1: (b.y1 + 1) * TS, mat: b.mat }));
 
 export function kindAt(px, py) {
+  const mt = mineTile(Math.floor(px / TS), Math.floor(py / TS));
+  if (mt >= 0) return mt === 0 ? K.PEDRA : K.MINA;
   for (const b of BPX) if (px >= b.x0 && px < b.x1 && py >= b.y0 && py < b.y1) return b.mat === 'zinco' ? K.CONC : K.PISO;
   const n = fb(px * .02, py * .02);
   // estrada velha
@@ -76,7 +78,14 @@ const P = {
   ROCK: ['#6e5a4c', '#5e4c40', '#806a58', '#4a3c32', '#947c66'].map(hex),
   DIRT: ['#a8805a', '#9a744e', '#b68e66', '#86643e'].map(hex),
   FLOOR: ['#b07a4e', '#a06c42', '#c08a5a', '#7e5434'].map(hex),
+  // dentro da mina: o alto das paredes quase preto, a face da pedra com veios de sal, o chão cinza-sal
+  TOP: ['#241c16', '#2c231c', '#1c1612', '#342a22'].map(hex),
+  FACE: ['#5a4a3e', '#4a3c32', '#6a584a', '#3a2e26', '#7a6656'].map(hex),
+  MF: ['#5c5246', '#544a40', '#665a4c', '#4a4138', '#8a8070'].map(hex),
+  RAILM: hex('#7a7a80'), RAILH: hex('#a8a8ae'), SLEEP: hex('#4a3020'),
 };
+// o chão da mina sob a ponta de uma parede (para pintar a face da pedra e a sombra no pé dela)
+const wallAt = (tx, ty) => mineTile(tx, ty) === 0;
 
 // pinta o pedaço (cx, cy): devolve RGBA de CPX x CPX
 export function paintChunk(cx, cy) {
@@ -117,6 +126,40 @@ export function paintChunk(cx, cy) {
           if (h > .992) c = P.SALT[2];
         } else if (k === K.TERRA) {
           c = P.DIRT[n < .4 ? 1 : n > .63 ? 2 : h < .5 ? 0 : 1]; if (h > .985) c = P.GRV[2]; if (h < .01) c = P.DIRT[3];
+        } else if (k === K.PEDRA) {
+          const tx = Math.floor(wx / TS), ty = Math.floor(wy / TS), ly = wy - ty * TS;
+          const below = mineTile(tx, ty + 1) > 0;
+          if (below && ly >= 12) {
+            // face da pedra virada para o túnel: camadas, veios de sal e o pé escuro
+            const st = Math.floor((ly + fb(wx * .08, wy * .02) * 6) / 5);
+            c = P.FACE[(st + (h < .3 ? 1 : 0)) % 4];
+            if (ly < 14) c = P.FACE[4];
+            if (fb(wx * .05 + 3, ly * .3) > .72) c = P.SALT[2];
+            if (ly >= 30) c = P.TOP[2];
+          } else {
+            const e = cell(wx, wy, 22, 17);
+            c = P.TOP[n < .4 ? 1 : n > .62 ? 3 : 0];
+            if (e < 1.2) c = P.TOP[2];
+            // beira da parede: um pouco mais clara, como pedra lascada
+            const lx = wx - tx * TS;
+            if ((!wallAt(tx - 1, ty) && mineTile(tx - 1, ty) > 0 && lx < 2) || (mineTile(tx + 1, ty) > 0 && lx > 29) || (mineTile(tx, ty - 1) > 0 && ly < 2)) c = P.FACE[1];
+          }
+        } else if (k === K.MINA) {
+          const tx = Math.floor(wx / TS), ty = Math.floor(wy / TS), lx = wx - tx * TS, ly = wy - ty * TS;
+          c = P.MF[n < .38 ? 1 : n > .63 ? 2 : h < .5 ? 0 : 1];
+          if (cell(wx, wy, 18, 23) < 1) c = P.MF[3];
+          if (h > .985) c = P.MF[4];
+          // sombra no pé das paredes e cascalho junto delas
+          if (wallAt(tx, ty - 1) && ly < 5) c = ly < 3 ? P.TOP[2] : P.MF[3];
+          else if ((wallAt(tx - 1, ty) && lx < 3) || (wallAt(tx + 1, ty) && lx > 28)) c = h < .5 ? P.MF[3] : P.FACE[3];
+          // fresta: chão cheio de pedrinhas soltas
+          if (mineTile(tx, ty) === 2 && hash(wx >> 2, wy >> 2) < .3) c = P.FACE[hash(wx >> 2, (wy >> 2) + 9) < .5 ? 0 : 2];
+          // trilho do carrinho
+          if (wx >= RAIL.x0 && wx < RAIL.x1) {
+            const dy = wy - RAIL.y;
+            if (dy >= -14 && dy <= 13 && (wx % 14) < 4) c = P.SLEEP;
+            if (dy === -10 || dy === 10) c = P.RAILM; else if (dy === -11 || dy === 9) c = P.RAILH;
+          }
         } else {
           // piso de barro em lajotas
           const lx = wx % 16, ly = wy % 16, row = Math.floor(wy / 16);

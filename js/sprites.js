@@ -1,6 +1,7 @@
 // Rahal: arte feita em código. Cada desenho é feito uma vez num canvas ("crisp": paleta presa e contorno escuro)
 // e depois vira textura do PixiJS em render.js. Os primeiros vêm do protótipo da Terra Firme.
-import { TS, lerp, crisp, sh, Rng, canvas, RUST, METAL, CONC, BONE, WOOD, MUD, ROCK, CLOTH } from './core.js?v=0.2.0';
+import { TS, lerp, crisp, sh, Rng, canvas, hex, hash, fb, cell, RUST, METAL, CONC, BONE, WOOD, MUD, ROCK, CLOTH } from './core.js?v=0.3.0';
+import { MINE, mineTile } from './lugares.js?v=0.3.0';
 
 export const SPR = {};       // nome -> canvas
 let R = new Rng(7);
@@ -189,8 +190,8 @@ function mkMine() {
     g.fillStyle = WOOD[2]; g.fillRect(104, 104, 12, 86); g.fillRect(184, 104, 12, 86); g.fillRect(98, 98, 104, 12);
     g.fillStyle = WOOD[3]; g.fillRect(104, 104, 3, 86); g.fillRect(184, 104, 3, 86); g.fillRect(98, 98, 104, 3);
     g.fillStyle = WOOD[1]; g.fillRect(98, 108, 104, 2);
-    // desabamento: pedras na entrada e uma fresta
-    for (let i = 0; i < 9; i++) { const x = rnd(120, 180), y = rnd(140, 186), r = rnd(6, 13); g.fillStyle = ROCK[2]; g.beginPath(); g.ellipse(x, y, r, r * .7, 0, 0, 6.283); g.fill(); g.fillStyle = ROCK[4]; g.fillRect(x - r * .4, y - r * .4, r * .5, 2); }
+    // pedras soltas dos lados da entrada (o caminho do meio fica livre: é por onde os guardas passam)
+    for (let i = 0; i < 6; i++) { const x = i < 3 ? rnd(116, 128) : rnd(172, 184), y = rnd(160, 186), r = rnd(4, 8); g.fillStyle = ROCK[2]; g.beginPath(); g.ellipse(x, y, r, r * .7, 0, 0, 6.283); g.fill(); g.fillStyle = ROCK[4]; g.fillRect(x - r * .4, y - r * .4, r * .5, 2); }
     // correntes penduradas
     g.strokeStyle = METAL[2]; g.lineWidth = 2; for (const x of [120, 178]) for (let y = 112; y < 150; y += 5) { g.beginPath(); g.ellipse(x, y, 2, 3, 0, 0, 6.283); g.stroke(); }
     // placa
@@ -335,6 +336,133 @@ function mkClubItem() {
 }
 function mkBones() { return crisp(30, 14, g => { g.strokeStyle = BONE[3]; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(2, 10); g.lineTo(18, 6); g.stroke(); g.beginPath(); g.moveTo(12, 12); g.lineTo(27, 10); g.stroke(); g.fillStyle = BONE[4]; g.beginPath(); g.ellipse(24, 5, 5, 4, 0, 0, 6.283); g.fill(); g.fillStyle = BONE[0]; g.fillRect(22, 4, 2, 2); }, [BONE]); }
 
+// ---------- a mina por dentro (Etapa 3) ----------
+// a montanha vista de cima: cobre os túneis quando você está do lado de fora
+export function mkMountain() {
+  const W = (MINE.x1 - MINE.x0 + 1) * TS, H = (MINE.y1 - MINE.y0 + 1) * TS, FACE = 40;
+  const c = canvas(W, H), g = c.getContext('2d'), id = g.createImageData(W, H), d = id.data;
+  const RK = ROCK.map(hex), SALT = hex('#e2dccb'), DARK = hex('#140e0a'), SL = hex('#2a1e16');
+  const ox = MINE.x0 * TS, oy = MINE.y0 * TS;
+  // meio da fresta de saída (os tiles baixos na última fileira do bloco)
+  let cx0 = 1e9, cx1 = -1e9; for (let tx = MINE.x0; tx <= MINE.x1; tx++) if (mineTile(tx, MINE.y1) === 2) { cx0 = Math.min(cx0, tx); cx1 = Math.max(cx1, tx); }
+  const crackX = (cx0 + cx1 + 1) / 2 * TS;
+  const alt = (x, y) => fb(x * .006, y * .006) * .75 + fb(x * .025 + 9, y * .025) * .25;
+  const mask = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    // bordas irregulares no norte, oeste e leste
+    const wx = ox + x, wy = oy + y, nE = fb(wx * .03, wy * .03) * 14;
+    if (y < 4 + nE || x < 4 + fb(wx * .03 + 5, wy * .03) * 14 || x > W - 5 - fb(wx * .03 + 11, wy * .03) * 14) continue;
+    mask[y * W + x] = 1;
+  }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const o = (y * W + x) * 4; if (!mask[y * W + x]) continue;
+    const wx = ox + x, wy = oy + y, fy = y - (H - FACE);
+    let col;
+    if (fy >= 0) {
+      // paredão do sul: camadas de rocha e sal, mais escuro embaixo
+      const st = Math.floor((fy + fb(wx * .05, wy * .01) * 9) / 6);
+      col = RK[[3, 2, 4, 2, 1][st % 5]];
+      if (fb(wx * .04 + 7, fy * .25) > .7) col = SALT;
+      if (fy > FACE - 8) col = RK[fy > FACE - 3 ? 0 : 1];
+      // fresta na encosta (a saída do túnel velho) e a passagem da boca
+      const crack = Math.abs(wx - crackX) < 13 + fb(wy * .12, 2) * 9;
+      if (crack && fy > 4 + fb(wx * .2, 3) * 8) col = fy > FACE - 10 ? SL : DARK;
+    } else {
+      // topo da montanha: relevo com luz vindo do alto à esquerda
+      const a = alt(wx, wy), sl = alt(wx - 3, wy - 3) - a;
+      let k = 2 + Math.round(sl * 60 + (a - .5) * 3);
+      k = Math.max(0, Math.min(5, k));
+      col = RK[k];
+      const e = cell(wx, wy, 34, 41); if (e < 1.3) col = RK[Math.max(0, k - 2)];
+      if (Math.abs(fb(wx * .004 + 2, wy * .004) - .5) < .0035) col = RK[Math.min(5, k + 2)];  // veios finos, sem parecer trilha
+      if (hash(wx >> 1, wy >> 1) > .995) col = SALT;
+      // sombra que o paredão joga logo atrás da beira
+      if (fy > -6) col = RK[1];
+    }
+    d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255;
+  }
+  // contorno escuro onde a montanha termina
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (!mask[y * W + x]) continue;
+    const edge = x === 0 || y === 0 || x === W - 1 || !mask[y * W + x - 1] || !mask[y * W + x + 1] || !mask[(y - 1) * W + x];
+    if (edge) { const o = (y * W + x) * 4; d[o] = 34; d[o + 1] = 24; d[o + 2] = 16; }
+  }
+  g.putImageData(id, 0, 0);
+  // pedregulhos no alto
+  seed(77);
+  for (let i = 0; i < 26; i++) {
+    const x = rnd(40, W - 40), y = rnd(40, H - FACE - 30), r = rnd(6, 16);
+    if (!mask[Math.floor(y) * W + Math.floor(x)]) continue;
+    g.fillStyle = ROCK[0]; g.beginPath(); g.ellipse(x + 3, y + 3, r, r * .7, 0, 0, 6.283); g.fill();
+    g.fillStyle = ROCK[2]; g.beginPath(); g.ellipse(x, y, r, r * .7, 0, 0, 6.283); g.fill();
+    g.fillStyle = ROCK[4]; g.beginPath(); g.ellipse(x - r * .3, y - r * .3, r * .4, r * .25, 0, 0, 6.283); g.fill();
+  }
+  return c;
+}
+// lampião pendurado num poste de escora
+function mkMineLamp() {
+  return crisp(24, 52, g => {
+    g.fillStyle = WOOD[1]; g.fillRect(4, 2, 5, 50); g.fillStyle = WOOD[3]; g.fillRect(4, 2, 1, 50); g.fillRect(2, 2, 20, 3);
+    g.fillStyle = METAL[1]; g.fillRect(16, 5, 1, 6); g.fillStyle = METAL[2]; g.fillRect(13, 11, 8, 11); g.fillStyle = '#f2c870'; g.fillRect(15, 13, 4, 7); g.fillStyle = '#fff0b0'; g.fillRect(16, 14, 2, 3); g.fillStyle = METAL[3]; g.fillRect(13, 11, 8, 2);
+  }, [WOOD, METAL, ['#f2c870', '#fff0b0']]);
+}
+// entulho do desabamento
+function mkRubble(v) {
+  seed(140 + v);
+  const W = v ? 70 : 44, H = v ? 34 : 24;
+  return crisp(W, H, g => {
+    for (let i = 0; i < (v ? 16 : 9); i++) {
+      const x = rnd(6, W - 6), y = rnd(H * .45, H - 4), r = rnd(3, v ? 11 : 8);
+      g.fillStyle = ROCK[1]; g.beginPath(); g.ellipse(x, y, r, r * .7, rnd(-.5, .5), 0, 6.283); g.fill();
+      g.fillStyle = ROCK[3]; g.beginPath(); g.ellipse(x - r * .25, y - r * .25, r * .55, r * .35, 0, 0, 6.283); g.fill();
+      if (i % 4 === 0) { g.fillStyle = '#e2dccb'; g.fillRect(x - 1, y - r * .5, 3, 2); }
+    }
+    g.fillStyle = WOOD[2]; g.save(); g.translate(W * .5, H * .55); g.rotate(v ? -.35 : .5); g.fillRect(-W * .3, -2, W * .6, 4); g.fillStyle = WOOD[3]; g.fillRect(-W * .3, -2, W * .6, 1); g.restore();
+  }, [ROCK, WOOD, ['#e2dccb']]);
+}
+// escora de madeira na face da pedra
+function mkBeam() {
+  return crisp(40, 46, g => {
+    g.fillStyle = WOOD[1]; g.fillRect(3, 4, 6, 42); g.fillRect(31, 4, 6, 42); g.fillRect(0, 0, 40, 7);
+    g.fillStyle = WOOD[3]; g.fillRect(3, 4, 2, 42); g.fillRect(31, 4, 2, 42); g.fillRect(0, 0, 40, 2);
+    g.fillStyle = WOOD[0]; g.fillRect(0, 6, 40, 1); g.fillStyle = METAL[2]; g.fillRect(5, 3, 2, 2); g.fillRect(33, 3, 2, 2);
+  }, [WOOD, METAL]);
+}
+// carrinho de sal no trilho
+function mkCart() {
+  return crisp(40, 30, g => {
+    g.fillStyle = RUST[1]; g.fillRect(2, 8, 36, 16); g.fillStyle = RUST[3]; g.fillRect(2, 8, 36, 3); g.fillStyle = RUST[2]; g.fillRect(4, 13, 32, 2);
+    g.fillStyle = '#efe9da'; g.beginPath(); g.ellipse(20, 8, 16, 6, 0, 0, 6.283); g.fill(); g.fillStyle = '#cfc5ae'; g.fillRect(10, 8, 22, 2);
+    g.fillStyle = METAL[0]; for (const x of [9, 31]) { g.beginPath(); g.ellipse(x, 25, 4, 4, 0, 0, 6.283); g.fill(); }
+  }, [RUST, METAL, ['#efe9da', '#cfc5ae']]);
+}
+// picareta caída no chão
+function mkPickItem() {
+  return crisp(30, 16, g => {
+    g.fillStyle = WOOD[1]; g.fillRect(2, 8, 22, 3); g.fillStyle = WOOD[3]; g.fillRect(2, 8, 22, 1);
+    g.fillStyle = METAL[1]; g.beginPath(); g.moveTo(22, 1); g.quadraticCurveTo(26, 8, 22, 15); g.lineTo(25, 15); g.quadraticCurveTo(29, 8, 25, 1); g.fill();
+    g.fillStyle = METAL[4]; g.fillRect(24, 3, 1, 9);
+  }, [WOOD, METAL]);
+}
+// duas picaretas largadas no chão (enfeite)
+function mkPicks() {
+  return crisp(34, 20, g => {
+    for (const [x, y, a] of [[8, 12, -.3], [14, 16, .25]]) {
+      g.save(); g.translate(x, y); g.rotate(a);
+      g.fillStyle = WOOD[1]; g.fillRect(0, -1, 20, 3); g.fillStyle = WOOD[3]; g.fillRect(0, -1, 20, 1);
+      g.fillStyle = METAL[1]; g.beginPath(); g.moveTo(18, -7); g.quadraticCurveTo(22, 0, 18, 7); g.lineTo(21, 7); g.quadraticCurveTo(25, 0, 21, -7); g.fill();
+      g.restore();
+    }
+  }, [WOOD, METAL]);
+}
+// sino da troca de turno
+function mkBell() {
+  return crisp(26, 58, g => {
+    g.fillStyle = WOOD[1]; g.fillRect(4, 6, 4, 52); g.fillRect(4, 6, 20, 4); g.fillStyle = WOOD[3]; g.fillRect(4, 6, 1, 52);
+    g.fillStyle = RUST[3]; g.beginPath(); g.moveTo(14, 11); g.lineTo(22, 11); g.lineTo(24, 22); g.lineTo(12, 22); g.fill(); g.fillStyle = RUST[5]; g.fillRect(15, 12, 2, 9); g.fillStyle = METAL[0]; g.fillRect(17, 22, 2, 3);
+  }, [WOOD, RUST, METAL]);
+}
+
 // ---------- gera tudo ----------
 export function buildSprites() {
   SPR.ant = mkAntenna(); SPR.tower = mkTower(); SPR.truck = mkTruck(false); SPR.truck2 = mkTruck(true); SPR.ribs = mkRibs();
@@ -350,6 +478,8 @@ export function buildSprites() {
   for (let v = 0; v < 4; v++) SPR['stall' + v] = mkStall(v);
   SPR.lamp = mkLamp(); SPR.pots = mkPots(); SPR.deadtree = mkDeadTree(); SPR.firepit = mkFirepit(); SPR.table = mkTable();
   SPR.porrete = mkClubItem();
+  SPR.monte = mkMountain(); SPR.mlamp = mkMineLamp(); SPR.entulho0 = mkRubble(0); SPR.entulho1 = mkRubble(1); SPR.escora = mkBeam();
+  SPR.carrinho = mkCart(); SPR.picareta = mkPickItem(); SPR.sino = mkBell(); SPR.picks = mkPicks();
   SPR.rugR = mkRug('#8a2e22'); SPR.rugB = mkRug('#3e6a6e'); SPR.bones = mkBones(); SPR.tumble = mkTumble();
   return SPR;
 }

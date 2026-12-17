@@ -1,11 +1,12 @@
 // Rahal: monta o mundo da Fase 1 (objetos, prédios, luzes, colisão). Os objetos ficam guardados por pedaço;
 // render.js só cria os sprites dos pedaços perto da câmera.
-import { TS, MW, MH, CH, NCX, NCY, Rng, hash, hyp } from './core.js?v=0.2.0';
-import { kindAt, K } from './terreno.js?v=0.2.0';
-import { roadY, BUILDINGS, PLAZA, MESA, BARRIER_X, START } from './lugares.js?v=0.2.0';
-import { SPR, mkRoof } from './sprites.js?v=0.2.0';
+import { TS, MW, MH, CH, NCX, NCY, Rng, hash, hyp } from './core.js?v=0.3.0';
+import { kindAt, K } from './terreno.js?v=0.3.0';
+import { roadY, BUILDINGS, PLAZA, MESA, BARRIER_X, START, MINE, mineTile, inMineBlock, DOORWAY } from './lugares.js?v=0.3.0';
+import { SPR, mkRoof } from './sprites.js?v=0.3.0';
 
 export const solid = new Uint8Array(MW * MH);
+export const low = new Uint8Array(MW * MH);   // fresta baixa: só passa agachado (os guardas não passam)
 export const OBJ = [];                       // todos os objetos desenháveis
 export const BUCKET = Array.from({ length: NCX * NCY }, () => []);
 export const LIGHTS = [];                    // luzes que acendem à noite
@@ -54,14 +55,54 @@ function building(b) {
   return B;
 }
 
+// ---------- dentro da mina ----------
+const ML = (x, y, r) => put('mlamp', T(x), T(y), { cast: false, light: { r, c: 0xffb868, dy: 34, k: 'mina' } });
+function buildMineInside() {
+  const P = (s, x, y, o = {}) => put(s, T(x), T(y), Object.assign({ cast: false }, o));
+  // galeria do sal: onde os presos cavam. O desabamento derrubou a parede do sul e abriu a fresta
+  ML(15, 22.9, 130);
+  P('escora', 10.4, 23.12); P('escora', 19.2, 23.12); P('escora', 9.2, 25.12);
+  P('entulho1', 9.6, 30.7, { solid: [9, 30, 1, 1] }); P('entulho0', 13.1, 30.6); P('entulho0', 12.7, 29.2); P('entulho0', 8.6, 31.0);
+  P('carrinho', 18.6, 29.6, { solid: [18, 29, 2, 1] });
+  P('picks', 16.8, 30.3);
+  // túnel principal com trilho e a encruzilhada
+  P('escora', 23.6, 26.12); P('escora', 27.2, 26.12);
+  P('carrinho', 25, 27.25, { solid: [24, 26, 2, 1] });
+  ML(30.5, 24.3, 110);
+  P('crate', 32.6, 24.6); put('drumB', T(33.3), T(28.8), { cast: false, solid: [33, 28, 1, 1] });
+  // depósito
+  P('shelf', 36.2, 23.08); P('crate', 35.6, 24.1); P('crate', 36.9, 24.3); put('drumR', T(37.3), T(26.4), { cast: false, solid: [37, 25, 1, 2] });
+  INTER.push({ id: 'trapos', x: T(36.6), y: T(24.9), r: 30, label: 'Revirar a caixa' });
+  // corredor do sul
+  ML(32.6, 36.4, 95);
+  // salão dos guardas: lado oeste iluminado (mesa e fogo), lado leste no escuro
+  ML(27.4, 43.15, 160);
+  P('sino', 25.6, 43.12);
+  P('table', 27.1, 47.4, { solid: [26, 47, 2, 1] });
+  P('cot', 25.7, 50.6, { solid: [25, 49, 1, 2] });
+  put('firepit', T(28.4), T(50.3), { cast: false, light: { r: 90, c: 0xff8a3a, dy: 6, k: 'fogo' } });
+  P('escora', 34.6, 43.12); P('crate', 35.5, 43.7, { solid: [35, 43, 1, 1] }); P('crate', 36.4, 44.5, { solid: [36, 44, 1, 1] });
+  put('drumB', T(35.9), T(50.6), { cast: false, solid: [35, 50, 1, 1] }); P('pots', 26.6, 44.3);
+  // saída para a boca
+  ML(34.75, 54.5, 90);
+  // corredor do oeste e túnel velho (escuros: a ronda traz a lanterna)
+  P('escora', 18.4, 46.12); P('entulho0', 10.7, 49.6); P('bones', 9.6, 53.3); P('entulho1', 9.3, 40.7); P('picks', 11.1, 44.2);
+}
+
 // ---------- montagem ----------
 export function buildWorld() {
   const R = new Rng(1234);
   // estrada velha: lugares no lugar certo em relação à curva
   const rAt = tx => roadY(T(tx)) / TS;
 
-  // ---- Mina das Correntes (só a boca, por fora; o desabamento fecha a entrada) ----
-  put('mine', T(34), T(62), { ay: 189, tall: true, solid: [29, 57, 10, 6] });
+  // ---- Mina das Correntes: a montanha, os túneis cavados e a boca (aberta no meio) ----
+  for (let ty = MINE.y0; ty <= MINE.y1; ty++) for (let tx = MINE.x0; tx <= MINE.x1; tx++) {
+    const m = mineTile(tx, ty);
+    if (m === 0) solid[ty * MW + tx] = 1; else if (m === 2) low[ty * MW + tx] = 1;
+  }
+  put('mine', T(34), T(62), { ay: 189, tall: true });
+  setSolid(29, 57, DOORWAY.x0 - 29, 6); setSolid(DOORWAY.x1 + 1, 57, 38 - DOORWAY.x1, 6);
+  buildMineInside();
   put('drumR', T(39.2), T(61.4), { solid: [39, 60, 1, 2] });
   put('crate', T(40.4), T(60.8));
   put('lamp', T(29.6), T(62.6), { light: { r: 90, c: 0xffb060, dy: 54, k: 'lampiao' } });
@@ -142,7 +183,7 @@ export function buildWorld() {
 
   // ---- espalhados: capim seco, pedras, ossos, tambores ----
   for (let ty = 2; ty < MH - 2; ty++) for (let tx = 2; tx < MW - 2; tx++) {
-    if (solid[ty * MW + tx]) continue;
+    if (solid[ty * MW + tx] || inMineBlock(tx, ty) || (tx >= 7 && tx <= 14 && ty >= 57 && ty <= 62) || (tx >= 31 && tx <= 36 && ty >= 57 && ty <= 64)) continue;
     const px = T(tx) + 16, py = T(ty) + 16, k = kindAt(px, py), h = hash(tx * 7 + 3, ty * 13 + 1);
     if (k === K.ASF || k === K.CONC || k === K.PISO || k === K.TERRA) continue;
     const pT = k === K.AREIA ? .05 : k === K.CASC ? .07 : k === K.ROCHA ? .025 : .008;
@@ -161,13 +202,53 @@ export function buildWorld() {
   return { start: START };
 }
 
-// colisão: pontos do pé contra a grade
-export function blocked(x, y, r = 6) {
+// colisão: pontos do pé contra a grade. lowOk: está agachado (passa pela fresta baixa)
+export function blocked(x, y, r = 6, lowOk = false) {
   for (const [a, b] of [[-r, 0], [r, 0], [0, -3], [0, 3]]) {
     const tx = Math.floor((x + a) / TS), ty = Math.floor((y + b) / TS);
     if (isSolidT(tx, ty)) return true;
+    if (!lowOk && low[ty * MW + tx]) return true;
   }
   return false;
+}
+export const isLowT = (tx, ty) => tx >= 0 && ty >= 0 && tx < MW && ty < MH && low[ty * MW + tx] === 1;
+// linha de visão: a rocha esconde, a fresta baixa não
+export function losClear(x0, y0, x1, y1) {
+  const d = hyp(x1 - x0, y1 - y0), n = Math.ceil(d / 8);
+  for (let i = 1; i < n; i++) { const t = i / n; if (isSolidT(Math.floor((x0 + (x1 - x0) * t) / TS), Math.floor((y0 + (y1 - y0) * t) / TS))) return false; }
+  return true;
+}
+// dá para andar em linha reta (com a largura do corpo)?
+export function walkClear(x0, y0, x1, y1, r = 7) {
+  const d = hyp(x1 - x0, y1 - y0), n = Math.ceil(d / 6);
+  for (let i = 1; i <= n; i++) { const t = i / n; if (blocked(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, r)) return false; }
+  return true;
+}
+// caminho pela grade (busca em largura numa janela em volta dos dois pontos); devolve pontos em pixels ou null
+export function findPath(x0, y0, x1, y1, maxNodes = 7000) {
+  const sx = Math.floor(x0 / TS), sy = Math.floor(y0 / TS), ex = Math.floor(x1 / TS), ey = Math.floor(y1 / TS);
+  const bx0 = Math.max(0, Math.min(sx, ex) - 14), by0 = Math.max(0, Math.min(sy, ey) - 14), bx1 = Math.min(MW - 1, Math.max(sx, ex) + 14), by1 = Math.min(MH - 1, Math.max(sy, ey) + 14);
+  const bw = bx1 - bx0 + 1, bh = by1 - by0 + 1, prev = new Int32Array(bw * bh).fill(-1);
+  const free = (tx, ty) => tx >= bx0 && ty >= by0 && tx <= bx1 && ty <= by1 && !isSolidT(tx, ty) && !isLowT(tx, ty);
+  if (!free(ex, ey)) return null;
+  const q = [(sy - by0) * bw + sx - bx0]; prev[q[0]] = q[0];
+  let found = false, n = 0;
+  for (let h = 0; h < q.length && n < maxNodes; h++, n++) {
+    const i = q[h], tx = i % bw + bx0, ty = (i / bw | 0) + by0;
+    if (tx === ex && ty === ey) { found = true; break; }
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = tx + a, ny = ty + b; if (!free(nx, ny)) continue;
+      const j = (ny - by0) * bw + nx - bx0; if (prev[j] >= 0) continue; prev[j] = i; q.push(j);
+    }
+  }
+  if (!found) return null;
+  const pts = []; let i = (ey - by0) * bw + ex - bx0;
+  while (prev[i] !== i) { pts.push([(i % bw + bx0) * TS + 16, ((i / bw | 0) + by0) * TS + 16]); i = prev[i]; }
+  pts.reverse(); if (pts.length) pts[pts.length - 1] = [x1, y1]; else pts.push([x1, y1]);
+  // puxa a corda: pula pontos quando dá para ir reto
+  const out = []; let cx = x0, cy = y0, k = 0;
+  while (k < pts.length) { let far = k; for (let j = pts.length - 1; j > k; j--) if (walkClear(cx, cy, pts[j][0], pts[j][1])) { far = j; break; } out.push(pts[far]); cx = pts[far][0]; cy = pts[far][1]; k = far + 1; }
+  return out;
 }
 // limite do mapa da Fase 1, com o motivo
 export const LIMIT = { x0: T(5), x1: T(BARRIER_X + 2), y0: T(5), y1: T(MH - 6) };
@@ -180,6 +261,6 @@ export function limitReason(x, y) {
 }
 export function nearInter(x, y) {
   let best = null, bd = 1e9;
-  for (const it of INTER) { const d = hyp(x - it.x, y - it.y); if (d < it.r && d < bd) { bd = d; best = it; } }
+  for (const it of INTER) { if (it.off) continue; const d = hyp(x - it.x, y - it.y); if (d < it.r && d < bd) { bd = d; best = it; } }
   return best;
 }

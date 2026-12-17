@@ -3,7 +3,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(__file__))
 from comum import *
 # dois lugares: Posto 7 à noite (muitas luzes) e no meio de uma briga com o guarda (poses novas a cada quadro)
 for w, h in ((640, 360), (1920, 1080)):
-    for nome, tx, ty, hora in (('Posto 7 à noite', 156, 142, 21), ('luta com o guarda', 44.6, 80.3, 12)):
+    for nome, tx, ty, hora in (('Posto 7 à noite', 156, 142, 21), ('luta com o guarda', 44.6, 80.3, 12), ('mina, salão', 30.5, 47, 12)):
         g = Jogo(w, h)
         g.ev('__dev.newGame(1)'); g.ev('([x,y]) => __dev.tp(x,y)', [tx, ty]); g.ev('h => __dev.setHour(h)', hora); g.chao(); g.espera(.5)
         lg, dr = [], []

@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<title>Rahal · v0.2.0</title>
+<title>Rahal · v0.3.0</title>
 <style>
-@font-face { font-family: 'Pixelify Sans'; font-weight: 500; src: url('fonts/pixelify-sans-latin-500-normal.woff2?v=0.2.0') format('woff2'); }
-@font-face { font-family: 'Pixelify Sans'; font-weight: 700; src: url('fonts/pixelify-sans-latin-700-normal.woff2?v=0.2.0') format('woff2'); }
-@font-face { font-family: 'Nunito'; font-weight: 600; src: url('fonts/nunito-latin-600-normal.woff2?v=0.2.0') format('woff2'); }
-@font-face { font-family: 'Nunito'; font-weight: 800; src: url('fonts/nunito-latin-800-normal.woff2?v=0.2.0') format('woff2'); }
+@font-face { font-family: 'Pixelify Sans'; font-weight: 500; src: url('fonts/pixelify-sans-latin-500-normal.woff2?v=0.3.0') format('woff2'); }
+@font-face { font-family: 'Pixelify Sans'; font-weight: 700; src: url('fonts/pixelify-sans-latin-700-normal.woff2?v=0.3.0') format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 600; src: url('fonts/nunito-latin-600-normal.woff2?v=0.3.0') format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 800; src: url('fonts/nunito-latin-800-normal.woff2?v=0.3.0') format('woff2'); }
 :root { --madeira: #2a1a10; --madeira2: #4a2e1a; --borda: #7a5232; --papel: #e8d6b0; --papel2: #d4bc8e; --tinta: #2e1c10; --brasa: #c8662e; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #0e0a07; overflow: hidden; font-family: Nunito, sans-serif; color: var(--tinta); user-select: none; }
@@ -88,6 +88,11 @@ table.ctl td:first-child { font-weight: 800; }
 .tela .pe { font: 600 14px Nunito; color: #c8b090; }
 #ferida { position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 30%, rgba(8,4,2,.92) 85%); transition: opacity .8s; }
 #sangue { position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(110,10,6,.55) 100%); }
+#marcas { position: absolute; inset: 0; }
+.marca { position: absolute; transform: translate(-50%, -100%); font: 700 22px 'Pixelify Sans', monospace; color: #f2d080; text-shadow: 2px 0 #1c130b, -2px 0 #1c130b, 0 2px #1c130b, 0 -2px #1c130b; opacity: 0; transition: opacity .2s; }
+.marca.on { opacity: 1; }
+.marca.alerta { color: #ff6a4a; font-size: 28px; }
+.marca.sono { color: #c8d0e0; font-size: 17px; }
 #apagao { position: fixed; inset: 0; z-index: 8; pointer-events: none; opacity: 0; background: #050302; transition: opacity 1.2s; display: flex; align-items: center; justify-content: center; }
 #apagao.on { opacity: 1; }
 #apagaoTexto { max-width: min(720px, 86vw); text-align: center; font: 700 clamp(16px, 1.4vw, 22px) Nunito; color: #e8d4b4; opacity: 0; transition: opacity 1s; }
@@ -109,6 +114,7 @@ table.corpo .ruim { color: #9a2e1c; } table.corpo .meio { color: #8a5a1a; }
 <body data-mode="carregando">
 <div id="palco"></div>
 <div id="hud">
+  <div id="marcas"></div>
   <div id="lugar"><div id="lugarNome"></div><div id="lugarSub"></div></div>
   <div id="dica"><span id="dicaBotao">E</span><span id="dicaTexto"></span></div>
   <div id="aviso"></div>
@@ -127,6 +133,6 @@ table.corpo .ruim { color: #9a2e1c; } table.corpo .meio { color: #8a5a1a; }
 <div id="fps">-- fps</div>
 <div id="versao"></div>
 <div id="carregando"><h1>Rahal</h1><div id="carregandoTexto">Carregando…</div></div>
-<script type="module" src="js/main.js?v=0.2.0"></script>
+<script type="module" src="js/main.js?v=0.3.0"></script>
 </body>
 </html>

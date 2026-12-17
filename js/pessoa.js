@@ -1,6 +1,6 @@
 // Rahal: pessoa de ~64 px desenhada por esqueleto (membros com articulações), portada do protótipo.
 // Cada pose vira um canvas com contorno (img) e uma silhueta branca (sil) para a sombra; ficam guardados em cache.
-import { lerp, sh, hash, canvas, OL } from './core.js?v=0.2.0';
+import { lerp, sh, hash, canvas, OL } from './core.js?v=0.3.0';
 
 export const PCW = 84, PCH = 96, OX = 42, OY = 90;
 export const WANDER = { skin: '#c98e64', hair: '#3a281a', hat: '#b49a64', band: '#5a3a22', wrap: '#d4c8aa', scarf: '#9a4a36', poncho: '#8e8064', shirt: '#6e6250', pants: '#5a5244', patch: '#6e6450', boot: '#3a2a1c', pack: '#6a5838', roll: '#8a5e3e' };
@@ -8,6 +8,13 @@ export const WANDER = { skin: '#c98e64', hair: '#3a281a', hat: '#b49a64', band: 
 export const FUGITIVO = { skin: '#b07850', hair: '#2a1c12', hat: null, band: '#5a3a22', wrap: '#b8aa8c', scarf: '#6a5a48', poncho: null, shirt: '#7a6e58', pants: '#5e5444', patch: '#6e6450', boot: '#4a3828', pack: null, roll: null, chain: 1 };
 // guarda das Correntes: boné, colete de couro e o lenço vermelho delas
 export const GUARDA = { skin: '#9a6a48', hair: '#2a1c12', hat: '#3e342c', band: '#7a2a1e', wrap: '#8a7a5e', scarf: '#8a2a1e', poncho: '#5a3e2a', shirt: '#4a4034', pants: '#3a342c', patch: '#4a4238', boot: '#2a1e14', pack: null, roll: null };
+// outros presos da mina (com as mesmas correntes no pulso) e o morto do desabamento
+export const PRESOS = [
+  Object.assign({}, FUGITIVO, { skin: '#8a5a3a', hair: '#1a120c', wrap: '#a89c80', scarf: '#5a4e40', shirt: '#6a5e4a', pants: '#4e463a' }),
+  Object.assign({}, FUGITIVO, { skin: '#c49068', hair: '#5a4a3a', wrap: '#c0b090', scarf: '#7a4a3a', shirt: '#82745c', pants: '#5a4e40' }),
+  Object.assign({}, FUGITIVO, { skin: '#6e4a32', hair: '#d8d0c0', wrap: '#9a8e74', scarf: '#4a5a5e', shirt: '#5e5646', pants: '#463e34' }),
+];
+export const MORTO = Object.assign({}, FUGITIVO, { skin: '#8e8478', hair: '#3a322a', wrap: '#8a8070', scarf: '#4a4038', shirt: '#5a5246', pants: '#433c33' });
 export const MORADOR = { skin: '#8a5a3a', hair: '#1e1410', hat: null, wrap: '#7a6a50', scarf: '#4a5a5e', poncho: '#5e5a4e', shirt: '#4a4438', pants: '#3e3a32', patch: '#4e4a40', boot: '#2a1e14', pack: '#5a4a30', roll: '#6a5a48', goggles: 1 };
 
 const pc = canvas(PCW, PCH);
@@ -75,7 +82,13 @@ function club(h, ang, len) {
   L(hx, hy, ex, ey, 6, '#3e2818'); L(hx - .5, hy - .5, ex - .5, ey - .5, 4, '#6a4a2e'); L(hx - 1, hy - 1.2, ex - 1, ey - 1.2, 1, '#8e6a44');
   for (let k = 0; k < 3; k++) { const t = .25 + k * .3, nx = lerp(hx, ex, t), ny = lerp(hy, ey, t); R(nx - sn * 3.5, ny + cs * 3.5, 1, 1, '#b8b8c0'); R(nx + sn * 3, ny - cs * 3, 1, 1, '#9a9aa0'); }
 }
-const weapon = (s, h, a, len) => { if (s.wpn === 1) club(h, a, len); else if (s.blade) blade(h, a, len); };
+// picareta: cabo comprido e a ponta de ferro atravessada
+function pick(h, ang, len) {
+  const cs = Math.cos(ang), sn = Math.sin(ang), ex = h[0] + cs * (len + 3), ey = h[1] + sn * (len + 3);
+  L(h[0] - cs * 3, h[1] - sn * 3, ex, ey, 3, '#4a3020'); L(h[0] - cs * 3 - .5, h[1] - sn * 3 - .5, ex - .5, ey - .5, 1, '#7a5634');
+  L(ex - sn * 7, ey + cs * 7, ex + sn * 6, ey - cs * 6, 3, '#55555c'); L(ex - sn * 7 - .5, ey + cs * 7 - .5, ex + sn * 6 - .5, ey - cs * 6 - .5, 1, '#9a9aa0');
+}
+const weapon = (s, h, a, len) => { if (s.wpn === 1) club(h, a, len); else if (s.wpn === 2) pick(h, a, len); else if (s.blade) blade(h, a, len); };
 
 // deitado (desacordado, de barriga para cima) ou rastejando (de bruços, braços puxando o chão)
 // desenhado em pé; o render gira 90 graus
@@ -216,7 +229,7 @@ export function quant(e, T) {
   const cp = lie && e.crawl && e.moving ? Math.floor(((e.ph % 6.283) + 6.283) % 6.283 / 6.283 * 4) : 0;
   return {
     dir: lie ? 'd' : e.dir, mv: !!e.moving && !lie, run: !!e.run, cr: !!e.crouch, leg: !!e.leg, arm: !!e.arm, tired: e.tired > 0, blade: !!e.blade, breath, ph, atk, scarf: sc,
-    hv: !!e.hv, aim: atk >= 0 ? (e.aim || 0) : 0, blk: !!e.blocking && atk < 0, fl: !!e.fl, wpn: e.wpn === 'porrete' ? 1 : 0, armD: !!e.armD, bnd: !!e.band,
+    hv: !!e.hv, aim: atk >= 0 ? (e.aim || 0) : 0, blk: !!e.blocking && atk < 0, fl: !!e.fl, wpn: e.wpn === 'porrete' ? 1 : e.wpn === 'picareta' ? 2 : 0, armD: !!e.armD, bnd: !!e.band,
     wd: e.wd || 0, bd: e.bd || 0, lie, ko: !!e.ko, cp,
   };
 }

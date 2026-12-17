@@ -17,7 +17,7 @@ while time.time() < fim:
     else: pad_eixo(g, random.uniform(-1, 1), random.uniform(-1, 1)); g.espera(random.uniform(.1, .6)); pad_eixo(g, 0, 0)
     modos.add(g.ev('__dev.mode()'))
     # de vez em quando pula para um lugar com coisas (mirante, posto, cisterna)
-    if random.random() < .04: g.ev('([x,y]) => __dev.tp(x,y)', random.choice([[228, 85.2], [152.5, 140.1], [298, 181], [160, 142], [43.5, 80.3], [44, 79]]))
+    if random.random() < .04: g.ev('([x,y]) => __dev.tp(x,y)', random.choice([[228, 85.2], [152.5, 140.1], [298, 181], [160, 142], [43.5, 80.3], [44, 79], [14, 26], [30.5, 47], [10.5, 46]]))
 print('telas visitadas:', sorted(modos))
 print('luta:', g.ev('__dev.CNT'))
 # se apagou numa briga, espera acordar

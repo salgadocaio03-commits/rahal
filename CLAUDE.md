@@ -42,6 +42,7 @@ As imagens de referência ficam em `docs/referencias/`.
 | `js/mundo.js` | Monta o mundo: objetos por pedaço, prédios, luzes, colisão, limites da fase com o motivo. |
 | `js/corpo.js` | Corpo por partes (cabeça, tronco, braços, pernas), sangue, cura, efeitos dos ferimentos, atributos e habilidades que sobem com o uso. |
 | `js/luta.js` | Combate (golpes, bloqueio, esquiva, queda, enfaixar) e a cabeça do guarda. Sem DOM: avisa o jogo por ganchos. |
+| `js/mina.js` | Gente de dentro da mina: a ronda com lanterna, o sentinela que cochila, os presos e o morto. A cabeça dos guardas fica em `luta.js`. |
 | `js/pessoa.js` | Pessoa desenhada por esqueleto (do protótipo), com agachar e cache de poses. |
 | `js/render.js` | Desenho com PixiJS: chão, camada única de sombra, objetos por ordem de y, mapa de luz da noite, gigantes na borda, névoa e vinheta. Zoom com 4 níveis inteiros. |
 | `js/hora.js` | Relógio do mundo (1 s = 1 minuto), cor por hora, escuridão e sol. |
@@ -65,6 +66,7 @@ Abra com `#dev` no fim do endereço para ligar `window.__dev` (teleporte, hora, 
 - `test_passeio.py`: fotos de cada lugar, de cada zoom, de dia e de noite, do mapa e do mirante. Zero erros no console.
 - `test_controles.py`: teclado e controle de Xbox simulado: andar, correr, agachar, zoom, mapa, pausa, salvar, exportar, importar, carregar, opções, mirante, conversa e borda do mapa.
 - `test_combate.py`: esgueirar, bloquear, mirar, esquivar, mancar, tipoia, sangrar e enfaixar, desmaiar e acordar, derrubar o guarda e pegar o porrete, save v2.
+- `test_fuga.py`: começar acorrentado, o desabamento, a fresta só agachado, luz e escuro, barulho, sino e troca de turno, forçar a argola, rádio, trapos, picareta, ser pego e voltar para a corrente, sair pela fresta e pela boca, save v3.
 - `test_estresse.py`: um minuto de botões aleatórios. O jogo precisa voltar ao normal e seguir andando.
 - `test_cpu.py`: tempo do código por quadro. A 640×360 dá 60 fps.
 - `test_fps.py`: fps por lugar e zoom, com efeitos Médio e Leve.
@@ -83,9 +85,15 @@ sobre uma placa de verdade. O número que vale é o fps no PC do Caio (Opções 
   sangrar, se arrastar). Enfaixar com trapos. Desmaiar e acordar horas depois. O guarda com porrete cravejado na trilha
   abaixo da mina, que dá para evitar agachado. Ficha "Corpo" com atributos e habilidades que sobem com o uso. Save v2.
   Perda permanente de membros e os outros jeitos de perder (prisão, ser roubado) ficam para etapas seguintes.
+- **0.3.0** (Etapa 3, "A fuga da mina"): o jogo começa acorrentado na galeria do sal, dentro da montanha. Um desabamento
+  solta a argola. Túneis escuros com lampiões, presos que cavam e conversam, um morto com rádio, depósito com trapos e
+  picareta. Dois guardas: a ronda com lanterna (anda uma rota e vai trocar de turno quando o sino toca) e o sentinela que
+  cochila no salão. Eles veem melhor na luz, ouvem passos de quem corre e vão ver o barulho. A fresta só passa agachado.
+  Sai pela fresta do túnel velho ou pela boca. Pego pelas Correntes, você acorda acorrentado de novo e perde o que tinha
+  na mão (sem fim de jogo). A montanha cobre os túneis quando você está fora. Save v3.
 
 ## Próximas etapas da Fase 1 (aprovadas)
-3. A fuga da mina. 4. Posto 7 e a cidade do sal (mochila, loja, moradores, conversas, fome, sede, sono,
+4. Posto 7 e a cidade do sal (mochila, loja, moradores, conversas, fome, sede, sono,
 posto avançado da Ferrugem). 5. Acabamento (ar tremendo de calor, testes de estresse, revisão deste arquivo).
 
 ## Backlog (ideias que o Caio não pediu; só entram se ele quiser)

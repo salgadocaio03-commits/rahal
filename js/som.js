@@ -1,6 +1,6 @@
 // Rahal: som feito na hora com WebAudio (sem arquivos): vento de fundo, passos por tipo de chão, cliques de menu.
 // A música entra numa etapa seguinte; o volume dela já existe nas Opções.
-import { K } from './terreno.js?v=0.2.0';
+import { K } from './terreno.js?v=0.3.0';
 
 let AC = null, master, gSfx, gAmb, gMus, wind, windF, windG;
 export const VOL = { mus: .6, sfx: .8, amb: .7 };
@@ -43,7 +43,7 @@ export function step(kind, soft) {
   if (!stepBuf) { const n = AC.sampleRate * .08, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); stepBuf = b; }
   const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
   s.buffer = stepBuf; f.type = 'bandpass';
-  f.frequency.value = kind === K.AREIA ? 380 : kind === K.SAL ? 1400 : kind === K.CASC ? 900 : kind === K.ROCHA ? 700 : kind === K.CONC || kind === K.ASF ? 1800 : 600;
+  f.frequency.value = kind === K.AREIA ? 380 : kind === K.SAL ? 1400 : kind === K.CASC ? 900 : kind === K.ROCHA ? 700 : kind === K.CONC || kind === K.ASF ? 1800 : kind === K.MINA ? 1100 : 600;
   f.Q.value = 1.2; g.gain.value = (soft ? .1 : .22) * (.8 + Math.random() * .4);
   s.connect(f).connect(g).connect(gSfx); s.start();
 }
@@ -91,4 +91,10 @@ export const sfx = {
   fall: () => { thump(90, 40, .3, .5); noise(.3, 300, .7, .18); },
   up: () => { blip(523, .12, 'triangle', .02); setTimeout(() => blip(784, .16, 'triangle', .018), 90); },
   rip: () => noise(.35, 2500, .8, .07, 'highpass'),
+  // mina
+  rumble: () => { thump(55, 28, 2.2, .6); noise(2.4, 160, .5, .3, 'lowpass', 60); setTimeout(() => { thump(80, 30, 1, .5); noise(.9, 400, .6, .25); }, 700); },
+  chain: () => { for (let i = 0; i < 3; i++) setTimeout(() => { blip(1900 + Math.random() * 600, .07, 'square', .02); noise(.05, 3200, 4, .06); }, i * 55); },
+  bell: () => { for (const [f, v] of [[660, .05], [1324, .025], [1980, .012]]) blip(f, 2.2, 'sine', v); setTimeout(() => { for (const [f, v] of [[660, .04], [1324, .02]]) blip(f, 1.8, 'sine', v); }, 900); },
+  tink: v => { blip(2400 + Math.random() * 400, .06, 'triangle', .015 * (v ?? 1)); noise(.04, 3000, 3, .03 * (v ?? 1)); },
+  drip: () => blip(1200 + Math.random() * 500, .09, 'sine', .012),
 };

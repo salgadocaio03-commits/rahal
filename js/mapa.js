@@ -1,22 +1,24 @@
 // Rahal: mapa de papel. Só mostra o que já foi descoberto (grade de 4x4 tiles), com nomes de lugares e,
 // depois do mirante, a direção dos três gigantes escrita na borda.
-import { TS, MW, MH, hash, clamp } from './core.js?v=0.2.0';
-import { BUILDINGS, PLACES, GIANTS, roadY, ROAD_X0 } from './lugares.js?v=0.2.0';
-import { K } from './terreno.js?v=0.2.0';
+import { TS, MW, MH, hash, clamp } from './core.js?v=0.3.0';
+import { BUILDINGS, PLACES, GIANTS, roadY, ROAD_X0, MINE } from './lugares.js?v=0.3.0';
+import { K } from './terreno.js?v=0.3.0';
 
 export const DC = 4;                       // tamanho da célula de descoberta, em tiles
 export const DW = MW / DC, DH = MH / DC;
 export const disc = new Uint8Array(DW * DH);
-export function reveal(px, py, rTiles) {
+// skipMine: quem está do lado de fora não descobre os túneis de dentro da montanha
+const inMineCell = (x, y) => (x + .5) * DC > MINE.x0 && (x + .5) * DC < MINE.x1 + 1 && (y + .5) * DC > MINE.y0 && (y + .5) * DC < MINE.y1 + 1;
+export function reveal(px, py, rTiles, skipMine) {
   const cx = px / TS / DC, cy = py / TS / DC, r = rTiles / DC;
   for (let y = Math.max(0, Math.floor(cy - r)); y <= Math.min(DH - 1, Math.ceil(cy + r)); y++)
     for (let x = Math.max(0, Math.floor(cx - r)); x <= Math.min(DW - 1, Math.ceil(cx + r)); x++)
-      if (Math.hypot(x + .5 - cx, y + .5 - cy) < r) disc[y * DW + x] = 1;
+      if (Math.hypot(x + .5 - cx, y + .5 - cy) < r && !(skipMine && inMineCell(x, y))) disc[y * DW + x] = 1;
 }
 export const isDisc = (tx, ty) => disc[Math.floor(ty / DC) * DW + Math.floor(tx / DC)] === 1;
 export function discFraction() { let n = 0; for (const v of disc) n += v; return n / disc.length; }
 
-const INK = ['#ece0c2', '#dcbe8e', '#c6ac84', '#6a5e50', '#a89c88', '#9a8068', '#c49c6c', '#b08060'];
+const INK = ['#ece0c2', '#dcbe8e', '#c6ac84', '#6a5e50', '#a89c88', '#9a8068', '#c49c6c', '#b08060', '#5a4a3c', '#c8b898'];
 let base = null;
 // pinta o mapa em c (canvas). kinds = tipo por tile; st = { px, py, dir, giants, seen, hour, day }
 export function drawMap(c, kinds, st) {

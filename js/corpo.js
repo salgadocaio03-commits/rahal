@@ -1,7 +1,7 @@
 // Rahal: o corpo por partes (§6.3 do design) e a progressão por uso (§6.2). Só dados e contas, sem DOM.
 // Cada parte tem vida própria. Ferida (abaixo de 60%) funciona pior; inutilizada (vida zerada) para de funcionar
 // e só volta devagar. Atributos e habilidades vão de 1 a 100 e sobem com o uso, mais rápido contra quem é mais forte.
-import { clamp } from './core.js?v=0.2.0';
+import { clamp } from './core.js?v=0.3.0';
 
 export const PARTS = ['cabeca', 'tronco', 'bracoE', 'bracoD', 'pernaE', 'pernaD'];
 export const PART_NAME = { cabeca: 'Cabeça', tronco: 'Tronco', bracoE: 'Braço esquerdo', bracoD: 'Braço direito', pernaE: 'Perna esquerda', pernaD: 'Perna direita' };
@@ -21,6 +21,7 @@ const UP_MSG = {
 export const WEAPONS = {
   punho: { name: 'Mãos nuas', dmg: 5, reach: 30, skill: 'desarmado', cut: 0, spd: 1 },
   porrete: { name: 'Porrete cravejado', dmg: 6.8, reach: 40, skill: 'pesadas', cut: .35, spd: .85 },
+  picareta: { name: 'Picareta', dmg: 6.2, reach: 38, skill: 'pesadas', cut: .25, spd: .78 },
 };
 
 export function newStats(a = {}) {

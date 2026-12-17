@@ -107,7 +107,9 @@ for _ in range(60):
     g.espera(.25)
 ok(not g.ev('__dev.P.ko') and g.ev('__dev.G.t') - t0 > 120, 'acorda horas depois')
 ok(g.ev("Math.hypot(__dev.P.x - __dev.GUARD.home.x, __dev.P.y - __dev.GUARD.home.y)") > 250, 'acorda longe do guarda')
+ok(g.ev('!!__dev.P.chain') and g.ev('__dev.G.fuga') == 'preso' and g.ev('__dev.under()'), 'derrubado pelas Correntes: acorda de volta na galeria, acorrentado')
 g.espera(1.5); g.foto('combate_acorda')
+g.ev("() => { __dev.P.chain = null; __dev.G.fuga = 'fora'; }")
 
 # ---------- derrubar o guarda, pegar o porrete, salvar e carregar ----------
 g.ev("() => { __dev.resetGuard(); const P=__dev.P, G=__dev.GUARD; for (const k in P.body.p) { const q=P.body.p[k]; q.hp=q.max; q.dis=false; } P.x=G.home.x-30; P.y=G.home.y; G.state='posto'; G.cd=99; }")
@@ -117,15 +119,16 @@ for _ in range(8):
     g.ev("() => { const P=__dev.P, G=__dev.GUARD; P.x=G.x-30; P.y=G.y; P.dir='r'; P.stam=1; P.act=null; G.cd=99; G.blocking=false; G.st.esquiva=1; G.st.bloqueio=1; }")
     g.tecla('KeyK', .05); g.espera(1.1)
 ok(g.ev('__dev.GUARD.ko'), 'golpe no guarda quase sem fôlego derruba ele')
-ok(len(g.ev('__dev.ITEMS')) == 1 and g.ev('__dev.GUARD.wpn') == 'punho', 'o guarda caído solta o porrete')
-it = g.ev('__dev.ITEMS[0]')
+POR = "__dev.ITEMS.filter(i => i.k === 'porrete')"
+ok(len(g.ev(POR)) == 1 and g.ev('__dev.GUARD.wpn') == 'punho', 'o guarda caído solta o porrete')
+it = g.ev(POR + '[0]')
 g.ev('([x,y]) => { __dev.P.x = x - 6; __dev.P.y = y; }', [it['x'], it['y']]); g.espera(.3)
 ok(g.ev("document.getElementById('dicaTexto').textContent") == 'Pegar o porrete', 'perto do porrete aparece a dica')
 g.tecla('KeyE'); g.espera(.3)
-ok(g.ev('__dev.P.wpn') == 'porrete' and len(g.ev('__dev.ITEMS')) == 0, 'E pega o porrete')
+ok(g.ev('__dev.P.wpn') == 'porrete' and len(g.ev(POR)) == 0, 'E pega o porrete')
 g.foto('combate_porrete')
 g.ev('__dev.save(3)'); d = json.loads(g.ev("localStorage.getItem('rahal-slot3')"))
-ok(d['v'] == 2 and d['wpn'] == 'porrete' and 'corpo' in d and 'st' in d, 'o save leva corpo, atributos e arma (versão 2)')
+ok(d['v'] == 3 and d['wpn'] == 'porrete' and 'corpo' in d and 'st' in d, 'o save leva corpo, atributos e arma (versão 3)')
 g.ev("__dev.P.wpn = 'punho'; __dev.hurt('bracoD', .1)"); g.ev('__dev.load(3)'); g.espera(.3)
 ok(g.ev('__dev.P.wpn') == 'porrete' and g.ev(fr, 'bracoD') > .5, 'carregar devolve o porrete e o corpo de quando salvou')
 # save antigo (versão 1) ainda carrega

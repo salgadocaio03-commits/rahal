@@ -1,7 +1,7 @@
 // Rahal: base compartilhada (constantes, matemática, ruído, paletas, desenho "crisp").
 // Este módulo não toca no DOM ao ser importado: o trabalhador do chão (chao.js) também o usa.
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 export const TS = 32;            // tamanho do tile em pixels do mundo
 export const MW = 384, MH = 288; // mapa da Fase 1, em tiles
 export const PW = MW * TS, PH = MH * TS;

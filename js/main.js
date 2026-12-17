@@ -1,42 +1,48 @@
 // Rahal: o jogo em si. Carrega tudo, roda a lógica em passos fixos de 1/60 s e desenha um quadro por vez.
 // Estados: 'carregando', 'titulo', 'jogo', 'mapa', 'mirante'. Menus (pausa, opções, saves) ficam por cima.
-import { VERSION, TS, MW, MH, clamp, lerp, hyp } from './core.js?v=0.2.0';
-import { buildSprites, SPR } from './sprites.js?v=0.2.0';
-import { buildWorld, blocked, LIMIT, limitReason, nearInter, INTER, BLD, ROOFS, TALL, OBJ, LIGHTS } from './mundo.js?v=0.2.0';
-import { initRender, render, RD, setZoomIdx, zoomTick, toScreen, chunkReady, kinds } from './render.js?v=0.2.0';
-import { initInput, pollInput, I, btn, vibrate, _devKey } from './entrada.js?v=0.2.0';
-import { ensureAudio, applyVolumes, VOL, windTick, step as stepSound, radioNoise, sfx } from './som.js?v=0.2.0';
-import { OPT, loadOpts, saveOpts, NSLOTS, slotInfo, writeSlot, readSlot, lastSlot, exportSlot, importText, packBits, unpackBits } from './salvar.js?v=0.2.0';
-import { hourOf, dayOf, periodName } from './hora.js?v=0.2.0';
-import { START, PLACES, regionAt, MESA } from './lugares.js?v=0.2.0';
-import { kindAt } from './terreno.js?v=0.2.0';
-import { ambientTick, parts, tumbleDyn, dust, WIND, tumbles } from './ambiente.js?v=0.2.0';
-import { disc, reveal, drawMap, DW, DH } from './mapa.js?v=0.2.0';
-import { paintMirante } from './gigantes.js?v=0.2.0';
-import { FUGITIVO, MORADOR, GUARDA } from './pessoa.js?v=0.2.0';
-import { newStats, newBody, effects, bleeding, bandageWorst, train, power, packBody, unpackBody, refreshMax, frac, stateOf, PARTS, PART_NAME, STATE_NAME, ATTRS, ATTR_NAME, SKILLS, SKILL_NAME, WEAPONS } from './corpo.js?v=0.2.0';
-import { startAttack, startDodge, startBandage, fightTick, guardTick, stamTick, getUp, dirOf, moveBy } from './luta.js?v=0.2.0';
-import { openMenu, replaceMenu, closeMenu, closeAll, menuOpen, menuInput, refresh, MENU } from './menus.js?v=0.2.0';
+import { VERSION, TS, MW, MH, clamp, lerp, hyp } from './core.js?v=0.3.0';
+import { buildSprites, SPR } from './sprites.js?v=0.3.0';
+import { buildWorld, blocked, LIMIT, limitReason, nearInter, INTER, BLD, ROOFS, TALL, OBJ, LIGHTS, losClear, isLowT } from './mundo.js?v=0.3.0';
+import { initRender, render, RD, setZoomIdx, zoomTick, toScreen, chunkReady, kinds } from './render.js?v=0.3.0';
+import { initInput, pollInput, I, btn, vibrate, _devKey } from './entrada.js?v=0.3.0';
+import { ensureAudio, applyVolumes, VOL, windTick, step as stepSound, radioNoise, sfx } from './som.js?v=0.3.0';
+import { OPT, loadOpts, saveOpts, NSLOTS, slotInfo, writeSlot, readSlot, lastSlot, exportSlot, importText, packBits, unpackBits } from './salvar.js?v=0.3.0';
+import { hourOf, dayOf, periodName, darkAt } from './hora.js?v=0.3.0';
+import { START, PLACES, regionAt, MESA, MINE_START, CHAIN_ANCHOR, mineTile, inMineBlock, inDoorway } from './lugares.js?v=0.3.0';
+import { kindAt } from './terreno.js?v=0.3.0';
+import { ambientTick, parts, tumbleDyn, dust, WIND, tumbles } from './ambiente.js?v=0.3.0';
+import { disc, reveal, drawMap, DW, DH } from './mapa.js?v=0.3.0';
+import { paintMirante } from './gigantes.js?v=0.3.0';
+import { FUGITIVO, MORADOR, GUARDA, PRESOS, MORTO } from './pessoa.js?v=0.3.0';
+import { newStats, newBody, effects, bleeding, bandageWorst, train, power, packBody, unpackBody, refreshMax, frac, stateOf, PARTS, PART_NAME, STATE_NAME, ATTRS, ATTR_NAME, SKILLS, SKILL_NAME, WEAPONS } from './corpo.js?v=0.3.0';
+import { startAttack, startDodge, startBandage, fightTick, guardTick, stamTick, getUp, dirOf, moveBy } from './luta.js?v=0.3.0';
+import { inMineArea, isUnder, MINE_GUARDS, RONDA, SENT, newGuardsMine, resetMineGuards, PRISONERS, DEAD, prisonerTick, PRISON_LINES, lanternTick } from './mina.js?v=0.3.0';
+import { openMenu, replaceMenu, closeMenu, closeAll, menuOpen, menuInput, refresh, MENU } from './menus.js?v=0.3.0';
 
 const $ = id => document.getElementById(id);
 const DEV = location.hash.includes('dev');
 
 // ---------- estado ----------
-const G = { mode: 'carregando', t: 6.6 * 60, slot: 0, seen: [], giants: false, place: null, region: null, T: 0, revealT: 0, limitT: 0, started: false };
+const G = { mode: 'carregando', t: 6.6 * 60, slot: 0, seen: [], giants: false, place: null, region: null, T: 0, revealT: 0, limitT: 0, started: false,
+  // fuga: 'intro' (acorrentado no começo), 'preso' (pego de volta), 'solto' (livre dentro da mina), 'fora' (já saiu)
+  fuga: 'fora', flags: {}, under: 0, wasIn: false, bellT: 70, intro: null, capt: 0, lowT: 0 };
 // o fugitivo começa fraco: anos de mina deixaram o corpo duro, mas sem treino de luta
 const P_STATS = { forca: 10, agilidade: 11, resistencia: 12, desarmado: 8, pesadas: 5, bloqueio: 6, esquiva: 8, atletismo: 8, socorros: 5 };
 const P = { x: START.x, y: START.y, dir: 'd', ph: 0, moving: false, run: false, crouch: false, tired: 0, stam: 1, pal: FUGITIVO, palId: 'fug', scarf: 0, vx: 0, vy: 0,
-  team: 'p', st: newStats(P_STATS), body: null, wpn: 'punho', act: null, ko: false, lieA: 0, lieDir: 1, blocking: false, rags: 3, readT: 0 };
+  team: 'p', st: newStats(P_STATS), body: null, wpn: 'punho', act: null, ko: false, lieA: 0, lieDir: 1, blocking: false, rags: 3, readT: 0, chain: null, radio: false };
 P.body = newBody(P.st);
 const NPC = { x: 152.5 * TS, y: 139 * TS, dir: 'd', ph: 0, moving: false, pal: MORADOR, palId: 'mor', npc: 1, scarf: 1, line: 0 };
 // o guarda das Correntes: sonolento, mal treinado, mas com um porrete cravejado
 const G_HOME = { x: 46 * TS, y: 80.3 * TS };
 const G_STATS = { forca: 16, agilidade: 13, resistencia: 17, desarmado: 10, pesadas: 15, bloqueio: 12, esquiva: 7 };
 const GUARD = { x: G_HOME.x, y: G_HOME.y, home: G_HOME, dir: 'r', ph: 0, moving: false, pal: GUARDA, palId: 'gua', npc: 1, scarf: 2, vx: 0, vy: 0,
-  team: 'c', st: newStats(G_STATS), body: null, wpn: 'porrete', act: null, ko: false, lieA: 0, lieDir: 1, blocking: false, stam: 1, tired: 0, state: 'posto', koT: 0, koTime: 90, seed: 3, met: false };
+  team: 'c', st: newStats(G_STATS), body: null, wpn: 'porrete', act: null, ko: false, lieA: 0, lieDir: 1, blocking: false, stam: 1, tired: 0, state: 'posto', koT: 0, koTime: 90, seed: 3, met: false,
+  homeDir: 'r', leash: 330, cone: false };
 GUARD.body = newBody(GUARD.st);
-const people = [P, NPC, GUARD];
-const fighters = [P, GUARD];
+newGuardsMine();
+const GUARDS = [GUARD, ...MINE_GUARDS];
+const people = [P, NPC, ...GUARDS, ...PRISONERS, DEAD];
+const fighters = [P, ...GUARDS];
 const ITEMS = []; // coisas caídas no chão: { k: 'porrete', x, y }
 const cam = { x: START.x, y: START.y };
 const NPC_LINES = [
@@ -47,20 +53,37 @@ const NPC_LINES = [
 ];
 
 // ---------- entrada no jogo ----------
-function newGame(slot) {
+// novo jogo: você acorda acorrentado na galeria da mina. (fora = true só nas ferramentas de teste: começa do lado de fora)
+function newGame(slot, fora) {
   G.slot = slot; G.t = 6.6 * 60; G.seen = []; G.giants = false; G.place = null; G.region = null; G.started = true;
+  G.flags = {}; G.capt = 0; G.bellT = 70; G.fightTip = false;
   disc.fill(0);
-  Object.assign(P, { x: START.x, y: START.y, dir: 'd', stam: 1, tired: 0, vx: 0, vy: 0, st: newStats(P_STATS), wpn: 'punho', act: null, ko: false, lieA: 0, blocking: false, rags: 3, readT: 0 });
+  const at = fora ? START : MINE_START;
+  Object.assign(P, { x: at.x, y: at.y, dir: 'd', stam: 1, tired: 0, vx: 0, vy: 0, st: newStats(P_STATS), wpn: 'punho', act: null, ko: false, lieA: 0, blocking: false, rags: 3, readT: 0, radio: !!fora, chain: null });
   P.body = newBody(P.st);
-  resetGuard(); ITEMS.length = 0; G.ko = null; $('apagao').className = '';
-  cam.x = P.x; cam.y = P.y; setZoomIdx(1); RD.zoom = RD.zoomTarget;
-  reveal(P.x, P.y, 12);
+  resetGuard(); resetMineGuards(); ITEMS.length = 0; placeMineItems(); G.ko = null; $('apagao').className = '';
+  for (const it of INTER) it.off = false;
+  if (fora) { G.fuga = 'fora'; G.flags.radio = 1; G.under = 0; G.wasIn = false; G.intro = null; }
+  else { G.fuga = 'intro'; P.chain = { x: CHAIN_ANCHOR.x, y: CHAIN_ANCHOR.y, prog: 0 }; G.under = 1; G.wasIn = true; G.intro = { t: 0, step: 0 }; }
+  syncInter();
+  cam.x = P.x; cam.y = P.y; setZoomIdx(fora ? 1 : 0); RD.zoom = RD.zoomTarget;
+  reveal(P.x, P.y, fora ? 12 : 7, !!fora);
   closeAll(); setMode('jogo');
   if (slot) doSave(slot, true);
-  setTimeout(() => toast('Você escapou da mina. Siga a trilha para o sul até a estrada velha.', 6), 1400);
+  if (fora) setTimeout(() => toast('Você escapou da mina. Siga a trilha para o sul até a estrada velha.', 6), 1400);
+  else { const el = $('apagao'); el.className = 'on texto'; $('apagaoTexto').textContent = 'Mina das Correntes. Você não sabe mais há quanto tempo está aqui embaixo.'; }
+}
+// coisas da mina que ficam no chão no começo (a picareta do depósito)
+function placeMineItems() { if (!G.flags.picareta) ITEMS.push({ k: 'picareta', x: 36.3 * TS, y: 27.3 * TS, mina: 1 }); }
+// liga e desliga as interações que só valem uma vez
+function syncInter() {
+  for (const it of INTER) {
+    if (it.id === 'morto') it.off = !!G.flags.radio;
+    if (it.id === 'trapos') it.off = !!G.flags.trapos;
+  }
 }
 function resetGuard() {
-  Object.assign(GUARD, { x: G_HOME.x, y: G_HOME.y, home: G_HOME, dir: 'r', st: newStats(G_STATS), wpn: 'porrete', act: null, ko: false, lieA: 0, blocking: false, stam: 1, tired: 0, state: 'posto', koT: 0, met: false });
+  Object.assign(GUARD, { x: G_HOME.x, y: G_HOME.y, home: G_HOME, dir: 'r', st: newStats(G_STATS), wpn: 'porrete', act: null, ko: false, lieA: 0, blocking: false, stam: 1, tired: 0, state: 'posto', koT: 0, met: false, hear: null, path: null, mark: '', lastSeen: null, lostT: 9 });
   GUARD.body = newBody(GUARD.st);
 }
 const round2 = o => { const r = {}; for (const k in o) r[k] = Math.round(o[k] * 100) / 100; return r; };
@@ -69,6 +92,8 @@ function saveData() {
   return {
     x: Math.round(P.x), y: Math.round(P.y), dir: P.dir, t: G.t, disc: packBits(disc), seen: G.seen.slice(), giants: G.giants, zoomIdx: RD.zoomIdx, place: pl ? pl.name : (G.region ? G.region.name : 'Planície de Sal'), day: dayOf(G.t),
     corpo: packBody(P.body), st: round2(P.st), wpn: P.wpn, rags: P.rags, chao: ITEMS.map(i => [i.k, Math.round(i.x), Math.round(i.y)]),
+    fuga: G.fuga === 'intro' ? 'preso' : G.fuga, corrente: P.chain ? [Math.round(P.chain.x), Math.round(P.chain.y), Math.round(P.chain.prog * 100) / 100] : null,
+    radio: P.radio, flags: Object.assign({}, G.flags), capt: G.capt,
   };
 }
 function doSave(n, quiet) {
@@ -85,8 +110,14 @@ function applySave(s, n) {
   // quem salvou desacordado acorda inteiro o bastante para levantar
   for (const k of ['cabeca', 'tronco']) { const q = P.body.p[k]; if (q.hp <= 0) { q.hp = q.max * .3; q.dis = false; } }
   if (P.body.blood < .3) P.body.blood = .4;
-  resetGuard(); ITEMS.length = 0; for (const a of s.chao || []) ITEMS.push({ k: a[0], x: a[1], y: a[2] });
-  if (P.wpn === 'porrete' || ITEMS.some(i => i.k === 'porrete')) GUARD.wpn = 'punho';
+  resetGuard(); resetMineGuards(); ITEMS.length = 0; for (const a of s.chao || []) ITEMS.push({ k: a[0], x: a[1], y: a[2] });
+  // o porrete que está com você (ou no chão) saiu de algum guarda: primeiro o da trilha, depois o do salão
+  let clubs = (P.wpn === 'porrete' ? 1 : 0) + ITEMS.filter(i => i.k === 'porrete').length;
+  if (clubs > 0) { GUARD.wpn = 'punho'; clubs--; } if (clubs > 0) SENT.wpn = 'punho';
+  G.fuga = s.fuga || 'fora'; G.flags = Object.assign({}, s.flags || {}); G.capt = s.capt || 0; P.radio = !!s.radio;
+  P.chain = s.corrente ? { x: s.corrente[0], y: s.corrente[1], prog: s.corrente[2] || 0 } : null;
+  G.intro = null; G.bellT = 70; G.under = isUnder(P) ? 1 : 0; G.wasIn = G.under > .5;
+  for (const it of INTER) it.off = false; syncInter();
   G.ko = null; $('apagao').className = '';
   cam.x = P.x; cam.y = P.y; setZoomIdx(s.zoomIdx ?? 1); RD.zoom = RD.zoomTarget;
   closeAll(); setMode('jogo');
@@ -243,7 +274,7 @@ function sheetMenu() {
     title: 'Corpo', cls: 'largo fichaP',
     intro: '<div class="ficha"><div><h3>Partes</h3><table class="corpo">' + rows + '<tr><td>Sangue</td><td class="' + (B.blood > .8 ? '' : B.blood > .5 ? 'meio' : 'ruim') + '">' + blood + '</td></tr></table>'
       + (notes.length ? '<p>' + notes.join(' ') + '</p>' : '')
-      + '<p>Na mão: <b>' + WEAPONS[P.wpn].name.toLowerCase() + '</b>. Pano para enfaixar: ' + (P.rags > 0 ? 'dá para mais ' + P.rags + (P.rags > 1 ? ' faixas' : ' faixa') : 'acabou') + '.</p></div>'
+      + '<p>Na mão: <b>' + WEAPONS[P.wpn].name.toLowerCase() + '</b>.' + (P.radio ? ' No bolso, um rádio velho.' : '') + (P.chain ? ' Uma corrente prende você à parede.' : '') + ' Pano para enfaixar: ' + (P.rags > 0 ? 'dá para mais ' + P.rags + (P.rags > 1 ? ' faixas' : ' faixa') : 'acabou') + '.</p></div>'
       + '<div><h3>Atributos</h3><table class="corpo">' + ATTRS.map(k => line(ATTR_NAME[k], P.st[k])).join('') + '</table>'
       + '<h3>Habilidades</h3><table class="corpo">' + SKILLS.map(k => line(SKILL_NAME[k], P.st[k])).join('') + '</table></div></div>',
     items: [{ label: 'Voltar', act: closeMenu }],
@@ -299,20 +330,27 @@ function tick(dt) {
   G.t += dt; // 1 segundo = 1 minuto no mundo
   movePlayer(dt);
   npcTick(dt);
-  // luta: cada lutador anda o passo dele; o guarda só pensa quando está perto
-  const near = hyp(GUARD.x - P.x, GUARD.y - P.y) < 900;
-  if (near) guardTick(GUARD, P, dt, H, G.T);
-  for (const f of fighters) if (f === P || near) fightTick(f, dt, fighters, H);
+  mineTick(dt);
+  // luta: cada lutador anda o passo dele; os guardas só pensam quando estão perto
+  fightTick(P, dt, fighters, H);
+  for (const g of GUARDS) {
+    g.near = hyp(g.x - P.x, g.y - P.y) < 1100;
+    if (!g.near) continue;
+    guardTick(g, P, dt, H, G.T, GCTX);
+    fightTick(g, dt, fighters, H);
+  }
   // ninguém fica em cima do outro: empurra de leve quem está perto demais
-  if (near && P.lieA < .5 && GUARD.lieA < .5) {
-    const dx = P.x - GUARD.x, dy = (P.y - GUARD.y) * 1.6, d = hyp(dx, dy);
-    if (d < 28) { const k = Math.min(3, (28 - d) / 2), ux = d > .01 ? dx / d : 1, uy = d > .01 ? dy / d / 1.6 : 0; moveBy(P, ux * k / dt, uy * k / dt, dt); moveBy(GUARD, -ux * k / dt, -uy * k / dt, dt); }
+  for (let i = 0; i < fighters.length; i++) for (let j = i + 1; j < fighters.length; j++) {
+    const a = fighters[i], b = fighters[j];
+    if (a.lieA >= .5 || b.lieA >= .5 || (a !== P && !a.near) || (b !== P && !b.near)) continue;
+    const dx = a.x - b.x, dy = (a.y - b.y) * 1.6, d = hyp(dx, dy);
+    if (d < 28) { const k = Math.min(3, (28 - d) / 2), ux = d > .01 ? dx / d : 1, uy = d > .01 ? dy / d / 1.6 : 0; moveBy(a, ux * k / dt, uy * k / dt, dt); moveBy(b, -ux * k / dt, -uy * k / dt, dt); }
   }
   if (P.run && P.moving) { trainP('atletismo', dt * .03); trainP('agilidade', dt * .004); }
   if (G.ko) koTick(dt);
   dangerRead(dt);
   // interação (coisas do lugar, coisas no chão, enfaixar)
-  const it = G.ko || P.ko ? null : nearInter(P.x, P.y) || itemNear() || selfCare();
+  const it = G.ko || P.ko || (G.intro && G.intro.t < 3.4) ? null : chainCare() || nearInter(P.x, P.y) || prisonerNear() || itemNear() || selfCare();
   $('dica').classList.toggle('on', !!it);
   if (it) { $('dicaBotao').textContent = btn('interact'); $('dicaTexto').textContent = it.label; }
   if (it && I.pressed.interact) interact(it);
@@ -325,11 +363,12 @@ function tick(dt) {
     const c = SPR[o.spr], left = o.x - o.ax, behind = P.x > left + 6 && P.x < left + c.width - 6 && P.y < o.y - 2 && P.y > o.y - o.ay + 16;
     o.fa = lerp(o.fa, behind ? .38 : 1, Math.min(1, dt * 8));
   }
+  if (G.under > .5) indoor = true;
   G.indoor = indoor;
   ambientTick(dt, G.T, cam, RD.viewW || 640, RD.viewH || 360, people, indoor);
   windTick(WIND.s, indoor);
   // mapa: descobre em volta
-  G.revealT -= dt; if (G.revealT <= 0) { G.revealT = .25; reveal(P.x, P.y, 11); }
+  G.revealT -= dt; if (G.revealT <= 0) { G.revealT = .25; reveal(P.x, P.y, G.under > .5 ? 7 : 11, G.under <= .5); }
   placeTitles();
   // câmera com um pouco de antecipação
   const ax = P.vx * .45, ay = P.vy * .35;
@@ -352,9 +391,9 @@ function idleWorld(dt) {
 }
 function movePlayer(dt) {
   const fx = effects(P.body);
-  if (P.ko || G.ko) { P.moving = false; P.run = false; P.vx = P.vy = 0; P.blocking = false; return; }
+  if (P.ko || G.ko || (G.intro && G.intro.t < 3.4)) { P.moving = false; P.run = false; P.vx = P.vy = 0; P.blocking = false; return; }
   const mx = I.mx, my = I.my, m = Math.hypot(mx, my);
-  const foe = GUARD.ko ? null : GUARD;
+  let foe = null, fd = 120; for (const g of GUARDS) { if (g.ko) continue; const d = hyp(g.x - P.x, g.y - P.y); if (d < fd) { fd = d; foe = g; } }
   // ações de luta
   if (!P.crawl && (!P.act || P.act.k === 'band')) {
     if (I.pressed.dodge && G.T - (G.lastUi || 0) > .3) { if (P.act) P.act = null; if (startDodge(P, mx, my)) sfx.dodge(); }
@@ -362,7 +401,9 @@ function movePlayer(dt) {
   }
   P.blocking = !!I.down.block && !P.act && !P.crawl && (fx.armL > 0 || fx.armR > 0);
   if (P.blocking && foe && hyp(foe.x - P.x, foe.y - P.y) < 90) P.dir = dirOf(foe.x - P.x, foe.y - P.y);
-  P.crouch = (!!I.down.crouch && !P.crawl) || P.dodging;
+  // na fresta baixa não dá para levantar
+  const onLow = isLowT(Math.floor(P.x / TS), Math.floor(P.y / TS));
+  P.crouch = (!!I.down.crouch && !P.crawl) || P.dodging || (onLow && !P.crawl);
   // durante o golpe, a esquiva e o tropeço o corpo não obedece ao analógico
   const free = !P.act || P.act.k === 'band';
   const wantRun = free && I.down.run && !P.crouch && !P.blocking && fx.canRun && P.tired <= 0 && m > .3;
@@ -382,14 +423,19 @@ function movePlayer(dt) {
     const cx = clamp(nx, LIMIT.x0, LIMIT.x1), cy = clamp(ny, LIMIT.y0, LIMIT.y1);
     if ((cx !== nx || cy !== ny) && G.limitT <= 0) { const why = limitReason(cx, cy); if (why) { toast(why, 3.5); G.limitT = 5; if (OPT.vib) vibrate(90, .25); } }
     nx = cx; ny = cy;
-    if (!blocked(nx, P.y)) P.x = nx;
-    if (!blocked(P.x, ny)) P.y = ny;
+    const lowOk = P.crouch || P.crawl;
+    if (!blocked(nx, P.y, 6, lowOk)) P.x = nx; else if (!lowOk && !blocked(nx, P.y, 6, true)) lowHint();
+    if (!blocked(P.x, ny, 6, lowOk)) P.y = ny; else if (!lowOk && !blocked(P.x, ny, 6, true)) lowHint();
+    // acorrentado: a corrente só deixa ir até um pouco longe da argola
+    if (P.chain) { const ax = P.chain.x, ay = P.chain.y + 20, dx = P.x - ax, dy = P.y - ay, d = hyp(dx, dy), L = 46; if (d > L) { P.x = ax + dx / d * L; P.y = ay + dy / d * L; } }
     const oldPh = P.ph;
     P.ph += dt * (P.crawl ? 3.2 : spd * .105);
     // passos: som e poeira no apoio de cada pé
     if (Math.floor(oldPh / Math.PI) !== Math.floor(P.ph / Math.PI)) {
       const k = kindAt(P.x, P.y);
       stepSound(k, P.crouch || P.crawl);
+      // barulho: os guardas ouvem passos (correndo, de longe; agachado, nada)
+      if (!P.crouch && !P.crawl) makeNoise(P.x, P.y, (P.run ? 230 : 58) * (G.under > .5 ? 1.25 : 1));
       if (OPT.poeira && !P.crouch && (P.run || P.crawl || Math.random() < .35)) dust(P.x, P.y, -P.vx * .2, k, P.run);
     }
   } else {
@@ -398,6 +444,87 @@ function movePlayer(dt) {
   }
   P.scarf += dt * (3 + WIND.s * 3);
 }
+// ---------- mina: luz, barulho, sino, introdução, saída ----------
+// quanto a luz entrega você: .45 no escuro até 1 em plena luz
+function litAt(x, y) {
+  const tx = Math.floor(x / TS), ty = Math.floor(y / TS), under = mineTile(tx, ty) > 0 || inDoorway(tx, ty);
+  let amb = under ? 0 : 1 - darkAt(hourOf(G.t));
+  for (const L of LIGHTS) {
+    if (amb >= 1) break;
+    const d = hyp(L.x - x, L.y + (L.dy ? 0 : 0) - y); if (d > L.r) continue;
+    if (under && !losClear(L.x, L.y, x, y)) continue;
+    amb = Math.max(amb, Math.min(1, (1 - d / L.r) * 1.7));
+  }
+  return .45 + .55 * Math.min(1, amb);
+}
+const GCTX = {
+  lit: litAt, inArea: inMineArea, chained: () => !!P.chain,
+  scold: () => { if (P.chain) P.chain.prog *= .5; },
+};
+// barulho em (x, y) que alcança r pixels (a rocha abafa)
+function makeNoise(x, y, r) {
+  if (r <= 0) return;
+  for (const g of GUARDS) {
+    if (g.ko || !g.near) continue;
+    let d = hyp(g.x - x, g.y - y); if (d > r * 1.6) continue;
+    if (!losClear(g.x, g.y - 20, x, y - 20)) d *= 1.6;
+    if (d < r) g.hear = { x, y };
+  }
+}
+function lowHint() { if (G.lowT <= 0) { toast('Só dá para passar agachado (' + btn('crouch') + ').', 3); G.lowT = 6; } }
+function chainCare() {
+  if (!P.chain || P.act) return null;
+  return G.fuga === 'intro' ? { id: 'puxar', label: 'Puxar a corrente' } : { id: 'argola', label: 'Forçar a argola' };
+}
+function prisonerNear() {
+  for (let i = 0; i < PRISONERS.length; i++) { const e = PRISONERS[i]; if (hyp(e.x - P.x, e.y - P.y) < 44) return { id: 'preso', who: i, label: 'Conversar' }; }
+  return null;
+}
+function prisonerSay(i, text) { speak(PRISONERS[i], text); }
+function breakChain(msg) {
+  P.chain = null; sfx.chain(); RD.shake = Math.max(RD.shake, 2); if (OPT.vib) vibrate(200, .6);
+  if (G.fuga === 'intro' || G.fuga === 'preso') G.fuga = 'solto';
+  toast(msg, 5);
+}
+function mineTick(dt) {
+  G.lowT -= dt;
+  const inside = isUnder(P);
+  G.under = lerp(G.under, inside ? 1 : 0, Math.min(1, dt * 3));
+  lanternTick();
+  prisonerTick(dt, G.T, P, G.under > .5);
+  // saiu da mina
+  if (G.wasIn && !inside && !inMineBlock(Math.floor(P.x / TS), Math.floor(P.y / TS))) {
+    if (G.fuga !== 'fora') {
+      const first = !G.flags.saiu; G.fuga = 'fora'; G.flags.saiu = 1;
+      toast(first ? 'Ar livre. Siga a trilha para o sul até a estrada velha.' : 'Lá fora de novo. Desta vez, não deixe que peguem você.', 6);
+      if (G.slot) doSave(G.slot, true);
+      if (first && P.radio) setTimeout(() => { if (G.mode !== 'jogo') return; radioNoise(2.4); toast('O rádio no bolso chia: "…aqui é a Arca… quem ouvir… a Torre acordou…" e a voz some.', 7); }, 9000);
+    }
+  }
+  G.wasIn = inside;
+  // sino da troca de turno: a ronda vai até o salão e fica um tempo conversando
+  G.bellT -= dt;
+  if (G.bellT <= 0) {
+    G.bellT = 110 + Math.random() * 20;
+    if (!RONDA.ko && RONDA.state === 'ronda') { RONDA.state = 'turno'; RONDA.turnoT = 22; }
+    if (!SENT.ko && SENT.state === 'posto') { SENT.sleep = false; SENT.sleepT = 30; }
+    const near = G.under > .3 || hyp(P.x - 31 * TS, P.y - 46 * TS) < 900;
+    if (near) { sfx.bell(); if (!G.flags.sino) { G.flags.sino = 1; setTimeout(() => toast('Um sino ecoa nos túneis.', 3), 400); } }
+  }
+  // introdução: acordar, o desabamento, a argola que solta
+  const it = G.intro; if (!it) return;
+  it.t += dt;
+  if (it.step === 0 && it.t > 3.4) { it.step = 1; $('apagao').className = ''; toast((I.device === 'pad' ? 'Analógico esquerdo' : 'WASD ou setas') + ': andar', 4); }
+  if (it.step === 1 && it.t > 6) {
+    it.step = 2; sfx.rumble(); RD.shake = 6; if (OPT.vib) vibrate(900, .9);
+    for (let i = 0; i < 90; i++) parts.push({ x: (9 + Math.random() * 11) * TS, y: (23 + Math.random() * 8) * TS, vx: (Math.random() - .5) * 20, vy: 10 + Math.random() * 30, life: 2 + Math.random() * 2, max: 4, c: Math.random() < .5 ? 0x8a7462 : 0xc2aa90, s: Math.random() < .3 ? 2 : 1, a: .8 });
+    prisonerSay(1, 'Desabamento! Cobre a cabeça!');
+  }
+  if (it.step === 2 && it.t > 7) RD.shake = Math.max(RD.shake, 2);
+  if (it.step === 2 && it.t > 9) { it.step = 3; breakChain('A parede rachou. A argola da sua corrente saiu junto com a pedra.'); }
+  if (it.step === 3 && it.t > 12) { it.step = 4; prisonerSay(0, PRISON_LINES[0][0]); G.intro = null; }
+}
+
 const trainP = (k, amt, r = 1) => { const m = train(P.st, k, amt, r); if (m) showUp(m); if (k === 'resistencia') refreshMax(P.body, P.st); return true; };
 
 // ---------- ganchos da luta (faísca, som, tremida, avisos) ----------
@@ -407,6 +534,7 @@ const CNT = { hit: 0, block: 0, miss: 0, dodge: 0, pHit: 0, gHit: 0 };
 const H = {
   swing: (f, heavy) => { if (near2(f)) sfx.swing(heavy); },
   hit: (att, def, info) => {
+    makeNoise(def.x, def.y, 300);
     CNT.hit++; if (att === P) CNT.pHit++; else CNT.gHit++;
     const y = def.y - (info.part === 'cabeca' ? 52 : info.part.startsWith('perna') ? 14 : 34);
     sparks(def.x, y, info.heavy ? 9 : 5, 0xfff0c8, 70);
@@ -416,6 +544,7 @@ const H = {
     if (def === P) { const q = P.body.p[info.part]; if (q.dis && !q.said && PART_SAY[info.part]) { q.said = true; speak(P, PART_SAY[info.part]); } }
   },
   block: (att, def, info) => {
+    makeNoise(def.x, def.y, 260);
     CNT.block++;
     sparks(def.x + (att.x - def.x) * .3, def.y - 40, info.broke ? 8 : 4, 0xffffff, 60);
     if (near2(def)) sfx.block(info.heavy);
@@ -446,7 +575,7 @@ const near2 = f => hyp(f.x - P.x, f.y - P.y) < 500;
 
 // coisas no chão e cuidar de si
 function itemNear() {
-  for (const it of ITEMS) if (hyp(it.x - P.x, it.y - P.y) < 26) return { id: 'item', item: it, label: 'Pegar o ' + (it.k === 'porrete' ? 'porrete' : it.k) };
+  for (const it of ITEMS) if (hyp(it.x - P.x, it.y - P.y) < 26) return { id: 'item', item: it, label: it.k === 'picareta' ? 'Pegar a picareta' : 'Pegar o ' + (it.k === 'porrete' ? 'porrete' : it.k) };
   return null;
 }
 function selfCare() {
@@ -484,18 +613,26 @@ function koTick(dt) {
     for (const n of PARTS) { const q = P.body.p[n]; q.bleed = 0; if (n === 'cabeca' || n === 'tronco') { q.hp = Math.max(q.hp, q.max * .3); q.dis = false; } }
     P.body.blood = Math.max(P.body.blood, .45); P.stam = .5; P.body.calm = 10;
     let txt = 'Horas depois, você acorda com a boca cheia de areia. O corpo inteiro dói.';
-    if (k.by === GUARD) {
-      // o guarda voltou para o posto; se você caiu perto dele, você se arrastou para longe antes de apagar de vez
-      if (GUARD.ko) GUARD.koT = GUARD.koTime; else { GUARD.state = 'posto'; GUARD.x = G_HOME.x; GUARD.y = G_HOME.y; GUARD.act = null; GUARD.blocking = false; }
-      if (hyp(P.x - G_HOME.x, P.y - G_HOME.y) < 260) { P.x = START.x + 30; P.y = START.y + 20; cam.x = P.x; cam.y = P.y; txt += ' Você se arrastou para longe do guarda antes de apagar.'; }
-      txt += ' Ele voltou para perto do fogo.';
-    }
+    if (k.by && k.by.team === 'c') txt = capture();
     $('apagaoTexto').textContent = txt;
   }
   if (k.t > 9 || (k.woke && k.t > 5.5 && (I.pressed.ok || I.pressed.interact || I.pressed.attack))) {
     $('apagao').className = '';
     P.ko = false; getUp(P); G.ko = null; P.readT = 30;
   }
+}
+// pego pelas Correntes: arrastado de volta para a galeria e preso numa argola nova
+function capture() {
+  const lost = P.wpn !== 'punho';
+  if (P.wpn === 'picareta') G.flags.picareta = 0;
+  P.wpn = 'punho';
+  for (let i = ITEMS.length - 1; i >= 0; i--) if (ITEMS[i].k === 'porrete' || ITEMS[i].k === 'picareta') ITEMS.splice(i, 1);
+  resetGuard(); resetMineGuards(); if (!G.flags.picareta) placeMineItems();
+  P.x = MINE_START.x; P.y = MINE_START.y; P.dir = 'd'; cam.x = P.x; cam.y = P.y;
+  P.chain = { x: CHAIN_ANCHOR.x, y: CHAIN_ANCHOR.y, prog: 0 };
+  G.fuga = 'preso'; G.capt++; G.under = 1; G.wasIn = true; G.bellT = 60;
+  setTimeout(() => { if (P.chain && !G.ko) prisonerSay(0, 'Te pegaram também, é? Força a argola quando a ronda estiver longe.'); }, 11000);
+  return 'Horas depois, você acorda de volta na galeria do sal. Arrastaram você até aqui e prenderam a corrente numa argola nova.' + (lost ? ' Levaram o que você tinha na mão.' : '');
 }
 function npcTick(dt) {
   const d = hyp(P.x - NPC.x, P.y - NPC.y);
@@ -512,7 +649,26 @@ function interact(it) {
     if (P.body.p.bracoD.dis) { toast('O braço direito não fecha a mão.', 3); return; }
     if (P.wpn !== 'punho') ITEMS.push({ k: P.wpn, x: P.x + 10, y: P.y + 6 });
     ITEMS.splice(ITEMS.indexOf(it.item), 1); P.wpn = it.item.k; sfx.block(false);
-    toast('Você pega o porrete. Pesado, com pregos na ponta. Agora sua mão bate mais forte.', 4);
+    if (it.item.k === 'picareta') G.flags.picareta = 1;
+    toast(it.item.k === 'picareta' ? 'Você pega a picareta. Pesada e lenta, mas a ponta de ferro machuca.' : 'Você pega o porrete. Pesado, com pregos na ponta. Agora sua mão bate mais forte.', 4);
+  }
+  else if (it.id === 'puxar') { sfx.chain(); RD.shake = Math.max(RD.shake, .8); toast('A argola não se mexe. Está cravada fundo na pedra.', 2.5); }
+  else if (it.id === 'argola') {
+    const c = P.chain; c.prog += .06 + P.st.forca / 100 * .14;
+    sfx.chain(); RD.shake = Math.max(RD.shake, 1.3); if (OPT.vib) vibrate(70, .5);
+    makeNoise(P.x, P.y, 250); trainP('forca', .12);
+    if (c.prog >= 1) breakChain('A argola cede e sai da pedra. Você está solto. Devagar agora.');
+    else if (c.prog > .6 && !c.said) { c.said = true; toast('A pedra em volta da argola começa a esfarelar.', 3); }
+  }
+  else if (it.id === 'morto') {
+    P.radio = true; G.flags.radio = 1; syncInter(); radioNoise(1.4);
+    toast('Um homem não teve a mesma sorte. No bolso dele, um rádio velho. Ainda chia.', 5);
+  }
+  else if (it.id === 'trapos') { G.flags.trapos = 1; syncInter(); P.rags += 2; sfx.rip(); toast('No fundo da caixa, trapos limpos. Dá para mais duas faixas.', 4); }
+  else if (it.id === 'preso') {
+    const e = PRISONERS[it.who], L = PRISON_LINES[it.who];
+    if (P.chain && it.who === 0 && G.fuga === 'preso' && !e.toldChain) { e.toldChain = true; speak(e, 'Força a argola quando a ronda estiver longe. Ela escuta o barulho.'); return; }
+    speak(e, L[e.line % L.length]); e.line++;
   }
   else if (it.id === 'enfaixar') { if (startBandage(P)) toast('Você rasga um pedaço da roupa…', 2); }
   else if (it.id === 'semPano') toast('Não sobrou pano. Precisa de bandagem.', 3);
@@ -541,10 +697,18 @@ function frame(T) {
   zoomTick(1 / 60);
   const inGame = G.mode === 'jogo' || (G.mode === 'titulo' ? false : G.started);
   const st = {
-    camX: cam.x, camY: cam.y, people, hour: hourOf(G.t), wind: WIND.s,
+    camX: cam.x, camY: cam.y, people, hour: hourOf(G.t), wind: WIND.s, under: inGame ? G.under : 0,
+    chain: inGame && P.chain ? { x0: P.chain.x, y0: P.chain.y, x1: P.x + 3, y1: P.y - 5, len: 50 } : null,
     parts, dyn: tumbleDyn().concat(ITEMS.map(i => ({ spr: i.k, x: i.x, y: i.y, ax: 13, ay: 7 }))), player: inGame ? P : null,
   };
   render(st, T);
+  // marcas em cima dos guardas: ! viu você, ? ouviu algo, z cochilando
+  for (const g of GUARDS) {
+    const m = g.markEl; if (!m) continue;
+    const on = G.mode === 'jogo' && g.near && !!g.mark && !g.ko && (g.mark !== 'z' || hyp(g.x - P.x, g.y - P.y) < 500) && isUnder(g) === (G.under > .5);
+    if (on) { const [sx, sy] = toScreen(g.x, g.y - (g.crouch ? 64 : 76)); m.style.left = Math.round(sx) + 'px'; m.style.top = Math.round(sy) + 'px'; if (m.dataset.k !== g.mark) { m.dataset.k = g.mark; m.textContent = g.mark === 'z' ? 'z z' : g.mark; m.className = 'marca on' + (g.mark === '!' ? ' alerta' : g.mark === 'z' ? ' sono' : ''); } }
+    if (!on && m.dataset.k) { m.dataset.k = ''; m.className = 'marca'; m.textContent = ''; }
+  }
   // balão de fala segue quem fala
   if (speakT > 0 && speakWho) { const [sx, sy] = toScreen(speakWho.x, speakWho.y - 78); const f = $('fala'); f.style.left = Math.round(sx) + 'px'; f.style.top = Math.round(sy) + 'px'; }
   // fôlego: só aparece quando está abaixo do máximo, sem números
@@ -589,6 +753,8 @@ async function boot() {
   await new Promise(r => setTimeout(r, 30));
   buildWorld();
   INTER.push({ id: 'morador', x: NPC.x, y: NPC.y, r: 40, label: 'Conversar' });
+  INTER.push({ id: 'morto', x: DEAD.x, y: DEAD.y, r: 34, label: 'Revistar o morto' });
+  for (const g of GUARDS) { const m = document.createElement('div'); m.className = 'marca'; $('marcas').appendChild(m); g.markEl = m; }
   status('Pintando o chão…');
   await initRender($('palco'));
   initInput(window);
@@ -604,11 +770,12 @@ function status(s) { const el = $('carregandoTexto'); if (el) el.textContent = s
 // ---------- ferramentas de teste (#dev) ----------
 function devTools() {
   window.__dev = {
-    G, P, NPC, GUARD, ITEMS, CNT, RD, OPT, MENU, frameTimes, OBJ, LIGHTS, tumbles, effects,
+    G, P, NPC, GUARD, RONDA, SENT, GUARDS, PRISONERS, ITEMS, CNT, RD, OPT, MENU, frameTimes, OBJ, LIGHTS, tumbles, effects, INTER,
+    lit: (x, y) => litAt(x, y), noise: (x, y, r) => makeNoise(x, y, r), bell: () => { G.bellT = 0; }, under: () => isUnder(P),
     hurt: (part, frac2, cut) => { const q = P.body.p[part]; q.hp = q.max * frac2; q.dis = q.hp <= 0; if (cut) q.bleed = .004; P.body.calm = 0; },
     guardHome: () => { P.x = G_HOME.x - 120; P.y = G_HOME.y; cam.x = P.x; cam.y = P.y; },
     resetGuard,
-    newGame: (n = 1) => newGame(n),
+    newGame: (n = 1, mina = false) => newGame(n, !mina),
     tp: (tx, ty) => { P.x = tx * TS; P.y = ty * TS; cam.x = P.x; cam.y = P.y; G.revealT = 0; },
     setHour: h => { G.t = Math.floor(G.t / 1440) * 1440 + h * 60; },
     zoom: i => { setZoomIdx(i); RD.zoom = RD.zoomTarget; },

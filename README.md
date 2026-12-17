@@ -22,6 +22,6 @@ Pixel art vista de cima, feito para jogar no navegador, no teclado ou no control
 | Mapa de papel | M | RT no zoom mais longe |
 | Pausa | Esc | Start |
 
-Fase 1, Etapa 2 (versão 0.2.0). As regras de trabalho e a lista de arquivos estão em `CLAUDE.md`.
+Fase 1, Etapa 3 (versão 0.3.0): o jogo começa preso na mina. Fuja escondido ou na briga. As regras de trabalho e a lista de arquivos estão em `CLAUDE.md`.
 
 Licenças: PixiJS (MIT) em `vendor/`, fontes Nunito e Pixelify Sans (OFL) em `fonts/`.
