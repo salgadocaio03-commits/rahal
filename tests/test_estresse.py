@@ -5,7 +5,7 @@ from comum import *
 random.seed(7)
 g = Jogo(960, 540, pad=True)
 g.ev('__dev.newGame(1)'); g.chao()
-TECLAS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft', 'ControlLeft', 'KeyE', 'KeyX', 'KeyZ', 'KeyM', 'Escape', 'Enter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab']
+TECLAS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft', 'ControlLeft', 'KeyE', 'KeyX', 'KeyZ', 'KeyM', 'Escape', 'Enter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab', 'KeyJ', 'KeyK', 'KeyL', 'KeyQ', 'KeyF']
 BOTOES = list(BOT.keys())
 modos = set(); t = 0
 import time
@@ -17,8 +17,13 @@ while time.time() < fim:
     else: pad_eixo(g, random.uniform(-1, 1), random.uniform(-1, 1)); g.espera(random.uniform(.1, .6)); pad_eixo(g, 0, 0)
     modos.add(g.ev('__dev.mode()'))
     # de vez em quando pula para um lugar com coisas (mirante, posto, cisterna)
-    if random.random() < .04: g.ev('([x,y]) => __dev.tp(x,y)', random.choice([[228, 85.2], [152.5, 140.1], [298, 181], [160, 142]]))
+    if random.random() < .04: g.ev('([x,y]) => __dev.tp(x,y)', random.choice([[228, 85.2], [152.5, 140.1], [298, 181], [160, 142], [43.5, 80.3], [44, 79]]))
 print('telas visitadas:', sorted(modos))
+print('luta:', g.ev('__dev.CNT'))
+# se apagou numa briga, espera acordar
+for _ in range(60):
+    if not g.ev('__dev.P.ko'): break
+    g.espera(.25)
 # volta ao normal
 for _ in range(8):
     if g.ev('__dev.mode()') == 'jogo' and g.ev('__dev.MENU.stack.length') == 0: break

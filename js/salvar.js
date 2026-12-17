@@ -1,13 +1,14 @@
 // Rahal: salvar e carregar (localStorage), com número de versão desde o primeiro dia e conversão de versões antigas.
 // Chaves: rahal-slot1..3, rahal-ultimo (espaço usado por último), rahal-opcoes (opções).
 
-export const SAVE_V = 1;
+export const SAVE_V = 2;
 const KEY = n => 'rahal-slot' + n;
 export const NSLOTS = 3;
 
 // conversões: MIGRA[v] recebe um save da versão v e devolve um da versão v+1
 const MIGRA = {
-  // 1: s => { ...; s.v = 2; return s; },
+  // 1 -> 2 (0.2.0): entram corpo, atributos, arma e panos. Quem não tem, começa com o corpo inteiro.
+  1: s => { s.v = 2; return s; },
 };
 export function migrate(s) {
   if (!s || typeof s !== 'object' || typeof s.v !== 'number') throw new Error('Isso não parece um save do Rahal.');

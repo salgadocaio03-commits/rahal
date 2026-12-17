@@ -40,6 +40,8 @@ As imagens de referência ficam em `docs/referencias/`.
 | `js/chao.js` | Trabalhador (worker) que pinta o chão fora da linha principal. |
 | `js/sprites.js` | Todos os desenhos de objetos (portados do protótipo, mais os novos). |
 | `js/mundo.js` | Monta o mundo: objetos por pedaço, prédios, luzes, colisão, limites da fase com o motivo. |
+| `js/corpo.js` | Corpo por partes (cabeça, tronco, braços, pernas), sangue, cura, efeitos dos ferimentos, atributos e habilidades que sobem com o uso. |
+| `js/luta.js` | Combate (golpes, bloqueio, esquiva, queda, enfaixar) e a cabeça do guarda. Sem DOM: avisa o jogo por ganchos. |
 | `js/pessoa.js` | Pessoa desenhada por esqueleto (do protótipo), com agachar e cache de poses. |
 | `js/render.js` | Desenho com PixiJS: chão, camada única de sombra, objetos por ordem de y, mapa de luz da noite, gigantes na borda, névoa e vinheta. Zoom com 4 níveis inteiros. |
 | `js/hora.js` | Relógio do mundo (1 s = 1 minuto), cor por hora, escuridão e sol. |
@@ -62,6 +64,7 @@ Abra com `#dev` no fim do endereço para ligar `window.__dev` (teleporte, hora, 
 - `test_versao.py`: carimbo `?v=` em todo lugar.
 - `test_passeio.py`: fotos de cada lugar, de cada zoom, de dia e de noite, do mapa e do mirante. Zero erros no console.
 - `test_controles.py`: teclado e controle de Xbox simulado: andar, correr, agachar, zoom, mapa, pausa, salvar, exportar, importar, carregar, opções, mirante, conversa e borda do mapa.
+- `test_combate.py`: esgueirar, bloquear, mirar, esquivar, mancar, tipoia, sangrar e enfaixar, desmaiar e acordar, derrubar o guarda e pegar o porrete, save v2.
 - `test_estresse.py`: um minuto de botões aleatórios. O jogo precisa voltar ao normal e seguir andando.
 - `test_cpu.py`: tempo do código por quadro. A 640×360 dá 60 fps.
 - `test_fps.py`: fps por lugar e zoom, com efeitos Médio e Leve.
@@ -75,12 +78,18 @@ sobre uma placa de verdade. O número que vale é o fps no PC do Caio (Opções 
   que giram com o sol e lampiões. Os três gigantes na borda da tela e o mirante com a cena pintada. Posto 7, Cisterna,
   Barreira da Ferrugem, rádio, poço e um morador que conversa. Salvar e carregar em 3 espaços, exportar e importar.
   Opções com um interruptor para cada efeito e contador de fps.
+- **0.2.0** (Etapa 2, "Corpo e combate"): golpe fraco, golpe forte, bloquear, esquivar e mirar (cabeça, tronco, pernas).
+  Ferimentos por parte do corpo, que aparecem no desenho e no jeito de andar (mancar, braço na tipoia, vista escura,
+  sangrar, se arrastar). Enfaixar com trapos. Desmaiar e acordar horas depois. O guarda com porrete cravejado na trilha
+  abaixo da mina, que dá para evitar agachado. Ficha "Corpo" com atributos e habilidades que sobem com o uso. Save v2.
+  Perda permanente de membros e os outros jeitos de perder (prisão, ser roubado) ficam para etapas seguintes.
 
 ## Próximas etapas da Fase 1 (aprovadas)
-2. Corpo e combate. 3. A fuga da mina. 4. Posto 7 e a cidade do sal (mochila, loja, moradores, conversas, fome, sede, sono,
+3. A fuga da mina. 4. Posto 7 e a cidade do sal (mochila, loja, moradores, conversas, fome, sede, sono,
 posto avançado da Ferrugem). 5. Acabamento (ar tremendo de calor, testes de estresse, revisão deste arquivo).
 
 ## Backlog (ideias que o Caio não pediu; só entram se ele quiser)
 - Marcar pontos no mapa de papel com o controle.
 - Tempestade de areia de verdade, que esconde o mapa por um tempo.
 - Pegadas na areia que o vento apaga.
+- Bonequinho do corpo num canto da tela, que mostra as partes feridas sem números.

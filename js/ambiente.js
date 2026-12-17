@@ -1,8 +1,8 @@
 // Rahal: vida no ar (vento, poeira em riscos, bolas de feno rolando, insetos, poeira dos passos, capim que se curva).
-import { TS, PW, PH, Rng, hyp, lerp } from './core.js?v=0.1.0';
-import { kindAt, K } from './terreno.js?v=0.1.0';
-import { blocked, TUFTS } from './mundo.js?v=0.1.0';
-import { OPT } from './salvar.js?v=0.1.0';
+import { TS, PW, PH, Rng, hyp, lerp } from './core.js?v=0.2.0';
+import { kindAt, K } from './terreno.js?v=0.2.0';
+import { blocked, TUFTS } from './mundo.js?v=0.2.0';
+import { OPT } from './salvar.js?v=0.2.0';
 
 export const WIND = { s: 1 };
 export const parts = [];

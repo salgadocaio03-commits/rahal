@@ -19,6 +19,7 @@ for efx in ('medio', 'leve'):
     medir('Posto 7, longe, tarde', 158, 142, 17, 3, efx)
     medir('Cisterna, longe, noite', 298, 181, 22, 3, efx)
     medir('Planície, médio, dia', 200, 120, 10, 2, efx)
+    g.ev('__dev.resetGuard()'); medir('Luta com o guarda, perto', 44.6, 80.3, 12, 1, efx)
 s = g.stats(); print('pedaços de chão guardados:', s['chunks'], ' partículas:', s['parts'])
 e = sem_erros(g); print('ERROS:', e[:5])
 g.fecha()

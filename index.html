@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<title>Rahal · v0.1.0</title>
+<title>Rahal · v0.2.0</title>
 <style>
-@font-face { font-family: 'Pixelify Sans'; font-weight: 500; src: url('fonts/pixelify-sans-latin-500-normal.woff2?v=0.1.0') format('woff2'); }
-@font-face { font-family: 'Pixelify Sans'; font-weight: 700; src: url('fonts/pixelify-sans-latin-700-normal.woff2?v=0.1.0') format('woff2'); }
-@font-face { font-family: 'Nunito'; font-weight: 600; src: url('fonts/nunito-latin-600-normal.woff2?v=0.1.0') format('woff2'); }
-@font-face { font-family: 'Nunito'; font-weight: 800; src: url('fonts/nunito-latin-800-normal.woff2?v=0.1.0') format('woff2'); }
+@font-face { font-family: 'Pixelify Sans'; font-weight: 500; src: url('fonts/pixelify-sans-latin-500-normal.woff2?v=0.2.0') format('woff2'); }
+@font-face { font-family: 'Pixelify Sans'; font-weight: 700; src: url('fonts/pixelify-sans-latin-700-normal.woff2?v=0.2.0') format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 600; src: url('fonts/nunito-latin-600-normal.woff2?v=0.2.0') format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 800; src: url('fonts/nunito-latin-800-normal.woff2?v=0.2.0') format('woff2'); }
 :root { --madeira: #2a1a10; --madeira2: #4a2e1a; --borda: #7a5232; --papel: #e8d6b0; --papel2: #d4bc8e; --tinta: #2e1c10; --brasa: #c8662e; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #0e0a07; overflow: hidden; font-family: Nunito, sans-serif; color: var(--tinta); user-select: none; }
@@ -86,6 +86,24 @@ table.ctl td:first-child { font-weight: 800; }
 #miranteTexto { font: 700 clamp(15px, 1.3vw, 20px) Nunito; color: #ffeccc; max-width: 900px; text-align: center; }
 #miranteTexto b { color: #f2b070; }
 .tela .pe { font: 600 14px Nunito; color: #c8b090; }
+#ferida { position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 30%, rgba(8,4,2,.92) 85%); transition: opacity .8s; }
+#sangue { position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(110,10,6,.55) 100%); }
+#apagao { position: fixed; inset: 0; z-index: 8; pointer-events: none; opacity: 0; background: #050302; transition: opacity 1.2s; display: flex; align-items: center; justify-content: center; }
+#apagao.on { opacity: 1; }
+#apagaoTexto { max-width: min(720px, 86vw); text-align: center; font: 700 clamp(16px, 1.4vw, 22px) Nunito; color: #e8d4b4; opacity: 0; transition: opacity 1s; }
+#apagao.texto #apagaoTexto { opacity: 1; }
+#subiu { position: absolute; left: 18px; bottom: 16px; font: 700 14px Nunito; color: #f0dcb4; text-shadow: 0 2px 3px #000; opacity: 0; transition: opacity .6s; }
+#subiu.on { opacity: .9; }
+table.corpo { width: 100%; border-collapse: collapse; font: 600 15px Nunito; color: var(--tinta); margin: 2px 0 10px; }
+table.corpo td { padding: 2px 8px; border-bottom: 1px solid rgba(90,58,34,.25); }
+table.corpo td:last-child { text-align: right; font-weight: 800; white-space: nowrap; }
+.painel.fichaP .intro { max-width: 860px; margin-bottom: 6px; } .painel.fichaP p { margin: 6px 0; }
+table.corpo .ruim { color: #9a2e1c; } table.corpo .meio { color: #8a5a1a; }
+.ficha { display: flex; gap: 24px; flex-wrap: wrap; } .ficha > div { flex: 1 1 240px; }
+.ficha h3 { font: 700 16px "Pixelify Sans"; color: var(--madeira); margin: 4px 0 4px; }
+.barra { display: inline-block; width: 90px; height: 7px; background: rgba(90,58,34,.2); vertical-align: middle; margin-left: 8px; }
+.barra i { display: block; height: 100%; background: #8a5a2a; }
+
 </style>
 </head>
 <body data-mode="carregando">
@@ -96,7 +114,11 @@ table.ctl td:first-child { font-weight: 800; }
   <div id="aviso"></div>
   <div id="fala"></div>
   <div id="folego"><div id="folegoBarra"></div></div>
+  <div id="subiu"></div>
 </div>
+<div id="ferida"></div>
+<div id="sangue"></div>
+<div id="apagao"><div id="apagaoTexto"></div></div>
 <div id="titulo"><h1>Rahal</h1><p>Fase 1 · A fuga</p></div>
 <div id="mapa" class="tela"><canvas id="mapaCanvas"></canvas><div class="pe" id="mapaDica"></div></div>
 <div id="mirante" class="tela"><canvas id="miranteCanvas" width="480" height="270"></canvas><div id="miranteTexto"></div><div class="pe" id="miranteDica"></div></div>
@@ -105,6 +127,6 @@ table.ctl td:first-child { font-weight: 800; }
 <div id="fps">-- fps</div>
 <div id="versao"></div>
 <div id="carregando"><h1>Rahal</h1><div id="carregandoTexto">Carregando…</div></div>
-<script type="module" src="js/main.js?v=0.1.0"></script>
+<script type="module" src="js/main.js?v=0.2.0"></script>
 </body>
 </html>

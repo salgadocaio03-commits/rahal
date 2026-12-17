@@ -1,9 +1,9 @@
 // Rahal: monta o mundo da Fase 1 (objetos, prédios, luzes, colisão). Os objetos ficam guardados por pedaço;
 // render.js só cria os sprites dos pedaços perto da câmera.
-import { TS, MW, MH, CH, NCX, NCY, Rng, hash, hyp } from './core.js?v=0.1.0';
-import { kindAt, K } from './terreno.js?v=0.1.0';
-import { roadY, BUILDINGS, PLAZA, MESA, BARRIER_X, START } from './lugares.js?v=0.1.0';
-import { SPR, mkRoof } from './sprites.js?v=0.1.0';
+import { TS, MW, MH, CH, NCX, NCY, Rng, hash, hyp } from './core.js?v=0.2.0';
+import { kindAt, K } from './terreno.js?v=0.2.0';
+import { roadY, BUILDINGS, PLAZA, MESA, BARRIER_X, START } from './lugares.js?v=0.2.0';
+import { SPR, mkRoof } from './sprites.js?v=0.2.0';
 
 export const solid = new Uint8Array(MW * MH);
 export const OBJ = [];                       // todos os objetos desenháveis
@@ -65,6 +65,10 @@ export function buildWorld() {
   put('drumR', T(39.2), T(61.4), { solid: [39, 60, 1, 2] });
   put('crate', T(40.4), T(60.8));
   put('lamp', T(29.6), T(62.6), { light: { r: 90, c: 0xffb060, dy: 54, k: 'lampiao' } });
+  // posto do guarda das Correntes, na trilha logo abaixo da mina (o guarda em si fica em main.js)
+  put('firepit', T(47.2), T(80.4), { cast: false, light: { r: 80, c: 0xff8a3a, dy: 6, k: 'fogo' } });
+  put('crate', T(48.4), T(79.3));
+  put('drumB', T(49.4), T(80.6), { solid: [49, 79, 1, 2] });
 
   // ---- Posto 7 (o barraco do protótipo, a cobertura do posto e o ônibus) ----
   const bar = building(BUILDINGS[0]);

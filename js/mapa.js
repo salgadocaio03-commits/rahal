@@ -1,8 +1,8 @@
 // Rahal: mapa de papel. Só mostra o que já foi descoberto (grade de 4x4 tiles), com nomes de lugares e,
 // depois do mirante, a direção dos três gigantes escrita na borda.
-import { TS, MW, MH, hash, clamp } from './core.js?v=0.1.0';
-import { BUILDINGS, PLACES, GIANTS, roadY, ROAD_X0 } from './lugares.js?v=0.1.0';
-import { K } from './terreno.js?v=0.1.0';
+import { TS, MW, MH, hash, clamp } from './core.js?v=0.2.0';
+import { BUILDINGS, PLACES, GIANTS, roadY, ROAD_X0 } from './lugares.js?v=0.2.0';
+import { K } from './terreno.js?v=0.2.0';
 
 export const DC = 4;                       // tamanho da célula de descoberta, em tiles
 export const DW = MW / DC, DH = MH / DC;

@@ -1,7 +1,7 @@
 // Rahal: menus em HTML por cima do jogo, com moldura de madeira escura e papel (como no Ilhéu).
 // Tudo funciona no controle: direcional/analógico escolhe, esquerda/direita ajusta, A confirma, B volta.
-import { I } from './entrada.js?v=0.1.0';
-import { ui as SFX } from './som.js?v=0.1.0';
+import { I } from './entrada.js?v=0.2.0';
+import { ui as SFX } from './som.js?v=0.2.0';
 
 const root = () => document.getElementById('menus');
 export const MENU = { stack: [] };

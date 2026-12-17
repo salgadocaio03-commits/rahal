@@ -10,12 +10,18 @@ Pixel art vista de cima, feito para jogar no navegador, no teclado ou no control
 |---|---|---|
 | Andar | WASD ou setas | Analógico esquerdo |
 | Correr | Shift (segurar) | B (segurar) |
+| Golpe fraco | J ou clique esquerdo | A |
+| Golpe forte | K | X |
+| Bloquear | L ou clique direito (segurar) | RB (segurar) |
+| Esquivar | Espaço | B (um toque) |
+| Mirar alto / baixo | Q (alto); agachado mira nas pernas | Analógico direito para cima ou para baixo |
+| Ficha do corpo | F | R3 (apertar o analógico direito) |
 | Agachar | Ctrl ou C | LB |
 | Interagir / falar | E | Y |
 | Aproximar / afastar | Roda do mouse, X e Z | LT e RT |
 | Mapa de papel | M | RT no zoom mais longe |
 | Pausa | Esc | Start |
 
-Fase 1, Etapa 1 (versão 0.1.0). As regras de trabalho e a lista de arquivos estão em `CLAUDE.md`.
+Fase 1, Etapa 2 (versão 0.2.0). As regras de trabalho e a lista de arquivos estão em `CLAUDE.md`.
 
 Licenças: PixiJS (MIT) em `vendor/`, fontes Nunito e Pixelify Sans (OFL) em `fonts/`.

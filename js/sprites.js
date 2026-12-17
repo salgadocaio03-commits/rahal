@@ -1,6 +1,6 @@
 // Rahal: arte feita em código. Cada desenho é feito uma vez num canvas ("crisp": paleta presa e contorno escuro)
 // e depois vira textura do PixiJS em render.js. Os primeiros vêm do protótipo da Terra Firme.
-import { TS, lerp, crisp, sh, Rng, canvas, RUST, METAL, CONC, BONE, WOOD, MUD, ROCK, CLOTH } from './core.js?v=0.1.0';
+import { TS, lerp, crisp, sh, Rng, canvas, RUST, METAL, CONC, BONE, WOOD, MUD, ROCK, CLOTH } from './core.js?v=0.2.0';
 
 export const SPR = {};       // nome -> canvas
 let R = new Rng(7);
@@ -325,6 +325,14 @@ function mkFirepit() {
 function mkTable() { return crisp(40, 26, g => { g.fillStyle = WOOD[2]; g.fillRect(0, 4, 40, 12); g.fillStyle = WOOD[3]; g.fillRect(0, 4, 40, 3); g.fillStyle = WOOD[1]; g.fillRect(3, 16, 4, 10); g.fillRect(33, 16, 4, 10); g.fillStyle = MUD[2]; g.beginPath(); g.ellipse(12, 4, 4, 3, 0, 0, 6.283); g.fill(); g.fillStyle = '#c8c0a8'; g.fillRect(24, 2, 8, 3); }, [WOOD, MUD, ['#c8c0a8']]); }
 function mkRug(c) { return crisp(48, 30, g => { g.fillStyle = c; g.fillRect(0, 0, 48, 30); g.fillStyle = sh(c, -.3); g.fillRect(3, 3, 42, 24); g.fillStyle = sh(c, .25); g.fillRect(6, 6, 36, 18); g.fillStyle = c; for (let x = 10; x < 40; x += 8) g.fillRect(x, 12, 4, 6); }, [[c, sh(c, -.3), sh(c, .25)]], false); }
 function mkTumble() { seed(61); return crisp(20, 20, g => { g.lineWidth = 1; for (let i = 0; i < 16; i++) { const a = i * .9, b = a + 2.2, r1 = 8 * (.4 + (i % 3) * .25); g.strokeStyle = i % 2 ? '#8a7838' : '#a8944a'; g.beginPath(); g.moveTo(10 + Math.cos(a) * r1, 10 + Math.sin(a) * r1); g.lineTo(10 + Math.cos(b) * 8.5, 10 + Math.sin(b) * 8.5); g.stroke(); } }, [['#6a5a30', '#8a7838', '#a8944a']], false); }
+// porrete cravejado caído no chão
+function mkClubItem() {
+  return crisp(26, 10, g => {
+    g.fillStyle = WOOD[1]; g.fillRect(1, 5, 14, 3); g.fillStyle = WOOD[3]; g.fillRect(1, 5, 14, 1);
+    g.fillStyle = WOOD[1]; g.fillRect(13, 2, 12, 7); g.fillStyle = WOOD[2]; g.fillRect(13, 3, 12, 4); g.fillStyle = WOOD[3]; g.fillRect(14, 3, 10, 1);
+    g.fillStyle = METAL[4]; for (const [x, y] of [[15, 1], [19, 1], [23, 1], [17, 8], [21, 8]]) g.fillRect(x, y, 1, 1);
+  }, [WOOD, METAL]);
+}
 function mkBones() { return crisp(30, 14, g => { g.strokeStyle = BONE[3]; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(2, 10); g.lineTo(18, 6); g.stroke(); g.beginPath(); g.moveTo(12, 12); g.lineTo(27, 10); g.stroke(); g.fillStyle = BONE[4]; g.beginPath(); g.ellipse(24, 5, 5, 4, 0, 0, 6.283); g.fill(); g.fillStyle = BONE[0]; g.fillRect(22, 4, 2, 2); }, [BONE]); }
 
 // ---------- gera tudo ----------
@@ -341,6 +349,7 @@ export function buildSprites() {
   SPR.tarpG = mkTarp('#6a6a4e'); SPR.tarpB = mkTarp('#3e6a6e'); SPR.barricade = mkBarricade(); SPR.well = mkWell();
   for (let v = 0; v < 4; v++) SPR['stall' + v] = mkStall(v);
   SPR.lamp = mkLamp(); SPR.pots = mkPots(); SPR.deadtree = mkDeadTree(); SPR.firepit = mkFirepit(); SPR.table = mkTable();
+  SPR.porrete = mkClubItem();
   SPR.rugR = mkRug('#8a2e22'); SPR.rugB = mkRug('#3e6a6e'); SPR.bones = mkBones(); SPR.tumble = mkTumble();
   return SPR;
 }

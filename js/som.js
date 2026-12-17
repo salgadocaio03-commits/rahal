@@ -1,6 +1,6 @@
 // Rahal: som feito na hora com WebAudio (sem arquivos): vento de fundo, passos por tipo de chão, cliques de menu.
 // A música entra numa etapa seguinte; o volume dela já existe nas Opções.
-import { K } from './terreno.js?v=0.1.0';
+import { K } from './terreno.js?v=0.2.0';
 
 let AC = null, master, gSfx, gAmb, gMus, wind, windF, windG;
 export const VOL = { mus: .6, sfx: .8, amb: .7 };
@@ -63,3 +63,32 @@ export function radioNoise(sec) {
   s.connect(f).connect(g).connect(gSfx); s.start();
   [0, .25, .5, 1.1, 1.2, 1.3].forEach((t, i) => setTimeout(() => blip(i < 3 ? 880 : 660, .12, 'sine', .025), t * 1000 + 300));
 }
+
+// ---------- luta ----------
+let noiseBuf = null;
+function noise(dur, freq, q, vol, type = 'bandpass', slide) {
+  if (!AC) return;
+  if (!noiseBuf) { const n = AC.sampleRate * .6, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; noiseBuf = b; }
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(), t = AC.currentTime;
+  s.buffer = noiseBuf; f.type = type; f.frequency.value = freq; f.Q.value = q;
+  if (slide) f.frequency.exponentialRampToValueAtTime(slide, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  s.connect(f).connect(g).connect(gSfx); s.start(t); s.stop(t + dur + .02);
+}
+function thump(f0, f1, dur, vol) {
+  if (!AC) return;
+  const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
+  o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(gSfx); o.start(t); o.stop(t + dur + .02);
+}
+export const sfx = {
+  swing: heavy => noise(heavy ? .24 : .14, heavy ? 500 : 900, .7, heavy ? .12 : .08, 'bandpass', heavy ? 1600 : 2400),
+  hit: (heavy, club) => { thump(heavy ? 120 : 160, 50, heavy ? .22 : .14, heavy ? .5 : .35); noise(.08, club ? 700 : 1100, 1, heavy ? .25 : .16); },
+  block: heavy => { noise(.1, 2200, 3, heavy ? .2 : .13); thump(260, 140, .08, .2); },
+  miss: () => noise(.08, 1500, 1, .04),
+  dodge: () => noise(.18, 400, .6, .06, 'bandpass', 900),
+  fall: () => { thump(90, 40, .3, .5); noise(.3, 300, .7, .18); },
+  up: () => { blip(523, .12, 'triangle', .02); setTimeout(() => blip(784, .16, 'triangle', .018), 90); },
+  rip: () => noise(.35, 2500, .8, .07, 'highpass'),
+};

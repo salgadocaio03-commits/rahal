@@ -1,20 +1,20 @@
 // Rahal: desenho pela placa de vídeo (PixiJS 8).
 // Camadas do mundo: chão (pedaços) -> sombras (uma camada só) -> objetos e pessoas (ordem por y) -> partículas.
 // Por cima da tela: escuridão da noite recortada pelas luzes, cor da hora, gigantes na borda, vinheta.
-import * as PIXI from '../vendor/pixi.min.mjs?v=0.1.0';
-import { TS, MW, MH, PW, PH, CH, CPX, NCX, NCY, clamp, lerp, silhouette, canvas, hexNum } from './core.js?v=0.1.0';
-import { SPR } from './sprites.js?v=0.1.0';
-import { OBJ, BUCKET, LIGHTS, ROOFS } from './mundo.js?v=0.1.0';
-import { PCW, PCH, OX, OY, poseCanvas, quant } from './pessoa.js?v=0.1.0';
-import { GIANTS } from './lugares.js?v=0.1.0';
-import { horizonSprites } from './gigantes.js?v=0.1.0';
-import { tintAt, darkAt, sunAt } from './hora.js?v=0.1.0';
-import { OPT } from './salvar.js?v=0.1.0';
+import * as PIXI from '../vendor/pixi.min.mjs?v=0.2.0';
+import { TS, MW, MH, PW, PH, CH, CPX, NCX, NCY, clamp, lerp, silhouette, canvas, hexNum } from './core.js?v=0.2.0';
+import { SPR } from './sprites.js?v=0.2.0';
+import { OBJ, BUCKET, LIGHTS, ROOFS } from './mundo.js?v=0.2.0';
+import { PCW, PCH, OX, OY, poseCanvas, quant } from './pessoa.js?v=0.2.0';
+import { GIANTS } from './lugares.js?v=0.2.0';
+import { horizonSprites } from './gigantes.js?v=0.2.0';
+import { tintAt, darkAt, sunAt } from './hora.js?v=0.2.0';
+import { OPT } from './salvar.js?v=0.2.0';
 
 export const RD = {
   app: null, zoom: 3, zoomTarget: 3, zoomLevels: [4, 3, 2, 1], zoomIdx: 1,
   viewX: 0, viewY: 0, viewW: 0, viewH: 0, sw: 0, sh: 0,
-  chunks: new Map(), pending: new Set(), stats: { chunks: 0, objs: 0, shadows: 0 },
+  chunks: new Map(), pending: new Set(), stats: { chunks: 0, objs: 0, shadows: 0 }, shake: 0,
 };
 const TEX = {}, SIL = {};
 let app, world, groundLayer, overview, shadowCont, shadowRT, shadowSpr, objLayer, fxLayer, screenLayer;
@@ -58,7 +58,7 @@ export async function initRender(el) {
   screenLayer.addChild(vigSpr);
   // pessoas: sprites próprios (atualizados a cada quadro)
   // chão: trabalhador e visão geral borrada por baixo enquanto o pedaço não chega
-  worker = new Worker(new URL('./chao.js?v=0.1.0', import.meta.url), { type: 'module' });
+  worker = new Worker(new URL('./chao.js?v=0.2.0', import.meta.url), { type: 'module' });
   worker.onmessage = onWorker;
   kindsReady = new Promise(res => { RD._kindsRes = res; });
   worker.postMessage({ type: 'kinds' });
@@ -177,8 +177,15 @@ export function personSprites(e) {
 const mkPoseTex = (img, sil) => { const a = PIXI.Texture.from(img), b = PIXI.Texture.from(sil); return { img: a, sil: b, destroy() { a.destroy(true); b.destroy(true); } }; };
 function drawPersonE(e, T) {
   const q = quant(e, T), v = poseCanvas(q, e.palId, e.pal, mkPoseTex);
-  e.d.texture = v.img; e.d.position.set(Math.round(e.x), Math.round(e.y)); e.d.zIndex = e.y;
+  e.d.texture = v.img; e.d.zIndex = e.y;
   e.dsh.texture = v.sil; e.dsh.visible = OPT.sombras;
+  // caindo ou deitado: gira em volta dos pés; deitado, o corpo fica centrado no ponto da pessoa
+  const la = e.lieA || 0;
+  if (la > 0) {
+    const sgn = e.lieDir || 1, rot = sgn * la * Math.PI / 2, lie = la > .5;
+    e.d.pivot.set(OX, lie ? OY - 28 : OY); e.d.rotation = rot;
+    e.d.position.set(Math.round(e.x), Math.round(e.y - (lie ? 4 : 0)));
+  } else { e.d.pivot.set(OX, OY); e.d.rotation = 0; e.d.position.set(Math.round(e.x), Math.round(e.y)); }
 }
 
 // ---------- gigantes na borda ----------
@@ -252,7 +259,9 @@ export function render(st, T) {
   let vx = clamp(st.camX - RD.viewW / 2, 0, Math.max(0, PW - RD.viewW)), vy = clamp(st.camY - RD.viewH / 2, 0, Math.max(0, PH - RD.viewH));
   vx = Math.round(vx * z) / z; vy = Math.round(vy * z) / z;
   RD.viewX = vx; RD.viewY = vy;
-  world.scale.set(z); world.position.set(-Math.round(vx * z), -Math.round(vy * z));
+  // tremida leve da tela quando um golpe acerta (some sozinha)
+  const shk = RD.shake > .05 ? RD.shake : 0, ox = shk ? Math.round((Math.random() - .5) * shk * z) : 0, oy = shk ? Math.round((Math.random() - .5) * shk * z) : 0;
+  world.scale.set(z); world.position.set(-Math.round(vx * z) + ox, -Math.round(vy * z) + oy);
   updateActive();
   // pessoas
   for (const e of st.people) { if (!e.d) personSprites(e); drawPersonE(e, T); }
@@ -271,7 +280,10 @@ export function render(st, T) {
       else setShadow(o.sh, o.x, o.y, sun);
     }
   }
-  for (const e of st.people) setShadow(e.dsh, Math.round(e.x), Math.round(e.y), sun);
+  for (const e of st.people) {
+    if ((e.lieA || 0) > .5) { const s = e.dsh; s.pivot.set(OX, OY - 28); s.rotation = e.d.rotation; s.skew.set(0, 0); s.scale.set(1, 1); s.position.set(Math.round(e.x) + 2, Math.round(e.y) - 1); }
+    else { e.dsh.pivot.set(OX, OY); e.dsh.rotation = 0; setShadow(e.dsh, Math.round(e.x), Math.round(e.y), sun); }
+  }
   RD.stats.shadows = ns;
   // camada única de sombras
   shadowSpr.visible = OPT.sombras && sun.alpha > .01;

@@ -1,8 +1,8 @@
 // Rahal: os três gigantes no horizonte (a Arca, a Ferrugem e a Torre).
 // 1) silhuetas na borda da tela, na direção real do lugar (render.js posiciona);
 // 2) a cena pintada de lado que aparece ao subir no mirante.
-import { canvas, Rng, lerp, clamp, hash } from './core.js?v=0.1.0';
-import { GIANTS, MESA } from './lugares.js?v=0.1.0';
+import { canvas, Rng, lerp, clamp, hash } from './core.js?v=0.2.0';
+import { GIANTS, MESA } from './lugares.js?v=0.2.0';
 
 let R = new Rng(3);
 const rnd = (a, b) => R.r(a, b);
