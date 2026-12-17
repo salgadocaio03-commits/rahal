@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Rahal: experimento de sprites do Blender</title>
+<style>
+  body { margin: 0; background: #1c1812; color: #e8dcc4; font: 16px/1.4 system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 20px; }
+  h1 { font-size: 20px; margin: 0; }
+  p { margin: 0; max-width: 960px; color: #b8aa8c; }
+  canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+  #campo { width: 960px; height: 600px; border: 3px solid #3a2e22; }
+  .folha { display: flex; gap: 14px; align-items: flex-start; }
+  .rotulos { display: grid; grid-template-rows: repeat(4, 156px); align-items: center; text-align: right; color: #b8aa8c; margin-top: 26px; }
+  .colunas { display: grid; grid-template-columns: repeat(5, 108px); text-align: center; color: #b8aa8c; height: 26px; }
+  #folha { width: 540px; height: 624px; background: #6f8f4e; border: 3px solid #3a2e22; }
+</style>
+</head>
+<body>
+<h1>O andarilho feito no Blender</h1>
+<p>Modelo 3D simples, renderizado de cima em 3/4 e convertido em pixel art de 18×26. Aqui ele anda nas quatro direções sobre a grama (tela ampliada 4 vezes).</p>
+<canvas id="campo" width="240" height="150"></canvas>
+<p>A folha de sprites, ampliada 6 vezes: a primeira coluna é ele parado; as outras quatro são os passos.</p>
+<div class="folha">
+  <div class="rotulos"><div>baixo</div><div>cima</div><div>esquerda</div><div>direita</div></div>
+  <div>
+    <div class="colunas"><div>parado</div><div>passo 1</div><div>passo 2</div><div>passo 3</div><div>passo 4</div></div>
+    <canvas id="folha" width="90" height="104"></canvas>
+  </div>
+</div>
+<script>
+const FW = 18, FH = 26, LINHA = { baixo: 0, cima: 1, esquerda: 2, direita: 3 };
+const W = 240, H = 150;
+const cv = document.getElementById('campo'), g = cv.getContext('2d');
+g.imageSmoothingEnabled = false;
+
+// grama pixel a pixel, com tufos e algumas flores, sempre igual (sorteio com semente)
+let sem = 7;
+const sorte = () => ((sem = (sem * 16807) % 2147483647) / 2147483647);
+const grama = document.createElement('canvas'); grama.width = W; grama.height = H;
+const gg = grama.getContext('2d');
+const verdes = ['#5f7e3f', '#66874a', '#6f8f4e', '#58763b'];
+for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+  gg.fillStyle = verdes[Math.floor(sorte() * sorte() * 4)];
+  gg.fillRect(x, y, 1, 1);
+}
+for (let i = 0; i < 260; i++) {
+  const x = Math.floor(sorte() * W), y = Math.floor(sorte() * H);
+  gg.fillStyle = '#4a6630'; gg.fillRect(x, y, 1, 2); gg.fillRect(x + 2, y + 1, 1, 1);
+  gg.fillStyle = '#86a35c'; gg.fillRect(x + 1, y - 1, 1, 2);
+}
+for (let i = 0; i < 26; i++) {
+  const x = Math.floor(sorte() * W), y = Math.floor(sorte() * H);
+  gg.fillStyle = sorte() < .5 ? '#e8dcc4' : '#d8b04a'; gg.fillRect(x, y, 1, 1);
+}
+
+// quatro andarilhos, um em cada direção, mais um parado no meio
+const gente = [
+  { dir: 'baixo', x: 40, y: -26, vx: 0, vy: 1 },
+  { dir: 'cima', x: 80, y: H, vx: 0, vy: -1 },
+  { dir: 'esquerda', x: W, y: 40, vx: -1, vy: 0 },
+  { dir: 'direita', x: -18, y: 96, vx: 1, vy: 0 },
+  { dir: 'baixo', x: 170, y: 62, vx: 0, vy: 0 },
+];
+const VEL = 22;   // pixels por segundo
+const QPS = 8;    // quadros de caminhada por segundo
+
+const folha = new Image();
+folha.src = 'folha.png';
+folha.onload = () => {
+  const fc = document.getElementById('folha').getContext('2d');
+  fc.drawImage(folha, 0, 0);
+  requestAnimationFrame(passo);
+};
+
+let antes = 0, t = 0;
+function passo(agora) {
+  const dt = antes ? Math.min(.05, (agora - antes) / 1000) : 0; antes = agora; t += dt;
+  g.drawImage(grama, 0, 0);
+  for (const p of gente) {
+    p.x += p.vx * VEL * dt; p.y += p.vy * VEL * dt;
+    if (p.vy > 0 && p.y > H) p.y = -FH;
+    if (p.vy < 0 && p.y < -FH) p.y = H;
+    if (p.vx < 0 && p.x < -FW) p.x = W;
+    if (p.vx > 0 && p.x > W) p.x = -FW;
+  }
+  // quem está mais embaixo é desenhado por cima
+  for (const p of [...gente].sort((a, b) => a.y - b.y)) {
+    const anda = p.vx || p.vy;
+    const col = anda ? 1 + Math.floor(t * QPS) % 4 : 0;
+    const x = Math.round(p.x), y = Math.round(p.y);
+    g.fillStyle = 'rgba(30, 40, 20, .35)';   // sombra no chão
+    g.fillRect(x + 4, y + FH - 3, 10, 2); g.fillRect(x + 5, y + FH - 4, 8, 4);
+    g.drawImage(folha, col * FW, LINHA[p.dir] * FH, FW, FH, x, y, FW, FH);
+  }
+  requestAnimationFrame(passo);
+}
+</script>
+</body>
+</html>
