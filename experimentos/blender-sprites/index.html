@@ -11,26 +11,31 @@
   canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
   #campo { width: 960px; height: 600px; border: 3px solid #3a2e22; }
   .folha { display: flex; gap: 14px; align-items: flex-start; }
-  .rotulos { display: grid; grid-template-rows: repeat(4, 156px); align-items: center; text-align: right; color: #b8aa8c; margin-top: 26px; }
-  .colunas { display: grid; grid-template-columns: repeat(5, 108px); text-align: center; color: #b8aa8c; height: 26px; }
-  #folha { width: 540px; height: 624px; background: #6f8f4e; border: 3px solid #3a2e22; }
+  .rotulos { display: grid; grid-template-rows: repeat(4, 192px); align-items: center; text-align: right; color: #b8aa8c; margin-top: 26px; }
+  .colunas { display: grid; grid-template-columns: repeat(5, 168px); text-align: center; color: #b8aa8c; height: 26px; }
+  #folha { width: 840px; height: 768px; background: #6f8f4e; border: 3px solid #3a2e22; }
 </style>
 </head>
 <body>
-<h1>O andarilho feito no Blender</h1>
-<p>Modelo 3D simples, renderizado de cima em 3/4 e convertido em pixel art de 18×26. Aqui ele anda nas quatro direções sobre a grama (tela ampliada 4 vezes).</p>
-<canvas id="campo" width="240" height="150"></canvas>
-<p>A folha de sprites, ampliada 6 vezes: a primeira coluna é ele parado; as outras quatro são os passos.</p>
+<h1>O andarilho feito no Blender, na configuração do jogo</h1>
+<p>Modelo 3D simples convertido em pixel art com as mesmas regras do jogo: quadro de 84×96 com os pés no ponto (42, 90),
+uns 70 pixels de altura, tiles de 32 pixels, 3 tons por cor e o mesmo contorno escuro. A tela está no zoom padrão do jogo (3 vezes).
+No meio, parados lado a lado: à esquerda o andarilho que o jogo desenha hoje e à direita o do Blender.</p>
+<canvas id="campo" width="320" height="200"></canvas>
+<p>A folha de sprites, ampliada 2 vezes: a primeira coluna é ele parado; as outras quatro são os passos.</p>
 <div class="folha">
   <div class="rotulos"><div>baixo</div><div>cima</div><div>esquerda</div><div>direita</div></div>
   <div>
     <div class="colunas"><div>parado</div><div>passo 1</div><div>passo 2</div><div>passo 3</div><div>passo 4</div></div>
-    <canvas id="folha" width="90" height="104"></canvas>
+    <canvas id="folha" width="420" height="384"></canvas>
   </div>
 </div>
-<script>
-const FW = 18, FH = 26, LINHA = { baixo: 0, cima: 1, esquerda: 2, direita: 3 };
-const W = 240, H = 150;
+<script type="module">
+// mesma configuração do jogo (js/pessoa.js e js/core.js): quadro PCW x PCH, pés em (OX, OY), tile TS
+const FW = 84, FH = 96, OX = 42, OY = 90, TS = 32, LINHA = { baixo: 0, cima: 1, esquerda: 2, direita: 3 };
+const W = 320, H = 200;
+const VEL = 66;   // pixels por segundo: o andar normal do jogo
+const QPS = 8;    // quadros de caminhada por segundo
 const cv = document.getElementById('campo'), g = cv.getContext('2d');
 g.imageSmoothingEnabled = false;
 
@@ -44,34 +49,45 @@ for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
   gg.fillStyle = verdes[Math.floor(sorte() * sorte() * 4)];
   gg.fillRect(x, y, 1, 1);
 }
-for (let i = 0; i < 260; i++) {
+for (let i = 0; i < 420; i++) {
   const x = Math.floor(sorte() * W), y = Math.floor(sorte() * H);
   gg.fillStyle = '#4a6630'; gg.fillRect(x, y, 1, 2); gg.fillRect(x + 2, y + 1, 1, 1);
   gg.fillStyle = '#86a35c'; gg.fillRect(x + 1, y - 1, 1, 2);
 }
-for (let i = 0; i < 26; i++) {
+for (let i = 0; i < 40; i++) {
   const x = Math.floor(sorte() * W), y = Math.floor(sorte() * H);
   gg.fillStyle = sorte() < .5 ? '#e8dcc4' : '#d8b04a'; gg.fillRect(x, y, 1, 1);
 }
+// marca bem fraca dos tiles de 32 pixels, para dar a escala
+gg.fillStyle = 'rgba(0, 0, 0, .07)';
+for (let x = 0; x < W; x += TS) gg.fillRect(x, 0, 1, H);
+for (let y = 0; y < H; y += TS) gg.fillRect(0, y, W, 1);
 
-// quatro andarilhos, um em cada direção, mais um parado no meio
+// x, y = onde estão os pés. Quatro andando, um em cada direção, mais um parado no meio
 const gente = [
-  { dir: 'baixo', x: 40, y: -26, vx: 0, vy: 1 },
-  { dir: 'cima', x: 80, y: H, vx: 0, vy: -1 },
-  { dir: 'esquerda', x: W, y: 40, vx: -1, vy: 0 },
-  { dir: 'direita', x: -18, y: 96, vx: 1, vy: 0 },
-  { dir: 'baixo', x: 170, y: 62, vx: 0, vy: 0 },
+  { dir: 'baixo', x: 50, y: 0, vx: 0, vy: 1 },
+  { dir: 'cima', x: 270, y: H + FH, vx: 0, vy: -1 },
+  { dir: 'esquerda', x: W + FW, y: 60, vx: -1, vy: 0 },
+  { dir: 'direita', x: -FW, y: 185, vx: 1, vy: 0 },
+  { dir: 'baixo', x: 178, y: 120, vx: 0, vy: 0 },
 ];
-const VEL = 22;   // pixels por segundo
-const QPS = 8;    // quadros de caminhada por segundo
+
+// o andarilho do jogo, desenhado pelo próprio código do jogo, para comparar o tamanho
+let doJogo = null;
+try {
+  const m = await import('../../js/pessoa.js?v=0.4.0');
+  doJogo = m.poseCanvas(m.quant({ dir: 'd', moving: false, ph: 0, atk: -1, scarf: 0 }, 0), 'comparar', m.WANDER, null).img;
+} catch (e) { console.warn('não deu para carregar o andarilho do jogo', e); }
 
 const folha = new Image();
 folha.src = 'folha.png';
-folha.onload = () => {
-  const fc = document.getElementById('folha').getContext('2d');
-  fc.drawImage(folha, 0, 0);
-  requestAnimationFrame(passo);
-};
+await folha.decode();
+document.getElementById('folha').getContext('2d').drawImage(folha, 0, 0);
+
+function sombra(x, y) {
+  g.fillStyle = 'rgba(30, 40, 20, .35)';
+  g.fillRect(x - 9, y - 2, 18, 4); g.fillRect(x - 11, y - 1, 22, 2);
+}
 
 let antes = 0, t = 0;
 function passo(agora) {
@@ -79,22 +95,24 @@ function passo(agora) {
   g.drawImage(grama, 0, 0);
   for (const p of gente) {
     p.x += p.vx * VEL * dt; p.y += p.vy * VEL * dt;
-    if (p.vy > 0 && p.y > H) p.y = -FH;
-    if (p.vy < 0 && p.y < -FH) p.y = H;
-    if (p.vx < 0 && p.x < -FW) p.x = W;
-    if (p.vx > 0 && p.x > W) p.x = -FW;
+    if (p.vy > 0 && p.y > H + FH) p.y = 0;
+    if (p.vy < 0 && p.y < 0) p.y = H + FH;
+    if (p.vx < 0 && p.x < -FW) p.x = W + FW;
+    if (p.vx > 0 && p.x > W + FW) p.x = -FW;
   }
-  // quem está mais embaixo é desenhado por cima
-  for (const p of [...gente].sort((a, b) => a.y - b.y)) {
-    const anda = p.vx || p.vy;
-    const col = anda ? 1 + Math.floor(t * QPS) % 4 : 0;
+  const lista = gente.map(p => ({ ...p, img: 'blender' }));
+  if (doJogo) lista.push({ dir: 'baixo', x: 140, y: 120, vx: 0, vy: 0, img: 'jogo' });
+  // quem está mais embaixo é desenhado por cima, como no jogo
+  for (const p of lista.sort((a, b) => a.y - b.y)) {
     const x = Math.round(p.x), y = Math.round(p.y);
-    g.fillStyle = 'rgba(30, 40, 20, .35)';   // sombra no chão
-    g.fillRect(x + 4, y + FH - 3, 10, 2); g.fillRect(x + 5, y + FH - 4, 8, 4);
-    g.drawImage(folha, col * FW, LINHA[p.dir] * FH, FW, FH, x, y, FW, FH);
+    sombra(x, y);
+    if (p.img === 'jogo') { g.drawImage(doJogo, x - OX, y - OY); continue; }
+    const col = (p.vx || p.vy) ? 1 + Math.floor(t * QPS) % 4 : 0;
+    g.drawImage(folha, col * FW, LINHA[p.dir] * FH, FW, FH, x - OX, y - OY, FW, FH);
   }
   requestAnimationFrame(passo);
 }
+requestAnimationFrame(passo);
 </script>
 </body>
 </html>

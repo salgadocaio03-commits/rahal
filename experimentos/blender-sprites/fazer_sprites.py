@@ -1,9 +1,14 @@
 """Rahal: experimento de sprites feitos em 3D no Blender (não mexe no jogo).
 
-Monta por script um andarilho low-poly (cabeça grande, cabelo castanho, camiseta cinza, calça verde
+Monta por script um andarilho low-poly (cabeça um pouco grande, cabelo castanho, camiseta cinza, calça verde
 camuflada, botas marrons e mochila), anima uma caminhada de 4 quadros e renderiza com câmera ortográfica
-na vista de cima em 3/4, nas 4 direções. Depois transforma cada quadro em pixel art de 18x26:
-sem suavização, 3 tons por cor e contorno escuro de 1 pixel.
+nas 4 direções. Depois transforma cada quadro em pixel art, seguindo a configuração atual do jogo:
+- quadro de 84x96 com os pés no ponto (42, 90), igual ao das pessoas do jogo (PCW, PCH, OX, OY em js/pessoa.js);
+- 1 unidade do Blender = 1 pixel do mundo (tile de 32 px, TS em js/core.js); o boneco tem uns 70 px de altura,
+  como o andarilho do jogo com mochila;
+- câmera quase de frente, como o desenho do jogo, e luz de cima à esquerda;
+- 3 tons por cor feitos com a mesma regra do jogo (sh(cor, -0.3) e sh(cor, +0.18), em js/core.js);
+- sem suavização, contorno de 1 pixel na cor OL do jogo (#1c130b), pelos 4 vizinhos, como em poseCanvas.
 
 Como rodar (precisa do Blender como módulo Python: pip install bpy):
     python3 experimentos/blender-sprites/fazer_sprites.py
@@ -20,26 +25,27 @@ import numpy as np
 from PIL import Image
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-FW, FH = 18, 26          # tamanho de cada quadro, em pixels
+FW, FH = 84, 96          # quadro igual ao das pessoas do jogo (PCW x PCH)
+OX, OY = 42, 90          # onde ficam os pés dentro do quadro (OX, OY do jogo)
 SS = 4                   # renderiza 4x maior e reduz escolhendo a cor que mais aparece em cada bloco
 DIRS = [('baixo', 0), ('cima', 180), ('esquerda', -90), ('direita', 90)]
 QUADROS = ['parado', 'passo1', 'passo2', 'passo3', 'passo4']
 
 # ---------- cores (sRGB, as mesmas famílias do jogo) ----------
 COR = {
-    'pele':   '#c98e64',
+    'pele':   '#c98e64',   # a mesma pele do andarilho do jogo
     'olho':   '#1e140c',
-    'cabelo': '#6b4426',
-    'camisa': '#8a8c8e',
-    'camo1':  '#56603a',
-    'camo2':  '#6e7748',
-    'camo3':  '#3c4528',
-    'bota':   '#5a3a22',
-    'mochila': '#6a5838',
-    'rolo':   '#8a5e3e',
+    'cabelo': '#5e3c22',
+    'camisa': '#7c7e7e',
+    'camo1':  '#4e5636',
+    'camo2':  '#646c44',
+    'camo3':  '#383f27',
+    'bota':   '#4e3420',
+    'mochila': '#6a5838',  # a mesma mochila do jogo
+    'rolo':   '#8a5e3e',   # o mesmo rolo do jogo
     'alca':   '#4a3424',
 }
-CONTORNO = (26, 18, 12)
+CONTORNO = (0x1c, 0x13, 0x0b)  # OL do jogo
 
 
 def hex_rgb(h):
@@ -80,7 +86,7 @@ def material(nome):
         # manchas de camuflagem: ruído -> rampa constante com três verdes
         tc = nt.nodes.new('ShaderNodeTexCoord')
         nz = nt.nodes.new('ShaderNodeTexNoise')
-        nz.inputs['Scale'].default_value = 0.55
+        nz.inputs['Scale'].default_value = 0.16
         nz.inputs['Detail'].default_value = 0.0
         nt.links.new(tc.outputs['Object'], nz.inputs['Vector'])
         rampa = nt.nodes.new('ShaderNodeValToRGB')
@@ -145,56 +151,58 @@ def cilindro(nome, raio, comp, loc, rot, mat, pai, lados=8):
 
 
 def montar_andarilho():
-    """O personagem olha para -Y (para a câmera). Unidades: mais ou menos 1,2 pixel cada."""
+    """O personagem olha para -Y (para a câmera). 1 unidade = 1 pixel do mundo do jogo."""
     raiz = vazio('andarilho', (0, 0, 0))
-    quadril = vazio('quadril', (0, 0, 7.0), raiz)
+    quadril = vazio('quadril', (0, 0, QUADRIL), raiz)
     # pernas: o pivô fica no quadril; calça camuflada e bota marrom
     pernas = {}
-    for lado, x in (('esq', -1.35), ('dir', 1.35)):
+    for lado, x in (('esq', -4.2), ('dir', 4.2)):
         p = vazio('perna_' + lado, (x, 0, 0), quadril)
-        caixa('calca_' + lado, (2.3, 2.4, 5.0), (0, 0, -2.6), 'camo', p, .25)
-        caixa('bota_' + lado, (2.5, 3.4, 2.0), (0, -0.45, -6.0), 'bota', p, .3)
+        caixa('calca_' + lado, (6.6, 7.0, 25.0), (0, 0, -12.0), 'camo', p, 1.2)
+        caixa('bota_' + lado, (7.2, 10.0, 6.0), (0, -1.4, -26.5), 'bota', p, 1.4)
         pernas[lado] = p
     # tronco: camiseta cinza, com as alças da mochila na frente
     tronco = vazio('tronco', (0, 0, 0), quadril)
-    caixa('camisa', (5.8, 3.4, 5.8), (0, 0, 2.8), 'camisa', tronco, .45)
-    for x in (-1.6, 1.6):
-        caixa('alca', (0.8, 0.3, 5.0), (x, -1.72, 3.0), 'alca', tronco)
+    caixa('camisa', (17.0, 10.0, 21.0), (0, 0, 10.0), 'camisa', tronco, 2.0)
+    for x in (-5.0, 5.0):
+        caixa('alca', (2.6, 0.8, 19.0), (x, -5.1, 10.5), 'alca', tronco)
+    caixa('pescoco', (5.0, 5.0, 4.0), (0, 0, 21.5), 'pele', tronco)
     # mochila nas costas, com o rolo de pano em cima
-    caixa('mochila', (5.0, 2.8, 5.4), (0, 2.9, 3.4), 'mochila', tronco, .45)
-    caixa('bolso', (3.4, 0.8, 2.2), (0, 4.4, 2.2), 'alca', tronco, .2)
-    cilindro('rolo', 1.15, 6.0, (0, 2.6, 6.7), (0, math.radians(90), 0), 'rolo', tronco)
+    caixa('mochila', (15.0, 8.0, 17.0), (0, 8.8, 11.0), 'mochila', tronco, 2.0)
+    caixa('bolso', (10.0, 2.4, 7.0), (0, 13.6, 6.5), 'alca', tronco, 0.8)
+    cilindro('rolo', 3.4, 18.0, (0, 8.0, 21.5), (0, math.radians(90), 0), 'rolo', tronco)
     # braços: pivô no ombro, manga cinza e antebraço de pele
     bracos = {}
-    for lado, x in (('esq', -3.65), ('dir', 3.65)):
-        b = vazio('braco_' + lado, (x, 0, 5.2), tronco)
-        caixa('manga_' + lado, (1.7, 1.9, 2.6), (0, 0, -1.1), 'camisa', b, .2)
-        caixa('mao_' + lado, (1.5, 1.6, 3.0), (0, 0, -3.6), 'pele', b, .2)
+    for lado, x in (('esq', -10.8), ('dir', 10.8)):
+        b = vazio('braco_' + lado, (x, 0, 18.0), tronco)
+        caixa('manga_' + lado, (5.0, 5.6, 9.0), (0, 0, -3.5), 'camisa', b, 1.0)
+        caixa('mao_' + lado, (4.4, 4.6, 12.0), (0, 0, -13.0), 'pele', b, 1.0)
         bracos[lado] = b
-    # cabeça grande, cabelo castanho cobrindo o topo e a nuca, olhos escuros
-    cabeca = vazio('cabeca', (0, 0, 10.4), tronco)
-    caixa('rosto', (7.6, 6.8, 7.0), (0, 0, 0), 'pele', cabeca, .9)
-    caixa('cabelo_topo', (8.0, 7.2, 1.8), (0, 0.2, 3.1), 'cabelo', cabeca, .7)
-    caixa('cabelo_nuca', (8.0, 2.0, 5.2), (0, 2.75, 0.9), 'cabelo', cabeca, .6)
-    caixa('franja', (7.0, 1.0, 1.1), (0.3, -3.25, 2.3), 'cabelo', cabeca, .25)
-    for x in (-3.9, 3.9):  # cabelo dos lados, emoldurando o rosto
-        caixa('cabelo_lado', (0.8, 3.2, 4.2), (x * 1.02, 1.5, 1.4), 'cabelo', cabeca, .2)
-    for x in (-3.72, 3.72):  # olho visto de lado
-        caixa('olho_lado', (0.4, 1.1, 1.5), (x, -2.2, 0.1), 'olho', cabeca)
-    for x in (-1.75, 1.75):
-        caixa('olho', (1.0, 0.4, 1.5), (x, -3.42, 0.1), 'olho', cabeca)
+    # cabeça um pouco grande (o jogo usa uns 14 px; aqui uns 17), cabelo castanho, olhos escuros
+    cabeca = vazio('cabeca', (0, 0, 30.5), tronco)
+    caixa('rosto', (13.0, 12.0, 14.0), (0, 0, 0), 'pele', cabeca, 2.6)
+    caixa('cabelo_topo', (14.0, 13.0, 4.0), (0, 0.4, 6.6), 'cabelo', cabeca, 1.8)
+    caixa('cabelo_nuca', (14.0, 3.6, 11.0), (0, 4.9, 1.6), 'cabelo', cabeca, 1.4)
+    caixa('franja', (12.0, 1.6, 2.6), (0.6, -5.8, 4.6), 'cabelo', cabeca, 0.6)
+    for x in (-6.8, 6.8):  # cabelo dos lados, só na metade de trás
+        caixa('cabelo_lado', (1.4, 6.0, 8.0), (x, 2.6, 2.4), 'cabelo', cabeca, 0.5)
+    for x in (-6.55, 6.55):  # olho visto de lado
+        caixa('olho_lado', (0.6, 1.8, 2.2), (x, -4.2, 0.4), 'olho', cabeca)
+    for x in (-3.0, 3.0):
+        caixa('olho', (1.8, 0.6, 2.2), (x, -6.05, 0.4), 'olho', cabeca)
     return raiz, quadril, pernas, bracos
 
 
 # ---------- animação ----------
-# quadro: (perna esq, perna dir, braço esq, braço dir, sobe o quadril, levanta pé esq, levanta pé dir)
+QUADRIL = 30.0  # altura do quadril, em pixels
+# quadro: (perna esq, perna dir, braço esq, braço dir, quanto o corpo sobe)
 # ângulo negativo leva o pé ou a mão para a frente (para -Y)
 POSES = {
     'parado': (0, 0, 0, 0, 0.0),
     'passo1': (-24, 20, 20, -20, 0.0),    # pé esquerdo na frente
-    'passo2': (-4, 10, 6, -6, 0.45),      # passagem (corpo sobe)
+    'passo2': (-4, 10, 6, -6, 1.0),      # passagem (corpo sobe)
     'passo3': (20, -24, -20, 20, 0.0),    # pé direito na frente
-    'passo4': (10, -4, -6, 6, 0.45),      # passagem
+    'passo4': (10, -4, -6, 6, 1.0),      # passagem
 }
 
 
@@ -202,7 +210,7 @@ def animar(quadril, pernas, bracos):
     """Grava a caminhada como animação de verdade (quadros 1 a 5 da linha do tempo)."""
     for i, nome in enumerate(QUADROS, start=1):
         pe, pd, be, bd, sobe = POSES[nome]
-        quadril.location.z = 7.0 + sobe
+        quadril.location.z = QUADRIL + sobe
         quadril.keyframe_insert('location', frame=i)
         for obj, ang in ((pernas['esq'], pe), (pernas['dir'], pd), (bracos['esq'], be), (bracos['dir'], bd)):
             obj.rotation_euler.x = math.radians(ang)
@@ -210,21 +218,25 @@ def animar(quadril, pernas, bracos):
 
 
 # ---------- câmera, luz e render ----------
-ELEV = 40  # graus acima do horizonte: a vista de cima em 3/4
+ELEV = 20  # graus acima do horizonte: quase de frente, como as pessoas do jogo (dá para ver um pouco o topo)
 
 
 def camera_e_luz():
     sc = bpy.context.scene
     cam = bpy.data.cameras.new('cam')
     cam.type = 'ORTHO'
-    cam.ortho_scale = 24.5
+    cam.ortho_scale = FH           # 96 unidades na vertical = 96 pixels: 1 unidade = 1 pixel
     cam.sensor_fit = 'VERTICAL'
     co = bpy.data.objects.new('cam', cam)
     sc.collection.objects.link(co)
-    alvo = (0, 0, 10.0)
+    # o ponto do chão embaixo do personagem cai exatamente no pixel (OX, OY) do quadro:
+    # o centro da imagem fica (OY - FH/2) pixels acima dele, na direção "para cima" da câmera
     e = math.radians(ELEV)
-    d = 60
+    sobe = OY - FH / 2
+    alvo = (OX - FW / 2, sobe * math.sin(e), sobe * math.cos(e))
+    d = 200
     co.location = (alvo[0], alvo[1] - d * math.cos(e), alvo[2] + d * math.sin(e))
+    cam.clip_end = 1000
     co.rotation_euler = (math.radians(90 - ELEV), 0, 0)
     sc.camera = co
     # sol vindo de cima, da esquerda e um pouco da frente
@@ -233,7 +245,7 @@ def camera_e_luz():
     sol.angle = 0.0
     so = bpy.data.objects.new('sol', sol)
     sc.collection.objects.link(so)
-    so.rotation_euler = (math.radians(38), math.radians(-28), math.radians(-20))
+    so.rotation_euler = (math.radians(40), math.radians(-35), math.radians(-15))  # de cima à esquerda, como no jogo
     # céu claro e uniforme: luz de ambiente
     w = bpy.data.worlds.new('ceu')
     w.use_nodes = True
@@ -270,12 +282,15 @@ BASES = {k: np.array(hex_rgb(v), float) for k, v in COR.items()}
 NOMES = list(BASES)
 
 
+def sh(rgb, k):
+    """A mesma conta de sh() em js/core.js: k > 0 clareia em direção ao branco, k < 0 escurece."""
+    return tuple(int(round(min(255, max(0, (v + (255 - v) * k) if k > 0 else v * (1 + k))))) for v in rgb)
+
+
 def tons(rgb):
-    """Três tons por cor: sombra (mais escura e puxada para o frio), meio e luz (puxada para o quente)."""
-    c = np.array(rgb, float)
-    escuro = c * 0.62 + np.array([-4, -2, 8])
-    claro = c * 1.16 + np.array([10, 7, -2])
-    return [tuple(int(v) for v in np.clip(x, 0, 255)) for x in (escuro, c, claro)]
+    """Três tons por cor, como no jogo: sombra sh(-0.3), meio e luz sh(+0.18)."""
+    c = tuple(int(v) for v in rgb)
+    return [sh(c, -0.3), c, sh(c, 0.18)]
 
 
 PALETA = {k: tons(v) for k, v in BASES.items()}
@@ -285,7 +300,6 @@ PALETA['olho'] = [hex_rgb(COR['olho'])] * 3  # o olho fica de uma cor só
 def pixelizar(arq_luz, arq_chapado):
     luz = np.asarray(Image.open(arq_luz).convert('RGBA'), float)
     cha = np.asarray(Image.open(arq_chapado).convert('RGBA'), float)
-    H, W = luz.shape[:2]
     alfa = cha[..., 3] > 127
     # qual cor base é cada pixel (pela cor chapada) e quão iluminado ele está
     dist = np.stack([np.abs(cha[..., :3] - BASES[k]).sum(-1) for k in NOMES], -1)
@@ -293,21 +307,21 @@ def pixelizar(arq_luz, arq_chapado):
     lum = lambda a: a[..., 0] * .3 + a[..., 1] * .59 + a[..., 2] * .11
     razao = lum(luz) / np.maximum(lum(cha), 1)
     tom = np.where(razao < 0.62, 0, np.where(razao < 1.0, 1, 2))
+    # reduz 4x: em cada bloco de 4x4 vale a cor base que mais aparece e, dentro dela, o tom que mais aparece
+    K = len(NOMES)
+    bloco = lambda a: a.reshape(FH, SS, FW, SS, *a.shape[2:]).swapaxes(1, 2).reshape(FH, FW, SS * SS, *a.shape[2:])
+    a_b, id_b, tom_b = bloco(alfa), bloco(ident), bloco(tom)
+    cont = (np.eye(K, dtype=int)[id_b] * a_b[..., None]).sum(2)
+    k = cont.argmax(-1)
+    certo = a_b & (id_b == k[..., None])
+    t = (np.eye(3, dtype=int)[tom_b] * certo[..., None]).sum(2).argmax(-1)
+    cheio = a_b.sum(-1) >= 6        # menos de 6 de 16 subpixels: fica vazio
+    tab = np.array([[PALETA[n][i] for i in range(3)] for n in NOMES], np.uint8)
     out = np.zeros((FH, FW, 4), np.uint8)
-    for y in range(FH):
-        for x in range(FW):
-            bl = (slice(y * SS, (y + 1) * SS), slice(x * SS, (x + 1) * SS))
-            a = alfa[bl]
-            if a.sum() < 6:      # menos de 6 de 16 subpixels: fica vazio
-                continue
-            ids = ident[bl][a]
-            k = np.bincount(ids).argmax()
-            ts = tom[bl][a][ids == k]
-            t = np.bincount(ts, minlength=3).argmax()
-            out[y, x, :3] = PALETA[NOMES[k]][t]
-            out[y, x, 3] = 255
-    # contorno escuro de 1 pixel por fora (vizinhos em cruz)
-    cheio = out[..., 3] > 0
+    out[..., :3] = tab[k, t]
+    out[..., 3] = np.where(cheio, 255, 0)
+    out[~cheio, :3] = 0
+    # contorno de 1 pixel por fora, pelos 4 vizinhos (igual a poseCanvas no jogo)
     viz = np.zeros_like(cheio)
     viz[1:, :] |= cheio[:-1, :]
     viz[:-1, :] |= cheio[1:, :]
