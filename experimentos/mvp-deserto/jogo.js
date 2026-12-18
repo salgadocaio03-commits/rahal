@@ -1524,5 +1524,11 @@ function laco(agora) {
 novoJogo();
 telaInicio();
 requestAnimationFrame(laco);
+// prepara as roupas de quem aparece (bandidos, guardas) na tela de início, uma por vez, para não travar no meio do jogo
+{
+  const fila = gente.map(p => [p.folha, p.roupa || (p.corpo ? trocasDaRoupa(p.corpo) : {})]);
+  const um = () => { const x = fila.shift(); if (!x) return; folhaComRoupa(x[0], x[1]); setTimeout(um, 30); };
+  setTimeout(um, 300);
+}
 window.__mvp = { eu, G, M, bandidos, zuleica, celeste, armeiro, guardas, cam, LUGAR, SAVE, dadosSave, passaTempo, usaItem, abreLoja, abrePausa, pertoDe, escuridao,
   comecaEvento, amanhecer, BICHO, passoBicho, OPC, TELA, mudaZoom, PN, abrePainel: aba => abrePainel(ctxPainel, aba), ITENS, guarda, tem, conta, novoItem, quadroDe, comecaGolpe };

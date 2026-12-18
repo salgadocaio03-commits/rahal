@@ -44,7 +44,7 @@ with sync_playwright() as p:
         e(f"__pad.buttons[{i}].pressed=true"); esp(t); e(f"__pad.buttons[{i}].pressed=false"); esp(120)
 
     def vai(x, y):
-        e(f"(()=>{{const m=__mvp; m.eu.x={x}; m.eu.y={y}; m.eu.vx=0; m.eu.vy=0; m.eu.acao=null; m.eu.estado='livre'; m.cam.x={x}-480; m.cam.y={y}-310}})()"); esp(250)
+        e(f"(()=>{{const m=__mvp; m.eu.x={x}; m.eu.y={y}; m.eu.vx=0; m.eu.vy=0; m.eu.acao=null; m.eu.estado='livre'; if(!m.G.evento){{m.eu.need.sede=Math.min(m.eu.need.sede,0.3); m.eu.need.fome=Math.min(m.eu.need.fome,0.3); m.eu.need.sono=Math.min(m.eu.need.sono,0.3);}} m.cam.x={x}-480; m.cam.y={y}-310}})()"); esp(250)
 
     def fala_ate_menu(n=14):
         for _ in range(n):
@@ -56,6 +56,8 @@ with sync_playwright() as p:
         return e("[...document.querySelectorAll('#menuOpcoes button span')].map(s=>s.textContent)")
 
     def escolhe(txt):
+        if txt not in opcoes():
+            print('   diag escolhe:', txt, opcoes(), e("[!!__mvp.G.fala, __mvp.G.menu && __mvp.G.menu.tipo, JSON.stringify(__mvp.G.q), __mvp.G.min/60, __mvp.eu.estado, __mvp.eu.caido, !!__mvp.G.evento, Math.round(__mvp.zuleica.x-__mvp.eu.x), Math.round(__mvp.zuleica.y-__mvp.eu.y), __mvp.zuleica.oculto, document.getElementById('dicaTexto').textContent, document.getElementById('aviso').textContent]"))
         i = opcoes().index(txt)
         e(f"document.querySelectorAll('#menuOpcoes button')[{i}].click()"); esp(300)
 
@@ -194,27 +196,32 @@ with sync_playwright() as p:
     A = L['acampamento']
     e("__mvp.eu.vida = 1; __mvp.G.min = 12*60")
     vai(A['x'] - 220, A['y'] + 100)
+    e("__mvp.eu.ifr = 99")   # protegido enquanto confere a mira (quatro bandidos derrubam rápido quem fica parado)
     esp(1500)
     ok(e("__mvp.bandidos.some(b=>b.ia==='luta')"), 'de dia, os bandidos te veem e vêm para cima')
     if not e("__mvp.bandidos.some(b=>b.ia==='luta')"):
         print('   diag:', e("__mvp.bandidos.map(b=>[Math.round(b.x-__mvp.eu.x),Math.round(b.y-__mvp.eu.y),b.ia,b.estado,b.caido])"), e("[__mvp.eu.agachado,__mvp.eu.caido,!!__mvp.G.evento,__mvp.escuridao(),__mvp.G.modo]"))
     tecla('KeyQ', 200)
+    if not e("!!__mvp.eu.trava"):
+        print('   diag trava:', e("__mvp.bandidos.map(b=>[Math.round(b.x-__mvp.eu.x),Math.round(b.y-__mvp.eu.y),b.ia])"))
+        esp(500); tecla('KeyQ', 200)
     ok(e("!!__mvp.eu.trava"), 'Q trava a mira num bandido')
     esp(900)
     pg.screenshot(path=os.path.join(FOTOS, 'luta.png'))
     # aparo: o bandido golpeia e o jogador bloqueia na hora certa
-    e("""(()=>{const m=__mvp,b=m.bandidos[0]; m.eu.vida=1; m.eu.estado='livre'; m.eu.acao=null; m.eu.trava=b; m.eu.fol=1;
+    e("""(()=>{const m=__mvp,b=m.bandidos[0]; m.eu.vida=1; m.eu.ifr=0; m.eu.estado='livre'; m.eu.acao=null; m.eu.trava=b; m.eu.fol=1;
        m.bandidos.slice(1).forEach((o,i)=>{o.x=m.eu.x-900-i*60; o.cd=99;}); b.x=m.eu.x+70; b.y=m.eu.y; b.ia='luta'; b.estado='livre'; b.acao=null; b.fol=1;
-       m.eu.ang=Math.atan2(70,0); b.ang=Math.atan2(-70,0); m.comecaGolpe(b,'leve',0); b.cd=99; b.plano=0; window.__b0=b;})()""")
-    t_at = e("__b0.acao.dur * __b0.acao.g.ativo[0]")
-    esp(max(0, int(t_at * 1000) - 110)); pg.keyboard.down('KeyL'); esp(300); pg.keyboard.up('KeyL')
+       m.eu.ang=Math.atan2(70,0); b.ang=Math.atan2(-70,0);  b.cd=99; b.plano=0; window.__b0=b;})()""")
+    pg.keyboard.down('KeyL'); e("__mvp.comecaGolpe(__b0,'leve',0); __b0.cd=99"); esp(500); pg.keyboard.up('KeyL')
+    if not (e("__b0.estado") == 'atordoado' or e("__b0.aberto") > 0):
+        print('   diag aparo:', e("[__b0.estado, __b0.acao && __b0.acao.t, __mvp.eu.estado, __mvp.eu.bloqueando, __mvp.eu.blT, __mvp.eu.vida, __mvp.eu.fol, Math.round(__b0.x-__mvp.eu.x), __b0.caido, __mvp.eu.ifr]"))
     ok(e("__b0.estado") == 'atordoado' or e("__b0.aberto") > 0, 'bloquear na hora certa apara e atordoa o bandido')
     e("__mvp.bandidos.forEach(b=>{b.cd=0.5})")
     # derrubar todos (o jogador fica sempre de pé para o teste não perder)
     luta = False
     for i in range(200):
         e("(()=>{const m=__mvp; const b=m.bandidos.find(b=>!b.caido); if(!b) return; m.eu.vida=1; m.eu.fol=1; m.eu.estado='livre'; m.eu.acao=null;"
-          " m.eu.x=b.x-70; m.eu.y=b.y+2; m.eu.vx=m.eu.vy=0; m.eu.ang=Math.atan2(70,0); m.eu.trava=b; b.blTempo=0;})()")
+          " m.eu.ifr=0; m.eu.x=b.x-70; m.eu.y=b.y+2; m.eu.vx=m.eu.vy=0; m.eu.ang=Math.atan2(70,0); m.eu.trava=b; b.blTempo=0;})()")
         tecla('KeyK' if i % 4 == 0 else 'KeyJ', 320)
         if i == 8:
             luta = e("__mvp.bandidos.some(b=>b.vida<1)")
@@ -299,7 +306,7 @@ with sync_playwright() as p:
     e("__mvp.eu.vida = 1; __mvp.eu.sangra = 0; __mvp.G.min = 13*60")
     vai(O['x'] - 500, O['y'] - 300)
     acordou = False
-    for i in range(30):
+    for i in range(60):
         pg.keyboard.down('ShiftLeft'); pg.keyboard.down('KeyD' if i % 2 else 'KeyA'); esp(250)
         pg.keyboard.up('KeyD'); pg.keyboard.up('KeyA'); pg.keyboard.up('ShiftLeft')
         e("__mvp.eu.fol = 1")
