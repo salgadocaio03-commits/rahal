@@ -1384,9 +1384,11 @@ function abrePausa(sel = 0) {
     { txt: 'Voltar ao início', f: () => telaInicio() },
   ] });
 }
-function abreOpcoes(sel = 0) {
+function abreOpcoes(sel = 0, volta = () => abrePausa(6)) {
   const liga = (k, nome, desc) => ({ txt: nome, info: OPC[k] ? 'ligado' : 'desligado', desc, manter: true, f: () => {
-    OPC[k] = !OPC[k]; guardaOpc(); $('fps').classList.toggle('on', OPC.fps); abreOpcoes(G.menu.sel);
+    OPC[k] = !OPC[k]; guardaOpc(); $('fps').classList.toggle('on', OPC.fps);
+    if (G.modo === 'inicio') musica('menu', OPC.musica);
+    abreOpcoes(G.menu.sel, volta);
   } });
   abreMenu({ titulo: 'Opções', sel, opcoes: [
     liga('calor', 'Ar tremendo de calor', 'Perto do meio-dia, o longe ondula. Desligue se incomodar.'),
@@ -1394,8 +1396,8 @@ function abreOpcoes(sel = 0) {
     liga('vibrar', 'Vibração do controle', 'O controle vibra nos golpes e no tremor da areia.'),
     liga('musica', 'Música', 'Alaúde, flauta e tambor, compostos na hora. O vento e os passos continuam.'),
     liga('fps', 'Contador de fps', 'Mostra no canto quantos quadros por segundo o jogo está desenhando.'),
-    { txt: 'Voltar', f: () => abrePausa(6) },
-  ], aoVoltar: () => abrePausa(6) });
+    { txt: 'Voltar', f: volta },
+  ], aoVoltar: volta });
 }
 function menuEspacos(titulo, f, soCheios) {
   abreMenu({ titulo, opcoes: [1, 2, 3].map(n => ({ txt: 'Espaço ' + n, info: SAVE.resumo(n), off: soCheios && !SAVE.le(n), porque: 'Espaço vazio.', f: () => f(n) }))
@@ -1454,11 +1456,13 @@ function carregaEspaco(n) {
 }
 function telaInicio() {
   musica('menu', OPC.musica);
+  G.min = 17.4 * 60;   // o título fica no fim de tarde, com a luz dourada
   G.modo = 'inicio'; $('inicio').classList.add('on');
   const ult = SAVE.ultimo(), temSave = [1, 2, 3].some(n => SAVE.le(n));
   abreMenu({ titulo: '', tipo: 'inicio', opcoes: [
     ult && SAVE.le(ult) && { txt: 'Continuar', info: SAVE.resumo(ult), f: () => carregaEspaco(ult) },
     { txt: 'Novo jogo', f: () => { novoJogo(); G.modo = 'jogo'; $('inicio').classList.remove('on'); aviso('Fale com a Zuleica, no ônibus do Posto Sete, a leste do poço.', 5); } },
+    { txt: 'Opções', f: () => abreOpcoes(0, telaInicio) },
     temSave && { txt: 'Carregar', f: () => abreMenu({ titulo: 'Carregar', opcoes: [1, 2, 3].map(n => ({ txt: 'Espaço ' + n, info: SAVE.resumo(n), off: !SAVE.le(n), porque: 'Espaço vazio.', f: () => carregaEspaco(n) })).concat([{ txt: 'Voltar', f: telaInicio }]), aoVoltar: telaInicio }) },
   ], aoVoltar: telaInicio });
 }
@@ -1842,6 +1846,10 @@ function desenhaChao(ox, oy) {
   }
 }
 function desenha() {
+  if (G.modo === 'inicio') {   // no título, a câmera passeia devagar pelo deserto
+    const t = performance.now() / 1000;
+    cam.x = clamp(1700 + Math.sin(t * 0.021) * 900 - VW / 2, 0, MW - VW); cam.y = clamp(1500 + Math.sin(t * 0.013 + 1) * 700 - VH / 2, 0, MH - VH);
+  }
   const tr = G.tremor && OPC.tremor ? (R() - 0.5) * 6 * G.tremor / 0.3 : 0, tv = G.tremor && OPC.tremor ? (R() - 0.5) * 4 * G.tremor / 0.3 : 0;
   const ox = Math.round(cam.x + tr + G.kick.x), oy = Math.round(cam.y + tv + G.kick.y);
   desenhaChao(ox, oy);

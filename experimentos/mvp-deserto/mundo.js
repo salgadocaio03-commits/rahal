@@ -147,7 +147,18 @@ function pintaChao(sais, AREIA, SAL) {
       const borda = 40 + ruido(g2, x, y, 30) * 18;
       if (tr < borda) tom = r < 0.06 ? 1 : 2;                   // trilha batida
       if (r > 0.9994) tom = 0;                                   // pedrinha escura
-      const c = T[tom], i = (y * MW + x) * 4;
+      let c = T[tom];
+      // a salina: crosta branca rachada em placas, que se desfaz em areia nas bordas
+      const sx = (x - LUGAR.salina.x) / 470, sy = (y - LUGAR.salina.y) / 250, ds = Math.sqrt(sx * sx + sy * sy);
+      if (ds < 1.15) {
+        const k = 1 - ds + (ruido(g2, x, y, 40) - 0.5) * 0.7;
+        if (k > 0.12) {
+          const n = ruido(g1, x * 3, y * 3, 60);
+          const racha = Math.abs(Math.sin(x * 0.043 + n * 7)) < 0.035 || Math.abs(Math.sin(y * 0.071 + x * 0.018 + n * 6)) < 0.04;
+          c = racha ? SAL[1] : k > 0.35 ? (r < 0.5 ? SAL[3] : SAL[2]) : mist(T[tom], SAL[2], 0.55);
+        }
+      }
+      const i = (y * MW + x) * 4;
       d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
     }
   }
