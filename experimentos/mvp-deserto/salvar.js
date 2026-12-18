@@ -36,6 +36,7 @@ export function converte(d) {
   if (!d || typeof d !== 'object' || typeof d.v !== 'number') throw new Error('não é um save do mini teste');
   if (d.v > SAVE_V) throw new Error('save de uma versão mais nova');
   while (d.v < SAVE_V) { if (!MIGRA[d.v]) throw new Error('sem conversão da versão ' + d.v); d = MIGRA[d.v](d); }
+  if (!d.eu || typeof d.eu !== 'object' || !Number.isFinite(d.eu.x) || !Number.isFinite(d.eu.y)) throw new Error('save sem o personagem');
   return d;
 }
 export function grava(n, dados) {
