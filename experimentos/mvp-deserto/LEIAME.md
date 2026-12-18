@@ -40,6 +40,10 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
   luta do seu lado (bloqueia e rola também), carrega parte do peso (a sua carga aguenta mais com ele por perto) e
   recebe a melhor arma da sua mochila se você der. Os bandidos brigam com quem estiver mais perto, você ou ele. Quando
   cai, ele se levanta zonzo depois que a luta acaba. Dá para mandar esperar e chamar de novo.
+- **Calangos:** lagartos (feitos no Blender, 8 direções, correndo em rajadas) espalhados pelo deserto. Fogem quando
+  você chega perto (de longe se estiver correndo, quase nada se vier agachado). Um golpe ou uma flecha pega; sobra
+  carne crua, que mata pouca fome e pode virar a barriga. A Dona Celeste assa (uma sucata cada) e a fogueira do
+  acampamento também assa, se você tiver coragem. Voltam de manhã. Arte: `fazer_bichos.py`.
 - **Mural de contratos (Ferrugem):** três serviços novos por dia, sorteados: levar sal à Zuleica ou à Dona Celeste,
   ferro, cobre ou carne seca ao Mestre Ruço, ou derrubar alguns bandidos (os que o Joca derruba contam). Dá para
   carregar dois de cada vez. Pagam bem mais que vender a mesma coisa na loja e dão fama com quem pediu; é o que dá

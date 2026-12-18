@@ -218,7 +218,7 @@ with sync_playwright() as p:
     esp(900)
     pg.screenshot(path=os.path.join(FOTOS, 'luta.png'))
     # aparo: o bandido golpeia e o jogador bloqueia na hora certa
-    e("""(()=>{const m=__mvp,b=m.bandidos[0]; m.eu.vida=1; m.eu.ifr=0; m.eu.estado='livre'; m.eu.acao=null; m.eu.trava=b; m.eu.fol=1;
+    e("""(()=>{const m=__mvp,b=m.bandidos[0]; m.G.flechas.length=0; m.eu.st={}; m.eu.vida=1; m.eu.ifr=0; m.eu.estado='livre'; m.eu.acao=null; m.eu.trava=b; m.eu.fol=1;
        m.bandidos.slice(1).forEach((o,i)=>{o.x=m.eu.x-900-i*60; o.cd=99;}); b.x=m.eu.x+70; b.y=m.eu.y; b.ia='luta'; b.estado='livre'; b.acao=null; b.fol=1;
        m.eu.ang=Math.atan2(70,0); b.ang=Math.atan2(-70,0);  b.cd=99; b.plano=0; window.__b0=b;})()""")
     pg.keyboard.down('KeyL'); e("__mvp.comecaGolpe(__b0,'leve',0); __b0.cd=99"); esp(500); pg.keyboard.up('KeyL')
@@ -378,10 +378,10 @@ with sync_playwright() as p:
     vai(AC['x'] - 380, AC['y'] + 260); e("__mvp.joca.x = __mvp.eu.x - 60; __mvp.joca.y = __mvp.eu.y + 10"); esp(300)
     e("(()=>{const m=__mvp,b=m.bandidos[0]; Object.assign(b,{caido:false,vida:1,ia:'luta',estado:'livre',acao:null,st:{},aberto:0,cd:9,fol:1}); b.x=m.joca.x+160; b.y=m.joca.y; m.eu.ifr=99; window.__b0=b;})()")
     for _ in range(30):
-        if e("__b0.vida") < 0.95: break
+        if e("__b0.vida < 0.95 || __b0.fol < 0.85"): break
         esp(200)
-    ok(e("__b0.vida") < 0.95, 'o Joca briga com o bandido sozinho')
-    if e("__b0.vida") >= 0.95: print('   diag joca:', e("[__b0.ia, __b0.estado, __mvp.joca.estado, __mvp.joca.modo, __mvp.joca.caido, __mvp.joca.alvoLuta && __mvp.joca.alvoLuta.nome, Math.round(__b0.x-__mvp.joca.x), Math.round(__b0.y-__mvp.joca.y), !!__mvp.G.fala, !!__mvp.G.evento]"))
+    ok(e("__b0.vida < 0.95 || __b0.fol < 0.85"), 'o Joca briga com o bandido sozinho (acerta ou gasta a guarda dele)')
+    if e("__b0.vida >= 0.95 && __b0.fol >= 0.85"): print('   diag joca:', e("[__b0.ia, __b0.estado, __mvp.joca.estado, __mvp.joca.modo, __mvp.joca.caido, __mvp.joca.alvoLuta && __mvp.joca.alvoLuta.nome, Math.round(__b0.x-__mvp.joca.x), Math.round(__b0.y-__mvp.joca.y), !!__mvp.G.fala, !!__mvp.G.evento]"))
     e("__mvp.eu.ifr=0; __b0.caido=true; __b0.ia='ronda'")
     e("__mvp.joca.caidoT=0; __mvp.joca.modo='segue'")
 
@@ -458,6 +458,27 @@ with sync_playwright() as p:
     rec = [o for o in opcoes() if o.startswith('Receber:')]
     ok(bool(rec), 'caçada feita: receber no mural')
     if rec: s0 = e("__mvp.eu.corpo.sucata"); escolhe(rec[0]); ok(e("__mvp.eu.corpo.sucata") == s0 + 18, 'a caçada paga no mural')
+    fala_ate_menu(); fecha_tudo()
+
+    # ---------- calangos: fogem, viram carne, a Dona Celeste assa ----------
+    e("__mvp.G.min = 12*60")
+    n = e("__mvp.CALANGOS.length")
+    ok(n >= 10, 'há calangos espalhados pelo deserto (%d)' % n)
+    c0 = e("[__mvp.CALANGOS[0].x, __mvp.CALANGOS[0].y]")
+    vai(c0[0] - 120, c0[1]); pg.keyboard.down('ShiftLeft'); pg.keyboard.down('KeyD'); esp(350); pg.keyboard.up('KeyD'); pg.keyboard.up('ShiftLeft'); esp(300)
+    ok(e("Math.hypot(__mvp.CALANGOS[0].x-%f, __mvp.CALANGOS[0].y-%f)" % (c0[0], c0[1])) > 40, 'correndo perto, o calango dispara para longe')
+    pg.screenshot(path=os.path.join(FOTOS, 'calango.png'))
+    e("(()=>{const m=__mvp,c=m.CALANGOS[1]; c.corre=0; c.susto=9; c.t=9; m.eu.x=c.x-60; m.eu.y=c.y; m.eu.vx=m.eu.vy=0; m.eu.estado='livre'; m.eu.acao=null; m.eu.trava=null; m.eu.ang=Math.PI/2; m.eu.corpo.eq.arma1=m.novoItem('espada'); m.comecaGolpe(m.eu,'leve',0)})()")
+    esp(600)
+    ok(not e("__mvp.CALANGOS[1].vivo") and e("__mvp.G.noChao.some(c=>c.id==='carneCrua')"), 'um golpe pega o calango e sobra a carne no chão')
+    e("__mvp.eu.corpo.grade.l = __mvp.eu.corpo.grade.l.filter(x=>x.it.id==='cantil'); __mvp.guarda(__mvp.eu.corpo.grade,'carneCrua',2); __mvp.eu.corpo.sucata += 5")
+    vai(e("__mvp.celeste.x"), e("__mvp.celeste.y") + 70)
+    print('   antes da Celeste:', dica(), e("[(__mvp.pertoDe()||{}).usa, __mvp.celeste.oculto, __mvp.G.min/60, __mvp.eu.estado, !!__mvp.G.fala, !!__mvp.G.menu, __mvp.PN.aberto, !!__mvp.G.evento]"))
+    tecla('KeyE', 300); fala_ate_menu()
+    asa = [o for o in opcoes() if o.startswith('Assar')]
+    ok(bool(asa), 'a Dona Celeste se oferece para assar a carne')
+    if not asa: print('   diag celeste:', opcoes(), e("__mvp.conta(__mvp.eu.corpo.grade,'carneCrua')"))
+    if asa: escolhe(asa[0]); ok(e("__mvp.conta(__mvp.eu.corpo.grade,'carneAssada')") >= 2 and e("__mvp.conta(__mvp.eu.corpo.grade,'carneCrua')") == 0, 'a carne crua vira calango assado')
     fala_ate_menu(); fecha_tudo()
 
     # ---------- arco ----------
