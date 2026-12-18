@@ -4,12 +4,12 @@
 // Mochila em grade no estilo Kenshi, roupas que mudam o desenho, armas que aparecem na mão, menu do personagem,
 // zoom em níveis inteiros, dia e noite, fome, sede e sono, bandidos, o Rastejante, moradores, tarefas e saves.
 // Controle de Xbox, teclado e mouse. Nenhum número na tela durante o jogo (só nos menus e no fps, F3).
-import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=8';
-import { ligaSom, som as somBase, ambiente, musica, lado } from './som.js?v=8';
-import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=8';
-import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=8';
-import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=8';
-import * as SAVE from './salvar.js?v=8';
+import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=9';
+import { ligaSom, som as somBase, ambiente, musica, lado } from './som.js?v=9';
+import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=9';
+import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=9';
+import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=9';
+import * as SAVE from './salvar.js?v=9';
 
 const $ = id => document.getElementById(id);
 const DEV = location.hash.includes('dev');
@@ -22,9 +22,9 @@ const som = new Proxy(somBase, { get: (o, k) => k === 'em' ? x => { lado(camRef 
 // ---------- arte ----------
 async function carrega(src) { const i = new Image(); i.src = src; await i.decode(); return i; }
 const FOLHAS = { andarilho: '../sprite-detalhado/folha', zuleica: 'arte/zuleica', celeste: 'arte/celeste', bandido: 'arte/bandido', calango: 'arte/calango' };
-const cen = await fetch('arte/cenario.json?v=8').then(r => r.json());
-const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=8').then(r => r.json());
-const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=8').then(r => r.json());
+const cen = await fetch('arte/cenario.json?v=9').then(r => r.json());
+const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=9').then(r => r.json());
+const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=9').then(r => r.json());
 const IMG = {}, FOLHA = {}, ARMA_IMG = {};
 // passada: quanto o pé apoiado anda na tela a cada quadro (medido no Blender, por direção). A animação avança pela
 // distância andada, então o pé fica parado no chão em vez de escorregar.
@@ -43,14 +43,14 @@ const PISA = { pe: 2, pd: 6 };
 const EXTRA = { img: null, info: EXTRAS_INFO, fw: EXTRAS_INFO.quadro[0], fh: EXTRAS_INFO.quadro[1], ox: EXTRAS_INFO.pes[0], oy: EXTRAS_INFO.pes[1],
   col: Object.fromEntries(EXTRAS_INFO.colunas.map((c, i) => [c, i])) };
 await Promise.all([
-  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=8').then(i => (IMG[n] = i))),
+  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=9').then(i => (IMG[n] = i))),
   ...Object.entries(FOLHAS).map(async ([n, cam]) => {
-    const [info, img] = await Promise.all([fetch(cam + '.json?v=8').then(r => r.json()), carrega(cam + '.png?v=8')]);
+    const [info, img] = await Promise.all([fetch(cam + '.json?v=9').then(r => r.json()), carrega(cam + '.png?v=9')]);
     FOLHA[n] = { img, info, fw: info.quadro[0], fh: info.quadro[1], ox: info.pes[0], oy: info.pes[1], col: Object.fromEntries(info.colunas.map((c, i) => [c, i])) };
   }),
-  carrega('../sprite-detalhado/armas/extras.png?v=8').then(i => (EXTRA.img = i)),
+  carrega('../sprite-detalhado/armas/extras.png?v=9').then(i => (EXTRA.img = i)),
   ...Object.entries(ARMAS_INFO).map(async ([n, inf]) => {
-    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=8');
+    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=9');
     ARMA_IMG[n] = { img, fw: inf.quadro[0], fh: inf.quadro[1], ox: inf.pes[0], oy: inf.pes[1], col: Object.fromEntries(inf.colunas.map((c, i) => [c, i])) };
   }),
 ]);
@@ -1412,11 +1412,12 @@ const CONTROLES = '<table id="controles"><tr><th></th><th>Teclado e mouse</th><t
   '<tr><td>Rolar</td><td>Espaço</td><td>B (um toque)</td></tr>' +
   '<tr><td>Golpe (combo)</td><td>J ou clique no inimigo</td><td>A</td></tr>' +
   '<tr><td>Golpe forte (segure para carregar)</td><td>K</td><td>X</td></tr>' +
+  '<tr><td>Golpe de corrida</td><td>J correndo</td><td>A correndo</td></tr>' +
   '<tr><td>Arco: puxar e soltar</td><td>J ou K, segurando</td><td>A ou X, segurando</td></tr>' +
   '<tr><td>Bloquear (na hora certa apara)</td><td>L ou botão direito</td><td>RB</td></tr>' +
   '<tr><td>Travar a mira</td><td>Q ou botão do meio</td><td>R3</td></tr>' +
   '<tr><td>Agachar</td><td>Ctrl ou C</td><td>LB</td></tr>' +
-  '<tr><td>Usar, catar, falar</td><td>E ou clique</td><td>Y</td></tr>' +
+  '<tr><td>Usar: catar, minerar, falar, furtar, carregar e largar um corpo</td><td>E ou clique</td><td>Y</td></tr>' +
   '<tr><td>Menu do personagem</td><td>Tab ou I</td><td>Select</td></tr>' +
   '<tr><td>Mapa</td><td>M</td><td>RT no zoom mais longe</td></tr>' +
   '<tr><td>Zoom</td><td>Roda do mouse, X e Z</td><td>LT e RT</td></tr>' +
@@ -2069,12 +2070,15 @@ function desenha() {
   for (const p of G.poeira) { g.globalAlpha = 1 - p.t / p.v; g.fillStyle = `rgb(${p.c.join(',')})`; g.fillRect(Math.round(p.x), Math.round(p.y), p.tam, p.tam); }
   for (const p of gente) if (p.estado === 'golpe' && p.acao && p.acao.rastro && p.acao.rastro.length > 1 && naTela(p)) {
     const pts = p.acao.rastro, ar = armaDe(p), cor = ar.ef ? EFEITOS[ar.ef].cor : '#fff4dc';
-    for (let i = 1; i < pts.length; i++) {
-      const a = pts[i - 1], b = pts[i], k = 1 - b.t / 0.16;
+    g.lineCap = 'round';
+    for (const passe of [0, 1]) for (let i = 1; i < pts.length; i++) {   // primeiro um brilho largo e fraco, depois o fio claro
+      const a = pts[i - 1], b = pts[i], k = 1 - b.t / 0.2, cauda = i / pts.length;
       if (k <= 0) continue;
-      g.globalAlpha = k * 0.75; g.strokeStyle = cor; g.lineWidth = Math.max(1, Math.round(1 + 3 * k * (i / pts.length)));
+      g.globalAlpha = passe ? k * 0.95 : k * 0.28; g.strokeStyle = passe ? '#fffaf0' : cor;
+      g.lineWidth = passe ? Math.max(1, Math.round(1 + 3 * k * cauda)) : Math.round(4 + 9 * k * cauda);
       g.beginPath(); g.moveTo(Math.round(a.x), Math.round(a.y)); g.lineTo(Math.round(b.x), Math.round(b.y)); g.stroke();
     }
+    g.lineCap = 'butt';
   }
   g.globalAlpha = 1;
   for (const z of G.zzz) {   // um "z" pequeno subindo de quem ronca
