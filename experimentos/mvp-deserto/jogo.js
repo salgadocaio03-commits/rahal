@@ -4,12 +4,12 @@
 // Mochila em grade no estilo Kenshi, roupas que mudam o desenho, armas que aparecem na mão, menu do personagem,
 // zoom em níveis inteiros, dia e noite, fome, sede e sono, bandidos, o Rastejante, moradores, tarefas e saves.
 // Controle de Xbox, teclado e mouse. Nenhum número na tela durante o jogo (só nos menus e no fps, F3).
-import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=5';
-import { ligaSom, som as somBase, ambiente, musica, lado } from './som.js?v=5';
-import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=5';
-import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=5';
-import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=5';
-import * as SAVE from './salvar.js?v=5';
+import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=6';
+import { ligaSom, som as somBase, ambiente, musica, lado } from './som.js?v=6';
+import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=6';
+import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=6';
+import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=6';
+import * as SAVE from './salvar.js?v=6';
 
 const $ = id => document.getElementById(id);
 const DEV = location.hash.includes('dev');
@@ -22,9 +22,9 @@ const som = new Proxy(somBase, { get: (o, k) => k === 'em' ? x => { lado(camRef 
 // ---------- arte ----------
 async function carrega(src) { const i = new Image(); i.src = src; await i.decode(); return i; }
 const FOLHAS = { andarilho: '../sprite-detalhado/folha', zuleica: 'arte/zuleica', celeste: 'arte/celeste', bandido: 'arte/bandido', calango: 'arte/calango' };
-const cen = await fetch('arte/cenario.json?v=5').then(r => r.json());
-const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=5').then(r => r.json());
-const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=5').then(r => r.json());
+const cen = await fetch('arte/cenario.json?v=6').then(r => r.json());
+const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=6').then(r => r.json());
+const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=6').then(r => r.json());
 const IMG = {}, FOLHA = {}, ARMA_IMG = {};
 // passada: quanto o pé apoiado anda na tela a cada quadro (medido no Blender, por direção). A animação avança pela
 // distância andada, então o pé fica parado no chão em vez de escorregar.
@@ -43,14 +43,14 @@ const PISA = { pe: 2, pd: 6 };
 const EXTRA = { img: null, info: EXTRAS_INFO, fw: EXTRAS_INFO.quadro[0], fh: EXTRAS_INFO.quadro[1], ox: EXTRAS_INFO.pes[0], oy: EXTRAS_INFO.pes[1],
   col: Object.fromEntries(EXTRAS_INFO.colunas.map((c, i) => [c, i])) };
 await Promise.all([
-  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=5').then(i => (IMG[n] = i))),
+  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=6').then(i => (IMG[n] = i))),
   ...Object.entries(FOLHAS).map(async ([n, cam]) => {
-    const [info, img] = await Promise.all([fetch(cam + '.json?v=5').then(r => r.json()), carrega(cam + '.png?v=5')]);
+    const [info, img] = await Promise.all([fetch(cam + '.json?v=6').then(r => r.json()), carrega(cam + '.png?v=6')]);
     FOLHA[n] = { img, info, fw: info.quadro[0], fh: info.quadro[1], ox: info.pes[0], oy: info.pes[1], col: Object.fromEntries(info.colunas.map((c, i) => [c, i])) };
   }),
-  carrega('../sprite-detalhado/armas/extras.png?v=5').then(i => (EXTRA.img = i)),
+  carrega('../sprite-detalhado/armas/extras.png?v=6').then(i => (EXTRA.img = i)),
   ...Object.entries(ARMAS_INFO).map(async ([n, inf]) => {
-    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=5');
+    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=6');
     ARMA_IMG[n] = { img, fw: inf.quadro[0], fh: inf.quadro[1], ox: inf.pes[0], oy: inf.pes[1], col: Object.fromEntries(inf.colunas.map((c, i) => [c, i])) };
   }),
 ]);
@@ -271,6 +271,7 @@ const GOLPES = {
       { q: ['golpe1', 'golpe2', 'golpe3', 'golpe4'], p: [0.3, 0.5, 0.7], dur: 0.44, ativo: [0.3, 0.56], passo: 150, mul: 1.25 },
     ],
     forte: { q: ['forte1', 'forte2', 'forte3'], p: [0.48, 0.66], dur: 0.74, ativo: [0.48, 0.66], passo: 170, mul: 2, fol: 2 },
+    corrida: { q: ['forte1', 'forte2', 'forte3'], p: [0.3, 0.55], dur: 0.6, ativo: [0.3, 0.56], passo: 340, mul: 1.6, fol: 1.6 },
   },
   lanca: {
     leve: [
@@ -278,6 +279,7 @@ const GOLPES = {
       { q: ['estoca1', 'estoca2', 'estoca3'], p: [0.3, 0.62], dur: 0.44, ativo: [0.3, 0.6], passo: 160, mul: 1.1 },
     ],
     forte: { q: ['estoca1', 'estoca2', 'estoca3'], p: [0.55, 0.75], dur: 0.82, ativo: [0.55, 0.74], passo: 240, mul: 2, fol: 2, alc: 1.2 },
+    corrida: { q: ['estoca1', 'estoca2', 'estoca3'], p: [0.3, 0.6], dur: 0.6, ativo: [0.3, 0.6], passo: 380, mul: 1.7, fol: 1.6, alc: 1.15 },
   },
   clava: {
     leve: [
@@ -285,6 +287,7 @@ const GOLPES = {
       { q: ['pancada1', 'pancada2', 'pancada3'], p: [0.4, 0.64], dur: 0.62, ativo: [0.4, 0.62], passo: 100, mul: 1.15 },
     ],
     forte: { q: ['pancada1', 'pancada2', 'pancada3'], p: [0.6, 0.78], dur: 0.98, ativo: [0.6, 0.78], passo: 120, mul: 2.2, fol: 2.2 },
+    corrida: { q: ['pancada1', 'pancada2', 'pancada3'], p: [0.38, 0.62], dur: 0.72, ativo: [0.38, 0.62], passo: 300, mul: 1.8, fol: 1.8 },
   },
 };
 const armaDe = f => arma(f.corpo);
@@ -308,14 +311,14 @@ function comecaGolpe(f, tipo, n = 0) {
   if (f.caido || f.estado === 'atordoado' || f.estado === 'dano') return false;
   if (a.classe === 'arco') return comecaArco(f);
   if (f.fol <= 0.02) { if (f === eu) aviso('Sem fôlego.', 1); return false; }
-  const set = GOLPES[a.classe], g0 = tipo === 'forte' ? set.forte : set.leve[n % set.leve.length];
+  const set = GOLPES[a.classe], g0 = tipo === 'forte' ? set.forte : tipo === 'corrida' ? set.corrida : set.leve[n % set.leve.length];
   f.fol -= a.fol * (g0.fol || 1); f.folPausa = 0.7;
   f.estado = 'golpe'; f.bloqueando = false;
   f.acao = { g: g0, tipo, n, t: 0, dur: g0.dur / a.vel / (f.furia ? 1.22 : 1), bateu: new Set(), carga: 0, segura: tipo === 'forte' };
   if (f === eu) { if (eu.agachado) eu.furtivo = 0.6; eu.agachado = false; }   // golpe saindo do agachado: ainda não te notaram
   const o = f.trava || f.alvoLuta;
   if (o) { f.ang = angDe(o.x - f.x, o.y - f.y); f.dir = dirDe(f.ang); }
-  if (f.inimigo && naTela(f)) G.brilhos.push({ x: f.x + Math.sin(f.ang) * 18, y: f.y - 150, t: 0, v: 0.35, aviso: tipo === 'forte' });
+  if (f.inimigo && naTela(f)) G.brilhos.push({ x: f.x + Math.sin(f.ang) * 18, y: f.y - 150, t: 0, v: 0.35, aviso: tipo !== 'leve' });
   return true;
 }
 function comecaArco(f) {
@@ -372,7 +375,7 @@ function acerta(at) {
     if (d > alc + 22 || d < 0.01) continue;
     if ((dx * fx + dy * fy) / d < ar.arco) continue;
     a.bateu.add(o);
-    recebe(o, at, ar.dano * a.g.mul * (1 + a.carga * 0.7), a.tipo === 'forte', ar, dx / d, dy / d);
+    recebe(o, at, ar.dano * a.g.mul * (1 + a.carga * 0.7), a.tipo === 'forte' || a.tipo === 'corrida', ar, dx / d, dy / d);
   }
 }
 // alguém leva um golpe (ou uma flecha)
@@ -521,7 +524,7 @@ function passoLutador(f, dt) {
     if (k >= a.g.ativo[0] && !a.zuniu) {
       a.zuniu = 1; const ar = armaDe(f), peso = pesoDe(ar);
       if (!G.lento || f === eu || naTela(f)) som.em(f.x).vento_golpe(peso);
-      if (a.tipo === 'forte') arrasta(f, 0.6 + peso);
+      if (a.tipo === 'forte' || a.tipo === 'corrida') arrasta(f, 0.6 + peso);
       if (a.tipo === 'forte' && ar.classe === 'clava' && naTela(f)) {   // a pancada pesada bate no chão: poeira em roda
         const px = f.x + Math.sin(f.ang) * ar.alc * 0.7, py = f.y + Math.cos(f.ang) * ar.alc * 0.4;
         for (let i = 0; i < 18; i++) { const an = i / 18 * 6.283; G.poeira.push({ x: px, y: py, vx: Math.cos(an) * entre(60, 140), vy: Math.sin(an) * entre(25, 60) - 20, t: 0, v: entre(0.4, 0.7), tam: 2 + (R() * 3 | 0), c: AREIA[3 + (R() < 0.5 ? 1 : 0)] }); }
@@ -741,7 +744,10 @@ function passoBandido(b, dt) {
       const longe = ar.alc * 0.8;
       if (b.ladoT <= 0) { b.lado = R() < 0.5 ? -1 : 1; b.ladoT = 1.2 + R() * 1.8; }
       if (b.cd <= 0 && b.fol > 0.3) {   // hora de atacar: chega perto e golpeia
-        if (d > longe) ir(ux, uy, 185);
+        if (d > longe) {   // às vezes vem correndo e já entra com o golpe de corrida
+          if (ar.classe !== 'arco' && d > longe * 1.6 && d < longe * 2.6 && b.fol > 0.5 && R() < 0.02) { comecaGolpe(b, 'corrida', 0); b.cd = 1.6 + R(); }
+          else ir(ux, uy, 185);
+        }
         else {
           const forte = R() < (b.chefe ? 0.4 : 0.25);
           b.plano = forte ? 0 : Math.floor(R() * (b.chefe ? 3 : 2.4));
@@ -1670,7 +1676,10 @@ function alvoMaisPerto() {
 // golpe pedido: começa já, ou fica guardado para emendar no fim do golpe ou do rolamento
 function pedeGolpe(tipo) {
   if (eu.carrega) return;
-  if (eu.estado === 'livre') { eu.agachado = false; comecaGolpe(eu, tipo, 0); }
+  if (eu.estado === 'livre' && tipo === 'leve' && eu.correndo && armaDe(eu).classe !== 'arco' && Math.hypot(eu.vx, eu.vy) > 150) {   // golpe na corrida: avanço longo
+    eu.agachado = false; if (comecaGolpe(eu, 'corrida', 0) && !G.avisou.corrida) { G.avisou.corrida = 1; aviso('Golpe na corrida: entra longe e forte, mas cansa.', 2.5); }
+  }
+  else if (eu.estado === 'livre') { eu.agachado = false; comecaGolpe(eu, tipo, 0); }
   else if (eu.estado === 'golpe' && eu.acao.t / eu.acao.dur > 0.35) eu.buffer = tipo === 'forte' ? 'forte' : 'golpe';
   else if (eu.estado === 'rola') eu.buffer = 'golpe';
 }

@@ -201,6 +201,12 @@ with sync_playwright() as p:
     pg.keyboard.up('KeyK'); esp(900)
     ok(car and car > 0.2, 'segurar K carrega o golpe forte')
 
+    # golpe na corrida: correndo, o golpe vira um avanço longo
+    vai(1500, 2000)
+    pg.keyboard.down('ShiftLeft'); pg.keyboard.down('KeyD'); esp(700); pg.keyboard.press('KeyJ'); esp(60)
+    ok(e("__mvp.eu.estado") == 'golpe' and e("__mvp.eu.acao.tipo") == 'corrida', 'correndo, o golpe vira golpe de corrida')
+    pg.keyboard.up('KeyD'); pg.keyboard.up('ShiftLeft'); esp(900)
+
     # ---------- bandidos ----------
     A = L['acampamento']
     e("__mvp.eu.vida = 1; __mvp.G.min = 12*60")

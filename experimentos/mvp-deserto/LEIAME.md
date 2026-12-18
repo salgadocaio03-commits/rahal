@@ -74,7 +74,8 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
   certa emenda o combo, e o golpe forte carrega se você segurar. Bloquear gasta fôlego e, se acabar, a guarda quebra.
   Bloquear bem na hora em que o golpe vai bater **apara**: o inimigo fica tonto e o próximo golpe é um contragolpe que
   tira muito. Rolar tem um instante em que nada pega. Travar a mira deixa você de frente para o inimigo. Inimigos
-  levam golpes até perder o equilíbrio. O chefe e os golpes fortes não param ao levar um golpe leve.
+  levam golpes até perder o equilíbrio. Correndo, o golpe vira um **golpe de corrida**: um avanço longo e forte que cansa mais (os
+  bandidos também usam). O chefe e os golpes fortes não param ao levar um golpe leve.
 - **Armas** (cada uma com desenho e golpes próprios): faca, espada e sabre (combo de três cortes e corte forte por cima),
   lança (estocadas de longe), porrete e maça (pancadas lentas que quebram a guarda) e arco (segure para puxar a corda e
   solte para atirar; precisa de flechas).
