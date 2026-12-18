@@ -2,14 +2,14 @@
 // a carga e a defesa), Inventário (mochila em grade no estilo Kenshi, com o equipamento ao lado e, na loja, a grade do
 // vendedor para comprar e vender arrastando), Mapa (com zoom), Diário e Controles.
 // Funciona no controle (cursor), no teclado e no mouse (clicar pega e solta, botão direito usa).
-import { E, AP } from './entrada.js?v=30';
-import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia } from './itens.js?v=30';
+import { E, AP } from './entrada.js?v=31';
+import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia } from './itens.js?v=31';
 
 const $ = id => document.getElementById(id);
 const ABAS = [['personagem', 'Personagem'], ['inventario', 'Inventário'], ['mapa', 'Mapa'], ['diario', 'Diário'], ['controles', 'Controles']];
 const CEL = 40;   // tamanho de uma casa da grade, em pixels da tela
 
-export const PN = { aberto: false, aba: 'personagem', cur: { area: 'bolsa', x: 0, y: 0 }, mao: null, loja: null, dir: 0, zoomMapa: 1, ctx: null, espera: 0 };
+export const PN = { aberto: false, aba: 'personagem', cur: { area: 'bolsa', x: 0, y: 0 }, mao: null, loja: null, dir: 0, zoomMapa: 4, ctx: null, espera: 0 };
 
 export function abrePainel(ctx, aba = 'personagem', loja = null) {
   Object.assign(PN, { aberto: true, aba, ctx, loja, mao: null, espera: 0.12, cur: { area: 'bolsa', x: 0, y: 0 } });
@@ -41,7 +41,7 @@ export function painelPasso(dt) {
   stickAntes = [sx, sy];
   if (PN.aba === 'personagem') { if (dx) { PN.dir = (PN.dir + (dx > 0 ? 7 : 1)) % 8; desenha(); } return; }
   if (PN.aba === 'mapa') {
-    if (AP.zoomMais() || E.mouse.roda < 0) { PN.zoomMapa = Math.min(4, PN.zoomMapa * 2); desenha(); }
+    if (AP.zoomMais() || E.mouse.roda < 0) { PN.zoomMapa = Math.min(8, PN.zoomMapa * 2); desenha(); }
     if (AP.zoomMenos() || E.mouse.roda > 0) { PN.zoomMapa = Math.max(1, PN.zoomMapa / 2); desenha(); }
     return;
   }

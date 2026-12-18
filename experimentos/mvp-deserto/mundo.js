@@ -237,19 +237,20 @@ function criaChao(sais, AREIA, SAL) {
     return c;
   }
   // mapa de papel: a duna, as trilhas e a salina numa amostra grossa do mundo inteiro
-  const mapa = document.createElement('canvas'); mapa.width = 500; mapa.height = 350;
+  const PW = 1000, PH = 700;   // o mapa tem resolução para o zoom de perto
+  const mapa = document.createElement('canvas'); mapa.width = PW; mapa.height = PH;
   {
-    const mg = mapa.getContext('2d'), im = mg.createImageData(500, 350), d = im.data, kx = MW / 500, ky = MH / 350;
-    for (let j = 0; j < 350; j++) for (let i = 0; i < 500; i++) {
+    const mg = mapa.getContext('2d'), im = mg.createImageData(PW, PH), d = im.data, kx = MW / PW, ky = MH / PH;
+    for (let j = 0; j < PH; j++) for (let i = 0; i < PW; i++) {
       const x = (i + 0.5) * kx, y = (j + 0.5) * ky, du = duna(x, y);
       let cor = T[du < 0.33 ? 2 : du < 0.6 ? 3 : 4];
       if (salina(x, y) > 0.2) cor = SAL[2];
-      const p = (j * 500 + i) * 4; d[p] = cor[0]; d[p + 1] = cor[1]; d[p + 2] = cor[2]; d[p + 3] = 255;
+      const p = (j * PW + i) * 4; d[p] = cor[0]; d[p + 1] = cor[1]; d[p + 2] = cor[2]; d[p + 3] = 255;
     }
     mg.putImageData(im, 0, 0);
-    mg.strokeStyle = `rgb(${T[1].join(',')})`; mg.lineWidth = 2;
+    mg.strokeStyle = `rgb(${T[1].join(',')})`; mg.lineWidth = 3;
     for (const q of SEG) { mg.beginPath(); mg.moveTo(q.ax / kx, q.ay / ky); mg.lineTo(q.bx / kx, q.by / ky); mg.stroke(); }
-    mg.globalCompositeOperation = 'multiply'; mg.fillStyle = '#e8d8b0'; mg.fillRect(0, 0, 500, 350);
+    mg.globalCompositeOperation = 'multiply'; mg.fillStyle = '#e8d8b0'; mg.fillRect(0, 0, PW, PH);
   }
   return {
     mapa,

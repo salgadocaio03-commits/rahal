@@ -251,7 +251,7 @@ with sync_playwright() as p:
     ok(e("__mvp.G.lendas.brasaViva") == None, 'a lendária do Brasa ainda não saiu')
     e("__mvp.bandidos.slice(0,3).forEach((b,i)=>{b.x=__mvp.bandidos[3].casa.x+700+i*80; b.y=__mvp.bandidos[3].casa.y+300}); __mvp.bandidos[3].x=__mvp.bandidos[3].casa.x; __mvp.bandidos[3].y=__mvp.bandidos[3].casa.y")   # os outros caídos longe, para revistar só o Brasa
     bb = e("[__mvp.bandidos[3].x, __mvp.bandidos[3].y]")
-    vai(bb[0] + 20, bb[1] + 50)
+    vai(bb[0] + 20, bb[1] + 50); e("__mvp.G.parada = 0; __mvp.G.lento = 0"); esp(300)
     ok(dica().startswith('Revistar'), 'perto do caído aparece "Revistar"')
     if not dica().startswith('Revistar'): print('   diag revistar:', dica(), e("[__mvp.bandidos.map(b=>b.caido).join(','), __mvp.bandidos[3].revistado, __mvp.eu.estado, !!__mvp.G.fala, !!__mvp.G.menu, !!__mvp.G.evento, __mvp.G.modo, __mvp.PN.aberto, __mvp.G.min/60, (__mvp.pertoDe()||{}).usa, __mvp.eu.caido, __mvp.eu.bloqueando, __mvp.G.parada, !!__mvp.eu.carrega, __mvp.G.lento]"))
     print('   antes de revistar:', e("(()=>{const p=__mvp.pertoDe(); return [p&&p.usa, p&&p.ref&&p.ref.nome, p&&p.ref&&p.ref.chefe, __mvp.bandidos.map(b=>[Math.round(b.x),Math.round(b.y),b.caido,b.revistado]).join('|'), Math.round(__mvp.eu.x), Math.round(__mvp.eu.y), __mvp.G.lendas.brasaViva]})()"))
