@@ -2,8 +2,8 @@
 // a carga e a defesa), Inventário (mochila em grade no estilo Kenshi, com o equipamento ao lado e, na loja, a grade do
 // vendedor para comprar e vender arrastando), Mapa (com zoom), Diário e Controles.
 // Funciona no controle (cursor), no teclado e no mouse (clicar pega e solta, botão direito usa).
-import { E, AP } from './entrada.js?v=13';
-import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia } from './itens.js?v=13';
+import { E, AP } from './entrada.js?v=14';
+import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia } from './itens.js?v=14';
 
 const $ = id => document.getElementById(id);
 const ABAS = [['personagem', 'Personagem'], ['inventario', 'Inventário'], ['mapa', 'Mapa'], ['diario', 'Diário'], ['controles', 'Controles']];
@@ -234,6 +234,7 @@ function abaPersonagem() {
       <tr><th>Corpo</th><td>${estado}${eu.sangra > 0.03 ? ' · sangrando' : ''}</td></tr>
       ${partes ? `<tr><th>Ferimentos</th><td>${partes}</td></tr>` : ''}
       ${fama.map(([n, p]) => `<tr><th>${n}</th><td>${p}</td></tr>`).join('')}
+      ${ctx.companheiro && ctx.companheiro() ? `<tr><th>Companheiro</th><td>${ctx.companheiro()}</td></tr>` : ''}
       <tr><th>Fome</th><td>${palavra(eu.need.fome, ['Satisfeito', 'Com fome', 'Faminto'])}</td></tr>
       <tr><th>Sede</th><td>${palavra(eu.need.sede, ['Sem sede', 'Com sede', 'Seco'])}</td></tr>
       <tr><th>Sono</th><td>${palavra(eu.need.sono, ['Descansado', 'Cansado', 'Caindo de sono'])}</td></tr>
