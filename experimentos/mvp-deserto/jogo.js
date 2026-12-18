@@ -186,6 +186,7 @@ const porta = { tipo: 'ponto', x: LUGAR.onibus.x + 196, y: LUGAR.onibus.y + 40, 
 
 // ---------- estado ----------
 const G = {
+  contratos: { oferta: [], aceitos: [] },
   lendas: {}, lento: 0, flash: 0, pegadas: [], kick: { x: 0, y: 0 }, rep: { ferrugem: 0, moradores: 0 }, repBandidos: 0, suspeita: false,
   modo: 'inicio', t: 0, min: 7 * 60, dia: 1, amanheceu: 1, fala: null, menu: null, evento: null, parada: 0,
   q: { cantil: 0, ferr: 0, eng: 0, chefe: 0 }, tentEng: 0, esteiraGratis: false, caixaPega: false, conversa: { zuleica: 0, celeste: 0, armeiro: 0, joca: 0 },
@@ -211,6 +212,7 @@ function novoJogo() {
   escondePresa();
   for (const v of M.veios) v.carga = MINERIO[v.min].carga;
   for (const c of M.coisas) if (c.usa === 'furto') c.furtadoDia = -1;
+  G.contratos = { oferta: [], aceitos: [] }; renovaMural();
   for (const m of M.MONTES) m.vazioDia = -1;
   for (const b of bandidos) levanta(b);
   prendeJoca();
@@ -467,6 +469,7 @@ function derruba(o, por) {
   som.grito(); o.ia = 'caido'; o.viu = 0; o.st = {};
   setTimeout(() => { if (naTela(o)) { som.acerto(0.9, false); for (let i = 0; i < 16; i++) G.poeira.push({ x: o.x + entre(-40, 40), y: o.y + entre(-6, 6), vx: entre(-90, 90), vy: entre(-60, -10), t: 0, v: entre(0.5, 0.9), tam: 2 + (R() * 3 | 0), c: AREIA[3 + (R() < 0.5 ? 1 : 0)] }); } }, 180);
   if (o.chefe || bandidos.every(b => b.caido)) G.lento = 0.9;   // câmera lenta no último golpe
+  if (o.inimigo) for (const c of G.contratos.aceitos) if (c.tipo === 'caca' && c.feitos < c.q && ++c.feitos >= c.q) setTimeout(() => aviso('Contrato cumprido: volte ao mural da Ferrugem para receber.', 3.5), 1500);
   if (o.inimigo && G.repBandidos < 0.45) { G.repBandidos += 0.05; mudaFama('ferrugem', 0.03); mudaFama('moradores', 0.02); }
   if (eu.trava === o) eu.trava = null;
   if (o.chefe && G.q.chefe === 1) { G.q.chefe = 2; aviso('O Brasa caiu. O Mestre Ruço vai querer saber.', 4); }
@@ -889,6 +892,7 @@ function textoDica(c) {
     case 'jaula': return tem(eu.corpo, 'picareta') ? 'Arrebentar o cadeado com a picareta' : 'Forçar o cadeado da jaula';
     case 'joca': return 'Falar com o Joca';
     case 'furto': return 'Furtar o caixote';
+    case 'mural': return 'Ler o mural de contratos';
     case 'veio': return MINERIO[c.min].verbo + (tem(eu.corpo, 'picareta') ? '' : ' (precisa de picareta)');
     case 'esteira': return 'Dormir na esteira';
     case 'ferramentas': return 'Pegar a caixa de ferramentas';
@@ -914,6 +918,7 @@ function usa(c) {
     if (!G.avisou.jaula) { G.avisou.jaula = 1; aviso('O cadeado range. Se tiver bandido acordado por perto, ele vai ouvir.', 3); }
   }
   else if (c.usa === 'joca') falaJoca();
+  else if (c.usa === 'mural') falaMural();
   else if (c.usa === 'furto') {
     eu.estado = 'furta'; eu.acao = { c, t: 0, dur: 2.6, prox: 0.4 }; eu.vx = eu.vy = 0;
     if (!G.avisou.furto) { G.avisou.furto = 1; aviso('Agachado e sem lampião, os guardas te veem menos.', 3); }
@@ -1019,6 +1024,7 @@ function falaZuleica() {
       tira(corpo.grade, 'ferramentas'); guarda(corpo.grade, 'lampiao'); corpo.sucata += 6; q.ferr = 2; som.missao(); tarefaFeita('A caixa de ferramentas');
       abreFala('Zuleica', ['Inteira! Você é doido ou corajoso. Toma o lampião e um pouco de sucata.', 'À noite o deserto é outro. Com luz você enxerga... e é enxergado.']);
     } },
+    ...entregas('zuleica'),
     { txt: 'Negociar', f: () => abreLoja('zuleica') },
     { txt: 'Conversar', f: () => prosa('zuleica', 'Zuleica', falaZuleica) },
     { txt: 'Até mais', f: () => {} },
@@ -1035,10 +1041,54 @@ function falaCeleste() {
       tira(corpo.grade, 'engrenagem'); guarda(corpo.grade, 'carne', 2); G.esteiraGratis = true; q.eng = 2; som.missao(); tarefaFeita('A engrenagem da Dona Celeste');
       abreFala('Dona Celeste', ['Perfeita! Agora a bomba gira de novo.', 'Leva essa carne seca. E a esteira ali é sua, de graça, quando o sono bater.']);
     } },
+    ...entregas('celeste'),
     { txt: 'Negociar', f: () => abreLoja('celeste') },
     { txt: 'Conversar', f: () => prosa('celeste', 'Dona Celeste', falaCeleste) },
     { txt: 'Até mais', f: () => {} },
   ]));
+}
+// ---------- o mural de contratos da Ferrugem: serviços que mudam todo dia ----------
+// Pagam bem mais que vender a mesma coisa na loja (é para isso que o minério existe), mas são poucos por dia.
+const PLURAL = { sal: ['bloco de sal', 'blocos de sal'], ferro: ['minério de ferro', 'minérios de ferro'], cobre: ['minério de cobre', 'minérios de cobre'], carne: ['carne seca', 'carnes secas'] };
+const PARA = { zuleica: 'à Zuleica, no Posto 7', celeste: 'à Dona Celeste, na Cisterna', armeiro: 'ao Mestre Ruço' };
+// números por extenso: durante o jogo, nada de algarismo na tela (só nos menus)
+const UNID = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'catorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove'];
+const DEZ = ['', '', 'vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa'];
+const extenso = n => n < 20 ? UNID[n] : n < 100 ? DEZ[n / 10 | 0] + (n % 10 ? ' e ' + UNID[n % 10] : '') : String(n);
+const extensoF = n => n === 1 ? 'uma' : n === 2 ? 'duas' : extenso(n);
+const nomeQ = (id, q) => (id === 'carne' ? extensoF(q) : extenso(q)) + ' ' + PLURAL[id][q > 1 ? 1 : 0];
+let proxContrato = 1;
+function novoContrato() {
+  const r = R();
+  if (r < 0.25) { const q = 2 + (R() * 2 | 0); return { id: proxContrato++, tipo: 'caca', q, feitos: 0, paga: 9 * q, grupo: 'ferrugem' }; }
+  const op = [['sal', 'zuleica', 3, 5], ['sal', 'celeste', 2, 4], ['ferro', 'armeiro', 2, 4], ['cobre', 'armeiro', 1, 2], ['carne', 'armeiro', 2, 3]][R() * 5 | 0];
+  const q = op[2] + (R() * (op[3] - op[2] + 1) | 0);
+  return { id: proxContrato++, tipo: 'entrega', item: op[0], q, para: op[1], paga: Math.round(ITENS[op[0]].val * q * 1.6 + 4), grupo: op[1] === 'armeiro' ? 'ferrugem' : 'moradores' };
+}
+const textoContrato = c => c.tipo === 'caca' ? 'Derrubar ' + extenso(c.q) + ' bandidos do Brasa' + (c.feitos && c.feitos < c.q ? ' (falta' + (c.q - c.feitos > 1 ? 'm ' : ' ') + extenso(c.q - c.feitos) + ')' : '') : 'Levar ' + nomeQ(c.item, c.q) + ' ' + PARA[c.para];
+function renovaMural() { G.contratos.oferta = [novoContrato(), novoContrato(), novoContrato()]; }
+function falaMural() {
+  const C = G.contratos, op = [];
+  for (const c of C.aceitos.filter(c => c.tipo === 'caca' && c.feitos >= c.q)) op.push({ txt: 'Receber: ' + textoContrato(c) + ' (' + c.paga + ' de sucata)', f: () => pagaContrato(c, 'O guarda confere a sua história, anota no papel e paga.') });
+  for (const c of C.oferta) op.push({ txt: 'Pegar: ' + textoContrato(c) + ' (paga ' + c.paga + ')', off: C.aceitos.length >= 2, f: () => {
+    C.oferta.splice(C.oferta.indexOf(c), 1); C.aceitos.push(c); som.menu();
+    aviso('Contrato no Diário: ' + textoContrato(c) + '.', 3.5);
+  } });
+  op.push({ txt: 'Até mais', f: () => {} });
+  const lin = [C.oferta.length ? 'Papéis pregados com prego torto. Serviço para quem precisa de sucata.' : 'Hoje não sobrou papel nenhum. Amanhã pregam mais.'];
+  if (C.aceitos.length >= 2) lin.push('Você já carrega dois contratos. Termine um antes de pegar outro.');
+  abreFala('Mural da Ferrugem', lin, () => escolhas('Mural da Ferrugem', op));
+}
+function pagaContrato(c, fala) {
+  G.contratos.aceitos.splice(G.contratos.aceitos.indexOf(c), 1);
+  eu.corpo.sucata += c.paga; som.missao(); mudaFama(c.grupo, 0.06);
+  abreFala(c.tipo === 'caca' ? 'Mural da Ferrugem' : { zuleica: 'Zuleica', celeste: 'Dona Celeste', armeiro: 'Mestre Ruço' }[c.para], [fala, extenso(c.paga).replace(/^./, m => m.toUpperCase()) + ' pedaços de sucata, como estava no papel.']);
+}
+function entregas(quem) {
+  return G.contratos.aceitos.filter(c => c.tipo === 'entrega' && c.para === quem).map(c => ({
+    txt: 'Entregar ' + nomeQ(c.item, c.q) + ' (contrato)', off: conta(eu.corpo.grade, c.item) < c.q,
+    f: () => { tira(eu.corpo.grade, c.item, c.q); pagaContrato(c, { zuleica: 'Sal bom, branquinho. Isso vira água na Ferrugem.', celeste: 'Ah, sal! A carne agora aguenta a semana.', armeiro: 'Isso aqui vira ferro de verdade. Bom trabalho.' }[quem]); },
+  }));
 }
 // a oficina do Mestre Ruço: o minério vira arma melhor (é para isso que ele serve)
 const REFINO = [
@@ -1124,6 +1174,7 @@ function falaArmeiro() {
       corpo.sucata += 25; q.chefe = 3; som.missao(); tarefaFeita('O Brasa');
       abreFala('Mestre Ruço', ['Ha! Bem feito para ele. Toma, vinte e cinco pedaços, como combinado.', 'E pode ficar com a maça, se achou. Eu já fiz outra melhor.']);
     } },
+    ...entregas('armeiro'),
     { txt: 'Negociar', f: () => abreLoja('ferrugem') },
     ...oficina(),
     { txt: 'Conversar', f: () => prosa('armeiro', 'Mestre Ruço', falaArmeiro) },
@@ -1252,6 +1303,7 @@ function diarioHTML() {
   if (q.eng) t('A engrenagem da Dona Celeste', q.eng === 2, q.eng === 2 ? 'A bomba da cisterna gira de novo. A esteira é minha.' : 'Achar uma engrenagem boa nos montes de ferro velho e levar à cisterna.');
   if (q.joca) t('O preso do acampamento', true, joca.preso ? 'Soltei o Joca da jaula, mas ele foi pego de novo.' : 'Soltei o Joca da jaula do Brasa. Ele anda comigo, briga do meu lado e carrega parte do peso.');
   if (q.chefe) t('O Brasa', q.chefe === 3, q.chefe === 3 ? 'O Mestre Ruço pagou pelo Brasa.' : q.chefe === 2 ? 'O Brasa caiu. Contar ao Mestre Ruço, no Posto da Ferrugem.' : 'Derrubar o chefe dos bandidos, o Brasa, no acampamento do leste.');
+  for (const c of G.contratos.aceitos) t('Contrato: ' + textoContrato(c), false, (c.tipo === 'caca' && c.feitos >= c.q ? 'Feito. Receber no mural da Ferrugem.' : c.tipo === 'caca' ? 'Bandidos derrubados por mim ou pelo Joca contam.' : 'Entregar conversando com quem pediu.') + ' Paga ' + c.paga + ' de sucata.');
   if (!l.length) l.push('<li>Nada anotado ainda. Fale com as pessoas.</li>');
   return `<ul class="diario">${l.join('')}</ul>`;
 }
@@ -1367,7 +1419,7 @@ const desCorpo = s => ({ grade: desGrade(s.grade), eq: Object.fromEntries(Object
 function dadosSave() {
   return {
     min: G.min, dia: G.dia, amanheceu: G.amanheceu, q: G.q, tentEng: G.tentEng, esteiraGratis: G.esteiraGratis, caixaPega: G.caixaPega,
-    conversa: G.conversa, visto: Array.from(G.visto).join(''), noChao: G.noChao.map(c => ({ id: c.id, q: c.q, x: c.x, y: c.y, ...(c.it ? { it: serIt(c.it), brilha: !!c.brilha } : {}) })), lendas: G.lendas, veios: M.veios.map(v => v.carga), rep: G.rep, repBandidos: G.repBandidos, suspeita: G.suspeita, ferida: eu.ferida, tala: !!eu.tala,
+    conversa: G.conversa, visto: Array.from(G.visto).join(''), noChao: G.noChao.map(c => ({ id: c.id, q: c.q, x: c.x, y: c.y, ...(c.it ? { it: serIt(c.it), brilha: !!c.brilha } : {}) })), lendas: G.lendas, veios: M.veios.map(v => v.carga), contratos: G.contratos, rep: G.rep, repBandidos: G.repBandidos, suspeita: G.suspeita, ferida: eu.ferida, tala: !!eu.tala,
     joca: { preso: joca.preso, modo: joca.modo, x: joca.x, y: joca.y, vida: joca.vida, arma: joca.corpo.eq.arma1 ? serIt(joca.corpo.eq.arma1) : null },
     eu: { x: eu.x, y: eu.y, dir: eu.dir, vida: eu.vida, sangra: eu.sangra, need: eu.need, corpo: serCorpo(eu.corpo) },
     montes: M.MONTES.map(m => m.vazioDia),
@@ -1379,6 +1431,7 @@ function aplicaSave(d) {
   Object.assign(G, { min: d.min, dia: d.dia, amanheceu: d.amanheceu, q: Object.assign({ chefe: 0 }, d.q), tentEng: d.tentEng, esteiraGratis: d.esteiraGratis,
     caixaPega: d.caixaPega, conversa: Object.assign({ armeiro: 0, joca: 0 }, d.conversa), noChao: (d.noChao || []).map(c => ({ ...c, ...(c.it ? { it: desIt(c.it) } : {}) })), lendas: { ...(d.lendas || {}) } });
   escondePresa();
+  if (d.contratos) { G.contratos = JSON.parse(JSON.stringify(d.contratos)); proxContrato = 1 + Math.max(0, ...G.contratos.oferta.concat(G.contratos.aceitos).map(c => c.id)); }
   Object.assign(G, { rep: { ferrugem: 0, moradores: 0, ...(d.rep || {}) }, repBandidos: d.repBandidos || 0, suspeita: d.suspeita || false });
   eu.ferida = { cabeca: 0, tronco: 0, pernas: 0, ...(d.ferida || {}) }; eu.tala = !!d.tala;
   M.veios.forEach((v, k) => { v.carga = d.veios && d.veios[k] !== undefined ? d.veios[k] : MINERIO[v.min].carga; });
@@ -1480,6 +1533,7 @@ function amanhecer(dia = G.dia) {
   for (const m of M.MONTES) if (m.vazioDia >= 0 && m.vazioDia < G.dia) m.vazioDia = -1;
   for (const b of bandidos) if (b.caido) levanta(b);
   for (const v of M.veios) { const m = MINERIO[v.min]; if (dia % m.cada === 0) v.carga = Math.min(m.carga, v.carga + m.volta); }
+  renovaMural();
   if (G.suspeita === true) { G.suspeita = R() < 0.6 ? 'falou' : false; if (G.suspeita) mudaFama('moradores', -0.15); }
   abasteceLojas();
 }
@@ -2011,4 +2065,4 @@ requestAnimationFrame(laco);
   setTimeout(um, 300);
 }
 window.__mvp = { eu, G, M, bandidos, zuleica, celeste, armeiro, guardas, cam, LUGAR, SAVE, dadosSave, passaTempo, usaItem, abreLoja, abrePausa, pertoDe, escuridao,
-  comecaEvento, amanhecer, BICHO, passoBicho, OPC, TELA, mudaZoom, PN, abrePainel: aba => abrePainel(ctxPainel, aba), ITENS, guarda, tem, conta, novoItem, quadroDe, comecaGolpe, sorteia, nomeIt, novaLendaria, guardaIt, EXTRA, PASSADA, MINERIO, oficina, joca, mudaFama, fama, machuca, guardas, abreLoja };
+  comecaEvento, amanhecer, BICHO, passoBicho, OPC, TELA, mudaZoom, PN, abrePainel: aba => abrePainel(ctxPainel, aba), ITENS, guarda, tem, conta, novoItem, quadroDe, comecaGolpe, sorteia, nomeIt, novaLendaria, guardaIt, EXTRA, PASSADA, MINERIO, oficina, joca, mudaFama, fama, machuca, guardas, abreLoja, renovaMural, textoContrato };

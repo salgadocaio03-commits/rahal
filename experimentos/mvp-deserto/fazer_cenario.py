@@ -199,6 +199,19 @@ def jaula_aberta(raiz):
     _jaula(raiz, True)
 
 
+@peca('mural', 150, 170, 75, 140, 22, 1.5)
+def mural(raiz):
+    """Mural de contratos: tábua larga em dois postes, com papéis pregados e um telhadinho de chapa."""
+    for sx in (-1, 1):
+        caixa('poste%d' % sx, (5, 5, 92), (sx * 34, 0, 46), 'madeira_escura', raiz, 0.8)
+    caixa('tabua', (76, 5, 46), (0, -1, 62), 'madeira', raiz, 1.0, dobra=0.3)
+    caixa('telhado', (88, 16, 3), (0, -2, 90), 'ferrugem', raiz, 0.6, rot=(r(-18), 0, 0))
+    rnd = random.Random(5)
+    for i, (x, z, w, h) in enumerate(((-22, 70, 18, 22), (2, 74, 16, 18), (24, 66, 18, 24), (-10, 50, 20, 14), (18, 46, 14, 12))):
+        caixa('papel%d' % i, (w, 1, h), (x, -4.2, z), 'pano' if i % 2 else 'toldo2', raiz, 0.2, rot=(0, r(rnd.uniform(-6, 6)), 0))
+        bola('prego%d' % i, 0.9, (x, -5, z + h / 2 - 2), 'metal', raiz)
+
+
 @peca('arbusto', 150, 130, 75, 108, 14, 1.7)
 def arbusto(raiz):
     rnd = random.Random(3)

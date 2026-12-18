@@ -75,6 +75,7 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   poe('tenda', F.x - 160, F.y - 70);
   poe('caixote', F.x + 90, F.y - 40); poe('caixote', F.x + 130, F.y - 10, { usa: 'furto', dono: 'ferrugem', alcance: 90, furtadoDia: -1 }); poe('caixote', F.x + 100, F.y + 20);
   poe('barril', F.x - 260, F.y + 30); poe('barril', F.x + 210, F.y - 60);
+  poe('mural', F.x - 30, F.y + 60, { usa: 'mural', alcance: 110 });
   poe('lampiao', F.x - 70, F.y + 120, { luz: true }); poe('lampiao', F.x + 170, F.y + 110, { luz: true });
   // a ossada gigante
   poe('ossada', L.ossada.x, L.ossada.y);

@@ -40,6 +40,11 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
   luta do seu lado (bloqueia e rola também), carrega parte do peso (a sua carga aguenta mais com ele por perto) e
   recebe a melhor arma da sua mochila se você der. Os bandidos brigam com quem estiver mais perto, você ou ele. Quando
   cai, ele se levanta zonzo depois que a luta acaba. Dá para mandar esperar e chamar de novo.
+- **Mural de contratos (Ferrugem):** três serviços novos por dia, sorteados: levar sal à Zuleica ou à Dona Celeste,
+  ferro, cobre ou carne seca ao Mestre Ruço, ou derrubar alguns bandidos (os que o Joca derruba contam). Dá para
+  carregar dois de cada vez. Pagam bem mais que vender a mesma coisa na loja e dão fama com quem pediu; é o que dá
+  sentido ao minério sem deixar a mineração rica demais (são poucos por dia). Ficam no Diário. Na tela do jogo as
+  quantidades aparecem por extenso.
 - **Fama (em palavras, sem número):** na Ferrugem e entre os moradores do Posto e da Cisterna, de "Odiado" a "Amigo da
   casa". Sobe com tarefas e com cada bandido derrubado (até um limite), cai quando você é pego furtando ou quando a
   Zuleica desconfia. Muda o preço das lojas (até 15% para mais ou para menos), a conversa dos guardas, e com fama ruim

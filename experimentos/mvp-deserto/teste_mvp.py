@@ -244,7 +244,7 @@ with sync_playwright() as p:
     bb = e("[__mvp.bandidos[3].x, __mvp.bandidos[3].y]")
     vai(bb[0] + 20, bb[1] + 50)
     ok(dica().startswith('Revistar'), 'perto do caído aparece "Revistar"')
-    if not dica().startswith('Revistar'): print('   diag revistar:', dica(), e("[__mvp.bandidos[3].x, __mvp.bandidos[3].y, __mvp.bandidos[3].revistado, __mvp.eu.x, __mvp.eu.y, __mvp.M.jaula.x, __mvp.M.jaula.y]"))
+    if not dica().startswith('Revistar'): print('   diag revistar:', dica(), e("[__mvp.bandidos.map(b=>b.caido).join(','), __mvp.bandidos[3].revistado, __mvp.eu.estado, !!__mvp.G.fala, !!__mvp.G.menu, !!__mvp.G.evento, __mvp.G.modo, __mvp.PN.aberto, __mvp.G.min/60, (__mvp.pertoDe()||{}).usa]"))
     s0 = e("__mvp.eu.corpo.sucata"); tecla('KeyE', 300)
     ok(e("__mvp.eu.corpo.sucata") > s0, 'revistar o Brasa dá sucata')
     print('   diag brasa:', e("[__mvp.G.lendas.brasaViva, __mvp.bandidos[3].revistado, __mvp.G.noChao.filter(c=>c.it).map(c=>c.it.lend||c.it.id).join(',')]"))
@@ -430,6 +430,34 @@ with sync_playwright() as p:
     ok(e("__mvp.eu.tala") and e("__mvp.eu.ferida.pernas") < 0.6, 'a tala segura a perna e ela começa a sarar')
     if not e("__mvp.eu.tala"): print('   diag tala:', e("[JSON.stringify(__mvp.eu.ferida), __mvp.conta(__mvp.eu.corpo.grade,'tala'), !!__mvp.G.fala, __mvp.PN.aberto]"), texto_jogo())
     e("__mvp.eu.ferida = {cabeca:0, tronco:0, pernas:0}; __mvp.eu.tala=false")
+
+    # ---------- mural de contratos ----------
+    e("__mvp.G.min = 12*60; __mvp.G.contratos = {oferta: [{id:99,tipo:'entrega',item:'sal',q:3,para:'zuleica',paga:23,grupo:'moradores'}, {id:98,tipo:'caca',q:2,feitos:0,paga:18,grupo:'ferrugem'}], aceitos: []}")
+    mu = e("(()=>{const c=__mvp.M.coisas.find(c=>c.usa==='mural'); return [c.x,c.y]})()")
+    vai(mu[0], mu[1] + 60)
+    ok('mural' in dica(), 'na Ferrugem tem o mural de contratos')
+    tecla('KeyE', 300); fala_ate_menu()
+    peg = [o for o in opcoes() if o.startswith('Pegar:')]
+    ok(len(peg) == 2, 'o mural oferece serviços do dia')
+    escolhe(peg[0]); fecha_tudo()
+    tecla('KeyE', 300); fala_ate_menu(); escolhe([o for o in opcoes() if o.startswith('Pegar:')][0]); fecha_tudo()
+    ok(e("__mvp.G.contratos.aceitos.length") == 2, 'dá para carregar dois contratos')
+    ok(not re.search(r'\d', texto_jogo()), 'o aviso do contrato não mostra número')
+    e("__mvp.guarda(__mvp.eu.corpo.grade,'sal',3)")
+    s0 = e("__mvp.eu.corpo.sucata")
+    vai(e("__mvp.zuleica.x"), e("__mvp.zuleica.y") + 70); tecla('KeyE', 300); fala_ate_menu()
+    ent = [o for o in opcoes() if 'contrato' in o]
+    ok(bool(ent), 'a Zuleica aceita a entrega do contrato')
+    if ent: escolhe(ent[0]); esp(300)
+    ok(e("__mvp.eu.corpo.sucata") == s0 + 23 and e("__mvp.conta(__mvp.eu.corpo.grade,'sal')") == 0, 'entregar o sal paga o que estava no papel')
+    ok(not re.search(r'\d', texto_jogo()), 'a fala do pagamento diz o valor por extenso')
+    fala_ate_menu(); fecha_tudo()
+    e("__mvp.G.contratos.aceitos.forEach(c=>{if(c.tipo==='caca') c.feitos=c.q})")
+    vai(mu[0], mu[1] + 60); tecla('KeyE', 300); fala_ate_menu()
+    rec = [o for o in opcoes() if o.startswith('Receber:')]
+    ok(bool(rec), 'caçada feita: receber no mural')
+    if rec: s0 = e("__mvp.eu.corpo.sucata"); escolhe(rec[0]); ok(e("__mvp.eu.corpo.sucata") == s0 + 18, 'a caçada paga no mural')
+    fala_ate_menu(); fecha_tudo()
 
     # ---------- arco ----------
     e("__mvp.eu.corpo.eq.arma1 = __mvp.novoItem('arco'); __mvp.guarda(__mvp.eu.corpo.grade, 'flecha', 10)")
