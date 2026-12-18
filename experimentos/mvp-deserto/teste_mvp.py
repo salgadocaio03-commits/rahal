@@ -235,7 +235,7 @@ with sync_playwright() as p:
     # derrubar todos (o jogador fica sempre de pé para o teste não perder)
     luta = False
     for i in range(200):
-        e("(()=>{const m=__mvp; const b=m.bandidos.find(b=>!b.caido); if(!b) return; m.eu.vida=1; m.eu.st={}; m.eu.sangra=0; m.eu.fol=1; m.eu.estado='livre'; m.eu.acao=null; m.G.min=12*60;"
+        e("(()=>{const m=__mvp; const b=m.bandidos.find(b=>!b.caido); if(!b) return; m.eu.vida=1; m.eu.st={}; m.eu.sangra=0; m.eu.fol=1; m.eu.ifr=0.4; m.eu.caido=false; m.eu.estado='livre'; m.eu.acao=null; m.G.min=12*60;"
           " m.eu.ifr=0; m.eu.x=b.x-70; m.eu.y=b.y+2; m.eu.vx=m.eu.vy=0; m.eu.ang=Math.atan2(70,0); m.eu.trava=b; b.blTempo=0;})()")
         tecla('KeyK' if i % 4 == 0 else 'KeyJ', 320)
         if i == 8:
@@ -250,7 +250,7 @@ with sync_playwright() as p:
     bb = e("[__mvp.bandidos[3].x, __mvp.bandidos[3].y]")
     vai(bb[0] + 20, bb[1] + 50)
     ok(dica().startswith('Revistar'), 'perto do caído aparece "Revistar"')
-    if not dica().startswith('Revistar'): print('   diag revistar:', dica(), e("[__mvp.bandidos.map(b=>b.caido).join(','), __mvp.bandidos[3].revistado, __mvp.eu.estado, !!__mvp.G.fala, !!__mvp.G.menu, !!__mvp.G.evento, __mvp.G.modo, __mvp.PN.aberto, __mvp.G.min/60, (__mvp.pertoDe()||{}).usa]"))
+    if not dica().startswith('Revistar'): print('   diag revistar:', dica(), e("[__mvp.bandidos.map(b=>b.caido).join(','), __mvp.bandidos[3].revistado, __mvp.eu.estado, !!__mvp.G.fala, !!__mvp.G.menu, !!__mvp.G.evento, __mvp.G.modo, __mvp.PN.aberto, __mvp.G.min/60, (__mvp.pertoDe()||{}).usa, __mvp.eu.caido, __mvp.eu.bloqueando, __mvp.G.parada, !!__mvp.eu.carrega, __mvp.G.lento]"))
     print('   antes de revistar:', e("(()=>{const p=__mvp.pertoDe(); return [p&&p.usa, p&&p.ref&&p.ref.nome, p&&p.ref&&p.ref.chefe, __mvp.bandidos.map(b=>[Math.round(b.x),Math.round(b.y),b.caido,b.revistado]).join('|'), Math.round(__mvp.eu.x), Math.round(__mvp.eu.y), __mvp.G.lendas.brasaViva]})()"))
     s0 = e("__mvp.eu.corpo.sucata"); tecla('KeyE', 300)
     ok(e("__mvp.eu.corpo.sucata") > s0, 'revistar o Brasa dá sucata')
