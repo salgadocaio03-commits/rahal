@@ -391,7 +391,7 @@ function recebe(o, at, dano, forte, ar, ux, uy, flecha = false) {
   // golpe pelas costas em quem não te viu (agachado chega sem ser notado)
   const pelasCostas = at === eu && o.inimigo && !flecha && o.ia !== 'luta' && Math.abs(difAng(o.ang, angDe(at.x - o.x, at.y - o.y))) > 1.9;
   const critico = (o.aberto > 0 || pelasCostas) && !flecha;
-  if (critico) { dano *= 3; o.aberto = 0; som.critico(); }
+  if (critico) { dano *= 3; o.aberto = 0; if (at === eu || o === eu) { G.lento = Math.max(G.lento, 0.28); G.flash = Math.max(G.flash, 0.18); } }
   if (pelasCostas && !G.avisou.costas) { G.avisou.costas = 1; aviso('Pelas costas! Quem não te vê leva o golpe inteiro.', 3); }
   const parte = R() < 0.15 ? 'cabeca' : R() < 0.55 ? 'tronco' : R() < 0.8 ? 'pernas' : 'pes';
   dano *= 1 - defesa(o.corpo, parte) * (critico ? 0.5 : 1);
@@ -403,7 +403,10 @@ function recebe(o, at, dano, forte, ar, ux, uy, flecha = false) {
   o.vx += ux * emp; o.vy += uy * emp / 1.6;
   if (emp > 190) { const a0 = o.ang; o.ang = angDe(-ux, -uy); arrasta(o, 0.8); o.ang = a0; }   // empurrado: os pés riscam a areia
   const superArmadura = o.estado === 'golpe' && o.acao && (o.acao.tipo === 'forte' || o.chefe) && o.equil > 0;
-  if (o.equil <= 0) { o.equil = o.equilMax; o.estado = 'atordoado'; o.bloqueando = false; o.acao = { t: 0, dur: 0.85 }; o.aberto = 0.85; }
+  if (o.equil <= 0) {   // o equilíbrio quebrou: cambaleia aberto para o contragolpe
+    o.equil = o.equilMax; o.estado = 'atordoado'; o.bloqueando = false; o.acao = { t: 0, dur: 0.85 }; o.aberto = 0.85;
+    if (naTela(o)) { som.em(o.x).quebra(); faisca(o.x, o.y - 130, '#ffd860', 12); if (at === eu) { G.lento = Math.max(G.lento, 0.18); chuta(ux * 4, uy * 3); } }
+  }
   else if (!superArmadura) { o.estado = 'dano'; o.bloqueando = false; o.acao = { t: 0, dur: forte ? 0.4 : 0.24 }; }
   if (critico) som.em(o.x).critico(); else som.em(o.x).acerto(peso, ar.classe !== 'clava');
   G.parada = Math.max(G.parada, critico ? 0.2 : forte ? 0.1 + peso * 0.06 : 0.05 + peso * 0.05);
@@ -656,7 +659,7 @@ function passoAmigo(j, dt) {
       const tx = eu.x - Math.sin(eu.ang) * 70 + Math.cos(eu.ang) * 34, ty = eu.y - Math.cos(eu.ang) * 44;
       const dx = tx - j.x, dy = ty - j.y, dd = Math.hypot(dx, dy);
       if (dd > 1400 && !naTela(j)) { j.x = eu.x - 70; j.y = eu.y + 20; }
-      const v = dd > 240 ? 178 : dd > 60 ? (eu.correndo ? 170 : eu.agachado ? 44 : 96) : 0;
+      const v = dd > 240 ? 220 : dd > 60 ? (eu.correndo ? 210 : eu.agachado ? 44 : 98) : 0;
       j.agachado = eu.agachado;
       anda(j, v ? dx / dd * v : 0, v ? dy / dd * v * 0.78 : 0, dt);
     } else anda(j, 0, 0, dt);
@@ -728,7 +731,7 @@ function passoBandido(b, dt) {
       const longe = ar.alc * 0.8;
       if (b.ladoT <= 0) { b.lado = R() < 0.5 ? -1 : 1; b.ladoT = 1.2 + R() * 1.8; }
       if (b.cd <= 0 && b.fol > 0.3) {   // hora de atacar: chega perto e golpeia
-        if (d > longe) ir(ux, uy, 160);
+        if (d > longe) ir(ux, uy, 185);
         else {
           const forte = R() < (b.chefe ? 0.4 : 0.25);
           b.plano = forte ? 0 : Math.floor(R() * (b.chefe ? 3 : 2.4));
@@ -736,7 +739,7 @@ function passoBandido(b, dt) {
           if (forte) b.segurarAte = R() < 0.4 ? 0.6 : 0;
           b.cd = (b.chefe ? 1.1 : 1.5) + R() * 1.2;
         }
-      } else if (d > longe * 2) ir(ux, uy, d > 320 ? 160 : 95);
+      } else if (d > longe * 2) ir(ux, uy, d > 320 ? 190 : 95);
       else if (d < longe * 1.1) ir(-ux, -uy, 75);
       else ir(-uy * b.lado, ux * b.lado, 62);   // rodeia, esperando a hora
     }
@@ -1677,7 +1680,7 @@ function passoJogador(dt) {
     if (eu.fol < 0.05) eu.cansado = true; else if (eu.fol > 0.35) eu.cansado = false;
     const corre = A.corre() && !eu.cansado && !eu.agachado && !eu.bloqueando && forca > 0.5 && eu.estado === 'livre' && eu.ferida.pernas < 0.75;
     if (A.corre() && eu.ferida.pernas >= 0.75 && !G.avisou.naoCorre) { G.avisou.naoCorre = 1; aviso('A perna não aguenta correr. Uma tala ajuda.', 2.5); }
-    let vel = eu.estado === 'puxa' ? 34 : eu.bloqueando ? 44 : eu.agachado ? 44 : corre ? 168 : eu.trava ? 82 : 96;
+    let vel = eu.estado === 'puxa' ? 34 : eu.bloqueando ? 44 : eu.agachado ? 44 : corre ? 210 : eu.trava ? 82 : 98;
     if (n.sono > 0.85) vel *= 0.82;
     if (eu.vida < 0.3) vel *= 0.82;
     if (eu.ferida.pernas > 0.4) vel *= 1 - 0.3 * Math.min(1, (eu.ferida.pernas - 0.4) / 0.5);
