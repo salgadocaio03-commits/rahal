@@ -240,10 +240,11 @@ with sync_playwright() as p:
     ok(e("__mvp.bandidos.every(b=>b.caido)"), 'dá para derrubar os quatro bandidos, o Brasa também')
     ok(e("__mvp.bandidos[3].furia"), 'na metade da vida o Brasa se enfurece (maça em fogo)')
     ok(e("__mvp.G.lendas.brasaViva") == None, 'a lendária do Brasa ainda não saiu')
-    e("__mvp.bandidos.slice(0,3).forEach(b=>{b.x+=600})")   # os outros caídos longe, para revistar só o Brasa
+    e("__mvp.bandidos.slice(0,3).forEach(b=>{b.x+=600}); __mvp.bandidos[3].x=__mvp.bandidos[3].casa.x; __mvp.bandidos[3].y=__mvp.bandidos[3].casa.y")   # os outros caídos longe, para revistar só o Brasa
     bb = e("[__mvp.bandidos[3].x, __mvp.bandidos[3].y]")
     vai(bb[0] + 20, bb[1] + 50)
     ok(dica().startswith('Revistar'), 'perto do caído aparece "Revistar"')
+    if not dica().startswith('Revistar'): print('   diag revistar:', dica(), e("[__mvp.bandidos[3].x, __mvp.bandidos[3].y, __mvp.bandidos[3].revistado, __mvp.eu.x, __mvp.eu.y, __mvp.M.jaula.x, __mvp.M.jaula.y]"))
     s0 = e("__mvp.eu.corpo.sucata"); tecla('KeyE', 300)
     ok(e("__mvp.eu.corpo.sucata") > s0, 'revistar o Brasa dá sucata')
     ok(e("__mvp.G.lendas.brasaViva === 1 && (__mvp.eu.corpo.grade.l.some(x=>x.it.lend==='brasaViva') || __mvp.G.noChao.some(c=>c.it && c.it.lend==='brasaViva'))"),
