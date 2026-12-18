@@ -35,6 +35,11 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
   ouro. O minério serve na oficina do Mestre Ruço: refinar a arma da mão (Comum para Incomum: 3 de ferro e 8 de
   sucata; Incomum para Rara, com um efeito sorteado: 3 de ferro, 2 de cobre e 20 de sucata) e fazer flechas
   (1 de ferro dá 8).
+- **O Joca, companheiro (como no Kenshi):** um carregador de caravana preso numa jaula no acampamento do Brasa.
+  Forçar o cadeado leva um tempo e faz barulho (com a picareta é mais rápido). Solto, ele anda um pouco atrás de você,
+  luta do seu lado (bloqueia e rola também), carrega parte do peso (a sua carga aguenta mais com ele por perto) e
+  recebe a melhor arma da sua mochila se você der. Os bandidos brigam com quem estiver mais perto, você ou ele. Quando
+  cai, ele se levanta zonzo depois que a luta acaba. Dá para mandar esperar e chamar de novo.
 - **Música e som:** tudo sintetizado na hora, sem arquivo. Alaúde dedilhado de dia, flauta de bambu à noite, os dois
   numa escala do deserto (hijaz em ré), com frases que respiram e silêncios longos entre elas; na luta entra o
   tambor de moldura (ritmo maqsum), e com o Brasa, um ritmo mais pesado com um bordão grave. Efeitos em camadas: a

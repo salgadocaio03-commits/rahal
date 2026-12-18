@@ -333,7 +333,7 @@ with sync_playwright() as p:
     ok(e("__mvp.conta(__mvp.eu.corpo.grade,'ferro')") >= 1 and e("__mvp.M.veios[%d].carga" % v0[3]) == v0[2] - 1, 'sai um minério de ferro e o veio diminui')
     e("__mvp.M.veios[%d].carga = 0; __mvp.eu.estado='livre'; __mvp.eu.acao=null" % v0[3]); esp(200)
     ok('Minerar' not in dica(), 'veio esgotado não dá mais')
-    e("__mvp.amanhecer(__mvp.G.dia + 1)")
+    e("__mvp.amanhecer(__mvp.G.dia)")
     ok(e("__mvp.M.veios[%d].carga" % v0[3]) == 1, 'o veio volta devagar com os dias')
     cob = e("__mvp.M.veios.filter(v=>v.min==='cobre').length"); fer = e("__mvp.M.veios.filter(v=>v.min==='ferro').length")
     ok(cob < fer, 'cobre é mais raro que ferro (%d veios contra %d)' % (cob, fer))
@@ -346,6 +346,40 @@ with sync_playwright() as p:
         f0 = e("__mvp.conta(__mvp.eu.corpo.grade,'ferro')"); escolhe(ref[0]); fala_ate_menu()
         ok(e("__mvp.eu.corpo.eq.arma1.rar") == 1 and e("__mvp.conta(__mvp.eu.corpo.grade,'ferro')") == f0 - 3, 'refinar gasta ferro e a espada fica incomum')
     fecha_tudo()
+
+    # ---------- o Joca: soltar da jaula, dar uma arma, brigar junto ----------
+    e("__mvp.G.min = 12*60; __mvp.bandidos.forEach(b=>{b.caido=true; b.revistado=true})")
+    jl = e("[__mvp.M.jaula.x, __mvp.M.jaula.y]")
+    vai(jl[0] - 10, jl[1] + 52)
+    pg.screenshot(path=os.path.join(FOTOS, 'jaula.png'))
+    ok('cadeado' in dica(), 'perto da jaula: "Forçar o cadeado" (%s)' % dica())
+    tecla('KeyE', 200)
+    ok(e("__mvp.eu.estado") == 'abre', 'forçar o cadeado leva um tempo e faz barulho')
+    esp(4800)
+    ok(e("!__mvp.joca.preso") and e("!!__mvp.G.fala"), 'a jaula abre e o Joca fala')
+    fala_ate_menu(); fecha_tudo()
+    e("__mvp.guardaIt(__mvp.eu.corpo.grade, __mvp.novoItem('espada'))")
+    vai(e("__mvp.joca.x"), e("__mvp.joca.y") + 60)
+    ok('Joca' in dica(), 'dá para falar com o Joca')
+    tecla('KeyE', 300); fala_ate_menu()
+    dar = [o for o in opcoes() if o.startswith('Dar ')]
+    ok(bool(dar), 'dá para entregar uma arma ao Joca')
+    if dar: escolhe(dar[0]); fala_ate_menu()
+    ok(e("__mvp.joca.corpo.eq.arma1 && __mvp.joca.corpo.eq.arma1.id") == 'espada', 'o Joca fica com a espada')
+    fecha_tudo()
+    vai(1500, 1700); pg.keyboard.down('KeyD'); esp(1500); pg.keyboard.up('KeyD'); esp(1200)
+    ok(e("Math.hypot(__mvp.joca.x-__mvp.eu.x, __mvp.joca.y-__mvp.eu.y)") < 260, 'o Joca vem atrás de você')
+    ok(e("__mvp.eu.corpo.ajuda") > 0, 'com o Joca junto, dá para carregar mais peso')
+    pg.screenshot(path=os.path.join(FOTOS, 'joca.png'))
+    AC = L['acampamento']
+    vai(AC['x'] - 380, AC['y'] + 260); e("__mvp.joca.x = __mvp.eu.x - 60; __mvp.joca.y = __mvp.eu.y + 10"); esp(300)
+    e("(()=>{const m=__mvp,b=m.bandidos[0]; Object.assign(b,{caido:false,vida:1,ia:'luta',estado:'livre',acao:null,st:{},aberto:0,cd:9,fol:1}); b.x=m.joca.x+160; b.y=m.joca.y; m.eu.ifr=99; window.__b0=b;})()")
+    for _ in range(30):
+        if e("__b0.vida") < 0.95: break
+        esp(200)
+    ok(e("__b0.vida") < 0.95, 'o Joca briga com o bandido sozinho')
+    e("__mvp.eu.ifr=0; __b0.caido=true; __b0.ia='ronda'")
+    e("__mvp.joca.caidoT=0; __mvp.joca.modo='segue'")
 
     # ---------- arco ----------
     e("__mvp.eu.corpo.eq.arma1 = __mvp.novoItem('arco'); __mvp.guarda(__mvp.eu.corpo.grade, 'flecha', 10)")
@@ -436,6 +470,7 @@ with sync_playwright() as p:
     ok(e("__mvp.eu.corpo.eq.arma1.lend === 'presa' && __mvp.eu.corpo.eq.arma1.rar === 3"), 'a arma lendária volta com o save')
     ok(e("__mvp.eu.corpo.grade.l.some(x=>x.it.id==='faca' && x.it.rar===1)"), 'a raridade das armas na mochila volta com o save')
     ok(e("JSON.parse(localStorage.getItem('rahal-mvp-espaco1')).veios.length") == e("__mvp.M.veios.length"), 'o save guarda quanto sobrou em cada veio')
+    ok(e("JSON.parse(localStorage.getItem('rahal-mvp-espaco1')).joca.preso") == False, 'o save lembra que o Joca está solto')
     v1 = {'v': 1, 'min': 600, 'dia': 2, 'amanheceu': 2, 'q': {'cantil': 2, 'ferr': 1, 'eng': 0}, 'tentEng': 0, 'esteiraGratis': False, 'caixaPega': False,
           'conversa': {'zuleica': 0, 'celeste': 0}, 'visto': '0' * 330, 'eu': {'x': 1500, 'y': 1600, 'dir': 0, 'vida': 1, 'sangra': 0,
           'need': {'fome': 0.2, 'sede': 0.2, 'sono': 0.2}, 'mochila': {'itens': {'faca': 1, 'cantil': 1, 'pao': 2, 'trapos': 3}, 'agua': 2, 'sucata': 9, 'lampiaoAceso': False}},

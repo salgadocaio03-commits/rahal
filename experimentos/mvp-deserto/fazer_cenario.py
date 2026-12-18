@@ -161,6 +161,44 @@ def laje_sal(raiz):
         rocha('sl%d' % i, rnd.uniform(2, 4), (math.cos(a) * dd, math.sin(a) * dd * 0.6, 1), 'sal', raiz, (1.4, 1.2, 0.5), 1.0, i)
 
 
+def _jaula(raiz, aberta):
+    """Jaula de bandido: estrado de madeira, quatro mourões, grades de ferro e teto de tábuas; a porta é a frente."""
+    L, P, H = 70, 54, 86
+    caixa('estrado', (L + 8, P + 8, 6), (0, 0, 3), 'madeira_escura', raiz, 1.0)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            caixa('mourao%d%d' % (sx, sy), (6, 6, H + 8), (sx * L / 2, sy * P / 2, (H + 8) / 2), 'madeira', raiz, 1.0)
+    caixa('teto', (L + 10, P + 10, 5), (0, 0, H + 6), 'madeira_escura', raiz, 1.0)
+    for k in range(4):
+        caixa('tabua%d' % k, (L + 12, 9, 2), (0, -P / 2 + 8 + k * 13, H + 10), 'madeira', raiz, 0.6, rot=(0, 0, r(2 * (k % 2) - 1)))
+    for lado, n, comp, fixo in (('tras', 7, L, P / 2), ('esq', 5, P, -L / 2), ('dir', 5, P, L / 2), ('frente', 7, L, -P / 2)):
+        for i in range(n):
+            if lado == 'frente' and aberta and 1 <= i <= 4:
+                continue
+            u = -comp / 2 + (i + 1) * comp / (n + 1)
+            x, y = (u, fixo) if lado in ('tras', 'frente') else (fixo, u)
+            tubo('grade_%s%d' % (lado, i), 1.3, 1.3, H - 4, (x, y, H + 2), 'metal', raiz, lados=6)
+    for z in (20, H - 6):
+        for lado, (x, y, w, d) in (('f', (0, -P / 2, L, 2)), ('t', (0, P / 2, L, 2)), ('e', (-L / 2, 0, 2, P)), ('d', (L / 2, 0, 2, P))):
+            if lado == 'f' and aberta:
+                continue
+            caixa('trave_%s%d' % (lado, z), (w, d, 2.4), (x, y, z), 'ferrugem', raiz, 0.4)
+    if aberta:   # a porta arrancada, caída na frente
+        caixa('porta', (34, 2, 50), (-6, -P / 2 - 24, 2), 'ferrugem', raiz, 0.6, rot=(r(84), 0, r(12)))
+    else:
+        caixa('cadeado', (5, 3, 6), (2, -P / 2 - 2, 44), 'ferrugem_clara', raiz, 0.6)
+
+
+@peca('jaula', 170, 190, 85, 150, 46, 1.5)
+def jaula(raiz):
+    _jaula(raiz, False)
+
+
+@peca('jaula_aberta', 170, 190, 85, 150, 46, 1.5)
+def jaula_aberta(raiz):
+    _jaula(raiz, True)
+
+
 @peca('arbusto', 150, 130, 75, 108, 14, 1.7)
 def arbusto(raiz):
     rnd = random.Random(3)

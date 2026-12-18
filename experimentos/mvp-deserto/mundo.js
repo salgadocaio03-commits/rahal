@@ -69,6 +69,7 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   const fogueira = poe('fogueira', A.x - 20, A.y + 60, { fogo: true });
   poe('barril', A.x + 220, A.y - 60); poe('caixote', A.x - 170, A.y - 80); poe('caixote', A.x - 205, A.y - 40);
   const caixaF = poe('caixa_ferramentas', A.x + 170, A.y + 10, { usa: 'ferramentas', alcance: 105, raio: 0 });
+  const jaula = poe('jaula', A.x - 280, A.y + 170, { usa: 'jaula', alcance: 115, caixas: [[-54, -40, 108, 46]] });
   // Posto avançado da Ferrugem: barraca, armaria, barris, caixotes e lampiões
   const F = L.ferrugem;
   poe('tenda', F.x - 160, F.y - 70);
@@ -102,7 +103,7 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   const mapa = document.createElement('canvas'); mapa.width = 440; mapa.height = 300;
   const mg = mapa.getContext('2d'); mg.imageSmoothingEnabled = true; mg.drawImage(chao, 0, 0, 440, 300);
   mg.globalCompositeOperation = 'multiply'; mg.fillStyle = '#e8d8b0'; mg.fillRect(0, 0, 440, 300);
-  return { coisas, MONTES, lampioes, fogueira, caixaF, chao, mapa, veios };
+  return { coisas, MONTES, lampioes, fogueira, caixaF, chao, mapa, veios, jaula };
 }
 
 function pintaChao(sais, AREIA, SAL) {
