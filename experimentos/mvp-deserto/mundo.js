@@ -11,6 +11,7 @@ export const LUGAR = {
   ferrugem: { x: 3560, y: 470, nome: 'Posto da Ferrugem' },
   pedreira: { x: 3240, y: 250, nome: 'Pedreira' },
   salina: { x: 560, y: 2720, nome: 'Salina' },
+  cidade: { x: 8400, y: 4300, nome: 'Ponto Final' },
 };
 // Minério, pensado para não sobrar: poucos veios, cada um com carga pequena que volta devagar (por dia de jogo).
 // O ferro fica longe das lojas ou perto de perigo; o cobre, raro, só onde o Rastejante caça ou no canto mais longe;
@@ -38,6 +39,10 @@ export const TRILHAS = [
   [[2960, 1150], [3300, 1300], [3650, 1470], [3780, 1560]],
   [[1420, 1580], [1600, 2000], [1820, 2480]],
   [[2900, 1000], [3150, 780], [3420, 560], [3540, 520]],
+  // a estrada velha até o Ponto Final, a primeira cidade de verdade, bem a sudeste
+  [[2960, 1150], [3500, 1260], [4500, 1800], [5400, 2350], [6200, 2900], [7000, 3420], [7600, 3900], [8000, 4180], [8400, 4380]],
+  // as ruas da cidade
+  [[7700, 4380], [8400, 4380], [9100, 4400]], [[8400, 4000], [8400, 4380], [8400, 4900]],
 ];
 
 let semente = 20261217;
@@ -81,13 +86,38 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   poe('lampiao', F.x - 70, F.y + 120, { luz: true }); poe('lampiao', F.x + 170, F.y + 110, { luz: true });
   // a ossada gigante
   poe('ossada', L.ossada.x, L.ossada.y);
+  // ---------- o Ponto Final: praça com poço, o bar A Última Gota ao norte, três barracas ao sul e casas em volta ----------
+  // as peças partidas em fundo e frente deixam quem atende ficar entre as duas (ordem = o y usado para ordenar o desenho)
+  const C = L.cidade, bar = { x: C.x, y: C.y - 230 };
+  poe('bar_fundo', bar.x, bar.y, { ordem: bar.y - 90, caixas: [[-190, -100, 380, 18], [-200, -90, 20, 150], [180, -90, 20, 150]] });
+  poe('bar_frente', bar.x, bar.y, { ordem: bar.y - 2, caixas: [[-180, -38, 270, 32]] });
+  const mesas = [[bar.x - 120, bar.y + 50], [bar.x + 60, bar.y + 70], [bar.x - 250, bar.y + 150], [bar.x + 240, bar.y + 140]]
+    .map(([x, y]) => poe('mesa_bar', x, y));
+  poe('poco', C.x, C.y + 90, { usa: 'poco', alcance: 120 });
+  const barracas = ['armas', 'utilidades', 'roupas'].map((t, i) => {
+    const x = C.x + (i - 1) * 310, y = C.y + 400;
+    poe('barraca_' + t + '_fundo', x, y, { ordem: y - 50, caixas: [[-86, -52, 172, 8]] });
+    poe('barraca_' + t + '_frente', x, y, { ordem: y + 40, caixas: [[-86, 12, 172, 30], [-92, -50, 8, 92], [84, -50, 8, 92]] });
+    return { t, x, y };
+  });
+  for (const [x, y] of [[C.x - 660, C.y - 260], [C.x + 680, C.y - 240], [C.x - 700, C.y + 330], [C.x + 720, C.y + 360], [C.x - 330, C.y + 820]])
+    poe('casa_barro', x, y, { caixas: [[-122, -78, 244, 150]] });
+  for (const [x, y] of [[C.x - 1000, C.y + 20], [C.x + 1020, C.y + 60], [C.x + 330, C.y + 830], [C.x - 360, C.y - 640]])
+    poe('casa_chapa', x, y, { caixas: [[-106, -72, 212, 140]] });
+  for (const [x, y] of [[C.x - 330, C.y - 520], [C.x + 330, C.y - 520], [C.x + 600, C.y - 520]]) poe('muro_barro', x, y, { caixas: [[-112, -12, 224, 22]] });
+  for (const [x, y] of [[C.x - 420, C.y - 40], [C.x + 420, C.y - 40], [C.x - 420, C.y + 250], [C.x + 420, C.y + 250]]) poe('bandeirola', x, y);
+  for (const [x, y] of [[C.x - 300, C.y + 60], [C.x + 300, C.y + 60], [C.x - 200, bar.y + 120], [C.x + 220, bar.y + 110], [C.x + 150, C.y + 240], [7800, 4060], [6600, 3180], [5000, 2080]])
+    poe('lampiao', x, y, { luz: true });
+  poe('barril', bar.x + 230, bar.y - 40); poe('barril', bar.x + 270, bar.y - 10); poe('caixote', bar.x - 250, bar.y - 30);
+  poe('caixote', C.x + 520, C.y + 430); poe('barril', C.x - 520, C.y + 420);
+  const fogueiraCidade = poe('fogueira', C.x - 160, C.y + 120, { fogo: true });
   // lampiões ao longo das trilhas (acendem à noite)
-  const LAMP = [[1530, 1440], [2560, 1160], [2990, 1110], [990, 730], [640, 660], [2050, 1310], [1150, 1080], [1760, 2430], [3460, 1360]];
-  LAMP.forEach(([x, y]) => poe('lampiao', x, y, { luz: true }));
+  const LAMP0 = [[1530, 1440], [2560, 1160], [2990, 1110], [990, 730], [640, 660], [2050, 1310], [1150, 1080], [1760, 2430], [3460, 1360]];
+  LAMP0.forEach(([x, y]) => poe('lampiao', x, y, { luz: true }));
   const lampioes = coisas.filter(c => c.nome === 'lampiao');
   // montes de ferro velho
   const MONTES = [[700, 1100], [1900, 700], [3300, 800], [2300, 1800], [1100, 2050], [2600, 2400], [3400, 2200], [500, 2500],
-    [3980, 1700], [4120, 1200], [2150, 2780], [3000, 520], [420, 320], [1600, 360]]
+    [3980, 1700], [4120, 1200], [2150, 2780], [3000, 520], [420, 320], [1600, 360], [5600, 2700], [7100, 3000], [9300, 5200], [6300, 4300]]
     .map(([x, y], i) => poe('sucata', x, y, { usa: 'sucata', alcance: 105, n: i, vazioDia: -1, brilho: sorte() * 3 }));
   // veios de minério e a salina
   const veios = VEIOS.map(([min, x, y], i) => poe(MINERIO[min].img, x, y, { usa: 'veio', min, n: i, carga: MINERIO[min].carga, alcance: 110 }));
@@ -103,7 +133,7 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
 
   const chao = criaChao(coisas.filter(c => c.nome === 'sal'), AREIA, SAL);
   const mapa = chao.mapa;
-  return { coisas, MONTES, lampioes, fogueira, caixaF, chao, mapa, veios, jaula };
+  return { coisas, MONTES, lampioes, fogueira, caixaF, chao, mapa, veios, jaula, bar, barracas, mesas, fogueiraCidade };
 }
 
 // ---------- o chão em pedaços: cada pedaço de 512×512 é pintado pixel a pixel só quando a câmera chega perto ----------

@@ -621,6 +621,31 @@ with sync_playwright() as p:
     ok(not e("localStorage.getItem('rahal-mvp-espaco2')"), 'importar texto que não é save é recusado')
     fecha_tudo()
 
+    # ---------- o Ponto Final: bar, boatos, rodada, barracas ----------
+    fecha_tudo(); e("__mvp.G.min = 13*60"); esp(200)
+    ok(e("__mvp.cidadaos.length") >= 9 and e("__mvp.LUGAR.cidade.nome") == 'Ponto Final', 'a cidade Ponto Final tem gente')
+    tn = e("(()=>{const t=__mvp.cidadaos.find(c=>c.id==='tonha'); return [t.x,t.y]})()")
+    vai(tn[0], tn[1] + 80)
+    ok('Tonha' in dica(), 'no bar aparece "Falar com a Tonha"')
+    tecla('KeyE', 300); fala_ate_menu()
+    ok('Comer e beber' in opcoes() and 'Ouvir os boatos' in opcoes(), 'a Tonha oferece comida e boatos')
+    e("__mvp.eu.corpo.sucata = 30"); r0 = e("__mvp.G.rep.moradores")
+    escolhe('Pagar uma rodada para o bar (oito sucatas)'); esp(200)
+    ok(e("__mvp.eu.corpo.sucata") == 22 and e("__mvp.G.rep.moradores") > r0, 'pagar a rodada custa e melhora a fama')
+    fala_ate_menu(); fecha_tudo()
+    e("__mvp.abreLoja('tonha')"); esp(300)
+    ok(e("__mvp.PN.loja.grade.l.some(x=>x.it.id==='sopa')"), 'o bar vende sopa')
+    pg.screenshot(path=os.path.join(FOTOS, 'bar_loja.png')); fecha_tudo()
+    for quem, it in [('bento', 'espada'), ('lauro', 'lenha'), ('iris', 'bata')]:
+        e(f"__mvp.abreLoja('{quem}')"); esp(250)
+        ok(e(f"__mvp.PN.loja.grade.l.some(x=>x.it.id==='{it}')"), f'a barraca de {quem} vende {it}')
+        fecha_tudo()
+    e("__mvp.G.min = 23*60"); esp(400)
+    ok(e("__mvp.cidadaos.find(c=>c.id==='iris').oculto") and not e("__mvp.cidadaos.find(c=>c.id==='tonha').oculto"), 'de noite as barracas fecham e o bar fica aberto')
+    pg.screenshot(path=os.path.join(FOTOS, 'bar_noite.png'))
+    e("__mvp.G.min = 13*60"); esp(300)
+    vai(L['poco']['x'] + 200, L['poco']['y'] + 150)
+
     # ---------- estresse: botões aleatórios ----------
     random.seed(7)
     e("__mvp.eu.vida = 1; __mvp.eu.need.sede = 0; __mvp.eu.need.fome = 0; __mvp.eu.need.sono = 0")

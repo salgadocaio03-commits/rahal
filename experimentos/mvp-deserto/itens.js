@@ -32,6 +32,16 @@ export const ITENS = {
   calca: { nome: 'Calça de couro', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 1.6, val: 10, def: 0.12, cor: '#6a4a30', desc: 'Grossa nas coxas.' },
   grevas: { nome: 'Caneleiras de ferro', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 3.2, val: 20, def: 0.22, cor: '#7c7e7a', lento: 0.03, desc: 'Chapa nas canelas. Barulhentas.' },
   botas: { nome: 'Botas reforçadas', tipo: 'roupa', slot: 'pes', w: 2, h: 2, kg: 1.4, val: 8, def: 0.08, cor: '#3a2618', desc: 'Sola grossa: correr cansa um pouco menos.' },
+  // roupas do Ponto Final (Dona Íris): mais bonitas, algumas boas no sol, outras na briga
+  tunica: { nome: 'Túnica de linho', tipo: 'roupa', slot: 'tronco', w: 2, h: 2, kg: 0.6, val: 12, def: 0.04, cor: '#d6cbb0', sol: 0.3, desc: 'Clara e larga: o sol escorrega nela. Protege pouco de lâmina.' },
+  bata: { nome: 'Bata bordada', tipo: 'roupa', slot: 'tronco', w: 2, h: 2, kg: 0.7, val: 20, def: 0.05, cor: '#a63c2c', sol: 0.15, desc: 'Vermelha, com bordado de fio de sal nas mangas. Roupa de festa no Ponto Final.' },
+  manto: { nome: 'Manto de peregrino', tipo: 'roupa', slot: 'tronco', w: 2, h: 3, kg: 1.1, val: 24, def: 0.07, cor: '#5c405e', sol: 0.35, desc: 'Roxo desbotado, igual ao dos Peregrinos da Torre. Fresco e comprido.' },
+  sobretudo: { nome: 'Sobretudo de viajante', tipo: 'roupa', slot: 'tronco', w: 2, h: 3, kg: 2.4, val: 32, def: 0.15, cor: '#46566a', sol: 0.05, desc: 'Lona dupla, azul de fábrica velha. Aguenta vento de areia e um corte ou outro.' },
+  brigantina: { nome: 'Brigantina de rebites', tipo: 'roupa', slot: 'tronco', w: 2, h: 3, kg: 4.4, val: 46, def: 0.27, cor: '#6e3426', lento: 0.03, desc: 'Couro vermelho por fora, placas rebitadas por dentro. Quase tão boa quanto as chapas, bem mais leve.' },
+  bombacha: { nome: 'Bombacha de linho', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 0.5, val: 8, def: 0.04, cor: '#c8b894', desc: 'Larga e fresca. Corre-se bem com ela.' },
+  calcaAzul: { nome: 'Calça de lona azul', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 1.0, val: 12, def: 0.08, cor: '#3c4c66', desc: 'Lona grossa, tingida de azul. Rara por aqui.' },
+  sandalias: { nome: 'Sandálias de couro', tipo: 'roupa', slot: 'pes', w: 2, h: 1, kg: 0.3, val: 4, def: 0.02, cor: '#9a6a3e', desc: 'Leves. Areia quente entra pelos lados.' },
+  botasCano: { nome: 'Botas de cano alto', tipo: 'roupa', slot: 'pes', w: 2, h: 2, kg: 1.8, val: 18, def: 0.12, cor: '#5c2c1c', desc: 'Couro tingido até o joelho. Bonitas e duras.' },
   // mochilas: grade e quanto peso aguenta
   bolsos: { nome: 'Mochila velha', tipo: 'mochila', slot: 'mochila', w: 2, h: 2, kg: 0.5, val: 1, gw: 6, gh: 4, carga: 14, desc: 'Remendada. Cabe pouca coisa.' },
   mochLona: { nome: 'Mochila de lona', tipo: 'mochila', slot: 'mochila', w: 2, h: 3, kg: 1.0, val: 15, gw: 8, gh: 5, carga: 22, desc: 'Mais espaço e alças largas.' },
@@ -46,6 +56,15 @@ export const ITENS = {
   tala: { nome: 'Tala', tipo: 'tala', w: 1, h: 2, kg: 0.4, val: 6, max: 3, desc: 'Duas ripas e um pano. Segura a perna ou o braço machucado: sara bem mais rápido.' },
   trapos: { nome: 'Trapos', tipo: 'cura', w: 1, h: 1, kg: 0.1, val: 2, max: 6, desc: 'Para enfaixar um corte e parar o sangue.' },
   lampiao: { nome: 'Lampião de mão', tipo: 'luz', w: 1, h: 2, kg: 0.8, val: 7, desc: 'Ilumina em volta à noite. Mas quem está no escuro te vê de longe.' },
+  // comida do bar A Última Gota
+  cerveja: { nome: 'Cerveja de cacto', tipo: 'comida', w: 1, h: 1, kg: 0.5, val: 3, max: 4, fome: 0.05, sede: -0.4, desc: 'Amarga e morna. Mata a sede e solta a língua.' },
+  moringa: { nome: 'Moringa de água fresca', tipo: 'comida', w: 1, h: 2, kg: 0.9, val: 2, max: 2, fome: 0, sede: -0.7, desc: 'Barro molhado por fora, água fria por dentro.' },
+  sopa: { nome: 'Sopa de feijão-do-sal', tipo: 'comida', w: 1, h: 1, kg: 0.5, val: 5, max: 3, fome: 0.65, sede: -0.1, desc: 'Grossa e quente, numa cuia de cabaça. Sustenta o dia inteiro.' },
+  espeto: { nome: 'Espetinho de calango', tipo: 'comida', w: 1, h: 2, kg: 0.2, val: 4, max: 5, fome: 0.35, desc: 'Três pedaços na brasa, com sal grosso.' },
+  boloTamara: { nome: 'Bolo de tâmara', tipo: 'comida', w: 1, h: 1, kg: 0.2, val: 3, max: 5, fome: 0.3, desc: 'Doce, pesado e um pouco seco. A Tonha jura que é receita da avó.' },
+  // construção: o começo de montar o próprio canto
+  lenha: { nome: 'Lenha', tipo: 'material', w: 1, h: 2, kg: 0.8, val: 1, max: 8, desc: 'Galho seco de arbusto e tábua velha. Três montam uma fogueira.' },
+  pederneira: { nome: 'Pederneira', tipo: 'ferramenta', w: 1, h: 1, kg: 0.2, val: 6, desc: 'Pedra e aço para tirar faísca. Com ela e lenha, dá para acender fogueira em qualquer lugar.' },
   // minério: pesa, empilha, e só vale alguma coisa para quem sabe trabalhar o ferro
   ferro: { nome: 'Minério de ferro', tipo: 'minerio', w: 1, h: 1, kg: 2.5, val: 5, max: 8, desc: 'Pedra pesada e cor de ferrugem. O Mestre Ruço usa para refinar armas.' },
   cobre: { nome: 'Minério de cobre', tipo: 'minerio', w: 1, h: 1, kg: 2.0, val: 13, max: 8, desc: 'Pedra verde com pontos alaranjados. Raro. Faz uma arma boa virar rara.' },
@@ -103,6 +122,10 @@ export const SLOT_NOME = { arma1: 'Mão', arma2: 'Segunda arma', cabeca: 'Cabeç
 export const LOJAS = {
   zuleica: { nome: 'Ônibus do Posto 7', vende: ['pao', 'trapos', 'cantil', 'lampiao', 'flecha', 'lenco', 'jaqueta', 'mochLona', 'faca'] },
   celeste: { nome: 'Barraca da Cisterna', vende: ['tamaras', 'pao', 'carne', 'trapos', 'tala', 'chapeu'] },
+  tonha: { nome: 'Bar A Última Gota', vende: ['cerveja', 'moringa', 'sopa', 'espeto', 'boloTamara', 'pao', 'carne', 'tamaras'] },
+  bento: { nome: 'Forja do Bento', vende: ['faca', 'espada', 'sabre', 'lanca', 'porrete', 'maca', 'arco', 'flecha', 'capacete'], especial: true },
+  lauro: { nome: 'Utilidades do Seu Lauro', vende: ['lenha', 'pederneira', 'picareta', 'cantil', 'trapos', 'tala', 'lampiao', 'flecha', 'mochLona', 'mochCouro'] },
+  iris: { nome: 'Panos da Dona Íris', vende: ['tunica', 'bata', 'manto', 'sobretudo', 'brigantina', 'jaqueta', 'colete', 'calca', 'bombacha', 'calcaAzul', 'grevas', 'sandalias', 'botas', 'botasCano', 'lenco', 'chapeu'] },
   ferrugem: { nome: 'Armaria da Ferrugem', vende: ['picareta', 'espada', 'sabre', 'lanca', 'maca', 'arco', 'flecha', 'colete', 'placas', 'calca', 'grevas', 'botas', 'capacete', 'mochCouro'], especial: true },
 };
 export const preco = id => Math.ceil(ITENS[id].val * (ITENS[id].max ? 1 : 1));
@@ -200,6 +223,13 @@ const PAL = {
   f: '#3a2618', F: '#5a3e2a', z: '#4e5636', Z: '#68704a',
 };
 const DESENHOS = {
+  cerveja: ['................', '.....kkkkk......', '....kPPPPPk.....', '....kbBBBbk.....', '....kbBBBbkkk...', '....kbBBBbk.k...', '....kbBBBbk.k...', '....kbBBBbkkk...', '....kbBBBbk.....', '....kkkkkkk.....'],
+  moringa: ['......kk........', '.....kOOk.......', '......Ok........', '....kOOOOk......', '...kOOoOOOk.....', '..kOOOOOOOOk....', '..kOoOOOOoOk....', '..kOOOOOOOOk....', '...kOOOOOOk.....', '....kkkkkk......'],
+  sopa: ['................', '.....w...w......', '......w.w.......', '................', '..kkkkkkkkkkk...', '..kBbdbBdbBbk...', '...kddddddddk...', '...kDDDDDDDk....', '....kDDDDDk.....', '.....kkkkk......'],
+  espeto: ['.............M..', '............M...', '..........oO....', '.........oOOo...', '........oOo.....', '.......oOOo.....', '......oOOo......', '.....oOo........', '....d...........', '...d............', '..d.............', '.d..............'],
+  boloTamara: ['................', '.....v.v.v......', '...dbbbbbbbd....', '..dBBBBBBBBBd...', '..dbvbbvbbvbd...', '..dBBBBBBBBBd...', '..dbbbbbbbbbd...', '...ddddddddd....'],
+  lenha: ['................', '..dddd..........', '.dDDDDdddd......', '.dDdDDDDDDd.....', '..dddDDDDDd.....', '....dddddd......', '..dddddd........', '.dDDDDDDddd.....', '.dDDdDDDDDDd....', '..ddddddddd.....'],
+  pederneira: ['................', '................', '.....mmm........', '....mtttm.......', '...mttMtttm.....', '...mtttttmm.....', '....mmmmm.......', '..........mm....', '.........mMMm...', '..........mm....'],
   cantil: ['......tt........', '.....tttt.......', '......gg........', '....gGGGGg......', '...gGGGGGGg.....', '...gGGGGGGg.....', '...eeeeeeee.....', '...gGGGGGGg.....', '...gGGGGGGg.....', '...gGGGGGGg.....', '...eeeeeeee.....', '...gGGGGGGg.....', '....gggggg......'],
   pao: ['................', '................', '....bbbbbb......', '..bBBBBBBBBb....', '.bBBdBBBdBBBb...', '.bBBBBdBBBBBb...', 'bBdBBBBBBdBBBb..', 'bBBBBBBBBBBBBb..', '.bbbbbbbbbbbb...', '..dddddddddd....'],
   carne: ['................', '...rr...........', '..rRRrr.........', '..rRRRRrr.......', '...rRwRRRrr.....', '....rRRwRRRr....', '.....rrRRRRRr...', '.......rrRRRr...', '.........rrr....'],
@@ -237,6 +267,9 @@ const DESENHOS = {
   engrenagem: ['......mm........', '...m.mMMm.m.....', '...mmMMMMmm.....', '..mMMMmmMMMm....', 'mmMMm....mMMmm..', '.mMMm....mMMm...', 'mmMMm....mMMmm..', '..mMMMmmMMMm....', '...mmMMMMmm.....', '...m.mMMm.m.....', '......mm........'],
   sucata: ['................', '..........mM....', '...oo....mMm....', '..oOOo..mMm.....', '.oOOOOooMm......', '.oOOOOOOOoo.....', 'ooOOmMMOOOOo....', 'oOOOmMMOOOOOo...', '.ooooooooooo....'],
 };
+// roupas novas: o mesmo desenho de uma peça parecida, com as cores do pano
+const PARECE = { tunica: 'jaqueta', bata: 'jaqueta', manto: 'jaqueta', sobretudo: 'jaqueta', brigantina: 'colete', bombacha: 'calca', calcaAzul: 'calca', sandalias: 'botas', botasCano: 'botas' };
+const LETRAS = { jaqueta: ['s', 'S'], colete: ['c', 'C'], calca: ['c', 'C'], botas: ['f', 'F'] };
 export const ICONE = {};
 for (const [id, linhas] of Object.entries(DESENHOS)) {
   const c = document.createElement('canvas'); c.width = 16; c.height = 16;
@@ -245,4 +278,11 @@ for (const [id, linhas] of Object.entries(DESENHOS)) {
   linhas.forEach((l, y) => [...l].forEach((ch, x) => { if (PAL[ch]) { g.fillStyle = PAL[ch]; g.fillRect(x, y + top, 1, 1); } }));
   ICONE[id] = c;
   ICONE[id].url = c.toDataURL();
+}
+const escurece = (hex, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+for (const [id, base] of Object.entries(PARECE)) {
+  const c = document.createElement('canvas'); c.width = 16; c.height = 16;
+  const g = c.getContext('2d'), linhas = DESENHOS[base], top = Math.floor((16 - linhas.length) / 2), [esc, cla] = LETRAS[base], cor = ITENS[id].cor;
+  linhas.forEach((l, y) => [...l].forEach((ch, x) => { const f = ch === esc ? escurece(cor, 0.7) : ch === cla ? cor : PAL[ch]; if (f) { g.fillStyle = f; g.fillRect(x, y + top, 1, 1); } }));
+  ICONE[id] = c; c.url = c.toDataURL();
 }

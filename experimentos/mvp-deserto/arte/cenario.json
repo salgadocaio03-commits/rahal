@@ -252,6 +252,149 @@
     210
    ],
    "raio": 33
+  },
+  "casa_barro": {
+   "tam": [
+    360,
+    330
+   ],
+   "pe": [
+    180,
+    250
+   ],
+   "raio": 0
+  },
+  "casa_chapa": {
+   "tam": [
+    330,
+    300
+   ],
+   "pe": [
+    165,
+    230
+   ],
+   "raio": 0
+  },
+  "mesa_bar": {
+   "tam": [
+    160,
+    130
+   ],
+   "pe": [
+    80,
+    92
+   ],
+   "raio": 20
+  },
+  "muro_barro": {
+   "tam": [
+    260,
+    120
+   ],
+   "pe": [
+    130,
+    86
+   ],
+   "raio": 0
+  },
+  "bandeirola": {
+   "tam": [
+    120,
+    200
+   ],
+   "pe": [
+    60,
+    170
+   ],
+   "raio": 8
+  },
+  "bar_fundo": {
+   "tam": [
+    520,
+    420
+   ],
+   "pe": [
+    260,
+    320
+   ],
+   "raio": 0
+  },
+  "bar_frente": {
+   "tam": [
+    520,
+    420
+   ],
+   "pe": [
+    260,
+    320
+   ],
+   "raio": 0
+  },
+  "barraca_armas_fundo": {
+   "tam": [
+    260,
+    260
+   ],
+   "pe": [
+    130,
+    190
+   ],
+   "raio": 0
+  },
+  "barraca_armas_frente": {
+   "tam": [
+    260,
+    260
+   ],
+   "pe": [
+    130,
+    190
+   ],
+   "raio": 0
+  },
+  "barraca_utilidades_fundo": {
+   "tam": [
+    260,
+    260
+   ],
+   "pe": [
+    130,
+    190
+   ],
+   "raio": 0
+  },
+  "barraca_utilidades_frente": {
+   "tam": [
+    260,
+    260
+   ],
+   "pe": [
+    130,
+    190
+   ],
+   "raio": 0
+  },
+  "barraca_roupas_fundo": {
+   "tam": [
+    260,
+    260
+   ],
+   "pe": [
+    130,
+    190
+   ],
+   "raio": 0
+  },
+  "barraca_roupas_frente": {
+   "tam": [
+    260,
+    260
+   ],
+   "pe": [
+    130,
+    190
+   ],
+   "raio": 0
   }
  },
  "areia": [
