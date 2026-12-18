@@ -56,7 +56,9 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
 - **Procura-se: Dente-de-Ferro (recompensa por cabeça, como no Kenshi):** um bandido de lança que anda sozinho pelas
   pedras do oeste, mais duro que os outros. O cartaz fica no mural. Derrubado, ele desmaia; dá para revistar e
   **carregar o corpo nas costas** (devagar, sem correr, sem golpear) até os guardas da Ferrugem: quarenta de sucata e
-  fama. Se você demorar ou largar o corpo por aí, ele acorda e a briga recomeça. Entregue, fica preso para sempre.
+  fama. Se você demorar ou largar o corpo por aí, ele acorda e a briga recomeça. Entregue, fica preso para sempre, e
+  dois dias depois o mural prega o próximo: o **Zé Faísca** (sabre, canto nordeste, cinquenta de sucata) e depois o
+  **Rato do Sal** (arco, perto da salina, sessenta).
 - **Mural de contratos (Ferrugem):** três serviços novos por dia, sorteados: levar sal à Zuleica ou à Dona Celeste,
   ferro, cobre ou carne seca ao Mestre Ruço, ou derrubar alguns bandidos (os que o Joca derruba contam). Dá para
   carregar dois de cada vez. Pagam bem mais que vender a mesma coisa na loja e dão fama com quem pediu; é o que dá

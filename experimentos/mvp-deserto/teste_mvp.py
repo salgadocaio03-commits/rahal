@@ -507,9 +507,15 @@ with sync_playwright() as p:
     e("__mvp.eu.x = %f; __mvp.eu.y = %f; __mvp.eu.ifr = 0" % (gd[0], gd[1] + 90)); esp(300)
     ok('Entregar' in dica(), 'perto dos guardas: "Entregar o Dente-de-Ferro"')
     s0 = e("__mvp.eu.corpo.sucata"); tecla('KeyE', 300)
-    ok(e("__mvp.G.preso") and e("__mvp.eu.corpo.sucata") == s0 + 40 and not e("__mvp.eu.carrega"), 'entregue vivo: quarenta de sucata e ele vai preso')
+    ok(e("__mvp.G.presos") == 1 and e("__mvp.eu.corpo.sucata") == s0 + 40 and not e("__mvp.eu.carrega"), 'entregue vivo: quarenta de sucata e ele vai preso')
     ok(not re.search(r'\d', texto_jogo()), 'a fala da recompensa não mostra número')
     fala_ate_menu(); fecha_tudo()
+    e("__mvp.G.dia += 2; __mvp.amanhecer(__mvp.G.dia)")
+    ok(e("__mvp.bandidos[4].nome") == 'Zé Faísca' and not e("__mvp.bandidos[4].oculto"), 'dias depois, aparece o próximo procurado (Zé Faísca)')
+    vai(mu[0], mu[1] + 60); tecla('KeyE', 300)
+    ok(e("__mvp.G.q.procurado") == 2, 'o mural prega o cartaz novo (vai para o Diário)')
+    fala_ate_menu(); fecha_tudo()
+    e("__mvp.bandidos[4].caido = true; __mvp.bandidos[4].oculto = true")
 
     # ---------- de madrugada os bandidos dormem em volta da fogueira ----------
     e("""(()=>{const m=__mvp, f=m.M.fogueira; m.G.min=2*60; m.G.flechas.length=0;
