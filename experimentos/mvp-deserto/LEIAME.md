@@ -8,6 +8,11 @@ Não faz parte do jogo. Um pedaço jogável do mundo do Rahal com a arte feita n
 com `#dev` no fim do endereço, aparecem as áreas de colisão).
 
 ## O que tem
+- **Menu inicial com arte do Muse:** a pintura do pôr do sol com a Arca, a fumaça da Ferrugem e a Torre, e por cima,
+  animado no jogo: o fogo da Torre com faíscas, o redemoinho de sal girando, fumaça saindo das chaminés, janelas da
+  Arca acendendo, o sol respirando, estrelas e areia soprando, e a câmera chegando bem devagar. A escolha de raça mostra
+  os retratos do Muse, e a aba do personagem mostra o seu. Os originais do Muse ficam em `docs/arte-muse/`; o pedido de
+  artes está em `docs/design/2026-12-18-artes-para-o-muse.md`.
 - **Dinheiro: as cunhas.** Plaquinhas de cobre cunhadas na Arca, com furo no meio para levar num cordão; o deserto
   inteiro aceita. A **sucata** virou um material: cata nos montes (de um a três pedaços), pesa na mochila e se vende
   em qualquer loja. A Zuleica pede cinco pedaços de sucata pelo cantil. Save v5 (o v4 converte a sucata em cunhas).

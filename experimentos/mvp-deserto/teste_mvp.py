@@ -77,6 +77,7 @@ with sync_playwright() as p:
 
     # ---------- início ----------
     ok(e("__mvp.G.modo") == 'inicio' and 'Novo jogo' in opcoes(), 'abre na tela de início com "Novo jogo"')
+    ok(e("document.getElementById('cenaFundo').naturalWidth") >= 1920, 'a pintura do menu inicial carrega')
     pg.screenshot(path=os.path.join(FOTOS, 'inicio.png'))
     esp(300); tecla('Enter', 400)
     ok('Humano' in opcoes() and 'Escamado' in opcoes(), 'Novo jogo pergunta a raça: Humano ou Escamado')
