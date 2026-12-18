@@ -562,6 +562,7 @@ function sangramento(p, dt) {
 }
 // anda com aceleração (nada de parar seco) e vira o corpo aos poucos
 function anda(f, vxAlvo, vyAlvo, dt, virar = true) {
+  if (f.desvio > 0) { const s = f.ladoDesvio; [vxAlvo, vyAlvo] = [vxAlvo * 0.3 - vyAlvo * s * 1.1, vyAlvo * 0.3 + vxAlvo * s * 0.9]; }
   if (f.st && f.st.gelo) { vxAlvo *= 0.55; vyAlvo *= 0.55; }
   const k = 1 - Math.pow(0.00005, dt);
   f.vx += (vxAlvo - f.vx) * k; f.vy += (vyAlvo - f.vy) * k;
@@ -571,8 +572,13 @@ function anda(f, vxAlvo, vyAlvo, dt, virar = true) {
   }
 }
 function move(f, dt) {
+  const x0 = f.x, y0 = f.y, quer = Math.hypot(f.vx, f.vy);
   f.x += f.vx * dt; f.y += f.vy * dt;
   empurra(f, M.coisas, gente);
+  // preso numa pedra, num barril ou na jaula: depois de um instante, contorna pelo lado
+  if (f !== eu && quer > 60 && Math.hypot(f.x - x0, f.y - y0) < quer * dt * 0.35) f.bloqT = (f.bloqT || 0) + dt; else f.bloqT = Math.max(0, (f.bloqT || 0) - dt);
+  if (f.bloqT > 0.35 && !(f.desvio > 0)) { f.desvio = 0.6; f.ladoDesvio = R() < 0.5 ? -1 : 1; f.bloqT = 0; }
+  if (f.desvio > 0) f.desvio -= dt;
   const v = Math.hypot(f.vx, f.vy / 0.78);
   f.anda = f.estado === 'livre' && v > 14;
   f.correndo = f.anda && v > 130;
