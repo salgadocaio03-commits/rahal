@@ -4,12 +4,12 @@
 // Mochila em grade no estilo Kenshi, roupas que mudam o desenho, armas que aparecem na mão, menu do personagem,
 // zoom em níveis inteiros, dia e noite, fome, sede e sono, bandidos, o Rastejante, moradores, tarefas e saves.
 // Controle de Xbox, teclado e mouse. Nenhum número na tela durante o jogo (só nos menus e no fps, F3).
-import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=18';
-import { ligaSom, som as somBase, ambiente, musica, lado, estadoMusica } from './som.js?v=18';
-import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=18';
-import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=18';
-import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=18';
-import * as SAVE from './salvar.js?v=18';
+import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=19';
+import { ligaSom, som as somBase, ambiente, musica, lado, estadoMusica } from './som.js?v=19';
+import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=19';
+import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=19';
+import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=19';
+import * as SAVE from './salvar.js?v=19';
 
 const $ = id => document.getElementById(id);
 const DEV = location.hash.includes('dev');
@@ -22,9 +22,9 @@ const som = new Proxy(somBase, { get: (o, k) => k === 'em' ? x => { lado(camRef 
 // ---------- arte ----------
 async function carrega(src) { const i = new Image(); i.src = src; await i.decode(); return i; }
 const FOLHAS = { andarilho: '../sprite-detalhado/folha', zuleica: 'arte/zuleica', celeste: 'arte/celeste', bandido: 'arte/bandido', calango: 'arte/calango' };
-const cen = await fetch('arte/cenario.json?v=18').then(r => r.json());
-const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=18').then(r => r.json());
-const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=18').then(r => r.json());
+const cen = await fetch('arte/cenario.json?v=19').then(r => r.json());
+const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=19').then(r => r.json());
+const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=19').then(r => r.json());
 const IMG = {}, FOLHA = {}, ARMA_IMG = {};
 // passada: quanto o pé apoiado anda na tela a cada quadro (medido no Blender, por direção). A animação avança pela
 // distância andada, então o pé fica parado no chão em vez de escorregar.
@@ -43,14 +43,14 @@ const PISA = { pe: 2, pd: 6 };
 const EXTRA = { img: null, info: EXTRAS_INFO, fw: EXTRAS_INFO.quadro[0], fh: EXTRAS_INFO.quadro[1], ox: EXTRAS_INFO.pes[0], oy: EXTRAS_INFO.pes[1],
   col: Object.fromEntries(EXTRAS_INFO.colunas.map((c, i) => [c, i])) };
 await Promise.all([
-  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=18').then(i => (IMG[n] = i))),
+  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=19').then(i => (IMG[n] = i))),
   ...Object.entries(FOLHAS).map(async ([n, cam]) => {
-    const [info, img] = await Promise.all([fetch(cam + '.json?v=18').then(r => r.json()), carrega(cam + '.png?v=18')]);
+    const [info, img] = await Promise.all([fetch(cam + '.json?v=19').then(r => r.json()), carrega(cam + '.png?v=19')]);
     FOLHA[n] = { img, info, fw: info.quadro[0], fh: info.quadro[1], ox: info.pes[0], oy: info.pes[1], col: Object.fromEntries(info.colunas.map((c, i) => [c, i])) };
   }),
-  carrega('../sprite-detalhado/armas/extras.png?v=18').then(i => (EXTRA.img = i)),
+  carrega('../sprite-detalhado/armas/extras.png?v=19').then(i => (EXTRA.img = i)),
   ...Object.entries(ARMAS_INFO).map(async ([n, inf]) => {
-    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=18');
+    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=19');
     ARMA_IMG[n] = { img, fw: inf.quadro[0], fh: inf.quadro[1], ox: inf.pes[0], oy: inf.pes[1], col: Object.fromEntries(inf.colunas.map((c, i) => [c, i])) };
   }),
 ]);
@@ -1494,6 +1494,20 @@ function desenhaMapaEm(c, zoom = 1) {
     if (!G.visto[Math.floor(l.y / CEL) * GW + Math.floor(l.x / CEL)]) continue;
     mg.fillStyle = '#4a2e1a'; mg.fillRect(l.x * k - cx - 3, l.y * k - cy - 3, 6, 6);
     mg.fillStyle = '#2a1a0e'; mg.fillText(l.nome, l.x * k - cx, l.y * k - cy - 8);
+  }
+  // veios já vistos (para planejar a mineração): ferro cor de ferrugem, cobre verde, sal branco; vazio fica oco
+  for (const v of M.veios) {
+    if (!G.visto[Math.floor(v.y / CEL) * GW + Math.floor(v.x / CEL)]) continue;
+    const vx = v.x * k - cx, vy = v.y * k - cy, cor = { ferro: '#8a3e24', cobre: '#3e8a6a', sal: '#f4f0e6' }[v.min];
+    mg.fillStyle = '#2a1a0e'; mg.beginPath(); mg.arc(vx, vy, 4.5, 0, 6.283); mg.fill();
+    mg.fillStyle = v.carga > 0 ? cor : '#a89878'; mg.beginPath(); mg.arc(vx, vy, 3.2, 0, 6.283); mg.fill();
+  }
+  // o Joca, se estiver solto
+  if (!joca.preso) {
+    const jx = joca.x * k - cx, jy = joca.y * k - cy;
+    mg.fillStyle = '#2a1a0e'; mg.beginPath(); mg.arc(jx, jy, 6, 0, 6.283); mg.fill();
+    mg.fillStyle = '#d88a3a'; mg.beginPath(); mg.arc(jx, jy, 4.5, 0, 6.283); mg.fill();
+    if (joca.modo === 'espera') { mg.fillStyle = '#2a1a0e'; mg.fillText('Joca', jx, jy - 9); }
   }
   const px = eu.x * k - cx, py = eu.y * k - cy;
   mg.fillStyle = '#b02a1a'; mg.beginPath(); mg.arc(px, py, 5, 0, 6.283); mg.fill();
