@@ -4,12 +4,12 @@
 // Mochila em grade no estilo Kenshi, roupas que mudam o desenho, armas que aparecem na mão, menu do personagem,
 // zoom em níveis inteiros, dia e noite, fome, sede e sono, bandidos, o Rastejante, moradores, tarefas e saves.
 // Controle de Xbox, teclado e mouse. Nenhum número na tela durante o jogo (só nos menus e no fps, F3).
-import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=7';
-import { ligaSom, som as somBase, ambiente, musica, lado } from './som.js?v=7';
-import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=7';
-import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=7';
-import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=7';
-import * as SAVE from './salvar.js?v=7';
+import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=8';
+import { ligaSom, som as somBase, ambiente, musica, lado } from './som.js?v=8';
+import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=8';
+import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=8';
+import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=8';
+import * as SAVE from './salvar.js?v=8';
 
 const $ = id => document.getElementById(id);
 const DEV = location.hash.includes('dev');
@@ -22,9 +22,9 @@ const som = new Proxy(somBase, { get: (o, k) => k === 'em' ? x => { lado(camRef 
 // ---------- arte ----------
 async function carrega(src) { const i = new Image(); i.src = src; await i.decode(); return i; }
 const FOLHAS = { andarilho: '../sprite-detalhado/folha', zuleica: 'arte/zuleica', celeste: 'arte/celeste', bandido: 'arte/bandido', calango: 'arte/calango' };
-const cen = await fetch('arte/cenario.json?v=7').then(r => r.json());
-const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=7').then(r => r.json());
-const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=7').then(r => r.json());
+const cen = await fetch('arte/cenario.json?v=8').then(r => r.json());
+const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=8').then(r => r.json());
+const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=8').then(r => r.json());
 const IMG = {}, FOLHA = {}, ARMA_IMG = {};
 // passada: quanto o pé apoiado anda na tela a cada quadro (medido no Blender, por direção). A animação avança pela
 // distância andada, então o pé fica parado no chão em vez de escorregar.
@@ -43,14 +43,14 @@ const PISA = { pe: 2, pd: 6 };
 const EXTRA = { img: null, info: EXTRAS_INFO, fw: EXTRAS_INFO.quadro[0], fh: EXTRAS_INFO.quadro[1], ox: EXTRAS_INFO.pes[0], oy: EXTRAS_INFO.pes[1],
   col: Object.fromEntries(EXTRAS_INFO.colunas.map((c, i) => [c, i])) };
 await Promise.all([
-  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=7').then(i => (IMG[n] = i))),
+  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=8').then(i => (IMG[n] = i))),
   ...Object.entries(FOLHAS).map(async ([n, cam]) => {
-    const [info, img] = await Promise.all([fetch(cam + '.json?v=7').then(r => r.json()), carrega(cam + '.png?v=7')]);
+    const [info, img] = await Promise.all([fetch(cam + '.json?v=8').then(r => r.json()), carrega(cam + '.png?v=8')]);
     FOLHA[n] = { img, info, fw: info.quadro[0], fh: info.quadro[1], ox: info.pes[0], oy: info.pes[1], col: Object.fromEntries(info.colunas.map((c, i) => [c, i])) };
   }),
-  carrega('../sprite-detalhado/armas/extras.png?v=7').then(i => (EXTRA.img = i)),
+  carrega('../sprite-detalhado/armas/extras.png?v=8').then(i => (EXTRA.img = i)),
   ...Object.entries(ARMAS_INFO).map(async ([n, inf]) => {
-    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=7');
+    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=8');
     ARMA_IMG[n] = { img, fw: inf.quadro[0], fh: inf.quadro[1], ox: inf.pes[0], oy: inf.pes[1], col: Object.fromEntries(inf.colunas.map((c, i) => [c, i])) };
   }),
 ]);
@@ -191,6 +191,7 @@ const porta = { tipo: 'ponto', x: LUGAR.onibus.x + 196, y: LUGAR.onibus.y + 40, 
 // ---------- estado ----------
 const G = {
   contratos: { oferta: [], aceitos: [] },
+  zzz: [],
   lendas: {}, lento: 0, flash: 0, pegadas: [], kick: { x: 0, y: 0 }, rep: { ferrugem: 0, moradores: 0 }, repBandidos: 0, suspeita: false,
   modo: 'inicio', t: 0, min: 7 * 60, dia: 1, amanheceu: 1, fala: null, menu: null, evento: null, parada: 0,
   q: { cantil: 0, ferr: 0, eng: 0, chefe: 0 }, tentEng: 0, esteiraGratis: false, caixaPega: false, conversa: { zuleica: 0, celeste: 0, armeiro: 0, joca: 0 },
@@ -352,7 +353,7 @@ function quadroDe(p) {
   if (p.estado === 'solta') return 'arco2';
   if (p.estado === 'rola' && a) return 'rola' + (1 + Math.min(3, Math.floor(a.t / a.dur * 4)));
   if (['cata', 'enfaixa', 'abre', 'furta', 'assa'].includes(p.estado)) return 'agachado';
-  if (p.preso) return 'agachado';
+  if (p.preso || p.dorme) return 'agachado';
   if (p.estado === 'minera' && a) { const k = (a.t % 0.75) / 0.75; return k < 0.5 ? 'pancada1' : k < 0.68 ? 'pancada2' : 'pancada3'; }
   if (p.bloqueando) return 'bloqueio';
   if (p.agachado) return 'agachado';
@@ -401,7 +402,7 @@ function recebe(o, at, dano, forte, ar, ux, uy, flecha = false) {
     return;
   }
   // golpe pelas costas em quem não te viu (agachado chega sem ser notado)
-  const pelasCostas = at === eu && o.inimigo && !flecha && o.ia !== 'luta' && Math.abs(difAng(o.ang, angDe(at.x - o.x, at.y - o.y))) > 1.9;
+  const pelasCostas = at === eu && o.inimigo && !flecha && o.ia !== 'luta' && (o.dorme || Math.abs(difAng(o.ang, angDe(at.x - o.x, at.y - o.y))) > 1.9);
   const critico = (o.aberto > 0 || pelasCostas) && !flecha;
   if (critico) { dano *= 3; o.aberto = 0; if (at === eu || o === eu) { G.lento = Math.max(G.lento, 0.28); G.flash = Math.max(G.flash, 0.18); } }
   if (pelasCostas && !G.avisou.costas) { G.avisou.costas = 1; aviso('Pelas costas! Quem não te vê leva o golpe inteiro.', 3); }
@@ -432,6 +433,7 @@ function recebe(o, at, dano, forte, ar, ux, uy, flecha = false) {
   else if (at === eu) vibra(0.2 + peso * 0.4, 60 + peso * 60);
   if (ar.ef && o.vida > 0) { aplicaEfeito(o, ar.ef, forte || critico); faisca(o.x, o.y - 100, EFEITOS[ar.ef].cor, 8); }
   if (o.chefe && !o.furia && o.vida > 0 && o.vida < 0.5) furiaDoChefe(o);
+  if (o.dorme) o.dorme = false;
   if (o.vida <= 0) derruba(o, at);
   else if (o.inimigo && o.ia !== 'luta' && !o.caido) { o.ia = 'luta'; o.viu = 1.2; }
 }
@@ -697,13 +699,16 @@ function passoBandido(b, dt) {
     if (dd < 8) { anda(b, 0, 0, dt); return true; }
     anda(b, dx / dd * vel, dy / dd * vel * 0.78, dt); return false;
   };
+  if (b.dorme && (hora() >= 5 || b.ia === 'luta')) b.dorme = false;
+  if (hora() >= 5 && hora() < 6) b.acordado = false;
   if (b.ia !== 'luta' && b.ia !== 'foge' && !eu.caido && !G.evento && !(eu.furtivo > 0)) {
-    let visao = noite ? 250 : 470;
+    let visao = b.dorme ? (eu.correndo ? 250 : 0) : noite ? 250 : 470;
     if (eu.agachado) visao *= 0.5;
     if (eu.corpo.lampiaoAceso && escuridao() > 0.3) visao *= 2;
     if (eu.correndo) visao *= 1.25;
     const olha = ((eu.x - b.x) * Math.sin(b.ang) + (eu.y - b.y) * 1.6 * Math.cos(b.ang)) / Math.max(d, 1);
-    if (d < visao && (olha > -0.2 || d < (eu.agachado ? 55 : 150))) {
+    if (d < visao && (b.dorme || olha > -0.2 || d < (eu.agachado ? 55 : 150))) {
+      if (b.dorme) { b.dorme = false; b.acordado = true; }
       b.ia = 'luta'; b.viu = 1.4; som.alerta();
       for (const o of bandidos) if (o !== b && !o.caido && dist(o, b) < 700 && o.ia !== 'luta') { o.ia = 'luta'; o.viu = 1.4; }
       if (!G.avisou.bandido) { G.avisou.bandido = 1; aviso('Te viram! Trave a mira com ' + rotulo('trava') + ' e role com ' + rotulo('rola') + '.', 4.5); }
@@ -765,7 +770,10 @@ function passoBandido(b, dt) {
   } else {   // ronda de dia, perto da fogueira à noite; sara devagar em casa
     b.vida = Math.min(1, b.vida + 0.01 * dt); b.bloqueando = false;
     const fogo = M.fogueira, lugarFogo = b.procurado ? b.casa : { x: fogo.x + [-70, 70, 0, -20][b.n], y: fogo.y + [30, 30, 70, -40][b.n] };
-    if (noite) { if (vai(lugarFogo, 60)) { b.ang = angDe(fogo.x - b.x, fogo.y - b.y); b.dir = dirDe(b.ang); } }
+    if (noite) {
+      if (vai(lugarFogo, 60)) { b.ang = angDe(fogo.x - b.x, fogo.y - b.y); b.dir = dirDe(b.ang); if (hora() < 5 && !b.acordado) b.dorme = true; }
+      if (b.dorme && naTela(b) && R() < dt * 0.8) G.zzz.push({ x: b.x + 10, y: b.y - 120, t: 0 });   // ronco
+    }
     else {
       b.espera -= dt;
       if (!b.alvo || b.espera <= 0) { const a = R() * 6.28, rr = R() * 260; b.alvo = { x: b.casa.x + Math.cos(a) * rr, y: b.casa.y + Math.sin(a) * rr * 0.6 }; b.espera = 4 + R() * 4; }
@@ -932,7 +940,10 @@ function passoMoradores(dt) {
 // ---------- coisas no chão (o que você larga e as flechas que erram) ----------
 // um barulho no mundo: bandidos por perto vão ver de onde veio
 function barulho(x, y, raio) {
-  for (const b of bandidos) if (!b.caido && b.ia === 'ronda' && Math.hypot(b.x - x, b.y - y) < raio) { b.alvo = { x: x + entre(-60, 60), y: y + entre(30, 70) }; b.espera = 6; }
+  for (const b of bandidos) if (!b.caido && b.ia === 'ronda' && Math.hypot(b.x - x, b.y - y) < raio) {
+    if (b.dorme) { b.dorme = false; b.acordado = true; if (!G.avisou.acordou) { G.avisou.acordou = 1; aviso('O barulho acordou um bandido!', 2.5); } }
+    b.alvo = { x: x + entre(-60, 60), y: y + entre(30, 70) }; b.espera = 6;
+  }
   G.barulho = { x, y, t: 0.4 };
 }
 function largaChao(id, q = 1, it = null, x = eu.x + entre(-20, 20), y = eu.y + entre(4, 20)) {
@@ -1891,6 +1902,8 @@ function efeitos(dt) {
   G.brilhos = G.brilhos.filter(b => b.t < b.v);
   for (const s of G.sangue) s.t += dt;
   for (const p of G.pegadas) p.t += dt;
+  for (const z of G.zzz) z.t += dt;
+  G.zzz = G.zzz.filter(z => z.t < 2.4);
   while (G.pegadas.length && G.pegadas[0].t > 70) G.pegadas.shift();
   if (G.sangue.length && G.sangue[0].t > 40) G.sangue.shift();
   const claro = escuridao() < 0.5;
@@ -2062,6 +2075,12 @@ function desenha() {
       g.globalAlpha = k * 0.75; g.strokeStyle = cor; g.lineWidth = Math.max(1, Math.round(1 + 3 * k * (i / pts.length)));
       g.beginPath(); g.moveTo(Math.round(a.x), Math.round(a.y)); g.lineTo(Math.round(b.x), Math.round(b.y)); g.stroke();
     }
+  }
+  g.globalAlpha = 1;
+  for (const z of G.zzz) {   // um "z" pequeno subindo de quem ronca
+    const x = Math.round(z.x + Math.sin(z.t * 2) * 6 + z.t * 8), y = Math.round(z.y - z.t * 22), k = z.t < 2 ? 1 : (2.4 - z.t) / 0.4, s = 3 + Math.round(z.t);
+    g.globalAlpha = 0.8 * k; g.fillStyle = '#e8e0d0';
+    g.fillRect(x, y, s, 1); g.fillRect(x, y + s, s, 1); for (let i = 0; i <= s; i++) g.fillRect(x + s - i, y + i, 1, 1);
   }
   g.globalAlpha = 1;
   for (const f of G.faiscas) { g.globalAlpha = 1 - f.t / f.v; g.fillStyle = f.c; g.fillRect(Math.round(f.x), Math.round(f.y), 2, 2); }

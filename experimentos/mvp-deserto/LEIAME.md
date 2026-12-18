@@ -44,6 +44,9 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
   você chega perto (de longe se estiver correndo, quase nada se vier agachado). Um golpe ou uma flecha pega; sobra
   carne crua, que mata pouca fome e pode virar a barriga. A Dona Celeste assa (uma sucata cada) e a fogueira do
   acampamento também assa, se você tiver coragem. Voltam de manhã. Arte: `fazer_bichos.py`.
+- **Os bandidos dormem de madrugada** (da meia-noite às cinco), sentados em volta da fogueira, roncando. Dormindo,
+  quase não veem nada: dá para passar, soltar o Joca ou atacar (o golpe em quem dorme entra inteiro). Correr perto,
+  minerar ou forçar o cadeado acorda quem estiver por perto.
 - **Procura-se: Dente-de-Ferro (recompensa por cabeça, como no Kenshi):** um bandido de lança que anda sozinho pelas
   pedras do oeste, mais duro que os outros. O cartaz fica no mural. Derrubado, ele desmaia; dá para revistar e
   **carregar o corpo nas costas** (devagar, sem correr, sem golpear) até os guardas da Ferrugem: quarenta de sucata e

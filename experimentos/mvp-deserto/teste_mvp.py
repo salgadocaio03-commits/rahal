@@ -511,6 +511,23 @@ with sync_playwright() as p:
     ok(not re.search(r'\d', texto_jogo()), 'a fala da recompensa não mostra número')
     fala_ate_menu(); fecha_tudo()
 
+    # ---------- de madrugada os bandidos dormem em volta da fogueira ----------
+    e("""(()=>{const m=__mvp, f=m.M.fogueira; m.G.min=2*60; m.G.flechas.length=0;
+      m.bandidos.slice(0,4).forEach((b,n)=>{Object.assign(b,{caido:false,oculto:false,vida:1,ia:'ronda',estado:'livre',acao:null,st:{},dorme:false,acordado:false,viu:0}); b.x=f.x+[-70,70,0,-20][n]; b.y=f.y+[30,30,70,-40][n];});})()""")
+    esp(1200)
+    ok(e("__mvp.bandidos.slice(0,4).every(b=>b.dorme)"), 'de madrugada os bandidos dormem na fogueira')
+    fg = e("[__mvp.M.fogueira.x, __mvp.M.fogueira.y]")
+    vai(fg[0] + 40, fg[1] + 200); e("__mvp.eu.agachado = false"); esp(1500)
+    pg.screenshot(path=os.path.join(FOTOS, 'dormindo.png'))
+    ok(e("__mvp.bandidos.slice(0,4).every(b=>b.ia==='ronda')"), 'andando perto (sem correr), ninguém acorda')
+    pg.keyboard.down('ShiftLeft')
+    for _ in range(6):
+        pg.keyboard.down('KeyD'); esp(250); pg.keyboard.up('KeyD'); pg.keyboard.down('KeyA'); esp(250); pg.keyboard.up('KeyA')
+        if e("__mvp.bandidos.some(b=>b.ia==='luta')"): break
+    pg.keyboard.up('ShiftLeft')
+    ok(e("__mvp.bandidos.some(b=>b.ia==='luta')"), 'correndo do lado da fogueira, eles acordam')
+    e("__mvp.bandidos.slice(0,4).forEach(b=>{b.caido=true; b.ia='ronda'; b.dorme=false}); __mvp.G.min=12*60")
+
     # ---------- arco ----------
     e("__mvp.eu.corpo.eq.arma1 = __mvp.novoItem('arco'); __mvp.guarda(__mvp.eu.corpo.grade, 'flecha', 10)")
     vai(2000, 2200)
