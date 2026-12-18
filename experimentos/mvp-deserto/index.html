@@ -34,6 +34,9 @@
   #fala { position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%); width: min(78%, 820px); display: none; font-size: 23px; line-height: 1.4; text-align: left; }
   #fala.on { display: block; }
   #fala b { color: #e2b33a; display: block; margin-bottom: 4px; }
+  #falaRosto { float: left; width: 96px; height: 96px; margin: -4px 16px 4px -4px; image-rendering: pixelated; border: 2px solid #6a4a2a; background: radial-gradient(circle at 50% 40%, #5a3e26, #241810); border-radius: 4px; }
+  #falaRosto.sem { display: none; }
+  #fala { min-height: 100px; }
   #fala .seguir { float: right; margin-top: 6px; font-size: 18px; color: #c8b490; display: flex; align-items: center; gap: 8px; }
   #menu { background: rgba(12, 8, 5, .6); z-index: 5; }
   #menu[data-tipo="inicio"] { background: none; justify-content: flex-end; padding-bottom: 12vh; box-sizing: border-box; }
@@ -117,7 +120,7 @@
   <div id="dica" class="caixa"><span id="dicaBotao" class="botao">E</span><span id="dicaTexto"></span></div>
   <div id="aviso" class="caixa"></div>
   <div id="cartaz"><b id="cartazTitulo"></b><span id="cartazSub"></span></div>
-  <div id="fala" class="caixa"><b id="falaQuem"></b><span id="falaTexto"></span><span class="seguir"><span id="falaBotao" class="botao">E</span>seguir</span></div>
+  <div id="fala" class="caixa"><canvas id="falaRosto" width="64" height="64"></canvas><b id="falaQuem"></b><span id="falaTexto"></span><span class="seguir"><span id="falaBotao" class="botao">E</span>seguir</span></div>
   <div id="escuro"></div>
   <div id="inicio" class="tela on">
     <h1>RAHAL</h1>

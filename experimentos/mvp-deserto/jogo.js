@@ -5,7 +5,7 @@
 // zoom em níveis inteiros, dia e noite, fome, sede e sono, bandidos, o Rastejante, moradores, tarefas e saves.
 // Controle de Xbox, teclado e mouse. Nenhum número na tela durante o jogo (só nos menus e no fps, F3).
 import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=4';
-import { ligaSom, som, ambiente, musica } from './som.js?v=4';
+import { ligaSom, som as somBase, ambiente, musica, lado } from './som.js?v=4';
 import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=4';
 import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=4';
 import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=4';
@@ -15,6 +15,9 @@ const $ = id => document.getElementById(id);
 const DEV = location.hash.includes('dev');
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const R = Math.random;
+// som com posição: som.em(x).acerto() toca do lado da tela onde a coisa está
+let camRef = null;
+const som = new Proxy(somBase, { get: (o, k) => k === 'em' ? x => { lado(camRef ? ((x - camRef.x) / (camRef.w / 2) - 1) * 0.75 : 0); return new Proxy(o, { get: (o2, k2) => (...a) => { o2[k2](...a); lado(0); } }); } : o[k] });
 
 // ---------- arte ----------
 async function carrega(src) { const i = new Image(); i.src = src; await i.decode(); return i; }
@@ -193,6 +196,7 @@ const G = {
   avisou: {}, poeira: [], sangue: [], brilhos: [], areiaVento: [], flechas: [], noChao: [], faiscas: [], visto: new Uint8Array(GW * GH), espaco: 0, lojas: {},
 };
 const cam = { x: 0, y: 0 };
+camRef = { get x() { return cam.x; }, get w() { return VW; } };
 // chão de sal: perto das crostas brancas e na salina (os passos estalam e as pegadas ficam claras)
 let SAIS = null;
 const noSal = (x, y) => (SAIS || (SAIS = M.coisas.filter(c => c.nome === 'sal' || c.nome === 'laje_sal'))).some(s => Math.abs(s.x - x) < 70 && Math.abs(s.y - y) < 38);
@@ -376,7 +380,7 @@ function recebe(o, at, dano, forte, ar, ux, uy, flecha = false) {
     }
     const custo = dano * (ar.classe === 'clava' ? 4 : 2.6) * (forte ? 1.4 : 1);
     o.fol -= custo; o.folPausa = 0.9;
-    som.bloqueio(pesoDe(ar)); faisca(o.x - ux * 16, o.y - 95, '#ffe8a0', 8 + pesoDe(ar) * 8); G.parada = Math.max(G.parada, 0.05 + pesoDe(ar) * 0.04);
+    som.em(o.x).bloqueio(pesoDe(ar)); faisca(o.x - ux * 16, o.y - 95, '#ffe8a0', 8 + pesoDe(ar) * 8); G.parada = Math.max(G.parada, 0.05 + pesoDe(ar) * 0.04);
     o.vx += ux * 60 * (0.5 + pesoDe(ar)); o.vy += uy * 40 * (0.5 + pesoDe(ar));
     if (o === eu || at === eu) chuta(ux * 2, uy * 1.4);
     if (o.fol < 0) { o.fol = 0; o.estado = 'atordoado'; o.bloqueando = false; o.acao = { t: 0, dur: 1.0 }; o.aberto = 1; som.quebra(); if (o === eu) aviso('A guarda quebrou!', 1.5); }
@@ -401,7 +405,7 @@ function recebe(o, at, dano, forte, ar, ux, uy, flecha = false) {
   const superArmadura = o.estado === 'golpe' && o.acao && (o.acao.tipo === 'forte' || o.chefe) && o.equil > 0;
   if (o.equil <= 0) { o.equil = o.equilMax; o.estado = 'atordoado'; o.bloqueando = false; o.acao = { t: 0, dur: 0.85 }; o.aberto = 0.85; }
   else if (!superArmadura) { o.estado = 'dano'; o.bloqueando = false; o.acao = { t: 0, dur: forte ? 0.4 : 0.24 }; }
-  if (critico) som.critico(); else som.acerto(peso, ar.classe !== 'clava');
+  if (critico) som.em(o.x).critico(); else som.em(o.x).acerto(peso, ar.classe !== 'clava');
   G.parada = Math.max(G.parada, critico ? 0.2 : forte ? 0.1 + peso * 0.06 : 0.05 + peso * 0.05);
   // sangue: voa na direção do golpe e fica na areia onde cai
   const nS = (critico ? 22 : forte ? 14 : 8) * (ar.classe === 'clava' ? 0.5 : 1);
@@ -466,7 +470,7 @@ function derruba(o, por) {
   o.vida = 0; o.caido = true; o.acao = null; o.estado = 'livre'; o.bloqueando = false; o.vx = o.vy = 0;
   if (o === eu) { som.desmaio(); comecaEvento('nocaute', { por: por && por.inimigo ? 'bandido' : 'corpo' }); return; }
   if (o.amigo) { o.caidoT = 25; som.grito(); aviso('O Joca caiu! Ele se levanta se a luta acabar.', 3); return; }
-  som.grito(); o.ia = 'caido'; o.viu = 0; o.st = {};
+  som.em(o.x).grito(); o.ia = 'caido'; o.viu = 0; o.st = {};
   setTimeout(() => { if (naTela(o)) { som.acerto(0.9, false); for (let i = 0; i < 16; i++) G.poeira.push({ x: o.x + entre(-40, 40), y: o.y + entre(-6, 6), vx: entre(-90, 90), vy: entre(-60, -10), t: 0, v: entre(0.5, 0.9), tam: 2 + (R() * 3 | 0), c: AREIA[3 + (R() < 0.5 ? 1 : 0)] }); } }, 180);
   if (o.chefe || bandidos.every(b => b.caido)) G.lento = 0.9;   // câmera lenta no último golpe
   if (o.inimigo) for (const c of G.contratos.aceitos) if (c.tipo === 'caca' && c.feitos < c.q && ++c.feitos >= c.q) setTimeout(() => aviso('Contrato cumprido: volte ao mural da Ferrugem para receber.', 3.5), 1500);
@@ -503,7 +507,7 @@ function passoLutador(f, dt) {
     if (a.rastro) for (const p of a.rastro) p.t += dt;
     if (k >= a.g.ativo[0] && !a.zuniu) {
       a.zuniu = 1; const ar = armaDe(f), peso = pesoDe(ar);
-      if (!G.lento || f === eu || naTela(f)) som.vento_golpe(peso);
+      if (!G.lento || f === eu || naTela(f)) som.em(f.x).vento_golpe(peso);
       if (a.tipo === 'forte') arrasta(f, 0.6 + peso);
       if (a.tipo === 'forte' && ar.classe === 'clava' && naTela(f)) {   // a pancada pesada bate no chão: poeira em roda
         const px = f.x + Math.sin(f.ang) * ar.alc * 0.7, py = f.y + Math.cos(f.ang) * ar.alc * 0.4;
@@ -603,7 +607,7 @@ function pisa(f, pe, col) {
   const n = f.correndo ? 7 : f.agachado ? 1 : 3, cor = sal ? [228, 226, 214] : AREIA[3 + (R() < 0.4 ? 1 : 0)];
   for (let i = 0; i < n; i++) G.poeira.push({ x: x + entre(-6, 6), y: y - 1, vx: entre(-24, 24) - f.vx * (f.correndo ? 0.35 : 0.12), vy: entre(-30, -6), t: 0, v: entre(0.35, 0.7), tam: 1 + (R() * (f.correndo ? 3 : 2) | 0), c: cor });
   if (f === eu && !eu.agachado) som.passo(f.correndo, sal);
-  else if (f !== eu && Math.hypot(f.x - eu.x, f.y - eu.y) < 420) som.passo(f.correndo, sal, 0.35);
+  else if (f !== eu && Math.hypot(f.x - eu.x, f.y - eu.y) < 420) som.em(f.x).passo(f.correndo, sal, 0.35);
 }
 // arrastar os pés (freada, golpe com avanço): um leque de areia na frente
 function arrasta(f, forca) {
@@ -1209,7 +1213,20 @@ function tarefaFeita(nome) {
   if (G.q.cantil === 2 && G.q.ferr === 2 && G.q.eng === 2 && G.q.chefe === 3) setTimeout(() => aviso('Todo mundo entre o Posto Sete e a Ferrugem já sabe o seu nome.', 4.5), 4200);
 }
 
+// retrato de quem fala: o rosto recortado do próprio desenho, de frente
+function rosto(quem) {
+  const c = $('falaRosto'), r = c.getContext('2d');
+  const P = { 'Zuleica': ['zuleica'], 'Zuleica, lá de dentro': ['zuleica'], 'Dona Celeste': ['celeste'], 'Mestre Ruço': ['andarilho', armeiro.roupa],
+    'Guarda da Ferrugem': ['andarilho', ROUPA_FERRUGEM], 'Joca': ['andarilho', ROUPA_JOCA] }[quem];
+  c.classList.toggle('sem', !P);
+  if (!P) return;
+  const F = FOLHA[P[0]], img = folhaComRoupa(P[0], P[1] || {}), a = EXTRAS_INFO.ancoras.baixo.parado.cab;
+  const cx = F.ox + Math.round(a[0]), cy = F.oy + Math.round(a[1]) + 4;
+  r.imageSmoothingEnabled = false; r.clearRect(0, 0, 64, 64);
+  r.drawImage(img, F.col.parado * F.fw + cx - 32, cy - 30, 64, 64, 0, 0, 64, 64);
+}
 function abreFala(quem, linhas, depois) {
+  rosto(quem);
   G.fala = { quem, linhas, i: 0, depois, letras: 0 };
   $('falaQuem').textContent = quem; $('fala').classList.add('on'); $('dica').classList.remove('on');
   eu.alvoMouse = null; eu.quer = null; eu.vx = eu.vy = 0; eu.anda = false;

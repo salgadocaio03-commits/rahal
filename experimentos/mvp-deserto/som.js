@@ -7,6 +7,9 @@
 let AC = null, mestre, busEf, busMus, busAmb, envio, ruido, marrom;
 const VOL = { efeitos: 1, musica: 0.8, ambiente: 1 };
 const rnd = (a, b) => a + Math.random() * (b - a);
+// posição do som na tela (-1 esquerda, 1 direita): vale para os efeitos tocados logo em seguida
+let PAN = 0;
+export function lado(p) { PAN = Math.max(-1, Math.min(1, p || 0)); }
 
 export function ligaSom() {
   if (AC) return;
@@ -48,7 +51,7 @@ function saida(dest, pan) {
   const p = AC.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); p.connect(dest); return p;
 }
 // ruído filtrado com envelope; f2 faz o filtro varrer (para zunidos)
-function sopro({ dur = 0.1, f = 1000, f2 = 0, q = 1, tipo = 'bandpass', vol = 0.2, ataque = 0.002, quando = 0, dest = busEf, pan = 0, grave = false }) {
+function sopro({ dur = 0.1, f = 1000, f2 = 0, q = 1, tipo = 'bandpass', vol = 0.2, ataque = 0.002, quando = 0, dest = busEf, pan = dest === busEf ? PAN : 0, grave = false }) {
   if (!AC) return;
   const t = AC.currentTime + quando, s = AC.createBufferSource();
   s.buffer = grave ? marrom : ruido;
@@ -59,7 +62,7 @@ function sopro({ dur = 0.1, f = 1000, f2 = 0, q = 1, tipo = 'bandpass', vol = 0.
   s.connect(fi).connect(g).connect(saida(dest, pan));
   s.start(t, Math.random() * 1.5); s.stop(t + dur + 0.02);
 }
-function onda({ f = 200, f2 = 0, dur = 0.2, vol = 0.2, tipo = 'sine', ataque = 0.004, quando = 0, dest = busEf, pan = 0, corte = 0 }) {
+function onda({ f = 200, f2 = 0, dur = 0.2, vol = 0.2, tipo = 'sine', ataque = 0.004, quando = 0, dest = busEf, pan = dest === busEf ? PAN : 0, corte = 0 }) {
   if (!AC) return;
   const t = AC.currentTime + quando, o = AC.createOscillator(), g = AC.createGain();
   o.type = tipo; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
@@ -70,13 +73,13 @@ function onda({ f = 200, f2 = 0, dur = 0.2, vol = 0.2, tipo = 'sine', ataque = 0
   o.start(t); o.stop(t + dur + 0.02);
 }
 // metal: parciais fora da série harmônica (sino, lâmina, bigorna), cada uma morrendo no seu tempo
-function metal({ f = 700, dur = 0.5, vol = 0.15, brilho = 1, quando = 0, pan = 0, dest = busEf }) {
+function metal({ f = 700, dur = 0.5, vol = 0.15, brilho = 1, quando = 0, dest = busEf, pan = dest === busEf ? PAN : 0 }) {
   const P = [[1, 1, 1], [2.32, 0.6, 0.7], [4.25, 0.45, 0.45], [6.63, 0.3 * brilho, 0.3], [9.38, 0.18 * brilho, 0.2], [13.1, 0.1 * brilho, 0.12]];
   for (const [r, a, d] of P) onda({ f: f * r * rnd(0.995, 1.005), dur: dur * d, vol: vol * a, tipo: 'sine', ataque: 0.001, quando, pan, dest });
   sopro({ dur: 0.03, f: 5000, tipo: 'highpass', vol: vol * 1.3, quando, pan, dest });
 }
 // grãos: muitos estalinhos rápidos (areia rangendo, pedra esfarelando)
-function graos({ n = 6, janela = 0.05, f = 2500, var_ = 0.4, vol = 0.05, quando = 0, pan = 0, dest = busEf }) {
+function graos({ n = 6, janela = 0.05, f = 2500, var_ = 0.4, vol = 0.05, quando = 0, dest = busEf, pan = dest === busEf ? PAN : 0 }) {
   for (let i = 0; i < n; i++) sopro({ dur: rnd(0.006, 0.018), f: f * rnd(1 - var_, 1 + var_), q: rnd(1.5, 4), vol: vol * rnd(0.5, 1), quando: quando + Math.random() * janela, pan, dest });
 }
 
