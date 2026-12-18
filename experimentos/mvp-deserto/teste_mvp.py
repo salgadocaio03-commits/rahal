@@ -277,11 +277,11 @@ with sync_playwright() as p:
     ok(e("__b0.vida") < v1, 'o fogo tira vida sem novo golpe')
     pg.screenshot(path=os.path.join(FOTOS, 'fogo.png'))
     # pelas costas: o bandido de ronda, de costas, sem te ver
-    e("(()=>{const m=__mvp,b=__b0; m.bandidos.forEach(o=>{if(o!==b){o.caido=true}}); b.x=b.casa.x; b.y=b.casa.y; Object.assign(b,{vida:1,ia:'ronda',estado:'livre',acao:null,st:{},espera:9,bloqueando:false,blTempo:0,vx:0,vy:0,alvo:{x:b.x,y:b.y}}); b.ang=Math.PI; b.dir=4;"
+    e("(()=>{const m=__mvp,b=__b0; m.bandidos.forEach(o=>{if(o!==b){o.caido=true}}); b.x=b.casa.x; b.y=b.casa.y; Object.assign(b,{vida:1,ia:'ronda',estado:'livre',acao:null,st:{},espera:9,bloqueando:false,blTempo:0,vx:0,vy:0,alvo:{x:b.x,y:b.y-600}}); b.ang=Math.PI; b.dir=4;"
       " m.eu.corpo.eq.arma1=m.novoItem('espada'); m.eu.trava=null; m.eu.estado='livre'; m.eu.acao=null; m.eu.agachado=true; m.eu.x=b.x; m.eu.y=b.y+50; m.eu.vx=m.eu.vy=0; m.eu.ang=Math.PI; m.cam.x=b.x-480; m.cam.y=b.y-310;})()")
     esp(100)
     print('   antes do golpe pelas costas:', e("[__b0.ia, __mvp.eu.agachado, Math.round(__b0.y-__mvp.eu.y), __mvp.eu.estado, !!__mvp.G.evento, __mvp.G.min/60]"))
-    e("__mvp.eu.ang=Math.PI; __mvp.comecaGolpe(__mvp.eu,'leve',0)"); esp(500)
+    e("__b0.ang=Math.PI; __b0.dir=4; __b0.espera=9; __b0.alvo={x:__b0.x,y:__b0.y-600}; __mvp.eu.x=__b0.x; __mvp.eu.y=__b0.y+50; __mvp.eu.ang=Math.PI; __mvp.comecaGolpe(__mvp.eu,'leve',0)"); esp(500)
     ok(e("__b0.vida") < 0.62, 'golpe pelas costas em quem não te viu entra inteiro (%.2f)' % e("__b0.vida"))
     if e("__b0.vida") >= 0.62: print('   diag costas:', e("[__b0.ia, __b0.ang, __b0.estado, __mvp.eu.estado, Math.round(__b0.y-__mvp.eu.y)]"))
     e("__mvp.bandidos.forEach(b=>{b.caido=false; b.vida=1; b.ia='ronda'; b.st={}; b.x=b.casa.x; b.y=b.casa.y}); __mvp.eu.agachado=false")
