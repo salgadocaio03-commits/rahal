@@ -1,70 +1,311 @@
-// Rahal, mini teste: sons feitos na hora (WebAudio). Nada de arquivo de áudio.
-let AC = null, ruido = null, vento = null, fogo = null;
+// Rahal, mini jogo: todo o som é feito na hora (WebAudio), sem arquivo de áudio.
+// Cada efeito é montado em camadas (o estalo do contato, o corpo grave, o ruído do material), com um pouco de
+// variação a cada vez, para não soar repetido. A música é tocada por instrumentos sintetizados (alaúde dedilhado,
+// flauta de bambu, tambor de moldura e um bordão grave) numa escala do deserto (hijaz em ré), composta na hora,
+// com frases que respiram e silêncios longos entre elas. Muda com a hora do dia e com a luta.
+
+let AC = null, mestre, busEf, busMus, busAmb, envio, ruido, marrom;
+const VOL = { efeitos: 1, musica: 0.8, ambiente: 1 };
+const rnd = (a, b) => a + Math.random() * (b - a);
 
 export function ligaSom() {
   if (AC) return;
   try { AC = new AudioContext(); } catch (e) { return; }
-  const n = AC.sampleRate * 2, buf = AC.createBuffer(1, n, AC.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-  ruido = buf;
-  vento = laco(420, 0.6, 'bandpass', 0.04);
-  fogo = laco(900, 0.4, 'highpass', 0);
+  const comp = AC.createDynamicsCompressor();
+  comp.threshold.value = -16; comp.ratio.value = 3.5; comp.attack.value = 0.003; comp.release.value = 0.25;
+  mestre = AC.createGain(); mestre.gain.value = 0.85;
+  mestre.connect(comp).connect(AC.destination);
+  // reverberação curta e seca (deserto aberto: quase nada volta), um pouco mais presente na música
+  const rev = AC.createConvolver(), n = AC.sampleRate * 1.8, ir = AC.createBuffer(2, n, AC.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2) * (i < 600 ? 0 : 1); }
+  rev.buffer = ir;
+  const revF = AC.createBiquadFilter(); revF.type = 'lowpass'; revF.frequency.value = 3200;
+  envio = AC.createGain();
+  envio.connect(rev).connect(revF).connect(mestre);
+  busEf = AC.createGain(); busMus = AC.createGain(); busAmb = AC.createGain();
+  busEf.connect(mestre); busMus.connect(mestre); busAmb.connect(mestre);
+  const e1 = AC.createGain(); e1.gain.value = 0.12; busEf.connect(e1).connect(envio);
+  const e2 = AC.createGain(); e2.gain.value = 0.38; busMus.connect(e2).connect(envio);
+  aplicaVolumes();
+  // ruído branco e ruído "marrom" (grave, para estrondos e vento)
+  const len = AC.sampleRate * 2;
+  ruido = AC.createBuffer(1, len, AC.sampleRate); marrom = AC.createBuffer(1, len, AC.sampleRate);
+  const a = ruido.getChannelData(0), b = marrom.getChannelData(0);
+  let ult = 0;
+  for (let i = 0; i < len; i++) { a[i] = Math.random() * 2 - 1; ult = (ult + 0.02 * a[i]) / 1.02; b[i] = ult * 3.5; }
+  montaAmbiente();
+  setInterval(agenda, 90);
 }
-function laco(freq, q, tipo, vol) {
-  const src = AC.createBufferSource(); src.buffer = ruido; src.loop = true;
-  const f = AC.createBiquadFilter(); f.type = tipo; f.frequency.value = freq; f.Q.value = q;
-  const v = AC.createGain(); v.gain.value = vol;
-  src.connect(f).connect(v).connect(AC.destination); src.start();
-  return v;
-}
-function chiado(dur, freq, vol, tipo = 'lowpass', atraso = 0) {
+export function volumes(v) { Object.assign(VOL, v); aplicaVolumes(); }
+function aplicaVolumes() {
   if (!AC) return;
-  const s = AC.createBufferSource(); s.buffer = ruido;
-  const f = AC.createBiquadFilter(); f.type = tipo; f.frequency.value = freq;
-  const v = AC.createGain(), t = AC.currentTime + atraso;
-  v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  s.connect(f).connect(v).connect(AC.destination); s.start(t, Math.random()); s.stop(t + dur);
-}
-function tom(freq, dur, vol, tipo = 'triangle', atraso = 0, ate = 0) {
-  if (!AC) return;
-  const o = AC.createOscillator(), v = AC.createGain(), t = AC.currentTime + atraso;
-  o.type = tipo; o.frequency.setValueAtTime(freq, t);
-  if (ate) o.frequency.exponentialRampToValueAtTime(ate, t + dur);
-  v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(vol, t + 0.01); v.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  o.connect(v).connect(AC.destination); o.start(t); o.stop(t + dur);
+  busEf.gain.value = VOL.efeitos; busMus.gain.value = 0.55 * VOL.musica; busAmb.gain.value = VOL.ambiente;
 }
 
-// volume do vento (mais forte de tarde) e do fogo (perto da fogueira)
-export function ambiente(t, vVento, vFogo) {
+// ---------- peças básicas ----------
+function saida(dest, pan) {
+  if (!pan) return dest;
+  const p = AC.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); p.connect(dest); return p;
+}
+// ruído filtrado com envelope; f2 faz o filtro varrer (para zunidos)
+function sopro({ dur = 0.1, f = 1000, f2 = 0, q = 1, tipo = 'bandpass', vol = 0.2, ataque = 0.002, quando = 0, dest = busEf, pan = 0, grave = false }) {
   if (!AC) return;
-  vento.gain.value = vVento * (0.7 + 0.3 * Math.sin(t * 0.4));
-  fogo.gain.value = vFogo * (0.6 + 0.4 * Math.random());
+  const t = AC.currentTime + quando, s = AC.createBufferSource();
+  s.buffer = grave ? marrom : ruido;
+  const fi = AC.createBiquadFilter(); fi.type = tipo; fi.Q.value = q;
+  fi.frequency.setValueAtTime(f, t); if (f2) fi.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  const g = AC.createGain();
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + ataque); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(fi).connect(g).connect(saida(dest, pan));
+  s.start(t, Math.random() * 1.5); s.stop(t + dur + 0.02);
+}
+function onda({ f = 200, f2 = 0, dur = 0.2, vol = 0.2, tipo = 'sine', ataque = 0.004, quando = 0, dest = busEf, pan = 0, corte = 0 }) {
+  if (!AC) return;
+  const t = AC.currentTime + quando, o = AC.createOscillator(), g = AC.createGain();
+  o.type = tipo; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + ataque); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  let no = o;
+  if (corte) { const fi = AC.createBiquadFilter(); fi.type = 'lowpass'; fi.frequency.value = corte; o.connect(fi); no = fi; }
+  no.connect(g).connect(saida(dest, pan));
+  o.start(t); o.stop(t + dur + 0.02);
+}
+// metal: parciais fora da série harmônica (sino, lâmina, bigorna), cada uma morrendo no seu tempo
+function metal({ f = 700, dur = 0.5, vol = 0.15, brilho = 1, quando = 0, pan = 0, dest = busEf }) {
+  const P = [[1, 1, 1], [2.32, 0.6, 0.7], [4.25, 0.45, 0.45], [6.63, 0.3 * brilho, 0.3], [9.38, 0.18 * brilho, 0.2], [13.1, 0.1 * brilho, 0.12]];
+  for (const [r, a, d] of P) onda({ f: f * r * rnd(0.995, 1.005), dur: dur * d, vol: vol * a, tipo: 'sine', ataque: 0.001, quando, pan, dest });
+  sopro({ dur: 0.03, f: 5000, tipo: 'highpass', vol: vol * 1.3, quando, pan, dest });
+}
+// grãos: muitos estalinhos rápidos (areia rangendo, pedra esfarelando)
+function graos({ n = 6, janela = 0.05, f = 2500, var_ = 0.4, vol = 0.05, quando = 0, pan = 0, dest = busEf }) {
+  for (let i = 0; i < n; i++) sopro({ dur: rnd(0.006, 0.018), f: f * rnd(1 - var_, 1 + var_), q: rnd(1.5, 4), vol: vol * rnd(0.5, 1), quando: quando + Math.random() * janela, pan, dest });
 }
 
+// ---------- efeitos ----------
 export const som = {
-  passo: () => chiado(0.09, 700 + Math.random() * 300, 0.16),
-  cata: () => chiado(0.07, 2400, 0.06, 'bandpass'),
-  achou: () => { tom(660, 0.15, 0.12); tom(990, 0.25, 0.1, 'triangle', 0.09); },
-  bebe: () => { for (let i = 0; i < 5; i++) tom(300 + Math.random() * 200, 0.08, 0.08, 'sine', i * 0.11); },
-  come: () => { for (let i = 0; i < 4; i++) chiado(0.05, 1200, 0.1, 'bandpass', i * 0.13); },
-  fala: () => tom(220 + Math.random() * 60, 0.05, 0.05, 'square'),
-  menu: () => tom(520, 0.05, 0.05, 'square'),
-  moeda: () => { tom(880, 0.08, 0.08, 'square'); tom(1320, 0.12, 0.06, 'square', 0.06); },
-  nao: () => tom(160, 0.18, 0.08, 'square'),
-  vento_golpe: () => chiado(0.12, 1800, 0.12, 'bandpass'),
-  acerto: () => { chiado(0.08, 500, 0.3); tom(110, 0.12, 0.12, 'sine', 0, 60); },
-  bloqueio: () => { tom(1400, 0.08, 0.08, 'square'); chiado(0.06, 3000, 0.1, 'highpass'); },
-  esquiva: () => chiado(0.15, 900, 0.1, 'bandpass'),
-  grito: () => tom(260, 0.25, 0.08, 'sawtooth', 0, 180),
-  alerta: () => { tom(700, 0.08, 0.07, 'square'); tom(900, 0.1, 0.07, 'square', 0.09); },
-  desmaio: () => { tom(180, 1.2, 0.1, 'sine'); tom(120, 1.6, 0.08, 'sine', 0.3); },
-  dormir: () => [392, 330, 262].forEach((f, i) => tom(f, 0.6, 0.06, 'sine', i * 0.35)),
-  missao: () => [523, 659, 784, 1046].forEach((f, i) => tom(f, 0.4, 0.09, 'triangle', i * 0.12)),
-  ronco: () => { tom(48, 0.9, 0.16, 'sawtooth', 0, 36); chiado(0.8, 180, 0.12); },
-  erupcao: () => { chiado(0.6, 400, 0.4); tom(70, 0.7, 0.2, 'sawtooth', 0, 30); },
-  aparo: () => { tom(1600, 0.25, 0.1, 'square'); tom(2400, 0.3, 0.07, 'triangle', 0.03); chiado(0.1, 4000, 0.12, 'highpass'); },
-  quebra: () => { chiado(0.25, 800, 0.3); tom(200, 0.3, 0.12, 'sawtooth', 0, 90); },
-  critico: () => { chiado(0.15, 400, 0.4); tom(90, 0.35, 0.18, 'sine', 0, 40); },
-  rola: () => chiado(0.28, 500, 0.14),
-  enfaixa: () => { for (let i = 0; i < 3; i++) chiado(0.12, 2000, 0.08, 'bandpass', i * 0.2); },
+  // passo: areia range em grãos e o calcanhar bate surdo; no sal, estala seco
+  passo: (correndo = false, sal = false, perto = 1) => {
+    const v = (correndo ? 1.4 : 1) * perto;
+    if (sal) { graos({ n: 9, janela: 0.05, f: 4800, vol: 0.06 * v }); sopro({ dur: 0.04, f: 3000, tipo: 'highpass', vol: 0.03 * v }); return; }
+    graos({ n: correndo ? 8 : 5, janela: correndo ? 0.06 : 0.045, f: rnd(1800, 2600), vol: 0.045 * v });
+    sopro({ dur: 0.07, f: 260, tipo: 'lowpass', vol: 0.14 * v, grave: true });
+    if (correndo) sopro({ dur: 0.12, f: 900, f2: 500, vol: 0.03 * v, quando: 0.02 });
+  },
+  cata: () => { graos({ n: 4, f: 2200, vol: 0.04 }); if (Math.random() < 0.6) metal({ f: rnd(1800, 2600), dur: 0.12, vol: 0.02, brilho: 0.5, quando: rnd(0, 0.05) }); },
+  // zunido do golpe: mais grave e mais longo quanto mais pesada a arma
+  vento_golpe: (peso = 0.4) => {
+    const d = 0.14 + peso * 0.16;
+    sopro({ dur: d, f: 500 + 300 * (1 - peso), f2: 2400 - peso * 1100, q: 1.6, vol: 0.12 + peso * 0.06, ataque: d * 0.45 });
+    sopro({ dur: d * 0.8, f: 260, tipo: 'lowpass', vol: 0.05 * peso, ataque: d * 0.4, grave: true });
+  },
+  // golpe que pega: estalo, peso no corpo, carne; lâmina corta com um chiado agudo
+  acerto: (peso = 0.4, corte = true) => {
+    sopro({ dur: 0.012, f: 3500, tipo: 'highpass', vol: 0.25 });
+    onda({ f: 120 - peso * 40, f2: 42, dur: 0.14 + peso * 0.12, vol: 0.45 + peso * 0.2 });
+    sopro({ dur: 0.1 + peso * 0.06, f: 950 - peso * 450, tipo: 'lowpass', vol: 0.35, grave: true });
+    if (corte) sopro({ dur: 0.07, f: 4200, f2: 1800, q: 2, vol: 0.09, quando: 0.005 });
+    else graos({ n: 5, janela: 0.03, f: 700, vol: 0.08 });   // pancada: osso e madeira
+  },
+  critico: () => {
+    som.acerto(1, true);
+    onda({ f: 70, f2: 28, dur: 0.55, vol: 0.5 });
+    metal({ f: 420, dur: 0.9, vol: 0.08, brilho: 0.6, quando: 0.02 });
+    sopro({ dur: 0.5, f: 300, tipo: 'lowpass', vol: 0.2, grave: true, ataque: 0.01 });
+  },
+  bloqueio: (peso = 0.4) => { metal({ f: rnd(560, 680) - peso * 120, dur: 0.45, vol: 0.13 }); sopro({ dur: 0.05, f: 1500, vol: 0.12 }); onda({ f: 90, f2: 50, dur: 0.1, vol: 0.2 }); },
+  aparo: () => {
+    metal({ f: 880, dur: 1.1, vol: 0.14, brilho: 1.3 });
+    metal({ f: 1320, dur: 0.8, vol: 0.06, quando: 0.03 });
+    sopro({ dur: 0.6, f: 6000, tipo: 'highpass', vol: 0.03, ataque: 0.25 });   // brilho que sobe depois
+    onda({ f: 60, f2: 40, dur: 0.25, vol: 0.3 });
+  },
+  quebra: () => { graos({ n: 14, janela: 0.12, f: 1100, vol: 0.12 }); onda({ f: 220, f2: 55, dur: 0.35, vol: 0.25, tipo: 'sawtooth', corte: 900 }); metal({ f: 340, dur: 0.6, vol: 0.06, brilho: 0.4 }); },
+  rola: () => { sopro({ dur: 0.32, f: 1300, f2: 400, q: 0.8, vol: 0.12, ataque: 0.06 }); onda({ f: 80, f2: 45, dur: 0.12, vol: 0.25, quando: 0.18 }); graos({ n: 6, janela: 0.2, f: 2200, vol: 0.03, quando: 0.05 }); },
+  // grito: um "ah" curto (serra passando por dois formantes de voz)
+  grito: () => {
+    if (!AC) return;
+    const t = AC.currentTime, o = AC.createOscillator(); o.type = 'sawtooth';
+    o.frequency.setValueAtTime(rnd(190, 240), t); o.frequency.exponentialRampToValueAtTime(rnd(110, 140), t + 0.45);
+    const g = AC.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+    for (const [ff, q] of [[700, 6], [1150, 8]]) { const b = AC.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = ff; b.Q.value = q; o.connect(b).connect(g); }
+    g.connect(busEf); o.start(t); o.stop(t + 0.55);
+  },
+  alerta: () => { tocaOud(69, 0, 0.9, busEf); tocaOud(70, 0.09, 0.7, busEf); tambor('tek', 0, 0.8, busEf); },
+  desmaio: () => { for (let i = 0; i < 3; i++) onda({ f: 60, f2: 40, dur: 0.18, vol: 0.4 - i * 0.1, quando: i * (0.9 + i * 0.4) }); sopro({ dur: 2.5, f: 400, f2: 120, tipo: 'lowpass', vol: 0.08, ataque: 0.5, grave: true }); },
+  dormir: () => ney(50, 0, 2.4, 0.5, busEf),
+  missao: () => { [62, 69, 74, 77].forEach((m, i) => tocaOud(m, i * 0.13, 0.9, busEf)); ney(74, 0.5, 1.6, 0.4, busEf); },
+  achou: () => { tocaOud(74, 0, 0.8, busEf); tocaOud(81, 0.08, 0.7, busEf); },
+  ronco: () => { sopro({ dur: 1.1, f: 140, tipo: 'lowpass', vol: 0.4, ataque: 0.25, grave: true }); onda({ f: 46, f2: 34, dur: 1.0, vol: 0.3, tipo: 'sawtooth', corte: 160, ataque: 0.2 }); },
+  erupcao: () => { sopro({ dur: 0.9, f: 500, f2: 150, tipo: 'lowpass', vol: 0.6, grave: true }); graos({ n: 30, janela: 0.6, f: 1500, vol: 0.08 }); onda({ f: 60, f2: 25, dur: 0.8, vol: 0.5 }); },
+  bebe: () => { for (let i = 0; i < 4; i++) { onda({ f: rnd(240, 300), f2: rnd(130, 170), dur: 0.09, vol: 0.12, quando: i * 0.22 }); sopro({ dur: 0.08, f: 600, tipo: 'lowpass', vol: 0.06, quando: i * 0.22 + 0.02 }); } },
+  come: () => { for (let i = 0; i < 4; i++) graos({ n: 5, janela: 0.05, f: 1400, vol: 0.06, quando: i * 0.16 }); },
+  enfaixa: () => { for (let i = 0; i < 3; i++) sopro({ dur: 0.18, f: 2600, f2: 1800, q: 1.5, vol: 0.06, ataque: 0.04, quando: i * 0.22 }); },
+  // fala: um murmúrio de sílaba, não um bipe
+  fala: () => sopro({ dur: 0.05, f: rnd(500, 1100), q: 5, vol: 0.05 }),
+  menu: () => { sopro({ dur: 0.012, f: 1900, q: 3, vol: 0.06 }); onda({ f: 950, dur: 0.03, vol: 0.02 }); },
+  moeda: () => { for (let i = 0; i < 3; i++) metal({ f: rnd(2400, 3600), dur: 0.18, vol: 0.025, brilho: 0.3, quando: i * rnd(0.04, 0.07) }); },
+  nao: () => { tocaOud(50, 0, 0.6, busEf, 0.12); },
+  picareta: (min = 'ferro') => {
+    sopro({ dur: 0.01, f: 4000, tipo: 'highpass', vol: 0.3 });
+    if (min === 'sal') { graos({ n: 12, janela: 0.06, f: 4200, vol: 0.08 }); return; }
+    metal({ f: min === 'cobre' ? rnd(1500, 1700) : rnd(1150, 1300), dur: 0.22, vol: 0.06, brilho: 0.6 });
+    graos({ n: 10, janela: 0.1, f: 900, vol: 0.08, quando: 0.01 });
+    onda({ f: 110, f2: 60, dur: 0.08, vol: 0.2 });
+  },
+  forja: () => { for (let i = 0; i < 3; i++) metal({ f: 1050, dur: 0.7, vol: 0.12, quando: i * 0.34 }); sopro({ dur: 0.9, f: 3500, tipo: 'highpass', vol: 0.05, ataque: 0.2, quando: 1.1 }); },
 };
+
+// ---------- instrumentos da música ----------
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+// alaúde (oud): corda dedilhada por Karplus-Strong, calculada uma vez por nota
+const CORDAS = {};
+function corda(m) {
+  if (CORDAS[m]) return CORDAS[m];
+  const sr = AC.sampleRate, n = Math.floor(sr * 2.2), b = AC.createBuffer(1, n, sr), d = b.getChannelData(0);
+  const p = Math.round(sr / hz(m)), lin = new Float32Array(p);
+  for (let i = 0; i < p; i++) lin[i] = (Math.random() * 2 - 1) * (0.7 + 0.3 * Math.sin(i / p * Math.PI));
+  let k = 0;
+  for (let i = 0; i < n; i++) {
+    const a = lin[k], b2 = lin[(k + 1) % p];
+    d[i] = a; lin[k] = (a + b2) * 0.4985; k = (k + 1) % p;
+  }
+  return (CORDAS[m] = b);
+}
+function tocaOud(m, quando, vel = 1, dest = busMus, dur = 2) {
+  if (!AC) return;
+  const t = AC.currentTime + quando, s = AC.createBufferSource(); s.buffer = corda(m);
+  const fi = AC.createBiquadFilter(); fi.type = 'lowpass'; fi.frequency.value = 1800 + vel * 1600;
+  const corpo = AC.createBiquadFilter(); corpo.type = 'peaking'; corpo.frequency.value = 220; corpo.gain.value = 5;   // caixa de madeira
+  const g = AC.createGain(); g.gain.setValueAtTime(0.22 * vel, t); g.gain.setTargetAtTime(0, t + dur * 0.8, dur * 0.25);
+  s.connect(fi).connect(corpo).connect(g).connect(dest); s.start(t); s.stop(t + dur + 0.6);
+}
+// flauta de bambu (ney): seno com sopro de ar e vibrato que chega devagar
+function ney(m, quando, dur, vel = 0.5, dest = busMus) {
+  if (!AC) return;
+  const t = AC.currentTime + quando, f = hz(m), o = AC.createOscillator(), o2 = AC.createOscillator();
+  o.type = 'sine'; o2.type = 'triangle'; o.frequency.value = f; o2.frequency.value = f * 2;
+  const vib = AC.createOscillator(), vg = AC.createGain(); vib.frequency.value = 5.2; vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(f * 0.012, t + Math.min(dur, 0.8));
+  vib.connect(vg); vg.connect(o.frequency); vg.connect(o2.frequency);
+  const g = AC.createGain(), g2 = AC.createGain(); g2.gain.value = 0.12;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.1 * vel, t + 0.18); g.gain.setValueAtTime(0.1 * vel, t + Math.max(0.2, dur - 0.25)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); o2.connect(g2).connect(g); g.connect(dest);
+  sopro({ dur, f: f * 2.1, q: 3, vol: 0.03 * vel, ataque: 0.15, quando, dest });   // o ar passando
+  [o, o2, vib].forEach(x => { x.start(t); x.stop(t + dur + 0.05); });
+}
+// tambor de moldura: dum (grave, no meio da pele) e tek (seco, na borda)
+function tambor(tipo, quando, vel = 1, dest = busMus) {
+  if (tipo === 'dum') { onda({ f: 95, f2: 52, dur: 0.38, vol: 0.4 * vel, quando, dest }); sopro({ dur: 0.08, f: 220, tipo: 'lowpass', vol: 0.15 * vel, quando, dest, grave: true }); }
+  else if (tipo === 'tek') { sopro({ dur: 0.05, f: 2600, q: 1.2, vol: 0.14 * vel, quando, dest }); onda({ f: 340, f2: 260, dur: 0.05, vol: 0.06 * vel, quando, dest }); }
+  else if (tipo === 'ka') sopro({ dur: 0.03, f: 3400, q: 2, vol: 0.06 * vel, quando, dest });
+}
+// bordão: cordas graves (ré, lá e o ré de cima) que soam juntas, com um batimento lento
+let bordao = null;
+function ligaBordao() {
+  const g = AC.createGain(); g.gain.value = 0;
+  const fi = AC.createBiquadFilter(); fi.type = 'lowpass'; fi.frequency.value = 420; fi.Q.value = 0.7;
+  for (const [m, d] of [[38, 0], [45, 3], [50, -2]]) { const o = AC.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz(m); o.detune.value = d; const v = AC.createGain(); v.gain.value = m === 50 ? 0.35 : 0.6; o.connect(v).connect(fi); o.start(); }
+  const lfo = AC.createOscillator(), lg = AC.createGain(); lfo.frequency.value = 0.07; lg.gain.value = 140; lfo.connect(lg).connect(fi.frequency); lfo.start();
+  fi.connect(g).connect(busMus);
+  bordao = g;
+}
+
+// ---------- o compositor ----------
+// hijaz em ré: ré, mi bemol, fá sustenido, sol, lá, si bemol, dó
+const ESCALA = [0, 1, 4, 5, 7, 8, 10];
+const nota = (grau, base = 62) => base + 12 * Math.floor(grau / 7) + ESCALA[((grau % 7) + 7) % 7];
+const MUS = { modo: 'silencio', alvo: 'dia', proxFrase: 0, proxBatida: 0, batida: 0, pausaAte: 0, frase: [], grau: 0, bpm: 72, ligada: true, contaFrases: 0 };
+// ritmos (16 tempos por compasso): maqsum para a luta, baladi pesado para o chefe
+const RITMO = {
+  luta: ['dum', 'tek', '', 'tek', 'dum', '', 'tek', '', 'dum', 'tek', '', 'tek', 'dum', '', 'tek', 'ka'],
+  chefe: ['dum', '', 'dum', 'tek', '', 'tek', 'dum', '', 'dum', '', 'dum', 'tek', '', 'tek', 'dum', 'ka'],
+};
+export function musica(modo, ligada = true) { MUS.alvo = modo; MUS.ligada = ligada; }
+export const estadoMusica = () => MUS.modo;
+function novaFrase(modo) {
+  // uma frase: anda por graus vizinhos, às vezes salta, e termina descansando no ré ou no lá
+  const n = modo === 'noite' ? 3 + (Math.random() * 3 | 0) : 5 + (Math.random() * 6 | 0), f = [];
+  let g = MUS.grau || (Math.random() < 0.5 ? 0 : 4);
+  for (let i = 0; i < n; i++) {
+    const r = Math.random();
+    g += r < 0.35 ? 1 : r < 0.7 ? -1 : r < 0.82 ? 2 : r < 0.9 ? -2 : 0;
+    g = Math.max(-3, Math.min(9, g));
+    const dur = modo === 'noite' || modo === 'menu' ? [2, 3, 4][Math.random() * 3 | 0] : [0.5, 0.5, 1, 1, 1.5, 2][Math.random() * 6 | 0];
+    f.push([g, dur]);
+  }
+  const fim = Math.random() < 0.6 ? 0 : 4; f.push([fim, modo === 'noite' || modo === 'menu' ? 4 : 3]);
+  MUS.grau = fim;
+  return f;
+}
+function agenda() {
+  if (!AC || !bordao) return;
+  const agora = AC.currentTime, quer = MUS.ligada ? MUS.alvo : 'silencio';
+  if (quer !== MUS.modo) {   // troca de clima: espera a frase acabar, menos na luta, que entra logo
+    if (quer === 'luta' || quer === 'chefe' || MUS.modo === 'silencio' || agora > MUS.proxFrase) {
+      const veio = MUS.modo; MUS.modo = quer; MUS.frase = []; MUS.proxBatida = agora + 0.1;
+      MUS.pausaAte = (veio === 'luta' || veio === 'chefe') ? agora + rnd(6, 12) : agora + rnd(1, 4);
+      MUS.bpm = { dia: 76, noite: 58, luta: 112, chefe: 124, menu: 66, silencio: 70 }[quer];
+    }
+  }
+  const m = MUS.modo, batida = 60 / MUS.bpm;
+  // bordão: forte à noite e no menu, presente na luta, leve de dia
+  const bv = { dia: 0.05, noite: 0.09, luta: 0.08, chefe: 0.11, menu: 0.08, silencio: 0 }[m] || 0;
+  bordao.gain.setTargetAtTime(bv, agora, 1.5);
+  if (m === 'silencio') return;
+  // percussão na luta, com o alaúde batendo um ostinato
+  if (m === 'luta' || m === 'chefe') {
+    while (MUS.proxBatida < agora + 0.2) {
+      const passo = MUS.batida % 16, golpe = RITMO[m][passo], q = Math.max(0, MUS.proxBatida - agora);
+      if (golpe) tambor(golpe, q, passo % 4 === 0 ? 1 : 0.75);
+      if (m === 'chefe' && passo % 8 === 0) onda({ f: hz(38), dur: batida * 3, vol: 0.12, tipo: 'sawtooth', corte: 300, quando: q, dest: busMus, ataque: 0.05 });
+      if (passo % 2 === 0 && Math.random() < 0.6) tocaOud(nota([0, 1, 2, 1, 0, -1, 0, 4][(MUS.batida >> 1) % 8], 50), q, 0.55, busMus, 0.6);
+      MUS.proxBatida += batida / 4; MUS.batida++;
+    }
+    return;
+  }
+  // melodia: frases com respiro; entre as músicas, silêncio de verdade
+  if (agora < MUS.pausaAte || agora < MUS.proxFrase) return;
+  const frase = novaFrase(m); MUS.contaFrases++;
+  if (MUS.contaFrases % 5 === 0) { MUS.pausaAte = agora + rnd(18, 40); return; }   // pausa longa: o deserto também precisa soar
+  let t = 0;
+  for (const [g, d] of frase) {
+    const dur = d * batida;
+    if (m === 'noite' || m === 'menu') ney(nota(g, 62), t, dur * 0.95, 0.55);
+    else { tocaOud(nota(g, 62), t, rnd(0.6, 0.95)); if (d >= 1.5 && Math.random() < 0.5) tocaOud(nota(g - 7, 62), t + 0.02, 0.4); }   // a nota longa ganha a oitava de baixo
+    t += dur;
+  }
+  if (m === 'dia' && Math.random() < 0.35) tambor('dum', Math.max(0, t - batida), 0.4);
+  MUS.proxFrase = agora + t + batida * rnd(2, 6);
+}
+
+// ---------- ambiente: vento com rajadas, assobio, fogo estalando, bichos da noite ----------
+let ventoG, assobio, assobioF, fogoG;
+function montaAmbiente() {
+  const src = AC.createBufferSource(); src.buffer = marrom; src.loop = true;
+  const fi = AC.createBiquadFilter(); fi.type = 'lowpass'; fi.frequency.value = 420;
+  ventoG = AC.createGain(); ventoG.gain.value = 0;
+  src.connect(fi).connect(ventoG).connect(busAmb); src.start();
+  const s2 = AC.createBufferSource(); s2.buffer = ruido; s2.loop = true;
+  assobioF = AC.createBiquadFilter(); assobioF.type = 'bandpass'; assobioF.frequency.value = 900; assobioF.Q.value = 14;
+  assobio = AC.createGain(); assobio.gain.value = 0;
+  s2.connect(assobioF).connect(assobio).connect(busAmb); s2.start();
+  const s3 = AC.createBufferSource(); s3.buffer = ruido; s3.loop = true;
+  const f3 = AC.createBiquadFilter(); f3.type = 'bandpass'; f3.frequency.value = 600; f3.Q.value = 0.6;
+  fogoG = AC.createGain(); fogoG.gain.value = 0;
+  s3.connect(f3).connect(fogoG).connect(busAmb); s3.start();
+  ligaBordao();
+}
+let rajada = 0, proxGrilo = 0;
+export function ambiente(t, vVento, vFogo, noite = 0) {
+  if (!AC) return;
+  rajada = Math.max(0, Math.min(1, rajada * 0.995 + (Math.random() - 0.5) * 0.02 + (Math.random() < 0.002 ? 0.6 : 0)));
+  const v = vVento * (0.6 + 0.4 * Math.sin(t * 0.23) + rajada);
+  ventoG.gain.setTargetAtTime(v * 2.2, AC.currentTime, 0.4);
+  assobio.gain.setTargetAtTime(v * 0.25 * rajada, AC.currentTime, 0.6);
+  assobioF.frequency.setTargetAtTime(700 + 600 * Math.sin(t * 0.17) + rajada * 400, AC.currentTime, 0.8);
+  fogoG.gain.setTargetAtTime(vFogo * 0.4, AC.currentTime, 0.3);
+  if (vFogo > 0.01 && Math.random() < vFogo * 3) graos({ n: 2, janela: 0.02, f: rnd(1500, 4000), vol: vFogo * 1.6, dest: busAmb });   // estalos
+  if (noite > 0.5 && t > proxGrilo) {   // grilos do deserto: pulsos rápidos e agudos, de longe
+    proxGrilo = t + rnd(0.6, 3);
+    const f = rnd(4200, 5200), pan = rnd(-0.8, 0.8);
+    for (let i = 0; i < 3 + (Math.random() * 4 | 0); i++) onda({ f, dur: 0.025, vol: 0.012 * noite, quando: i * 0.05, dest: busAmb, pan });
+  }
+}

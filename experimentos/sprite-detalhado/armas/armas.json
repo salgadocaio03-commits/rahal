@@ -136,5 +136,22 @@
    150,
    202
   ]
+ },
+ "picareta": {
+  "classe": "clava",
+  "colunas": [
+   "pancada1",
+   "pancada2",
+   "pancada3",
+   "bloqueio"
+  ],
+  "quadro": [
+   300,
+   260
+  ],
+  "pes": [
+   150,
+   202
+  ]
  }
 }

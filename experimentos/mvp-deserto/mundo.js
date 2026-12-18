@@ -8,6 +8,27 @@ export const LUGAR = {
   acampamento: { x: 3850, y: 1480, nome: 'Acampamento' },
   ossada: { x: 1900, y: 2620, nome: 'Ossada' },
   ferrugem: { x: 3560, y: 470, nome: 'Posto da Ferrugem' },
+  pedreira: { x: 3240, y: 250, nome: 'Pedreira' },
+  salina: { x: 560, y: 2720, nome: 'Salina' },
+};
+// Minério, pensado para não sobrar: poucos veios, cada um com carga pequena que volta devagar (por dia de jogo).
+// O ferro fica longe das lojas ou perto de perigo; o cobre, raro, só onde o Rastejante caça ou no canto mais longe;
+// o sal, na salina do sudoeste, longe de tudo. Carregar pesa: a mochila decide quanto vale cada viagem.
+export const VEIOS = [
+  // ferro (carga 4, volta 1 por dia): a pedreira ao norte, perto da Ferrugem; o leste, perto dos bandidos; o oeste, longe
+  ['ferro', 3170, 270], ['ferro', 3330, 215],
+  ['ferro', 4190, 1900], ['ferro', 4290, 1580],
+  ['ferro', 250, 1720], ['ferro', 380, 1960],
+  ['ferro', 3620, 2620],
+  // cobre (carga 3, volta 1 a cada dois dias): dentro do território do Rastejante e no canto nordeste
+  ['cobre', 1640, 2790], ['cobre', 2240, 2560], ['cobre', 4270, 290],
+  // sal (carga 5, volta 2 por dia): a salina
+  ['sal', 420, 2650], ['sal', 640, 2610], ['sal', 500, 2840], ['sal', 760, 2800],
+];
+export const MINERIO = {
+  ferro: { carga: 4, volta: 1, cada: 1, tempo: 2.6, img: 'veio_ferro', vazio: 'veio_vazio', verbo: 'Minerar ferro' },
+  cobre: { carga: 3, volta: 1, cada: 2, tempo: 3.4, img: 'veio_cobre', vazio: 'veio_vazio', verbo: 'Minerar cobre' },
+  sal: { carga: 5, volta: 2, cada: 1, tempo: 1.9, img: 'laje_sal', vazio: 'laje_sal', verbo: 'Cortar sal' },
 };
 export const TRILHAS = [
   [[1400, 1560], [1800, 1420], [2250, 1240], [2600, 1140], [2780, 1150]],
@@ -64,6 +85,9 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   const MONTES = [[700, 1100], [1900, 700], [3300, 800], [2300, 1800], [1100, 2050], [2600, 2400], [3400, 2200], [500, 2500],
     [3980, 1700], [4120, 1200], [2150, 2780], [3000, 520], [420, 320], [1600, 360]]
     .map(([x, y], i) => poe('sucata', x, y, { usa: 'sucata', alcance: 105, n: i, vazioDia: -1, brilho: sorte() * 3 }));
+  // veios de minério e a salina
+  const veios = VEIOS.map(([min, x, y], i) => poe(MINERIO[min].img, x, y, { usa: 'veio', min, n: i, carga: MINERIO[min].carga, alcance: 110 }));
+  for (let k = 0; k < 14; k++) { const a = sorte() * 6.28, d = 60 + sorte() * 260; poe('sal', L.salina.x + Math.cos(a) * d, L.salina.y + Math.sin(a) * d * 0.5, { chao: true }); }
   // pedras, arbustos e sal, espalhados sem cair em cima dos lugares e das trilhas
   const longe = (x, y, d) => coisas.every(c => Math.hypot(c.x - x, c.y - y) > d + (c.raio || 40)) &&
     Object.values(L).every(l => Math.hypot(l.x - x, l.y - y) > 330) &&
@@ -78,7 +102,7 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   const mapa = document.createElement('canvas'); mapa.width = 440; mapa.height = 300;
   const mg = mapa.getContext('2d'); mg.imageSmoothingEnabled = true; mg.drawImage(chao, 0, 0, 440, 300);
   mg.globalCompositeOperation = 'multiply'; mg.fillStyle = '#e8d8b0'; mg.fillRect(0, 0, 440, 300);
-  return { coisas, MONTES, lampioes, fogueira, caixaF, chao, mapa };
+  return { coisas, MONTES, lampioes, fogueira, caixaF, chao, mapa, veios };
 }
 
 function pintaChao(sais, AREIA, SAL) {

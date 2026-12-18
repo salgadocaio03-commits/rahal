@@ -19,6 +19,8 @@ export const ITENS = {
     desc: 'Muito lenta. Quando acerta, derruba quase todo mundo.' },
   arco: { nome: 'Arco curto', tipo: 'arma', classe: 'arco', w: 2, h: 4, kg: 1.0, val: 20, dano: 0.2, vel: 1, alc: 720, fol: 0.08, eq: 0.08,
     desc: 'Segure o golpe para puxar a corda e solte para atirar. Precisa de flechas.' },
+  picareta: { nome: 'Picareta', tipo: 'arma', classe: 'clava', ferramenta: true, w: 1, h: 3, kg: 3.0, val: 22, dano: 0.12, vel: 0.8, alc: 80, arco: 0.25, fol: 0.15, eq: 0.2,
+    desc: 'Para tirar minério da pedra. Basta estar na mochila. Na mão, é uma arma ruim e pesada.' },
   flecha: { nome: 'Flechas', tipo: 'municao', w: 1, h: 2, kg: 0.04, val: 0.5, max: 20, desc: 'Ponta de chapa, pena de urubu. Dá para recolher depois.' },
   // roupas: def = quanto do golpe segura naquela parte; cor = como fica no desenho
   lenco: { nome: 'Lenço de cabeça', tipo: 'roupa', slot: 'cabeca', w: 1, h: 1, kg: 0.1, val: 3, def: 0.03, sol: 0.25, desc: 'Enrolado na cabeça, protege do sol: a sede sobe mais devagar.' },
@@ -41,6 +43,10 @@ export const ITENS = {
   tamaras: { nome: 'Tâmaras', tipo: 'comida', w: 1, h: 1, kg: 0.2, val: 1, max: 8, fome: 0.2, sede: -0.08, desc: 'Doces e molhadas.' },
   trapos: { nome: 'Trapos', tipo: 'cura', w: 1, h: 1, kg: 0.1, val: 2, max: 6, desc: 'Para enfaixar um corte e parar o sangue.' },
   lampiao: { nome: 'Lampião de mão', tipo: 'luz', w: 1, h: 2, kg: 0.8, val: 7, desc: 'Ilumina em volta à noite. Mas quem está no escuro te vê de longe.' },
+  // minério: pesa, empilha, e só vale alguma coisa para quem sabe trabalhar o ferro
+  ferro: { nome: 'Minério de ferro', tipo: 'minerio', w: 1, h: 1, kg: 2.5, val: 5, max: 8, desc: 'Pedra pesada e cor de ferrugem. O Mestre Ruço usa para refinar armas.' },
+  cobre: { nome: 'Minério de cobre', tipo: 'minerio', w: 1, h: 1, kg: 2.0, val: 13, max: 8, desc: 'Pedra verde com pontos alaranjados. Raro. Faz uma arma boa virar rara.' },
+  sal: { nome: 'Bloco de sal', tipo: 'minerio', w: 1, h: 1, kg: 1.5, val: 4, max: 10, desc: 'Sal da salina, cortado em bloco. A Zuleica e a Dona Celeste compram para salgar carne.' },
   ferramentas: { nome: 'Caixa de ferramentas', tipo: 'missao', w: 2, h: 2, kg: 3, val: 0, desc: 'A caixa vermelha da Zuleica. Pesa.' },
   engrenagem: { nome: 'Engrenagem boa', tipo: 'missao', w: 1, h: 1, kg: 0.5, val: 0, desc: 'Inteira, sem dente quebrado. A Dona Celeste precisa de uma.' },
 };
@@ -94,7 +100,7 @@ export const SLOT_NOME = { arma1: 'Mão', arma2: 'Segunda arma', cabeca: 'Cabeç
 export const LOJAS = {
   zuleica: { nome: 'Ônibus do Posto 7', vende: ['pao', 'trapos', 'cantil', 'lampiao', 'flecha', 'lenco', 'jaqueta', 'mochLona', 'faca'] },
   celeste: { nome: 'Barraca da Cisterna', vende: ['tamaras', 'pao', 'carne', 'trapos', 'chapeu'] },
-  ferrugem: { nome: 'Armaria da Ferrugem', vende: ['espada', 'sabre', 'lanca', 'maca', 'arco', 'flecha', 'colete', 'placas', 'calca', 'grevas', 'botas', 'capacete', 'mochCouro'], especial: true },
+  ferrugem: { nome: 'Armaria da Ferrugem', vende: ['picareta', 'espada', 'sabre', 'lanca', 'maca', 'arco', 'flecha', 'colete', 'placas', 'calca', 'grevas', 'botas', 'capacete', 'mochCouro'], especial: true },
 };
 export const preco = id => Math.ceil(ITENS[id].val * (ITENS[id].max ? 1 : 1));
 export const precoVenda = id => Math.max(ITENS[id].val > 0 ? 1 : 0, Math.floor(ITENS[id].val * 0.5));
@@ -207,6 +213,10 @@ const DESENHOS = {
   flecha: ['............mm..', '...........mMm..', '..........dm....', '.........d......', '........d.......', '.......d........', '......d.........', '.....d..........', '..wwd...........', '..ww............', '.w..............'],
   lenco: ['................', '..rrrrrrrrrr....', '.rRRRRRRRRRRr...', '.rRRRRRRRRRRr...', '..rRRRRRRRRr....', '...rRRRRRRr.....', '....rRRRRr......', '.....rRRr.......', '......rr........'],
   chapeu: ['................', '.....bbbbbb.....', '....bBBBBBBb....', '....bBBBBBBb....', '....dddddddd....', '.bbbBBBBBBBBbbb.', 'bBBBBBBBBBBBBBBb', '.bbbbbbbbbbbbbb.'],
+  picareta: ['................', '..MMm.....mmt...', '...mMMmmmmMt....', '.....mMMMMm.....', '......mddm......', '.......d........', '......d.........', '.....d..........', '....d...........', '...d............', '..d.............', '.d..............'],
+  ferro: ['................', '................', '.....kkkkk......', '...kkooOokk.....', '..koOOooktOk....', '..kOoktoOOok....', '..koOOoooOok....', '...kkOOtokk.....', '.....kkkk.......'],
+  cobre: ['................', '......G.........', '.....gGg..G.....', '...k.gGg.gGgk...', '..kmmgggmgGgmk..', '..kmmOmmmmmOmk..', '..kmmmmmOmmmmk..', '...kkmmmmmmkk...', '.....kkkkkk.....'],
+  sal: ['................', '................', '....PPPPPPP.....', '...PwwwwwwwP....', '..PwwwwwwwPp....', '..pPPPPPPPpp....', '..pppppppppp....', '..ppppppppp.....', '................'],
   capacete: ['................', '.......mm.......', '.....oOOOOo.....', '....oOOOOOOo....', '...oOOOmOOOOo...', '...oOOOOOOOOo...', '...oOOOOOmOOo...', '..mmmmmmmmmmmm..', '..mMMMMMMMMMMm..', '...k........k...'],
   colete: ['...cc....cc.....', '..cCCc..cCCc....', '.cCCCCccCCCCc...', '.cCCCCCCCCCCc...', '.cCCCmCCmCCCc...', '.cCCCCCCCCCCc...', '.cCCCmCCmCCCc...', '.cCCCCCCCCCCc...', '.cccccccccccc...'],
   jaqueta: ['..ss......ss....', '.sSSs....sSSs...', 'sSSSSssssSSSSs..', 'sSSSSSSSSSSSSs..', 'sSs.sSSSSs.sSs..', 'sSs.sSSSSs.sSs..', 'sSs.sSSSSs.sSs..', 'sss.sSSSSs.sss..', '....ssssss......'],

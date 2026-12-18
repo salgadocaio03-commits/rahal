@@ -93,6 +93,15 @@ with sync_playwright() as p:
     y0 = e("__mvp.eu.y"); e("__pad.axes[1]=-1"); esp(500); e("__pad.axes[1]=0"); esp(200)
     ok(e("__mvp.eu.y") < y0 - 20, 'analógico do controle anda')
 
+    # ---------- passos presos no chão (sem deslizar) e pegadas ----------
+    e("__mvp.eu.x = 1500; __mvp.eu.y = 1700; __mvp.eu.vx = __mvp.eu.vy = 0")
+    pg.keyboard.down('KeyD'); esp(400)
+    x0, f0 = e("__mvp.eu.x"), e("__mvp.eu.ph"); esp(800)
+    x1, f1 = e("__mvp.eu.x"), e("__mvp.eu.ph"); pg.keyboard.up('KeyD'); esp(300)
+    passada = e("__mvp.PASSADA[2].passo")
+    ok(abs((x1 - x0) / (f1 - f0) - passada) < 1.5, 'a perna anda no ritmo do chão: %.1f px por quadro (o pé apoiado anda %.1f)' % ((x1 - x0) / (f1 - f0), passada))
+    ok(e("__mvp.G.pegadas.length") >= 2, 'os pés deixam pegadas na areia')
+
     # ---------- zoom ----------
     z0 = e("__mvp.TELA.esc"); tecla('KeyX', 200)
     ok(e("__mvp.TELA.esc") == z0 + 1, 'X aproxima (zoom em níveis inteiros)')
@@ -271,13 +280,13 @@ with sync_playwright() as p:
     vai(e("__b0.x") - 70, e("__b0.y"))
     e("__mvp.eu.ang=Math.atan2(70,0); __mvp.comecaGolpe(__mvp.eu,'leve',0)"); esp(500)
     ok(e("!!(__b0.st && __b0.st.gelo)"), 'o sabre gelado deixa o bandido lento')
-    e("__b0.vida=1; __b0.st={}; __b0.estado='atordoado'; __b0.acao={t:0,dur:9}; __mvp.eu.corpo.eq.arma1=__mvp.novaLendaria('brasaViva'); __mvp.eu.estado='livre'; __mvp.eu.acao=null; __mvp.eu.ang=Math.atan2(70,0); __mvp.comecaGolpe(__mvp.eu,'leve',0)")
+    e("__b0.vida=1; __b0.aberto=0; __b0.caido=false; __b0.st={}; __b0.estado='dano'; __b0.acao={t:0,dur:9}; __mvp.eu.corpo.eq.arma1=__mvp.novaLendaria('brasaViva'); __mvp.eu.estado='livre'; __mvp.eu.acao=null; __mvp.eu.ang=Math.atan2(70,0); __mvp.comecaGolpe(__mvp.eu,'leve',0)")
     esp(700); v1 = e("__b0.vida"); esp(1200)
     ok(e("!!(__b0.st && __b0.st.fogo)") or e("__b0.vida") < v1, 'a Brasa Viva põe fogo, que vai queimando')
     ok(e("__b0.vida") < v1, 'o fogo tira vida sem novo golpe')
     pg.screenshot(path=os.path.join(FOTOS, 'fogo.png'))
     # pelas costas: o bandido de ronda, de costas, sem te ver
-    e("(()=>{const m=__mvp,b=__b0; m.bandidos.forEach(o=>{if(o!==b){o.caido=true}}); b.x=b.casa.x; b.y=b.casa.y; Object.assign(b,{vida:1,ia:'ronda',estado:'livre',acao:null,st:{},espera:9,bloqueando:false,blTempo:0,vx:0,vy:0,alvo:{x:b.x,y:b.y-600}}); b.ang=Math.PI; b.dir=4;"
+    e("(()=>{const m=__mvp,b=__b0; m.bandidos.forEach(o=>{if(o!==b){o.caido=true}}); b.x=b.casa.x; b.y=b.casa.y; Object.assign(b,{vida:1,caido:false,aberto:0,ia:'ronda',estado:'livre',acao:null,st:{},espera:9,bloqueando:false,blTempo:0,vx:0,vy:0,alvo:{x:b.x,y:b.y-600}}); b.ang=Math.PI; b.dir=4;"
       " m.eu.corpo.eq.arma1=m.novoItem('espada'); m.eu.trava=null; m.eu.estado='livre'; m.eu.acao=null; m.eu.agachado=true; m.eu.x=b.x; m.eu.y=b.y+50; m.eu.vx=m.eu.vy=0; m.eu.ang=Math.PI; m.cam.x=b.x-480; m.cam.y=b.y-310;})()")
     esp(100)
     print('   antes do golpe pelas costas:', e("[__b0.ia, __mvp.eu.agachado, Math.round(__b0.y-__mvp.eu.y), __mvp.eu.estado, !!__mvp.G.evento, __mvp.G.min/60]"))
@@ -304,6 +313,39 @@ with sync_playwright() as p:
         e("__mvp.guardaIt(__mvp.eu.corpo.grade, __mvp.novoItem('sabre',1,{rar:2,ef:'gelo'}))"); e("__mvp.abrePainel('inventario')"); esp(300)
         pg.screenshot(path=os.path.join(FOTOS, 'raras.png'))
         tecla('Escape', 300)
+
+    # ---------- mineração ----------
+    fecha_tudo()
+    e("__mvp.G.min = 12*60; __mvp.bandidos.forEach(b=>{b.caido=true})")
+    v0 = e("(()=>{const v=__mvp.M.veios.find(v=>v.min==='ferro'); return [v.x, v.y, v.carga, __mvp.M.veios.indexOf(v)]})()")
+    e("__mvp.eu.corpo.grade.l = __mvp.eu.corpo.grade.l.filter(x=>x.it.id==='cantil'); __mvp.eu.corpo.eq.mochila=__mvp.novoItem('mochCouro'); __mvp.eu.corpo.grade.gw=10; __mvp.eu.corpo.grade.gh=6")
+    vai(v0[0], v0[1] + 60)
+    ok('Minerar ferro' in dica() and 'picareta' in dica(), 'perto do veio: "Minerar ferro (precisa de picareta)"')
+    tecla('KeyE', 300)
+    ok(e("__mvp.eu.estado") != 'minera', 'sem picareta não dá para minerar')
+    e("__mvp.guarda(__mvp.eu.corpo.grade, 'picareta', 1); __mvp.eu.fol = 1")
+    vai(v0[0], v0[1] + 60); tecla('KeyE', 300)
+    ok(e("__mvp.eu.estado") == 'minera' and e("__mvp.quadroDe(__mvp.eu)").startswith('pancada'), 'com a picareta, bate na pedra')
+    pg.screenshot(path=os.path.join(FOTOS, 'minerando.png'))
+    for _ in range(40):
+        if e("__mvp.conta(__mvp.eu.corpo.grade,'ferro')") >= 1: break
+        e("__mvp.eu.fol = Math.max(__mvp.eu.fol, 0.5)"); esp(200)
+    ok(e("__mvp.conta(__mvp.eu.corpo.grade,'ferro')") >= 1 and e("__mvp.M.veios[%d].carga" % v0[3]) == v0[2] - 1, 'sai um minério de ferro e o veio diminui')
+    e("__mvp.M.veios[%d].carga = 0; __mvp.eu.estado='livre'; __mvp.eu.acao=null" % v0[3]); esp(200)
+    ok('Minerar' not in dica(), 'veio esgotado não dá mais')
+    e("__mvp.amanhecer(__mvp.G.dia + 1)")
+    ok(e("__mvp.M.veios[%d].carga" % v0[3]) == 1, 'o veio volta devagar com os dias')
+    cob = e("__mvp.M.veios.filter(v=>v.min==='cobre').length"); fer = e("__mvp.M.veios.filter(v=>v.min==='ferro').length")
+    ok(cob < fer, 'cobre é mais raro que ferro (%d veios contra %d)' % (cob, fer))
+    # o Mestre Ruço refina a arma com o minério
+    e("__mvp.guarda(__mvp.eu.corpo.grade,'ferro',5); __mvp.eu.corpo.sucata = 40; __mvp.eu.corpo.eq.arma1 = __mvp.novoItem('espada')")
+    vai(e("__mvp.armeiro.x"), e("__mvp.armeiro.y") + 70); tecla('KeyE', 300); fala_ate_menu()
+    ref = [o for o in opcoes() if o.startswith('Refinar')]
+    ok(bool(ref), 'o Mestre Ruço oferece refinar a arma')
+    if ref:
+        f0 = e("__mvp.conta(__mvp.eu.corpo.grade,'ferro')"); escolhe(ref[0]); fala_ate_menu()
+        ok(e("__mvp.eu.corpo.eq.arma1.rar") == 1 and e("__mvp.conta(__mvp.eu.corpo.grade,'ferro')") == f0 - 3, 'refinar gasta ferro e a espada fica incomum')
+    fecha_tudo()
 
     # ---------- arco ----------
     e("__mvp.eu.corpo.eq.arma1 = __mvp.novoItem('arco'); __mvp.guarda(__mvp.eu.corpo.grade, 'flecha', 10)")
@@ -393,6 +435,7 @@ with sync_playwright() as p:
     ok(abs(e("__mvp.eu.x") - xs) < 2 and e("__mvp.eu.corpo.sucata") != 99, 'carregar volta tudo como estava')
     ok(e("__mvp.eu.corpo.eq.arma1.lend === 'presa' && __mvp.eu.corpo.eq.arma1.rar === 3"), 'a arma lendária volta com o save')
     ok(e("__mvp.eu.corpo.grade.l.some(x=>x.it.id==='faca' && x.it.rar===1)"), 'a raridade das armas na mochila volta com o save')
+    ok(e("JSON.parse(localStorage.getItem('rahal-mvp-espaco1')).veios.length") == e("__mvp.M.veios.length"), 'o save guarda quanto sobrou em cada veio')
     v1 = {'v': 1, 'min': 600, 'dia': 2, 'amanheceu': 2, 'q': {'cantil': 2, 'ferr': 1, 'eng': 0}, 'tentEng': 0, 'esteiraGratis': False, 'caixaPega': False,
           'conversa': {'zuleica': 0, 'celeste': 0}, 'visto': '0' * 330, 'eu': {'x': 1500, 'y': 1600, 'dir': 0, 'vida': 1, 'sangra': 0,
           'need': {'fome': 0.2, 'sede': 0.2, 'sono': 0.2}, 'mochila': {'itens': {'faca': 1, 'cantil': 1, 'pao': 2, 'trapos': 3}, 'agua': 2, 'sucata': 9, 'lampiaoAceso': False}},

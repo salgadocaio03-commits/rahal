@@ -33,6 +33,8 @@ fs.COR.update({
     'lata': '#5e8682', 'lata_clara': '#78a09a', 'vidro': '#2a3a40', 'toldo': '#a8563a', 'toldo2': '#d8c8a0',
     'pano': '#c4b48c', 'jarro': '#a8683e', 'brasa': '#3a2a22', 'osso': '#d8ccb0', 'lona_tenda': '#8a7a5a',
     'pano_azul': '#4e6478', 'tinta_vermelha': '#9a3a2a',
+    'minerio_ferro': '#7a3a26', 'ferro_escuro': '#3c3432', 'malaquita': '#3e8a6a', 'malaquita_clara': '#62b48c',
+    'cobre_nativo': '#c0703a', 'sal_bloco': '#ece6d8', 'sal_sombra': '#c8bea8',
 })
 fs.MANCHAS.update({
     'onibus': (0.035, [(0.0, 'ferrugem'), (0.36, 'ferrugem_clara'), (0.44, 'lata'), (0.66, 'lata_clara')]),
@@ -99,6 +101,64 @@ def sal(raiz):
         d = rnd.uniform(0, 28)
         rocha('s%d' % i, rnd.uniform(3, 6), (math.cos(a) * d, math.sin(a) * d * 0.6, 1), 'sal', raiz,
               (1.4, 1.2, 0.5), 1.0, i)
+
+
+def _veio(raiz, minerio, sem):
+    """Afloramento de rocha com o minério aparecendo nas fendas; sem minério quando esgotado."""
+    rocha('v1', 28, (-4, 6, 12), 'pedra', raiz, (1.35, 1.0, 0.95), 6, sem)
+    rocha('v2', 20, (24, -4, 8), 'pedra_escura', raiz, (1.1, 1.0, 0.9), 5, sem + 1)
+    rocha('v3', 13, (-32, -8, 5), 'pedra', raiz, (1.0, 1.0, 0.8), 3, sem + 2)
+    rocha('v4', 9, (8, -24, 3), 'pedra_escura', raiz, (1.2, 1.0, 0.7), 2, sem + 3)
+    rnd = random.Random(sem * 7)
+    if not minerio:
+        return
+    from mathutils import Vector
+    # o minério fica na superfície das duas pedras maiores, no lado que a câmera vê (frente e cima)
+    pedras = [((-4, 6, 12), (37.8, 28, 26.6)), ((24, -4, 8), (22, 20, 18))]
+    n = 0
+    for (cx, cy, cz), (rx, ry, rz) in pedras:
+        for k in range(9 if rx > 30 else 5):
+            d = Vector((rnd.uniform(-0.9, 0.9), -rnd.uniform(0.35, 1.0), rnd.uniform(0.05, 0.9))).normalized()
+            p = (cx + d.x * rx * 0.9, cy + d.y * ry * 0.9, cz + d.z * rz * 0.9)
+            if minerio == 'ferro':
+                rocha('f%d' % n, rnd.uniform(4, 7), p, 'minerio_ferro' if n % 3 else 'ferro_escuro', raiz, (1.3, 1.0, 0.7), 1.5, n)
+            else:
+                mat = 'cobre_nativo' if n % 4 == 0 else 'malaquita_clara' if n % 2 else 'malaquita'
+                for m in range(3):   # um cacho de três cristais saindo da pedra
+                    dd = (d + Vector((rnd.uniform(-0.35, 0.35), rnd.uniform(-0.2, 0.2), rnd.uniform(-0.1, 0.4)))).normalized()
+                    alt = rnd.uniform(10, 17)
+                    bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=rnd.uniform(3.4, 5.2), radius2=0.6, depth=alt)
+                    o = bpy.context.active_object
+                    q = Vector(p) + dd * alt * 0.45
+                    fs._fim(o, 'c%d_%d' % (n, m), mat if m else 'malaquita_clara', raiz, tuple(q), dd.to_track_quat('Z', 'Y').to_euler(), liso=False)
+            n += 1
+
+
+@peca('veio_ferro', 200, 150, 100, 112, 44, 1.5)
+def veio_ferro(raiz):
+    _veio(raiz, 'ferro', 11)
+
+
+@peca('veio_cobre', 200, 150, 100, 112, 44, 1.5)
+def veio_cobre(raiz):
+    _veio(raiz, 'cobre', 21)
+
+
+@peca('veio_vazio', 200, 150, 100, 112, 44, 1.5)
+def veio_vazio(raiz):
+    _veio(raiz, None, 11)
+
+
+@peca('laje_sal', 160, 110, 80, 80, 30, 1.9)
+def laje_sal(raiz):
+    """Placas de sal empilhadas, rachadas, saindo da crosta branca."""
+    rnd = random.Random(31)
+    for i, (x, y, w, d, h, rz) in enumerate(((-14, 4, 26, 18, 9, 8), (12, -2, 22, 16, 13, -12), (-2, -14, 18, 12, 6, 20),
+                                              (26, 12, 14, 10, 5, 35), (-30, -6, 12, 10, 4, -25))):
+        caixa('laje%d' % i, (w, d, h), (x, y, h / 2), 'sal_bloco' if i % 2 == 0 else 'sal_sombra', raiz, 1.4, rot=(r(rnd.uniform(-6, 6)), r(rnd.uniform(-6, 6)), r(rz)))
+    for i in range(8):
+        a, dd = rnd.uniform(0, 6.28), rnd.uniform(26, 40)
+        rocha('sl%d' % i, rnd.uniform(2, 4), (math.cos(a) * dd, math.sin(a) * dd * 0.6, 1), 'sal', raiz, (1.4, 1.2, 0.5), 1.0, i)
 
 
 @peca('arbusto', 150, 130, 75, 108, 14, 1.7)

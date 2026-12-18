@@ -5,8 +5,8 @@
 // zoom em níveis inteiros, dia e noite, fome, sede e sono, bandidos, o Rastejante, moradores, tarefas e saves.
 // Controle de Xbox, teclado e mouse. Nenhum número na tela durante o jogo (só nos menus e no fps, F3).
 import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=4';
-import { ligaSom, som, ambiente } from './som.js?v=4';
-import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre } from './mundo.js?v=4';
+import { ligaSom, som, ambiente, musica } from './som.js?v=4';
+import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=4';
 import { ITENS, LOJAS, ICONE, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=4';
 import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=4';
 import * as SAVE from './salvar.js?v=4';
@@ -23,6 +23,20 @@ const cen = await fetch('arte/cenario.json?v=4').then(r => r.json());
 const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=4').then(r => r.json());
 const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=4').then(r => r.json());
 const IMG = {}, FOLHA = {}, ARMA_IMG = {};
+// passada: quanto o pé apoiado anda na tela a cada quadro (medido no Blender, por direção). A animação avança pela
+// distância andada, então o pé fica parado no chão em vez de escorregar.
+const PASSADA = (() => {
+  const lado = EXTRAS_INFO.ancoras.direita, med = pre => {   // de lado, o pé anda só na horizontal: é a passada de verdade
+    let mn = 1e9, mx = -1e9;
+    for (let i = 1; i <= 8; i++) for (const k of ['pe', 'pd']) { mn = Math.min(mn, lado[pre + i][k][0]); mx = Math.max(mx, lado[pre + i][k][0]); }
+    return (mx - mn) / 4;
+  };
+  const P = med('passo'), C = med('corre');
+  // a câmera vê o chão achatado pela metade na vertical: a passada na tela muda com a direção
+  return EXTRAS_INFO.linhas.map((l, i) => { const a = i * Math.PI / 4, k = Math.hypot(Math.sin(a), 0.5 * Math.cos(a)); return { passo: P * k, corre: C * k }; });
+})();
+// quadros em que cada pé toca o chão (o pé mais à frente): esquerdo e direito
+const PISA = { pe: 2, pd: 6 };
 const EXTRA = { img: null, info: EXTRAS_INFO, fw: EXTRAS_INFO.quadro[0], fh: EXTRAS_INFO.quadro[1], ox: EXTRAS_INFO.pes[0], oy: EXTRAS_INFO.pes[1],
   col: Object.fromEntries(EXTRAS_INFO.colunas.map((c, i) => [c, i])) };
 await Promise.all([
@@ -163,15 +177,18 @@ const porta = { tipo: 'ponto', x: LUGAR.onibus.x + 196, y: LUGAR.onibus.y + 40, 
 
 // ---------- estado ----------
 const G = {
-  lendas: {}, lento: 0, flash: 0,
+  lendas: {}, lento: 0, flash: 0, pegadas: [], kick: { x: 0, y: 0 },
   modo: 'inicio', t: 0, min: 7 * 60, dia: 1, amanheceu: 1, fala: null, menu: null, evento: null, parada: 0,
   q: { cantil: 0, ferr: 0, eng: 0, chefe: 0 }, tentEng: 0, esteiraGratis: false, caixaPega: false, conversa: { zuleica: 0, celeste: 0, armeiro: 0 },
   avisou: {}, poeira: [], sangue: [], brilhos: [], areiaVento: [], flechas: [], noChao: [], faiscas: [], visto: new Uint8Array(GW * GH), espaco: 0, lojas: {},
 };
 const cam = { x: 0, y: 0 };
+// chão de sal: perto das crostas brancas e na salina (os passos estalam e as pegadas ficam claras)
+let SAIS = null;
+const noSal = (x, y) => (SAIS || (SAIS = M.coisas.filter(c => c.nome === 'sal' || c.nome === 'laje_sal'))).some(s => Math.abs(s.x - x) < 70 && Math.abs(s.y - y) < 38);
 const naTela = c => c.x > cam.x - 200 && c.x < cam.x + VW + 200 && c.y > cam.y - 100 && c.y < cam.y + VH + 300;
 for (let i = 0; i < 50; i++) G.areiaVento.push({ x: R() * 2000, y: R() * 1200, v: entre(90, 190), c: entre(6, 16) });
-const OPC = Object.assign({ calor: true, tremor: true, vibrar: true, fps: false }, JSON.parse(localStorage.getItem('rahal-mvp-opcoes') || '{}'));
+const OPC = Object.assign({ calor: true, tremor: true, vibrar: true, fps: false, musica: true }, JSON.parse(localStorage.getItem('rahal-mvp-opcoes') || '{}'));
 const guardaOpc = () => localStorage.setItem('rahal-mvp-opcoes', JSON.stringify(OPC));
 $('fps').classList.toggle('on', OPC.fps);
 
@@ -182,6 +199,7 @@ function novoJogo() {
   Object.assign(G, { min: 7 * 60, dia: 1, amanheceu: 1, q: { cantil: 0, ferr: 0, eng: 0, chefe: 0 }, tentEng: 0, esteiraGratis: false, caixaPega: false,
     conversa: { zuleica: 0, celeste: 0, armeiro: 0 }, avisou: {}, sangue: [], flechas: [], noChao: [], visto: new Uint8Array(GW * GH), espaco: 0, lendas: {}, lento: 0 });
   escondePresa();
+  for (const v of M.veios) v.carga = MINERIO[v.min].carga;
   for (const m of M.MONTES) m.vazioDia = -1;
   for (const b of bandidos) levanta(b);
   M.caixaF.oculto = false;
@@ -248,6 +266,21 @@ const GOLPES = {
   },
 };
 const armaDe = f => arma(f.corpo);
+const pesoDe = ar => clamp((ar.kg || 0.6) / 3.4, 0.15, 1);
+// o golpe deixa um rastro no ar: o caminho da ponta da arma durante a parte que acerta
+function rastro(f, a, k0, k1) {
+  if (!naTela(f)) return;
+  const ar = armaDe(f), alc = ar.alc * (a.g.alc || 1), q = a.g.q[0];
+  const k = clamp((k0 - a.g.ativo[0]) / (a.g.ativo[1] - a.g.ativo[0]), 0, 1);
+  let off = 0, h = 95, r = alc * 0.72;
+  if (q.startsWith('golpe')) off = 1.1 - k * 2.2;            // corte da direita para a esquerda
+  else if (q.startsWith('corteb')) off = -1.1 + k * 2.2;     // e de volta
+  else if (q.startsWith('forte') || q.startsWith('pancada')) { h = 175 - k * 120; r = alc * (0.45 + k * 0.4); }   // por cima, descendo
+  else if (q.startsWith('estoca')) { r = 30 + k * alc * 0.85; h = 90; }   // estocada: a ponta vai reto
+  const an = f.ang + off;
+  a.rastro = a.rastro || [];
+  a.rastro.push({ x: f.x + Math.sin(an) * r, y: f.y - h + Math.cos(an) * r * 0.62, t: 0 });
+}
 function comecaGolpe(f, tipo, n = 0) {
   const a = armaDe(f);
   if (f.caido || f.estado === 'atordoado' || f.estado === 'dano') return false;
@@ -260,6 +293,7 @@ function comecaGolpe(f, tipo, n = 0) {
   if (f === eu) { if (eu.agachado) eu.furtivo = 0.6; eu.agachado = false; }   // golpe saindo do agachado: ainda não te notaram
   const o = f.trava || f.alvoLuta;
   if (o) { f.ang = angDe(o.x - f.x, o.y - f.y); f.dir = dirDe(f.ang); }
+  if (f.inimigo && naTela(f)) G.brilhos.push({ x: f.x + Math.sin(f.ang) * 18, y: f.y - 150, t: 0, v: 0.35, aviso: tipo === 'forte' });
   return true;
 }
 function comecaArco(f) {
@@ -277,7 +311,7 @@ function soltaFlecha(f) {
   if (o) { const t = dist(f, o) / 640; a = angDe(o.x + o.vx * t - f.x, o.y + o.vy * t - f.y); }
   const v = 460 + p * 320;
   G.flechas.push({ x: f.x + Math.sin(a) * 30, y: f.y + Math.cos(a) * 30 / 1.6, vx: Math.sin(a) * v, vy: Math.cos(a) * v / 1.6, dono: f, dano: armaDe(f).dano * (0.5 + p * 0.8), ef: armaDe(f).ef, vida: 1.3 });
-  som.vento_golpe();
+  som.vento_golpe(0.2);
 }
 // quadro da folha de cada um
 function quadroDe(p) {
@@ -293,6 +327,7 @@ function quadroDe(p) {
   if (p.estado === 'solta') return 'arco2';
   if (p.estado === 'rola' && a) return 'rola' + (1 + Math.min(3, Math.floor(a.t / a.dur * 4)));
   if (p.estado === 'cata' || p.estado === 'enfaixa') return 'agachado';
+  if (p.estado === 'minera' && a) { const k = (a.t % 0.75) / 0.75; return k < 0.5 ? 'pancada1' : k < 0.68 ? 'pancada2' : 'pancada3'; }
   if (p.bloqueando) return 'bloqueio';
   if (p.agachado) return 'agachado';
   if (p.anda) return (p.correndo ? 'corre' : 'passo') + (1 + Math.floor(p.ph) % 8);
@@ -326,7 +361,9 @@ function recebe(o, at, dano, forte, ar, ux, uy, flecha = false) {
     }
     const custo = dano * (ar.classe === 'clava' ? 4 : 2.6) * (forte ? 1.4 : 1);
     o.fol -= custo; o.folPausa = 0.9;
-    som.bloqueio(); faisca(o.x - ux * 16, o.y - 95, '#ffe8a0', 8); G.parada = Math.max(G.parada, 0.05);
+    som.bloqueio(pesoDe(ar)); faisca(o.x - ux * 16, o.y - 95, '#ffe8a0', 8 + pesoDe(ar) * 8); G.parada = Math.max(G.parada, 0.05 + pesoDe(ar) * 0.04);
+    o.vx += ux * 60 * (0.5 + pesoDe(ar)); o.vy += uy * 40 * (0.5 + pesoDe(ar));
+    if (o === eu || at === eu) chuta(ux * 2, uy * 1.4);
     if (o.fol < 0) { o.fol = 0; o.estado = 'atordoado'; o.bloqueando = false; o.acao = { t: 0, dur: 1.0 }; o.aberto = 1; som.quebra(); if (o === eu) aviso('A guarda quebrou!', 1.5); }
     else if (ar.classe === 'clava' && !flecha) o.vida -= dano * 0.12;
     if (!flecha && at.estado === 'golpe' && !forte) { at.vx -= ux * 140; at.vy -= uy * 140 / 1.6; }   // o golpe bate e volta
@@ -342,15 +379,22 @@ function recebe(o, at, dano, forte, ar, ux, uy, flecha = false) {
   o.vida -= dano / (o.vidaMax || 1);
   if (ar.classe !== 'clava') o.sangra = clamp(o.sangra + (forte ? 0.28 : 0.15) * (1 - defesa(o.corpo, parte)), 0, 1);
   o.equil -= (ar.eq || 0.1) * (forte ? 1.8 : 1) * (critico ? 3 : 1);
-  const emp = forte ? 220 : 120;
+  const peso = pesoDe(ar), emp = (forte ? 240 : 130) * (0.6 + peso * 0.8) * (critico ? 1.4 : 1);
   o.vx += ux * emp; o.vy += uy * emp / 1.6;
+  if (emp > 190) { const a0 = o.ang; o.ang = angDe(-ux, -uy); arrasta(o, 0.8); o.ang = a0; }   // empurrado: os pés riscam a areia
   const superArmadura = o.estado === 'golpe' && o.acao && (o.acao.tipo === 'forte' || o.chefe) && o.equil > 0;
   if (o.equil <= 0) { o.equil = o.equilMax; o.estado = 'atordoado'; o.bloqueando = false; o.acao = { t: 0, dur: 0.85 }; o.aberto = 0.85; }
   else if (!superArmadura) { o.estado = 'dano'; o.bloqueando = false; o.acao = { t: 0, dur: forte ? 0.4 : 0.24 }; }
-  som.acerto(); G.parada = Math.max(G.parada, critico ? 0.16 : forte ? 0.1 : 0.055);
-  for (let i = 0; i < (forte || critico ? 12 : 7); i++) G.poeira.push({ x: o.x + entre(-8, 8), y: o.y - entre(60, 110), vx: ux * entre(30, 120), vy: entre(-80, 10), t: 0, v: entre(0.3, 0.6), tam: 2, c: [150, 30, 24], cai: true });
+  if (critico) som.critico(); else som.acerto(peso, ar.classe !== 'clava');
+  G.parada = Math.max(G.parada, critico ? 0.2 : forte ? 0.1 + peso * 0.06 : 0.05 + peso * 0.05);
+  // sangue: voa na direção do golpe e fica na areia onde cai
+  const nS = (critico ? 22 : forte ? 14 : 8) * (ar.classe === 'clava' ? 0.5 : 1);
+  for (let i = 0; i < nS; i++) G.poeira.push({ x: o.x + entre(-8, 8), y: o.y - entre(70, 110), vx: ux * entre(60, 220) + entre(-40, 40), vy: uy * entre(20, 90) - entre(60, 160), t: 0, v: 1.2, tam: 1 + (R() * 3 | 0), c: R() < 0.7 ? [150, 30, 24] : [110, 20, 16], cai: true, chao: o.y + uy * entre(10, 50) + entre(-6, 6) });
   faisca(o.x - ux * 10, o.y - 95, '#fff', critico ? 14 : 6);
+  if (ar.classe === 'clava') for (let i = 0; i < 6; i++) G.poeira.push({ x: o.x + entre(-10, 10), y: o.y - entre(60, 100), vx: ux * entre(40, 120), vy: entre(-60, 0), t: 0, v: entre(0.3, 0.5), tam: 2, c: AREIA[4] });
+  if (o === eu || at === eu) { const k = (critico ? 2 : 1) * (3 + peso * 6) * (o === eu ? 1.3 : 1); chuta(ux * k, uy * k * 0.7); }
   if (o === eu) { G.tremor = forte ? 0.3 : 0.18; vibra(forte ? 0.8 : 0.5, 120); }
+  else if (at === eu) vibra(0.2 + peso * 0.4, 60 + peso * 60);
   if (ar.ef && o.vida > 0) { aplicaEfeito(o, ar.ef, forte || critico); faisca(o.x, o.y - 100, EFEITOS[ar.ef].cor, 8); }
   if (o.chefe && !o.furia && o.vida > 0 && o.vida < 0.5) furiaDoChefe(o);
   if (o.vida <= 0) derruba(o, at);
@@ -394,11 +438,13 @@ function cartaz(titulo, sub) {
   $('cartazTitulo').textContent = titulo; $('cartazSub').textContent = sub || '';
   $('cartaz').classList.remove('on'); void $('cartaz').offsetWidth; $('cartaz').classList.add('on');
 }
+function chuta(x, y) { if (!OPC.tremor) return; G.kick.x = clamp(G.kick.x + x, -14, 14); G.kick.y = clamp(G.kick.y + y, -10, 10); }
 function faisca(x, y, c, n) { for (let i = 0; i < n; i++) G.faiscas.push({ x, y, vx: entre(-160, 160), vy: entre(-160, 80), t: 0, v: entre(0.12, 0.28), c }); }
 function derruba(o, por) {
   o.vida = 0; o.caido = true; o.acao = null; o.estado = 'livre'; o.bloqueando = false; o.vx = o.vy = 0;
   if (o === eu) { som.desmaio(); comecaEvento('nocaute', { por: por && por.inimigo ? 'bandido' : 'corpo' }); return; }
   som.grito(); o.ia = 'caido'; o.viu = 0; o.st = {};
+  setTimeout(() => { if (naTela(o)) { som.acerto(0.9, false); for (let i = 0; i < 16; i++) G.poeira.push({ x: o.x + entre(-40, 40), y: o.y + entre(-6, 6), vx: entre(-90, 90), vy: entre(-60, -10), t: 0, v: entre(0.5, 0.9), tam: 2 + (R() * 3 | 0), c: AREIA[3 + (R() < 0.5 ? 1 : 0)] }); } }, 180);
   if (o.chefe || bandidos.every(b => b.caido)) G.lento = 0.9;   // câmera lenta no último golpe
   if (eu.trava === o) eu.trava = null;
   if (o.chefe && G.q.chefe === 1) { G.q.chefe = 2; aviso('O Brasa caiu. O Mestre Ruço vai querer saber.', 4); }
@@ -428,8 +474,18 @@ function passoLutador(f, dt) {
     const k = a.t / a.dur;
     if (k < a.g.ativo[1]) { const v = a.g.passo * (1 - k / a.g.ativo[1]) * (1 + a.carga * 0.3); f.vx = Math.sin(f.ang) * v; f.vy = Math.cos(f.ang) * v / 1.6; }
     else { f.vx *= Math.pow(0.001, dt); f.vy *= Math.pow(0.001, dt); }
-    if (k >= a.g.ativo[0] && k <= a.g.ativo[1]) acerta(f);
-    if (k >= a.g.ativo[0] && !a.zuniu) { a.zuniu = 1; som.vento_golpe(); }
+    if (k >= a.g.ativo[0] && k <= a.g.ativo[1]) { acerta(f); rastro(f, a, k); }
+    if (a.rastro) for (const p of a.rastro) p.t += dt;
+    if (k >= a.g.ativo[0] && !a.zuniu) {
+      a.zuniu = 1; const ar = armaDe(f), peso = pesoDe(ar);
+      if (!G.lento || f === eu || naTela(f)) som.vento_golpe(peso);
+      if (a.tipo === 'forte') arrasta(f, 0.6 + peso);
+      if (a.tipo === 'forte' && ar.classe === 'clava' && naTela(f)) {   // a pancada pesada bate no chão: poeira em roda
+        const px = f.x + Math.sin(f.ang) * ar.alc * 0.7, py = f.y + Math.cos(f.ang) * ar.alc * 0.4;
+        for (let i = 0; i < 18; i++) { const an = i / 18 * 6.283; G.poeira.push({ x: px, y: py, vx: Math.cos(an) * entre(60, 140), vy: Math.sin(an) * entre(25, 60) - 20, t: 0, v: entre(0.4, 0.7), tam: 2 + (R() * 3 | 0), c: AREIA[3 + (R() < 0.5 ? 1 : 0)] }); }
+        if (Math.hypot(f.x - eu.x, f.y - eu.y) < 500) { G.tremor = Math.max(G.tremor, 0.14); chuta(Math.sin(f.ang) * 2, 3); }
+      }
+    }
     if (f.buffer && k >= 0.78) {   // golpe guardado: emenda no combo
       const b = f.buffer; f.buffer = null;
       const set = GOLPES[armaDe(f).classe];
@@ -495,7 +551,35 @@ function move(f, dt) {
   const v = Math.hypot(f.vx, f.vy / 0.78);
   f.anda = f.estado === 'livre' && v > 14;
   f.correndo = f.anda && v > 130;
-  if (f.anda) f.ph += dt * v / (f.correndo ? 12 : 8.6);
+  const antes = Math.floor(f.ph) % 8;
+  if (f.anda) {
+    const p = PASSADA[f.dir] || { passo: 14, corre: 22 }; f.ph += dt * Math.hypot(f.vx, f.vy) / (f.correndo ? p.corre : p.passo);
+    const col = Math.floor(f.ph) % 8;
+    if (col !== antes) for (const pe of ['pe', 'pd']) if (col === PISA[pe]) pisa(f, pe, col);
+  }
+  // freada da corrida: a areia espirra para a frente
+  if (f.correu > 0.25 && v < 50 && f.estado === 'livre') { arrasta(f, 1); f.correu = 0; }
+  f.correu = f.correndo ? (f.correu || 0) + dt : Math.max(0, (f.correu || 0) - dt * 3);
+}
+// um pé toca a areia: pegada, poeira e som (o pé fica onde o Blender diz que ele está naquele quadro)
+function pisa(f, pe, col) {
+  if (f.oculto || !naTela(f)) return;
+  const a = EXTRAS_INFO.ancoras[EXTRAS_INFO.linhas[f.dir]][(f.correndo ? 'corre' : 'passo') + (col + 1)];
+  const x = f.x + a[pe][0], y = f.y + Math.max(-6, a[pe][1]) * 0.3;
+  const sal = noSal(x, y);
+  G.pegadas.push({ x, y, t: 0, ang: f.ang, sal });
+  if (G.pegadas.length > 340) G.pegadas.shift();
+  const n = f.correndo ? 7 : f.agachado ? 1 : 3, cor = sal ? [228, 226, 214] : AREIA[3 + (R() < 0.4 ? 1 : 0)];
+  for (let i = 0; i < n; i++) G.poeira.push({ x: x + entre(-6, 6), y: y - 1, vx: entre(-24, 24) - f.vx * (f.correndo ? 0.35 : 0.12), vy: entre(-30, -6), t: 0, v: entre(0.35, 0.7), tam: 1 + (R() * (f.correndo ? 3 : 2) | 0), c: cor });
+  if (f === eu && !eu.agachado) som.passo(f.correndo, sal);
+  else if (f !== eu && Math.hypot(f.x - eu.x, f.y - eu.y) < 420) som.passo(f.correndo, sal, 0.35);
+}
+// arrastar os pés (freada, golpe com avanço): um leque de areia na frente
+function arrasta(f, forca) {
+  if (!naTela(f)) return;
+  const fx = Math.sin(f.ang), fy = Math.cos(f.ang);
+  for (let i = 0; i < 9 * forca; i++) G.poeira.push({ x: f.x + fx * 14 + entre(-8, 8), y: f.y + fy * 6, vx: fx * entre(40, 120) + entre(-30, 30), vy: fy * entre(20, 60) - entre(10, 50), t: 0, v: entre(0.35, 0.75), tam: 1 + (R() * 3 | 0), c: AREIA[3 + (R() < 0.5 ? 1 : 0)] });
+  G.pegadas.push({ x: f.x + fx * 8, y: f.y + fy * 4, t: 0, ang: f.ang, risco: true });
 }
 
 // ---------- bandidos: rodeiam, esperam a hora, fazem combo, bloqueiam, rolam, atiram e fogem ----------
@@ -609,7 +693,7 @@ const TERRITORIO = 1050;
 function passoBicho(dt) {
   const B = BICHO, O = LUGAR.ossada;
   const dentro = Math.hypot(eu.x - O.x, (eu.y - O.y) * 1.3) < TERRITORIO && !eu.caido;
-  const vib = !dentro ? 0 : eu.correndo ? 1 : eu.estado === 'rola' ? 0.8 : eu.anda && !eu.agachado ? 0.35 : 0;
+  const vib = !dentro ? 0 : eu.correndo ? 1 : eu.estado === 'minera' ? 0.9 : eu.estado === 'rola' ? 0.8 : eu.anda && !eu.agachado ? 0.35 : 0;
   if (dentro && !G.avisou.bicho) { G.avisou.bicho = 1; aviso('A areia aqui treme de vez em quando. Melhor não correr.', 4); }
   B.ronco -= dt;
   if (B.estado === 'dorme') {
@@ -691,6 +775,11 @@ function passoMoradores(dt) {
 }
 
 // ---------- coisas no chão (o que você larga e as flechas que erram) ----------
+// um barulho no mundo: bandidos por perto vão ver de onde veio
+function barulho(x, y, raio) {
+  for (const b of bandidos) if (!b.caido && b.ia === 'ronda' && Math.hypot(b.x - x, b.y - y) < raio) { b.alvo = { x: x + entre(-60, 60), y: y + entre(30, 70) }; b.espera = 6; }
+  G.barulho = { x, y, t: 0.4 };
+}
 function largaChao(id, q = 1, it = null, x = eu.x + entre(-20, 20), y = eu.y + entre(4, 20)) {
   const unico = it && (it.rar || !ITENS[id].max);
   const junto = !unico && G.noChao.find(c => c.id === id && !c.it && ITENS[id].max && Math.hypot(c.x - x, c.y - y) < 40);
@@ -699,7 +788,7 @@ function largaChao(id, q = 1, it = null, x = eu.x + entre(-20, 20), y = eu.y + e
 // ---------- o que dá para fazer por perto ----------
 function interativos() {
   const l = [];
-  for (const c of M.coisas) if (c.usa && !c.oculto && !(c.usa === 'sucata' && c.vazioDia >= 0)) l.push(c);
+  for (const c of M.coisas) if (c.usa && !c.oculto && !(c.usa === 'sucata' && c.vazioDia >= 0) && !(c.usa === 'veio' && c.carga <= 0)) l.push(c);
   for (const n of [zuleica, celeste, armeiro, ...guardas]) if (!n.oculto) l.push(n);
   if (zuleica.oculto) l.push(porta);
   for (const b of bandidos) if (b.caido && !b.revistado) l.push({ x: b.x, y: b.y, usa: 'revistar', alcance: 95, ref: b });
@@ -720,6 +809,7 @@ function textoDica(c) {
     case 'poco': return encher ? 'Beber e encher o cantil' : 'Beber água do poço';
     case 'torneira': return encher ? 'Beber e encher o cantil' : 'Beber água da torneira';
     case 'sucata': return 'Catar sucata';
+    case 'veio': return MINERIO[c.min].verbo + (tem(eu.corpo, 'picareta') ? '' : ' (precisa de picareta)');
     case 'esteira': return 'Dormir na esteira';
     case 'ferramentas': return 'Pegar a caixa de ferramentas';
     case 'zuleica': return 'Falar com a Zuleica';
@@ -739,6 +829,12 @@ function usa(c) {
     const encheu = tem(corpo, 'cantil') && corpo.agua < 4; if (encheu) corpo.agua = 4;
     aviso(encheu ? 'Você bebe e enche o cantil até a boca.' : 'Você bebe até a garganta parar de arder.');
   } else if (c.usa === 'sucata') { eu.estado = 'cata'; eu.acao = { c, t: 0, dur: 1.5 }; eu.vx = eu.vy = 0; }
+  else if (c.usa === 'veio') {
+    if (!tem(corpo, 'picareta')) { som.nao(); aviso('Sem picareta, só dá para arranhar a pedra. O Mestre Ruço, na Ferrugem, vende uma.', 3.5); return; }
+    if (eu.fol < 0.15) { som.nao(); aviso('Cansado demais para bater na pedra. Respire um pouco.', 2); return; }
+    eu.estado = 'minera'; eu.acao = { c, t: 0, batida: 0, prox: 0.55 }; eu.vx = eu.vy = 0; eu.agachado = false;
+    if (!G.avisou.minera) { G.avisou.minera = 1; aviso('Batendo na pedra. O barulho vai longe, e o minério pesa na mochila.', 3.5); }
+  }
   else if (c.usa === 'esteira') dormirNaEsteira();
   else if (c.usa === 'ferramentas') {
     if (guarda(corpo.grade, 'ferramentas', 1) > 0) { aviso('Não cabe na mochila. Abra espaço.'); return; }
@@ -848,6 +944,31 @@ function falaCeleste() {
     { txt: 'Até mais', f: () => {} },
   ]));
 }
+// a oficina do Mestre Ruço: o minério vira arma melhor (é para isso que ele serve)
+const REFINO = [
+  { de: 0, ferro: 3, cobre: 0, sucata: 8, txt: 'Refinar a arma da mão (3 de ferro e 8 de sucata)' },
+  { de: 1, ferro: 3, cobre: 2, sucata: 20, txt: 'Refinar para rara (3 de ferro, 2 de cobre e 20 de sucata)' },
+];
+function oficina() {
+  const corpo = eu.corpo, it = corpo.eq.arma1, op = [];
+  const r = it && !ITENS[it.id].ferramenta && !it.lend && REFINO.find(x => x.de === (it.rar || 0));
+  if (r) op.push({ txt: r.txt, f: () => {
+    if (conta(corpo.grade, 'ferro') < r.ferro || conta(corpo.grade, 'cobre') < r.cobre || corpo.sucata < r.sucata) {
+      som.nao(); abreFala('Mestre Ruço', [r.cobre ? 'Para rara eu preciso de cobre. Tem veio verde perto da ossada... se tiver coragem.' : 'Sem ferro não tem refino. Minério de ferro, das pedras cor de ferrugem.', 'E sucata, claro. Carvão não cai do céu.']); return;
+    }
+    tira(corpo.grade, 'ferro', r.ferro); tira(corpo.grade, 'cobre', r.cobre); corpo.sucata -= r.sucata;
+    it.rar = (it.rar || 0) + 1;
+    if (it.rar === 2) { const efs = Object.keys(EFEITOS); it.ef = efs[R() * efs.length | 0]; }
+    som.forja(); G.flash = 0.25;
+    abreFala('Mestre Ruço', it.rar === 2 ? ['Fogo, martelo, água. Pronto.', 'Saiu ' + nomeIt(it).toLowerCase() + '. Esse ferro tem humor próprio.'] : ['Fogo, martelo, água. Pronto.', 'Mais fio, mais peso no lugar certo. Agora é ' + nomeIt(it).toLowerCase() + ' de verdade.']);
+  } });
+  if (conta(corpo.grade, 'ferro') >= 1) op.push({ txt: 'Fazer flechas (1 de ferro dá 8 flechas)', f: () => {
+    tira(corpo.grade, 'ferro', 1); const sobra = guarda(corpo.grade, 'flecha', 8);
+    if (sobra) largaChao('flecha', sobra); som.forja();
+    abreFala('Mestre Ruço', ['Oito pontas. Pena de urubu é por minha conta.']);
+  } });
+  return op;
+}
 function falaArmeiro() {
   const q = G.q, corpo = eu.corpo, lin = [];
   if (q.chefe === 0) { lin.push('Andarilho com faca de cozinha. Que coragem.', 'Tem um chefe de bandido no leste, o Brasa, com uma maça de ferro que era minha. Derruba ele e eu te pago bem.'); q.chefe = 1; novaTarefa('O Brasa'); }
@@ -860,6 +981,7 @@ function falaArmeiro() {
       abreFala('Mestre Ruço', ['Ha! Bem feito para ele. Toma, vinte e cinco pedaços, como combinado.', 'E pode ficar com a maça, se achou. Eu já fiz outra melhor.']);
     } },
     { txt: 'Negociar', f: () => abreLoja('ferrugem') },
+    ...oficina(),
     { txt: 'Conversar', f: () => prosa('armeiro', 'Mestre Ruço', falaArmeiro) },
     { txt: 'Até mais', f: () => {} },
   ]));
@@ -1051,6 +1173,7 @@ function abreOpcoes(sel = 0) {
     liga('calor', 'Ar tremendo de calor', 'Perto do meio-dia, o longe ondula. Desligue se incomodar.'),
     liga('tremor', 'Tela tremendo', 'A tela treme quando você leva um golpe ou quando o chão estremece.'),
     liga('vibrar', 'Vibração do controle', 'O controle vibra nos golpes e no tremor da areia.'),
+    liga('musica', 'Música', 'Alaúde, flauta e tambor, compostos na hora. O vento e os passos continuam.'),
     liga('fps', 'Contador de fps', 'Mostra no canto quantos quadros por segundo o jogo está desenhando.'),
     { txt: 'Voltar', f: () => abrePausa(6) },
   ], aoVoltar: () => abrePausa(6) });
@@ -1077,7 +1200,7 @@ const desCorpo = s => ({ grade: desGrade(s.grade), eq: Object.fromEntries(Object
 function dadosSave() {
   return {
     min: G.min, dia: G.dia, amanheceu: G.amanheceu, q: G.q, tentEng: G.tentEng, esteiraGratis: G.esteiraGratis, caixaPega: G.caixaPega,
-    conversa: G.conversa, visto: Array.from(G.visto).join(''), noChao: G.noChao.map(c => ({ id: c.id, q: c.q, x: c.x, y: c.y, ...(c.it ? { it: serIt(c.it), brilha: !!c.brilha } : {}) })), lendas: G.lendas,
+    conversa: G.conversa, visto: Array.from(G.visto).join(''), noChao: G.noChao.map(c => ({ id: c.id, q: c.q, x: c.x, y: c.y, ...(c.it ? { it: serIt(c.it), brilha: !!c.brilha } : {}) })), lendas: G.lendas, veios: M.veios.map(v => v.carga),
     eu: { x: eu.x, y: eu.y, dir: eu.dir, vida: eu.vida, sangra: eu.sangra, need: eu.need, corpo: serCorpo(eu.corpo) },
     montes: M.MONTES.map(m => m.vazioDia),
     bandidos: bandidos.map(b => ({ x: b.x, y: b.y, vida: b.vida, caido: b.caido, revistado: b.revistado, furia: !!b.furia, arma: b.corpo.eq.arma1 ? serIt(b.corpo.eq.arma1) : null })),
@@ -1088,6 +1211,7 @@ function aplicaSave(d) {
   Object.assign(G, { min: d.min, dia: d.dia, amanheceu: d.amanheceu, q: Object.assign({ chefe: 0 }, d.q), tentEng: d.tentEng, esteiraGratis: d.esteiraGratis,
     caixaPega: d.caixaPega, conversa: Object.assign({ armeiro: 0 }, d.conversa), noChao: (d.noChao || []).map(c => ({ ...c, ...(c.it ? { it: desIt(c.it) } : {}) })), lendas: { ...(d.lendas || {}) } });
   escondePresa();
+  M.veios.forEach((v, k) => { v.carga = d.veios && d.veios[k] !== undefined ? d.veios[k] : MINERIO[v.min].carga; });
   G.visto = Uint8Array.from(d.visto, ch => +ch);
   Object.assign(eu, { x: d.eu.x, y: d.eu.y, dir: d.eu.dir, ang: d.eu.dir * Math.PI / 4, vida: d.eu.vida, sangra: d.eu.sangra, need: d.eu.need, corpo: desCorpo(d.eu.corpo), caido: false, acao: null, estado: 'livre' });
   d.montes.forEach((v, i) => { if (M.MONTES[i]) M.MONTES[i].vazioDia = v; });
@@ -1102,6 +1226,7 @@ function carregaEspaco(n) {
   $('inicio').classList.remove('on'); aviso('Jogo carregado.', 2);
 }
 function telaInicio() {
+  musica('menu', OPC.musica);
   G.modo = 'inicio'; $('inicio').classList.add('on');
   const ult = SAVE.ultimo(), temSave = [1, 2, 3].some(n => SAVE.le(n));
   abreMenu({ titulo: '', tipo: 'inicio', opcoes: [
@@ -1178,6 +1303,7 @@ function amanhecer(dia = G.dia) {
   G.amanheceu = dia;
   for (const m of M.MONTES) if (m.vazioDia >= 0 && m.vazioDia < G.dia) m.vazioDia = -1;
   for (const b of bandidos) if (b.caido) levanta(b);
+  for (const v of M.veios) { const m = MINERIO[v.min]; if (dia % m.cada === 0) v.carga = Math.min(m.carga, v.carga + m.volta); }
   abasteceLojas();
 }
 
@@ -1238,12 +1364,35 @@ function passoJogador(dt) {
   }
   const forca = Math.min(1, Math.hypot(mx, my));
   // catar e enfaixar levam um tempo, agachado; andar cancela
-  if ((eu.estado === 'cata' || eu.estado === 'enfaixa') && forca > 0.1) { eu.estado = 'livre'; eu.acao = null; }
+  if ((eu.estado === 'cata' || eu.estado === 'enfaixa' || eu.estado === 'minera') && forca > 0.1) { eu.estado = 'livre'; eu.acao = null; }
   if (eu.estado === 'cata') {
     const a = eu.acao; a.t += dt;
     if (Math.floor(a.t * 6) !== Math.floor((a.t - dt) * 6)) { som.cata(); G.poeira.push({ x: a.c.x + entre(-30, 30), y: a.c.y - entre(10, 40), vx: entre(-40, 40), vy: entre(-60, -20), t: 0, v: 0.6, tam: 2, c: [120, 70, 40] }); }
     eu.ang = angDe(a.c.x - eu.x, a.c.y - eu.y); eu.dir = dirDe(eu.ang);
     if (a.t >= a.dur) { eu.estado = 'livre'; eu.acao = null; catou(a.c); }
+  } else if (eu.estado === 'minera') {
+    const a = eu.acao, c = a.c, m = MINERIO[c.min];
+    eu.ang = angDe(c.x - eu.x, c.y - eu.y); eu.dir = dirDe(eu.ang);
+    a.t += dt;
+    if (a.t >= a.prox) {   // a picareta bate: lascas, faísca, tremor, barulho que vai longe
+      a.prox += 0.75; a.batida++;
+      eu.fol -= 0.055; eu.folPausa = 0.6;
+      const bx = c.x + entre(-20, 20), by = c.y - entre(30, 60), cor = c.min === 'cobre' ? [98, 180, 140] : c.min === 'sal' ? [236, 230, 216] : [122, 58, 38];
+      for (let i = 0; i < 8; i++) G.poeira.push({ x: bx, y: by, vx: entre(-110, 110), vy: entre(-170, -40), t: 0, v: entre(0.35, 0.7), tam: 1 + (R() * 3 | 0), c: i % 2 ? cor : [150, 134, 112], cai: true });
+      if (c.min !== 'sal') faisca(bx, by, '#fff2c0', 4);
+      som.picareta(c.min); G.tremor = Math.max(G.tremor, 0.08); vibra(0.25, 50);
+      barulho(c.x, c.y, c.min === 'sal' ? 380 : 620);
+      if (a.t >= m.tempo) {   // saiu um pedaço
+        a.t = 0; a.prox = 0.55;
+        if (guarda(corpo.grade, c.min, 1) > 0) { eu.estado = 'livre'; eu.acao = null; som.nao(); aviso('A mochila não tem lugar para mais minério.', 2.5); }
+        else {
+          c.carga--; som.achou();
+          G.brilhos.push({ x: c.x, y: c.y - 60, t: 0, v: 0.6 });
+          if (c.carga <= 0) { eu.estado = 'livre'; eu.acao = null; aviso(c.min === 'sal' ? 'A laje acabou. O sal volta a crescer com os dias.' : 'O veio acabou. Leva dias para a pedra mostrar mais.', 3); }
+        }
+      }
+      if (eu.estado === 'minera' && eu.fol < 0.08) { eu.estado = 'livre'; eu.acao = null; aviso('Sem fôlego para mais uma batida.', 2); }
+    }
   } else if (eu.estado === 'enfaixa') {
     const a = eu.acao; a.t += dt;
     if (a.t >= a.dur) { eu.estado = 'livre'; eu.acao = null; tira(corpo.grade, 'trapos'); eu.sangra = 0; eu.vida = Math.min(1, eu.vida + 0.1); som.enfaixa(); aviso('Você aperta o pano no corte. O sangue para.', 2.5); }
@@ -1271,15 +1420,7 @@ function passoJogador(dt) {
     }
     if (corre) { eu.fol = Math.max(0, eu.fol - (corpo.eq.pes && corpo.eq.pes.id === 'botas' ? 0.13 : 0.17) * dt); eu.folPausa = 0.4; }
   }
-  const antes = Math.floor(eu.ph) % 8;
   move(eu, dt);
-  if (eu.anda) {
-    const col = Math.floor(eu.ph) % 8;
-    if (col !== antes && (col === 0 || col === 4) && !eu.agachado) {
-      som.passo();
-      for (let i = 0; i < (eu.correndo ? 6 : 3); i++) G.poeira.push({ x: eu.x + entre(-10, 10), y: eu.y - 2, vx: entre(-30, 30) - eu.vx * 0.15, vy: entre(-26, -8), t: 0, v: entre(0.45, 0.8), tam: 2 + (R() * 3 | 0), c: AREIA[3 + (R() < 0.4 ? 1 : 0)] });
-    }
-  }
   // usar o que está perto
   const perto = pertoDe();
   if (perto && A.usar() && eu.estado === 'livre') usa(perto);
@@ -1335,20 +1476,29 @@ function passo(dt) {
   efeitos(dt);
 }
 function efeitos(dt) {
-  for (const p of G.poeira) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.cai ? 260 : 30) * dt; }
+  for (const p of G.poeira) {
+    p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.cai ? 260 : 30) * dt;
+    if (p.chao && p.y >= p.chao && p.vy > 0) { G.sangue.push({ x: p.x, y: p.chao, t: 0, tam: p.tam }); p.t = p.v; }
+  }
+  if (G.sangue.length > 360) G.sangue.splice(0, G.sangue.length - 360);
   G.poeira = G.poeira.filter(p => p.t < p.v);
   for (const f of G.faiscas) { f.t += dt; f.x += f.vx * dt; f.y += f.vy * dt; }
   G.faiscas = G.faiscas.filter(f => f.t < f.v);
   for (const b of G.brilhos) b.t += dt;
   G.brilhos = G.brilhos.filter(b => b.t < b.v);
   for (const s of G.sangue) s.t += dt;
+  for (const p of G.pegadas) p.t += dt;
+  while (G.pegadas.length && G.pegadas[0].t > 70) G.pegadas.shift();
   if (G.sangue.length && G.sangue[0].t > 40) G.sangue.shift();
   const claro = escuridao() < 0.5;
   for (const m of M.MONTES) if (m.vazioDia < 0 && claro) { m.brilho -= dt; if (m.brilho < 0) { m.brilho = entre(1.5, 4); G.brilhos.push({ x: m.x + entre(-30, 30), y: m.y - entre(20, 50), t: 0, v: 0.5 }); } }
   for (const a of G.areiaVento) { a.x += a.v * dt; a.y += a.v * 0.12 * dt; if (a.x > 2000) { a.x -= 2000; a.y = R() * 1200; } if (a.y > 1200) a.y -= 1200; }
   G.tremor = Math.max(0, (G.tremor || 0) - dt);
+  const mola = Math.pow(0.0004, dt); G.kick.x *= mola; G.kick.y *= mola;
   const df = Math.hypot(eu.x - M.fogueira.x, eu.y - M.fogueira.y);
-  ambiente(G.t, 0.03 + 0.02 * (1 - escuridao()), clamp(1 - df / 500, 0, 1) * 0.05);
+  ambiente(G.t, 0.03 + 0.02 * (1 - escuridao()), clamp(1 - df / 500, 0, 1) * 0.05, escuridao());
+  const brigando = bandidos.filter(b => !b.caido && b.ia === 'luta' && Math.hypot(b.x - eu.x, b.y - eu.y) < 900);
+  musica(brigando.some(b => b.chefe) ? 'chefe' : brigando.length ? 'luta' : escuridao() > 0.55 ? 'noite' : 'dia', OPC.musica);
   // câmera: segue com folga para onde você anda; com mira travada, fica entre você e o alvo
   let cx = eu.x + eu.vx * 0.35, cy = eu.y - 40 + eu.vy * 0.35;
   if (eu.trava) { cx = eu.x * 0.65 + eu.trava.x * 0.35; cy = (eu.y - 40) * 0.65 + (eu.trava.y - 40) * 0.35; }
@@ -1386,7 +1536,7 @@ function desenhaPessoa(p) {
   const linha = p.caido ? 0 : p.dir, bob = p.agachado && p.anda ? (Math.floor(p.ph * 2) % 2) : 0;
   const x = Math.round(p.x), y = Math.round(p.y) - bob;
   g.drawImage(img, col * F.fw, linha * F.fh, F.fw, F.fh, x - F.ox, y - F.oy, F.fw, F.fh);
-  const id = p.corpo && armaId(p.corpo), AI = id && ARMA_IMG[id], naMao = AI && AI.col[q] !== undefined && !p.caido;
+  const id = p.estado === 'minera' ? 'picareta' : p.corpo && armaId(p.corpo), AI = id && ARMA_IMG[id], naMao = AI && AI.col[q] !== undefined && !p.caido;
   if (naMao) g.drawImage(AI.img, AI.col[q] * AI.fw, linha * AI.fh, AI.fw, AI.fh, x - AI.ox, y - AI.oy, AI.fw, AI.fh);
   if (p.corpo) desenhaExtras(g, p.corpo, q, linha, x, y, naMao);
   g.globalAlpha = 1; g.filter = 'none';
@@ -1431,11 +1581,22 @@ function desenhaChao(ox, oy) {
   }
 }
 function desenha() {
-  const tr = G.tremor && OPC.tremor ? Math.round((R() - 0.5) * 6 * G.tremor / 0.3) : 0;
-  const ox = Math.round(cam.x) + tr, oy = Math.round(cam.y);
+  const tr = G.tremor && OPC.tremor ? (R() - 0.5) * 6 * G.tremor / 0.3 : 0, tv = G.tremor && OPC.tremor ? (R() - 0.5) * 4 * G.tremor / 0.3 : 0;
+  const ox = Math.round(cam.x + tr + G.kick.x), oy = Math.round(cam.y + tv + G.kick.y);
   desenhaChao(ox, oy);
   g.save(); g.translate(-ox, -oy);
   const visivel = c => c.x > ox - 420 && c.x < ox + VW + 420 && c.y > oy - 60 && c.y < oy + VH + 340;
+  for (const p of G.pegadas) {
+    if (!visivel(p)) continue;
+    const k = 1 - p.t / 70, x = Math.round(p.x), y = Math.round(p.y);
+    g.globalAlpha = 0.5 * k;
+    g.fillStyle = p.sal ? '#a8a294' : `rgb(${AREIA[0].join(',')})`;
+    if (p.risco) { const dx = Math.round(Math.sin(p.ang) * 5); g.fillRect(x - 2 - Math.min(0, dx), y, Math.abs(dx) + 4, 2); }
+    else { g.fillRect(x - 2, y - 1, 4, 3); g.fillRect(x - 1, y - 2, 2, 1); }
+    g.globalAlpha = 0.35 * k; g.fillStyle = p.sal ? '#ffffff' : `rgb(${AREIA[4].join(',')})`;
+    if (!p.risco) g.fillRect(x - 2 - Math.round(Math.sin(p.ang) * 2), y + 2, 4, 1);
+  }
+  g.globalAlpha = 1;
   for (const s of G.sangue) { g.fillStyle = s.t < 6 ? '#7a1a12' : '#6a2a1a'; g.fillRect(Math.round(s.x), Math.round(s.y), s.tam + 1, s.tam); }
   for (const c of M.coisas) if (visivel(c) && c.tipo === 'peca') {
     if (c.chao) g.drawImage(c.img, c.x - c.ox, c.y - c.oy);
@@ -1452,9 +1613,10 @@ function desenha() {
   lista.sort((a, b) => a.y - b.y);
   for (const c of lista) {
     if (c.folha) { desenhaPessoa(c); continue; }
-    const apagado = c.usa === 'sucata' && c.vazioDia >= 0;
+    const apagado = c.usa === 'sucata' && c.vazioDia >= 0 || c.usa === 'veio' && c.min === 'sal' && c.carga <= 0;
     if (apagado) { g.globalAlpha = 0.75; g.filter = 'saturate(.5) brightness(.9)'; }
-    g.drawImage(c.img, c.x - c.ox, c.y - c.oy);
+    const im = c.usa === 'veio' && c.carga <= 0 ? IMG[MINERIO[c.min].vazio] : c.img;
+    g.drawImage(im, c.x - c.ox, c.y - c.oy);
     g.globalAlpha = 1; g.filter = 'none';
     if (c.fogo) desenhaFogo(c);
   }
@@ -1465,15 +1627,25 @@ function desenha() {
     g.fillStyle = '#d8d8d0'; g.fillRect(x + Math.round(ux * 3) - 1, y + Math.round(uy * 3) - 1, 3, 3);
   }
   for (const p of G.poeira) { g.globalAlpha = 1 - p.t / p.v; g.fillStyle = `rgb(${p.c.join(',')})`; g.fillRect(Math.round(p.x), Math.round(p.y), p.tam, p.tam); }
+  for (const p of gente) if (p.estado === 'golpe' && p.acao && p.acao.rastro && p.acao.rastro.length > 1 && naTela(p)) {
+    const pts = p.acao.rastro, ar = armaDe(p), cor = ar.ef ? EFEITOS[ar.ef].cor : '#fff4dc';
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i], k = 1 - b.t / 0.16;
+      if (k <= 0) continue;
+      g.globalAlpha = k * 0.75; g.strokeStyle = cor; g.lineWidth = Math.max(1, Math.round(1 + 3 * k * (i / pts.length)));
+      g.beginPath(); g.moveTo(Math.round(a.x), Math.round(a.y)); g.lineTo(Math.round(b.x), Math.round(b.y)); g.stroke();
+    }
+  }
+  g.globalAlpha = 1;
   for (const f of G.faiscas) { g.globalAlpha = 1 - f.t / f.v; g.fillStyle = f.c; g.fillRect(Math.round(f.x), Math.round(f.y), 2, 2); }
   g.globalAlpha = 1;
   for (const b of G.brilhos) {
     const k = 1 - Math.abs(b.t / b.v * 2 - 1), x = Math.round(b.x), y = Math.round(b.y), n = Math.round(1 + k * 3);
     g.fillStyle = '#fff6d8'; g.fillRect(x, y - n, 1, n * 2 + 1); g.fillRect(x - n, y, n * 2 + 1, 1);
-    g.fillStyle = '#ffd860'; g.fillRect(x - 1, y - 1, 3, 3); g.fillStyle = '#ffffff'; g.fillRect(x, y, 1, 1);
+    g.fillStyle = b.aviso ? '#ff7a4a' : '#ffd860'; g.fillRect(x - 1, y - 1, 3, 3); g.fillStyle = '#ffffff'; g.fillRect(x, y, 1, 1);
   }
-  if (eu.estado === 'cata' || eu.estado === 'enfaixa') {
-    const a = eu.acao, k = a.t / a.dur, x = a.c ? a.c.x : eu.x, y = (a.c ? a.c.y : eu.y) - (a.c ? 110 : 190);
+  if (eu.estado === 'cata' || eu.estado === 'enfaixa' || eu.estado === 'minera') {
+    const a = eu.acao, k = eu.estado === 'minera' ? a.t / MINERIO[a.c.min].tempo : a.t / a.dur, x = a.c ? a.c.x : eu.x, y = (a.c ? a.c.y : eu.y) - (a.c ? 110 : 190);
     g.lineWidth = 4; g.strokeStyle = 'rgba(30, 18, 10, .7)'; g.beginPath(); g.arc(x, y, 13, 0, 6.283); g.stroke();
     g.strokeStyle = '#e2b33a'; g.beginPath(); g.arc(x, y, 13, -1.571, -1.571 + k * 6.283); g.stroke();
   }
@@ -1626,4 +1798,4 @@ requestAnimationFrame(laco);
   setTimeout(um, 300);
 }
 window.__mvp = { eu, G, M, bandidos, zuleica, celeste, armeiro, guardas, cam, LUGAR, SAVE, dadosSave, passaTempo, usaItem, abreLoja, abrePausa, pertoDe, escuridao,
-  comecaEvento, amanhecer, BICHO, passoBicho, OPC, TELA, mudaZoom, PN, abrePainel: aba => abrePainel(ctxPainel, aba), ITENS, guarda, tem, conta, novoItem, quadroDe, comecaGolpe, sorteia, nomeIt, novaLendaria, guardaIt, EXTRA };
+  comecaEvento, amanhecer, BICHO, passoBicho, OPC, TELA, mudaZoom, PN, abrePainel: aba => abrePainel(ctxPainel, aba), ITENS, guarda, tem, conta, novoItem, quadroDe, comecaGolpe, sorteia, nomeIt, novaLendaria, guardaIt, EXTRA, PASSADA, MINERIO, oficina };

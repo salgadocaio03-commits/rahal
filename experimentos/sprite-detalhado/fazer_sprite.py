@@ -48,8 +48,8 @@ QUADROS = (['parado'] + ['passo%d' % (i + 1) for i in range(NPASSOS)] + ['corre%
             'bloqueio', 'dano', 'caido', 'agachado',
             'rola1', 'rola2', 'rola3', 'rola4'])        # rolamento
 # armas: desenhadas numa camada à parte, por cima do corpo (o corpo esconde a parte que fica atrás dele)
-ARMAS = ['faca', 'espada', 'sabre', 'lanca', 'porrete', 'maca', 'arco']
-CLASSE = {'faca': 'lamina', 'espada': 'lamina', 'sabre': 'lamina', 'lanca': 'lanca', 'porrete': 'clava', 'maca': 'clava', 'arco': 'arco'}
+ARMAS = ['faca', 'espada', 'sabre', 'lanca', 'porrete', 'maca', 'arco', 'picareta']
+CLASSE = {'faca': 'lamina', 'espada': 'lamina', 'sabre': 'lamina', 'lanca': 'lanca', 'porrete': 'clava', 'maca': 'clava', 'arco': 'arco', 'picareta': 'clava'}
 QUADROS_CLASSE = {
     'lamina': ['golpe1', 'golpe2', 'golpe3', 'golpe4', 'corteb1', 'corteb2', 'corteb3', 'forte1', 'forte2', 'forte3', 'bloqueio'],
     'lanca': ['estoca1', 'estoca2', 'estoca3', 'bloqueio'],
@@ -360,7 +360,7 @@ def montar_armas(J):
     AR = J['armas'] = {}
 
     # inclinação da empunhadura: a lâmina segue o antebraço em vez de sair em ângulo reto do punho
-    ANG = {'faca': 50, 'espada': 62, 'sabre': 62, 'lanca': 84, 'porrete': 48, 'maca': 48}
+    ANG = {'faca': 50, 'espada': 62, 'sabre': 62, 'lanca': 84, 'porrete': 48, 'maca': 48, 'picareta': 48}
 
     def nova(nome, mao='dir'):
         a = vazio('arma_' + nome, (0, -1, -6.5), J['punho_' + mao], (r(ANG.get(nome, 0)), 0, 0))
@@ -409,6 +409,15 @@ def montar_armas(J):
         c = bpy.context.active_object
         rot = Vector(d).normalized().to_track_quat('Z', 'Y').to_euler()
         _fim(c, 'maca_espinho%d' % k, 'arma_metal', a, tuple(Vector((0, -30, 0)) + Vector(d).normalized() * 8), rot, liso=False)
+    # picareta: cabo de madeira e cabeça de ferro com duas pontas, presa com tira de couro
+    a = nova('picareta')
+    tubo('pic_cabo', 1.9, 2.2, 40, (0, 7, 0), 'arma_madeira', a, rot=(r(-90), 0, 0), lados=8)
+    caixa('pic_amarra', (5, 4, 5), (0, -30, 0), 'arma_couro', a, 0.6)
+    for sx in (-1, 1):
+        bpy.ops.mesh.primitive_cone_add(vertices=5, radius1=2.8, radius2=0.3, depth=17)
+        o = bpy.context.active_object
+        _fim(o, 'pic_ponta%d' % sx, 'arma_metal' if sx > 0 else 'arma_escuro', a, (0, -31.5, sx * 8.5), (r(0 if sx > 0 else 180), 0, 0), liso=False)
+        o.scale = (1, 0.7, 1)
     # arco na mão esquerda: corpo, corda solta e corda puxada com a flecha
     a = nova('arco', 'esq')
     for s in (-1, 1):
@@ -425,7 +434,7 @@ def montar_armas(J):
 
 
 EXTRAS_CABECA = ['chapeu', 'lenco', 'capacete']
-EXTRAS_COSTAS = ['espada', 'sabre', 'lanca', 'porrete', 'maca', 'arco']
+EXTRAS_COSTAS = ['espada', 'sabre', 'lanca', 'porrete', 'maca', 'arco', 'picareta']
 EXTRAS = EXTRAS_CABECA + ['costas_' + a for a in EXTRAS_COSTAS]
 
 
@@ -473,6 +482,7 @@ def montar_extras(J):
         'espada': ((9, 31, 46), (-62, 0, 34)), 'sabre': ((9, 31, 46), (-62, 0, 34)),
         'lanca': ((-6, 31, 30), (-70, 0, -22)), 'porrete': ((-10, 30, 44), (-60, 0, -32)),
         'maca': ((-10, 30, 44), (-60, 0, -32)), 'arco': ((0, 30, 28), (0, r(0), 90)),
+        'picareta': ((10, 30, 42), (-60, 0, 30)),
     }
     for nome in EXTRAS_COSTAS:
         loc, rot = lugar[nome]
@@ -510,7 +520,8 @@ def ancoras():
     sc = bpy.context.scene
     bpy.context.view_layer.update()
     out = {}
-    for nome, obj, desloc in (('cab', 'cabeca', (0, 0, 0)), ('cos', 'tronco', (0, 28, 30))):
+    for nome, obj, desloc in (('cab', 'cabeca', (0, 0, 0)), ('cos', 'tronco', (0, 28, 30)),
+                              ('pe', 'tornozelo_esq', (0, -4, -8)), ('pd', 'tornozelo_dir', (0, -4, -8))):
         o = bpy.data.objects[obj]
         p = o.matrix_world @ Vector(desloc)
         v = world_to_camera_view(sc, sc.camera, p)
@@ -1016,7 +1027,7 @@ def main():
             enquadra(FWA, FHA, OXA, OYA)
             posiciona('parado', ang)
             cabelos = [o for o in bpy.data.objects if o.name == 'calota' or o.name.startswith('mecha')]
-            for ci, nome in enumerate(EXTRAS):
+            for ci, nome in enumerate(EXTRAS if '--so-ancoras' not in sys.argv else []):
                 for o in cabelos:
                     o.hide_render = nome in EXTRAS_CABECA
                 EX[nome].scale = (1, 1, 1)
@@ -1032,7 +1043,8 @@ def main():
     if '--extras' in sys.argv:
         pasta = os.path.join(os.path.dirname(saida), 'armas')
         os.makedirs(pasta, exist_ok=True)
-        Image.fromarray(FOLHA_EX).save(os.path.join(pasta, 'extras.png'))
+        if '--so-ancoras' not in sys.argv:
+            Image.fromarray(FOLHA_EX).save(os.path.join(pasta, 'extras.png'))
         EXTRAS_INFO.update({'colunas': EXTRAS, 'linhas': [d[0] for d in DIRS], 'quadro': [FWA, FHA], 'pes': [OXA, OYA]})
         with open(os.path.join(pasta, 'extras.json'), 'w') as f:
             json.dump(EXTRAS_INFO, f)

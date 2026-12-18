@@ -13,7 +13,34 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
   Ruço e dois guardas), trilhas com lampiões e 14 montes de sucata.
 - **Dia e noite:** 1 segundo = 1 minuto. Cor do céu por hora, noite escura com a luz dos lampiões, da fogueira e do
   seu lampião de mão. Sol e lua num arco no canto mostram a hora sem número. Ar tremendo de calor perto do meio-dia.
-- **Andar mais solto:** o andarilho acelera e para de leve, corre com quadros próprios de corrida e rola no chão.
+- **Andar com peso:** o ritmo das pernas segue a distância andada (a passada foi medida no Blender, para cada direção),
+  então o pé apoiado fica parado no chão em vez de escorregar. Cada passo deixa pegada (o vento apaga em pouco mais de
+  um minuto), levanta areia e range; no sal, estala e a pegada fica clara. Frear a corrida espirra areia para a frente.
+- **Golpes com impacto:** o peso da arma muda tudo: o zunido, o som do acerto, quanto o outro é empurrado, a parada no
+  impacto e o tranco da câmera. O golpe deixa um rastro no ar (com a cor do efeito, nas armas raras), o sangue voa
+  na direção do golpe e fica na areia onde cai, a pancada forte de clava levanta poeira em roda, quem cai levanta
+  poeira com um baque. O bandido dá um brilho na arma quando começa um golpe (laranja no golpe forte): é a hora de
+  aparar.
+- **Mineração (pensada para não sobrar):**
+
+  | Minério | Veios | Carga | Volta | Peso | Vale | Onde |
+  |---|---|---|---|---|---|---|
+  | Ferro | 7 | 4 | 1 por dia | 2,5 kg | 5 | Pedreira (norte, perto da Ferrugem), leste (perto dos bandidos), oeste (longe de tudo) |
+  | Cobre | 3 | 3 | 1 a cada 2 dias | 2 kg | 13 | Dentro do território do Rastejante e no canto nordeste |
+  | Sal | 4 lajes | 5 | 2 por dia | 1,5 kg | 4 | A Salina, no sudoeste |
+
+  Precisa de picareta (o Mestre Ruço vende). Cada pedaço leva umas batidas, gasta fôlego e faz barulho: bandidos de
+  ronda vêm ver, e perto da ossada o Rastejante sente. O peso limita cada viagem. A venda rende metade do valor, então
+  minerar tudo num dia dá mais ou menos o mesmo que catar todos os montes de sucata: é outra fonte, não uma mina de
+  ouro. O minério serve na oficina do Mestre Ruço: refinar a arma da mão (Comum para Incomum: 3 de ferro e 8 de
+  sucata; Incomum para Rara, com um efeito sorteado: 3 de ferro, 2 de cobre e 20 de sucata) e fazer flechas
+  (1 de ferro dá 8).
+- **Música e som:** tudo sintetizado na hora, sem arquivo. Alaúde dedilhado de dia, flauta de bambu à noite, os dois
+  numa escala do deserto (hijaz em ré), com frases que respiram e silêncios longos entre elas; na luta entra o
+  tambor de moldura (ritmo maqsum), e com o Brasa, um ritmo mais pesado com um bordão grave. Efeitos em camadas: a
+  areia range nos passos, a lâmina corta com chiado, o metal do bloqueio soa como metal de verdade, a picareta bate
+  diferente no ferro, no cobre e no sal. Vento com rajadas e assobio, fogo estalando, grilos à noite. A música tem
+  um interruptor nas Opções.
 - **Zoom:** quatro níveis inteiros (a arte continua nítida). No controle, LT e RT; no zoom mais longe, o RT abre o mapa.
 - **Luta no estilo Dark Souls:** cada golpe gasta fôlego e, depois de começado, vai até o fim. Apertar de novo na hora
   certa emenda o combo, e o golpe forte carrega se você segurar. Bloquear gasta fôlego e, se acabar, a guarda quebra.
@@ -74,6 +101,7 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
 | Zoom | X e Z, ou a roda do mouse | LT e RT |
 | Menu do personagem | Tab ou I | Select |
 | Mapa | M | RT no zoom mais longe |
+| Minerar (com picareta na mochila) | E perto do veio | Y perto do veio |
 | Pausa | Esc | Start |
 | Contador de fps | F3 | |
 
