@@ -4,7 +4,7 @@
 > vídeos (Secagem, Torre, Cidade Branca, fogueira) e o símbolo da Guilda. **Este lote tem só o que falta.**
 >
 > **Para o Muse:** este documento tem tudo o que você precisa para gerar as artes do jogo **Rahal**, sozinho, uma
-> depois da outra. Leia primeiro as partes 1 e 2 (o mundo e o estilo). Depois gere cada item da parte 3 em diante,
+> depois da outra. Leia primeiro as partes 1 e 2 (o mundo e o estilo). Depois gere cada item da parte 4 em diante,
 > **na ordem**, usando o texto em inglês de cada um (o "Prompt") e o formato pedido. Dê a cada imagem o **nome de
 > arquivo** indicado. Mantenha o mesmo estilo em todas, como se fossem do mesmo livro de arte.
 > Quando terminar um bloco, mostre as imagens com os nomes. Se tiver que escolher entre duas versões, guarde as duas
