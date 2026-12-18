@@ -2,14 +2,14 @@
 // Luta no estilo Dark Souls: golpes com peso (mas rápidos), fôlego para tudo, rolamento com instante invulnerável,
 // bloqueio que gasta fôlego, aparo no tempo certo, equilíbrio que quebra, travar a mira, golpe carregado e arco.
 // Mochila em grade no estilo Kenshi, roupas que mudam o desenho, armas que aparecem na mão, menu do personagem,
-// zoom em níveis inteiros, dia e noite, fome, sede e sono, bandidos, o Rastejante, moradores, tarefas e saves.
+// zoom em níveis inteiros, dia e noite, fome, sede e sono, bandidos, moradores, tarefas e saves.
 // Controle de Xbox, teclado e mouse. Nenhum número na tela durante o jogo (só nos menus e no fps, F3).
-import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=24';
-import { ligaSom, som as somBase, ambiente, musica, lado, estadoMusica } from './som.js?v=24';
-import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=24';
-import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=24';
-import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=24';
-import * as SAVE from './salvar.js?v=24';
+import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=25';
+import { ligaSom, som as somBase, ambiente, musica, lado, estadoMusica } from './som.js?v=25';
+import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=25';
+import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=25';
+import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=25';
+import * as SAVE from './salvar.js?v=25';
 
 const $ = id => document.getElementById(id);
 const DEV = location.hash.includes('dev');
@@ -22,9 +22,9 @@ const som = new Proxy(somBase, { get: (o, k) => k === 'em' ? x => { lado(camRef 
 // ---------- arte ----------
 async function carrega(src) { const i = new Image(); i.src = src; await i.decode(); return i; }
 const FOLHAS = { andarilho: '../sprite-detalhado/folha', zuleica: 'arte/zuleica', celeste: 'arte/celeste', bandido: 'arte/bandido', calango: 'arte/calango' };
-const cen = await fetch('arte/cenario.json?v=24').then(r => r.json());
-const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=24').then(r => r.json());
-const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=24').then(r => r.json());
+const cen = await fetch('arte/cenario.json?v=25').then(r => r.json());
+const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=25').then(r => r.json());
+const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=25').then(r => r.json());
 const IMG = {}, FOLHA = {}, ARMA_IMG = {};
 // passada: quanto o pé apoiado anda na tela a cada quadro (medido no Blender, por direção). A animação avança pela
 // distância andada, então o pé fica parado no chão em vez de escorregar.
@@ -43,14 +43,14 @@ const PISA = { pe: 2, pd: 6 };
 const EXTRA = { img: null, info: EXTRAS_INFO, fw: EXTRAS_INFO.quadro[0], fh: EXTRAS_INFO.quadro[1], ox: EXTRAS_INFO.pes[0], oy: EXTRAS_INFO.pes[1],
   col: Object.fromEntries(EXTRAS_INFO.colunas.map((c, i) => [c, i])) };
 await Promise.all([
-  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=24').then(i => (IMG[n] = i))),
+  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=25').then(i => (IMG[n] = i))),
   ...Object.entries(FOLHAS).map(async ([n, cam]) => {
-    const [info, img] = await Promise.all([fetch(cam + '.json?v=24').then(r => r.json()), carrega(cam + '.png?v=24')]);
+    const [info, img] = await Promise.all([fetch(cam + '.json?v=25').then(r => r.json()), carrega(cam + '.png?v=25')]);
     FOLHA[n] = { img, info, fw: info.quadro[0], fh: info.quadro[1], ox: info.pes[0], oy: info.pes[1], col: Object.fromEntries(info.colunas.map((c, i) => [c, i])) };
   }),
-  carrega('../sprite-detalhado/armas/extras.png?v=24').then(i => (EXTRA.img = i)),
+  carrega('../sprite-detalhado/armas/extras.png?v=25').then(i => (EXTRA.img = i)),
   ...Object.entries(ARMAS_INFO).map(async ([n, inf]) => {
-    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=24');
+    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=25');
     ARMA_IMG[n] = { img, fw: inf.quadro[0], fh: inf.quadro[1], ox: inf.pes[0], oy: inf.pes[1], col: Object.fromEntries(inf.colunas.map((c, i) => [c, i])) };
   }),
 ]);
@@ -228,7 +228,7 @@ function novoJogo() {
   abasteceLojas();
   cam.x = eu.x - VW / 2; cam.y = eu.y - VH / 2;
 }
-// a Presa do Rastejante fica no meio da ossada, até alguém ter coragem de ir buscar
+// a Presa da Ossada fica no meio dos ossos, até alguém ir buscar
 function escondePresa() {
   if (G.lendas.presa || G.noChao.some(c => c.it && c.it.lend === 'presa')) return;
   G.noChao.push({ id: 'lanca', q: 1, x: LUGAR.ossada.x + 30, y: LUGAR.ossada.y + 40, it: novaLendaria('presa'), brilha: true });
@@ -897,77 +897,6 @@ function desenhaCalango(c) {
   g.drawImage(F.img, F.col[q] * F.fw, c.dir * F.fh, F.fw, F.fh, Math.round(c.x) - F.ox, Math.round(c.y) - F.oy, F.fw, F.fh);
 }
 
-// ---------- o Rastejante, debaixo da areia perto da ossada ----------
-const BICHO = { x: LUGAR.ossada.x, y: LUGAR.ossada.y, estado: 'dorme', t: 0, perdido: 0, rastro: null, bote: 0, ronco: 0 };
-const TERRITORIO = 1050;
-function passoBicho(dt) {
-  const B = BICHO, O = LUGAR.ossada;
-  const dentro = Math.hypot(eu.x - O.x, (eu.y - O.y) * 1.3) < TERRITORIO && !eu.caido;
-  const vib = !dentro ? 0 : eu.correndo ? 1 : eu.estado === 'minera' ? 0.9 : eu.estado === 'rola' ? 0.8 : eu.anda && !eu.agachado ? 0.35 : 0;
-  if (dentro && !G.avisou.bicho) { G.avisou.bicho = 1; aviso('A areia aqui treme de vez em quando. Melhor não correr.', 4); }
-  B.ronco -= dt;
-  if (B.estado === 'dorme') {
-    const dx = O.x - B.x, dy = O.y - B.y, d = Math.hypot(dx, dy);
-    if (d > 5) { B.x += dx / d * 60 * dt; B.y += dy / d * 60 * dt; }
-    if (vib && R() < vib * 0.9 * dt) {
-      B.estado = 'caca'; B.perdido = 0; B.rastro = { x: eu.x, y: eu.y };
-      if (Math.hypot(B.x - eu.x, B.y - eu.y) < 400) { const a = R() * 6.28; B.x = eu.x + Math.cos(a) * 650; B.y = eu.y + Math.sin(a) * 400; }
-      som.ronco(); G.tremor = 0.35;
-      if (!G.avisou.bichoViu) { G.avisou.bichoViu = 1; aviso('O chão treme. Algo grande vem por baixo da areia. Fique parado ou fuja da ossada!', 4.5); }
-    }
-    return;
-  }
-  if (B.estado === 'caca') {
-    if (vib) { B.rastro = { x: eu.x, y: eu.y }; B.perdido = 0; } else B.perdido += dt;
-    if (!dentro || B.perdido > 4) { B.estado = 'dorme'; if (dentro) aviso('O tremor passa. Ele perdeu o seu rastro.', 3); return; }
-    const dx = B.rastro.x - B.x, dy = B.rastro.y - B.y, d = Math.hypot(dx, dy);
-    if (d > 8) { B.x += dx / d * 118 * dt; B.y += dy / d * 118 * 0.8 * dt; }
-    if (B.ronco <= 0) { B.ronco = 1.6; som.ronco(); }
-    if (R() < 0.7) G.poeira.push({ x: B.x + entre(-40, 40), y: B.y + entre(-8, 8), vx: entre(-30, 30), vy: entre(-70, -30), t: 0, v: entre(0.5, 0.9), tam: 2 + (R() * 3 | 0), c: AREIA[R() < 0.5 ? 3 : 4] });
-    if (Math.hypot(eu.x - B.x, (eu.y - B.y) * 1.4) < 70) { B.estado = 'bote'; B.t = 0; G.tremor = 0.5; }
-  } else if (B.estado === 'bote') {
-    B.t += dt;
-    if (B.t > 0.65 && !B.bote) {
-      B.bote = 1; som.erupcao(); G.tremor = 0.6; vibra(1, 400);
-      for (let i = 0; i < 70; i++) G.poeira.push({ x: B.x + entre(-50, 50), y: B.y + entre(-10, 10), vx: entre(-160, 160), vy: entre(-320, -80), t: 0, v: entre(0.6, 1.3), tam: 2 + (R() * 4 | 0), c: AREIA[1 + (R() * 4 | 0)], cai: true });
-      const dx = eu.x - B.x, dy = (eu.y - B.y) * 1.4, d = Math.hypot(dx, dy) || 1;
-      if (d < 120 && eu.ifr <= 0) {
-        eu.vida -= 0.4; eu.estado = 'atordoado'; eu.acao = { t: 0, dur: 0.7 }; eu.sangra = clamp(eu.sangra + 0.2, 0, 1);
-        eu.vx += dx / d * 420; eu.vy += dy / d * 300;
-        if (eu.vida <= 0) derruba(eu, null);
-      }
-    }
-    if (B.t > 1.6) { B.bote = 0; B.estado = 'caca'; B.perdido = 1.5; const a = R() * 6.28; B.x += Math.cos(a) * 300; B.y += Math.sin(a) * 200; }
-  }
-}
-function elipse(x, y, rx, ry, c) {
-  g.fillStyle = typeof c === 'string' ? c : `rgb(${c.join(',')})`;
-  const r2 = Math.max(1, Math.round(ry));
-  for (let dy = -r2; dy <= r2; dy++) {
-    const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / (ry * ry))));
-    if (w > 0) g.fillRect(Math.round(x) - w, Math.round(y) + dy, w * 2, 1);
-  }
-}
-function desenhaBicho() {
-  const B = BICHO;
-  if (B.estado === 'dorme') return;
-  B.trilha = B.trilha || [];
-  if (!B.trilha.length || Math.hypot(B.x - B.trilha[B.trilha.length - 1].x, B.y - B.trilha[B.trilha.length - 1].y) > 18) B.trilha.push({ x: B.x, y: B.y, t: G.t });
-  B.trilha = B.trilha.filter(p => G.t - p.t < 3);
-  for (const p of B.trilha) { const k = 1 - (G.t - p.t) / 3; elipse(p.x, p.y + 4, 30 * k, 7 * k, AREIA[1]); elipse(p.x - 3, p.y + 2, 24 * k, 4 * k, AREIA[3]); }
-  const k = B.estado === 'bote' ? 1 + Math.min(1, B.t / 0.65) * 0.5 : 1, on = Math.round(Math.sin(G.t * 10) * 2), x = B.x, y = B.y;
-  elipse(x + 4, y + 6, (66 + on) * k, (20 + on / 2) * k, AREIA[0]);
-  elipse(x, y, (62 + on) * k, (19 + on / 2) * k, AREIA[1]);
-  elipse(x - 4, y - 4, (50 + on) * k, (14 + on / 2) * k, AREIA[2]);
-  elipse(x - 12, y - 7, 30 * k, 7 * k, AREIA[3]);
-  elipse(x - 18, y - 9, 14 * k, 3 * k, AREIA[4]);
-  if (B.estado === 'bote' && B.t > 0.55 && B.t < 1.3) {
-    elipse(x, y - 4, 42, 16, [40, 22, 16]); elipse(x, y - 2, 30, 10, [18, 10, 8]);
-    g.fillStyle = '#e8dcc4';
-    for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; g.fillRect(Math.round(x + Math.cos(a) * 36) - 2, Math.round(y - 4 + Math.sin(a) * 13) - 4, 4, 8); }
-  }
-}
-
 // ---------- moradores com rotina ----------
 function passoMoradores(dt) {
   const aberto = hora() >= 6 && hora() < 20;
@@ -1130,13 +1059,13 @@ const PROSA = {
     ['A água daqui vem de fundo, de muito fundo. Tem gosto de ferro e de antigamente.'],
     ['Aquela ossada no sul era de um bicho que andava no céu. Meu avô jurava.', 'Eu acredito em metade.'],
     ['À noite, fica na luz dos lampiões. No escuro, o deserto tem dono.'],
-    ['Perto da ossada o chão treme. Tem coisa grande lá embaixo, que sente o passo de quem corre.', 'Se tremer, fica quietinho. Ou corre para longe dali, e reza.'],
+    ['Aquela ossada era de um bicho do tempo de antes. Dizem que ainda tem veneno nos dentes.', 'Eu não encosto.'],
     ['Um caçador entrou na ossada com uma lança feita de um dente do bicho. Não saiu.', 'A lança deve estar lá até hoje, no meio dos ossos. Brilhando, dizem.'],
   ],
   joca: [
     ['A caravana levava sal da salina até a Ferrugem. Sal compra água, água compra tudo.'],
     ['O Brasa não é burro. Ele põe os mais fracos na frente e fica olhando quem cansa primeiro.', 'Quando ele ruge, sai de perto. A maça pega fogo de verdade.'],
-    ['Já dormi do lado do Rastejante. Ele não come quem fica parado. Pelo menos não comeu eu.'],
+    ['Já dormi do lado da ossada. Os ossos rangem com o vento a noite toda. Não preguei o olho.'],
     ['Cobre a Ferrugem paga bem. Mas o cobre bom fica perto da ossada. Tudo de bom fica perto de alguma coisa ruim.'],
   ],
   armeiro: [
@@ -1961,7 +1890,6 @@ function passo(dt) {
   eu.corpo.ajuda = !joca.preso && !joca.caido && joca.modo === 'segue' && dist(joca, eu) < 600 ? 12 : 0;
   passoFlechas(dt);
   passoMoradores(dt);
-  passoBicho(dt);
   descobre(G.visto, eu.x, eu.y);
   efeitos(dt);
 }
@@ -2163,7 +2091,6 @@ function desenha() {
       sombraLonga(S, F.img, col * F.fw, linha * F.fh, F.fw, F.fh, p.x, p.y, F.ox, F.oy);
     }
   }
-  desenhaBicho();
   for (const c of G.noChao) if (visivel(c)) {
     sombra(c.x, c.y, 10, 3); g.drawImage(ICONE[c.id] || ICONE.sucata, Math.round(c.x) - 8, Math.round(c.y) - 14);
     if (c.it && c.it.rar && Math.sin(G.t * 3 + c.x) > 0.6) { g.fillStyle = ['', '#9fd07e', '#8cc0f0', '#ffd86a'][c.it.rar]; const k = Math.round(Math.sin(G.t * 9) * 3); g.fillRect(Math.round(c.x) + k, Math.round(c.y) - 20 - k, 2, 2); g.fillRect(Math.round(c.x) - 6 - k, Math.round(c.y) - 10, 2, 2); }
@@ -2393,4 +2320,4 @@ requestAnimationFrame(laco);
   setTimeout(um, 300);
 }
 window.__mvp = { eu, G, M, bandidos, zuleica, celeste, armeiro, guardas, cam, LUGAR, SAVE, dadosSave, passaTempo, usaItem, abreLoja, abrePausa, pertoDe, escuridao,
-  comecaEvento, amanhecer, BICHO, passoBicho, OPC, TELA, mudaZoom, PN, abrePainel: aba => abrePainel(ctxPainel, aba), ITENS, guarda, tem, conta, novoItem, quadroDe, comecaGolpe, sorteia, nomeIt, novaLendaria, guardaIt, EXTRA, PASSADA, MINERIO, oficina, joca, mudaFama, fama, machuca, guardas, abreLoja, renovaMural, textoContrato, CALANGOS, estadoMusica };
+  comecaEvento, amanhecer, OPC, TELA, mudaZoom, PN, abrePainel: aba => abrePainel(ctxPainel, aba), ITENS, guarda, tem, conta, novoItem, quadroDe, comecaGolpe, sorteia, nomeIt, novaLendaria, guardaIt, EXTRA, PASSADA, MINERIO, oficina, joca, mudaFama, fama, machuca, guardas, abreLoja, renovaMural, textoContrato, CALANGOS, estadoMusica };

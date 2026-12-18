@@ -303,16 +303,15 @@ with sync_playwright() as p:
     ok(e("__b0.vida") < 0.62, 'golpe pelas costas em quem não te viu entra inteiro (%.2f)' % e("__b0.vida"))
     if e("__b0.vida") >= 0.62: print('   diag costas:', e("[__b0.ia, __b0.ang, __b0.estado, __mvp.eu.estado, Math.round(__b0.y-__mvp.eu.y)]"))
     e("__mvp.bandidos.forEach(b=>{b.caido=false; b.vida=1; b.ia='ronda'; b.st={}; b.x=b.casa.x; b.y=b.casa.y}); __mvp.eu.agachado=false")
-    # a Presa do Rastejante, no meio da ossada
+    # a Presa da Ossada, no meio dos ossos
     pr = e("(()=>{const c=__mvp.G.noChao.find(c=>c.it && c.it.lend==='presa'); return c ? [c.x,c.y] : null})()")
     ok(pr is not None, 'a lança lendária está escondida na ossada')
     if pr:
-        e("__mvp.BICHO.estado='dorme'")
         e("__mvp.eu.corpo.grade.l = __mvp.eu.corpo.grade.l.filter(x=>x.it.id==='cantil')")
         vai(pr[0], pr[1] + 40)
         print('   dica na ossada:', dica())
         tecla('KeyE', 400)
-        ok(e("__mvp.G.lendas.presa") == 1, 'pegar a Presa do Rastejante')
+        ok(e("__mvp.G.lendas.presa") == 1, 'pegar a Presa da Ossada')
         e("__mvp.eu.corpo.eq.cabeca=__mvp.novoItem('capacete'); __mvp.eu.corpo.eq.arma1=__mvp.novoItem('espada'); __mvp.eu.corpo.eq.arma2=null")
         vai(1600, 2000); pg.keyboard.down('KeyS'); esp(500); pg.keyboard.up('KeyS'); esp(200)
         pg.screenshot(path=os.path.join(FOTOS, 'capacete_espada.png'))
@@ -579,26 +578,9 @@ with sync_playwright() as p:
     esp(3200)
     ok(e("__mvp.eu.corpo.sucata") == 0 and not e("__mvp.eu.caido"), 'roubado: acorda sem a sucata')
 
-    # ---------- o Rastejante ----------
-    O = L['ossada']
-    e("__mvp.eu.vida = 1; __mvp.eu.sangra = 0; __mvp.G.min = 13*60")
-    vai(O['x'] - 500, O['y'] - 300)
-    acordou = False
-    for i in range(60):
-        pg.keyboard.down('ShiftLeft'); pg.keyboard.down('KeyD' if i % 2 else 'KeyA'); esp(250)
-        pg.keyboard.up('KeyD'); pg.keyboard.up('KeyA'); pg.keyboard.up('ShiftLeft')
-        e("__mvp.eu.fol = 1")
-        if e("__mvp.BICHO.estado") != 'dorme':
-            acordou = True
-            break
-    ok(acordou, 'correr perto da ossada acorda o Rastejante')
-    v0 = e("__mvp.eu.vida")
-    e("__mvp.BICHO.x = __mvp.eu.x + 30; __mvp.BICHO.y = __mvp.eu.y; __mvp.BICHO.estado = 'caca'; __mvp.BICHO.rastro = {x: __mvp.eu.x, y: __mvp.eu.y}")
-    esp(1300)
-    ok(e("__mvp.eu.vida") < v0 - 0.2, 'o bote do Rastejante machuca e joga longe')
-    e("__mvp.BICHO.estado = 'caca'; __mvp.BICHO.perdido = 0; __mvp.BICHO.x = __mvp.eu.x + 600; __mvp.BICHO.y = __mvp.eu.y; __mvp.eu.acao = null; __mvp.eu.estado='livre'"); esp(5200)
-    ok(e("__mvp.BICHO.estado") == 'dorme', 'parado, ele perde o rastro e vai embora')
-    e("__mvp.eu.vida = 1")
+    # ---------- o bicho de areia foi tirado do jogo ----------
+    ok(e("typeof __mvp.BICHO") == 'undefined', 'o Rastejante não existe mais')
+    e("__mvp.eu.vida = 1; __mvp.eu.sangra = 0")
 
     # ---------- controle: pausa, menu, golpe, rolar ----------
     vai(1500, 1700)

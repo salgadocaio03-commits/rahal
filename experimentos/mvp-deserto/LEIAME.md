@@ -29,14 +29,14 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
   | Minério | Veios | Carga | Volta | Peso | Vale | Onde |
   |---|---|---|---|---|---|---|
   | Ferro | 7 | 4 | 1 por dia | 2,5 kg | 5 | Pedreira (norte, perto da Ferrugem), leste (perto dos bandidos), oeste (longe de tudo) |
-  | Cobre | 3 | 3 | 1 a cada 2 dias | 2 kg | 13 | Dentro do território do Rastejante e no canto nordeste |
+  | Cobre | 3 | 3 | 1 a cada 2 dias | 2 kg | 13 | Perto da ossada e no canto nordeste |
   | Sal | 4 lajes | 5 | 1 por dia | 1,5 kg | 4 | A Salina, no sudoeste |
 
   Precisa de picareta (o Mestre Ruço vende). Cada pedaço leva umas batidas, gasta fôlego e faz barulho: bandidos de
-  ronda vêm ver, e perto da ossada o Rastejante sente. O peso limita cada viagem. A venda rende metade do valor.
+  ronda vêm ver. O peso limita cada viagem. A venda rende metade do valor.
   Pelas contas, catar todos os montes rende uns 19 de sucata por dia; minerar todos os veios e vender, uns 31, mas
-  exige picareta, viagens longas carregando peso (a salina e o cobre ficam nos cantos) e risco (bandidos e o
-  Rastejante ouvem). O melhor uso do minério é nos contratos do mural e na oficina, não na venda: é outra fonte, não
+  exige picareta, viagens longas carregando peso (a salina e o cobre ficam nos cantos) e risco (os bandidos
+  ouvem). O melhor uso do minério é nos contratos do mural e na oficina, não na venda: é outra fonte, não
   uma mina de ouro. Na oficina do Mestre Ruço: refinar a arma da mão (Comum para Incomum: 3 de ferro e 8 de sucata;
   Incomum para Rara, com um efeito sorteado: 3 de ferro, 2 de cobre e 20 de sucata) e fazer flechas (1 de ferro dá 8).
   No mapa, os veios já vistos aparecem como pontos (apagados quando vazios).
@@ -95,7 +95,7 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
   lento) e raio (às vezes trava o alvo). Chefes sofrem metade. Bandidos às vezes carregam armas melhores, o Mestre Ruço
   põe uma ou duas peças especiais por dia na armaria e dá para achar uma faca boa nos montes de sucata.
 - **Duas lendárias:** a **Brasa Viva** (a maça de fogo do Brasa, na primeira vez que você o revista) e a **Presa do
-  Rastejante** (uma lança envenenada escondida no meio da ossada, onde mora o bicho; a Dona Celeste conta a história).
+  Ossada** (uma lança envenenada escondida no meio dos ossos de um bicho de antes; a Dona Celeste conta a história).
 - **Pelas costas:** quem não te viu leva o golpe inteiro (três vezes mais forte). Agachado, dá para chegar bem perto
   por trás sem ser notado.
 - **Chapéus e armas nas costas:** o lenço de cabeça, o chapéu de aba e o capacete de sucata aparecem no boneco, e a
@@ -114,8 +114,6 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
   Dona Celeste e o Mestre Ruço (armas e armaduras) vendem coisas diferentes.
 - **Corpo:** fome, sede, sono e fôlego em barras sem números, que só aparecem quando apertam. Vida, sangramento
   (pinga sangue na areia) e enfaixar com trapos. Sem água você desmaia; com sono demais cai no sono onde estiver.
-- **O Rastejante:** um bicho enorme debaixo da areia, em volta da ossada. Caça pela vibração: correr chama,
-  ficar parado ou agachado faz ele perder o rastro.
 - **Gente com rotina:** a Zuleica e a Dona Celeste trabalham das 6 às 20 e somem à noite; a Dona Celeste anda entre a
   barraca, a torneira e os caixotes. Os bandidos rondam de dia e sentam na fogueira à noite.
 - **Conversas com escolhas e tarefas:** o cantil da Zuleica, a caixa de ferramentas roubada, a engrenagem da Dona
@@ -150,7 +148,7 @@ No inventário: Enter ou clique pega e solta, U ou botão direito usa, veste, co
 Q e E trocam de aba (no controle: A pega, X usa, Y larga, RT gira, LB e RB trocam de aba, B fecha).
 
 ## Arquivos
-- `jogo.js`: estado, relógio, jogador, luta, bandidos, Rastejante, moradores, conversas, menus, saves e desenho.
+- `jogo.js`: estado, relógio, jogador, luta, bandidos, moradores, conversas, menus, saves e desenho.
 - `mundo.js`: lugares, peças, chão de areia pintado pixel a pixel, colisão e o que já foi descoberto.
 - `painel.js`: o menu do personagem (abas, inventário em grade, troca com a loja).
 - `itens.js`: itens, armas, roupas, mochilas, a grade e as lojas.

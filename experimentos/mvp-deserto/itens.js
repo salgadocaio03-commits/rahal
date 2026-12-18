@@ -71,7 +71,7 @@ export const EFEITOS = {
 };
 export const LENDARIAS = {
   brasaViva: { base: 'maca', nome: 'Brasa Viva', ef: 'fogo', desc: 'A maça do Brasa, com carvão aceso preso nos cravos. Ainda está quente.' },
-  presa: { base: 'lanca', nome: 'Presa do Rastejante', ef: 'veneno', desc: 'Um dente da ossada amarrado numa haste. O veneno do bicho nunca secou.' },
+  presa: { base: 'lanca', nome: 'Presa da Ossada', ef: 'veneno', desc: 'Um dente da ossada amarrado numa haste. O veneno do bicho de antes nunca secou.' },
 };
 export const novaLendaria = k => novoItem(LENDARIAS[k].base, 1, { rar: 3, ef: LENDARIAS[k].ef, lend: k });
 // sorteio de raridade: sorte 0 (comum), 1 (bandido), 2 (chefe ou baú escondido)
