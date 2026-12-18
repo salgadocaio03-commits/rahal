@@ -286,3 +286,14 @@ for (const [id, base] of Object.entries(PARECE)) {
   linhas.forEach((l, y) => [...l].forEach((ch, x) => { const f = ch === esc ? escurece(cor, 0.7) : ch === cla ? cor : PAL[ch]; if (f) { g.fillStyle = f; g.fillRect(x, y + top, 1, 1); } }));
   ICONE[id] = c; c.url = c.toDataURL();
 }
+// os ícones feitos no Blender (fazer_icones.py): substituem os desenhos pequenos onde existirem.
+// Os pequenos continuam em ICONE_P (o contador de sucata na tela usa).
+export const ICONE_P = { ...ICONE };
+try {
+  const info = await fetch('arte/icones.json?v=29').then(r => r.json());
+  await Promise.all(Object.keys(info).map(id => new Promise(ok => {
+    const i = new Image();
+    i.onload = () => { i.url = i.src; i.novo = true; ICONE[id] = i; ok(); };
+    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=29';
+  })));
+} catch (e) { /* sem os ícones novos, ficam os desenhos */ }

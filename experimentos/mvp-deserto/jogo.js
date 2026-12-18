@@ -4,12 +4,12 @@
 // Mochila em grade no estilo Kenshi, roupas que mudam o desenho, armas que aparecem na mão, menu do personagem,
 // zoom em níveis inteiros, dia e noite, fome, sede e sono, bandidos, moradores, tarefas e saves.
 // Controle de Xbox, teclado e mouse. Nenhum número na tela durante o jogo (só nos menus e no fps, F3).
-import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=28';
-import { ligaSom, som as somBase, ambiente, musica, lado, estadoMusica } from './som.js?v=28';
-import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=28';
-import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=28';
-import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=28';
-import * as SAVE from './salvar.js?v=28';
+import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=29';
+import { ligaSom, som as somBase, ambiente, musica, lado, estadoMusica } from './som.js?v=29';
+import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=29';
+import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, ICONE_P, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=29';
+import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=29';
+import * as SAVE from './salvar.js?v=29';
 
 const $ = id => document.getElementById(id);
 const DEV = location.hash.includes('dev');
@@ -22,9 +22,9 @@ const som = new Proxy(somBase, { get: (o, k) => k === 'em' ? x => { lado(camRef 
 // ---------- arte ----------
 async function carrega(src) { const i = new Image(); i.src = src; await i.decode(); return i; }
 const FOLHAS = { andarilho: '../sprite-detalhado/folha', zuleica: 'arte/zuleica', celeste: 'arte/celeste', bandido: 'arte/bandido', calango: 'arte/calango' };
-const cen = await fetch('arte/cenario.json?v=28').then(r => r.json());
-const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=28').then(r => r.json());
-const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=28').then(r => r.json());
+const cen = await fetch('arte/cenario.json?v=29').then(r => r.json());
+const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=29').then(r => r.json());
+const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=29').then(r => r.json());
 const IMG = {}, FOLHA = {}, ARMA_IMG = {};
 // passada: quanto o pé apoiado anda na tela a cada quadro (medido no Blender, por direção). A animação avança pela
 // distância andada, então o pé fica parado no chão em vez de escorregar.
@@ -43,14 +43,14 @@ const PISA = { pe: 2, pd: 6 };
 const EXTRA = { img: null, info: EXTRAS_INFO, fw: EXTRAS_INFO.quadro[0], fh: EXTRAS_INFO.quadro[1], ox: EXTRAS_INFO.pes[0], oy: EXTRAS_INFO.pes[1],
   col: Object.fromEntries(EXTRAS_INFO.colunas.map((c, i) => [c, i])) };
 await Promise.all([
-  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=28').then(i => (IMG[n] = i))),
+  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=29').then(i => (IMG[n] = i))),
   ...Object.entries(FOLHAS).map(async ([n, cam]) => {
-    const [info, img] = await Promise.all([fetch(cam + '.json?v=28').then(r => r.json()), carrega(cam + '.png?v=28')]);
+    const [info, img] = await Promise.all([fetch(cam + '.json?v=29').then(r => r.json()), carrega(cam + '.png?v=29')]);
     FOLHA[n] = { img, info, fw: info.quadro[0], fh: info.quadro[1], ox: info.pes[0], oy: info.pes[1], col: Object.fromEntries(info.colunas.map((c, i) => [c, i])) };
   }),
-  carrega('../sprite-detalhado/armas/extras.png?v=28').then(i => (EXTRA.img = i)),
+  carrega('../sprite-detalhado/armas/extras.png?v=29').then(i => (EXTRA.img = i)),
   ...Object.entries(ARMAS_INFO).map(async ([n, inf]) => {
-    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=28');
+    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=29');
     ARMA_IMG[n] = { img, fw: inf.quadro[0], fh: inf.quadro[1], ox: inf.pes[0], oy: inf.pes[1], col: Object.fromEntries(inf.colunas.map((c, i) => [c, i])) };
   }),
 ]);
@@ -1647,7 +1647,7 @@ function desenhaMapaEm(c, zoom = 1) {
 }
 const ctxPainel = {
   get corpo() { return eu.corpo; }, eu, aviso: t => aviso(t, 2), som: n => som[n] && som[n](),
-  mudouRoupa: () => {}, largaChao: (id, q, it) => largaChao(id, q, it), fama: () => fama(),
+  mudouRoupa: () => {}, largaChao: (id, q, it) => largaChao(id, q, it), fama: () => fama(), rep: () => [G.rep.ferrugem, G.rep.moradores],
   companheiro: () => joca.preso ? '' : 'Joca, ' + (joca.caido ? 'desacordado' : joca.vida > 0.9 ? 'inteiro' : joca.vida > 0.5 ? 'machucado' : 'muito ferido') +
     (joca.modo === 'espera' ? ', esperando onde você deixou' : ', andando com você') + ' · ' + (joca.corpo.eq.arma1 ? nomeIt(joca.corpo.eq.arma1).toLowerCase() : 'de mãos vazias'),
   usaItem: e => usaItem(e), diarioHTML, controlesHTML: () => CONTROLES, desenhaRetrato, desenhaMapa: desenhaMapaEm,
@@ -2288,7 +2288,8 @@ function desenha() {
     }
   }
   for (const c of G.noChao) if (visivel(c)) {
-    sombra(c.x, c.y, 10, 3); g.drawImage(ICONE[c.id] || ICONE.sucata, Math.round(c.x) - 8, Math.round(c.y) - 14);
+    const ic = ICONE[c.id] || ICONE.sucata, iw = ic.width, ih = ic.height;
+    sombra(c.x, c.y, Math.max(10, iw * 0.4), 3); g.drawImage(ic, Math.round(c.x - iw / 2), Math.round(c.y - ih + 4));
     if (c.it && c.it.rar && Math.sin(G.t * 3 + c.x) > 0.6) { g.fillStyle = ['', '#9fd07e', '#8cc0f0', '#ffd86a'][c.it.rar]; const k = Math.round(Math.sin(G.t * 9) * 3); g.fillRect(Math.round(c.x) + k, Math.round(c.y) - 20 - k, 2, 2); g.fillRect(Math.round(c.x) - 6 - k, Math.round(c.y) - 10, 2, 2); }
   }
   const lista = M.coisas.filter(c => c.tipo === 'peca' && !c.chao && !c.oculto && visivel(c));
@@ -2475,7 +2476,7 @@ function hud() {
   let y = 14;
   for (const [k, c, ic, w] of rows) { barra(14, y, k, c, ic, w); y += 18; }
   if (corpo.sucata) {
-    for (let i = 0; i < nIc; i++) g.drawImage(ICONE.sucata, 14 + i * 12, y + 2);
+    for (let i = 0; i < nIc; i++) g.drawImage(ICONE_P.sucata, 14 + i * 12, y + 2);
     if (corpo.sucata > 12) { g.fillStyle = '#ffd860'; g.fillRect(14 + 12 * 12 + 2, y + 9, 8, 2); g.fillRect(14 + 12 * 12 + 5, y + 6, 2, 8); }
     y += 24;
   }

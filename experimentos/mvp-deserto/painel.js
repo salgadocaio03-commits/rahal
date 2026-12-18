@@ -2,8 +2,8 @@
 // a carga e a defesa), Inventário (mochila em grade no estilo Kenshi, com o equipamento ao lado e, na loja, a grade do
 // vendedor para comprar e vender arrastando), Mapa (com zoom), Diário e Controles.
 // Funciona no controle (cursor), no teclado e no mouse (clicar pega e solta, botão direito usa).
-import { E, AP } from './entrada.js?v=28';
-import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia } from './itens.js?v=28';
+import { E, AP } from './entrada.js?v=29';
+import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia } from './itens.js?v=29';
 
 const $ = id => document.getElementById(id);
 const ABAS = [['personagem', 'Personagem'], ['inventario', 'Inventário'], ['mapa', 'Mapa'], ['diario', 'Diário'], ['controles', 'Controles']];
@@ -227,30 +227,49 @@ function abaPersonagem() {
   const partes = [['Cabeça', fer.cabeca, 'a'], ['Tronco', fer.tronco, 'o'], ['Pernas', fer.pernas, 'as']].filter(([, v, f]) => grau(v || 0, f)).map(([n, v, f]) => n + ' ' + grau(v, f)).join(' · ');
   const fama = ctx.fama ? ctx.fama() : [];
   const palavra = (v, nomes) => nomes[v < 0.35 ? 0 : v < 0.75 ? 1 : 2];
-  const golpes = { lamina: 'Combo de três cortes (golpe) · corte forte por cima (segurar carrega)', lanca: 'Estocadas de longe (golpe) · estocada carregada (forte)',
-    clava: 'Pancadas lentas que quebram a guarda · pancada carregada derruba', arco: 'Segure para puxar a corda, solte para atirar · precisa de flechas' };
+  const golpes = { lamina: 'Combo de três cortes · corte forte por cima (segurar carrega)', lanca: 'Estocadas de longe · estocada carregada',
+    clava: 'Pancadas lentas que quebram a guarda · a carregada derruba', arco: 'Segure para puxar a corda, solte para atirar · precisa de flechas' };
+  // barra sem número: cheia = bom (ou ruim, conforme a cor)
+  const barra = (v, cor) => `<i class="barra"><i style="width:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%;background:${cor}"></i></i>`;
+  const corDe = v => (v < 0.35 ? '#8ab45e' : v < 0.75 ? '#e2b33a' : '#d8583e');
+  const parte = v => (v > 0.75 ? 'p3' : v > 0.4 ? 'p2' : v > 0.15 ? 'p1' : 'p0');
+  // o equipamento em volta do boneco
+  const slot = (s, nome) => {
+    const it = corpo.eq[s];
+    return `<div class="eqSlot${it ? '' : ' vazio'}" style="${it && it.rar ? 'border-color:' + corIt(it) : ''}"><span>${nome}</span>${it ? `<img src="${ICONE[it.id].url}"><em style="color:${it.rar ? corIt(it) : 'inherit'}">${nomeIt(it)}</em>` : '<em>nada</em>'}</div>`;
+  };
+  const famaBarra = v => `<i class="barra fama"><i style="left:${Math.round((v + 1) * 50)}%"></i></i>`;
+  const repv = ctx.rep ? ctx.rep() : [];
   return `<div class="pers">
+    <div class="eqCol">${slot('cabeca', 'Cabeça')}${slot('tronco', 'Tronco')}${slot('pernas', 'Pernas')}${slot('pes', 'Pés')}</div>
     <div class="persBoneco"><canvas id="retrato" width="300" height="260"></canvas><small>gire com ${E.usaPad ? 'o direcional' : 'as setas'}</small></div>
-    <table class="ficha">
-      <tr><th>Corpo</th><td>${estado}${eu.sangra > 0.03 ? ' · sangrando' : ''}</td></tr>
-      ${partes ? `<tr><th>Ferimentos</th><td>${partes}</td></tr>` : ''}
-      ${fama.map(([n, p]) => `<tr><th>${n}</th><td>${p}</td></tr>`).join('')}
-      ${ctx.companheiro && ctx.companheiro() ? `<tr><th>Companheiro</th><td>${ctx.companheiro()}</td></tr>` : ''}
-      <tr><th>Fome</th><td>${palavra(eu.need.fome, ['Satisfeito', 'Com fome', 'Faminto'])}</td></tr>
-      <tr><th>Sede</th><td>${palavra(eu.need.sede, ['Sem sede', 'Com sede', 'Seco'])}</td></tr>
-      <tr><th>Sono</th><td>${palavra(eu.need.sono, ['Descansado', 'Cansado', 'Caindo de sono'])}</td></tr>
-      <tr><th>Carga</th><td>${kg.toFixed(1)} de ${max} kg${kg > max ? ' · <b class="mal">pesado demais</b>' : kg > max * 0.75 ? ' · pesado' : ''}</td></tr>
-      <tr><th>Sucata</th><td><img src="${ICONE.sucata.url}"> ${corpo.sucata}</td></tr>
-      <tr><th>Arma</th><td><b style="color:${corpo.eq.arma1 ? corIt(corpo.eq.arma1) : 'inherit'}">${a.nome}</b>${a.rar ? ' <small>(' + RARIDADE[a.rar].nome + ')</small>' : ''}<br><small>${golpes[a.classe]}</small></td></tr>
-      ${corpo.eq.arma2 ? `<tr><th>Segunda</th><td>${nomeIt(corpo.eq.arma2)} <small>(troque no inventário)</small></td></tr>` : ''}
-      <tr><th>Defesa</th><td>cabeça ${pct(defesa(corpo, 'cabeca'))} · tronco ${pct(defesa(corpo, 'tronco'))} · pernas ${pct(defesa(corpo, 'pernas'))} · pés ${pct(defesa(corpo, 'pes'))}</td></tr>
-    </table></div>`;
+    <div class="eqCol">${slot('arma1', 'Mão')}${slot('arma2', 'Segunda')}${slot('mochila', 'Mochila')}
+      <div class="eqSlot dinheiro2"><span>Sucata</span><img src="${ICONE.sucata.url}"><em>${corpo.sucata}</em></div></div>
+    <div class="fichas">
+      <section><h5>Corpo <b>${estado}${eu.sangra > 0.03 ? ' · <span class="mal">sangrando</span>' : ''}</b></h5>
+        <div class="corpinho"><i class="cab ${parte(fer.cabeca || 0)}"></i><i class="tro ${parte(fer.tronco || 0)}"></i><i class="per ${parte(fer.pernas || 0)}"></i></div>
+        <p>${partes || 'Nenhum ferimento.'}</p></section>
+      <section><h5>Necessidades</h5>
+        <p><span>Fome</span>${barra(eu.need.fome, corDe(eu.need.fome))}<small>${palavra(eu.need.fome, ['Satisfeito', 'Com fome', 'Faminto'])}</small></p>
+        <p><span>Sede</span>${barra(eu.need.sede, corDe(eu.need.sede))}<small>${palavra(eu.need.sede, ['Sem sede', 'Com sede', 'Seco'])}</small></p>
+        <p><span>Sono</span>${barra(eu.need.sono, corDe(eu.need.sono))}<small>${palavra(eu.need.sono, ['Descansado', 'Cansado', 'Caindo de sono'])}</small></p>
+        <p><span>Carga</span>${barra(kg / max, kg > max ? '#d8583e' : kg > max * 0.75 ? '#e2b33a' : '#8ab45e')}<small>${kg.toFixed(1)} de ${max} kg</small></p></section>
+      <section><h5>Luta</h5>
+        <p><b style="color:${corpo.eq.arma1 ? corIt(corpo.eq.arma1) : 'inherit'}">${a.nome}</b>${a.rar ? ' <small>(' + RARIDADE[a.rar].nome + ')</small>' : ''}<br><small>${golpes[a.classe]}</small></p>
+        ${[['cabeca', 'Cabeça'], ['tronco', 'Tronco'], ['pernas', 'Pernas'], ['pes', 'Pés']].map(([k, n]) => `<p><span>${n}</span>${barra(defesa(corpo, k) / 0.35, '#8cb4d8')}<small>${pct(defesa(corpo, k))}</small></p>`).join('')}</section>
+      <section><h5>Fama</h5>
+        ${fama.map(([n, p], i) => `<p class="famaL"><span>${n}</span><small>${p}</small>${repv[i] !== undefined ? famaBarra(repv[i]) : ''}</p>`).join('')}
+        ${ctx.companheiro && ctx.companheiro() ? `<p><span>Companheiro</span><small>${ctx.companheiro()}</small></p>` : ''}</section>
+    </div></div>`;
 }
 function iconeItem(it, x, y, cel, extra = '') {
-  const [w, h] = tam(it), d = ITENS[it.id], s = Math.min(w, h) * cel * 0.9;
+  const [w, h] = tam(it), d = ITENS[it.id], ic = ICONE[it.id] || ICONE.sucata;
   const borda = it.rar ? `;border-color:${corIt(it)};box-shadow:inset 0 0 6px ${corIt(it)}` : '';
+  // o ícone novo tem o tamanho do item na grade (metade da casa por pixel); deitado, gira junto
+  const img = ic.novo ? `<img src="${ic.url}" style="position:absolute;left:50%;top:50%;width:${d.w * cel}px;height:${d.h * cel}px;transform:translate(-50%,-50%)${it.gira ? ' rotate(90deg)' : ''}">`
+    : `<img src="${ic.url}" style="width:${Math.min(w, h) * cel * 0.9}px;height:${Math.min(w, h) * cel * 0.9}px">`;
   return `<div class="item${extra}" style="left:${x * cel}px;top:${y * cel}px;width:${w * cel - 2}px;height:${h * cel - 2}px${borda}">` +
-    `<img src="${(ICONE[it.id] || ICONE.sucata).url}" style="width:${s}px;height:${s}px">${d.max && it.q > 1 ? `<b>${it.q}</b>` : ''}</div>`;
+    img + `${d.max && it.q > 1 ? `<b>${it.q}</b>` : ''}</div>`;
 }
 function htmlGrade(area, g) {
   let cels = '';
@@ -285,7 +304,9 @@ function abaInventario() {
     if (d.sol) linhas.push('Protege do sol');
     if (d.gw) linhas.push(`Grade ${d.gw} × ${d.gh} · aguenta mais ${d.carga} kg`);
     linhas.push(`${(d.kg * foco.q).toFixed(1)} kg · vale ${PN.loja && PN.cur.area === 'loja' ? compra(foco) + ' de sucata' : (PN.loja ? venda(foco) : precoVendaIt(foco)) + ' de sucata na venda'}`);
-    det = `<h3 style="color:${foco.rar ? corIt(foco) : 'inherit'}"><img src="${ICONE[foco.id].url}"> ${nomeIt(foco)}${foco.q > 1 ? ' ×' + foco.q : ''}</h3><p>${descIt(foco)}</p><p class="num">${linhas.join('<br>')}</p>`;
+    const ic = ICONE[foco.id], k = ic.novo ? Math.min(3, 120 / ic.height, 96 / ic.width) : 0;
+    const grande = ic.novo ? `<div class="detIc" style="${foco.rar ? 'border-color:' + corIt(foco) : ''}"><img src="${ic.url}" style="width:${Math.round(ic.width * k)}px;height:${Math.round(ic.height * k)}px"></div>` : '';
+    det = grande + `<h3 style="color:${foco.rar ? corIt(foco) : 'inherit'}">${ic.novo ? '' : `<img src="${ic.url}"> `}${nomeIt(foco)}${foco.q > 1 ? ' ×' + foco.q : ''}</h3><p>${descIt(foco)}</p><p class="num">${linhas.join('<br>')}</p>`;
   }
   const loja = PN.loja ? `<div class="col"><h4>${PN.loja.nome}</h4>${htmlGrade('loja', PN.loja.grade)}<p class="num">Arraste para a sua mochila para comprar.</p></div>` : '';
   return `<div class="inv">

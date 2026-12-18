@@ -49,7 +49,7 @@
   #menuExtra p { margin: 0 0 6px; font-size: 18px; }
   #menuOpcoes { display: flex; flex-direction: column; gap: 6px; }
   #menuOpcoes button { font: inherit; font-size: 22px; color: #e8d6b0; background: #2a1c12; border: 3px solid #5a3e24; padding: 6px 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left; }
-  #menuOpcoes button img { width: 32px; height: 32px; image-rendering: pixelated; }
+  #menuOpcoes button img { width: 32px; height: 32px; image-rendering: pixelated; object-fit: contain; }
   #menuOpcoes button span { flex: 1; }
   #menuOpcoes button small { font-size: 17px; color: #c8b490; }
   #menuOpcoes button.sel { background: #6e4e2e; color: #fff2cc; border-color: #e2b33a; }
@@ -74,23 +74,47 @@
   #painelAbas button.sel { color: #fff2cc; background: #6e4e2e; border-color: #e2b33a; }
   .dicaAbas { margin-left: auto; color: #8e7a5a; font-size: 16px; }
   #painelRodape { font-size: 16px; color: #a8987a; }
-  .pers { display: flex; gap: 24px; align-items: flex-start; }
+  .pers { display: flex; gap: 14px; align-items: flex-start; }
+  .eqCol { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+  .eqSlot { display: grid; grid-template-columns: 56px; grid-template-rows: auto 56px auto; justify-items: center; width: 132px; padding: 4px; background: #1e140c; border: 2px solid #4a3420; }
+  .eqSlot span { font-size: 13px; color: #8e7a5a; }
+  .eqSlot img { width: 56px; height: 56px; image-rendering: pixelated; object-fit: contain; }
+  .eqSlot em { font-style: normal; font-size: 13px; text-align: center; width: 128px; line-height: 1.1; }
+  .eqSlot.vazio em { color: #5a4a34; grid-row: 2; align-self: center; }
+  .fichas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-width: 470px; font-size: 16px; }
+  .fichas section { background: rgba(30, 20, 12, .8); border: 2px solid #4a3420; padding: 6px 10px; }
+  .fichas h5 { margin: 0 0 6px; font-size: 17px; color: #e2b33a; font-weight: 500; }
+  .fichas h5 b { float: right; color: #fff2cc; font-weight: 400; }
+  .fichas p { margin: 4px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .fichas p span { width: 62px; color: #c8b490; }
+  .fichas small { color: #a8987a; }
+  .fichas .famaL span { width: auto; flex: 1 1 100%; }
+  .barra { display: inline-block; position: relative; width: 110px; height: 10px; background: #120c08; border: 1px solid #5a4026; }
+  .barra > i { position: absolute; left: 0; top: 0; bottom: 0; }
+  .barra.fama { width: 100%; background: linear-gradient(90deg, #8a2e22, #4a3420 45%, #4a3420 55%, #5a8a3e); }
+  .barra.fama > i { width: 4px; margin-left: -2px; background: #fff2cc; box-shadow: 0 0 4px #fff; }
+  .corpinho { position: relative; float: left; width: 34px; height: 64px; margin: 0 10px 0 2px; }
+  .corpinho i { position: absolute; background: #5a8a3e; border: 1px solid #120c08; }
+  .corpinho .cab { left: 10px; top: 0; width: 13px; height: 13px; border-radius: 50%; }
+  .corpinho .tro { left: 5px; top: 15px; width: 23px; height: 24px; border-radius: 4px; }
+  .corpinho .per { left: 8px; top: 41px; width: 17px; height: 22px; border-radius: 2px; }
+  .corpinho .p1 { background: #c8a43a; } .corpinho .p2 { background: #d8703e; } .corpinho .p3 { background: #b8322a; }
   .persBoneco { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #8e7a5a; }
-  #retrato { width: 450px; height: 390px; image-rendering: pixelated; background: radial-gradient(ellipse at 50% 80%, #4a3420, #1e140c); border: 3px solid #4a3420; }
+  #retrato { width: 360px; height: 312px; image-rendering: pixelated; background: radial-gradient(ellipse at 50% 80%, #4a3420, #1e140c); border: 3px solid #4a3420; }
   .ficha { font-size: 19px; border-collapse: collapse; }
   .ficha th { text-align: left; color: #e2b33a; padding: 6px 18px 6px 0; vertical-align: top; font-weight: 500; }
   .ficha td { padding: 6px 0; }
-  .ficha img { width: 24px; height: 24px; image-rendering: pixelated; vertical-align: middle; }
+  .ficha img { width: 24px; height: 24px; image-rendering: pixelated; vertical-align: middle; object-fit: contain; }
   .ficha small { color: #a8987a; }
   .mal { color: #ff8a6a; }
   .inv { display: flex; gap: 20px; align-items: flex-start; }
   .inv .col { display: flex; flex-direction: column; gap: 6px; }
   .inv h4 { margin: 0; font-size: 20px; color: #e2b33a; font-weight: 500; }
   .inv h4 small { color: #c8b490; font-size: 16px; }
-  .inv h4 img, .det h3 img { width: 22px; height: 22px; image-rendering: pixelated; vertical-align: middle; }
+  .inv h4 img, .det h3 img { width: 22px; height: 22px; image-rendering: pixelated; vertical-align: middle; object-fit: contain; }
   .slot { display: flex; align-items: center; gap: 8px; width: 230px; height: 44px; padding: 0 8px; background: #1e140c; border: 2px solid #4a3420; cursor: pointer; }
   .slot span { width: 92px; font-size: 15px; color: #8e7a5a; }
-  .slot img { width: 32px; height: 32px; image-rendering: pixelated; }
+  .slot img { width: 40px; height: 40px; image-rendering: pixelated; object-fit: contain; }
   .slot em { font-style: normal; font-size: 16px; }
   .slot em.vazio { color: #5a4a34; }
   .slot.cur, .cel.cur { outline: 3px solid #e2b33a; z-index: 3; }
@@ -101,7 +125,9 @@
   .item b { position: absolute; right: 3px; bottom: 1px; font-size: 14px; color: #fff2cc; text-shadow: 1px 1px 0 #000; }
   .item.mao { background: rgba(226, 179, 58, .35); border: 2px solid #e2b33a; z-index: 4; }
   .item.mao.nao { background: rgba(200, 60, 40, .35); border-color: #c84a3a; }
-  .det { width: 340px; min-height: 120px; font-size: 16px; }
+  .det { width: 400px; min-height: 136px; font-size: 16px; }
+  .detIc { float: left; display: flex; align-items: center; justify-content: center; width: 104px; height: 128px; margin: 4px 10px 4px 0; background: radial-gradient(circle at 50% 45%, #4a3420, #1e140c 75%); border: 2px solid #4a3420; }
+  .detIc img { image-rendering: pixelated; }
   .det h3 { margin: 4px 0; font-size: 19px; color: #fff2cc; font-weight: 500; }
   .det p { margin: 4px 0; }
   .num { color: #c8b490; font-size: 15px; }
@@ -145,6 +171,6 @@
   </div>
   <div id="fps"></div>
 </div>
-<script type="module" src="jogo.js?v=28"></script>
+<script type="module" src="jogo.js?v=29"></script>
 </body>
 </html>
