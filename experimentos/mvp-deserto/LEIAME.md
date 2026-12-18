@@ -9,8 +9,9 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
 
 ## O que tem
 - **Lugares:** o poço (começo), o Posto 7 com o ônibus da Zuleica, a Cisterna da Dona Celeste com a barraca e a
-  esteira, o acampamento dos bandidos com barraca e fogueira, a ossada gigante, o Posto da Ferrugem (o armeiro Mestre
-  Ruço e dois guardas), trilhas com lampiões e 14 montes de sucata.
+  esteira, o acampamento dos bandidos com barraca, fogueira e a jaula do Joca, a ossada gigante, o Posto da Ferrugem
+  (o armeiro Mestre Ruço, dois guardas e o mural de contratos), a Pedreira ao norte, a Salina com crosta branca no
+  sudoeste, trilhas com lampiões, 14 montes de sucata e calangos soltos pelo deserto.
 - **Sombras do sol:** cada pessoa e cada coisa deita no chão a sombra da própria silhueta, para o lado contrário do
   sol: comprida de manhã e no fim da tarde, curta ao meio-dia, nenhuma à noite (interruptor nas Opções).
 - **Dia e noite:** 1 segundo = 1 minuto. Cor do céu por hora, noite escura com a luz dos lampiões, da fogueira e do
@@ -32,12 +33,13 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
   | Sal | 4 lajes | 5 | 1 por dia | 1,5 kg | 4 | A Salina, no sudoeste |
 
   Precisa de picareta (o Mestre Ruço vende). Cada pedaço leva umas batidas, gasta fôlego e faz barulho: bandidos de
-  ronda vêm ver, e perto da ossada o Rastejante sente. O peso limita cada viagem. A venda rende metade do valor. Pelas contas,
-  catar todos os montes rende uns 19 de sucata por dia; minerar todos os veios e vender, uns 31, mas exige picareta,
-  viagens longas carregando peso (a salina e o cobre ficam nos cantos) e risco (bandidos e o Rastejante ouvem). O
-  melhor uso do minério é nos contratos do mural e na oficina, não na venda: é outra fonte, não uma mina de ouro. O minério serve na oficina do Mestre Ruço: refinar a arma da mão (Comum para Incomum: 3 de ferro e 8 de
-  sucata; Incomum para Rara, com um efeito sorteado: 3 de ferro, 2 de cobre e 20 de sucata) e fazer flechas
-  (1 de ferro dá 8).
+  ronda vêm ver, e perto da ossada o Rastejante sente. O peso limita cada viagem. A venda rende metade do valor.
+  Pelas contas, catar todos os montes rende uns 19 de sucata por dia; minerar todos os veios e vender, uns 31, mas
+  exige picareta, viagens longas carregando peso (a salina e o cobre ficam nos cantos) e risco (bandidos e o
+  Rastejante ouvem). O melhor uso do minério é nos contratos do mural e na oficina, não na venda: é outra fonte, não
+  uma mina de ouro. Na oficina do Mestre Ruço: refinar a arma da mão (Comum para Incomum: 3 de ferro e 8 de sucata;
+  Incomum para Rara, com um efeito sorteado: 3 de ferro, 2 de cobre e 20 de sucata) e fazer flechas (1 de ferro dá 8).
+  No mapa, os veios já vistos aparecem como pontos (apagados quando vazios).
 - **O Joca, companheiro (como no Kenshi):** um carregador de caravana preso numa jaula no acampamento do Brasa.
   Forçar o cadeado leva um tempo e faz barulho (com a picareta é mais rápido). Solto, ele anda um pouco atrás de você,
   luta do seu lado (bloqueia e rola também), carrega parte do peso (a sua carga aguenta mais com ele por perto) e
@@ -133,7 +135,8 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
 | Bloquear (na hora certa, apara) | L ou botão direito | RB (segurar) |
 | Travar a mira | Q ou botão do meio | R3 |
 | Agachar | Ctrl ou C | LB |
-| Usar, catar, falar | E ou clique | Y |
+| Usar: catar, minerar, falar, furtar, carregar e largar um corpo | E ou clique | Y |
+| Golpe de corrida | J correndo | A correndo |
 | Zoom | X e Z, ou a roda do mouse | LT e RT |
 | Menu do personagem | Tab ou I | Select |
 | Mapa | M | RT no zoom mais longe |
@@ -154,8 +157,12 @@ Q e E trocam de aba (no controle: A pega, X usa, Y larga, RT gira, LB e RB troca
   `armas/extras.png` tem os chapéus e as armas nas costas, um desenho por direção, e `extras.json` diz onde fica a
   cabeça e o meio das costas em cada quadro, para o jogo mover a peça junto.
 - `fazer_cenario.py`: monta no Blender as peças (pedras, sal, arbusto, sucata, poço, barril, caixote, ônibus,
-  barraca, fogueira, lampião, cisterna, ossada, caixa de ferramentas, esteira) e converte em pixel art com o mesmo
-  processo do andarilho. Grava `arte/<peça>.png` e `arte/cenario.json`.
+  barraca, fogueira, lampião, cisterna, ossada, caixa de ferramentas, esteira, veios de ferro e de cobre, laje de sal,
+  jaula fechada e aberta, mural) e converte em pixel art com o mesmo processo do andarilho. Grava `arte/<peça>.png` e
+  `arte/cenario.json`.
+- `fazer_bichos.py`: o calango, em 8 direções, parado e correndo (`arte/calango.png` e `.json`).
+- Carimbo de versão: todos os `import`, as imagens e o `index.html` levam `?v=N`; a cada publicação o número sobe,
+  para o navegador não misturar arquivo velho com novo.
 - `arte/zuleica.png`, `arte/celeste.png`, `arte/bandido.png`: feitas pelo script do andarilho com as cores de
   `arte/cores_*.json` (o bandido tem lenço no rosto). A roupa e os guardas da Ferrugem trocam as cores do desenho na hora.
 - `teste_mvp.py`: o teste completo (Playwright). `prints/`: fotos do jogo.
@@ -169,5 +176,6 @@ Para gerar a arte de novo (uma hora ou mais na CPU):
     python3 experimentos/sprite-detalhado/fazer_sprite.py --paleta=experimentos/mvp-deserto/arte/cores_zuleica.json --colunas=parado,passo1,passo2,passo3,passo4,passo5,passo6,passo7,passo8 --saida=experimentos/mvp-deserto/arte/zuleica
     python3 experimentos/sprite-detalhado/fazer_sprite.py --paleta=experimentos/mvp-deserto/arte/cores_celeste.json --colunas=parado,passo1,passo2,passo3,passo4,passo5,passo6,passo7,passo8 --saida=experimentos/mvp-deserto/arte/celeste
     python3 experimentos/mvp-deserto/fazer_cenario.py
+    python3 experimentos/mvp-deserto/fazer_bichos.py
 
 Para testar: `python3 experimentos/mvp-deserto/teste_mvp.py` (com o servidor ligado).
