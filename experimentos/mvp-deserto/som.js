@@ -296,8 +296,27 @@ function montaAmbiente() {
   s3.connect(f3).connect(fogoG).connect(busAmb); s3.start();
   ligaBordao();
 }
-let rajada = 0, proxGrilo = 0;
-export function ambiente(t, vVento, vFogo, noite = 0) {
+// urubu ao longe: dois grasnados roucos, de um lado só
+function urubu() {
+  const pan = rnd(-0.9, 0.9), base = rnd(520, 640);
+  for (let i = 0; i < 2; i++) {
+    const t = AC.currentTime + i * rnd(0.32, 0.45), o = AC.createOscillator(), b = AC.createBiquadFilter(), g = AC.createGain(), p = AC.createStereoPanner();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(base, t); o.frequency.exponentialRampToValueAtTime(base * 0.72, t + 0.2);
+    b.type = 'bandpass'; b.frequency.value = 1300; b.Q.value = 3; p.pan.value = pan;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.025, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    o.connect(b).connect(g).connect(p).connect(busAmb); o.start(t); o.stop(t + 0.25);
+  }
+}
+// chapa solta rangendo no vento (perto da Ferrugem)
+function rangido(vol) {
+  const t = AC.currentTime, o = AC.createOscillator(), b = AC.createBiquadFilter(), g = AC.createGain();
+  o.type = 'square'; const f = rnd(90, 140); o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * rnd(1.3, 1.7), t + 0.9);
+  b.type = 'bandpass'; b.frequency.value = 900; b.Q.value = 6;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.0);
+  o.connect(b).connect(g).connect(busAmb); o.start(t); o.stop(t + 1.05);
+}
+let rajada = 0, proxGrilo = 0, proxUrubu = 40, proxRangido = 10;
+export function ambiente(t, vVento, vFogo, noite = 0, ferrugem = 0) {
   if (!AC) return;
   rajada = Math.max(0, Math.min(1, rajada * 0.995 + (Math.random() - 0.5) * 0.02 + (Math.random() < 0.002 ? 0.6 : 0)));
   const v = vVento * (0.6 + 0.4 * Math.sin(t * 0.23) + rajada);
@@ -306,6 +325,8 @@ export function ambiente(t, vVento, vFogo, noite = 0) {
   assobioF.frequency.setTargetAtTime(700 + 600 * Math.sin(t * 0.17) + rajada * 400, AC.currentTime, 0.8);
   fogoG.gain.setTargetAtTime(vFogo * 0.4, AC.currentTime, 0.3);
   if (vFogo > 0.01 && Math.random() < vFogo * 3) graos({ n: 2, janela: 0.02, f: rnd(1500, 4000), vol: vFogo * 1.6, dest: busAmb });   // estalos
+  if (noite < 0.3 && t > proxUrubu) { proxUrubu = t + rnd(45, 110); urubu(); }
+  if (ferrugem > 0.05 && t > proxRangido) { proxRangido = t + rnd(6, 16); rangido(0.02 * ferrugem * (0.5 + rajada)); }
   if (noite > 0.5 && t > proxGrilo) {   // grilos do deserto: pulsos rápidos e agudos, de longe
     proxGrilo = t + rnd(0.6, 3);
     const f = rnd(4200, 5200), pan = rnd(-0.8, 0.8);

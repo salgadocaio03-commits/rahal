@@ -4,12 +4,12 @@
 // Mochila em grade no estilo Kenshi, roupas que mudam o desenho, armas que aparecem na mão, menu do personagem,
 // zoom em níveis inteiros, dia e noite, fome, sede e sono, bandidos, o Rastejante, moradores, tarefas e saves.
 // Controle de Xbox, teclado e mouse. Nenhum número na tela durante o jogo (só nos menus e no fps, F3).
-import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=14';
-import { ligaSom, som as somBase, ambiente, musica, lado, estadoMusica } from './som.js?v=14';
-import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=14';
-import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=14';
-import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=14';
-import * as SAVE from './salvar.js?v=14';
+import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=15';
+import { ligaSom, som as somBase, ambiente, musica, lado, estadoMusica } from './som.js?v=15';
+import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=15';
+import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=15';
+import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=15';
+import * as SAVE from './salvar.js?v=15';
 
 const $ = id => document.getElementById(id);
 const DEV = location.hash.includes('dev');
@@ -22,9 +22,9 @@ const som = new Proxy(somBase, { get: (o, k) => k === 'em' ? x => { lado(camRef 
 // ---------- arte ----------
 async function carrega(src) { const i = new Image(); i.src = src; await i.decode(); return i; }
 const FOLHAS = { andarilho: '../sprite-detalhado/folha', zuleica: 'arte/zuleica', celeste: 'arte/celeste', bandido: 'arte/bandido', calango: 'arte/calango' };
-const cen = await fetch('arte/cenario.json?v=14').then(r => r.json());
-const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=14').then(r => r.json());
-const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=14').then(r => r.json());
+const cen = await fetch('arte/cenario.json?v=15').then(r => r.json());
+const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=15').then(r => r.json());
+const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=15').then(r => r.json());
 const IMG = {}, FOLHA = {}, ARMA_IMG = {};
 // passada: quanto o pé apoiado anda na tela a cada quadro (medido no Blender, por direção). A animação avança pela
 // distância andada, então o pé fica parado no chão em vez de escorregar.
@@ -43,14 +43,14 @@ const PISA = { pe: 2, pd: 6 };
 const EXTRA = { img: null, info: EXTRAS_INFO, fw: EXTRAS_INFO.quadro[0], fh: EXTRAS_INFO.quadro[1], ox: EXTRAS_INFO.pes[0], oy: EXTRAS_INFO.pes[1],
   col: Object.fromEntries(EXTRAS_INFO.colunas.map((c, i) => [c, i])) };
 await Promise.all([
-  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=14').then(i => (IMG[n] = i))),
+  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=15').then(i => (IMG[n] = i))),
   ...Object.entries(FOLHAS).map(async ([n, cam]) => {
-    const [info, img] = await Promise.all([fetch(cam + '.json?v=14').then(r => r.json()), carrega(cam + '.png?v=14')]);
+    const [info, img] = await Promise.all([fetch(cam + '.json?v=15').then(r => r.json()), carrega(cam + '.png?v=15')]);
     FOLHA[n] = { img, info, fw: info.quadro[0], fh: info.quadro[1], ox: info.pes[0], oy: info.pes[1], col: Object.fromEntries(info.colunas.map((c, i) => [c, i])) };
   }),
-  carrega('../sprite-detalhado/armas/extras.png?v=14').then(i => (EXTRA.img = i)),
+  carrega('../sprite-detalhado/armas/extras.png?v=15').then(i => (EXTRA.img = i)),
   ...Object.entries(ARMAS_INFO).map(async ([n, inf]) => {
-    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=14');
+    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=15');
     ARMA_IMG[n] = { img, fw: inf.quadro[0], fh: inf.quadro[1], ox: inf.pes[0], oy: inf.pes[1], col: Object.fromEntries(inf.colunas.map((c, i) => [c, i])) };
   }),
 ]);
@@ -1920,7 +1920,7 @@ function efeitos(dt) {
   if (eu.tala && eu.ferida.pernas <= 0.05) eu.tala = false;
   const mola = Math.pow(0.0004, dt); G.kick.x *= mola; G.kick.y *= mola;
   const df = Math.hypot(eu.x - M.fogueira.x, eu.y - M.fogueira.y);
-  ambiente(G.t, 0.03 + 0.02 * (1 - escuridao()), clamp(1 - df / 500, 0, 1) * 0.05, escuridao());
+  ambiente(G.t, 0.03 + 0.02 * (1 - escuridao()), clamp(1 - df / 500, 0, 1) * 0.05, escuridao(), clamp(1 - Math.hypot(eu.x - LUGAR.ferrugem.x, eu.y - LUGAR.ferrugem.y) / 900, 0, 1));
   const brigando = bandidos.filter(b => !b.caido && b.ia === 'luta' && Math.hypot(b.x - eu.x, b.y - eu.y) < 900);
   musica(brigando.some(b => b.chefe) ? 'chefe' : brigando.length ? 'luta' : escuridao() > 0.55 ? 'noite' : 'dia', OPC.musica);
   // câmera: segue com folga para onde você anda; com mira travada, fica entre você e o alvo
