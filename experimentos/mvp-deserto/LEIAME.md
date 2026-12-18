@@ -11,6 +11,8 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
 - **Lugares:** o poço (começo), o Posto 7 com o ônibus da Zuleica, a Cisterna da Dona Celeste com a barraca e a
   esteira, o acampamento dos bandidos com barraca e fogueira, a ossada gigante, o Posto da Ferrugem (o armeiro Mestre
   Ruço e dois guardas), trilhas com lampiões e 14 montes de sucata.
+- **Sombras do sol:** cada pessoa e cada coisa deita no chão a sombra da própria silhueta, para o lado contrário do
+  sol: comprida de manhã e no fim da tarde, curta ao meio-dia, nenhuma à noite (interruptor nas Opções).
 - **Dia e noite:** 1 segundo = 1 minuto. Cor do céu por hora, noite escura com a luz dos lampiões, da fogueira e do
   seu lampião de mão. Sol e lua num arco no canto mostram a hora sem número. Ar tremendo de calor perto do meio-dia.
 - **Andar com peso:** o ritmo das pernas segue a distância andada (a passada foi medida no Blender, para cada direção),
