@@ -103,18 +103,21 @@ function pegaSolta() {
   g.l.push({ it, x: c.x, y: c.y }); PN.mao = null;
   PN.ctx.som('menu');
 }
+// o preço da loja muda com a fama: quem é conhecido paga menos e vende melhor
+const compra = it => Math.ceil(precoIt(it) * ((PN.loja && PN.loja.mul) || 1));
+const venda = it => Math.max(ITENS[it.id].val > 0 ? 1 : 0, Math.floor(precoVendaIt(it) * ((PN.loja && PN.loja.mulV) || 1)));
 // comprar (loja -> mochila ou corpo) e vender (mochila -> loja)
 function comercio(de, para, it) {
   if (!PN.loja || de === para) return true;
   const corpo = PN.ctx.corpo;
   if (de === 'loja' && para !== 'loja') {
-    const v = precoIt(it) * it.q;
+    const v = compra(it) * it.q;
     if (corpo.sucata < v) { aviso('Falta sucata.'); PN.ctx.som('nao'); return false; }
     corpo.sucata -= v; PN.ctx.som('moeda'); if (it.id === 'cantil') corpo.agua = 4; return true;
   }
   if (para === 'loja' && de !== 'loja') {
     if (ITENS[it.id].tipo === 'missao') { aviso('Isso não está à venda.'); return false; }
-    corpo.sucata += precoVendaIt(it) * it.q; PN.ctx.som('moeda'); return true;
+    corpo.sucata += venda(it) * it.q; PN.ctx.som('moeda'); return true;
   }
   return true;
 }
@@ -154,7 +157,7 @@ function usaNoCursor() {
   const g = grade(c.area), e = noLugar(g, c.x, c.y);
   if (!e) return;
   if (c.area === 'loja') {   // compra direto para a mochila
-    const v = precoIt(e.it), unico = !ITENS[e.it.id].max || e.it.rar;
+    const v = compra(e.it), unico = !ITENS[e.it.id].max || e.it.rar;
     if (corpo.sucata < v) { PN.ctx.som('nao'); return aviso('Falta sucata.'); }
     if (unico) { g.l.splice(g.l.indexOf(e), 1); if (guardaIt(corpo.grade, e.it) > 0) { g.l.push(e); return aviso('Não cabe na mochila.'); } }
     else { if (guarda(corpo.grade, e.it.id, 1) > 0) return aviso('Não cabe na mochila.'); e.it.q--; if (e.it.q <= 0) g.l.splice(g.l.indexOf(e), 1); }
@@ -162,7 +165,7 @@ function usaNoCursor() {
     PN.ctx.som('moeda'); return;
   }
   if (PN.loja && ITENS[e.it.id].tipo !== 'missao' && !['agua', 'comida', 'cura'].includes(ITENS[e.it.id].tipo)) {   // vende o que não é de comer
-    corpo.sucata += precoVendaIt(e.it);
+    corpo.sucata += venda(e.it);
     if (!ITENS[e.it.id].max || e.it.rar) { g.l.splice(g.l.indexOf(e), 1); guardaIt(PN.loja.grade, e.it); }
     else { guarda(PN.loja.grade, e.it.id, 1); e.it.q--; if (e.it.q <= 0) g.l.splice(g.l.indexOf(e), 1); }
     PN.ctx.som('moeda'); return;
@@ -219,6 +222,9 @@ const pct = v => Math.round(v * 100) + '%';
 function abaPersonagem() {
   const ctx = PN.ctx, corpo = ctx.corpo, eu = ctx.eu, a = arma(corpo), kg = pesoTotal(corpo), max = cargaMax(corpo);
   const estado = eu.vida > 0.9 ? 'Inteiro' : eu.vida > 0.6 ? 'Arranhado' : eu.vida > 0.3 ? 'Ferido' : 'Muito ferido';
+  const fer = eu.ferida || {}, grau = v => v > 0.75 ? 'muito machucada' : v > 0.4 ? 'machucada' : v > 0.15 ? 'dolorida' : '';
+  const partes = [['Cabeça', fer.cabeca], ['Tronco', fer.tronco], ['Pernas', fer.pernas]].filter(([, v]) => grau(v || 0)).map(([n, v]) => n + ' ' + grau(v)).join(' · ');
+  const fama = ctx.fama ? ctx.fama() : [];
   const palavra = (v, nomes) => nomes[v < 0.35 ? 0 : v < 0.75 ? 1 : 2];
   const golpes = { lamina: 'Combo de três cortes (golpe) · corte forte por cima (segurar carrega)', lanca: 'Estocadas de longe (golpe) · estocada carregada (forte)',
     clava: 'Pancadas lentas que quebram a guarda · pancada carregada derruba', arco: 'Segure para puxar a corda, solte para atirar · precisa de flechas' };
@@ -226,6 +232,8 @@ function abaPersonagem() {
     <div class="persBoneco"><canvas id="retrato" width="300" height="260"></canvas><small>gire com ${E.usaPad ? 'o direcional' : 'as setas'}</small></div>
     <table class="ficha">
       <tr><th>Corpo</th><td>${estado}${eu.sangra > 0.03 ? ' · sangrando' : ''}</td></tr>
+      ${partes ? `<tr><th>Ferimentos</th><td>${partes}</td></tr>` : ''}
+      ${fama.map(([n, p]) => `<tr><th>${n}</th><td>${p}</td></tr>`).join('')}
       <tr><th>Fome</th><td>${palavra(eu.need.fome, ['Satisfeito', 'Com fome', 'Faminto'])}</td></tr>
       <tr><th>Sede</th><td>${palavra(eu.need.sede, ['Sem sede', 'Com sede', 'Seco'])}</td></tr>
       <tr><th>Sono</th><td>${palavra(eu.need.sono, ['Descansado', 'Cansado', 'Caindo de sono'])}</td></tr>
@@ -274,7 +282,7 @@ function abaInventario() {
     if (d.def) linhas.push('Defesa ' + pct(d.def) + (d.lento ? ' · pesa nos movimentos' : ''));
     if (d.sol) linhas.push('Protege do sol');
     if (d.gw) linhas.push(`Grade ${d.gw} × ${d.gh} · aguenta mais ${d.carga} kg`);
-    linhas.push(`${(d.kg * foco.q).toFixed(1)} kg · vale ${PN.loja && PN.cur.area === 'loja' ? precoIt(foco) + ' de sucata' : precoVendaIt(foco) + ' de sucata na venda'}`);
+    linhas.push(`${(d.kg * foco.q).toFixed(1)} kg · vale ${PN.loja && PN.cur.area === 'loja' ? compra(foco) + ' de sucata' : (PN.loja ? venda(foco) : precoVendaIt(foco)) + ' de sucata na venda'}`);
     det = `<h3 style="color:${foco.rar ? corIt(foco) : 'inherit'}"><img src="${ICONE[foco.id].url}"> ${nomeIt(foco)}${foco.q > 1 ? ' ×' + foco.q : ''}</h3><p>${descIt(foco)}</p><p class="num">${linhas.join('<br>')}</p>`;
   }
   const loja = PN.loja ? `<div class="col"><h4>${PN.loja.nome}</h4>${htmlGrade('loja', PN.loja.grade)}<p class="num">Arraste para a sua mochila para comprar.</p></div>` : '';

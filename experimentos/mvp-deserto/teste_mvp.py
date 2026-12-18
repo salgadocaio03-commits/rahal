@@ -247,6 +247,7 @@ with sync_playwright() as p:
     if not dica().startswith('Revistar'): print('   diag revistar:', dica(), e("[__mvp.bandidos[3].x, __mvp.bandidos[3].y, __mvp.bandidos[3].revistado, __mvp.eu.x, __mvp.eu.y, __mvp.M.jaula.x, __mvp.M.jaula.y]"))
     s0 = e("__mvp.eu.corpo.sucata"); tecla('KeyE', 300)
     ok(e("__mvp.eu.corpo.sucata") > s0, 'revistar o Brasa dá sucata')
+    print('   diag brasa:', e("[__mvp.G.lendas.brasaViva, __mvp.bandidos[3].revistado, __mvp.G.noChao.filter(c=>c.it).map(c=>c.it.lend||c.it.id).join(',')]"))
     ok(e("__mvp.G.lendas.brasaViva === 1 && (__mvp.eu.corpo.grade.l.some(x=>x.it.lend==='brasaViva') || __mvp.G.noChao.some(c=>c.it && c.it.lend==='brasaViva'))"),
        'revistar o Brasa dá a lendária Brasa Viva')
     cx = e("[__mvp.M.caixaF.x, __mvp.M.caixaF.y]")
@@ -379,8 +380,56 @@ with sync_playwright() as p:
         if e("__b0.vida") < 0.95: break
         esp(200)
     ok(e("__b0.vida") < 0.95, 'o Joca briga com o bandido sozinho')
+    if e("__b0.vida") >= 0.95: print('   diag joca:', e("[__b0.ia, __b0.estado, __mvp.joca.estado, __mvp.joca.modo, __mvp.joca.caido, __mvp.joca.alvoLuta && __mvp.joca.alvoLuta.nome, Math.round(__b0.x-__mvp.joca.x), Math.round(__b0.y-__mvp.joca.y), !!__mvp.G.fala, !!__mvp.G.evento]"))
     e("__mvp.eu.ifr=0; __b0.caido=true; __b0.ia='ronda'")
     e("__mvp.joca.caidoT=0; __mvp.joca.modo='segue'")
+
+    # ---------- fama, furto e ferimentos (Kenshi) ----------
+    fecha_tudo()
+    r0 = e("__mvp.G.rep.ferrugem")
+    ok(r0 > 0, 'derrubar bandidos e cumprir tarefas dá fama na Ferrugem')
+    e("__mvp.mudaFama('ferrugem', 0.6)")
+    e("__mvp.abreLoja('ferrugem')"); esp(300)
+    ok(e("__mvp.G.lojas.ferrugem.mul") < 1, 'com fama, a armaria cobra menos')
+    tecla('Escape', 300)
+    e("__mvp.abrePainel('personagem')"); esp(300)
+    txt = e("document.getElementById('painelCorpo').innerText")
+    ok('Na Ferrugem' in txt and not re.search(r'Ferrugem\s*-?\d', txt), 'a fama aparece em palavras no menu, sem número')
+    tecla('Escape', 300)
+    # furto à noite no caixote do Posto 7
+    e("__mvp.G.min = 23*60")
+    cx = e("(()=>{const c=__mvp.M.coisas.find(c=>c.usa==='furto' && c.dono==='zuleica'); c.furtadoDia=-1; return [c.x,c.y]})()")
+    e("__mvp.eu.corpo.grade.l = __mvp.eu.corpo.grade.l.filter(x=>x.it.id==='cantil')")
+    vai(cx[0], cx[1] + 50)
+    ok(dica() == 'Furtar o caixote', 'à noite dá para furtar o caixote da Zuleica')
+    s0 = e("__mvp.eu.corpo.sucata"); tecla('KeyE', 200)
+    ok(e("__mvp.eu.estado") == 'furta', 'furtar leva um tempo, agachado')
+    esp(3000)
+    ok(e("__mvp.eu.corpo.sucata") > s0 and e("__mvp.G.suspeita") == True, 'o furto rende e a Zuleica pode desconfiar')
+    # na Ferrugem, com o lampião aceso e de pé, os guardas pegam
+    pego = False
+    e("__mvp.mudaFama('ferrugem', -0.2)"); f0 = e("__mvp.G.rep.ferrugem")
+    e("__mvp.guarda(__mvp.eu.corpo.grade,'lampiao',1); __mvp.eu.corpo.lampiaoAceso = true; __mvp.eu.corpo.sucata = 20")
+    cf = e("(()=>{const c=__mvp.M.coisas.find(c=>c.usa==='furto' && c.dono==='ferrugem'); return [c.x,c.y]})()")
+    for _ in range(4):
+        e("__mvp.M.coisas.find(c=>c.usa==='furto' && c.dono==='ferrugem').furtadoDia=-1")
+        vai(cf[0], cf[1] + 50); e("__mvp.eu.agachado=false"); tecla('KeyE', 200); esp(2900)
+        if e("!!__mvp.G.fala"): pego = True; break
+    ok(pego and e("__mvp.G.rep.ferrugem") < f0 and e("__mvp.eu.corpo.sucata") <= 10, 'pego furtando: multa e a fama cai na Ferrugem')
+    fala_ate_menu(); fecha_tudo()
+    e("__mvp.eu.corpo.lampiaoAceso = false; __mvp.G.rep.ferrugem = 0.5")
+    # ferimentos: perna machucada manca; a tala ajuda
+    e("__mvp.G.min = 12*60; __mvp.eu.ferida = {cabeca:0, tronco:0, pernas:0}; __mvp.eu.tala=false"); vai(1500, 1700)
+    pg.keyboard.down('KeyD'); esp(900); v1 = e("Math.abs(__mvp.eu.vx)"); pg.keyboard.up('KeyD'); esp(300)
+    e("__mvp.machuca('pernas', 0.9)")
+    pg.keyboard.down('KeyD'); esp(900); v2 = e("Math.abs(__mvp.eu.vx)"); pg.keyboard.up('KeyD'); esp(300)
+    ok(v2 < v1 * 0.85, 'com a perna machucada, anda mancando (mais devagar)')
+    if not v2 < v1 * 0.85: print('   diag perna:', v1, v2, e("[JSON.stringify(__mvp.eu.ferida), !!__mvp.G.fala, !!__mvp.G.menu, __mvp.PN.aberto, __mvp.eu.estado]"))
+    e("__mvp.guarda(__mvp.eu.corpo.grade,'tala',1)"); e("__mvp.abrePainel('inventario')"); esp(300)
+    no_cursor('tala'); tecla('KeyU', 300); tecla('Escape', 300)
+    ok(e("__mvp.eu.tala") and e("__mvp.eu.ferida.pernas") < 0.6, 'a tala segura a perna e ela começa a sarar')
+    if not e("__mvp.eu.tala"): print('   diag tala:', e("[JSON.stringify(__mvp.eu.ferida), __mvp.conta(__mvp.eu.corpo.grade,'tala'), !!__mvp.G.fala, __mvp.PN.aberto]"), texto_jogo())
+    e("__mvp.eu.ferida = {cabeca:0, tronco:0, pernas:0}; __mvp.eu.tala=false")
 
     # ---------- arco ----------
     e("__mvp.eu.corpo.eq.arma1 = __mvp.novoItem('arco'); __mvp.guarda(__mvp.eu.corpo.grade, 'flecha', 10)")

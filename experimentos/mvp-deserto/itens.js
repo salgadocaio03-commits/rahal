@@ -41,6 +41,7 @@ export const ITENS = {
   pao: { nome: 'Pão', tipo: 'comida', w: 1, h: 1, kg: 0.3, val: 2, max: 5, fome: 0.38, desc: 'Pão duro de farinha de cacto. Mata bem a fome.' },
   carne: { nome: 'Carne seca', tipo: 'comida', w: 1, h: 1, kg: 0.3, val: 3, max: 5, fome: 0.55, sede: 0.08, desc: 'Salgada. Mata muita fome, mas dá um pouco de sede.' },
   tamaras: { nome: 'Tâmaras', tipo: 'comida', w: 1, h: 1, kg: 0.2, val: 1, max: 8, fome: 0.2, sede: -0.08, desc: 'Doces e molhadas.' },
+  tala: { nome: 'Tala', tipo: 'tala', w: 1, h: 2, kg: 0.4, val: 6, max: 3, desc: 'Duas ripas e um pano. Segura a perna ou o braço machucado: sara bem mais rápido.' },
   trapos: { nome: 'Trapos', tipo: 'cura', w: 1, h: 1, kg: 0.1, val: 2, max: 6, desc: 'Para enfaixar um corte e parar o sangue.' },
   lampiao: { nome: 'Lampião de mão', tipo: 'luz', w: 1, h: 2, kg: 0.8, val: 7, desc: 'Ilumina em volta à noite. Mas quem está no escuro te vê de longe.' },
   // minério: pesa, empilha, e só vale alguma coisa para quem sabe trabalhar o ferro
@@ -99,7 +100,7 @@ export const SLOT_NOME = { arma1: 'Mão', arma2: 'Segunda arma', cabeca: 'Cabeç
 // lojas: o que cada um vende (o preço é o val do item; vender rende a metade)
 export const LOJAS = {
   zuleica: { nome: 'Ônibus do Posto 7', vende: ['pao', 'trapos', 'cantil', 'lampiao', 'flecha', 'lenco', 'jaqueta', 'mochLona', 'faca'] },
-  celeste: { nome: 'Barraca da Cisterna', vende: ['tamaras', 'pao', 'carne', 'trapos', 'chapeu'] },
+  celeste: { nome: 'Barraca da Cisterna', vende: ['tamaras', 'pao', 'carne', 'trapos', 'tala', 'chapeu'] },
   ferrugem: { nome: 'Armaria da Ferrugem', vende: ['picareta', 'espada', 'sabre', 'lanca', 'maca', 'arco', 'flecha', 'colete', 'placas', 'calca', 'grevas', 'botas', 'capacete', 'mochCouro'], especial: true },
 };
 export const preco = id => Math.ceil(ITENS[id].val * (ITENS[id].max ? 1 : 1));
@@ -201,6 +202,7 @@ const DESENHOS = {
   pao: ['................', '................', '....bbbbbb......', '..bBBBBBBBBb....', '.bBBdBBBdBBBb...', '.bBBBBdBBBBBb...', 'bBdBBBBBBdBBBb..', 'bBBBBBBBBBBBBb..', '.bbbbbbbbbbbb...', '..dddddddddd....'],
   carne: ['................', '...rr...........', '..rRRrr.........', '..rRRRRrr.......', '...rRwRRRrr.....', '....rRRwRRRr....', '.....rrRRRRRr...', '.......rrRRRr...', '.........rrr....'],
   tamaras: ['................', '.......e........', '......e.e.......', '.....vv.vv......', '....vVvvVvv.....', '....vvvvvvv.....', '...vVv.vVvv.....', '...vvv.vvvv.....', '....vv..vv......', '..dddddddddd....', '..dpppppppppd...', '...dddddddd.....'],
+  tala: ['................', '...dd.....dd....', '...dD.....dD....', '...dDppppPdD....', '...dDpPPpPdD....', '...dD.....dD....', '...dDppppPdD....', '...dDpPPpPdD....', '...dD.....dD....', '...dd.....dd....'],
   trapos: ['................', '..pp............', '.pPPpp..........', '.pPPPPpp........', '..pPpPPPpp......', '...ppPPpPPp.....', '.....ppPPPPp....', '.......pPpPPp...', '........ppPPp...', '..........pp....'],
   lampiao: ['......kk........', '.....k..k.......', '.....mmmm.......', '....mMMMMm......', '....mwyywm......', '....mwyywm......', '....mwyywm......', '....mMMMMm......', '.....mmmm.......', '....mmmmmm......'],
   faca: ['...........mm...', '..........mMm...', '.........mMm....', '........mMm.....', '.......mMm......', '......mMm.......', '.....mmm........', '....ee..........', '...ee...........', '..ee............'],

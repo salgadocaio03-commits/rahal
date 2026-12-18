@@ -40,6 +40,16 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
   luta do seu lado (bloqueia e rola também), carrega parte do peso (a sua carga aguenta mais com ele por perto) e
   recebe a melhor arma da sua mochila se você der. Os bandidos brigam com quem estiver mais perto, você ou ele. Quando
   cai, ele se levanta zonzo depois que a luta acaba. Dá para mandar esperar e chamar de novo.
+- **Fama (em palavras, sem número):** na Ferrugem e entre os moradores do Posto e da Cisterna, de "Odiado" a "Amigo da
+  casa". Sobe com tarefas e com cada bandido derrubado (até um limite), cai quando você é pego furtando ou quando a
+  Zuleica desconfia. Muda o preço das lojas (até 15% para mais ou para menos), a conversa dos guardas, e com fama ruim
+  o Mestre Ruço nem atende.
+- **Furto à noite:** um caixote do Posto 7 e um da Ferrugem. Leva um tempo agachado mexendo, rende coisas da loja.
+  No Posto não tem guarda, mas de manhã a Zuleica pode desconfiar. Na Ferrugem os guardas olham: de pé ou com o
+  lampião aceso, eles veem de longe; pego, paga multa (metade da sucata) e a fama cai.
+- **Ferimentos por parte do corpo:** perna machucada manca (e muito machucada não deixa correr), tronco machucado
+  faz o fôlego voltar devagar, cabeça machucada escurece as bordas da vista. Sara devagar com o tempo e bastante
+  dormindo; a tala (Dona Celeste vende) segura a perna e ela sara bem mais rápido.
 - **Música e som:** tudo sintetizado na hora, sem arquivo. Alaúde dedilhado de dia, flauta de bambu à noite, os dois
   numa escala do deserto (hijaz em ré), com frases que respiram e silêncios longos entre elas; na luta entra o
   tambor de moldura (ritmo maqsum), e com o Brasa, um ritmo mais pesado com um bordão grave. Efeitos em camadas: a

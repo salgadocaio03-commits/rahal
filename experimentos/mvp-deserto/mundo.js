@@ -54,7 +54,7 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   // Posto 7: o ônibus da Zuleica com barris e caixotes em volta
   poe('onibus', L.onibus.x, L.onibus.y, { caixas: [[-236, -38, 472, 70], [-92, 34, 160, 34]] });
   poe('barril', L.onibus.x + 290, L.onibus.y + 85); poe('barril', L.onibus.x + 335, L.onibus.y + 48);
-  poe('caixote', L.onibus.x - 205, L.onibus.y + 85); poe('caixote', L.onibus.x - 250, L.onibus.y + 50);
+  poe('caixote', L.onibus.x - 205, L.onibus.y + 85, { usa: 'furto', dono: 'zuleica', alcance: 90, furtadoDia: -1 }); poe('caixote', L.onibus.x - 250, L.onibus.y + 50);
   // o poço
   poe('poco', L.poco.x, L.poco.y, { usa: 'poco', alcance: 120 });
   poe('barril', L.poco.x + 135, L.poco.y + 40); poe('caixote', L.poco.x - 140, L.poco.y + 50);
@@ -73,7 +73,7 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   // Posto avançado da Ferrugem: barraca, armaria, barris, caixotes e lampiões
   const F = L.ferrugem;
   poe('tenda', F.x - 160, F.y - 70);
-  poe('caixote', F.x + 90, F.y - 40); poe('caixote', F.x + 130, F.y - 10); poe('caixote', F.x + 100, F.y + 20);
+  poe('caixote', F.x + 90, F.y - 40); poe('caixote', F.x + 130, F.y - 10, { usa: 'furto', dono: 'ferrugem', alcance: 90, furtadoDia: -1 }); poe('caixote', F.x + 100, F.y + 20);
   poe('barril', F.x - 260, F.y + 30); poe('barril', F.x + 210, F.y - 60);
   poe('lampiao', F.x - 70, F.y + 120, { luz: true }); poe('lampiao', F.x + 170, F.y + 110, { luz: true });
   // a ossada gigante
