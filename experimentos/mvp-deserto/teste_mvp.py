@@ -79,7 +79,10 @@ with sync_playwright() as p:
     ok(e("__mvp.G.modo") == 'inicio' and 'Novo jogo' in opcoes(), 'abre na tela de início com "Novo jogo"')
     pg.screenshot(path=os.path.join(FOTOS, 'inicio.png'))
     esp(300); tecla('Enter', 400)
-    ok(e("__mvp.G.modo") == 'jogo', 'Enter começa um jogo novo')
+    ok('Humano' in opcoes() and 'Escamado' in opcoes(), 'Novo jogo pergunta a raça: Humano ou Escamado')
+    pg.screenshot(path=os.path.join(FOTOS, 'raca.png'))
+    tecla('Enter', 400)
+    ok(e("__mvp.G.modo") == 'jogo' and e("__mvp.eu.raca") == 'humano', 'Enter começa um jogo novo de humano')
 
     # ---------- andar: aceleração suave e corrida ----------
     pg.keyboard.down('KeyD'); esp(60)
@@ -660,6 +663,41 @@ with sync_playwright() as p:
     ok('"fim"' in sv, 'a fogueira montada vai no save')
     e("__mvp.G.dia += 1; __mvp.passoFogueiras()"); esp(200)
     ok(e("__mvp.M.fogos.length") == nf, 'depois de muitas horas a fogueira apaga')
+    # ---------- os animais: hienas em bando, a Couraça e o cachorro ----------
+    fecha_tudo(); e("__mvp.eu.vida = 1; __mvp.eu.sangra = 0")
+    h = e("(()=>{const f=__mvp.FERAS.find(f=>f.fera==='hiena'&&f.bando===0); return [f.casa.x,f.casa.y]})()")
+    vai(h[0] + 240, h[1]); e("__mvp.G.min = 23*60"); esp(2500)
+    ok(e("__mvp.FERAS.filter(f=>f.bando===0).every(f=>f.ia==='luta')"), 'de noite, o bando de hienas vê você e vem todo junto')
+    pg.screenshot(path=os.path.join(FOTOS, 'hienas.png'))
+    ok(e("__mvp.eu.vida") < 1, 'as hienas mordem')
+    e("(()=>{for (const f of __mvp.FERAS.filter(f=>f.bando===0)) { f.vida = 0.01; f.sangra = 1 }})()"); esp(2500)
+    ok(e("__mvp.FERAS.filter(f=>f.bando===0).every(f=>f.morto)") and e("__mvp.G.noChao.some(c=>c.id==='couro')"), 'hiena morta deixa carne e couro')
+    e("__mvp.G.dia += 2; __mvp.voltamFeras()"); esp(200)
+    ok(e("__mvp.FERAS.filter(f=>f.bando===0).every(f=>!f.morto)"), 'dois dias depois o bando volta')
+    e("__mvp.eu.vida = 1; __mvp.eu.caido = false; __mvp.G.evento = null")
+    c = e("(()=>{const f=__mvp.FERAS.find(f=>f.fera==='couraca'); return [f.casa.x,f.casa.y]})()")
+    vai(c[0] + 330, c[1]); e("__mvp.G.min = 12*60"); esp(3500)
+    ok(e("__mvp.FERAS.find(f=>f.fera==='couraca').ia") == 'luta', 'a Couraça vê você e investe')
+    pg.screenshot(path=os.path.join(FOTOS, 'couraca.png'))
+    fecha_tudo(); e("__mvp.eu.vida = 1; __mvp.eu.caido = false; __mvp.G.evento = null; __mvp.eu.estado='livre'; __mvp.eu.acao=null")
+    vai(e("__mvp.CAO.x") + 30, e("__mvp.CAO.y") + 40); e("__mvp.guarda(__mvp.eu.corpo.grade,'carne',2)"); esp(300)
+    ok('cachorro' in dica(), 'perto do cachorro aparece "Dar carne ao cachorro"')
+    tecla('KeyE', 400); tecla('KeyE', 400)
+    ok(e("__mvp.CAO.dono"), 'dois pedaços de carne e o Biscoito vira seu')
+    vai(e("__mvp.eu.x") + 500, e("__mvp.eu.y")); esp(3500)
+    ok(e("Math.hypot(__mvp.CAO.x-__mvp.eu.x, __mvp.CAO.y-__mvp.eu.y)") < 260, 'o Biscoito segue você')
+    pg.screenshot(path=os.path.join(FOTOS, 'biscoito.png'))
+    ok(e("__mvp.dadosSave().cao.dono") == True, 'o cachorro vai no save')
+
+    # ---------- a raça escamada ----------
+    d = e("__mvp.dadosSave()"); d['eu']['raca'] = 'escamado'
+    e("d => { __mvp.aplicaSave(d) }", d); esp(300)
+    ok(e("__mvp.eu.raca") == 'escamado' and e("__mvp.eu.folha") == 'escamado', 'o save guarda a raça (escamado)')
+    s1 = e("__mvp.eu.need.sede"); e("__mvp.G.min = 12*60"); esp(3000)
+    ok(e("__mvp.eu.need.sede") > s1, 'a sede do escamado ainda sobe (só que mais devagar)')
+    pg.screenshot(path=os.path.join(FOTOS, 'escamado.png'))
+    ok(e("__mvp.cidadaos.some(c=>c.folha==='escamado')"), 'tem Escamados no Ponto Final')
+    d['eu']['raca'] = 'humano'; e("d => { __mvp.aplicaSave(d) }", d); esp(300)
     vai(L['poco']['x'] + 200, L['poco']['y'] + 150)
 
     # ---------- estresse: botões aleatórios ----------

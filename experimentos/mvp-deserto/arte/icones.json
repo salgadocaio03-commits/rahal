@@ -202,5 +202,33 @@
  "engrenagem": [
   20,
   20
+ ],
+ "turbante": [
+  40,
+  20
+ ],
+ "capuz": [
+  40,
+  40
+ ],
+ "oculos": [
+  40,
+  20
+ ],
+ "carneBicho": [
+  20,
+  20
+ ],
+ "carneBichoAssada": [
+  20,
+  20
+ ],
+ "couro": [
+  40,
+  40
+ ],
+ "placaCouraca": [
+  40,
+  40
  ]
 }

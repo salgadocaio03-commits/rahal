@@ -26,6 +26,9 @@ export const ITENS = {
   lenco: { nome: 'Lenço de cabeça', tipo: 'roupa', slot: 'cabeca', w: 1, h: 1, kg: 0.1, val: 3, def: 0.03, sol: 0.25, desc: 'Enrolado na cabeça, protege do sol: a sede sobe mais devagar.' },
   chapeu: { nome: 'Chapéu de aba', tipo: 'roupa', slot: 'cabeca', w: 2, h: 2, kg: 0.3, val: 6, def: 0.04, sol: 0.4, desc: 'Sombra boa. A sede sobe bem mais devagar no sol.' },
   capacete: { nome: 'Capacete de sucata', tipo: 'roupa', slot: 'cabeca', w: 2, h: 2, kg: 1.8, val: 16, def: 0.3, sol: -0.1, desc: 'Uma panela velha com borda rebitada. Segura pancada na cabeça, mas esquenta.' },
+  turbante: { nome: 'Turbante de viagem', tipo: 'roupa', slot: 'cabeca', w: 2, h: 1, kg: 0.3, val: 14, def: 0.05, sol: 0.5, desc: 'Muitas voltas de pano claro com uma faixa azul. O melhor contra o sol do meio-dia.' },
+  capuz: { nome: 'Capuz de peregrino', tipo: 'roupa', slot: 'cabeca', w: 2, h: 2, kg: 0.4, val: 12, def: 0.04, sol: 0.35, desc: 'Roxo, como o dos Peregrinos da Torre. Cai até os ombros.' },
+  oculos: { nome: 'Óculos de areia', tipo: 'roupa', slot: 'cabeca', w: 2, h: 1, kg: 0.2, val: 16, def: 0.03, sol: 0.1, desc: 'Lentes grossas numa tira de couro. A areia do vento não entra nos olhos.' },
   colete: { nome: 'Colete de couro', tipo: 'roupa', slot: 'tronco', w: 2, h: 2, kg: 2.0, val: 14, def: 0.16, cor: '#7a5032', desc: 'Couro grosso. Segura corte e pancada leve.' },
   jaqueta: { nome: 'Jaqueta de lona', tipo: 'roupa', slot: 'tronco', w: 2, h: 2, kg: 1.2, val: 9, def: 0.1, cor: '#5c6a58', sol: 0.1, desc: 'Leve e fresca. Protege pouco.' },
   placas: { nome: 'Peitoral de chapas', tipo: 'roupa', slot: 'tronco', w: 2, h: 3, kg: 6.0, val: 34, def: 0.32, cor: '#8a8c88', lento: 0.06, desc: 'Chapas de ferro velho rebitadas. Pesado e quente.' },
@@ -35,7 +38,7 @@ export const ITENS = {
   // roupas do Ponto Final (Dona Íris): mais bonitas, algumas boas no sol, outras na briga
   tunica: { nome: 'Túnica de linho', tipo: 'roupa', slot: 'tronco', w: 2, h: 2, kg: 0.6, val: 12, def: 0.04, cor: '#d6cbb0', sol: 0.3, desc: 'Clara e larga: o sol escorrega nela. Protege pouco de lâmina.' },
   bata: { nome: 'Bata bordada', tipo: 'roupa', slot: 'tronco', w: 2, h: 2, kg: 0.7, val: 20, def: 0.05, cor: '#a63c2c', sol: 0.15, desc: 'Vermelha, com bordado de fio de sal nas mangas. Roupa de festa no Ponto Final.' },
-  manto: { nome: 'Manto de peregrino', tipo: 'roupa', slot: 'tronco', w: 2, h: 3, kg: 1.1, val: 24, def: 0.07, cor: '#5c405e', sol: 0.35, desc: 'Roxo desbotado, igual ao dos Peregrinos da Torre. Fresco e comprido.' },
+  manto: { nome: 'Manto de peregrino', tipo: 'roupa', slot: 'tronco', w: 2, h: 3, kg: 1.1, val: 24, def: 0.07, cor: '#5c405e', sol: 0.35, capa: 'capa', desc: 'Roxo desbotado, igual ao dos Peregrinos da Torre. Fresco e comprido.' },
   sobretudo: { nome: 'Sobretudo de viajante', tipo: 'roupa', slot: 'tronco', w: 2, h: 3, kg: 2.4, val: 32, def: 0.15, cor: '#46566a', sol: 0.05, desc: 'Lona dupla, azul de fábrica velha. Aguenta vento de areia e um corte ou outro.' },
   brigantina: { nome: 'Brigantina de rebites', tipo: 'roupa', slot: 'tronco', w: 2, h: 3, kg: 4.4, val: 46, def: 0.27, cor: '#6e3426', lento: 0.03, desc: 'Couro vermelho por fora, placas rebitadas por dentro. Quase tão boa quanto as chapas, bem mais leve.' },
   bombacha: { nome: 'Bombacha de linho', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 0.5, val: 8, def: 0.04, cor: '#c8b894', desc: 'Larga e fresca. Corre-se bem com ela.' },
@@ -51,6 +54,10 @@ export const ITENS = {
   pao: { nome: 'Pão', tipo: 'comida', w: 1, h: 1, kg: 0.3, val: 2, max: 5, fome: 0.38, desc: 'Pão duro de farinha de cacto. Mata bem a fome.' },
   carne: { nome: 'Carne seca', tipo: 'comida', w: 1, h: 1, kg: 0.3, val: 3, max: 5, fome: 0.55, sede: 0.08, desc: 'Salgada. Mata muita fome, mas dá um pouco de sede.' },
   carneCrua: { nome: 'Carne crua de calango', tipo: 'comida', cru: true, w: 1, h: 1, kg: 0.25, val: 1, max: 6, fome: 0.12, sede: 0.05, desc: 'Mole e cheirando a areia. Crua, pode virar a barriga. Assada, é outra coisa.' },
+  carneBicho: { nome: 'Carne crua', tipo: 'comida', cru: true, w: 1, h: 1, kg: 0.5, val: 2, max: 6, fome: 0.15, sede: 0.05, desc: 'Carne de bicho grande, ainda quente. Crua, pode virar a barriga. Na brasa, vira janta de verdade.' },
+  carneBichoAssada: { nome: 'Carne assada', tipo: 'comida', w: 1, h: 1, kg: 0.4, val: 6, max: 6, fome: 0.6, desc: 'Assada na brasa até a gordura estalar. Mata a fome por muito tempo.' },
+  couro: { nome: 'Couro de hiena', tipo: 'material', w: 2, h: 2, kg: 1.2, val: 7, max: 4, desc: 'Pelo pintado e duro. A Dona Íris e o Ferreiro Bento compram para fazer roupa e bainha.' },
+  placaCouraca: { nome: 'Placa de Couraça', tipo: 'material', w: 2, h: 2, kg: 4.0, val: 45, desc: 'Um pedaço da carapaça da Couraça, com o espinho ainda preso. Vale uma fortuna para quem sabe trabalhar.' },
   carneAssada: { nome: 'Calango assado', tipo: 'comida', w: 1, h: 1, kg: 0.2, val: 4, max: 6, fome: 0.42, desc: 'Assado na brasa, com sal. Mata bem a fome.' },
   tamaras: { nome: 'Tâmaras', tipo: 'comida', w: 1, h: 1, kg: 0.2, val: 1, max: 8, fome: 0.2, sede: -0.08, desc: 'Doces e molhadas.' },
   tala: { nome: 'Tala', tipo: 'tala', w: 1, h: 2, kg: 0.4, val: 6, max: 3, desc: 'Duas ripas e um pano. Segura a perna ou o braço machucado: sara bem mais rápido.' },
@@ -125,7 +132,7 @@ export const LOJAS = {
   tonha: { nome: 'Bar A Última Gota', vende: ['cerveja', 'moringa', 'sopa', 'espeto', 'boloTamara', 'pao', 'carne', 'tamaras'] },
   bento: { nome: 'Forja do Bento', vende: ['faca', 'espada', 'sabre', 'lanca', 'porrete', 'maca', 'arco', 'flecha', 'capacete'], especial: true },
   lauro: { nome: 'Utilidades do Seu Lauro', vende: ['lenha', 'pederneira', 'picareta', 'cantil', 'trapos', 'tala', 'lampiao', 'flecha', 'mochLona', 'mochCouro'] },
-  iris: { nome: 'Panos da Dona Íris', vende: ['tunica', 'bata', 'manto', 'sobretudo', 'brigantina', 'jaqueta', 'colete', 'calca', 'bombacha', 'calcaAzul', 'grevas', 'sandalias', 'botas', 'botasCano', 'lenco', 'chapeu'] },
+  iris: { nome: 'Panos da Dona Íris', vende: ['tunica', 'bata', 'manto', 'sobretudo', 'brigantina', 'jaqueta', 'colete', 'calca', 'bombacha', 'calcaAzul', 'grevas', 'sandalias', 'botas', 'botasCano', 'lenco', 'chapeu', 'turbante', 'capuz', 'oculos'] },
   ferrugem: { nome: 'Armaria da Ferrugem', vende: ['picareta', 'espada', 'sabre', 'lanca', 'maca', 'arco', 'flecha', 'colete', 'placas', 'calca', 'grevas', 'botas', 'capacete', 'mochCouro'], especial: true },
 };
 export const preco = id => Math.ceil(ITENS[id].val * (ITENS[id].max ? 1 : 1));
@@ -290,10 +297,10 @@ for (const [id, base] of Object.entries(PARECE)) {
 // Os pequenos continuam em ICONE_P (o contador de sucata na tela usa).
 export const ICONE_P = { ...ICONE };
 try {
-  const info = await fetch('arte/icones.json?v=29').then(r => r.json());
+  const info = await fetch('arte/icones.json?v=30').then(r => r.json());
   await Promise.all(Object.keys(info).map(id => new Promise(ok => {
     const i = new Image();
     i.onload = () => { i.url = i.src; i.novo = true; ICONE[id] = i; ok(); };
-    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=29';
+    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=30';
   })));
 } catch (e) { /* sem os ícones novos, ficam os desenhos */ }

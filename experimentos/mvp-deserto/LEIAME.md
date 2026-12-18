@@ -12,6 +12,38 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
   esteira, o acampamento dos bandidos com barraca, fogueira e a jaula do Joca, a ossada gigante, o Posto da Ferrugem
   (o armeiro Mestre Ruço, dois guardas e o mural de contratos), a Pedreira ao norte, a Salina com crosta branca no
   sudoeste, trilhas com lampiões, 14 montes de sucata e calangos soltos pelo deserto.
+- **O mapa é grande e quase vazio:** 20000 × 14000 pixels (uns cinco minutos de caminhada de ponta a ponta). O chão é
+  pintado em pedaços de 512 só quando a câmera chega perto, aos poucos e adiante de quem anda.
+- **O Ponto Final, a primeira cidade** (a sudeste, no fim da estrada velha que sai do Posto 7): praça com poço e
+  fogueira, casas de barro e de chapa, muros, bandeirolas e lampiões.
+  - **Bar A Última Gota:** a Tonha atende no balcão (cerveja de cacto, moringa de água, sopa de feijão-do-sal,
+    espetinho, bolo de tâmara), conta **boatos** que apontam lugares e perigos (o procurado da vez, a lança da ossada,
+    o cobre, as hienas da estrada, a Couraça, o cachorro da praça), aluga um catre nos fundos e aceita **pagar uma
+    rodada** para o bar (uma vez por dia; melhora a fama com os moradores). Fregueses com histórias do mundo: o
+    Velho Anselmo (a Arca e os de baixo), a Irmã Vela (a Torre e o rádio), o Dimas (desertor da Ferrugem), a Mirela
+    (caravanas) e dois Escamados, o Kesh e a Ishka. Perto do bar, eles conversam em balões.
+  - **Três barracas** (abertas das 6 às 21): a forja do Ferreiro Bento (armas, às vezes uma rara), as utilidades do
+    Seu Lauro (lenha, pederneira, picareta, cantil, lampião, mochilas) e os panos da Dona Íris (roupas e armaduras).
+  - **Roupas novas:** túnica de linho, bata bordada, manto de peregrino (com capa), sobretudo de viajante, brigantina
+    de rebites, bombacha, calça de lona azul, sandálias, botas de cano alto, turbante, capuz de peregrino e óculos de
+    areia. Cada uma muda o desenho do corpo (cor do pano; chapéus, capuz, óculos e capa são peças do Blender).
+- **Duas raças:** no Novo jogo você escolhe **Humano** (dorme menos, aguenta a noite) ou **Escamado**, a gente-lagarto
+  do sal (focinho, crista, olhos amarelos e cauda; o sol quase não seca a garganta, mas o fôlego volta devagar nas
+  noites frias). O save guarda a raça.
+- **Animais** (feitos no Blender, com andar, galope, bote, dano e queda; lutam pelas mesmas regras de todo mundo):
+  - **Hienas-do-sal**, em bandos de três: de dia veem pouco, de noite rondam a estrada velha e riem no escuro.
+    Cercam, recuam e dão o bote: bloquear ou rolar na hora salva. Deixam carne crua e couro. Voltam dois dias depois.
+  - **A Couraça**, bicho do tamanho de uma casa, com placas na frente e chifre no focinho: investe e joga longe.
+    Pela frente as placas seguram quase tudo; pelos lados e por trás ela é mole. Duas no mapa, longe da estrada.
+  - **O Biscoito**, o cachorro magro da praça: dois pedaços de carne e ele vira seu. Segue você, late quando tem
+    perigo perto, briga do seu lado e levanta depois da briga. Dá para mandar ficar e chamar de novo.
+- **Construção, começando pela fogueira:** três lenhas (galho seco dos arbustos, uma vez por dia cada, ou o Seu
+  Lauro vende) e uma pederneira. Use a pederneira na mochila, escolha o lugar e confirme. A fogueira dura umas oito
+  horas (mais lenha, mais tempo), ilumina a noite e **assa carne** (calango ou carne de bicho, em sequência). Vai no
+  save.
+- **Ícones dos itens feitos no Blender** (`fazer_icones.py`): cada item tem o tamanho dele na grade da mochila, gira
+  junto quando está deitado e aparece grande no detalhe. A aba do personagem mostra o equipamento em volta do
+  boneco, barras de fome, sede, sono, carga e defesa, o corpo por partes e a fama.
 - **Sombras do sol:** cada pessoa e cada coisa deita no chão a sombra da própria silhueta, para o lado contrário do
   sol: comprida de manhã e no fim da tarde, curta ao meio-dia, nenhuma à noite (interruptor nas Opções).
 - **Dia e noite:** 1 segundo = 1 minuto. Cor do céu por hora, noite escura com a luz dos lampiões, da fogueira e do
@@ -49,7 +81,7 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
 - **Calangos:** lagartos (feitos no Blender, 8 direções, correndo em rajadas) espalhados pelo deserto. Fogem quando
   você chega perto (de longe se estiver correndo, quase nada se vier agachado). Um golpe ou uma flecha pega; sobra
   carne crua, que mata pouca fome e pode virar a barriga. A Dona Celeste assa (uma sucata cada) e a fogueira do
-  acampamento também assa, se você tiver coragem. Voltam de manhã. Arte: `fazer_bichos.py`.
+  acampamento também assa, se você tiver coragem (ou qualquer fogueira que você montar). Voltam de manhã. Arte: `fazer_bichos.py`.
 - **Os bandidos dormem de madrugada** (da meia-noite às cinco), sentados em volta da fogueira, roncando. Dormindo,
   quase não veem nada: dá para passar, soltar o Joca ou atacar (o golpe em quem dorme entra inteiro). Correr perto,
   minerar ou forçar o cadeado acorda quem estiver por perto.
@@ -161,10 +193,19 @@ Q e E trocam de aba (no controle: A pega, X usa, Y larga, RT gira, LB e RB troca
   jaula fechada e aberta, mural) e converte em pixel art com o mesmo processo do andarilho. Grava `arte/<peça>.png` e
   `arte/cenario.json`.
 - `fazer_bichos.py`: o calango, em 8 direções, parado e correndo (`arte/calango.png` e `.json`).
+- `fazer_feras.py`: os animais de quatro patas (cachorro, hiena-do-sal e Couraça) num esqueleto só, com proporções
+  e peças de cada um; 8 direções, parado, passo, galope, bote, dano e caído (`arte/<bicho>.png` e `.json`).
+- `fazer_icones.py`: os ícones dos itens, um modelo 3D por item, do tamanho do item na grade (`arte/icones/`).
+- Cidade: `casa_barro`, `casa_chapa`, `mesa_bar`, `muro_barro`, `bandeirola`, e o bar e as barracas partidos em
+  fundo e frente (`bar_fundo`, `bar_frente`, `barraca_*_fundo`, `barraca_*_frente`), para quem atende ficar entre
+  as duas partes. No jogo, `ordem` diz em que altura cada parte entra no desenho.
+- `arte/escamado.png`: a raça Escamada, feita pelo script do andarilho com `arte/cores_escamado.json` (a cor
+  `escamas` liga a cabeça de lagarto, a crista e a cauda).
 - Carimbo de versão: todos os `import`, as imagens e o `index.html` levam `?v=N`; a cada publicação o número sobe,
   para o navegador não misturar arquivo velho com novo.
 - `arte/zuleica.png`, `arte/celeste.png`, `arte/bandido.png`: feitas pelo script do andarilho com as cores de
-  `arte/cores_*.json` (o bandido tem lenço no rosto). A roupa e os guardas da Ferrugem trocam as cores do desenho na hora.
+  `arte/cores_*.json` (o bandido tem lenço no rosto). A roupa, os guardas e a gente da cidade trocam as cores do
+  desenho na hora (todas as folhas guardam a paleta).
 - `teste_mvp.py`: o teste completo (Playwright). `prints/`: fotos do jogo.
 
 Para gerar a arte de novo (uma hora ou mais na CPU):
@@ -173,9 +214,12 @@ Para gerar a arte de novo (uma hora ou mais na CPU):
     python3 experimentos/sprite-detalhado/fazer_sprite.py --armas --grande
     python3 experimentos/sprite-detalhado/fazer_sprite.py --extras
     python3 experimentos/sprite-detalhado/fazer_sprite.py --paleta=experimentos/mvp-deserto/arte/cores_bandido.json --saida=experimentos/mvp-deserto/arte/bandido
-    python3 experimentos/sprite-detalhado/fazer_sprite.py --paleta=experimentos/mvp-deserto/arte/cores_zuleica.json --colunas=parado,passo1,passo2,passo3,passo4,passo5,passo6,passo7,passo8 --saida=experimentos/mvp-deserto/arte/zuleica
-    python3 experimentos/sprite-detalhado/fazer_sprite.py --paleta=experimentos/mvp-deserto/arte/cores_celeste.json --colunas=parado,passo1,passo2,passo3,passo4,passo5,passo6,passo7,passo8 --saida=experimentos/mvp-deserto/arte/celeste
+    python3 experimentos/sprite-detalhado/fazer_sprite.py --paleta=experimentos/mvp-deserto/arte/cores_zuleica.json --saida=experimentos/mvp-deserto/arte/zuleica
+    python3 experimentos/sprite-detalhado/fazer_sprite.py --paleta=experimentos/mvp-deserto/arte/cores_celeste.json --saida=experimentos/mvp-deserto/arte/celeste
+    python3 experimentos/sprite-detalhado/fazer_sprite.py --paleta=experimentos/mvp-deserto/arte/cores_escamado.json --saida=experimentos/mvp-deserto/arte/escamado
     python3 experimentos/mvp-deserto/fazer_cenario.py
     python3 experimentos/mvp-deserto/fazer_bichos.py
+    python3 experimentos/mvp-deserto/fazer_feras.py
+    python3 experimentos/mvp-deserto/fazer_icones.py
 
 Para testar: `python3 experimentos/mvp-deserto/teste_mvp.py` (com o servidor ligado).

@@ -156,6 +156,13 @@ export const som = {
   },
   // ofego: puxa o ar e solta, curto (quando o fôlego acaba)
   ofego: () => { sopro({ dur: 0.22, f: 1100, f2: 1400, q: 1.2, vol: 0.05, ataque: 0.1 }); sopro({ dur: 0.28, f: 800, f2: 600, q: 1.2, vol: 0.06, ataque: 0.05, quando: 0.3 }); },
+  // bichos: latido curto, rosnado grave, ganido e a risada da hiena
+  late: () => { for (let i = 0; i < 2; i++) { onda({ f: rnd(380, 460), f2: rnd(220, 260), dur: 0.09, vol: 0.18, tipo: 'sawtooth', corte: 1400, quando: i * 0.19 }); sopro({ dur: 0.07, f: 900, q: 1.5, vol: 0.1, quando: i * 0.19 }); } },
+  rosna: (grande = false) => { onda({ f: grande ? 55 : 95, f2: grande ? 42 : 80, dur: grande ? 1.2 : 0.7, vol: grande ? 0.4 : 0.22, tipo: 'sawtooth', corte: grande ? 260 : 520, ataque: 0.12 }); sopro({ dur: grande ? 1.1 : 0.6, f: grande ? 220 : 420, tipo: 'lowpass', vol: grande ? 0.3 : 0.12, ataque: 0.1, grave: grande }); },
+  ganido: () => { onda({ f: 900, f2: 520, dur: 0.35, vol: 0.12, tipo: 'triangle' }); onda({ f: 700, f2: 380, dur: 0.4, vol: 0.08, tipo: 'triangle', quando: 0.3 }); },
+  risada: () => { for (let i = 0; i < 6; i++) onda({ f: rnd(620, 760) - i * 25, f2: rnd(480, 560) - i * 25, dur: 0.11, vol: 0.07 - i * 0.008, tipo: 'sawtooth', corte: 1800, quando: i * 0.13 }); },
+  mordida: () => { sopro({ dur: 0.05, f: 2400, q: 2, vol: 0.12 }); onda({ f: 180, f2: 90, dur: 0.08, vol: 0.2 }); },
+  pisada: () => { onda({ f: 50, f2: 30, dur: 0.25, vol: 0.45 }); sopro({ dur: 0.2, f: 300, tipo: 'lowpass', vol: 0.25, grave: true }); },
   forja: () => { for (let i = 0; i < 3; i++) metal({ f: 1050, dur: 0.7, vol: 0.12, quando: i * 0.34 }); sopro({ dur: 0.9, f: 3500, tipo: 'highpass', vol: 0.05, ataque: 0.2, quando: 1.1 }); },
 };
 

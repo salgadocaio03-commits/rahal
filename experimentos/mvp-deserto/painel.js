@@ -2,8 +2,8 @@
 // a carga e a defesa), Inventário (mochila em grade no estilo Kenshi, com o equipamento ao lado e, na loja, a grade do
 // vendedor para comprar e vender arrastando), Mapa (com zoom), Diário e Controles.
 // Funciona no controle (cursor), no teclado e no mouse (clicar pega e solta, botão direito usa).
-import { E, AP } from './entrada.js?v=29';
-import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia } from './itens.js?v=29';
+import { E, AP } from './entrada.js?v=30';
+import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia } from './itens.js?v=30';
 
 const $ = id => document.getElementById(id);
 const ABAS = [['personagem', 'Personagem'], ['inventario', 'Inventário'], ['mapa', 'Mapa'], ['diario', 'Diário'], ['controles', 'Controles']];
@@ -248,7 +248,8 @@ function abaPersonagem() {
     <div class="fichas">
       <section><h5>Corpo <b>${estado}${eu.sangra > 0.03 ? ' · <span class="mal">sangrando</span>' : ''}</b></h5>
         <div class="corpinho"><i class="cab ${parte(fer.cabeca || 0)}"></i><i class="tro ${parte(fer.tronco || 0)}"></i><i class="per ${parte(fer.pernas || 0)}"></i></div>
-        <p>${partes || 'Nenhum ferimento.'}</p></section>
+        <p>${partes || 'Nenhum ferimento.'}</p>
+        ${ctx.raca ? `<p class="raca"><b>${ctx.raca().nome}</b><small>${ctx.raca().desc}</small></p>` : ''}</section>
       <section><h5>Necessidades</h5>
         <p><span>Fome</span>${barra(eu.need.fome, corDe(eu.need.fome))}<small>${palavra(eu.need.fome, ['Satisfeito', 'Com fome', 'Faminto'])}</small></p>
         <p><span>Sede</span>${barra(eu.need.sede, corDe(eu.need.sede))}<small>${palavra(eu.need.sede, ['Sem sede', 'Com sede', 'Seco'])}</small></p>

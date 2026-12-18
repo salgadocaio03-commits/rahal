@@ -69,6 +69,8 @@ COR = {
     'arma_metal': '#b8b8b0', 'arma_escuro': '#3a3430', 'arma_madeira': '#8e6c46', 'arma_couro': '#6e4628', 'arma_corda': '#dcd0b4',
     'arma_chapeu': '#8a6a44', 'arma_fita': '#4a3020', 'arma_pano': '#cbb68c', 'arma_pano_escuro': '#9c8460',
     'arma_ferrugem': '#8e5a34',
+    'arma_turbante': '#d8ccae', 'arma_turbante_faixa': '#3e5a7a', 'arma_capuz': '#5c405e', 'arma_capuz_escuro': '#46304a',
+    'arma_lente': '#5a8a9a',
 }
 METAL = {'metal', 'arma_metal', 'arma_ferrugem'}
 # materiais manchados: ruído -> rampa de cores (nome: escala do ruído, [(posição, cor), ...])
@@ -333,6 +335,9 @@ def montar():
     montar_armas(J)
     # cabeça
     cab = J['cabeca'] = vazio('cabeca', (0, 0, 69), tr)
+    if 'escamas' in COR:   # a raça escamada: cabeça de lagarto, crista e cauda
+        escamado(J, cab, pelve)
+        return J
     bola('cranio', 13, (0, 0, 0), 'pele', cab, esc=(1, 0.95, 1.08), seg=28)
     bola('queixo', 8.5, (0, -4.6, -8.2), 'pele', cab, esc=(1.15, 1.0, 0.85))
     # rosto delicado: tudo rente à pele, sem nada saltado
@@ -352,6 +357,39 @@ def montar():
         bola('bandana_no', 2.6, (0, 12.4, -4.6), 'bandana', cab, esc=(1.3, 0.8, 1.0))
     cabelo(cab)
     return J
+
+
+def escamado(J, cab, pelve):
+    """Os Escamados: gente-lagarto do sal. Crânio comprido, focinho, olhos amarelos dos lados,
+    crista de espinhos da testa até a nuca e uma cauda grossa saindo de baixo da mochila."""
+    r = math.radians
+    bola('cranio', 12, (0, 1.5, 1), 'pele', cab, esc=(0.95, 1.15, 0.95), seg=28)
+    bola('focinho', 8, (0, -11.5, -3.5), 'pele', cab, esc=(0.85, 1.45, 0.72))
+    bola('queixo', 7, (0, -7, -8.4), 'escamas', cab, esc=(0.9, 1.25, 0.5))
+    caixa('boca', (11, 1.2, 0.8), (0, -13.5, -6.4), 'boca', cab, 0.3)
+    for s in (-1, 1):
+        bola('narina_%d' % s, 0.8, (1.8 * s, -22.6, -2.4), 'olho', cab)
+        # olho amarelo grande, na lateral da cabeça, com a pupila em fenda
+        bola('olho_%d' % s, 3.2, (6.6 * s, -6.5, 2.4), 'olho_reptil', cab, esc=(0.7, 1.0, 0.9))
+        caixa('pupila_%d' % s, (0.9, 0.9, 4.2), (8.7 * s, -7.0, 2.4), 'olho', cab, 0.2)
+        bola('sobrolho_%d' % s, 3.4, (5.6 * s, -5.5, 5.6), 'escamas', cab, esc=(1.2, 1.4, 0.5))
+        # babado na lateral do pescoço (no lugar da orelha)
+        caixa('babado_%d' % s, (1.2, 9, 10), (11 * s, 3, -4), 'crista', cab, 1.2, rot=(r(-10), 0, r(-22 * s)))
+    # crista: espinhos do alto da testa descendo pela nuca
+    for k in range(7):
+        a = r(-30 + k * 26)
+        bpy.ops.mesh.primitive_cone_add(vertices=5, radius1=2.4 - k * 0.12, radius2=0.2, depth=7 - abs(k - 2) * 0.6)
+        o = bpy.context.active_object
+        pos = Vector((0, math.sin(a) * 13, math.cos(a) * 13 + 1))
+        _fim(o, 'crista_%d' % k, 'crista', cab, tuple(pos * 1.02), (a, 0, 0), liso=False)
+    # cauda: sai do quadril por trás e desce até quase o chão, afinando e curvando
+    junta = vazio('cauda0', (0, 9, -2), pelve, (r(-140), 0, 0))
+    for k, (comp, raio, curva) in enumerate(((16, 6.2, 12), (15, 4.8, 12), (14, 3.4, 12), (12, 2.0, 10))):
+        tubo('cauda_%d' % k, raio, raio * 0.8, comp + 1.5, (0, 0, 0), 'pele', junta, rot=(r(180), 0, 0), lados=12)
+        for m in range(2):
+            bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=1.2, radius2=0.1, depth=3.4)
+            _fim(bpy.context.active_object, 'cauda_esp_%d%d' % (k, m), 'crista', junta, (0, raio * 0.85, comp * (0.3 + m * 0.4)), (r(-90), 0, 0), liso=False)
+        junta = vazio('cauda_j%d' % k, (0, 0, comp), junta, (r(curva), 0, 0))
 
 
 def montar_armas(J):
@@ -433,9 +471,9 @@ def montar_armas(J):
     return AR
 
 
-EXTRAS_CABECA = ['chapeu', 'lenco', 'capacete']
+EXTRAS_CABECA = ['chapeu', 'lenco', 'capacete', 'turbante', 'capuz']   # escondem o cabelo
 EXTRAS_COSTAS = ['espada', 'sabre', 'lanca', 'porrete', 'maca', 'arco', 'picareta']
-EXTRAS = EXTRAS_CABECA + ['costas_' + a for a in EXTRAS_COSTAS]
+EXTRAS = EXTRAS_CABECA + ['costas_' + a for a in EXTRAS_COSTAS] + ['oculos', 'capa']
 
 
 def montar_extras(J):
@@ -466,6 +504,43 @@ def montar_extras(J):
     for k in range(6):
         an = r(k * 60 + 30)
         bola('capacete_rebite%d' % k, 1.1, (math.sin(an) * (raio_borda - 0.5), math.cos(an) * (raio_borda - 0.5) * 1.04, 8.2), 'arma_escuro', a)
+    # turbante: voltas de pano em camadas, faixa azul e a ponta caindo atrás
+    a = EX['turbante'] = vazio('ex_turbante', (0, 0.6, 1.0), cab)
+    cupula('turb_base', 17.2, (0, 0, 0), 'arma_turbante', a, 5.0, -7.0, esc=(1.0, 1.04, 1.02))
+    for k, (z, rx) in enumerate(((5.6, -18), (9.0, 14), (12.4, -10))):
+        anel('turb_volta%d' % k, 15.6 - k * 1.8, 2.3, (0, 0, z), 'arma_turbante' if k != 1 else 'arma_turbante_faixa', a, rot=(r(rx * 0.5), r(rx * 0.3), 0), esc=(1, 1.04, 1))
+    bola('turb_topo', 9.5, (0, 1, 15.5), 'arma_turbante', a, esc=(1, 1.05, 0.6))
+    caixa('turb_ponta', (7, 3, 15), (4, 15.5, -9), 'arma_turbante_faixa', a, 1.4, rot=(r(-10), 0, r(8)), dobra=0.5)
+    # capuz de peregrino: casco de pano aberto na frente, com a borda dobrada e caindo nos ombros
+    a = EX['capuz'] = vazio('ex_capuz', (0, 1.4, -0.4), cab)
+    cupula('capuz_casco', 18.6, (0, 0, 0), 'arma_capuz', a, -1.0, -16.0, esc=(1.0, 1.1, 1.06))
+    anel('capuz_borda', 15.2, 1.8, (0, -7.5, 1.5), 'arma_capuz_escuro', a, rot=(r(-62), 0, 0), esc=(1, 1.2, 1))
+    caixa('capuz_ombros', (34, 22, 6), (0, 6, -17), 'arma_capuz', a, 3, dobra=0.6)
+    bola('capuz_ponta', 5, (0, 17, 6), 'arma_capuz', a, esc=(0.8, 1.4, 0.8))
+    # óculos de areia na testa: tira de couro em volta da cabeça e duas lentes redondas
+    a = EX['oculos'] = vazio('ex_oculos', (0, 0, 4.5), cab)
+    anel('oc_tira', 15.4, 1.2, (0, 0, 2), 'arma_couro', a, rot=(r(-10), 0, 0), esc=(1, 1.06, 1))
+    for sx in (-1, 1):
+        o = tubo('oc_aro%d' % sx, 4.4, 4.4, 3.4, (sx * 5.6, -14.6, 5.4), 'arma_metal', a, rot=(r(78), 0, 0), lados=14)
+        tubo('oc_lente%d' % sx, 3.4, 3.4, 0.8, (sx * 5.6, -18.2, 6.0), 'arma_lente', a, rot=(r(78), 0, 0), lados=14)
+    caixa('oc_ponte', (3, 1.6, 1.6), (0, -15.8, 5.6), 'arma_metal', a, 0.4)
+    # capa do manto: presa nos ombros, por cima da mochila, caindo até as coxas
+    a = EX['capa'] = vazio('ex_capa', (0, 0, 0), tr)
+    me = bpy.data.meshes.new('capa_pano')   # meio cone aberto na frente: o pano abraça as costas e abre embaixo
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=False, segments=28, radius1=23, radius2=16, depth=64)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y < -3], context='VERTS')
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new('capa_pano', me)
+    bpy.context.scene.collection.objects.link(o)
+    o.modifiers.new('grossura', 'SOLIDIFY').thickness = 1.6
+    _fim(o, 'capa_pano', 'arma_capuz', a, (0, 12.5, 16), (r(-4), 0, 0))
+    dobras(o, 0.9)
+    for sx in (-1, 1):
+        caixa('capa_ombro%d' % sx, (12, 22, 3), (sx * 13, 9, 49), 'arma_capuz', a, 1.4, rot=(r(-8), r(-22 * sx), 0), dobra=0.4)
+    anel('capa_gola', 9.5, 1.8, (0, 3, 51), 'arma_capuz_escuro', a, rot=(r(-12), 0, 0), esc=(1.2, 1.3, 1))
+    bola('capa_broche', 1.8, (-6, -7.5, 47), 'arma_metal', a)
     for a in EX.values():
         a.scale = (0, 0, 0)
     # armas nas costas: cópia de cada arma, presa na diagonal por cima da mochila
@@ -949,6 +1024,8 @@ def main():
             with open(a[9:]) as f:
                 COR.update(json.load(f))
             refaz_paleta()
+    if 'escamas' in COR:   # pele de escamas miúdas
+        MANCHAS['pele'] = (0.28, [(0.0, 'escamas'), (0.46, 'pele')])
     saida = next((a[8:] for a in sys.argv if a.startswith('--saida=')), os.path.join(AQUI, 'folha'))
     bpy.ops.wm.read_factory_settings(use_empty=True)
     J = montar()

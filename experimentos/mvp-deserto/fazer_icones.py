@@ -46,6 +46,7 @@ fs.COR.update({
     'pao': '#c8904e', 'pao_claro': '#e2b878', 'tamara': '#6a2e3e', 'tamara_clara': '#8e4a56', 'cesto': '#a88a58',
     'cerveja': '#c8902e', 'espuma': '#efe6d0', 'barro_jarro': '#a8683e', 'sopa': '#8a5a2e', 'cuia': '#b89a5a',
     'bolo': '#b07a44', 'vidro_lamp': '#f2e6b8', 'chama': '#ffd860', 'pedra_isca': '#4a4644', 'engrenagem': '#8e8e86',
+    'hiena_c': '#a8946a', 'hiena_m': '#5a4630', 'placa_c': '#8e7c62', 'chifre_c': '#d8ccb0',
     'linha_bordado': '#e8dcc0', 'botao': '#d8c8a0', 'rebite': '#5a5450',
 })
 for id_, d in ITENS.items():
@@ -327,6 +328,30 @@ def capacete(raiz):
         bola('reb%d' % k, 1.1, (math.sin(an) * 13.6, math.cos(an) * 13.6, 3.2), 'arma_escuro', raiz, seg=8)
 
 
+@item('turbante')
+def turbante(raiz):
+    fs.cupula('base', 11, (0, 0, 0), 'arma_pano', raiz, 2, 2)
+    for k in range(3):
+        anel('volta%d' % k, 10.5 - k * 1.6, 1.9, (0, 0, 2 + k * 2.8), 'pano_azul' if k == 1 else 'arma_pano', raiz, rot=(r(8 * (k - 1)), 0, 0))
+    caixa('ponta', (5, 14, 1.4), (6, 12, 1), 'pano_azul', raiz, 1, rot=(0, 0, r(-20)), dobra=0.4)
+
+
+@item('capuz')
+def capuz(raiz):
+    fs.cupula('casco', 12, (0, 0, 0), 'pano_manto', raiz, -2, -8)
+    anel('borda', 9, 1.4, (0, -5, 3), 'pano_roxo', raiz, rot=(r(-60), 0, 0))
+    caixa('ombros', (28, 14, 3), (0, 4, 1.5), 'pano_manto', raiz, 2.5, dobra=0.5)
+
+
+@item('oculos')
+def oculos(raiz):
+    anel('tira', 11, 1.1, (0, 2, 1.2), 'couro', raiz, esc=(1, 0.55, 1))
+    for sx in (-1, 1):
+        tubo('aro%d' % sx, 4.6, 4.6, 3.4, (sx * 5.8, -5, 3.6), 'metal', raiz, lados=16)
+        tubo('lente%d' % sx, 3.6, 3.6, 0.8, (sx * 5.8, -5, 4.0), 'agua', raiz, lados=16)
+    caixa('ponte', (3, 1.6, 1.4), (0, -5, 2.8), 'metal', raiz, 0.4)
+
+
 # ---------- mochilas ----------
 @item('bolsos', 'mochLona', 'mochCouro')
 def mochila(raiz, id_):
@@ -362,9 +387,18 @@ def pao(raiz):
         caixa('corte%d' % k, (2, 7, 1), (-5 + k * 5, 0, 8.6), 'pao_claro', raiz, 0.5, rot=(0, 0, r(25)))
 
 
-@item('carne', 'carneCrua', 'carneAssada')
+@item('carne', 'carneCrua', 'carneAssada', 'carneBicho', 'carneBichoAssada')
 def carne(raiz, id_):
-    mat = {'carne': 'assado', 'carneCrua': 'carne', 'carneAssada': 'assado'}[id_]
+    mat = {'carne': 'assado', 'carneCrua': 'carne', 'carneAssada': 'assado', 'carneBicho': 'carne', 'carneBichoAssada': 'assado_claro'}[id_]
+    if id_ in ('carneBicho', 'carneBichoAssada'):   # pedaço grande com osso
+        bola('peca', 8, (0, 0, 4), mat, raiz, esc=(1.2, 1.0, 0.6))
+        tubo('osso', 1.6, 1.6, 6, (12, 0, 4), 'osso', raiz, rot=(0, r(90), 0), lados=8)
+        for s in (-1, 1):
+            bola('ponta%d' % s, 1.8, (12.5, s * 1.3, 4), 'osso', raiz)
+        if id_ == 'carneBicho':
+            for k in range(3):
+                caixa('gord%d' % k, (9, 1.2, 0.8), (0, -3 + k * 3, 8.6), 'gordura', raiz, 0.3, rot=(0, 0, r(-20)))
+        return
     bola('peca', 8, (0, 0, 3.4), mat, raiz, esc=(1.3, 0.85, 0.45))
     if id_ == 'carneCrua':
         for k in range(3):
@@ -458,6 +492,21 @@ def bolo(raiz):
 
 
 # ---------- materiais e outros ----------
+@item('couro')
+def couro(raiz):
+    caixa('pele', (26, 22, 1.4), (0, 0, 0.7), 'hiena_c', raiz, 3, dobra=0.6)
+    for k, (x, y) in enumerate(((-6, -4), (4, 2), (-2, 6), (7, -6), (-8, 5))):
+        caixa('mancha%d' % k, (3.4, 2.8, 0.6), (x, y, 1.6), 'hiena_m', raiz, 1)
+    for k in range(2):
+        caixa('tira%d' % k, (27, 1.4, 1.6), (0, -5 + k * 10, 1.6), 'couro', raiz, 0.4)
+
+
+@item('placaCouraca')
+def placa_couraca(raiz):
+    bola('placa', 11, (0, 0, 4), 'placa_c', raiz, esc=(1.2, 1.0, 0.4))
+    bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=4, radius2=0, depth=12)
+    fs._fim(bpy.context.active_object, 'espinho', 'chifre_c', raiz, (0, 0, 12), (0, 0, 0), liso=False)
+
 @item('lenha')
 def lenha(raiz):
     for k, (x, z, rz) in enumerate(((-4, 3, 8), (4, 3, -6), (0, 8.5, 2))):
@@ -522,7 +571,7 @@ def sucata(raiz):
 
 # ---------- câmera, encaixe e saída ----------
 ELEV_ICONE = 66        # coisas deitadas: quase de cima
-EM_PE = {'botas', 'botasCano', 'chapeu', 'capacete', 'bolsos', 'mochLona', 'mochCouro', 'cantil', 'lampiao', 'cerveja', 'moringa',
+EM_PE = {'placaCouraca', 'turbante', 'capuz', 'botas', 'botasCano', 'chapeu', 'capacete', 'bolsos', 'mochLona', 'mochCouro', 'cantil', 'lampiao', 'cerveja', 'moringa',
          'ferramentas', 'tamaras', 'sopa', 'boloTamara', 'ferro', 'cobre', 'sal', 'pederneira'}   # em pé: mais de lado
 ROUPAS = {'jaqueta', 'tunica', 'bata', 'sobretudo', 'manto', 'colete', 'placas', 'brigantina', 'calca', 'grevas', 'bombacha', 'calcaAzul'}   # a gola para cima
 ARMAS = {'faca', 'espada', 'sabre', 'lanca', 'porrete', 'maca', 'picareta', 'flecha'}   # a ponta para cima
