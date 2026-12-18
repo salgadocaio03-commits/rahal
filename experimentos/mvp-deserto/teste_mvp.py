@@ -82,8 +82,16 @@ with sync_playwright() as p:
     esp(300); tecla('Enter', 400)
     ok('Humano' in opcoes() and 'Escamado' in opcoes(), 'Novo jogo pergunta a raça: Humano ou Escamado')
     pg.screenshot(path=os.path.join(FOTOS, 'raca.png'))
-    tecla('Enter', 400)
-    ok(e("__mvp.G.modo") == 'jogo' and e("__mvp.eu.raca") == 'humano', 'Enter começa um jogo novo de humano')
+    tecla('Enter', 600)
+    ok(e("__mvp.G.modo") == 'abertura', 'o jogo novo começa pela abertura (a história do mundo)')
+    pg.screenshot(path=os.path.join(FOTOS, 'abertura.png'))
+    tecla('KeyE', 600)
+    ok(e("__mvp.G.modo") == 'abertura', 'E passa para o próximo quadro da abertura')
+    tecla('Escape', 500)
+    ok(e("__mvp.G.modo") == 'jogo' and e("__mvp.eu.raca") == 'humano', 'Esc pula a abertura e o jogo de humano começa')
+    e("__mvp.abrePainel('mundo')"); esp(400)
+    ok(e("document.querySelectorAll('.mundoLista li:not(.fechada)').length") >= 6, 'a aba Mundo do diário já tem as primeiras páginas')
+    pg.screenshot(path=os.path.join(FOTOS, 'mundo.png')); tecla('Escape', 300)
 
     # ---------- andar: aceleração suave e corrida ----------
     pg.keyboard.down('KeyD'); esp(60)

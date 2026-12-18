@@ -118,7 +118,7 @@ isolated on a flat pure green #00FF00 background"*.
 
 ---
 
-## 4. Telas de carregamento e cenas do mundo (VÃO PARA O JOGO como telas de carregamento e no mapa)
+## 4. Cenas do mundo (VÃO PARA O JOGO: na abertura do Novo jogo e nas páginas da aba Mundo do diário)
 
 Todas em **16:9**. Mesmo estilo. Figuras pequenas, cenário grande.
 
@@ -186,7 +186,7 @@ Final de todo prompt: *"portrait, bust, plain dark warm brown background, side l
 
 ---
 
-## 6. Bichos (VÃO PARA O JOGO, no diário e nas telas de carregamento)
+## 6. Bichos (VÃO PARA O JOGO, nas páginas da aba Mundo do diário)
 
 Formato **4:3**, o bicho inteiro, num pedaço de deserto, de lado ou em três quartos. Mesmo estilo.
 
@@ -236,7 +236,7 @@ areia voando, luzes acendendo).
 
 1. **Parte 3 (menu inicial)**: é o que entra primeiro no jogo.
 2. **Parte 5 (retratos)**: aparecem em toda conversa.
-3. **Parte 4 (cenas do mundo)**: telas de carregamento.
+3. **Parte 4 (cenas do mundo)**: a abertura e o diário. As primeiras da abertura são a 01, 02, 03, 05 e 14.
 4. Partes 6, 7 e 8.
 
 ## 10. Para o Caio: depois de gerar

@@ -8,6 +8,11 @@ Não faz parte do jogo. Um pedaço jogável do mundo do Rahal com a arte feita n
 com `#dev` no fim do endereço, aparecem as áreas de colisão).
 
 ## O que tem
+- **Abertura e diário do mundo:** o Novo jogo começa com seis quadros que contam como o mundo acabou (E continua, Esc
+  pula). A aba **Mundo** do diário guarda páginas da história com pintura e texto; novas páginas se abrem ao ver um
+  lugar (Posto 7, Ponto Final, Ossada, Salina, Ferrugem), ao conversar (Anselmo, Dimas, Kesh, Ishka, Irmã Vela, Mirela)
+  e ao encontrar os bichos. As pinturas vêm do Muse: quem chegar entra em `arte/mundo/<nome>.jpg` e no
+  `arte/mundo/lista.json`; enquanto não chega, a página usa um recorte da pintura do menu (`historia.js`).
 - **Menu inicial com arte do Muse:** a pintura do pôr do sol com a Arca, a fumaça da Ferrugem e a Torre, e por cima,
   animado no jogo: o fogo da Torre com faíscas, o redemoinho de sal girando, fumaça saindo das chaminés, janelas da
   Arca acendendo, o sol respirando, estrelas e areia soprando, e a câmera chegando bem devagar. A escolha de raça mostra

@@ -33,6 +33,24 @@
   .racaEscolha figcaption { font-size: 22px; margin-top: 6px; color: #f4d8a0; }
   .retratoFicha { float: right; width: 64px; height: 64px; border: 2px solid #6e4e2e; margin: 0 0 4px 8px; }
   #menu[data-tipo="inicio"] #menuOpcoes button.sel::before { content: ''; position: absolute; left: 6px; top: 50%; margin-top: -7px; border: 8px solid transparent; border-left: 12px solid #f0a040; filter: drop-shadow(2px 2px 0 #2a1208); }
+  #abertura { background: #000; z-index: 7; overflow: hidden; }
+  #abQuadro { position: absolute; inset: -4%; opacity: 0; transition: opacity 1.2s; }
+  #abQuadro.on { opacity: 1; animation: abZoom 10s linear forwards; }
+  @keyframes abZoom { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.08) translate(-1.5%, -1%); } }
+  #abertura::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.85), rgba(0,0,0,0) 45%), radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.6)); pointer-events: none; }
+  #abTexto { position: absolute; left: 0; right: 0; bottom: 13vh; z-index: 1; text-align: center; }
+  #abTexto p { margin: 6px auto; font-size: 30px; color: #f4e2c0; text-shadow: 2px 2px 0 #000, 0 0 12px #000; opacity: 0; animation: abLinha 1.4s ease forwards; max-width: 1100px; }
+  @keyframes abLinha { to { opacity: 1; } }
+  #abDica { position: absolute; right: 4vw; bottom: 4vh; z-index: 1; font-size: 17px; color: #a8987a; display: flex; gap: 18px; }
+  .mundo { display: flex; gap: 20px; align-items: flex-start; }
+  .mundoLista { list-style: none; margin: 0; padding: 0; width: 270px; font-size: 18px; }
+  .mundoLista li { padding: 6px 10px; border: 2px solid transparent; cursor: pointer; color: #e8d6b0; }
+  .mundoLista li.sel { border-color: #e2b33a; background: #3a2818; color: #fff2cc; }
+  .mundoLista li.fechada { color: #5a4a34; cursor: default; }
+  .mundoPagina { width: 680px; }
+  .mundoQuadro { width: 680px; height: 383px; border: 3px solid #4a3420; background-color: #1e140c; }
+  .mundoPagina h3 { margin: 10px 0 6px; font-size: 26px; color: #f4d8a0; font-weight: 500; }
+  .mundoPagina p { margin: 0 0 8px; font-size: 18px; line-height: 1.45; color: #e8d6b0; }
   .creditos { text-align: left; font-size: 19px; line-height: 1.5; max-width: 620px; }
   .creditos b { color: #e2b33a; font-weight: 500; }
   .caixa { background: #2a1c12; border: 4px solid #6e4e2e; box-shadow: 0 0 0 4px #160e08, 6px 6px 0 4px rgba(0,0,0,.35); padding: 14px 20px; }
@@ -168,11 +186,12 @@
   <div id="fala" class="caixa"><canvas id="falaRosto" width="64" height="64"></canvas><b id="falaQuem"></b><span id="falaTexto"></span><span class="seguir"><span id="falaBotao" class="botao">E</span>seguir</span></div>
   <div id="escuro"></div>
   <div id="inicio" class="tela on">
-    <div id="cenaInicio"><img id="cenaFundo" alt="" src="arte/menu/fundo_menu.jpg?v=34"><canvas id="cenaFx" width="960" height="540"></canvas></div>
+    <div id="cenaInicio"><img id="cenaFundo" alt="" src="arte/menu/fundo_menu.jpg?v=35"><canvas id="cenaFx" width="960" height="540"></canvas></div>
     <h1>RAHAL</h1>
     <p class="lema">O mundo acabou devagar. O deserto, não.</p>
     <p class="versao">Mini jogo do Rahal · um jogo do Caio</p>
   </div>
+  <div id="abertura" class="tela"><div id="abQuadro"></div><div id="abTexto"></div><div id="abDica"></div></div>
   <div id="menu" class="tela">
     <div id="menuCaixa" class="caixa">
       <h2 id="menuTitulo"></h2>
@@ -190,6 +209,6 @@
   </div>
   <div id="fps"></div>
 </div>
-<script type="module" src="jogo.js?v=34"></script>
+<script type="module" src="jogo.js?v=35"></script>
 </body>
 </html>

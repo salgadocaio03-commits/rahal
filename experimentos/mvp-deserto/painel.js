@@ -2,14 +2,14 @@
 // a carga e a defesa), Inventário (mochila em grade no estilo Kenshi, com o equipamento ao lado e, na loja, a grade do
 // vendedor para comprar e vender arrastando), Mapa (com zoom), Diário e Controles.
 // Funciona no controle (cursor), no teclado e no mouse (clicar pega e solta, botão direito usa).
-import { E, AP } from './entrada.js?v=34';
-import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia } from './itens.js?v=34';
+import { E, AP } from './entrada.js?v=35';
+import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia } from './itens.js?v=35';
 
 const $ = id => document.getElementById(id);
-const ABAS = [['personagem', 'Personagem'], ['inventario', 'Inventário'], ['mapa', 'Mapa'], ['diario', 'Diário'], ['controles', 'Controles']];
+const ABAS = [['personagem', 'Personagem'], ['inventario', 'Inventário'], ['mapa', 'Mapa'], ['diario', 'Diário'], ['mundo', 'Mundo'], ['controles', 'Controles']];
 const CEL = 40;   // tamanho de uma casa da grade, em pixels da tela
 
-export const PN = { aberto: false, aba: 'personagem', cur: { area: 'bolsa', x: 0, y: 0 }, mao: null, loja: null, dir: 0, zoomMapa: 4, ctx: null, espera: 0 };
+export const PN = { aberto: false, aba: 'personagem', cur: { area: 'bolsa', x: 0, y: 0 }, mao: null, loja: null, dir: 0, zoomMapa: 4, mundoSel: 0, ctx: null, espera: 0 };
 
 export function abrePainel(ctx, aba = 'personagem', loja = null) {
   Object.assign(PN, { aberto: true, aba, ctx, loja, mao: null, espera: 0.12, cur: { area: 'bolsa', x: 0, y: 0 } });
@@ -45,6 +45,7 @@ export function painelPasso(dt) {
     if (AP.zoomMenos() || E.mouse.roda > 0) { PN.zoomMapa = Math.max(1, PN.zoomMapa / 2); desenha(); }
     return;
   }
+  if (PN.aba === 'mundo') { const n = PN.ctx.mundoN(); if ((dy || dx) && n) { PN.mundoSel = (PN.mundoSel + (dy || dx) + n) % n; desenha(); } return; }
   if (PN.aba !== 'inventario') return;
   if (dx || dy) { moveCursor(dx, dy); desenha(); }
   if (AP.pega()) { pegaSolta(); desenha(); }
@@ -203,6 +204,10 @@ export function desenha() {
   else if (PN.aba === 'inventario') c.innerHTML = abaInventario();
   else if (PN.aba === 'mapa') c.innerHTML = '<canvas id="mapaPainel" width="760" height="518"></canvas>';
   else if (PN.aba === 'diario') c.innerHTML = PN.ctx.diarioHTML();
+  else if (PN.aba === 'mundo') {
+    c.innerHTML = PN.ctx.mundoHTML(PN.mundoSel);
+    c.querySelectorAll('.mundoLista li[data-i]').forEach(li => (li.onclick = () => { PN.mundoSel = +li.dataset.i; desenha(); }));
+  }
   else c.innerHTML = PN.ctx.controlesHTML();
   $('painelRodape').textContent = rodape();
   if (PN.aba === 'personagem') PN.ctx.desenhaRetrato($('retrato'), PN.dir);
@@ -213,6 +218,7 @@ export function desenha() {
 function rodape() {
   const pad = E.usaPad;
   if (PN.aba === 'personagem') return pad ? 'Esquerda e direita giram o boneco · B fecha' : 'Setas giram o boneco · Tab ou Esc fecha';
+  if (PN.aba === 'mundo') return pad ? 'Direcional: escolhe a página · B fecha' : 'Setas ou clique: escolhe a página · Tab ou Esc fecha';
   if (PN.aba === 'mapa') return pad ? 'LT e RT: zoom · B fecha' : '+ e −, ou a roda do mouse: zoom · Tab fecha';
   if (PN.aba !== 'inventario') return pad ? 'B fecha' : 'Tab ou Esc fecha';
   return pad ? 'A pega e solta · X usa, veste, compra ou vende · Y larga no chão · RT gira · B fecha'

@@ -4,12 +4,13 @@
 // Mochila em grade no estilo Kenshi, roupas que mudam o desenho, armas que aparecem na mão, menu do personagem,
 // zoom em níveis inteiros, dia e noite, fome, sede e sono, bandidos, moradores, tarefas e saves.
 // Controle de Xbox, teclado e mouse. Nenhum número na tela durante o jogo (só nos menus e no fps, F3).
-import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=34';
-import { ligaSom, som as somBase, ambiente, musica, lado, estadoMusica } from './som.js?v=34';
-import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=34';
-import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, ICONE_P, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=34';
-import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=34';
-import * as SAVE from './salvar.js?v=34';
+import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=35';
+import { ligaSom, som as somBase, ambiente, musica, lado, estadoMusica } from './som.js?v=35';
+import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=35';
+import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, ICONE_P, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=35';
+import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=35';
+import * as SAVE from './salvar.js?v=35';
+import { PAGINAS, PAGINA, imagemDe, estiloImagem, ABERTURA } from './historia.js?v=35';
 
 const $ = id => document.getElementById(id);
 const DEV = location.hash.includes('dev');
@@ -22,9 +23,9 @@ const som = new Proxy(somBase, { get: (o, k) => k === 'em' ? x => { lado(camRef 
 // ---------- arte ----------
 async function carrega(src) { const i = new Image(); i.src = src; await i.decode(); return i; }
 const FOLHAS = { cao: 'arte/cao', hiena: 'arte/hiena', couraca: 'arte/couraca', escamado: 'arte/escamado', andarilho: '../sprite-detalhado/folha', zuleica: 'arte/zuleica', celeste: 'arte/celeste', bandido: 'arte/bandido', calango: 'arte/calango' };
-const cen = await fetch('arte/cenario.json?v=34').then(r => r.json());
-const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=34').then(r => r.json());
-const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=34').then(r => r.json());
+const cen = await fetch('arte/cenario.json?v=35').then(r => r.json());
+const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=35').then(r => r.json());
+const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=35').then(r => r.json());
 const IMG = {}, FOLHA = {}, ARMA_IMG = {};
 // passada: quanto o pé apoiado anda na tela a cada quadro (medido no Blender, por direção). A animação avança pela
 // distância andada, então o pé fica parado no chão em vez de escorregar.
@@ -43,14 +44,14 @@ const PISA = { pe: 2, pd: 6 };
 const EXTRA = { img: null, info: EXTRAS_INFO, fw: EXTRAS_INFO.quadro[0], fh: EXTRAS_INFO.quadro[1], ox: EXTRAS_INFO.pes[0], oy: EXTRAS_INFO.pes[1],
   col: Object.fromEntries(EXTRAS_INFO.colunas.map((c, i) => [c, i])) };
 await Promise.all([
-  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=34').then(i => (IMG[n] = i))),
+  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=35').then(i => (IMG[n] = i))),
   ...Object.entries(FOLHAS).map(async ([n, cam]) => {
-    const [info, img] = await Promise.all([fetch(cam + '.json?v=34').then(r => r.json()), carrega(cam + '.png?v=34')]);
+    const [info, img] = await Promise.all([fetch(cam + '.json?v=35').then(r => r.json()), carrega(cam + '.png?v=35')]);
     FOLHA[n] = { img, info, fw: info.quadro[0], fh: info.quadro[1], ox: info.pes[0], oy: info.pes[1], col: Object.fromEntries(info.colunas.map((c, i) => [c, i])) };
   }),
-  carrega('../sprite-detalhado/armas/extras.png?v=34').then(i => (EXTRA.img = i)),
+  carrega('../sprite-detalhado/armas/extras.png?v=35').then(i => (EXTRA.img = i)),
   ...Object.entries(ARMAS_INFO).map(async ([n, inf]) => {
-    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=34');
+    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=35');
     ARMA_IMG[n] = { img, fw: inf.quadro[0], fh: inf.quadro[1], ox: inf.pes[0], oy: inf.pes[1], col: Object.fromEntries(inf.colunas.map((c, i) => [c, i])) };
   }),
 ]);
@@ -236,6 +237,7 @@ $('fps').classList.toggle('on', OPC.fps);
 
 function abasteceLojas() { for (const [k, l] of Object.entries(LOJAS)) G.lojas[k] = novaLoja(l.nome, l.vende, l.especial); }
 function novoJogo(rc = 'humano') {
+  G.lore = { ...LORE_INICIO };
   if (typeof FERAS !== 'undefined') for (const f of FERAS) Object.assign(f, { morto: false, caido: false, vida: 1, sangra: 0, x: f.casa.x, y: f.casa.y, ia: 'ronda', estado: 'livre', acao: null, st: {}, ...(f === CAO ? { dono: false, confia: 0, modo: 'segue' } : {}) });
   eu.raca = RACAS[rc] ? rc : 'humano'; eu.folha = raca().folha;
   for (const f of (M.fogos || []).filter(f => f.feita)) apagaFogueira(f);
@@ -1065,6 +1067,7 @@ function passoFera(f, dt) {
       if (viu) {
         f.ia = 'luta'; som.em(f.x).rosna(!!T.grande);
         if (f.bando !== undefined) for (const o of FERAS) if (o.bando === f.bando && !o.caido) o.ia = 'luta';
+        aprende(f.fera === 'couraca' ? 'couraca' : f.fera === 'hiena' ? 'hienas' : null);
         if (T.grande && !G.avisou.couraca) { G.avisou.couraca = 1; cartaz('A Couraça', 'Grande demais. Fuja, ou ache o lado mole.'); }
         else if (f.fera === 'hiena' && !G.avisou.hiena) { G.avisou.hiena = 1; aviso('Hienas-do-sal! Elas cercam e mordem. Bloqueie o bote ou role para o lado.', 4); }
       }
@@ -1697,6 +1700,7 @@ function falaArmeiro() {
 }
 function prosa(quem, nome, volta) {
   const l = PROSA[quem], i = (G.conversa[quem] || 0) % l.length; G.conversa[quem] = (G.conversa[quem] || 0) + 1;
+  aprende(LORE_CONVERSA[quem]);
   abreFala(nome, l[i], volta);
 }
 function novaTarefa(nome) { aviso('Nova tarefa: ' + nome + '. Está no Diário, no menu do personagem.', 4); }
@@ -1891,10 +1895,10 @@ function desenhaMapaEm(c, zoom = 1) {
 }
 const ctxPainel = {
   get corpo() { return eu.corpo; }, eu, aviso: t => aviso(t, 2), som: n => som[n] && som[n](),
-  mudouRoupa: () => {}, largaChao: (id, q, it) => largaChao(id, q, it), fama: () => fama(), rep: () => [G.rep.ferrugem, G.rep.moradores], raca: () => raca(), retrato: () => 'arte/retratos/jogador_' + eu.raca + '.jpg?v=34',
+  mudouRoupa: () => {}, largaChao: (id, q, it) => largaChao(id, q, it), fama: () => fama(), rep: () => [G.rep.ferrugem, G.rep.moradores], raca: () => raca(), retrato: () => 'arte/retratos/jogador_' + eu.raca + '.jpg?v=35',
   companheiro: () => joca.preso ? '' : 'Joca, ' + (joca.caido ? 'desacordado' : joca.vida > 0.9 ? 'inteiro' : joca.vida > 0.5 ? 'machucado' : 'muito ferido') +
     (joca.modo === 'espera' ? ', esperando onde você deixou' : ', andando com você') + ' · ' + (joca.corpo.eq.arma1 ? nomeIt(joca.corpo.eq.arma1).toLowerCase() : 'de mãos vazias'),
-  usaItem: e => usaItem(e), diarioHTML, controlesHTML: () => CONTROLES, desenhaRetrato, desenhaMapa: desenhaMapaEm,
+  usaItem: e => usaItem(e), diarioHTML, mundoHTML, mundoN: () => paginasAbertas().length, controlesHTML: () => CONTROLES, desenhaRetrato, desenhaMapa: desenhaMapaEm,
   aoFechar: () => {},
 };
 function usaItem(e) {
@@ -1987,6 +1991,7 @@ function dadosSave() {
     joca: { preso: joca.preso, modo: joca.modo, x: joca.x, y: joca.y, vida: joca.vida, arma: joca.corpo.eq.arma1 ? serIt(joca.corpo.eq.arma1) : null },
     eu: { raca: eu.raca, x: eu.x, y: eu.y, dir: eu.dir, vida: eu.vida, sangra: eu.sangra, need: eu.need, corpo: serCorpo(eu.corpo) },
     montes: M.MONTES.map(m => m.vazioDia),
+    lore: G.lore,
     feras: FERAS.map(f => (f.morto ? f.morreuDia : -1)), cao: { dono: CAO.dono, modo: CAO.modo, confia: CAO.confia, x: Math.round(CAO.x), y: Math.round(CAO.y) },
     fogueiras: M.fogos.filter(f => f.feita).map(f => ({ x: Math.round(f.x), y: Math.round(f.y), fim: f.fim })),
     bandidos: bandidos.map(b => ({ x: b.x, y: b.y, vida: b.vida, caido: b.caido, revistado: b.revistado, furia: !!b.furia, arma: b.corpo.eq.arma1 ? serIt(b.corpo.eq.arma1) : null })),
@@ -1998,6 +2003,7 @@ function aplicaSave(d) {
     caixaPega: d.caixaPega, conversa: Object.assign({ armeiro: 0, joca: 0 }, d.conversa), noChao: (d.noChao || []).map(c => ({ ...c, ...(c.it ? { it: desIt(c.it) } : {}) })), lendas: { ...(d.lendas || {}) } });
   escondePresa();
   for (const f of d.fogueiras || []) acendeFogueira(f.x, f.y, f.fim);
+  G.lore = { ...LORE_INICIO, ...(d.lore || {}) };
   (d.feras || []).forEach((m, i) => { const f = FERAS[i]; if (f && m >= 0 && f !== CAO) Object.assign(f, { morto: true, morreuDia: m, caido: true, vida: 0, ia: 'morto' }); });
   if (d.cao) Object.assign(CAO, { dono: !!d.cao.dono, modo: d.cao.modo || 'segue', confia: d.cao.confia || 0, x: d.cao.x, y: d.cao.y });
   if (d.contratos) { G.contratos = JSON.parse(JSON.stringify(d.contratos)); proxContrato = 1 + Math.max(0, ...G.contratos.oferta.concat(G.contratos.aceitos).map(c => c.id)); }
@@ -2023,12 +2029,12 @@ function carregaEspaco(n) {
   $('inicio').classList.remove('on'); aviso('Jogo carregado.', 2);
 }
 function escolheRaca() {
-  const fig = Object.entries(RACAS).map(([k, r], i) => `<figure data-i="${i}"${i ? '' : ' class="sel"'}><img src="arte/retratos/jogador_${k}.jpg?v=34" alt=""><figcaption>${r.nome}</figcaption></figure>`).join('');
+  const fig = Object.entries(RACAS).map(([k, r], i) => `<figure data-i="${i}"${i ? '' : ' class="sel"'}><img src="arte/retratos/jogador_${k}.jpg?v=35" alt=""><figcaption>${r.nome}</figcaption></figure>`).join('');
   abreMenu({ titulo: 'Quem é você?', aoVoltar: telaInicio, html: `<div class="racaEscolha">${fig}</div>`,
     aoMarcar: i => document.querySelectorAll('.racaEscolha figure').forEach(f => f.classList.toggle('sel', +f.dataset.i === i)), opcoes: [
     ...Object.entries(RACAS).map(([k, r]) => ({ txt: r.nome, info: r.desc, f: () => {
-      novoJogo(k); G.modo = 'jogo'; $('inicio').classList.remove('on');
-      aviso('Fale com a Zuleica, no ônibus do Posto Sete, a leste do poço.', 5);
+      novoJogo(k); $('inicio').classList.remove('on');
+      comecaAbertura(() => { G.modo = 'jogo'; aviso('Fale com a Zuleica, no ônibus do Posto Sete, a leste do poço.', 5); });
     } })),
     { txt: 'Voltar', f: telaInicio },
   ] });
@@ -2108,6 +2114,51 @@ const CENA = (() => {
     g2.globalAlpha = 1;
   };
 })();
+
+// ---------- o diário do mundo (aba Mundo) e a abertura ----------
+const LORE_INICIO = { reino: 1, secagem: 1, torre: 1, imperio: 1, correntes: 1, voce: 1 };
+const LORE_CONVERSA = { anselmo: 'debaixo', dimas: 'ferrugem', armeiro: 'ferrugem', kesh: 'filhos', ishka: 'filhos', vela: 'peregrinos', mirela: 'hienas' };
+function aprende(id) {
+  if (!id || !PAGINA[id] || G.lore[id]) return;
+  G.lore[id] = 1; aviso('Anotado no diário: ' + PAGINA[id].titulo + '.', 3);
+}
+function vePaginas() {   // páginas que abrem ao ver um lugar
+  for (const p of PAGINAS) if (p.lugar && !G.lore[p.id]) { const l = LUGAR[p.lugar]; if (l && G.visto[Math.floor(l.y / CEL) * GW + Math.floor(l.x / CEL)]) aprende(p.id); }
+}
+const paginasAbertas = () => PAGINAS.filter(p => G.lore[p.id]);
+function mundoHTML(sel) {
+  const ab = paginasAbertas(), p = ab[Math.min(sel, ab.length - 1)];
+  const lista = PAGINAS.map(q => G.lore[q.id] ? `<li data-i="${ab.indexOf(q)}" class="${q === p ? 'sel' : ''}">${q.titulo}</li>` : '<li class="fechada">? ? ?</li>').join('');
+  const pag = p ? `<div class="mundoQuadro" style="${estiloImagem(imagemDe(p, eu.raca))}"></div><h3>${p.titulo}</h3>${p.texto.map(t => `<p>${t}</p>`).join('')}` : '';
+  return `<div class="mundo"><ul class="mundoLista">${lista}</ul><div class="mundoPagina">${pag}</div></div>`;
+}
+function comecaAbertura(fim) {
+  G.modo = 'abertura'; G.ab = { i: -1, t: 0, fim, espera: 0.4 };
+  $('abertura').classList.add('on');
+  $('abDica').innerHTML = `<span>${E.usaPad ? 'A' : 'E'} continua</span><span>${E.usaPad ? 'B' : 'Esc'} pula</span>`;
+  $('abertura').onclick = () => G.ab && G.ab.espera <= 0 && quadroSeguinte();
+  quadroSeguinte();
+}
+function quadroSeguinte() {
+  const a = G.ab; a.i++; a.t = 0; a.espera = 0.35;
+  if (a.i >= ABERTURA.length) { fimAbertura(); return; }
+  const q = ABERTURA[a.i], im = q.pagina ? imagemDe(PAGINA[q.pagina], eu.raca) : { url: 'arte/menu/fundo_menu.jpg?v=35', inteira: true };
+  const el = $('abQuadro'); el.classList.remove('on'); el.setAttribute('style', estiloImagem(im)); void el.offsetWidth; el.classList.add('on');
+  $('abTexto').innerHTML = q.linhas.map((l, k) => `<p style="animation-delay:${0.6 + k * 1.6}s">${l}</p>`).join('');
+  som.menu();
+}
+function aberturaPasso(dt) {
+  const a = G.ab; if (!a) return;
+  a.t += dt; a.espera -= dt;
+  if (a.espera > 0) return;
+  if (A.pausa() || A.volta()) { fimAbertura(); return; }
+  if (A.ok() || a.t > 9.5) quadroSeguinte();
+}
+function fimAbertura() {
+  const a = G.ab; G.ab = null;
+  $('abertura').classList.remove('on'); $('abQuadro').classList.remove('on');
+  if (a && a.fim) a.fim();
+}
 
 function telaInicio() {
   musica('menu', OPC.musica);
@@ -2410,6 +2461,7 @@ function passo(dt) {
   if (E.apertou.has('F3')) { OPC.fps = !OPC.fps; guardaOpc(); $('fps').classList.toggle('on', OPC.fps); }
   if (G.menu) { menuPasso(dt); return; }
   if (PN.aberto) { painelPasso(dt); return; }
+  if (G.modo === 'abertura') { aberturaPasso(dt); return; }
   if (G.modo !== 'jogo') return;
   if (G.fala) { falaPasso(dt); return; }
   if (G.evento) { eventoPasso(dt); efeitos(dt); return; }
@@ -2435,6 +2487,7 @@ function passo(dt) {
   passoPassantes(dt);
   passoFogueiras();
   descobre(G.visto, eu.x, eu.y);
+  if ((G.loreT = (G.loreT || 0) - dt) < 0) { G.loreT = 1; vePaginas(); }
   efeitos(dt);
 }
 function efeitos(dt) {
@@ -2874,5 +2927,5 @@ requestAnimationFrame(laco);
   const um = () => { const x = fila.shift(); if (!x) return; folhaComRoupa(x[0], x[1]); setTimeout(um, 30); };
   setTimeout(um, 300);
 }
-window.__mvp = { MIGRA: SAVE.MIGRA, FERAS, CAO, ferasBravas, voltamFeras, aplicaSave, acendeFogueira, passoFogueiras, cen, cidadaos, falaCidadao, boato, eu, G, M, bandidos, zuleica, celeste, armeiro, guardas, cam, LUGAR, SAVE, dadosSave, passaTempo, usaItem, abreLoja, abrePausa, pertoDe, escuridao,
+window.__mvp = { aprende, comecaAbertura, ABERTURA, MIGRA: SAVE.MIGRA, FERAS, CAO, ferasBravas, voltamFeras, aplicaSave, acendeFogueira, passoFogueiras, cen, cidadaos, falaCidadao, boato, eu, G, M, bandidos, zuleica, celeste, armeiro, guardas, cam, LUGAR, SAVE, dadosSave, passaTempo, usaItem, abreLoja, abrePausa, pertoDe, escuridao,
   comecaEvento, amanhecer, OPC, TELA, mudaZoom, PN, abrePainel: aba => abrePainel(ctxPainel, aba), ITENS, guarda, tem, conta, novoItem, quadroDe, comecaGolpe, sorteia, nomeIt, novaLendaria, guardaIt, EXTRA, PASSADA, MINERIO, oficina, joca, mudaFama, fama, machuca, guardas, abreLoja, renovaMural, textoContrato, CALANGOS, estadoMusica };
