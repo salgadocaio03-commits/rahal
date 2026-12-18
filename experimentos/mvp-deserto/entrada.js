@@ -120,6 +120,6 @@ export const AP = {
 // rótulo do botão de cada ação, no teclado ou no controle
 const ROT = {
   usar: ['E', 'Y'], golpe: ['J', 'A'], forte: ['K', 'X'], ok: ['E', 'A'], volta: ['Esc', 'B'], bloqueia: ['L', 'RB'],
-  rola: ['Espaço', 'B'], trava: ['Q', 'R3'], painel: ['Tab', 'Select'],
+  pausa: ['Esc', 'Start'], rola: ['Espaço', 'B'], trava: ['Q', 'R3'], painel: ['Tab', 'Select'],
 };
 export const rotulo = acao => ROT[acao][E.usaPad ? 1 : 0];

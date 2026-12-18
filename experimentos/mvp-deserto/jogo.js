@@ -4,12 +4,12 @@
 // Mochila em grade no estilo Kenshi, roupas que mudam o desenho, armas que aparecem na mão, menu do personagem,
 // zoom em níveis inteiros, dia e noite, fome, sede e sono, bandidos, moradores, tarefas e saves.
 // Controle de Xbox, teclado e mouse. Nenhum número na tela durante o jogo (só nos menus e no fps, F3).
-import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=27';
-import { ligaSom, som as somBase, ambiente, musica, lado, estadoMusica } from './som.js?v=27';
-import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=27';
-import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=27';
-import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=27';
-import * as SAVE from './salvar.js?v=27';
+import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=28';
+import { ligaSom, som as somBase, ambiente, musica, lado, estadoMusica } from './som.js?v=28';
+import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=28';
+import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=28';
+import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=28';
+import * as SAVE from './salvar.js?v=28';
 
 const $ = id => document.getElementById(id);
 const DEV = location.hash.includes('dev');
@@ -22,9 +22,9 @@ const som = new Proxy(somBase, { get: (o, k) => k === 'em' ? x => { lado(camRef 
 // ---------- arte ----------
 async function carrega(src) { const i = new Image(); i.src = src; await i.decode(); return i; }
 const FOLHAS = { andarilho: '../sprite-detalhado/folha', zuleica: 'arte/zuleica', celeste: 'arte/celeste', bandido: 'arte/bandido', calango: 'arte/calango' };
-const cen = await fetch('arte/cenario.json?v=27').then(r => r.json());
-const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=27').then(r => r.json());
-const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=27').then(r => r.json());
+const cen = await fetch('arte/cenario.json?v=28').then(r => r.json());
+const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=28').then(r => r.json());
+const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=28').then(r => r.json());
 const IMG = {}, FOLHA = {}, ARMA_IMG = {};
 // passada: quanto o pé apoiado anda na tela a cada quadro (medido no Blender, por direção). A animação avança pela
 // distância andada, então o pé fica parado no chão em vez de escorregar.
@@ -43,14 +43,14 @@ const PISA = { pe: 2, pd: 6 };
 const EXTRA = { img: null, info: EXTRAS_INFO, fw: EXTRAS_INFO.quadro[0], fh: EXTRAS_INFO.quadro[1], ox: EXTRAS_INFO.pes[0], oy: EXTRAS_INFO.pes[1],
   col: Object.fromEntries(EXTRAS_INFO.colunas.map((c, i) => [c, i])) };
 await Promise.all([
-  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=27').then(i => (IMG[n] = i))),
+  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=28').then(i => (IMG[n] = i))),
   ...Object.entries(FOLHAS).map(async ([n, cam]) => {
-    const [info, img] = await Promise.all([fetch(cam + '.json?v=27').then(r => r.json()), carrega(cam + '.png?v=27')]);
+    const [info, img] = await Promise.all([fetch(cam + '.json?v=28').then(r => r.json()), carrega(cam + '.png?v=28')]);
     FOLHA[n] = { img, info, fw: info.quadro[0], fh: info.quadro[1], ox: info.pes[0], oy: info.pes[1], col: Object.fromEntries(info.colunas.map((c, i) => [c, i])) };
   }),
-  carrega('../sprite-detalhado/armas/extras.png?v=27').then(i => (EXTRA.img = i)),
+  carrega('../sprite-detalhado/armas/extras.png?v=28').then(i => (EXTRA.img = i)),
   ...Object.entries(ARMAS_INFO).map(async ([n, inf]) => {
-    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=27');
+    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=28');
     ARMA_IMG[n] = { img, fw: inf.quadro[0], fh: inf.quadro[1], ox: inf.pes[0], oy: inf.pes[1], col: Object.fromEntries(inf.colunas.map((c, i) => [c, i])) };
   }),
 ]);
@@ -228,6 +228,8 @@ $('fps').classList.toggle('on', OPC.fps);
 
 function abasteceLojas() { for (const [k, l] of Object.entries(LOJAS)) G.lojas[k] = novaLoja(l.nome, l.vende, l.especial); }
 function novoJogo() {
+  for (const f of (M.fogos || []).filter(f => f.feita)) apagaFogueira(f);
+  G.monta = null;
   Object.assign(eu, { x: LUGAR.poco.x + 40, y: LUGAR.poco.y + 150, vx: 0, vy: 0, ang: Math.PI, dir: 4, vida: 1, sangra: 0, fol: 1, equil: 1, estado: 'livre', acao: null, caido: false, agachado: false,
     need: { fome: 0.2, sede: 0.15, sono: 0.1 }, corpo: novoCorpo(), trava: null, buffer: null });
   Object.assign(G, { min: 7 * 60, dia: 1, amanheceu: 1, q: { cantil: 0, ferr: 0, eng: 0, chefe: 0 }, tentEng: 0, esteiraGratis: false, caixaPega: false,
@@ -922,6 +924,38 @@ function desenhaCalango(c) {
 }
 
 // ---------- moradores com rotina ----------
+// ---------- construção: a fogueira que você monta (lenha + pederneira) ----------
+const COZIDO = { carneCrua: 'carneAssada' };   // o que a brasa transforma
+const temCru = () => Object.keys(COZIDO).some(id => conta(eu.corpo.grade, id) > 0);
+const agoraMin = () => G.dia * 1440 + G.min;
+function passoMonta() {
+  const m = G.monta, fx = Math.sin(eu.ang), fy = Math.cos(eu.ang);
+  m.x = eu.x + fx * 60; m.y = eu.y + fy * 40 + 6;
+  m.ok = conta(eu.corpo.grade, 'lenha') >= 3 && tem(eu.corpo, 'pederneira') &&
+    M.coisas.every(c => c.tipo !== 'peca' || c.chao || Math.hypot(c.x - m.x, (c.y - m.y) * 1.5) > (c.caixas ? 150 : (c.raio || 20) + 46)) &&
+    gente.every(p => p === eu || p.oculto || Math.hypot(p.x - m.x, p.y - m.y) > 40);
+  const txt = m.ok ? 'Montar a fogueira aqui' : 'Aqui não dá para montar';
+  if ($('dicaTexto').textContent !== txt) $('dicaTexto').textContent = txt;
+  botao('dicaBotao', 'usar'); $('dica').classList.add('on');
+  if (A.usar()) {
+    if (!m.ok) { som.nao(); return; }
+    tira(eu.corpo.grade, 'lenha', 3); acendeFogueira(m.x, m.y, agoraMin() + 8 * 60);
+    G.monta = null; som.achou(); vibra(0.2, 60);
+    aviso('Faísca, fumaça e fogo. A fogueira aguenta umas oito horas; mais lenha, mais tempo.', 4);
+  }
+}
+function acendeFogueira(x, y, fim) {
+  const p = cen.pecas.fogueira;
+  const c = { tipo: 'peca', nome: 'fogueira', x, y, img: IMG.fogueira, ox: p.pe[0], oy: p.pe[1], raio: p.raio, fogo: true, feita: true, fim, r: 260, usa: 'lenhaFogo', alcance: 100 };
+  M.coisas.push(c); M.fogos.push(c);
+  return c;
+}
+function apagaFogueira(c) {
+  M.coisas.splice(M.coisas.indexOf(c), 1); M.fogos.splice(M.fogos.indexOf(c), 1);
+  if (Math.hypot(c.x - eu.x, c.y - eu.y) < 500) aviso('A fogueira virou brasa e apagou.', 2.5);
+}
+function passoFogueiras() { for (const f of M.fogos.slice()) if (f.feita && agoraMin() > f.fim) apagaFogueira(f); }
+
 function passoMoradores(dt) {
   const aberto = hora() >= 6 && hora() < 20;
   for (const n of cidadaos) if (n.horario) {
@@ -964,8 +998,8 @@ function largaChao(id, q = 1, it = null, x = eu.x + entre(-20, 20), y = eu.y + e
 // ---------- o que dá para fazer por perto ----------
 function interativos() {
   const l = [];
-  for (const c of M.coisas) if (c.usa && !c.oculto && !(c.usa === 'sucata' && c.vazioDia >= 0) && !(c.usa === 'veio' && c.carga <= 0) && !(c.usa === 'jaula' && !joca.preso) && !(c.usa === 'furto' && (escuridao() < 0.55 || c.furtadoDia === G.dia))) l.push(c);
-  if (conta(eu.corpo.grade, 'carneCrua') > 0) for (const f of M.fogos) l.push({ x: f.x, y: f.y, usa: 'fogueira', alcance: 100 });
+  for (const c of M.coisas) if (c.usa && !c.oculto && !(c.usa === 'sucata' && c.vazioDia >= 0) && !(c.usa === 'veio' && c.carga <= 0) && !(c.usa === 'jaula' && !joca.preso) && !(c.usa === 'furto' && (escuridao() < 0.55 || c.furtadoDia === G.dia)) && !(c.usa === 'galho' && c.galhoDia === G.dia) && !(c.usa === 'lenhaFogo' && (temCru() || !conta(eu.corpo.grade, 'lenha')))) l.push(c);
+  if (temCru()) for (const f of M.fogos) l.push({ x: f.x, y: f.y, usa: 'fogueira', alcance: 100 });
   for (const n of [zuleica, celeste, armeiro, ...guardas, ...cidadaos]) if (!n.oculto) l.push(n);
   if (!joca.preso && !joca.caido && joca.estado === 'livre' && !bandidos.some(b => b.ia === 'luta' && !b.caido)) l.push(joca);
   if (zuleica.oculto) l.push(porta);
@@ -993,6 +1027,8 @@ function textoDica(c) {
     case 'joca': return 'Falar com o Joca';
     case 'furto': return 'Furtar o caixote';
     case 'fogueira': return 'Assar carne na fogueira';
+    case 'galho': return 'Quebrar galhos secos';
+    case 'lenhaFogo': return 'Pôr mais lenha na fogueira';
     case 'mural': return 'Ler o mural de contratos';
     case 'veio': return MINERIO[c.min].verbo + (tem(eu.corpo, 'picareta') ? '' : ' (precisa de picareta)');
     case 'esteira': return 'Dormir na esteira';
@@ -1023,6 +1059,12 @@ function usa(c) {
   else if (c.usa === 'joca') falaJoca();
   else if (c.usa === 'mural') falaMural();
   else if (c.usa === 'carregar') { eu.carrega = c.ref; c.ref.carregado = true; som.em(c.ref.x).acerto(0.6, false); aviso('Pesado. Sem correr, sem brigar. Leve até os guardas da Ferrugem.', 3.5); }
+  else if (c.usa === 'galho') {
+    const n = 1 + (R() < 0.5 ? 1 : 0), sobra = guarda(corpo.grade, 'lenha', n); if (sobra) largaChao('lenha', sobra);
+    c.galhoDia = G.dia; som.achou(); aviso(n > 1 ? 'Dois galhos secos, bons de queimar.' : 'Um galho seco. O resto está verde.', 2);
+    if (!G.avisou.lenha) { G.avisou.lenha = 1; setTimeout(() => aviso('Três lenhas e uma pederneira montam uma fogueira. O Seu Lauro, no Ponto Final, vende pederneira.', 4.5), 2200); }
+  }
+  else if (c.usa === 'lenhaFogo') { tira(corpo.grade, 'lenha', 1); c.fim = Math.min(agoraMin() + 16 * 60, c.fim + 5 * 60); som.achou(); aviso('A lenha pega. A fogueira vai durar mais.', 2); }
   else if (c.usa === 'fogueira') { eu.estado = 'assa'; eu.acao = { c, t: 0, dur: 2.4 }; eu.vx = eu.vy = 0; }
   else if (c.usa === 'furto') {
     eu.estado = 'furta'; eu.acao = { c, t: 0, dur: 2.6, prox: 0.4 }; eu.vx = eu.vy = 0;
@@ -1631,6 +1673,12 @@ function usaItem(e) {
     eu.tala = true; eu.ferida.pernas = Math.max(0, eu.ferida.pernas - 0.35);
     e.it.q--; if (e.it.q <= 0) corpo.grade.l.splice(corpo.grade.l.indexOf(e), 1);
     som.enfaixa(); aviso('A tala segura a perna. Vai sarar bem mais rápido.', 3);
+  } else if (e.it.id === 'pederneira') {
+    if (conta(corpo.grade, 'lenha') < 3) { som.nao(); aviso('Precisa de três lenhas. Galho seco de arbusto serve.', 3); return; }
+    if (PN.aberto) fechaPainel();
+    G.monta = { tipo: 'fogueira', x: eu.x, y: eu.y, ok: false };
+    aviso('Escolha o lugar e aperte ' + rotulo('usar') + ' para montar. ' + rotulo('pausa') + ' desiste.', 3.5);
+    return;
   } else if (d.tipo === 'luz') { corpo.lampiaoAceso = !corpo.lampiaoAceso; som.menu(); aviso(corpo.lampiaoAceso ? 'Lampião aceso.' : 'Lampião apagado.', 1.5); }
   if (PN.aberto) desenhaPainel();
 }
@@ -1695,6 +1743,7 @@ function dadosSave() {
     joca: { preso: joca.preso, modo: joca.modo, x: joca.x, y: joca.y, vida: joca.vida, arma: joca.corpo.eq.arma1 ? serIt(joca.corpo.eq.arma1) : null },
     eu: { x: eu.x, y: eu.y, dir: eu.dir, vida: eu.vida, sangra: eu.sangra, need: eu.need, corpo: serCorpo(eu.corpo) },
     montes: M.MONTES.map(m => m.vazioDia),
+    fogueiras: M.fogos.filter(f => f.feita).map(f => ({ x: Math.round(f.x), y: Math.round(f.y), fim: f.fim })),
     bandidos: bandidos.map(b => ({ x: b.x, y: b.y, vida: b.vida, caido: b.caido, revistado: b.revistado, furia: !!b.furia, arma: b.corpo.eq.arma1 ? serIt(b.corpo.eq.arma1) : null })),
   };
 }
@@ -1703,6 +1752,7 @@ function aplicaSave(d) {
   Object.assign(G, { min: d.min, dia: d.dia, amanheceu: d.amanheceu, q: Object.assign({ chefe: 0 }, d.q), tentEng: d.tentEng, esteiraGratis: d.esteiraGratis,
     caixaPega: d.caixaPega, conversa: Object.assign({ armeiro: 0, joca: 0 }, d.conversa), noChao: (d.noChao || []).map(c => ({ ...c, ...(c.it ? { it: desIt(c.it) } : {}) })), lendas: { ...(d.lendas || {}) } });
   escondePresa();
+  for (const f of d.fogueiras || []) acendeFogueira(f.x, f.y, f.fim);
   if (d.contratos) { G.contratos = JSON.parse(JSON.stringify(d.contratos)); proxContrato = 1 + Math.max(0, ...G.contratos.oferta.concat(G.contratos.aceitos).map(c => c.id)); }
   G.presos = d.presos !== undefined ? d.presos : d.preso ? 1 : 0; G.proxProcurado = d.proxProcurado || 0; levanta(bandidos[4]);
   Object.assign(G, { rep: { ferrugem: 0, moradores: 0, ...(d.rep || {}) }, repBandidos: d.repBandidos || 0, suspeita: d.suspeita || false });
@@ -1888,7 +1938,12 @@ function passoJogador(dt) {
     if (R() < dt * 6) G.poeira.push({ x: a.c.x + entre(-10, 10), y: a.c.y - 30, vx: entre(-8, 8), vy: entre(-40, -20), t: 0, v: 0.9, tam: 2, c: [120, 110, 100] });
     if (a.t >= a.dur) {
       eu.estado = 'livre'; eu.acao = null;
-      if (tira(corpo.grade, 'carneCrua', 1)) { if (guarda(corpo.grade, 'carneAssada', 1)) largaChao('carneAssada', 1); som.achou(); aviso('A carne chia na brasa. Pronto: calango assado.', 2.5); }
+      const cru = Object.keys(COZIDO).find(id => conta(corpo.grade, id) > 0);
+      if (cru && tira(corpo.grade, cru, 1)) {
+        const fica = COZIDO[cru]; if (guarda(corpo.grade, fica, 1)) largaChao(fica, 1); som.achou();
+        aviso('A carne chia na brasa. Pronto: ' + ITENS[fica].nome.toLowerCase() + '.', 2.5);
+        if (temCru()) { eu.estado = 'assa'; eu.acao = { c: a.c, t: 0, dur: 2.4 }; }   // tem mais: continua assando
+      }
     }
   } else if (eu.estado === 'furta') {
     const a = eu.acao, c = a.c; a.t += dt;
@@ -1974,6 +2029,7 @@ function passoJogador(dt) {
       return;
     }
   }
+  if (G.monta) { passoMonta(); return; }
   // usar o que está perto
   const perto = pertoDe();
   if (perto && A.usar() && eu.estado === 'livre') usa(perto);
@@ -2011,7 +2067,7 @@ function passo(dt) {
   if (G.modo !== 'jogo') return;
   if (G.fala) { falaPasso(dt); return; }
   if (G.evento) { eventoPasso(dt); efeitos(dt); return; }
-  if (A.pausa()) { abrePausa(); return; }
+  if (A.pausa()) { if (G.monta) { G.monta = null; aviso('Deixou a fogueira para depois.', 1.5); } else abrePausa(); return; }
   if (A.painel()) { abrePainel(ctxPainel, 'personagem'); return; }
   if (A.mapa()) { abrePainel(ctxPainel, 'mapa'); return; }
   if (A.zoomPerto()) mudaZoom(1);
@@ -2029,6 +2085,7 @@ function passo(dt) {
   eu.corpo.ajuda = !joca.preso && !joca.caido && joca.modo === 'segue' && dist(joca, eu) < 600 ? 12 : 0;
   passoFlechas(dt);
   passoMoradores(dt);
+  passoFogueiras();
   descobre(G.visto, eu.x, eu.y);
   efeitos(dt);
 }
@@ -2248,6 +2305,11 @@ function desenha() {
     g.globalAlpha = 1; g.filter = 'none';
     if (c.fogo) desenhaFogo(c);
   }
+  if (G.monta) {   // onde a fogueira vai ficar: clara se dá, avermelhada se não dá
+    const m = G.monta, im = IMG.fogueira, p = cen.pecas.fogueira;
+    g.globalAlpha = 0.55 + Math.sin(G.t * 6) * 0.15; if (!m.ok) g.filter = 'sepia(1) saturate(4) hue-rotate(-40deg)';
+    g.drawImage(im, Math.round(m.x - p.pe[0]), Math.round(m.y - p.pe[1])); g.globalAlpha = 1; g.filter = 'none';
+  }
   for (const f of G.flechas) {   // flecha voando na altura do peito
     const x = Math.round(f.x), y = Math.round(f.y) - 96, d = Math.hypot(f.vx, f.vy) || 1, ux = f.vx / d, uy = f.vy / d;
     g.strokeStyle = '#1c130b'; g.lineWidth = 3; g.beginPath(); g.moveTo(x - ux * 16, y - uy * 16); g.lineTo(x + ux * 4, y + uy * 4); g.stroke();
@@ -2460,5 +2522,5 @@ requestAnimationFrame(laco);
   const um = () => { const x = fila.shift(); if (!x) return; folhaComRoupa(x[0], x[1]); setTimeout(um, 30); };
   setTimeout(um, 300);
 }
-window.__mvp = { cidadaos, falaCidadao, boato, eu, G, M, bandidos, zuleica, celeste, armeiro, guardas, cam, LUGAR, SAVE, dadosSave, passaTempo, usaItem, abreLoja, abrePausa, pertoDe, escuridao,
+window.__mvp = { acendeFogueira, passoFogueiras, cen, cidadaos, falaCidadao, boato, eu, G, M, bandidos, zuleica, celeste, armeiro, guardas, cam, LUGAR, SAVE, dadosSave, passaTempo, usaItem, abreLoja, abrePausa, pertoDe, escuridao,
   comecaEvento, amanhecer, OPC, TELA, mudaZoom, PN, abrePainel: aba => abrePainel(ctxPainel, aba), ITENS, guarda, tem, conta, novoItem, quadroDe, comecaGolpe, sorteia, nomeIt, novaLendaria, guardaIt, EXTRA, PASSADA, MINERIO, oficina, joca, mudaFama, fama, machuca, guardas, abreLoja, renovaMural, textoContrato, CALANGOS, estadoMusica };

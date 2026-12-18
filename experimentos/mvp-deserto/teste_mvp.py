@@ -644,6 +644,22 @@ with sync_playwright() as p:
     ok(e("__mvp.cidadaos.find(c=>c.id==='iris').oculto") and not e("__mvp.cidadaos.find(c=>c.id==='tonha').oculto"), 'de noite as barracas fecham e o bar fica aberto')
     pg.screenshot(path=os.path.join(FOTOS, 'bar_noite.png'))
     e("__mvp.G.min = 13*60"); esp(300)
+    # ---------- construção: fogueira com lenha e pederneira, assar carne ----------
+    vai(L['poco']['x'] + 420, L['poco']['y'] + 420); fecha_tudo()
+    e("__mvp.guarda(__mvp.eu.corpo.grade,'lenha',3); __mvp.guarda(__mvp.eu.corpo.grade,'pederneira',1); __mvp.guarda(__mvp.eu.corpo.grade,'carneCrua',2)")
+    nf = e("__mvp.M.fogos.length")
+    e("__mvp.usaItem(__mvp.eu.corpo.grade.l.find(x=>x.it.id==='pederneira'))"); esp(400)
+    ok(e("!!__mvp.G.monta"), 'usar a pederneira começa a montar a fogueira')
+    pg.screenshot(path=os.path.join(FOTOS, 'monta_fogueira.png'))
+    tecla('KeyE', 400)
+    ok(e("__mvp.M.fogos.length") == nf + 1 and e("__mvp.conta(__mvp.eu.corpo.grade,'lenha')") == 0, 'E monta a fogueira e gasta três lenhas')
+    ok('Assar' in dica(), 'perto da fogueira, com carne crua, aparece assar')
+    tecla('KeyE', 300); esp(5600)
+    ok(e("__mvp.conta(__mvp.eu.corpo.grade,'carneAssada')") >= 2, 'assa as duas carnes em seguida')
+    sv = e("JSON.stringify(__mvp.dadosSave().fogueiras)")
+    ok('"fim"' in sv, 'a fogueira montada vai no save')
+    e("__mvp.G.dia += 1; __mvp.passoFogueiras()"); esp(200)
+    ok(e("__mvp.M.fogos.length") == nf, 'depois de muitas horas a fogueira apaga')
     vai(L['poco']['x'] + 200, L['poco']['y'] + 150)
 
     # ---------- estresse: botões aleatórios ----------

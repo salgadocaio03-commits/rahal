@@ -128,8 +128,11 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
     TRILHAS.every(t => t.every(([tx, ty]) => Math.hypot(tx - x, ty - y) > 130));
   for (const [x, y] of [[300, 1300], [2050, 980], [3600, 620], [1000, 2650], [4100, 2600], [2950, 1820], [620, 200], [3300, 2700], [4200, 400]])
     if (longe(x, y, 60)) poe('pedra_grande', x, y);
-  const espalha = (nome, n, d) => { for (let i = 0, t = 0; i < n && t < 3000; t++) { const x = entre(80, MW - 80), y = entre(220, MH - 40); if (longe(x, y, d)) { poe(nome, x, y, nome === 'sal' ? { chao: true } : {}); i++; } } };
-  espalha('pedra_pequena', 34, 90); espalha('arbusto', 26, 110); espalha('sal', 18, 80);
+  const EXTRA = { sal: { chao: true }, arbusto: { usa: 'galho', alcance: 95 } };
+  const espalha = (nome, n, d, x0 = 80, y0 = 220, x1 = MW - 80, y1 = MH - 40) => { for (let i = 0, t = 0; i < n && t < 3000; t++) { const x = entre(x0, x1), y = entre(y0, y1); if (longe(x, y, d)) { poe(nome, x, y, { ...(EXTRA[nome] || {}), galhoDia: -1 }); i++; } } };
+  espalha('pedra_pequena', 34, 90); espalha('arbusto', 30, 110); espalha('sal', 18, 80);
+  espalha('arbusto', 22, 110, 200, 300, 4600, 3000);   // mais galho seco perto do começo e da estrada
+  espalha('arbusto', 12, 110, 7200, 3400, 9600, 5300);
 
   const chao = criaChao(coisas.filter(c => c.nome === 'sal'), AREIA, SAL);
   const mapa = chao.mapa;
