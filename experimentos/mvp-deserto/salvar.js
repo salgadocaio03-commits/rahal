@@ -1,6 +1,6 @@
 // Rahal, mini teste: saves com número de versão desde o primeiro dia, 3 espaços, exportar e importar como texto.
 // Quando o formato mudar, suba SAVE_V e escreva em MIGRA[v] a conversão da versão v para a v+1.
-export const SAVE_V = 3;
+export const SAVE_V = 4;
 // v1 -> v2: a mochila virou grade (estilo Kenshi) com equipamento; a faca vai para a mão e o resto para a grade
 const TAM = { cantil: [1, 2], pao: [1, 1], carne: [1, 1], tamaras: [1, 1], trapos: [1, 1], lampiao: [1, 2], ferramentas: [2, 2], engrenagem: [1, 1] };
 export const MIGRA = {
@@ -21,6 +21,12 @@ export const MIGRA = {
   },
   // v2 -> v3: itens podem ter raridade e efeito (objeto no lugar do nome) e o jogo lembra das armas lendárias achadas
   2: d => { d.lendas = d.lendas || {}; d.v = 3; return d; },
+  // v3 -> v4: o mapa cresceu (de 22×15 para 100×70 células do mapa de papel); o que já foi visto continua visto
+  3: d => {
+    const velho = d.visto || '', novo = new Array(100 * 70).fill('0');
+    for (let y = 0; y < 15; y++) for (let x = 0; x < 22; x++) if (velho[y * 22 + x] === '1') novo[y * 100 + x] = '1';
+    d.visto = novo.join(''); d.v = 4; return d;
+  },
 };
 const CHAVE = n => 'rahal-mvp-espaco' + n;
 

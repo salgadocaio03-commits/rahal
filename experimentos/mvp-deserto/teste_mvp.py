@@ -598,7 +598,7 @@ with sync_playwright() as p:
     e("__mvp.eu.corpo.eq.arma1 = __mvp.novaLendaria('presa'); __mvp.guardaIt(__mvp.eu.corpo.grade, __mvp.novoItem('faca',1,{rar:1}))")
     tecla('Escape', 300); escolhe('Salvar'); escolhe('Espaço 1')
     d = e("JSON.parse(localStorage.getItem('rahal-mvp-espaco1'))")
-    ok(d and d['v'] == 3 and 'grade' in d['eu']['corpo'], 'salvar grava a versão 3, com a mochila em grade')
+    ok(d and d['v'] == 4 and 'grade' in d['eu']['corpo'] and len(d['visto']) == 7000, 'salvar grava a versão 4 (mapa grande), com a mochila em grade')
     xs = e("__mvp.eu.x"); e("__mvp.eu.x += 400; __mvp.eu.corpo.sucata = 99")
     tecla('Escape', 300); escolhe('Carregar'); escolhe('Espaço 1')
     ok(abs(e("__mvp.eu.x") - xs) < 2 and e("__mvp.eu.corpo.sucata") != 99, 'carregar volta tudo como estava')

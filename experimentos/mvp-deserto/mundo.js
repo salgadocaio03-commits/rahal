@@ -1,6 +1,7 @@
 // Rahal, mini teste: o mapa. Lugares, peças, chão de areia pintado pixel a pixel, colisão e o que já foi descoberto.
 
-export const MW = 4400, MH = 3000;
+// o mapa é grande e quase vazio: a região do começo fica no canto noroeste, e o resto é deserto de verdade
+export const MW = 20000, MH = 14000;
 export const LUGAR = {
   poco: { x: 1400, y: 1500, nome: 'Poço' },
   onibus: { x: 2750, y: 1050, nome: 'Posto 7' },
@@ -14,6 +15,7 @@ export const LUGAR = {
 // Minério, pensado para não sobrar: poucos veios, cada um com carga pequena que volta devagar (por dia de jogo).
 // O ferro fica longe das lojas ou perto de perigo; o cobre, raro, só onde o Rastejante caça ou no canto mais longe;
 // o sal, na salina do sudoeste, longe de tudo. Carregar pesa: a mochila decide quanto vale cada viagem.
+export const SALINAS = [{ x: 560, y: 2720, rx: 470, ry: 250 }];
 export const VEIOS = [
   // ferro (carga 4, volta 1 por dia): a pedreira ao norte, perto da Ferrugem; o leste, perto dos bandidos; o oeste, longe
   ['ferro', 3170, 270], ['ferro', 3330, 215],
@@ -99,17 +101,15 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   const espalha = (nome, n, d) => { for (let i = 0, t = 0; i < n && t < 3000; t++) { const x = entre(80, MW - 80), y = entre(220, MH - 40); if (longe(x, y, d)) { poe(nome, x, y, nome === 'sal' ? { chao: true } : {}); i++; } } };
   espalha('pedra_pequena', 34, 90); espalha('arbusto', 26, 110); espalha('sal', 18, 80);
 
-  const chao = pintaChao(coisas.filter(c => c.nome === 'sal'), AREIA, SAL);
-  // mapa de papel: o chão reduzido, com tom de papel
-  const mapa = document.createElement('canvas'); mapa.width = 440; mapa.height = 300;
-  const mg = mapa.getContext('2d'); mg.imageSmoothingEnabled = true; mg.drawImage(chao, 0, 0, 440, 300);
-  mg.globalCompositeOperation = 'multiply'; mg.fillStyle = '#e8d8b0'; mg.fillRect(0, 0, 440, 300);
+  const chao = criaChao(coisas.filter(c => c.nome === 'sal'), AREIA, SAL);
+  const mapa = chao.mapa;
   return { coisas, MONTES, lampioes, fogueira, caixaF, chao, mapa, veios, jaula };
 }
 
-function pintaChao(sais, AREIA, SAL) {
-  const chao = document.createElement('canvas'); chao.width = MW; chao.height = MH;
-  const g = chao.getContext('2d'), im = g.createImageData(MW, MH), d = im.data;
+// ---------- o chão em pedaços: cada pedaço de 512×512 é pintado pixel a pixel só quando a câmera chega perto ----------
+const CH = 512;
+const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+function criaChao(sais, AREIA, SAL) {
   const G = 64, gw = Math.ceil(MW / G) + 2, gh = Math.ceil(MH / G) + 2;
   const grade = () => { const a = new Float32Array(gw * gh); for (let i = 0; i < a.length; i++) a[i] = sorte(); return a; };
   const g1 = grade(), g2 = grade();
@@ -120,66 +120,139 @@ function pintaChao(sais, AREIA, SAL) {
     const v00 = a[i0], v10 = a[i0 + 1], v01 = a[i0 + gw], v11 = a[i0 + gw + 1];
     return (v00 + (v10 - v00) * sx) + ((v01 + (v11 - v01) * sx) - (v00 + (v10 - v00) * sx)) * sy;
   };
-  const naTrilha = (x, y) => {
-    let m = 1e9;
-    for (const T of TRILHAS) for (let i = 0; i < T.length - 1; i++) {
-      const [ax, ay] = T[i], [bx, by] = T[i + 1], dx = bx - ax, dy = by - ay;
-      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
-      m = Math.min(m, Math.hypot(x - ax - dx * t, y - ay - dy * t));
-    }
-    return m;
-  };
   const mist = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
   const T = [mist(AREIA[1], AREIA[2], 0.35), mist(AREIA[1], AREIA[2], 0.72), mist(AREIA[1], AREIA[2], 0.86), AREIA[2], mist(AREIA[2], AREIA[3], 0.4), mist(AREIA[2], AREIA[3], 0.7)];
-  const TG = 8, tw = Math.ceil(MW / TG) + 1, th = Math.ceil(MH / TG) + 1, dt = new Float32Array(tw * th);
-  for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) dt[y * tw + x] = naTrilha(x * TG, y * TG);
-  for (let y = 0; y < MH; y++) {
-    for (let x = 0; x < MW; x++) {
-      const duna = ruido(g1, x, y * 1.7, 340) * 0.75 + ruido(g2, x, y * 1.5, 110) * 0.25;
-      let tom = duna < 0.33 ? 2 : duna < 0.6 ? 3 : 4;
-      const onda = Math.sin(x * 0.035 + y * 0.1 + duna * 18);   // marcas finas de vento
+  const SEG = [];   // trechos das trilhas, com a caixa de cada um (para achar só os que passam perto de um pedaço)
+  for (const Tr of TRILHAS) for (let i = 0; i < Tr.length - 1; i++) { const [ax, ay] = Tr[i], [bx, by] = Tr[i + 1]; SEG.push({ ax, ay, bx, by, x0: Math.min(ax, bx) - 140, x1: Math.max(ax, bx) + 140, y0: Math.min(ay, by) - 140, y1: Math.max(ay, by) + 140 }); }
+  // o tom da duna num ponto (sem os detalhes): serve para o pedaço e para o mapa de papel
+  const duna = (x, y) => ruido(g1, x, y * 1.7, 340) * 0.75 + ruido(g2, x, y * 1.5, 110) * 0.25;
+  const salina = (x, y) => { let k = -1; for (const S of SALINAS) { const sx = (x - S.x) / S.rx, sy = (y - S.y) / S.ry, ds = Math.sqrt(sx * sx + sy * sy); if (ds < 1.15) k = Math.max(k, 1 - ds + (ruido(g2, x, y, 40) - 0.5) * 0.7); } return k; };
+  // um trabalho de pintura: começa com as contas do pedaço; as linhas de pixel são pintadas aos poucos
+  function comeca(ci, cj) {
+    const x0 = ci * CH, y0 = cj * CH, c = document.createElement('canvas'); c.width = CH; c.height = CH;
+    const g = c.getContext('2d'), im = g.createImageData(CH, CH);
+    const segs = SEG.filter(q => q.x1 > x0 && q.x0 < x0 + CH && q.y1 > y0 && q.y0 < y0 + CH);
+    const TG = 8, tw = CH / TG + 2, dt = new Float32Array(tw * tw);
+    for (let j = 0; j < tw; j++) for (let i = 0; i < tw; i++) {   // distância até a trilha, numa grade grossa
+      const x = x0 + i * TG, y = y0 + j * TG; let m = 1e9;
+      for (const q of segs) { const dx = q.bx - q.ax, dy = q.by - q.ay, t = Math.max(0, Math.min(1, ((x - q.ax) * dx + (y - q.ay) * dy) / (dx * dx + dy * dy))); m = Math.min(m, Math.hypot(x - q.ax - dx * t, y - q.ay - dy * t)); }
+      dt[j * tw + i] = m;
+    }
+    const temSal = SALINAS.some(S => x0 < S.x + S.rx * 1.2 && x0 + CH > S.x - S.rx * 1.2 && y0 < S.y + S.ry * 1.2 && y0 + CH > S.y - S.ry * 1.2);
+    return { ci, cj, x0, y0, c, g, im, d: im.data, segs, TG, tw, dt, temSal, py: 0 };
+  }
+  function linha(J) {
+    const { x0, y0, d, segs, TG, tw, dt, temSal } = J, py = J.py++, y = y0 + py;
+    for (let px = 0; px < CH; px++) {
+      const x = x0 + px, du = duna(x, y);
+      let tom = du < 0.33 ? 2 : du < 0.6 ? 3 : 4;
+      const onda = Math.sin(x * 0.035 + y * 0.1 + du * 18);   // marcas finas de vento
       if (onda > 0.985) tom = Math.max(1, tom - 1);
       else if (onda > 0.955 && onda < 0.97) tom = Math.min(5, tom + 1);
-      const r = sorte();
+      const r = hash(x, y);
       if (r < 0.012) tom = Math.min(5, tom + 1); else if (r < 0.02) tom = Math.max(1, tom - 1);
-      const fx = x / TG, fy = y / TG, ix = fx | 0, iy = fy | 0, kx = fx - ix, ky = fy - iy, j = iy * tw + ix;   // distância suave
-      const tr = (dt[j] * (1 - kx) + dt[j + 1] * kx) * (1 - ky) + (dt[j + tw] * (1 - kx) + dt[j + tw + 1] * kx) * ky;
-      const borda = 40 + ruido(g2, x, y, 30) * 18;
-      if (tr < borda) tom = r < 0.06 ? 1 : 2;                   // trilha batida
-      if (r > 0.9994) tom = 0;                                   // pedrinha escura
-      let c = T[tom];
-      // a salina: crosta branca rachada em placas, que se desfaz em areia nas bordas
-      const sx = (x - LUGAR.salina.x) / 470, sy = (y - LUGAR.salina.y) / 250, ds = Math.sqrt(sx * sx + sy * sy);
-      if (ds < 1.15) {
-        const k = 1 - ds + (ruido(g2, x, y, 40) - 0.5) * 0.7;
+      if (segs.length) {
+        const fx = px / TG, fy = py / TG, ix = fx | 0, iy = fy | 0, kx = fx - ix, ky = fy - iy, k = iy * tw + ix;
+        const tr = (dt[k] * (1 - kx) + dt[k + 1] * kx) * (1 - ky) + (dt[k + tw] * (1 - kx) + dt[k + tw + 1] * kx) * ky;
+        if (tr < 40 + ruido(g2, x, y, 30) * 18) tom = r < 0.06 ? 1 : 2;   // trilha batida
+      }
+      if (r > 0.9994) tom = 0;                                         // pedrinha escura
+      let cor = T[tom];
+      if (temSal) {   // salina: crosta branca rachada em placas, que se desfaz em areia nas bordas
+        const k = salina(x, y);
         if (k > 0.12) {
           const n = ruido(g1, x * 3, y * 3, 60);
           const racha = Math.abs(Math.sin(x * 0.043 + n * 7)) < 0.035 || Math.abs(Math.sin(y * 0.071 + x * 0.018 + n * 6)) < 0.04;
-          c = racha ? SAL[1] : k > 0.35 ? (r < 0.5 ? SAL[3] : SAL[2]) : mist(T[tom], SAL[2], 0.55);
+          cor = racha ? SAL[1] : k > 0.35 ? (r < 0.5 ? SAL[3] : SAL[2]) : mist(T[tom], SAL[2], 0.55);
         }
       }
-      const i = (y * MW + x) * 4;
-      d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
+      const i = (py * CH + px) * 4;
+      d[i] = cor[0]; d[i + 1] = cor[1]; d[i + 2] = cor[2]; d[i + 3] = 255;
     }
   }
-  g.putImageData(im, 0, 0);
-  g.fillStyle = `rgb(${mist(AREIA[1], AREIA[2], 0.45).join(',')})`;   // pegadas velhas nas trilhas
-  for (const Tr of TRILHAS) for (let i = 0; i < Tr.length - 1; i++) {
-    const [ax, ay] = Tr[i], [bx, by] = Tr[i + 1], n = Math.hypot(bx - ax, by - ay) / 26;
-    for (let k = 0; k < n; k++) { const t = k / n; g.fillRect(Math.round(ax + (bx - ax) * t), Math.round(ay + (by - ay) * t + (k % 2 ? 7 : -7)), 5, 3); }
+  function termina(J) {
+    const { g, x0, y0, segs } = J;
+    g.putImageData(J.im, 0, 0);
+    g.fillStyle = `rgb(${mist(AREIA[1], AREIA[2], 0.45).join(',')})`;   // pegadas velhas nas trilhas
+    for (const q of segs) {
+      const n = Math.hypot(q.bx - q.ax, q.by - q.ay) / 26;
+      for (let k = 0; k < n; k++) { const t = k / n, x = Math.round(q.ax + (q.bx - q.ax) * t), y = Math.round(q.ay + (q.by - q.ay) * t + (k % 2 ? 7 : -7)); if (x > x0 - 8 && x < x0 + CH && y > y0 - 8 && y < y0 + CH) g.fillRect(x - x0, y - y0, 5, 3); }
+    }
+    g.fillStyle = `rgb(${SAL[1].join(',')})`;                       // crostas de sal em volta das pedras de sal
+    for (const sl of sais) {
+      if (sl.x < x0 - 80 || sl.x > x0 + CH + 80 || sl.y < y0 - 50 || sl.y > y0 + CH + 50) continue;
+      for (let k = 0; k < 60; k++) {
+        const a = hash(sl.x + k, sl.y) * 6.28, dd = hash(sl.y + k, sl.x) * 60;
+        g.fillRect(Math.round(sl.x + Math.cos(a) * dd) - x0, Math.round(sl.y + Math.sin(a) * dd * 0.5) - y0, 2 + (hash(k, sl.x) * 3 | 0), 1 + (hash(sl.y, k) * 2 | 0));
+      }
+    }
+    J.im = J.d = null;
+    return J.c;
   }
-  g.fillStyle = `rgb(${SAL[1].join(',')})`;                       // crostas de sal
-  for (const s of sais) for (let k = 0; k < 60; k++) {
-    const a = sorte() * 6.28, dd = sorte() * 60;
-    g.fillRect(Math.round(s.x + Math.cos(a) * dd), Math.round(s.y + Math.sin(a) * dd * 0.5), 2 + (sorte() * 3 | 0), 1 + (sorte() * 2 | 0));
+  let job = null;
+  const cache = new Map(), NX = Math.ceil(MW / CH), NY = Math.ceil(MH / CH);
+  function guarda(k, c) { cache.set(k, c); if (cache.size > 56) cache.delete(cache.keys().next().value); }
+  function pedaco(ci, cj) {   // precisa agora: pinta de uma vez (raro, porque o chão é preparado antes)
+    const k = cj * NX + ci;
+    let c = cache.get(k);
+    if (c) { cache.delete(k); cache.set(k, c); return c; }   // o mais usado vai para o fim (o mais antigo sai primeiro)
+    const J = job && job.ci === ci && job.cj === cj ? job : comeca(ci, cj);
+    pedaco.urgentes = (pedaco.urgentes || 0) + 1;
+    if (J === job) job = null;
+    while (J.py < CH) linha(J);
+    c = termina(J); guarda(k, c);
+    return c;
   }
-  return chao;
+  // mapa de papel: a duna, as trilhas e a salina numa amostra grossa do mundo inteiro
+  const mapa = document.createElement('canvas'); mapa.width = 500; mapa.height = 350;
+  {
+    const mg = mapa.getContext('2d'), im = mg.createImageData(500, 350), d = im.data, kx = MW / 500, ky = MH / 350;
+    for (let j = 0; j < 350; j++) for (let i = 0; i < 500; i++) {
+      const x = (i + 0.5) * kx, y = (j + 0.5) * ky, du = duna(x, y);
+      let cor = T[du < 0.33 ? 2 : du < 0.6 ? 3 : 4];
+      if (salina(x, y) > 0.2) cor = SAL[2];
+      const p = (j * 500 + i) * 4; d[p] = cor[0]; d[p + 1] = cor[1]; d[p + 2] = cor[2]; d[p + 3] = 255;
+    }
+    mg.putImageData(im, 0, 0);
+    mg.strokeStyle = `rgb(${T[1].join(',')})`; mg.lineWidth = 2;
+    for (const q of SEG) { mg.beginPath(); mg.moveTo(q.ax / kx, q.ay / ky); mg.lineTo(q.bx / kx, q.by / ky); mg.stroke(); }
+    mg.globalCompositeOperation = 'multiply'; mg.fillStyle = '#e8d8b0'; mg.fillRect(0, 0, 500, 350);
+  }
+  return {
+    mapa,
+    // desenha um retângulo do mundo no contexto, juntando os pedaços que ele cruza
+    desenha(g, sx, sy, w, h, dx, dy) {
+      for (let cj = Math.max(0, Math.floor(sy / CH)); cj <= Math.min(NY - 1, Math.floor((sy + h - 1) / CH)); cj++)
+        for (let ci = Math.max(0, Math.floor(sx / CH)); ci <= Math.min(NX - 1, Math.floor((sx + w - 1) / CH)); ci++) {
+          const ax = Math.max(sx, ci * CH), ay = Math.max(sy, cj * CH), bx = Math.min(sx + w, (ci + 1) * CH), by = Math.min(sy + h, (cj + 1) * CH);
+          if (bx > ax && by > ay) g.drawImage(pedaco(ci, cj), ax - ci * CH, ay - cj * CH, bx - ax, by - ay, dx + ax - sx, dy + ay - sy, bx - ax, by - ay);
+        }
+    },
+    // nas horas livres, pinta um pedaço que ainda falta perto de (x, y): andando, o chão já está pronto quando chega
+    prepara(x, y, raio = 2, ms = 4) {
+      const t0 = performance.now();
+      while (performance.now() - t0 < ms) {
+        if (!job) {
+          const ci0 = Math.floor(x / CH), cj0 = Math.floor(y / CH);
+          busca: for (let r = 0; r <= raio; r++) for (let cj = cj0 - r; cj <= cj0 + r; cj++) for (let ci = ci0 - r; ci <= ci0 + r; ci++) {
+            if (ci < 0 || cj < 0 || ci >= NX || cj >= NY || cache.has(cj * NX + ci)) continue;
+            job = comeca(ci, cj); break busca;
+          }
+          if (!job) return false;
+        }
+        for (let n = 0; n < 16 && job.py < CH; n++) linha(job);
+        if (job.py >= CH) { guarda(job.cj * NX + job.ci, termina(job)); job = null; }
+      }
+      return true;
+    },
+    pronto: (x, y) => cache.has(Math.floor(y / CH) * NX + Math.floor(x / CH)),
+    urgentes: () => pedaco.urgentes || 0,
+  };
 }
 
-// empurra quem anda (p com x, y) para fora das peças e das outras pessoas
 export function empurra(p, coisas, gente, R = 16) {
   for (const c of coisas) {
-    if (c.chao || c.tipo !== 'peca') continue;
+    if (c.chao || c.tipo !== 'peca' || Math.abs(c.x - p.x) > 320 || Math.abs(c.y - p.y) > 220) continue;
     if (c.caixas) {
       for (const [bx, by, bw, bh] of c.caixas) {
         const x0 = c.x + bx - R, x1 = c.x + bx + bw + R, y0 = c.y + by - R * 0.6, y1 = c.y + by + bh + R * 0.6;
@@ -204,6 +277,8 @@ export function empurra(p, coisas, gente, R = 16) {
 // o que já foi visto, numa grade de 200 em 200 pixels (para o mapa de papel)
 export const CEL = 200, GW = Math.ceil(MW / CEL), GH = Math.ceil(MH / CEL);
 export function descobre(visto, x, y, raio = 520) {
-  for (let cy = 0; cy < GH; cy++) for (let cx = 0; cx < GW; cx++)
+  const c0 = Math.max(0, Math.floor((x - raio) / CEL)), c1 = Math.min(GW - 1, Math.floor((x + raio) / CEL));
+  const r0 = Math.max(0, Math.floor((y - raio) / CEL)), r1 = Math.min(GH - 1, Math.floor((y + raio) / CEL));
+  for (let cy = r0; cy <= r1; cy++) for (let cx = c0; cx <= c1; cx++)
     if (Math.hypot(cx * CEL + CEL / 2 - x, (cy * CEL + CEL / 2 - y) * 1.2) < raio) visto[cy * GW + cx] = 1;
 }
