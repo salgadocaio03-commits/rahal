@@ -40,10 +40,15 @@ export const TRILHAS = [
   [[1420, 1580], [1600, 2000], [1820, 2480]],
   [[2900, 1000], [3150, 780], [3420, 560], [3540, 520]],
   // a estrada velha até o Ponto Final, a primeira cidade de verdade, bem a sudeste
-  [[2960, 1150], [3500, 1260], [4500, 1800], [5400, 2350], [6200, 2900], [7000, 3420], [7600, 3900], [8000, 4180], [8400, 4380]],
-  // as ruas da cidade
-  [[7700, 4380], [8400, 4380], [9100, 4400]], [[8400, 4000], [8400, 4380], [8400, 4900]],
+  [[2960, 1150], [3500, 1260], [4500, 1800], [5400, 2350], [6200, 2900], [7000, 3150], [7900, 3220]],
 ];
+// as ruas do Ponto Final: a rua do portal (norte-sul), a rua grande que cruza a praça e as de trás
+export const RUAS = [
+  [[7900, 3220], [7900, 4380]],
+  [[6800, 4380], [10000, 4380]], [[6900, 3600], [9900, 3600]], [[6900, 5150], [9900, 5150]],
+  [[7000, 3600], [7000, 5150]], [[9100, 3600], [9100, 5150]], [[9800, 3600], [9800, 5150]], [[8400, 4560], [8400, 5150]],
+];
+TRILHAS.push(...RUAS);
 
 let semente = 20261217;
 export const sorte = () => ((semente = (semente * 16807) % 2147483647) / 2147483647);
@@ -102,7 +107,7 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   });
   for (const [x, y] of [[C.x - 660, C.y - 260], [C.x + 680, C.y - 240], [C.x - 700, C.y + 330], [C.x + 720, C.y + 360], [C.x - 330, C.y + 820]])
     poe('casa_barro', x, y, { caixas: [[-122, -78, 244, 150]] });
-  for (const [x, y] of [[C.x - 1000, C.y + 20], [C.x + 1020, C.y + 60], [C.x + 330, C.y + 830], [C.x - 360, C.y - 640]])
+  for (const [x, y] of [[C.x - 1000, C.y + 20], [C.x + 1020, C.y + 60], [C.x + 330, C.y + 830], [C.x - 200, C.y - 640]])
     poe('casa_chapa', x, y, { caixas: [[-106, -72, 212, 140]] });
   for (const [x, y] of [[C.x - 330, C.y - 520], [C.x + 330, C.y - 520], [C.x + 600, C.y - 520]]) poe('muro_barro', x, y, { caixas: [[-112, -12, 224, 22]] });
   for (const [x, y] of [[C.x - 420, C.y - 40], [C.x + 420, C.y - 40], [C.x - 420, C.y + 250], [C.x + 420, C.y + 250]]) poe('bandeirola', x, y);
@@ -111,6 +116,54 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   poe('barril', bar.x + 230, bar.y - 40); poe('barril', bar.x + 270, bar.y - 10); poe('caixote', bar.x - 250, bar.y - 30);
   poe('caixote', C.x + 520, C.y + 430); poe('barril', C.x - 520, C.y + 420);
   const fogueiraCidade = poe('fogueira', C.x - 160, C.y + 120, { fogo: true });
+  // ---------- o resto do Ponto Final: muralha com portal ao norte, quarteirões de casas (só por fora), palmeiras ----------
+  const PEGADA = {   // o retângulo que cada casa ocupa no chão (relativo ao pé da peça)
+    casa_barro: [-122, -78, 244, 150], casa_chapa: [-106, -72, 212, 140], casa_sobrado: [-146, -76, 264, 152],
+    casa_cupula: [-88, -82, 176, 164], galpao: [-172, -82, 344, 164],
+  };
+  const retDe = c => c.caixas ? c.caixas.map(([bx, by, bw, bh]) => [c.x + bx, c.y + by, bw, bh]) : c.raio ? [[c.x - c.raio, c.y - c.raio * 0.6, c.raio * 2, c.raio * 1.2]] : [];
+  const cruza = (a, b, m) => a[0] < b[0] + b[2] + m && b[0] < a[0] + a[2] + m && a[1] < b[1] + b[3] + m && b[1] < a[1] + a[3] + m;
+  const naRua = (r, m) => RUAS.some(([[ax, ay], [bx, by]]) => { for (let t = 0; t <= 1; t += 0.01) { const x = ax + (bx - ax) * t, y = ay + (by - ay) * t; if (x > r[0] - m && x < r[0] + r[2] + m && y > r[1] - m && y < r[1] + r[3] + m) return true; } return false; });
+  const livre = (r, m = 36) => !naRua(r, 70) && coisas.every(c => Math.abs(c.x - r[0]) > 700 || Math.abs(c.y - r[1]) > 500 || retDe(c).every(q => !cruza(q, r, m)));
+  const praca = (x, y) => ((x - C.x) / 560) ** 2 + ((y - C.y - 100) / 420) ** 2 < 1;
+  // muralha do norte, com o portal na rua que chega do noroeste
+  poe('portal', 7900, 3300, { caixas: [[-152, -22, 44, 44], [108, -22, 44, 44]] });
+  for (let x = 6920; x <= 9900; x += 228) if (Math.abs(x - 7900) > 220) poe('muro_barro', x, 3300, { caixas: [[-112, -12, 224, 22]] });
+  const TIPOS = ['casa_barro', 'casa_barro', 'casa_barro', 'casa_chapa', 'casa_chapa', 'casa_sobrado', 'casa_sobrado', 'casa_cupula', 'casa_cupula'];
+  for (let y = 3470; y <= 5420; y += 285) for (let x = 6930; x <= 9900; x += 250) {
+    const px = x + entre(-40, 40), py = y + entre(-30, 30);
+    if (praca(px, py) || sorte() < 0.12) continue;
+    const borda = px < 7250 || px > 9550 || py > 5000;
+    let tipo = borda && sorte() < 0.3 ? 'galpao' : TIPOS[sorte() * TIPOS.length | 0];
+    const pg = PEGADA[tipo], r = [px + pg[0], py + pg[1], pg[2], pg[3]];
+    if (!livre(r)) continue;
+    poe(tipo, px, py, { caixas: [pg] });
+    if (sorte() < 0.45) {   // um barril ou caixote do lado da porta
+      const dx = entre(-pg[2] / 2 + 20, pg[2] / 2 - 20), q = [px + dx - 30, py + pg[1] + pg[3] + 10, 60, 40];
+      if (livre(q, 10)) poe(sorte() < 0.5 ? 'barril' : 'caixote', px + dx, py + pg[1] + pg[3] + 30);
+    }
+  }
+  // caixas d'água, palmeiras e lampiões nas ruas
+  for (const [x, y] of [[7300, 3800], [9500, 4900], [8800, 3450], [7250, 5000]]) {
+    const r = [x - 36, y - 36, 72, 72];
+    if (livre(r)) poe('caixa_dagua', x, y, { raio: 0, caixas: [[-33, -33, 6, 6], [27, -33, 6, 6], [-33, 27, 6, 6], [27, 27, 6, 6]] });
+  }
+  for (let k = 0, t = 0; k < 22 && t < 400; t++) {
+    const pr = k < 7, a = sorte() * 6.283;
+    const x = pr ? C.x + Math.cos(a) * 600 : entre(6900, 9900), y = pr ? C.y + 100 + Math.sin(a) * 450 : entre(3450, 5300);
+    if (!livre([x - 16, y - 10, 32, 20], 24)) continue;
+    poe('palmeira', x, y); k++;
+  }
+  for (const [[ax, ay], [bx, by]] of RUAS) {
+    const n = Math.floor(Math.hypot(bx - ax, by - ay) / 460);
+    for (let i = 1; i <= n; i++) {
+      const t = i / (n + 1), lado = i % 2 ? 1 : -1, hor = Math.abs(by - ay) < 10;
+      const x = ax + (bx - ax) * t + (hor ? 0 : lado * 96), y = ay + (by - ay) * t + (hor ? lado * 80 : 0);
+      if (!praca(x, y) && livre([x - 14, y - 10, 28, 20], 20)) poe('lampiao', x, y, { luz: true });
+    }
+  }
+  poe('lampiao', 7900 - 175, 3350, { luz: true }); poe('lampiao', 7900 + 175, 3350, { luz: true });
+
   // lampiões ao longo das trilhas (acendem à noite)
   const LAMP0 = [[1530, 1440], [2560, 1160], [2990, 1110], [990, 730], [640, 660], [2050, 1310], [1150, 1080], [1760, 2430], [3460, 1360]];
   LAMP0.forEach(([x, y]) => poe('lampiao', x, y, { luz: true }));
@@ -124,7 +177,7 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   for (let k = 0; k < 14; k++) { const a = sorte() * 6.28, d = 60 + sorte() * 260; poe('sal', L.salina.x + Math.cos(a) * d, L.salina.y + Math.sin(a) * d * 0.5, { chao: true }); }
   // pedras, arbustos e sal, espalhados sem cair em cima dos lugares e das trilhas
   const longe = (x, y, d) => coisas.every(c => Math.hypot(c.x - x, c.y - y) > d + (c.raio || 40)) &&
-    Object.values(L).every(l => Math.hypot(l.x - x, l.y - y) > 330) &&
+    Object.values(L).every(l => Math.hypot(l.x - x, l.y - y) > 330) && !(x > 6600 && x < 10200 && y > 3150 && y < 5600) &&
     TRILHAS.every(t => t.every(([tx, ty]) => Math.hypot(tx - x, ty - y) > 130));
   for (const [x, y] of [[300, 1300], [2050, 980], [3600, 620], [1000, 2650], [4100, 2600], [2950, 1820], [620, 200], [3300, 2700], [4200, 400]])
     if (longe(x, y, 60)) poe('pedra_grande', x, y);
@@ -132,7 +185,7 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   const espalha = (nome, n, d, x0 = 80, y0 = 220, x1 = MW - 80, y1 = MH - 40) => { for (let i = 0, t = 0; i < n && t < 3000; t++) { const x = entre(x0, x1), y = entre(y0, y1); if (longe(x, y, d)) { poe(nome, x, y, { ...(EXTRA[nome] || {}), galhoDia: -1 }); i++; } } };
   espalha('pedra_pequena', 34, 90); espalha('arbusto', 30, 110); espalha('sal', 18, 80);
   espalha('arbusto', 22, 110, 200, 300, 4600, 3000);   // mais galho seco perto do começo e da estrada
-  espalha('arbusto', 12, 110, 7200, 3400, 9600, 5300);
+  espalha('arbusto', 12, 110, 5200, 3000, 6600, 6000);
 
   const chao = criaChao(coisas.filter(c => c.nome === 'sal'), AREIA, SAL);
   const mapa = chao.mapa;

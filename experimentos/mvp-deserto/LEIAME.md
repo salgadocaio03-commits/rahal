@@ -8,6 +8,12 @@ Não faz parte do jogo. Um pedaço jogável do mundo do Rahal com a arte feita n
 com `#dev` no fim do endereço, aparecem as áreas de colisão).
 
 ## O que tem
+- **Dinheiro: as cunhas.** Plaquinhas de cobre cunhadas na Arca, com furo no meio para levar num cordão; o deserto
+  inteiro aceita. A **sucata** virou um material: cata nos montes (de um a três pedaços), pesa na mochila e se vende
+  em qualquer loja. A Zuleica pede cinco pedaços de sucata pelo cantil. Save v5 (o v4 converte a sucata em cunhas).
+- **O Ponto Final cresceu:** muralha ao norte com o portal da estrada, ruas em grade, quarteirões de casas de vários
+  tipos (adobe, chapa, sobrado de dois andares, casa branca de cúpula, galpão; só por fora), caixas d'água, palmeiras,
+  lampiões nas ruas e moradores andando de esquina em esquina de dia (de noite vão para casa).
 - **Lugares:** o poço (começo), o Posto 7 com o ônibus da Zuleica, a Cisterna da Dona Celeste com a barraca e a
   esteira, o acampamento dos bandidos com barraca, fogueira e a jaula do Joca, a ossada gigante, o Posto da Ferrugem
   (o armeiro Mestre Ruço, dois guardas e o mural de contratos), a Pedreira ao norte, a Salina com crosta branca no
@@ -66,11 +72,11 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
 
   Precisa de picareta (o Mestre Ruço vende). Cada pedaço leva umas batidas, gasta fôlego e faz barulho: bandidos de
   ronda vêm ver. O peso limita cada viagem. A venda rende metade do valor.
-  Pelas contas, catar todos os montes rende uns 19 de sucata por dia; minerar todos os veios e vender, uns 31, mas
+  Pelas contas, catar todos os montes rende umas 19 cunhas por dia (vendendo a sucata); minerar todos os veios e vender, uns 31, mas
   exige picareta, viagens longas carregando peso (a salina e o cobre ficam nos cantos) e risco (os bandidos
   ouvem). O melhor uso do minério é nos contratos do mural e na oficina, não na venda: é outra fonte, não
-  uma mina de ouro. Na oficina do Mestre Ruço: refinar a arma da mão (Comum para Incomum: 3 de ferro e 8 de sucata;
-  Incomum para Rara, com um efeito sorteado: 3 de ferro, 2 de cobre e 20 de sucata) e fazer flechas (1 de ferro dá 8).
+  uma mina de ouro. Na oficina do Mestre Ruço: refinar a arma da mão (Comum para Incomum: 3 de ferro e 8 cunhas;
+  Incomum para Rara, com um efeito sorteado: 3 de ferro, 2 de cobre e 20 cunhas) e fazer flechas (1 de ferro dá 8).
   No mapa, os veios já vistos aparecem como pontos (apagados quando vazios).
 - **O Joca, companheiro (como no Kenshi):** um carregador de caravana preso numa jaula no acampamento do Brasa.
   Forçar o cadeado leva um tempo e faz barulho (com a picareta é mais rápido). Solto, ele anda um pouco atrás de você,
@@ -80,16 +86,16 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
   balão em cima da cabeça (luta, bandido derrubado, mineração, calango, sangue, noite chegando), de vez em quando.
 - **Calangos:** lagartos (feitos no Blender, 8 direções, correndo em rajadas) espalhados pelo deserto. Fogem quando
   você chega perto (de longe se estiver correndo, quase nada se vier agachado). Um golpe ou uma flecha pega; sobra
-  carne crua, que mata pouca fome e pode virar a barriga. A Dona Celeste assa (uma sucata cada) e a fogueira do
+  carne crua, que mata pouca fome e pode virar a barriga. A Dona Celeste assa (uma cunha cada) e a fogueira do
   acampamento também assa, se você tiver coragem (ou qualquer fogueira que você montar). Voltam de manhã. Arte: `fazer_bichos.py`.
 - **Os bandidos dormem de madrugada** (da meia-noite às cinco), sentados em volta da fogueira, roncando. Dormindo,
   quase não veem nada: dá para passar, soltar o Joca ou atacar (o golpe em quem dorme entra inteiro). Correr perto,
   minerar ou forçar o cadeado acorda quem estiver por perto.
 - **Procura-se: Dente-de-Ferro (recompensa por cabeça, como no Kenshi):** um bandido de lança que anda sozinho pelas
   pedras do oeste, mais duro que os outros. O cartaz fica no mural. Derrubado, ele desmaia; dá para revistar e
-  **carregar o corpo nas costas** (devagar, sem correr, sem golpear) até os guardas da Ferrugem: quarenta de sucata e
+  **carregar o corpo nas costas** (devagar, sem correr, sem golpear) até os guardas da Ferrugem: quarenta cunhas e
   fama. Se você demorar ou largar o corpo por aí, ele acorda e a briga recomeça. Entregue, fica preso para sempre, e
-  dois dias depois o mural prega o próximo: o **Zé Faísca** (sabre, canto nordeste, cinquenta de sucata) e depois o
+  dois dias depois o mural prega o próximo: o **Zé Faísca** (sabre, canto nordeste, cinquenta cunhas) e depois o
   **Rato do Sal** (arco, perto da salina, sessenta).
 - **Mural de contratos (Ferrugem):** três serviços novos por dia, sorteados: levar sal à Zuleica ou à Dona Celeste,
   ferro, cobre ou carne seca ao Mestre Ruço, ou derrubar alguns bandidos (os que o Joca derruba contam). Dá para
@@ -102,7 +108,7 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
   o Mestre Ruço nem atende.
 - **Furto à noite:** um caixote do Posto 7 e um da Ferrugem. Leva um tempo agachado mexendo, rende coisas da loja.
   No Posto não tem guarda, mas de manhã a Zuleica pode desconfiar. Na Ferrugem os guardas olham: de pé ou com o
-  lampião aceso, eles veem de longe; pego, paga multa (metade da sucata) e a fama cai.
+  lampião aceso, eles veem de longe; pego, paga multa (metade das cunhas) e a fama cai.
 - **Ferimentos por parte do corpo:** perna machucada manca (e muito machucada não deixa correr), tronco machucado
   faz o fôlego voltar devagar, cabeça machucada escurece as bordas da vista. Sara devagar com o tempo e bastante
   dormindo; a tala (Dona Celeste vende) segura a perna e ela sara bem mais rápido.
@@ -136,7 +142,7 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
   capacete. Ele chega com um cartaz com o nome; na metade da vida se enfurece (a maça pega fogo e ele bate mais
   rápido). O último golpe da luta sai em câmera lenta. Eles rodeiam, atacam em sequência, bloqueiam ou rolam para longe dos seus golpes e fogem quando
   estão mal. Te veem menos de noite e com você agachado; mais se o seu lampião estiver aceso no escuro. Derrubado por
-  eles, você acorda na trilha sem a sucata e sem comida (roubado). Bandido caído dá para revistar.
+  eles, você acorda na trilha sem as cunhas e sem comida (roubado). Bandido caído dá para revistar.
 - **Menu do personagem** (Tab ou Select), com abas: Personagem (o boneco girando com a roupa e a arma, e como está o
   corpo, sem atributos), Inventário, Mapa, Diário e Controles.
 - **Inventário em grade, no estilo do Kenshi:** cada item ocupa um tamanho e tem peso. Pegue, solte, gire, use, vista e

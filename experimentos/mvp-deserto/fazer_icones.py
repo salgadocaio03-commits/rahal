@@ -41,7 +41,9 @@ for m in re.finditer(r"^\s+(\w+): \{ nome: '([^']+)'(.*?)desc:", TXT, re.M | re.
     cor = re.search(r"cor: '(#\w+)'", corpo)
     ITENS[m.group(1)] = {'w': w, 'h': h, 'cor': cor.group(1) if cor else None}
 
+ITENS['cunha'] = {'w': 1, 'h': 1, 'cor': None}   # a moeda não é item, mas tem ícone (menus)
 fs.COR.update({
+    'cobre_moeda': '#c0783e',
     'carne': '#9a3a2e', 'carne_clara': '#c8685a', 'gordura': '#e8d2b8', 'assado': '#7a4222', 'assado_claro': '#a8642e',
     'pao': '#c8904e', 'pao_claro': '#e2b878', 'tamara': '#6a2e3e', 'tamara_clara': '#8e4a56', 'cesto': '#a88a58',
     'cerveja': '#c8902e', 'espuma': '#efe6d0', 'barro_jarro': '#a8683e', 'sopa': '#8a5a2e', 'cuia': '#b89a5a',
@@ -492,6 +494,15 @@ def bolo(raiz):
 
 
 # ---------- materiais e outros ----------
+@item('cunha')
+def cunha(raiz):
+    """Cunhas: plaquinhas de cobre com furo no meio, enfiadas num cordão."""
+    for k, (x, y, z, a) in enumerate(((-5, 2, 1, 10), (0, 0, 2.6, -8), (5, -2, 4.2, 20), (-1, 6, 1, 40))):
+        tubo('moeda%d' % k, 5.4, 5.4, 1.6, (x, y, z), 'cobre_moeda', raiz, rot=(r(8), r(-6), r(a)), lados=6)
+        tubo('furo%d' % k, 1.4, 1.4, 1.8, (x, y, z + 0.1), 'arma_escuro', raiz, lados=8)
+    anel('cordao', 9, 0.7, (0, 2, 1.4), 'arma_corda', raiz, esc=(1, 0.7, 0.3))
+
+
 @item('couro')
 def couro(raiz):
     caixa('pele', (26, 22, 1.4), (0, 0, 0.7), 'hiena_c', raiz, 3, dobra=0.6)

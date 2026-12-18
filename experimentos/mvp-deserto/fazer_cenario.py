@@ -32,10 +32,11 @@ fs.COR.update({
     'madeira': '#93714a', 'madeira_escura': '#5e452c', 'agua': '#2c4656', 'corda': '#b89c6a',
     'lata': '#5e8682', 'lata_clara': '#78a09a', 'vidro': '#2a3a40', 'toldo': '#a8563a', 'toldo2': '#d8c8a0',
     'pano': '#c4b48c', 'jarro': '#a8683e', 'brasa': '#3a2a22', 'osso': '#d8ccb0', 'lona_tenda': '#8a7a5a',
-    'pano_azul': '#4e6478', 'tinta_vermelha': '#9a3a2a',
+    'pano_azul': '#4e6478', 'tamara': '#6a2e3e', 'tinta_vermelha': '#9a3a2a',
     'minerio_ferro': '#7a3a26', 'ferro_escuro': '#3c3432', 'malaquita': '#3e8a6a', 'malaquita_clara': '#62b48c',
     'cobre_nativo': '#c0703a', 'sal_bloco': '#ece6d8', 'sal_sombra': '#c8bea8',
     'barro': '#b88a5c', 'barro_escuro': '#8e6440', 'reboco': '#d2b48a', 'telha': '#8a4a30', 'porta_escura': '#2a1c14',
+    'folha_palmeira': '#5e7a3a', 'folha_escura': '#3e5a2a', 'tronco_palmeira': '#7a5e3e', 'tinta_azul': '#3e6a8a', 'reboco_branco': '#e2d6bc',
     'toldo_verde': '#5a7a5a', 'toldo_azul': '#4e6a8a', 'garrafa_verde': '#4a7a4a', 'garrafa_ambar': '#a86a2a', 'pano_roxo': '#6a4a6a',
 })
 fs.MANCHAS.update({'barro_m': (0.05, [(0.0, 'barro_escuro'), (0.35, 'barro'), (0.7, 'reboco')])})
@@ -405,6 +406,130 @@ def bandeirola(raiz):
     tubo('mastro', 2, 2, 150, (0, 0, 150), 'madeira_escura', raiz, lados=8)
     caixa('bandeira', (40, 2, 26), (22, 0, 130), 'tinta_vermelha', raiz, 0.6, dobra=0.8)
     caixa('faixa_b', (40, 2.2, 6), (22, 0, 130), 'toldo2', raiz, 0.4)
+
+
+@peca('casa_sobrado', 380, 420, 190, 300, 0, 1.0)
+def casa_sobrado(raiz):
+    """Sobrado de adobe: térreo largo, andar de cima recuado com varanda de madeira e escada por fora."""
+    L, P, H = 230, 150, 108
+    caixa('terreo', (L, P, H), (0, 0, H / 2), 'barro_m', raiz, 3, dobra=1.4)
+    caixa('laje', (L + 8, P + 8, 7), (0, 0, H + 3), 'barro_escuro', raiz, 2)
+    L2, P2, H2 = 150, 100, 86
+    caixa('andar', (L2, P2, H2), (30, 20, H + H2 / 2 + 6), 'reboco', raiz, 3, dobra=1.0)
+    caixa('teto2', (L2 + 8, P2 + 8, 7), (30, 20, H + H2 + 9), 'barro_escuro', raiz, 2)
+    caixa('platibanda2', (L2 + 10, P2 + 10, 6), (30, 20, H + H2 + 15), 'barro', raiz, 1.5)
+    caixa('varanda', (L2 + 20, 26, 4), (30, -P2 / 2 + 8, H + 10), 'madeira', raiz, 0.8)
+    for k in range(7):
+        tubo('balaustre%d' % k, 1.2, 1.2, 22, (30 - L2 / 2 - 6 + k * (L2 + 12) / 6, -P2 / 2 - 4, H + 34), 'madeira_escura', raiz, lados=6)
+    caixa('corrimao', (L2 + 16, 3, 3), (30, -P2 / 2 - 4, H + 34), 'madeira_escura', raiz, 0.6)
+    _porta(raiz, 30, -P2 / 2 + 20, 30, 64, 'porta2')
+    for k in range(6):   # escada pela lateral esquerda
+        caixa('degrau%d' % k, (26, 14, 6), (-L / 2 - 16, -40 + k * 16, 8 + k * 17), 'barro_escuro', raiz, 1)
+    caixa('muro_escada', (6, 100, 6), (-L / 2 - 30, 0, 60), 'barro', raiz, 1, rot=(r(-46), 0, 0))
+    _porta(raiz, 40, -P / 2, 40, 80)
+    for x in (-70, -20):
+        caixa('janela%d' % x, (26, 2, 26), (x, -P / 2 - 0.6, 66), 'porta_escura', raiz, 0.4)
+        caixa('verga%d' % x, (32, 4, 4), (x, -P / 2 - 1.4, 82), 'madeira_escura', raiz, 0.5)
+    caixa('janela_alta', (24, 2, 22), (-20, -P2 / 2 + 19.4, H + 60), 'porta_escura', raiz, 0.4)
+    for k in range(5):
+        tubo('viga%d' % k, 3, 3, 12, (-95 + k * 48, -P / 2 - 6, H - 8), 'madeira_escura', raiz, rot=(r(90), 0, 0), lados=8)
+    caixa('roupa', (40, 1, 18), (-20, -P2 / 2 - 2, H + 58), 'pano_azul', raiz, 0.5, dobra=0.5)
+    tubo('varal', 0.6, 0.6, 70, (-60, -P2 / 2 - 2, H + 68), 'corda', raiz, rot=(0, r(90), 0), lados=4)
+
+
+@peca('casa_cupula', 300, 330, 150, 240, 0, 1.0)
+def casa_cupula(raiz):
+    """Casa branca de cúpula: paredes caiadas, cúpula de barro, janela redonda e porta azul."""
+    L, P, H = 170, 160, 96
+    caixa('paredes', (L, P, H), (0, 0, H / 2), 'reboco_branco', raiz, 4, dobra=0.9)
+    bola('cupula', 74, (0, 0, H), 'barro', raiz, esc=(1, 1, 0.72), seg=28)
+    anel('base_cupula', 72, 3, (0, 0, H + 2), 'barro_escuro', raiz)
+    bola('remate', 7, (0, 0, H + 56), 'barro_escuro', raiz)
+    caixa('porta_azul', (36, 3, 70), (-30, -P / 2 - 0.8, 35), 'tinta_azul', raiz, 0.8)
+    bola('arco', 18, (-30, -P / 2 - 0.6, 70), 'tinta_azul', raiz, esc=(1, 0.08, 0.6))
+    anel('janela_redonda', 12, 2.4, (40, -P / 2 - 1, 62), 'tinta_azul', raiz, rot=(r(90), 0, 0))
+    bola('vidro_r', 11, (40, -P / 2 - 0.5, 62), 'porta_escura', raiz, esc=(1, 0.1, 1))
+    for i, x in enumerate((-70, 10, 70)):
+        tubo('vaso%d' % i, 7, 9, 16, (x, -P / 2 - 14, 16), 'jarro', raiz, lados=12)
+        bola('planta%d' % i, 9, (x, -P / 2 - 14, 22), 'folha_palmeira', raiz, esc=(1, 1, 0.8))
+
+
+@peca('galpao', 480, 340, 240, 250, 0, 1.0)
+def galpao(raiz):
+    """Galpão comprido de chapa: telhado de duas águas, porta de correr, caixotes e um tambor."""
+    L, P, H = 340, 160, 110
+    for k in range(12):
+        caixa('folha%d' % k, (L / 12 + 1, 3, H), (-L / 2 + (k + 0.5) * L / 12, -P / 2, H / 2), 'chapa' if k % 4 else 'lata', raiz, 0.6, dobra=0.6)
+    caixa('fundo', (L, P - 4, H), (0, 2, H / 2), 'chapa', raiz, 1, dobra=0.5)
+    for s in (-1, 1):
+        caixa('agua%d' % s, (L + 16, P / 2 + 14, 4), (0, s * (P / 4 + 4), H + 24), 'ferrugem', raiz, 1, rot=(r(-22 * s), 0, 0), dobra=0.7)
+    caixa('cumeeira', (L + 18, 8, 6), (0, 0, H + 40), 'ferrugem_clara', raiz, 1)
+    for s in (-1, 1):   # empenas triangulares (fechadas por cima)
+        caixa('empena%d' % s, (4, P, 34), (s * L / 2, 0, H + 16), 'chapa', raiz, 0.6)
+    caixa('porta_correr', (90, 3, 92), (40, -P / 2 - 3, 46), 'lata_clara', raiz, 0.8)
+    caixa('trilho', (200, 4, 4), (60, -P / 2 - 4, 94), 'metal', raiz, 0.4)
+    caixa('vao', (60, 2, 88), (-30, -P / 2 - 0.8, 44), 'porta_escura', raiz, 0.3)
+    for i, (x, z) in enumerate(((-120, 0), (-96, 0), (-108, 30))):
+        caixa('caixote%d' % i, (26, 26, 26), (x, -P / 2 - 26, 13 + z), 'madeira', raiz, 1.5)
+    tubo('tambor', 14, 14, 36, (140, -P / 2 - 24, 36), 'ferrugem_clara', raiz, lados=16)
+    caixa('letreiro', (90, 3, 20), (-60, -P / 2 - 2, H - 12), 'madeira_escura', raiz, 0.6)
+
+
+@peca('caixa_dagua', 220, 360, 110, 300, 26, 1.0)
+def caixa_dagua(raiz):
+    """Caixa d'água alta: quatro pernas de ferro em xis, tanque de chapa rebitada e escada."""
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            tubo('perna%d%d' % (sx, sy), 3, 3.4, 150, (sx * 30, sy * 30, 150), 'ferrugem', raiz, lados=8)
+    for z in (50, 110):
+        for s in (-1, 1):
+            caixa('xis%d%d' % (z, s), (84, 2, 2), (0, -30, z), 'ferrugem', raiz, 0.4, rot=(0, r(35 * s), 0))
+            caixa('xis_l%d%d' % (z, s), (2, 84, 2), (-30, 0, z), 'ferrugem', raiz, 0.4, rot=(r(35 * s), 0, 0))
+    tubo('tanque', 42, 42, 62, (0, 0, 214), 'lata', raiz, lados=24)
+    for k in range(3):
+        anel('cinta%d' % k, 42.5, 1.6, (0, 0, 160 + k * 24), 'ferrugem_clara', raiz)
+    bola('tampa_tanque', 42, (0, 0, 214), 'ferrugem', raiz, esc=(1, 1, 0.3), seg=24)
+    for k in range(9):
+        caixa('degrau%d' % k, (12, 2, 2), (18, -34, 14 + k * 18), 'metal', raiz, 0.2)
+    for s in (-1, 1):
+        caixa('trilho%d' % s, (2, 2, 160), (18 + s * 6, -34, 84), 'metal', raiz, 0.2)
+    tubo('cano', 2.4, 2.4, 150, (-20, -26, 152), 'metal', raiz, lados=8)
+
+
+@peca('portal', 400, 340, 200, 260, 0, 1.0)
+def portal(raiz):
+    """O portal do Ponto Final: dois pilares de adobe, uma viga com telhadinho e a tábua pendurada."""
+    for s in (-1, 1):
+        caixa('pilar%d' % s, (44, 44, 170), (s * 130, 0, 85), 'barro_m', raiz, 3, dobra=1.0)
+        caixa('capitel%d' % s, (52, 52, 10), (s * 130, 0, 175), 'barro_escuro', raiz, 2)
+        bola('lanterna%d' % s, 6, (s * 130, -26, 140), 'jarro', raiz)
+    caixa('viga', (320, 14, 14), (0, 0, 160), 'madeira_escura', raiz, 1)
+    caixa('telhadinho', (330, 40, 4), (0, 0, 172), 'ferrugem', raiz, 1, rot=(r(8), 0, 0))
+    for s in (-1, 1):
+        tubo('corrente%d' % s, 0.8, 0.8, 22, (s * 40, -4, 152), 'metal', raiz, lados=4)
+    caixa('tabua', (110, 4, 26), (0, -4, 118), 'madeira', raiz, 1)
+    for k in range(5):   # as letras pintadas: risquinhos brancos (o nome não cabe em pixel)
+        caixa('letra%d' % k, (10, 1, 12), (-40 + k * 20, -6.6, 118), 'toldo2', raiz, 0.3)
+    for s in (-1, 1):
+        monte_areia(raiz, s * 150, 10, 40, 30, 6)
+
+
+@peca('palmeira', 260, 330, 130, 290, 12, 1.0)
+def palmeira(raiz):
+    """Tamareira: tronco em anéis, curvo, coroa de folhas caindo e cachos de tâmara."""
+    j = vazio('tronco0', (0, 0, 0), raiz, (r(6), r(4), 0))
+    for k in range(7):
+        tubo('anel%d' % k, 7 - k * 0.35, 7.6 - k * 0.35, 30, (0, 0, 30), 'tronco_palmeira', j, lados=10)
+        j = vazio('tj%d' % k, (0, 0, 28), j, (r(3), r(2), 0))
+    for k in range(9):
+        a = r(k * 40)
+        f = vazio('folha_base%d' % k, (0, 0, 4), j, (0, 0, a))
+        for m, (comp, cai) in enumerate(((24, 20), (22, 26), (20, 30))):
+            caixa('folha%d_%d' % (k, m), (14 - m * 3, comp, 1.4), (0, comp / 2, 0), 'folha_palmeira' if k % 2 else 'folha_escura', f, 0.6, dobra=0.4)
+            f = vazio('fj%d_%d' % (k, m), (0, comp, 0), f, (r(-cai), 0, 0))
+    for s in (-1, 1):
+        bola('cacho%d' % s, 6, (s * 8, -4, -4), 'tamara', raiz if False else j, esc=(1, 1, 1.4))
+    monte_areia(raiz, 0, 0, 34, 24, 5)
 
 
 @peca('arbusto', 150, 130, 75, 108, 14, 1.7)

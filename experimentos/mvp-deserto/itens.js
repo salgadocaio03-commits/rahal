@@ -1,6 +1,6 @@
 // Rahal, mini jogo: itens no estilo Kenshi. Cada item ocupa um retângulo na grade da mochila e tem peso.
 // Equipamento por lugar do corpo: duas armas, cabeça, tronco, pernas, pés e a mochila (que define o tamanho da grade).
-// A sucata é o dinheiro (um número que só aparece nos menus).
+// O dinheiro são as cunhas (um número que só aparece nos menus). A sucata é um material: cata nos montes e vende.
 
 // classe da arma: lamina (combo de cortes + golpe forte por cima), lanca (estocadas longas), clava (pancadas pesadas), arco
 export const ITENS = {
@@ -76,6 +76,7 @@ export const ITENS = {
   ferro: { nome: 'Minério de ferro', tipo: 'minerio', w: 1, h: 1, kg: 2.5, val: 5, max: 8, desc: 'Pedra pesada e cor de ferrugem. O Mestre Ruço usa para refinar armas.' },
   cobre: { nome: 'Minério de cobre', tipo: 'minerio', w: 1, h: 1, kg: 2.0, val: 13, max: 8, desc: 'Pedra verde com pontos alaranjados. Raro. Faz uma arma boa virar rara.' },
   sal: { nome: 'Bloco de sal', tipo: 'minerio', w: 1, h: 1, kg: 1.5, val: 4, max: 10, desc: 'Sal da salina, cortado em bloco. A Zuleica e a Dona Celeste compram para salgar carne.' },
+  sucata: { nome: 'Sucata', tipo: 'material', w: 1, h: 1, kg: 0.4, val: 2, max: 20, desc: 'Ferro velho, lata e parafuso. Sozinha vale pouco, mas toda loja compra e o Mestre Ruço usa.' },
   ferramentas: { nome: 'Caixa de ferramentas', tipo: 'missao', w: 2, h: 2, kg: 3, val: 0, desc: 'A caixa vermelha da Zuleica. Pesa.' },
   engrenagem: { nome: 'Engrenagem boa', tipo: 'missao', w: 1, h: 1, kg: 0.5, val: 0, desc: 'Inteira, sem dente quebrado. A Dona Celeste precisa de uma.' },
 };
@@ -196,7 +197,7 @@ export function rearruma(gr) {
 
 // ---------- quem carrega: mochila + equipamento ----------
 export function novoCorpo() {
-  const c = { grade: novaGrade(6, 4), eq: { arma1: novoItem('faca'), arma2: null, cabeca: null, tronco: null, pernas: null, pes: null, mochila: novoItem('bolsos') }, sucata: 0, agua: 0, lampiaoAceso: false };
+  const c = { grade: novaGrade(6, 4), eq: { arma1: novoItem('faca'), arma2: null, cabeca: null, tronco: null, pernas: null, pes: null, mochila: novoItem('bolsos') }, cunhas: 0, agua: 0, lampiaoAceso: false };
   guarda(c.grade, 'trapos', 1); guarda(c.grade, 'pao', 1);
   return c;
 }
@@ -272,6 +273,7 @@ const DESENHOS = {
   mochCouro: ['................', '.....ffff.......', '....f....f......', '..cccccccccc....', '..cCCCCCCCCc....', '..cCCCmmCCCc....', '..cCCCCCCCCc....', '..cCCCCCCCCc....', '..cccccccccc....'],
   ferramentas: ['................', '.....mmmmm......', '.....m...m......', '..rrrrrrrrrrr...', '..rRRRRRRRRRr...', '..rRRRRmRRRRr...', '..rrrrrmrrrrr...', '..rRRRRRRRRRr...', '..rrrrrrrrrrr...'],
   engrenagem: ['......mm........', '...m.mMMm.m.....', '...mmMMMMmm.....', '..mMMMmmMMMm....', 'mmMMm....mMMmm..', '.mMMm....mMMm...', 'mmMMm....mMMmm..', '..mMMMmmMMMm....', '...mmMMMMmm.....', '...m.mMMm.m.....', '......mm........'],
+  cunha: ['................', '....k...........', '...kOk..kkk.....', '..kOyOk.kOOk....', '..kOkOk.kOyOk...', '..kOyOk.kOkOk...', '...kOk..kOyOk...', '....k....kOk....', '..........k.....'],
   sucata: ['................', '..........mM....', '...oo....mMm....', '..oOOo..mMm.....', '.oOOOOooMm......', '.oOOOOOOOoo.....', 'ooOOmMMOOOOo....', 'oOOOmMMOOOOOo...', '.ooooooooooo....'],
 };
 // roupas novas: o mesmo desenho de uma peça parecida, com as cores do pano
@@ -294,13 +296,13 @@ for (const [id, base] of Object.entries(PARECE)) {
   ICONE[id] = c; c.url = c.toDataURL();
 }
 // os ícones feitos no Blender (fazer_icones.py): substituem os desenhos pequenos onde existirem.
-// Os pequenos continuam em ICONE_P (o contador de sucata na tela usa).
+// Os pequenos continuam em ICONE_P (o contador de cunhas na tela usa).
 export const ICONE_P = { ...ICONE };
 try {
-  const info = await fetch('arte/icones.json?v=31').then(r => r.json());
+  const info = await fetch('arte/icones.json?v=32').then(r => r.json());
   await Promise.all(Object.keys(info).map(id => new Promise(ok => {
     const i = new Image();
     i.onload = () => { i.url = i.src; i.novo = true; ICONE[id] = i; ok(); };
-    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=31';
+    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=32';
   })));
 } catch (e) { /* sem os ícones novos, ficam os desenhos */ }

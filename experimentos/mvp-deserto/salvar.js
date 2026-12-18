@@ -1,6 +1,6 @@
 // Rahal, mini teste: saves com número de versão desde o primeiro dia, 3 espaços, exportar e importar como texto.
 // Quando o formato mudar, suba SAVE_V e escreva em MIGRA[v] a conversão da versão v para a v+1.
-export const SAVE_V = 4;
+export const SAVE_V = 5;
 // v1 -> v2: a mochila virou grade (estilo Kenshi) com equipamento; a faca vai para a mão e o resto para a grade
 const TAM = { cantil: [1, 2], pao: [1, 1], carne: [1, 1], tamaras: [1, 1], trapos: [1, 1], lampiao: [1, 2], ferramentas: [2, 2], engrenagem: [1, 1] };
 export const MIGRA = {
@@ -27,6 +27,8 @@ export const MIGRA = {
     for (let y = 0; y < 15; y++) for (let x = 0; x < 22; x++) if (velho[y * 22 + x] === '1') novo[y * 100 + x] = '1';
     d.visto = novo.join(''); d.v = 4; return d;
   },
+  // v4 -> v5: o dinheiro deixou de ser sucata e virou cunhas (a sucata agora é um material da mochila)
+  4: d => { const c = d.eu.corpo; c.cunhas = c.sucata || 0; delete c.sucata; d.v = 5; return d; },
 };
 const CHAVE = n => 'rahal-mvp-espaco' + n;
 
@@ -59,5 +61,5 @@ export function resumo(n) {
   const d = le(n);
   if (!d) return 'vazio';
   const h = Math.floor(d.min / 60), m = Math.floor(d.min % 60);
-  return `dia ${d.dia}, ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} · ${d.eu.corpo.sucata} de sucata`;
+  return `dia ${d.dia}, ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} · ${d.eu.corpo.cunhas} cunhas`;
 }
