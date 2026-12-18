@@ -2,8 +2,8 @@
 // a carga e a defesa), Inventário (mochila em grade no estilo Kenshi, com o equipamento ao lado e, na loja, a grade do
 // vendedor para comprar e vender arrastando), Mapa (com zoom), Diário e Controles.
 // Funciona no controle (cursor), no teclado e no mouse (clicar pega e solta, botão direito usa).
-import { E, AP } from './entrada.js?v=17';
-import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia } from './itens.js?v=17';
+import { E, AP } from './entrada.js?v=18';
+import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia } from './itens.js?v=18';
 
 const $ = id => document.getElementById(id);
 const ABAS = [['personagem', 'Personagem'], ['inventario', 'Inventário'], ['mapa', 'Mapa'], ['diario', 'Diário'], ['controles', 'Controles']];
@@ -222,8 +222,9 @@ const pct = v => Math.round(v * 100) + '%';
 function abaPersonagem() {
   const ctx = PN.ctx, corpo = ctx.corpo, eu = ctx.eu, a = arma(corpo), kg = pesoTotal(corpo), max = cargaMax(corpo);
   const estado = eu.vida > 0.9 ? 'Inteiro' : eu.vida > 0.6 ? 'Arranhado' : eu.vida > 0.3 ? 'Ferido' : 'Muito ferido';
-  const fer = eu.ferida || {}, grau = v => v > 0.75 ? 'muito machucada' : v > 0.4 ? 'machucada' : v > 0.15 ? 'dolorida' : '';
-  const partes = [['Cabeça', fer.cabeca], ['Tronco', fer.tronco], ['Pernas', fer.pernas]].filter(([, v]) => grau(v || 0)).map(([n, v]) => n + ' ' + grau(v)).join(' · ');
+  // concorda com a parte: cabeça machucada, tronco machucado, pernas machucadas
+  const fer = eu.ferida || {}, grau = (v, fim) => v > 0.75 ? 'muito machucad' + fim : v > 0.4 ? 'machucad' + fim : v > 0.15 ? 'dolorid' + fim : '';
+  const partes = [['Cabeça', fer.cabeca, 'a'], ['Tronco', fer.tronco, 'o'], ['Pernas', fer.pernas, 'as']].filter(([, v, f]) => grau(v || 0, f)).map(([n, v, f]) => n + ' ' + grau(v, f)).join(' · ');
   const fama = ctx.fama ? ctx.fama() : [];
   const palavra = (v, nomes) => nomes[v < 0.35 ? 0 : v < 0.75 ? 1 : 2];
   const golpes = { lamina: 'Combo de três cortes (golpe) · corte forte por cima (segurar carrega)', lanca: 'Estocadas de longe (golpe) · estocada carregada (forte)',
