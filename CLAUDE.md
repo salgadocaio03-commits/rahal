@@ -59,7 +59,7 @@ As imagens de referência ficam em `docs/referencias/`.
 | `tools/versao.py` | Carimba a versão em tudo. |
 | `experimentos/` | Testes fora do jogo. `blender-sprites/`: andarilho feito em 3D no Blender e virado pixel art na configuração do jogo (quadro 84×96, uns 70 px de altura; veja o LEIAME dela). |
 | `experimentos/sprite-detalhado/` | Andarilho bem detalhado feito no Blender: 160×200, 8 direções, caminhada, corrida, rolamento, golpes, arco, bloqueio, dano, caído e agachado, mais as camadas de 7 armas e os extras (chapéus e armas nas costas) em `armas/`. |
-| `experimentos/mvp-deserto/` | Mini jogo no deserto com a arte do Blender: dia e noite, fome/sede/sono, inventário em grade (estilo Kenshi) e lojas lado a lado, luta no estilo Dark Souls com 7 armas, raridade e efeitos, duas lendárias, golpe pelas costas, chapéus e armas nas costas, bandidos e o chefe Brasa (com fúria), mineração (ferro, cobre, sal) com oficina de refino, passos presos no chão com pegadas, música e sons sintetizados, o Rastejante, Posto da Ferrugem, menu do personagem (sem atributos), zoom, tarefas e saves. Teste em `teste_mvp.py`. |
+| `experimentos/mvp-deserto/` | Mini jogo no deserto com a arte do Blender: dia e noite, fome/sede/sono, inventário em grade (estilo Kenshi) e lojas lado a lado, luta no estilo Dark Souls com 7 armas, raridade e efeitos, duas lendárias, golpe pelas costas, chapéus e armas nas costas, bandidos e o chefe Brasa (com fúria), mineração (ferro, cobre, sal) com oficina de refino, passos presos no chão com pegadas, música e sons sintetizados, o companheiro Joca, fama com dois grupos, furto à noite, ferimentos por parte, mural de contratos, calangos para caçar, o procurado Dente-de-Ferro (carregar o corpo), bandidos que dormem de madrugada, golpe de corrida, o Rastejante, Posto da Ferrugem, menu do personagem (sem atributos), zoom, tarefas e saves. Teste em `teste_mvp.py`. |
 | `tests/` | Testes em Python com Playwright. As fotos vão para `tests/out/` (fora do git). |
 
 ## Como rodar
@@ -111,5 +111,5 @@ sobre uma placa de verdade. O número que vale é o fps no PC do Caio (Opções 
 ## Backlog (ideias que o Caio não pediu; só entram se ele quiser)
 - Marcar pontos no mapa de papel com o controle.
 - Tempestade de areia de verdade, que esconde o mapa por um tempo.
-- Pegadas na areia que o vento apaga.
+- Pegadas na areia que o vento apaga. (Já existe no mini jogo `experimentos/mvp-deserto`; falta trazer para o jogo principal.)
 - Bonequinho do corpo num canto da tela, que mostra as partes feridas sem números.
