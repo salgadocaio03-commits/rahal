@@ -27,12 +27,13 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
   |---|---|---|---|---|---|---|
   | Ferro | 7 | 4 | 1 por dia | 2,5 kg | 5 | Pedreira (norte, perto da Ferrugem), leste (perto dos bandidos), oeste (longe de tudo) |
   | Cobre | 3 | 3 | 1 a cada 2 dias | 2 kg | 13 | Dentro do território do Rastejante e no canto nordeste |
-  | Sal | 4 lajes | 5 | 2 por dia | 1,5 kg | 4 | A Salina, no sudoeste |
+  | Sal | 4 lajes | 5 | 1 por dia | 1,5 kg | 4 | A Salina, no sudoeste |
 
   Precisa de picareta (o Mestre Ruço vende). Cada pedaço leva umas batidas, gasta fôlego e faz barulho: bandidos de
-  ronda vêm ver, e perto da ossada o Rastejante sente. O peso limita cada viagem. A venda rende metade do valor, então
-  minerar tudo num dia dá mais ou menos o mesmo que catar todos os montes de sucata: é outra fonte, não uma mina de
-  ouro. O minério serve na oficina do Mestre Ruço: refinar a arma da mão (Comum para Incomum: 3 de ferro e 8 de
+  ronda vêm ver, e perto da ossada o Rastejante sente. O peso limita cada viagem. A venda rende metade do valor. Pelas contas,
+  catar todos os montes rende uns 19 de sucata por dia; minerar todos os veios e vender, uns 31, mas exige picareta,
+  viagens longas carregando peso (a salina e o cobre ficam nos cantos) e risco (bandidos e o Rastejante ouvem). O
+  melhor uso do minério é nos contratos do mural e na oficina, não na venda: é outra fonte, não uma mina de ouro. O minério serve na oficina do Mestre Ruço: refinar a arma da mão (Comum para Incomum: 3 de ferro e 8 de
   sucata; Incomum para Rara, com um efeito sorteado: 3 de ferro, 2 de cobre e 20 de sucata) e fazer flechas
   (1 de ferro dá 8).
 - **O Joca, companheiro (como no Kenshi):** um carregador de caravana preso numa jaula no acampamento do Brasa.

@@ -22,13 +22,13 @@ export const VEIOS = [
   ['ferro', 3620, 2620],
   // cobre (carga 3, volta 1 a cada dois dias): dentro do território do Rastejante e no canto nordeste
   ['cobre', 1640, 2790], ['cobre', 2240, 2560], ['cobre', 4270, 290],
-  // sal (carga 5, volta 2 por dia): a salina
+  // sal (carga 5, volta 1 por dia): a salina
   ['sal', 420, 2650], ['sal', 640, 2610], ['sal', 500, 2840], ['sal', 760, 2800],
 ];
 export const MINERIO = {
   ferro: { carga: 4, volta: 1, cada: 1, tempo: 2.6, img: 'veio_ferro', vazio: 'veio_vazio', verbo: 'Minerar ferro' },
   cobre: { carga: 3, volta: 1, cada: 2, tempo: 3.4, img: 'veio_cobre', vazio: 'veio_vazio', verbo: 'Minerar cobre' },
-  sal: { carga: 5, volta: 2, cada: 1, tempo: 1.9, img: 'laje_sal', vazio: 'laje_sal', verbo: 'Cortar sal' },
+  sal: { carga: 5, volta: 1, cada: 1, tempo: 1.9, img: 'laje_sal', vazio: 'laje_sal', verbo: 'Cortar sal' },
 };
 export const TRILHAS = [
   [[1400, 1560], [1800, 1420], [2250, 1240], [2600, 1140], [2780, 1150]],
