@@ -4,13 +4,15 @@
 // Mochila em grade no estilo Kenshi, roupas que mudam o desenho, armas que aparecem na mão, menu do personagem,
 // zoom em níveis inteiros, dia e noite, fome, sede e sono, bandidos, moradores, tarefas e saves.
 // Controle de Xbox, teclado e mouse. Nenhum número na tela durante o jogo (só nos menus e no fps, F3).
-import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=35';
-import { ligaSom, som as somBase, ambiente, musica, lado, estadoMusica } from './som.js?v=35';
-import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=35';
-import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, ICONE_P, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=35';
-import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=35';
-import * as SAVE from './salvar.js?v=35';
-import { PAGINAS, PAGINA, imagemDe, estiloImagem, ABERTURA } from './historia.js?v=35';
+import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=36';
+import { ligaSom, som as somBase, ambiente, musica, lado, estadoMusica } from './som.js?v=36';
+import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=36';
+import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, ICONE_P, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=36';
+import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=36';
+import * as SAVE from './salvar.js?v=36';
+import { PAGINAS, PAGINA, imagemDe, estiloImagem, ABERTURA, urlVideo } from './historia.js?v=36';
+// as letras precisam estar prontas antes de desenhar texto no canvas (balões e mapa)
+await Promise.all(['500 16px "Alegreya Sans"', '400 16px "Alegreya Sans"', '600 16px "Cinzel"', '700 16px "Cinzel"'].map(f => document.fonts.load(f).catch(() => null)));
 
 const $ = id => document.getElementById(id);
 const DEV = location.hash.includes('dev');
@@ -23,9 +25,9 @@ const som = new Proxy(somBase, { get: (o, k) => k === 'em' ? x => { lado(camRef 
 // ---------- arte ----------
 async function carrega(src) { const i = new Image(); i.src = src; await i.decode(); return i; }
 const FOLHAS = { cao: 'arte/cao', hiena: 'arte/hiena', couraca: 'arte/couraca', escamado: 'arte/escamado', andarilho: '../sprite-detalhado/folha', zuleica: 'arte/zuleica', celeste: 'arte/celeste', bandido: 'arte/bandido', calango: 'arte/calango' };
-const cen = await fetch('arte/cenario.json?v=35').then(r => r.json());
-const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=35').then(r => r.json());
-const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=35').then(r => r.json());
+const cen = await fetch('arte/cenario.json?v=36').then(r => r.json());
+const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=36').then(r => r.json());
+const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=36').then(r => r.json());
 const IMG = {}, FOLHA = {}, ARMA_IMG = {};
 // passada: quanto o pé apoiado anda na tela a cada quadro (medido no Blender, por direção). A animação avança pela
 // distância andada, então o pé fica parado no chão em vez de escorregar.
@@ -44,14 +46,14 @@ const PISA = { pe: 2, pd: 6 };
 const EXTRA = { img: null, info: EXTRAS_INFO, fw: EXTRAS_INFO.quadro[0], fh: EXTRAS_INFO.quadro[1], ox: EXTRAS_INFO.pes[0], oy: EXTRAS_INFO.pes[1],
   col: Object.fromEntries(EXTRAS_INFO.colunas.map((c, i) => [c, i])) };
 await Promise.all([
-  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=35').then(i => (IMG[n] = i))),
+  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=36').then(i => (IMG[n] = i))),
   ...Object.entries(FOLHAS).map(async ([n, cam]) => {
-    const [info, img] = await Promise.all([fetch(cam + '.json?v=35').then(r => r.json()), carrega(cam + '.png?v=35')]);
+    const [info, img] = await Promise.all([fetch(cam + '.json?v=36').then(r => r.json()), carrega(cam + '.png?v=36')]);
     FOLHA[n] = { img, info, fw: info.quadro[0], fh: info.quadro[1], ox: info.pes[0], oy: info.pes[1], col: Object.fromEntries(info.colunas.map((c, i) => [c, i])) };
   }),
-  carrega('../sprite-detalhado/armas/extras.png?v=35').then(i => (EXTRA.img = i)),
+  carrega('../sprite-detalhado/armas/extras.png?v=36').then(i => (EXTRA.img = i)),
   ...Object.entries(ARMAS_INFO).map(async ([n, inf]) => {
-    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=35');
+    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=36');
     ARMA_IMG[n] = { img, fw: inf.quadro[0], fh: inf.quadro[1], ox: inf.pes[0], oy: inf.pes[1], col: Object.fromEntries(inf.colunas.map((c, i) => [c, i])) };
   }),
 ]);
@@ -714,7 +716,7 @@ function balao(p, txt, v = 3, atraso = R() * 0.8) { (G.baloes = G.baloes || []).
 function umBalao(p, txt, t, v) {
   const k = t < 0.15 ? t / 0.15 : t > v - 0.4 ? (v - t) / 0.4 : 1;
   const fs = Math.max(8, Math.round(17 / TELA.esc)), h = fs + 7;   // a letra fica do mesmo tamanho na tela em qualquer zoom
-  g.font = fs + 'px "Pixelify Sans", monospace';
+  g.font = '500 ' + fs + 'px "Alegreya Sans", sans-serif';
   const w = Math.ceil(g.measureText(txt).width) + 12, x = Math.round(clamp(p.x - w / 2, cam.x + 4, cam.x + VW - w - 4)), y = Math.round(p.y) - 188 - h;
   g.globalAlpha = k;
   g.fillStyle = 'rgba(30,20,12,.88)'; g.fillRect(x, y, w, h); g.fillRect(Math.round(p.x) - 2, y + h, 5, 4);
@@ -1864,7 +1866,7 @@ function desenhaMapaEm(c, zoom = 1) {
   mg.drawImage(M.mapa, -cx, -cy, MW * k, MH * k);
   mg.fillStyle = '#d8c49a';
   for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (!G.visto[y * GW + x]) mg.fillRect(Math.floor(x * CEL * k - cx), Math.floor(y * CEL * k - cy), Math.ceil(CEL * k) + 1, Math.ceil(CEL * k) + 1);
-  mg.font = (11 + zoom * 2) + 'px "Pixelify Sans", sans-serif'; mg.textAlign = 'center';
+  mg.font = '600 ' + (11 + zoom * 2) + 'px "Cinzel", serif'; mg.textAlign = 'center';
   for (const l of Object.values(LUGAR)) {
     if (!G.visto[Math.floor(l.y / CEL) * GW + Math.floor(l.x / CEL)]) continue;
     mg.fillStyle = '#4a2e1a'; mg.fillRect(l.x * k - cx - 3, l.y * k - cy - 3, 6, 6);
@@ -1895,7 +1897,7 @@ function desenhaMapaEm(c, zoom = 1) {
 }
 const ctxPainel = {
   get corpo() { return eu.corpo; }, eu, aviso: t => aviso(t, 2), som: n => som[n] && som[n](),
-  mudouRoupa: () => {}, largaChao: (id, q, it) => largaChao(id, q, it), fama: () => fama(), rep: () => [G.rep.ferrugem, G.rep.moradores], raca: () => raca(), retrato: () => 'arte/retratos/jogador_' + eu.raca + '.jpg?v=35',
+  mudouRoupa: () => {}, largaChao: (id, q, it) => largaChao(id, q, it), fama: () => fama(), rep: () => [G.rep.ferrugem, G.rep.moradores], raca: () => raca(), retrato: () => 'arte/retratos/jogador_' + eu.raca + '.jpg?v=36',
   companheiro: () => joca.preso ? '' : 'Joca, ' + (joca.caido ? 'desacordado' : joca.vida > 0.9 ? 'inteiro' : joca.vida > 0.5 ? 'machucado' : 'muito ferido') +
     (joca.modo === 'espera' ? ', esperando onde você deixou' : ', andando com você') + ' · ' + (joca.corpo.eq.arma1 ? nomeIt(joca.corpo.eq.arma1).toLowerCase() : 'de mãos vazias'),
   usaItem: e => usaItem(e), diarioHTML, mundoHTML, mundoN: () => paginasAbertas().length, controlesHTML: () => CONTROLES, desenhaRetrato, desenhaMapa: desenhaMapaEm,
@@ -2023,17 +2025,18 @@ function aplicaSave(d) {
   cam.x = eu.x - VW / 2; cam.y = eu.y - VH / 2;
 }
 function carregaEspaco(n) {
+  VIDEO_MENU.desliga();
   const d = SAVE.le(n);
   if (!d) { aviso('Esse espaço está vazio.', 2); return; }
   aplicaSave(d); G.espaco = n; G.modo = 'jogo'; G.evento = null; $('escuro').classList.remove('on');
   $('inicio').classList.remove('on'); aviso('Jogo carregado.', 2);
 }
 function escolheRaca() {
-  const fig = Object.entries(RACAS).map(([k, r], i) => `<figure data-i="${i}"${i ? '' : ' class="sel"'}><img src="arte/retratos/jogador_${k}.jpg?v=35" alt=""><figcaption>${r.nome}</figcaption></figure>`).join('');
+  const fig = Object.entries(RACAS).map(([k, r], i) => `<figure data-i="${i}"${i ? '' : ' class="sel"'}><img src="arte/retratos/jogador_${k}.jpg?v=36" alt=""><figcaption>${r.nome}</figcaption></figure>`).join('');
   abreMenu({ titulo: 'Quem é você?', aoVoltar: telaInicio, html: `<div class="racaEscolha">${fig}</div>`,
     aoMarcar: i => document.querySelectorAll('.racaEscolha figure').forEach(f => f.classList.toggle('sel', +f.dataset.i === i)), opcoes: [
     ...Object.entries(RACAS).map(([k, r]) => ({ txt: r.nome, info: r.desc, f: () => {
-      novoJogo(k); $('inicio').classList.remove('on');
+      novoJogo(k); $('inicio').classList.remove('on'); VIDEO_MENU.desliga();
       comecaAbertura(() => { G.modo = 'jogo'; aviso('Fale com a Zuleica, no ônibus do Posto Sete, a leste do poço.', 5); });
     } })),
     { txt: 'Voltar', f: telaInicio },
@@ -2043,6 +2046,25 @@ function escolheRaca() {
 // O fundo é uma pintura parada; por cima, num canvas transparente: o fogo da Torre, o redemoinho de sal, a fumaça da
 // Ferrugem, as janelas da Arca, o brilho do sol, estrelas e areia soprando na duna. A câmera se aproxima bem devagar.
 // Posições medidas na pintura (0 a 1).
+// vídeo do menu (do Muse): dois players que se revezam com uma troca suave no fim, para o loop não dar pulo.
+// Se o vídeo não tocar, fica a pintura com a animação desenhada por cima.
+const VIDEO_MENU = (() => {
+  const vs = [document.getElementById('cenaVideoA'), document.getElementById('cenaVideoB')], caixa = document.getElementById('cenaInicio');
+  let atual = 0, ligado = false;
+  const comeca = v => { v.currentTime = 0; return v.play(); };
+  vs[0].addEventListener('playing', () => { if (!ligado) { ligado = true; vs[0].classList.add('on'); caixa.classList.add('comVideo'); } });
+  return {
+    liga() { if (!ligado) comeca(vs[atual]).catch(() => {}); else vs[atual].play().catch(() => {}); },
+    desliga() { vs.forEach(v => v.pause()); },
+    passo() {
+      if (!ligado) return;
+      const v = vs[atual], o = vs[1 - atual];
+      if (v.duration && v.currentTime > v.duration - 1.7 && o.paused) {
+        comeca(o).then(() => { o.classList.add('on'); v.classList.remove('on'); setTimeout(() => v.pause(), 1700); atual = 1 - atual; }).catch(() => {});
+      }
+    },
+  };
+})();
 const CENA = (() => {
   const caixa = document.getElementById('cenaInicio'), fundo = document.getElementById('cenaFundo');
   const c = document.getElementById('cenaFx'), g2 = c.getContext('2d'), W = 960, H = 540;
@@ -2117,7 +2139,7 @@ const CENA = (() => {
 
 // ---------- o diário do mundo (aba Mundo) e a abertura ----------
 const LORE_INICIO = { reino: 1, secagem: 1, torre: 1, imperio: 1, correntes: 1, voce: 1 };
-const LORE_CONVERSA = { anselmo: 'debaixo', dimas: 'ferrugem', armeiro: 'ferrugem', kesh: 'filhos', ishka: 'filhos', vela: 'peregrinos', mirela: 'hienas' };
+const LORE_CONVERSA = { anselmo: 'debaixo', dimas: 'ferrugem', armeiro: 'ferrugem', kesh: 'filhos', ishka: 'filhos', vela: 'peregrinos', mirela: 'guilda' };
 function aprende(id) {
   if (!id || !PAGINA[id] || G.lore[id]) return;
   G.lore[id] = 1; aviso('Anotado no diário: ' + PAGINA[id].titulo + '.', 3);
@@ -2129,7 +2151,7 @@ const paginasAbertas = () => PAGINAS.filter(p => G.lore[p.id]);
 function mundoHTML(sel) {
   const ab = paginasAbertas(), p = ab[Math.min(sel, ab.length - 1)];
   const lista = PAGINAS.map(q => G.lore[q.id] ? `<li data-i="${ab.indexOf(q)}" class="${q === p ? 'sel' : ''}">${q.titulo}</li>` : '<li class="fechada">? ? ?</li>').join('');
-  const pag = p ? `<div class="mundoQuadro" style="${estiloImagem(imagemDe(p, eu.raca))}"></div><h3>${p.titulo}</h3>${p.texto.map(t => `<p>${t}</p>`).join('')}` : '';
+  const pag = p ? `<div class="mundoQuadro" style="${estiloImagem(imagemDe(p, eu.raca))}">${p.video ? `<video autoplay muted loop playsinline src="${urlVideo(p.video)}"></video>` : ''}</div><h3>${p.titulo}</h3>${p.texto.map(t => `<p>${t}</p>`).join('')}` : '';
   return `<div class="mundo"><ul class="mundoLista">${lista}</ul><div class="mundoPagina">${pag}</div></div>`;
 }
 function comecaAbertura(fim) {
@@ -2142,8 +2164,15 @@ function comecaAbertura(fim) {
 function quadroSeguinte() {
   const a = G.ab; a.i++; a.t = 0; a.espera = 0.35;
   if (a.i >= ABERTURA.length) { fimAbertura(); return; }
-  const q = ABERTURA[a.i], im = q.pagina ? imagemDe(PAGINA[q.pagina], eu.raca) : { url: 'arte/menu/fundo_menu.jpg?v=35', inteira: true };
+  const q = ABERTURA[a.i], im = q.pagina ? imagemDe(PAGINA[q.pagina], eu.raca) : { url: 'arte/menu/fundo_menu.jpg?v=36', inteira: true };
   const el = $('abQuadro'); el.classList.remove('on'); el.setAttribute('style', estiloImagem(im)); void el.offsetWidth; el.classList.add('on');
+  const v = $('abVideo');
+  if (q.video) {
+    if (!v.src.includes(q.video)) { v.src = urlVideo(q.video); v.currentTime = q.de || 0; }
+    else if (Math.abs(v.currentTime - (q.de || 0)) > 1.2) v.currentTime = q.de || 0;
+    v.play().catch(() => {}); v.classList.add('on');
+  } else { v.classList.remove('on'); v.pause(); }
+  a.dura = q.dura || 9.5;
   $('abTexto').innerHTML = q.linhas.map((l, k) => `<p style="animation-delay:${0.6 + k * 1.6}s">${l}</p>`).join('');
   som.menu();
 }
@@ -2152,16 +2181,17 @@ function aberturaPasso(dt) {
   a.t += dt; a.espera -= dt;
   if (a.espera > 0) return;
   if (A.pausa() || A.volta()) { fimAbertura(); return; }
-  if (A.ok() || a.t > 9.5) quadroSeguinte();
+  if (A.ok() || a.t > a.dura) quadroSeguinte();
 }
 function fimAbertura() {
   const a = G.ab; G.ab = null;
   $('abertura').classList.remove('on'); $('abQuadro').classList.remove('on');
+  const v = $('abVideo'); v.pause(); v.classList.remove('on'); v.removeAttribute('src'); v.load();
   if (a && a.fim) a.fim();
 }
 
 function telaInicio() {
-  musica('menu', OPC.musica);
+  musica('menu', OPC.musica); VIDEO_MENU.liga();
   G.min = 17.4 * 60;   // o título fica no fim de tarde, com a luz dourada
   G.modo = 'inicio'; $('inicio').classList.add('on');
   const ult = SAVE.ultimo(), temSave = [1, 2, 3].some(n => SAVE.le(n));
@@ -2178,7 +2208,7 @@ function creditos() {
     <p><b>Rahal</b>: um jogo do Caio.</p>
     <p><b>Ideia, direção e testes:</b> Caio.</p>
     <p><b>Código, arte em 3D (Blender) virada pixel art, sons e música feitos no navegador:</b> Claude, trabalhando com o Caio.</p>
-    <p><b>Fontes:</b> Pixelify Sans e Nunito (licença OFL).</p>
+    <p><b>Fontes:</b> Cinzel e Alegreya Sans (licença OFL).</p>
     <p>Feito para rodar no navegador, no teclado e mouse ou no controle.</p>
     <p><i>"Rahal" quer dizer o que anda, o viajante.</i></p></div>`,
     opcoes: [{ txt: 'Voltar', f: telaInicio }] });
@@ -2189,6 +2219,7 @@ function comecaEvento(tipo, extra = {}) {
   G.evento = { tipo, t: 0, feito: false, ...extra };
   eu.acao = null; eu.estado = 'livre'; eu.alvoMouse = null; eu.vx = eu.vy = 0; eu.bloqueando = false; eu.trava = null;
   $('escuro').classList.add('on'); $('dica').classList.remove('on');
+  if (tipo === 'sono') { const v = $('sonoVideo'); v.currentTime = 0; v.play().then(() => v.classList.add('on')).catch(() => {}); }
 }
 function passaTempo(min) {
   const depois = G.dia * 1440 + G.min + min;
@@ -2230,7 +2261,7 @@ function eventoPasso(dt) {
       } else { eu.x = LUGAR.poco.x + 40; eu.y = LUGAR.poco.y + 150; msg = 'Você acorda no poço, fraco. Alguém te achou a tempo.'; }
     }
     cam.x = eu.x - VW / 2; cam.y = eu.y - VH / 2;
-    $('escuro').classList.remove('on');
+    $('escuro').classList.remove('on'); { const v = $('sonoVideo'); v.classList.remove('on'); setTimeout(() => v.pause(), 1500); }
     ev.msg = msg;
   }
   if (ev.feito && ev.t > 2.4) { aviso(ev.msg, 4.5); G.evento = null; }
@@ -2656,7 +2687,7 @@ function desenhaChao(ox, oy) {
   }
 }
 function desenha() {
-  if (G.modo === 'inicio') CENA(performance.now() / 1000);
+  if (G.modo === 'inicio') { CENA(performance.now() / 1000); VIDEO_MENU.passo(); }
   if (G.modo === 'inicio') {   // no título, a câmera passeia devagar pelo deserto
     const t = performance.now() / 1000;
     cam.x = clamp(1700 + Math.sin(t * 0.021) * 900 - VW / 2, 0, MW - VW); cam.y = clamp(1500 + Math.sin(t * 0.013 + 1) * 700 - VH / 2, 0, MH - VH);

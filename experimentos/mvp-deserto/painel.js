@@ -2,8 +2,8 @@
 // a carga e a defesa), Inventário (mochila em grade no estilo Kenshi, com o equipamento ao lado e, na loja, a grade do
 // vendedor para comprar e vender arrastando), Mapa (com zoom), Diário e Controles.
 // Funciona no controle (cursor), no teclado e no mouse (clicar pega e solta, botão direito usa).
-import { E, AP } from './entrada.js?v=35';
-import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia } from './itens.js?v=35';
+import { E, AP } from './entrada.js?v=36';
+import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia } from './itens.js?v=36';
 
 const $ = id => document.getElementById(id);
 const ABAS = [['personagem', 'Personagem'], ['inventario', 'Inventário'], ['mapa', 'Mapa'], ['diario', 'Diário'], ['mundo', 'Mundo'], ['controles', 'Controles']];
@@ -224,6 +224,7 @@ function rodape() {
   return pad ? 'A pega e solta · X usa, veste, compra ou vende · Y larga no chão · RT gira · B fecha'
     : 'Enter ou clique: pega e solta · U ou botão direito: usa, veste, compra ou vende · G larga no chão · R gira · Tab fecha';
 }
+const qtCunhas = n => n + (n === 1 ? ' cunha' : ' cunhas');
 const pct = v => Math.round(v * 100) + '%';
 function abaPersonagem() {
   const ctx = PN.ctx, corpo = ctx.corpo, eu = ctx.eu, a = arma(corpo), kg = pesoTotal(corpo), max = cargaMax(corpo);
@@ -310,7 +311,7 @@ function abaInventario() {
     if (d.def) linhas.push('Defesa ' + pct(d.def) + (d.lento ? ' · pesa nos movimentos' : ''));
     if (d.sol) linhas.push('Protege do sol');
     if (d.gw) linhas.push(`Grade ${d.gw} × ${d.gh} · aguenta mais ${d.carga} kg`);
-    linhas.push(`${(d.kg * foco.q).toFixed(1)} kg · vale ${PN.loja && PN.cur.area === 'loja' ? compra(foco) + ' cunhas' : (PN.loja ? venda(foco) : precoVendaIt(foco)) + ' cunhas na venda'}`);
+    linhas.push(`${(d.kg * foco.q).toFixed(1)} kg · vale ${PN.loja && PN.cur.area === 'loja' ? qtCunhas(compra(foco)) : qtCunhas(PN.loja ? venda(foco) : precoVendaIt(foco)) + ' na venda'}`);
     const ic = ICONE[foco.id], k = ic.novo ? Math.min(3, 120 / ic.height, 96 / ic.width) : 0;
     const grande = ic.novo ? `<div class="detIc" style="${foco.rar ? 'border-color:' + corIt(foco) : ''}"><img src="${ic.url}" style="width:${Math.round(ic.width * k)}px;height:${Math.round(ic.height * k)}px"></div>` : '';
     det = grande + `<h3 style="color:${foco.rar ? corIt(foco) : 'inherit'}">${ic.novo ? '' : `<img src="${ic.url}"> `}${nomeIt(foco)}${foco.q > 1 ? ' ×' + foco.q : ''}</h3><p>${descIt(foco)}</p><p class="num">${linhas.join('<br>')}</p>`;

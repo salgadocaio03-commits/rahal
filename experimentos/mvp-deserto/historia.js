@@ -2,20 +2,20 @@
 // As pinturas vêm do Muse (arte/mundo/<nome>.jpg, listadas em arte/mundo/lista.json). Enquanto uma não chega,
 // a página usa um recorte da pintura do menu (com um tom de cor), para nunca ficar vazia.
 
-const FUNDO = 'arte/menu/fundo_menu.jpg?v=35';
+const FUNDO = 'arte/menu/fundo_menu.jpg?v=36';
 let LISTA = [];
-try { LISTA = await fetch('arte/mundo/lista.json?v=35').then(r => r.json()); } catch (e) { LISTA = []; }
+try { LISTA = await fetch('arte/mundo/lista.json?v=36').then(r => r.json()); } catch (e) { LISTA = []; }
 
 // cada página: título, texto, a pintura pedida ao Muse e o recorte da pintura do menu que fica no lugar
 // (x, y, largura, em 0 a 1, e um filtro de cor). "quando": como a página aparece (início, lugar visto ou conversa).
 export const PAGINAS = [
   { id: 'reino', titulo: 'O Reino de Sefar', img: 'mundo_01_reino_antes', recorte: [0.35, 0.22, 0.65, 'brightness(1.12) saturate(.85)'], quando: 'inicio',
     texto: ['Antes, aqui era mar: raso, quente, cheio de ilhas e de cidades sobre palafitas.', 'O Reino de Sefar mandava nesse mar, com uma frota de naves enormes e um trem que ia até o interior. O Ponto Final era a última estação.'] },
-  { id: 'secagem', titulo: 'A Secagem', img: 'mundo_02_a_secagem', recorte: [0.45, 0.0, 0.55, 'saturate(.75)'], quando: 'inicio',
+  { id: 'secagem', titulo: 'A Secagem', video: 'video_intro_secagem', img: 'mundo_02_a_secagem', recorte: [0.45, 0.0, 0.55, 'saturate(.75)'], quando: 'inicio',
     texto: ['O mar ficou salgado demais para beber. O Reino ergueu a Torre, uma máquina que puxava a água e tirava o sal.', 'Ela funcionou bem demais: bebeu o mar inteiro. Em três gerações, o fundo do mar virou deserto. O mundo acabou devagar.'] },
-  { id: 'torre', titulo: 'A Torre', img: 'mundo_12_a_torre', recorte: [0.74, 0.0, 0.26, 'contrast(1.1)'], quando: 'inicio',
+  { id: 'torre', titulo: 'A Torre', video: 'video_torre_loop', img: 'mundo_12_a_torre', recorte: [0.74, 0.0, 0.26, 'contrast(1.1)'], quando: 'inicio',
     texto: ['Ninguém conseguiu desligar a Torre. O fogo no topo continua aceso, e o sal que ela tirou gira em volta numa tempestade que nunca para.', 'Ninguém que foi até lá voltou.'] },
-  { id: 'imperio', titulo: 'O Império da Arca', img: 'mundo_03_arca_cidade_branca', recorte: [0.12, 0.0, 0.55, 'sepia(.25) saturate(1.2)'], quando: 'inicio',
+  { id: 'imperio', titulo: 'O Império da Arca', video: 'video_cidade_branca', img: 'mundo_03_arca_cidade_branca', recorte: [0.12, 0.0, 0.55, 'sepia(.25) saturate(1.2)'], quando: 'inicio',
     texto: ['A última frota encalhou e as naves foram empilhadas: é a Arca. Em volta dela cresceu a Cidade Branca, talhada em sal, com portas douradas.', 'Lá dentro tem fonte, jardim, seda e médico. O Império guarda a água limpa, bate as cunhas e cobra o Dízimo de todas as cidades.'] },
   { id: 'debaixo', titulo: 'Os dois mundos', img: 'mundo_05_desigualdade', recorte: [0.25, 0.15, 0.6, 'saturate(.6) brightness(.85)'], quando: 'conversa',
     texto: ['Grudados no casco da Arca vivem os de Baixo, numa favela de zinco que sobe pelas naves. Vivem do que cai lá de cima.', 'No resto do mundo é pior: um banho na Cidade Branca gasta a água que uma vila bebe num mês.'] },
@@ -37,6 +37,8 @@ export const PAGINAS = [
     texto: ['As costelas de um bicho do mar, do tempo em que aqui era água, meio enterradas na areia.', 'Dizem que ainda tem veneno nos dentes, e que uma lança feita de um deles ficou lá no meio.'] },
   { id: 'salina', titulo: 'A Salina', img: 'mundo_15_salina', recorte: [0.5, 0.62, 0.45, 'saturate(.3) brightness(1.2)'], quando: 'lugar', lugar: 'salina',
     texto: ['Uma crosta branca e rachada que cega no meio do dia. Debaixo dela, dizem, a água canta.', 'O sal daqui compra água. Por isso todo mundo quer.'] },
+  { id: 'guilda', titulo: 'A Guilda das Caravanas', img: 'simbolo_guilda', recorte: [0.4, 0.6, 0.4, ''], quando: 'conversa',
+    texto: ['Quem atravessa o deserto levando sal, água e cunhas. A roda e a bússola queimadas no couro são a marca deles.', 'Querem estradas abertas e pagam bem por escolta. A Mirela e a Ishka são da Guilda.'] },
   { id: 'hienas', titulo: 'Hienas-do-sal', img: 'bicho_hiena', recorte: [0.3, 0.6, 0.35, 'brightness(.7) saturate(.7)'], quando: 'conversa',
     texto: ['Andam em três, riem no escuro e mordem pelas costas. De dia veem pouco; de noite, a estrada velha é delas.', 'Bloquear o bote ou rolar para o lado na hora certa salva.'] },
   { id: 'couraca', titulo: 'A Couraça', img: 'bicho_couraca', recorte: [0.3, 0.3, 0.4, 'contrast(1.2) brightness(.8)'], quando: 'conversa',
@@ -46,22 +48,24 @@ export const PAGINA = Object.fromEntries(PAGINAS.map(p => [p.id, p]));
 
 // a imagem de uma página: a pintura do Muse, se já chegou; o retrato do jogador; ou o recorte da pintura do menu
 export function imagemDe(p, raca = 'humano') {
-  if (p.retrato) return { url: `arte/retratos/jogador_${raca}.jpg?v=35`, inteira: true };
-  if (p.img && LISTA.includes(p.img)) return { url: `arte/mundo/${p.img}.jpg?v=35`, inteira: true };
+  if (p.retrato) return { url: `arte/retratos/jogador_${raca}.jpg?v=36`, inteira: true };
+  if (p.img && LISTA.includes(p.img)) return { url: `arte/mundo/${p.img}.jpg?v=36`, inteira: true, contem: p.img.startsWith('simbolo_') };
   return { url: FUNDO, recorte: p.recorte };
 }
+export const urlVideo = nome => `arte/video/${nome}.webm?v=36`;
 // estilo CSS de um quadro com a imagem (o recorte vira tamanho e posição do fundo)
 export function estiloImagem(im) {
-  if (im.inteira) return `background-image:url('${im.url}');background-size:cover;background-position:center`;
+  if (im.inteira) return `background-image:url('${im.url}');background-size:${im.contem ? 'contain' : 'cover'};background-repeat:no-repeat;background-position:center`;
   const [x, y, w, f] = im.recorte, h = w;
   return `background-image:url('${im.url}');background-size:${(100 / w).toFixed(2)}% auto;background-position:${(x / (1 - w) * 100).toFixed(1)}% ${(y / Math.max(0.0001, 1 - h) * 100).toFixed(1)}%;${f ? 'filter:' + f : ''}`;
 }
 
 // ---------- a abertura: seis quadros que contam como o mundo acabou ----------
+// video: o quadro toca um vídeo do Muse (de "de" segundos em diante; o mesmo vídeo continua de um quadro para o outro)
 export const ABERTURA = [
-  { pagina: 'reino', linhas: ['Antes, aqui era mar.', 'O Reino de Sefar mandava nas ilhas, nas naves e no trem.'] },
-  { pagina: 'secagem', linhas: ['O mar ficou salgado demais. O Reino ergueu a Torre para beber o mar.', 'Ela bebeu tudo.'] },
-  { pagina: 'imperio', linhas: ['A frota encalhou e virou a Arca.', 'Quem estava dentro ficou com a água. Virou Império.'] },
+  { pagina: 'reino', video: 'video_intro_secagem', de: 0, dura: 4.8, linhas: ['Antes, aqui era mar.', 'O Reino de Sefar mandava nas ilhas, nas naves e no trem.'] },
+  { pagina: 'secagem', video: 'video_intro_secagem', de: 4.8, dura: 5.2, linhas: ['O mar ficou salgado demais. O Reino ergueu a Torre para beber o mar.', 'Ela bebeu tudo.'] },
+  { pagina: 'imperio', video: 'video_cidade_branca', de: 0, dura: 8, linhas: ['A frota encalhou e virou a Arca.', 'Quem estava dentro ficou com a água. Virou Império.'] },
   { pagina: 'debaixo', linhas: ['Do lado de fora, o mundo vive do que sobra:', 'sal, ferrugem e sede.'] },
   { pagina: 'correntes', linhas: ['Você era só mais um nas minas de sal das Correntes.', 'Um dia, a corrente cedeu.'] },
   { pagina: null, linhas: ['Agora você anda.', 'Ninguém te espera. Ninguém te deve nada.'] },

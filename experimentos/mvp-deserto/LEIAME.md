@@ -8,6 +8,10 @@ Não faz parte do jogo. Um pedaço jogável do mundo do Rahal com a arte feita n
 com `#dev` no fim do endereço, aparecem as áreas de colisão).
 
 ## O que tem
+- **Vídeos do Muse** (`arte/video/`, convertidos para WebM): o fundo do menu em loop (dois players que se revezam com
+  uma troca suave, para não dar pulo; se o vídeo não tocar, fica a pintura animada), o mar e a Torre bebendo na
+  abertura, a Cidade Branca na abertura e no diário, a Torre no diário e a fogueira na tela de dormir.
+- **Letras:** Cinzel (entalhada) nos títulos, abas e menu; Alegreya Sans no texto, nos balões e nos avisos.
 - **Abertura e diário do mundo:** o Novo jogo começa com seis quadros que contam como o mundo acabou (E continua, Esc
   pula). A aba **Mundo** do diário guarda páginas da história com pintura e texto; novas páginas se abrem ao ver um
   lugar (Posto 7, Ponto Final, Ossada, Salina, Ferrugem), ao conversar (Anselmo, Dimas, Kesh, Ishka, Irmã Vela, Mirela)
