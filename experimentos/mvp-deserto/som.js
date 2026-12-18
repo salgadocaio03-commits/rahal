@@ -154,6 +154,8 @@ export const som = {
     graos({ n: 10, janela: 0.1, f: 900, vol: 0.08, quando: 0.01 });
     onda({ f: 110, f2: 60, dur: 0.08, vol: 0.2 });
   },
+  // ofego: puxa o ar e solta, curto (quando o fôlego acaba)
+  ofego: () => { sopro({ dur: 0.22, f: 1100, f2: 1400, q: 1.2, vol: 0.05, ataque: 0.1 }); sopro({ dur: 0.28, f: 800, f2: 600, q: 1.2, vol: 0.06, ataque: 0.05, quando: 0.3 }); },
   forja: () => { for (let i = 0; i < 3; i++) metal({ f: 1050, dur: 0.7, vol: 0.12, quando: i * 0.34 }); sopro({ dur: 0.9, f: 3500, tipo: 'highpass', vol: 0.05, ataque: 0.2, quando: 1.1 }); },
 };
 
