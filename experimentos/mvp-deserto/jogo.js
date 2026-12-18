@@ -4,12 +4,12 @@
 // Mochila em grade no estilo Kenshi, roupas que mudam o desenho, armas que aparecem na mão, menu do personagem,
 // zoom em níveis inteiros, dia e noite, fome, sede e sono, bandidos, o Rastejante, moradores, tarefas e saves.
 // Controle de Xbox, teclado e mouse. Nenhum número na tela durante o jogo (só nos menus e no fps, F3).
-import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=11';
-import { ligaSom, som as somBase, ambiente, musica, lado, estadoMusica } from './som.js?v=11';
-import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=11';
-import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=11';
-import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=11';
-import * as SAVE from './salvar.js?v=11';
+import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=12';
+import { ligaSom, som as somBase, ambiente, musica, lado, estadoMusica } from './som.js?v=12';
+import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=12';
+import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=12';
+import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=12';
+import * as SAVE from './salvar.js?v=12';
 
 const $ = id => document.getElementById(id);
 const DEV = location.hash.includes('dev');
@@ -22,9 +22,9 @@ const som = new Proxy(somBase, { get: (o, k) => k === 'em' ? x => { lado(camRef 
 // ---------- arte ----------
 async function carrega(src) { const i = new Image(); i.src = src; await i.decode(); return i; }
 const FOLHAS = { andarilho: '../sprite-detalhado/folha', zuleica: 'arte/zuleica', celeste: 'arte/celeste', bandido: 'arte/bandido', calango: 'arte/calango' };
-const cen = await fetch('arte/cenario.json?v=11').then(r => r.json());
-const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=11').then(r => r.json());
-const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=11').then(r => r.json());
+const cen = await fetch('arte/cenario.json?v=12').then(r => r.json());
+const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=12').then(r => r.json());
+const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=12').then(r => r.json());
 const IMG = {}, FOLHA = {}, ARMA_IMG = {};
 // passada: quanto o pé apoiado anda na tela a cada quadro (medido no Blender, por direção). A animação avança pela
 // distância andada, então o pé fica parado no chão em vez de escorregar.
@@ -43,14 +43,14 @@ const PISA = { pe: 2, pd: 6 };
 const EXTRA = { img: null, info: EXTRAS_INFO, fw: EXTRAS_INFO.quadro[0], fh: EXTRAS_INFO.quadro[1], ox: EXTRAS_INFO.pes[0], oy: EXTRAS_INFO.pes[1],
   col: Object.fromEntries(EXTRAS_INFO.colunas.map((c, i) => [c, i])) };
 await Promise.all([
-  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=11').then(i => (IMG[n] = i))),
+  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=12').then(i => (IMG[n] = i))),
   ...Object.entries(FOLHAS).map(async ([n, cam]) => {
-    const [info, img] = await Promise.all([fetch(cam + '.json?v=11').then(r => r.json()), carrega(cam + '.png?v=11')]);
+    const [info, img] = await Promise.all([fetch(cam + '.json?v=12').then(r => r.json()), carrega(cam + '.png?v=12')]);
     FOLHA[n] = { img, info, fw: info.quadro[0], fh: info.quadro[1], ox: info.pes[0], oy: info.pes[1], col: Object.fromEntries(info.colunas.map((c, i) => [c, i])) };
   }),
-  carrega('../sprite-detalhado/armas/extras.png?v=11').then(i => (EXTRA.img = i)),
+  carrega('../sprite-detalhado/armas/extras.png?v=12').then(i => (EXTRA.img = i)),
   ...Object.entries(ARMAS_INFO).map(async ([n, inf]) => {
-    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=11');
+    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=12');
     ARMA_IMG[n] = { img, fw: inf.quadro[0], fh: inf.quadro[1], ox: inf.pes[0], oy: inf.pes[1], col: Object.fromEntries(inf.colunas.map((c, i) => [c, i])) };
   }),
 ]);
@@ -191,7 +191,7 @@ const porta = { tipo: 'ponto', x: LUGAR.onibus.x + 196, y: LUGAR.onibus.y + 40, 
 // ---------- estado ----------
 const G = {
   contratos: { oferta: [], aceitos: [] },
-  zzz: [],
+  zzz: [], aneis: [],
   lendas: {}, lento: 0, flash: 0, pegadas: [], kick: { x: 0, y: 0 }, rep: { ferrugem: 0, moradores: 0 }, repBandidos: 0, suspeita: false,
   modo: 'inicio', t: 0, min: 7 * 60, dia: 1, amanheceu: 1, fala: null, menu: null, evento: null, parada: 0,
   q: { cantil: 0, ferr: 0, eng: 0, chefe: 0 }, tentEng: 0, esteiraGratis: false, caixaPega: false, conversa: { zuleica: 0, celeste: 0, armeiro: 0, joca: 0 },
@@ -386,7 +386,7 @@ function recebe(o, at, dano, forte, ar, ux, uy, flecha = false) {
   if (o.bloqueando && deFrente) {
     if (o === eu && o.blT < 0.18 && !flecha) {   // aparo: bloqueio no tempo certo
       at.estado = 'atordoado'; at.acao = { t: 0, dur: 1.3 }; at.aberto = 1.3; at.bloqueando = false;
-      som.aparo(); G.parada = 0.12; G.tremor = 0.2; vibra(0.6, 150);
+      som.aparo(); G.parada = 0.12; G.tremor = 0.2; vibra(0.6, 150); anel(o.x - ux * 20, o.y - 95, '#fff6c0', 70, 0.4);
       faisca(o.x + ux * -20, o.y - 90, '#fff6c0', 18);
       if (!G.avisou.aparo) { G.avisou.aparo = 1; aviso('Aparou! Golpeie agora para um contragolpe.', 3); }
       return;
@@ -404,7 +404,7 @@ function recebe(o, at, dano, forte, ar, ux, uy, flecha = false) {
   // golpe pelas costas em quem não te viu (agachado chega sem ser notado)
   const pelasCostas = at === eu && o.inimigo && !flecha && o.ia !== 'luta' && (o.dorme || Math.abs(difAng(o.ang, angDe(at.x - o.x, at.y - o.y))) > 1.9);
   const critico = (o.aberto > 0 || pelasCostas) && !flecha;
-  if (critico) { dano *= 3; o.aberto = 0; if (at === eu || o === eu) { G.lento = Math.max(G.lento, 0.28); G.flash = Math.max(G.flash, 0.18); } }
+  if (critico) { dano *= 3; o.aberto = 0; anel(o.x, o.y - 95, '#ff7a4a', 80, 0.45); if (at === eu || o === eu) { G.lento = Math.max(G.lento, 0.28); G.flash = Math.max(G.flash, 0.18); } }
   if (pelasCostas && !G.avisou.costas) { G.avisou.costas = 1; aviso('Pelas costas! Quem não te vê leva o golpe inteiro.', 3); }
   const parte = R() < 0.15 ? 'cabeca' : R() < 0.55 ? 'tronco' : R() < 0.8 ? 'pernas' : 'pes';
   dano *= 1 - defesa(o.corpo, parte) * (critico ? 0.5 : 1);
@@ -418,7 +418,7 @@ function recebe(o, at, dano, forte, ar, ux, uy, flecha = false) {
   const superArmadura = o.estado === 'golpe' && o.acao && (o.acao.tipo === 'forte' || o.chefe) && o.equil > 0;
   if (o.equil <= 0) {   // o equilíbrio quebrou: cambaleia aberto para o contragolpe
     o.equil = o.equilMax; o.estado = 'atordoado'; o.bloqueando = false; o.acao = { t: 0, dur: 0.85 }; o.aberto = 0.85;
-    if (naTela(o)) { som.em(o.x).quebra(); faisca(o.x, o.y - 130, '#ffd860', 12); if (at === eu) { G.lento = Math.max(G.lento, 0.18); chuta(ux * 4, uy * 3); } }
+    if (naTela(o)) { som.em(o.x).quebra(); faisca(o.x, o.y - 130, '#ffd860', 12); anel(o.x, o.y - 100, '#ffd860', 55); if (at === eu) { G.lento = Math.max(G.lento, 0.18); chuta(ux * 4, uy * 3); } }
   }
   else if (!superArmadura) { o.estado = 'dano'; o.bloqueando = false; o.acao = { t: 0, dur: forte ? 0.4 : 0.24 }; }
   if (critico) som.em(o.x).critico(); else som.em(o.x).acerto(peso, ar.classe !== 'clava');
@@ -481,6 +481,7 @@ function machuca(parte, k) {
   f[parte] = clamp(f[parte] + k, 0, 1);
   if (antes < 0.4 && f[parte] >= 0.4) aviso({ pernas: 'A perna dói: você manca.', tronco: 'Costelas doendo: o fôlego custa a voltar.', cabeca: 'A pancada na cabeça escurece a vista.' }[parte], 3);
 }
+function anel(x, y, cor, raio = 60, v = 0.35) { G.aneis.push({ x, y, cor, raio, v, t: 0 }); }
 function chuta(x, y) { if (!OPC.tremor) return; G.kick.x = clamp(G.kick.x + x, -14, 14); G.kick.y = clamp(G.kick.y + y, -10, 10); }
 function faisca(x, y, c, n) { for (let i = 0; i < n; i++) G.faiscas.push({ x, y, vx: entre(-160, 160), vy: entre(-160, 80), t: 0, v: entre(0.12, 0.28), c }); }
 function derruba(o, por) {
@@ -1904,6 +1905,8 @@ function efeitos(dt) {
   for (const s of G.sangue) s.t += dt;
   for (const p of G.pegadas) p.t += dt;
   for (const z of G.zzz) z.t += dt;
+  for (const a of G.aneis) a.t += dt;
+  G.aneis = G.aneis.filter(a => a.t < a.v);
   G.zzz = G.zzz.filter(z => z.t < 2.4);
   while (G.pegadas.length && G.pegadas[0].t > 70) G.pegadas.shift();
   if (G.sangue.length && G.sangue[0].t > 40) G.sangue.shift();
@@ -1966,7 +1969,13 @@ function desenhaPessoa(p) {
   const F = FOLHA[p.folha], q = quadroDe(p), col = F.col[q] ?? 0;
   const img = folhaComRoupa(p.folha, p.roupa || (p.corpo ? trocasDaRoupa(p.corpo) : {}));
   sombra(p.x, p.y - 1, p.caido ? 40 : 22, 7);
-  if (p.estado === 'rola' && p.ifr > 0) g.globalAlpha = 0.8;
+  if (p.estado === 'rola' && p.ifr > 0) {
+    p.ecos = p.ecos || [];
+    if (!p.ecos.length || Math.hypot(p.ecos[p.ecos.length - 1].x - p.x, p.ecos[p.ecos.length - 1].y - p.y) > 26) p.ecos.push({ x: p.x, y: p.y, q, linha: p.caido ? 0 : p.dir });
+    if (p.ecos.length > 3) p.ecos.shift();
+    p.ecos.forEach((e2, i) => { g.globalAlpha = 0.18 + i * 0.1; g.drawImage(img, F.col[e2.q] * F.fw, e2.linha * F.fh, F.fw, F.fh, Math.round(e2.x) - F.ox, Math.round(e2.y) - F.oy, F.fw, F.fh); });
+    g.globalAlpha = 0.8;
+  } else if (p.ecos) p.ecos = null;
   if ((p.estado === 'dano' || p.estado === 'atordoado') && p.acao && p.acao.t < 0.07) g.filter = 'brightness(2.2)';
   const linha = p.caido ? 0 : p.dir, bob = p.agachado && p.anda ? (Math.floor(p.ph * 2) % 2) : 0;
   const x = Math.round(p.x), y = Math.round(p.y) - bob;
@@ -2085,6 +2094,12 @@ function desenha() {
       g.beginPath(); g.moveTo(Math.round(a.x), Math.round(a.y)); g.lineTo(Math.round(b.x), Math.round(b.y)); g.stroke();
     }
     g.lineCap = 'butt';
+  }
+  g.globalAlpha = 1;
+  for (const a of G.aneis) {   // anel de impacto que se abre (aparo, guarda quebrada, crítico)
+    const k = a.t / a.v, r = a.raio * (0.3 + k * 0.9);
+    g.globalAlpha = (1 - k) * 0.9; g.strokeStyle = a.cor; g.lineWidth = Math.max(1, Math.round(4 * (1 - k)));
+    g.beginPath(); g.ellipse(Math.round(a.x), Math.round(a.y), r, r * 0.62, 0, 0, 6.283); g.stroke();
   }
   g.globalAlpha = 1;
   for (const z of G.zzz) {   // um "z" pequeno subindo de quem ronca
