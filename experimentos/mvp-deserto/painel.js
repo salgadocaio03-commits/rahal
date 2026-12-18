@@ -2,8 +2,8 @@
 // a carga e a defesa), Inventário (mochila em grade no estilo Kenshi, com o equipamento ao lado e, na loja, a grade do
 // vendedor para comprar e vender arrastando), Mapa (com zoom), Diário e Controles.
 // Funciona no controle (cursor), no teclado e no mouse (clicar pega e solta, botão direito usa).
-import { E, AP } from './entrada.js?v=3';
-import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, pesoTotal, cargaMax, defesa, arma, preco, precoVenda, novaGrade, trocaMochila } from './itens.js?v=3';
+import { E, AP } from './entrada.js?v=4';
+import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia } from './itens.js?v=4';
 
 const $ = id => document.getElementById(id);
 const ABAS = [['personagem', 'Personagem'], ['inventario', 'Inventário'], ['mapa', 'Mapa'], ['diario', 'Diário'], ['controles', 'Controles']];
@@ -108,13 +108,13 @@ function comercio(de, para, it) {
   if (!PN.loja || de === para) return true;
   const corpo = PN.ctx.corpo;
   if (de === 'loja' && para !== 'loja') {
-    const v = preco(it.id) * it.q;
+    const v = precoIt(it) * it.q;
     if (corpo.sucata < v) { aviso('Falta sucata.'); PN.ctx.som('nao'); return false; }
     corpo.sucata -= v; PN.ctx.som('moeda'); if (it.id === 'cantil') corpo.agua = 4; return true;
   }
   if (para === 'loja' && de !== 'loja') {
     if (ITENS[it.id].tipo === 'missao') { aviso('Isso não está à venda.'); return false; }
-    corpo.sucata += precoVenda(it.id) * it.q; PN.ctx.som('moeda'); return true;
+    corpo.sucata += precoVendaIt(it) * it.q; PN.ctx.som('moeda'); return true;
   }
   return true;
 }
@@ -137,7 +137,7 @@ function devolveMao() {
   if (m.de === 'eq' && !corpo.eq[m.slot]) { corpo.eq[m.slot] = m.it; PN.ctx.mudouRoupa(); }
   else if (m.de === 'loja' && PN.loja) PN.loja.grade.l.push({ it: m.it, x: m.ex, y: m.ey });
   else if (m.de === 'bolsa' && cabe(corpo.grade, m.it, m.ex, m.ey)) corpo.grade.l.push({ it: m.it, x: m.ex, y: m.ey });
-  else if (guarda(corpo.grade, m.it.id, m.it.q) > 0) PN.ctx.largaChao(m.it.id, m.it.q);
+  else if (guardaIt(corpo.grade, m.it) > 0) PN.ctx.largaChao(m.it.id, m.it.q, m.it);
   PN.mao = null;
 }
 // usar: comer, beber, enfaixar, vestir ou tirar; na loja, comprar ou vender de uma vez
@@ -147,23 +147,24 @@ function usaNoCursor() {
   if (c.area === 'eq') {
     const slot = SLOTS[c.y], it = corpo.eq[slot];
     if (!it || slot === 'mochila') return;
-    if (guarda(corpo.grade, it.id, 1) > 0) return aviso('Não cabe na mochila.');
+    if (guardaIt(corpo.grade, it) > 0) return aviso('Não cabe na mochila.');
     corpo.eq[slot] = null; PN.ctx.mudouRoupa(); PN.ctx.som('menu');
     return;
   }
   const g = grade(c.area), e = noLugar(g, c.x, c.y);
   if (!e) return;
   if (c.area === 'loja') {   // compra direto para a mochila
-    const v = preco(e.it.id);
+    const v = precoIt(e.it), unico = !ITENS[e.it.id].max || e.it.rar;
     if (corpo.sucata < v) { PN.ctx.som('nao'); return aviso('Falta sucata.'); }
-    if (guarda(corpo.grade, e.it.id, 1) > 0) return aviso('Não cabe na mochila.');
+    if (unico) { g.l.splice(g.l.indexOf(e), 1); if (guardaIt(corpo.grade, e.it) > 0) { g.l.push(e); return aviso('Não cabe na mochila.'); } }
+    else { if (guarda(corpo.grade, e.it.id, 1) > 0) return aviso('Não cabe na mochila.'); e.it.q--; if (e.it.q <= 0) g.l.splice(g.l.indexOf(e), 1); }
     corpo.sucata -= v; if (e.it.id === 'cantil') corpo.agua = 4;
-    e.it.q--; if (e.it.q <= 0) g.l.splice(g.l.indexOf(e), 1);
     PN.ctx.som('moeda'); return;
   }
   if (PN.loja && ITENS[e.it.id].tipo !== 'missao' && !['agua', 'comida', 'cura'].includes(ITENS[e.it.id].tipo)) {   // vende o que não é de comer
-    corpo.sucata += precoVenda(e.it.id); guarda(PN.loja.grade, e.it.id, 1);
-    e.it.q--; if (e.it.q <= 0) g.l.splice(g.l.indexOf(e), 1);
+    corpo.sucata += precoVendaIt(e.it);
+    if (!ITENS[e.it.id].max || e.it.rar) { g.l.splice(g.l.indexOf(e), 1); guardaIt(PN.loja.grade, e.it); }
+    else { guarda(PN.loja.grade, e.it.id, 1); e.it.q--; if (e.it.q <= 0) g.l.splice(g.l.indexOf(e), 1); }
     PN.ctx.som('moeda'); return;
   }
   const d = ITENS[e.it.id];
@@ -230,14 +231,15 @@ function abaPersonagem() {
       <tr><th>Sono</th><td>${palavra(eu.need.sono, ['Descansado', 'Cansado', 'Caindo de sono'])}</td></tr>
       <tr><th>Carga</th><td>${kg.toFixed(1)} de ${max} kg${kg > max ? ' · <b class="mal">pesado demais</b>' : kg > max * 0.75 ? ' · pesado' : ''}</td></tr>
       <tr><th>Sucata</th><td><img src="${ICONE.sucata.url}"> ${corpo.sucata}</td></tr>
-      <tr><th>Arma</th><td><b>${a.nome}</b><br><small>${golpes[a.classe]}</small></td></tr>
-      ${corpo.eq.arma2 ? `<tr><th>Segunda</th><td>${ITENS[corpo.eq.arma2.id].nome} <small>(troque no inventário)</small></td></tr>` : ''}
+      <tr><th>Arma</th><td><b style="color:${corpo.eq.arma1 ? corIt(corpo.eq.arma1) : 'inherit'}">${a.nome}</b>${a.rar ? ' <small>(' + RARIDADE[a.rar].nome + ')</small>' : ''}<br><small>${golpes[a.classe]}</small></td></tr>
+      ${corpo.eq.arma2 ? `<tr><th>Segunda</th><td>${nomeIt(corpo.eq.arma2)} <small>(troque no inventário)</small></td></tr>` : ''}
       <tr><th>Defesa</th><td>cabeça ${pct(defesa(corpo, 'cabeca'))} · tronco ${pct(defesa(corpo, 'tronco'))} · pernas ${pct(defesa(corpo, 'pernas'))} · pés ${pct(defesa(corpo, 'pes'))}</td></tr>
     </table></div>`;
 }
 function iconeItem(it, x, y, cel, extra = '') {
   const [w, h] = tam(it), d = ITENS[it.id], s = Math.min(w, h) * cel * 0.9;
-  return `<div class="item${extra}" style="left:${x * cel}px;top:${y * cel}px;width:${w * cel - 2}px;height:${h * cel - 2}px">` +
+  const borda = it.rar ? `;border-color:${corIt(it)};box-shadow:inset 0 0 6px ${corIt(it)}` : '';
+  return `<div class="item${extra}" style="left:${x * cel}px;top:${y * cel}px;width:${w * cel - 2}px;height:${h * cel - 2}px${borda}">` +
     `<img src="${(ICONE[it.id] || ICONE.sucata).url}" style="width:${s}px;height:${s}px">${d.max && it.q > 1 ? `<b>${it.q}</b>` : ''}</div>`;
 }
 function htmlGrade(area, g) {
@@ -258,7 +260,7 @@ function abaInventario() {
   const corpo = PN.ctx.corpo, kg = pesoTotal(corpo), max = cargaMax(corpo);
   const eq = SLOTS.map((s, i) => {
     const it = corpo.eq[s], cur = PN.cur.area === 'eq' && PN.cur.y === i;
-    return `<div class="slot${cur ? ' cur' : ''}" data-area="eq" data-y="${i}"><span>${SLOT_NOME[s]}</span>${it ? `<img src="${ICONE[it.id].url}"><em>${ITENS[it.id].nome}</em>` : '<em class="vazio">vazio</em>'}</div>`;
+    return `<div class="slot${cur ? ' cur' : ''}" data-area="eq" data-y="${i}"><span>${SLOT_NOME[s]}</span>${it ? `<img src="${ICONE[it.id].url}"><em style="color:${it.rar ? corIt(it) : 'inherit'}">${nomeIt(it)}</em>` : '<em class="vazio">vazio</em>'}</div>`;
   }).join('');
   // o item em foco: na mão, no cursor da grade ou no lugar do corpo
   let foco = PN.mao ? PN.mao.it : null;
@@ -266,13 +268,14 @@ function abaInventario() {
   else if (!foco) { const g = grade(PN.cur.area), e = g && noLugar(g, PN.cur.x, PN.cur.y); foco = e && e.it; }
   let det = '<p class="vazio">Nada aqui.</p>';
   if (foco) {
-    const d = ITENS[foco.id], linhas = [];
+    const d = foco.rar ? { ...ITENS[foco.id], ...armaDe(foco) } : ITENS[foco.id], linhas = [];
+    if (foco.rar || foco.ef) linhas.push(`<b style="color:${corIt(foco)}">${RARIDADE[foco.rar || 0].nome}</b>${foco.ef ? ' · <b style="color:' + EFEITOS[foco.ef].cor + '">' + EFEITOS[foco.ef].nome + '</b>' : ''}`);
     if (d.tipo === 'arma') linhas.push(`Dano ${'▮'.repeat(Math.round(d.dano * 20))} · ${d.vel >= 1.1 ? 'rápida' : d.vel < 0.85 ? 'lenta' : 'normal'} · alcance ${d.alc > 300 ? 'longo' : d.alc > 120 ? 'grande' : d.alc > 90 ? 'médio' : 'curto'}`);
     if (d.def) linhas.push('Defesa ' + pct(d.def) + (d.lento ? ' · pesa nos movimentos' : ''));
     if (d.sol) linhas.push('Protege do sol');
     if (d.gw) linhas.push(`Grade ${d.gw} × ${d.gh} · aguenta mais ${d.carga} kg`);
-    linhas.push(`${(d.kg * foco.q).toFixed(1)} kg · vale ${PN.loja && PN.cur.area === 'loja' ? preco(foco.id) + ' de sucata' : precoVenda(foco.id) + ' de sucata na venda'}`);
-    det = `<h3><img src="${ICONE[foco.id].url}"> ${d.nome}${foco.q > 1 ? ' ×' + foco.q : ''}</h3><p>${d.desc}</p><p class="num">${linhas.join('<br>')}</p>`;
+    linhas.push(`${(d.kg * foco.q).toFixed(1)} kg · vale ${PN.loja && PN.cur.area === 'loja' ? precoIt(foco) + ' de sucata' : precoVendaIt(foco) + ' de sucata na venda'}`);
+    det = `<h3 style="color:${foco.rar ? corIt(foco) : 'inherit'}"><img src="${ICONE[foco.id].url}"> ${nomeIt(foco)}${foco.q > 1 ? ' ×' + foco.q : ''}</h3><p>${descIt(foco)}</p><p class="num">${linhas.join('<br>')}</p>`;
   }
   const loja = PN.loja ? `<div class="col"><h4>${PN.loja.nome}</h4>${htmlGrade('loja', PN.loja.grade)}<p class="num">Arraste para a sua mochila para comprar.</p></div>` : '';
   return `<div class="inv">
@@ -289,8 +292,12 @@ function ligaMouseInventario() {
   });
 }
 // uma loja: grade com o estoque do dia
-export function novaLoja(nome, ids) {
+export function novaLoja(nome, ids, especial = false) {
   const g = novaGrade(8, 8);
   for (const id of ids) guarda(g, id, ITENS[id].max ? Math.min(ITENS[id].max, 10) : 1);
+  if (especial) {   // uma ou duas peças melhores por dia, mais caras
+    const armas = ids.filter(id => ITENS[id].tipo === 'arma');
+    for (let k = 0; k < 2; k++) { const it = sorteia(armas[Math.random() * armas.length | 0], 2); if (it.rar) guardaIt(g, it); }
+  }
   return { nome, grade: g };
 }

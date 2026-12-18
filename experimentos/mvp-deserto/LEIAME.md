@@ -23,8 +23,19 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
 - **Armas** (cada uma com desenho e golpes próprios): faca, espada e sabre (combo de três cortes e corte forte por cima),
   lança (estocadas de longe), porrete e maça (pancadas lentas que quebram a guarda) e arco (segure para puxar a corda e
   solte para atirar; precisa de flechas).
-- **Bandidos:** o de espada, o de porrete, o arqueiro (que se afasta e atira) e o **Brasa**, o chefe de maça, mais
-  forte e mais duro. Eles rodeiam, atacam em sequência, bloqueiam ou rolam para longe dos seus golpes e fogem quando
+- **Raridade e efeitos (como no Ilhéu):** armas Comuns, Incomuns (borda verde, mais dano), Raras (borda azul, mais
+  dano e um efeito) e Lendárias (borda dourada). Efeitos: sangria, veneno, fogo (rolar no chão apaga), gelo (deixa
+  lento) e raio (às vezes trava o alvo). Chefes sofrem metade. Bandidos às vezes carregam armas melhores, o Mestre Ruço
+  põe uma ou duas peças especiais por dia na armaria e dá para achar uma faca boa nos montes de sucata.
+- **Duas lendárias:** a **Brasa Viva** (a maça de fogo do Brasa, na primeira vez que você o revista) e a **Presa do
+  Rastejante** (uma lança envenenada escondida no meio da ossada, onde mora o bicho; a Dona Celeste conta a história).
+- **Pelas costas:** quem não te viu leva o golpe inteiro (três vezes mais forte). Agachado, dá para chegar bem perto
+  por trás sem ser notado.
+- **Chapéus e armas nas costas:** o lenço de cabeça, o chapéu de aba e o capacete de sucata aparecem no boneco, e a
+  arma guardada vai presa nas costas enquanto você anda.
+- **Bandidos:** o de espada, o de porrete, o arqueiro (que se afasta e atira) e o **Brasa**, o chefe de maça e
+  capacete. Ele chega com um cartaz com o nome; na metade da vida se enfurece (a maça pega fogo e ele bate mais
+  rápido). O último golpe da luta sai em câmera lenta. Eles rodeiam, atacam em sequência, bloqueiam ou rolam para longe dos seus golpes e fogem quando
   estão mal. Te veem menos de noite e com você agachado; mais se o seu lampião estiver aceso no escuro. Derrubado por
   eles, você acorda na trilha sem a sucata e sem comida (roubado). Bandido caído dá para revistar.
 - **Menu do personagem** (Tab ou Select), com abas: Personagem (o boneco girando com a roupa e a arma, e como está o
@@ -44,7 +55,8 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
   Celeste e o Brasa (do Mestre Ruço), anotadas no Diário.
 - **Dormir:** na esteira da cisterna (paga ou de graça depois da engrenagem) ou em qualquer lugar quando o sono
   apertar, com risco de ser roubado perto do acampamento. De manhã os montes voltam e os bandidos se levantam.
-- **Saves** com número de versão (`SAVE_V` e `MIGRA` em `salvar.js`; os saves antigos viram a mochila em grade),
+- **Saves** com número de versão (`SAVE_V` e `MIGRA` em `salvar.js`, hoje na versão 3, que guarda a raridade das
+  armas e as lendárias achadas; os saves antigos são convertidos),
   3 espaços, exportar e importar como texto. **Opções** com um interruptor para cada efeito e contador de fps.
 
 | | Teclado e mouse | Controle de Xbox |
@@ -75,6 +87,8 @@ Q e E trocam de aba (no controle: A pega, X usa, Y larga, RT gira, LB e RB troca
 - `itens.js`: itens, armas, roupas, mochilas, a grade e as lojas.
 - `entrada.js`, `som.js`, `salvar.js`: controles, sons feitos na hora, saves.
 - As armas na mão vêm de `experimentos/sprite-detalhado/armas/` (uma camada por arma, desenhada por cima do corpo).
+  `armas/extras.png` tem os chapéus e as armas nas costas, um desenho por direção, e `extras.json` diz onde fica a
+  cabeça e o meio das costas em cada quadro, para o jogo mover a peça junto.
 - `fazer_cenario.py`: monta no Blender as peças (pedras, sal, arbusto, sucata, poço, barril, caixote, ônibus,
   barraca, fogueira, lampião, cisterna, ossada, caixa de ferramentas, esteira) e converte em pixel art com o mesmo
   processo do andarilho. Grava `arte/<peça>.png` e `arte/cenario.json`.
@@ -86,6 +100,7 @@ Para gerar a arte de novo (uma hora ou mais na CPU):
 
     python3 experimentos/sprite-detalhado/fazer_sprite.py --grande
     python3 experimentos/sprite-detalhado/fazer_sprite.py --armas --grande
+    python3 experimentos/sprite-detalhado/fazer_sprite.py --extras
     python3 experimentos/sprite-detalhado/fazer_sprite.py --paleta=experimentos/mvp-deserto/arte/cores_bandido.json --saida=experimentos/mvp-deserto/arte/bandido
     python3 experimentos/sprite-detalhado/fazer_sprite.py --paleta=experimentos/mvp-deserto/arte/cores_zuleica.json --colunas=parado,passo1,passo2,passo3,passo4,passo5,passo6,passo7,passo8 --saida=experimentos/mvp-deserto/arte/zuleica
     python3 experimentos/sprite-detalhado/fazer_sprite.py --paleta=experimentos/mvp-deserto/arte/cores_celeste.json --colunas=parado,passo1,passo2,passo3,passo4,passo5,passo6,passo7,passo8 --saida=experimentos/mvp-deserto/arte/celeste

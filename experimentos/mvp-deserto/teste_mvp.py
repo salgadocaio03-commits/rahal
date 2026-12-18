@@ -229,15 +229,20 @@ with sync_playwright() as p:
             break
     ok(luta, 'os golpes ferem os bandidos')
     ok(e("__mvp.bandidos.every(b=>b.caido)"), 'dá para derrubar os quatro bandidos, o Brasa também')
-    ok(e("__mvp.G.q.chefe") in (0, 2) or True, 'o Brasa caído')
+    ok(e("__mvp.bandidos[3].furia"), 'na metade da vida o Brasa se enfurece (maça em fogo)')
+    ok(e("__mvp.G.lendas.brasaViva") == None, 'a lendária do Brasa ainda não saiu')
+    e("__mvp.bandidos.slice(0,3).forEach(b=>{b.x+=600})")   # os outros caídos longe, para revistar só o Brasa
     bb = e("[__mvp.bandidos[3].x, __mvp.bandidos[3].y]")
     vai(bb[0] + 20, bb[1] + 50)
     ok(dica().startswith('Revistar'), 'perto do caído aparece "Revistar"')
     s0 = e("__mvp.eu.corpo.sucata"); tecla('KeyE', 300)
     ok(e("__mvp.eu.corpo.sucata") > s0, 'revistar o Brasa dá sucata')
+    ok(e("__mvp.G.lendas.brasaViva === 1 && (__mvp.eu.corpo.grade.l.some(x=>x.it.lend==='brasaViva') || __mvp.G.noChao.some(c=>c.it && c.it.lend==='brasaViva'))"),
+       'revistar o Brasa dá a lendária Brasa Viva')
     cx = e("[__mvp.M.caixaF.x, __mvp.M.caixaF.y]")
     vai(cx[0], cx[1] + 40); tecla('KeyE', 300)
     ok(e("__mvp.tem(__mvp.eu.corpo,'ferramentas')"), 'pegar a caixa de ferramentas no acampamento')
+    e("__mvp.G.min = 12*60")
     vai(e("__mvp.zuleica.x"), e("__mvp.zuleica.y") + 70)
     tecla('KeyE', 300); fala_ate_menu(); escolhe('Devolver a caixa de ferramentas'); fala_ate_menu()
     ok(e("__mvp.tem(__mvp.eu.corpo,'lampiao') && __mvp.G.q.ferr===2"), 'devolver a caixa dá o lampião')
@@ -255,6 +260,50 @@ with sync_playwright() as p:
         escolhe('Contar do Brasa'); fala_ate_menu()
     ok(e("__mvp.G.q.chefe") == 3 and e("__mvp.eu.corpo.sucata") >= s0 + 25, 'contar do Brasa rende vinte e cinco de sucata')
     fecha_tudo()
+
+    # ---------- raridade, efeitos, pelas costas, lendária escondida ----------
+    it = e("(()=>{const it=__mvp.novoItem('sabre',1,{rar:2,ef:'gelo'}); return [__mvp.nomeIt(it)]})()")[0]
+    ok(it == 'Sabre gelado', 'arma rara com efeito ganha nome próprio (%s)' % it)
+    raros = e("(()=>{let n=0; for(let i=0;i<400;i++){ if(__mvp.sorteia('espada',1).rar) n++ } return n})()")
+    ok(20 < raros < 160, 'bandido às vezes tem arma incomum ou rara (%d em 400)' % raros)
+    e("(()=>{const m=__mvp,b=m.bandidos[0]; Object.assign(b,{caido:false,vida:1,ia:'luta',estado:'atordoado',acao:{t:0,dur:9},st:{},bloqueando:false,ifr:0}); b.x=m.eu.x+70; b.y=m.eu.y; m.eu.ang=Math.atan2(70,0); m.eu.trava=b; m.eu.estado='livre'; m.eu.acao=null;"
+      " m.eu.corpo.eq.arma1=m.novoItem('sabre',1,{rar:2,ef:'gelo'}); m.bandidos.slice(1).forEach(o=>{o.caido=true}); window.__b0=b;})()")
+    vai(e("__b0.x") - 70, e("__b0.y"))
+    e("__mvp.eu.ang=Math.atan2(70,0); __mvp.comecaGolpe(__mvp.eu,'leve',0)"); esp(500)
+    ok(e("!!(__b0.st && __b0.st.gelo)"), 'o sabre gelado deixa o bandido lento')
+    e("__b0.vida=1; __b0.st={}; __b0.estado='atordoado'; __b0.acao={t:0,dur:9}; __mvp.eu.corpo.eq.arma1=__mvp.novaLendaria('brasaViva'); __mvp.eu.estado='livre'; __mvp.eu.acao=null; __mvp.eu.ang=Math.atan2(70,0); __mvp.comecaGolpe(__mvp.eu,'leve',0)")
+    esp(700); v1 = e("__b0.vida"); esp(1200)
+    ok(e("!!(__b0.st && __b0.st.fogo)") or e("__b0.vida") < v1, 'a Brasa Viva põe fogo, que vai queimando')
+    ok(e("__b0.vida") < v1, 'o fogo tira vida sem novo golpe')
+    pg.screenshot(path=os.path.join(FOTOS, 'fogo.png'))
+    # pelas costas: o bandido de ronda, de costas, sem te ver
+    e("(()=>{const m=__mvp,b=__b0; m.bandidos.forEach(o=>{if(o!==b){o.caido=true}}); b.x=b.casa.x; b.y=b.casa.y; Object.assign(b,{vida:1,ia:'ronda',estado:'livre',acao:null,st:{},espera:9,bloqueando:false,blTempo:0,vx:0,vy:0,alvo:{x:b.x,y:b.y}}); b.ang=Math.PI; b.dir=4;"
+      " m.eu.corpo.eq.arma1=m.novoItem('espada'); m.eu.trava=null; m.eu.estado='livre'; m.eu.acao=null; m.eu.agachado=true; m.eu.x=b.x; m.eu.y=b.y+50; m.eu.vx=m.eu.vy=0; m.eu.ang=Math.PI; m.cam.x=b.x-480; m.cam.y=b.y-310;})()")
+    esp(100)
+    print('   antes do golpe pelas costas:', e("[__b0.ia, __mvp.eu.agachado, Math.round(__b0.y-__mvp.eu.y), __mvp.eu.estado, !!__mvp.G.evento, __mvp.G.min/60]"))
+    e("__mvp.eu.ang=Math.PI; __mvp.comecaGolpe(__mvp.eu,'leve',0)"); esp(500)
+    ok(e("__b0.vida") < 0.62, 'golpe pelas costas em quem não te viu entra inteiro (%.2f)' % e("__b0.vida"))
+    if e("__b0.vida") >= 0.62: print('   diag costas:', e("[__b0.ia, __b0.ang, __b0.estado, __mvp.eu.estado, Math.round(__b0.y-__mvp.eu.y)]"))
+    e("__mvp.bandidos.forEach(b=>{b.caido=false; b.vida=1; b.ia='ronda'; b.st={}; b.x=b.casa.x; b.y=b.casa.y}); __mvp.eu.agachado=false")
+    # a Presa do Rastejante, no meio da ossada
+    pr = e("(()=>{const c=__mvp.G.noChao.find(c=>c.it && c.it.lend==='presa'); return c ? [c.x,c.y] : null})()")
+    ok(pr is not None, 'a lança lendária está escondida na ossada')
+    if pr:
+        e("__mvp.BICHO.estado='dorme'")
+        e("__mvp.eu.corpo.grade.l = __mvp.eu.corpo.grade.l.filter(x=>x.it.id==='cantil')")
+        vai(pr[0], pr[1] + 40)
+        print('   dica na ossada:', dica())
+        tecla('KeyE', 400)
+        ok(e("__mvp.G.lendas.presa") == 1, 'pegar a Presa do Rastejante')
+        e("__mvp.eu.corpo.eq.cabeca=__mvp.novoItem('capacete'); __mvp.eu.corpo.eq.arma1=__mvp.novoItem('espada'); __mvp.eu.corpo.eq.arma2=null")
+        vai(1600, 2000); pg.keyboard.down('KeyS'); esp(500); pg.keyboard.up('KeyS'); esp(200)
+        pg.screenshot(path=os.path.join(FOTOS, 'capacete_espada.png'))
+        e("__mvp.eu.corpo.eq.cabeca=__mvp.novoItem('chapeu')"); pg.keyboard.down('KeyD'); esp(500); pg.keyboard.up('KeyD'); esp(100)
+        pg.screenshot(path=os.path.join(FOTOS, 'chapeu.png'))
+        e("__mvp.abrePainel('inventario')"); esp(300)
+        e("__mvp.guardaIt(__mvp.eu.corpo.grade, __mvp.novoItem('sabre',1,{rar:2,ef:'gelo'}))"); e("__mvp.abrePainel('inventario')"); esp(300)
+        pg.screenshot(path=os.path.join(FOTOS, 'raras.png'))
+        tecla('Escape', 300)
 
     # ---------- arco ----------
     e("__mvp.eu.corpo.eq.arma1 = __mvp.novoItem('arco'); __mvp.guarda(__mvp.eu.corpo.grade, 'flecha', 10)")
@@ -334,13 +383,16 @@ with sync_playwright() as p:
     ok(e("__mvp.eu.estado") == 'rola', 'um toque no B rola')
     esp(700)
 
-    # ---------- saves (versão 2) e conversão da versão 1 ----------
+    # ---------- saves (versão 3) e conversão da versão 1 ----------
+    e("__mvp.eu.corpo.eq.arma1 = __mvp.novaLendaria('presa'); __mvp.guardaIt(__mvp.eu.corpo.grade, __mvp.novoItem('faca',1,{rar:1}))")
     tecla('Escape', 300); escolhe('Salvar'); escolhe('Espaço 1')
     d = e("JSON.parse(localStorage.getItem('rahal-mvp-espaco1'))")
-    ok(d and d['v'] == 2 and 'grade' in d['eu']['corpo'], 'salvar grava a versão 2, com a mochila em grade')
+    ok(d and d['v'] == 3 and 'grade' in d['eu']['corpo'], 'salvar grava a versão 3, com a mochila em grade')
     xs = e("__mvp.eu.x"); e("__mvp.eu.x += 400; __mvp.eu.corpo.sucata = 99")
     tecla('Escape', 300); escolhe('Carregar'); escolhe('Espaço 1')
     ok(abs(e("__mvp.eu.x") - xs) < 2 and e("__mvp.eu.corpo.sucata") != 99, 'carregar volta tudo como estava')
+    ok(e("__mvp.eu.corpo.eq.arma1.lend === 'presa' && __mvp.eu.corpo.eq.arma1.rar === 3"), 'a arma lendária volta com o save')
+    ok(e("__mvp.eu.corpo.grade.l.some(x=>x.it.id==='faca' && x.it.rar===1)"), 'a raridade das armas na mochila volta com o save')
     v1 = {'v': 1, 'min': 600, 'dia': 2, 'amanheceu': 2, 'q': {'cantil': 2, 'ferr': 1, 'eng': 0}, 'tentEng': 0, 'esteiraGratis': False, 'caixaPega': False,
           'conversa': {'zuleica': 0, 'celeste': 0}, 'visto': '0' * 330, 'eu': {'x': 1500, 'y': 1600, 'dir': 0, 'vida': 1, 'sangra': 0,
           'need': {'fome': 0.2, 'sede': 0.2, 'sono': 0.2}, 'mochila': {'itens': {'faca': 1, 'cantil': 1, 'pao': 2, 'trapos': 3}, 'agua': 2, 'sucata': 9, 'lampiaoAceso': False}},

@@ -21,8 +21,9 @@ export const ITENS = {
     desc: 'Segure o golpe para puxar a corda e solte para atirar. Precisa de flechas.' },
   flecha: { nome: 'Flechas', tipo: 'municao', w: 1, h: 2, kg: 0.04, val: 0.5, max: 20, desc: 'Ponta de chapa, pena de urubu. Dá para recolher depois.' },
   // roupas: def = quanto do golpe segura naquela parte; cor = como fica no desenho
-  lenco: { nome: 'Lenço', tipo: 'roupa', slot: 'cabeca', w: 1, h: 1, kg: 0.1, val: 3, def: 0.03, sol: 0.25, desc: 'Protege do sol: a sede sobe mais devagar.' },
-  chapeu: { nome: 'Chapéu de palha', tipo: 'roupa', slot: 'cabeca', w: 2, h: 2, kg: 0.3, val: 6, def: 0.04, sol: 0.4, desc: 'Sombra boa. A sede sobe bem mais devagar no sol.' },
+  lenco: { nome: 'Lenço de cabeça', tipo: 'roupa', slot: 'cabeca', w: 1, h: 1, kg: 0.1, val: 3, def: 0.03, sol: 0.25, desc: 'Enrolado na cabeça, protege do sol: a sede sobe mais devagar.' },
+  chapeu: { nome: 'Chapéu de aba', tipo: 'roupa', slot: 'cabeca', w: 2, h: 2, kg: 0.3, val: 6, def: 0.04, sol: 0.4, desc: 'Sombra boa. A sede sobe bem mais devagar no sol.' },
+  capacete: { nome: 'Capacete de sucata', tipo: 'roupa', slot: 'cabeca', w: 2, h: 2, kg: 1.8, val: 16, def: 0.3, sol: -0.1, desc: 'Uma panela velha com borda rebitada. Segura pancada na cabeça, mas esquenta.' },
   colete: { nome: 'Colete de couro', tipo: 'roupa', slot: 'tronco', w: 2, h: 2, kg: 2.0, val: 14, def: 0.16, cor: '#7a5032', desc: 'Couro grosso. Segura corte e pancada leve.' },
   jaqueta: { nome: 'Jaqueta de lona', tipo: 'roupa', slot: 'tronco', w: 2, h: 2, kg: 1.2, val: 9, def: 0.1, cor: '#5c6a58', sol: 0.1, desc: 'Leve e fresca. Protege pouco.' },
   placas: { nome: 'Peitoral de chapas', tipo: 'roupa', slot: 'tronco', w: 2, h: 3, kg: 6.0, val: 34, def: 0.32, cor: '#8a8c88', lento: 0.06, desc: 'Chapas de ferro velho rebitadas. Pesado e quente.' },
@@ -43,6 +44,49 @@ export const ITENS = {
   ferramentas: { nome: 'Caixa de ferramentas', tipo: 'missao', w: 2, h: 2, kg: 3, val: 0, desc: 'A caixa vermelha da Zuleica. Pesa.' },
   engrenagem: { nome: 'Engrenagem boa', tipo: 'missao', w: 1, h: 1, kg: 0.5, val: 0, desc: 'Inteira, sem dente quebrado. A Dona Celeste precisa de uma.' },
 };
+// ---------- raridade e efeitos (como no Ilhéu) ----------
+// rar: 0 comum, 1 incomum (+10% de dano), 2 rara (+20% e um efeito), 3 lendária (+35%, efeito e nome próprio)
+export const RARIDADE = [
+  { nome: 'Comum', cor: '#a09a8c', mul: 1, val: 1 },
+  { nome: 'Incomum', cor: '#78b45e', mul: 1.1, val: 1.6 },
+  { nome: 'Rara', cor: '#5a96d6', mul: 1.2, val: 2.6 },
+  { nome: 'Lendária', cor: '#e8a83a', mul: 1.35, val: 5 },
+];
+// efeitos: o que o golpe faz além do dano (chefes recebem metade e não congelam)
+export const EFEITOS = {
+  sangue: { nome: 'Sangria', de: 'sangrento', cor: '#c8382c', desc: 'Abre cortes fundos: o alvo sangra muito mais.' },
+  veneno: { nome: 'Veneno', de: 'envenenado', cor: '#86c23c', desc: 'O alvo perde vida aos poucos por um tempo.' },
+  fogo: { nome: 'Fogo', de: 'em brasa', cor: '#f08a2a', desc: 'Queima: tira vida enquanto o fogo dura.' },
+  gelo: { nome: 'Gelo', de: 'gelado', cor: '#9ad6f2', desc: 'Deixa o alvo lento por um tempo.' },
+  raio: { nome: 'Raio', de: 'de raio', cor: '#f4e45a', desc: 'Às vezes trava o alvo por um instante e tira o equilíbrio.' },
+};
+export const LENDARIAS = {
+  brasaViva: { base: 'maca', nome: 'Brasa Viva', ef: 'fogo', desc: 'A maça do Brasa, com carvão aceso preso nos cravos. Ainda está quente.' },
+  presa: { base: 'lanca', nome: 'Presa do Rastejante', ef: 'veneno', desc: 'Um dente da ossada amarrado numa haste. O veneno do bicho nunca secou.' },
+};
+export const novaLendaria = k => novoItem(LENDARIAS[k].base, 1, { rar: 3, ef: LENDARIAS[k].ef, lend: k });
+// sorteio de raridade: sorte 0 (comum), 1 (bandido), 2 (chefe ou baú escondido)
+export function sorteia(id, sorte = 1) {
+  const d = ITENS[id];
+  if (d.tipo !== 'arma' || d.classe === 'arco' && sorte < 2) return novoItem(id);
+  const r = Math.random(), rar = r < [0, 0.04, 0.14][sorte] ? 2 : r < [0, 0.22, 0.6][sorte] ? 1 : 0;
+  const efs = Object.keys(EFEITOS);
+  return novoItem(id, 1, rar >= 2 ? { rar, ef: efs[Math.random() * efs.length | 0] } : rar ? { rar } : {});
+}
+export function nomeIt(it) {
+  if (!it) return '';
+  if (it.lend) return LENDARIAS[it.lend].nome;
+  const n = ITENS[it.id].nome;
+  return it.ef ? n + ' ' + EFEITOS[it.ef].de : n;
+}
+export const corIt = it => RARIDADE[(it && it.rar) || 0].cor;
+export const descIt = it => (it.lend ? LENDARIAS[it.lend].desc : ITENS[it.id].desc) + (it.ef ? ' ' + EFEITOS[it.ef].desc : '');
+export const precoIt = it => Math.ceil(ITENS[it.id].val * RARIDADE[it.rar || 0].val);
+export const precoVendaIt = it => Math.max(ITENS[it.id].val > 0 ? 1 : 0, Math.floor(precoIt(it) * 0.5));
+// para o save: item comum vira só o nome; com raridade, vira um objeto
+export const serIt = it => (it.rar || it.ef || it.lend ? { id: it.id, rar: it.rar || 0, ef: it.ef || null, lend: it.lend || null } : it.id);
+export const desIt = x => (typeof x === 'string' ? novoItem(x) : novoItem(x.id, 1, { rar: x.rar || 0, ...(x.ef ? { ef: x.ef } : {}), ...(x.lend ? { lend: x.lend } : {}) }));
+
 export const SLOTS = ['arma1', 'arma2', 'cabeca', 'tronco', 'pernas', 'pes', 'mochila'];
 export const SLOT_NOME = { arma1: 'Mão', arma2: 'Segunda arma', cabeca: 'Cabeça', tronco: 'Tronco', pernas: 'Pernas', pes: 'Pés', mochila: 'Mochila' };
 
@@ -50,14 +94,14 @@ export const SLOT_NOME = { arma1: 'Mão', arma2: 'Segunda arma', cabeca: 'Cabeç
 export const LOJAS = {
   zuleica: { nome: 'Ônibus do Posto 7', vende: ['pao', 'trapos', 'cantil', 'lampiao', 'flecha', 'lenco', 'jaqueta', 'mochLona', 'faca'] },
   celeste: { nome: 'Barraca da Cisterna', vende: ['tamaras', 'pao', 'carne', 'trapos', 'chapeu'] },
-  ferrugem: { nome: 'Armaria da Ferrugem', vende: ['espada', 'sabre', 'lanca', 'maca', 'arco', 'flecha', 'colete', 'placas', 'calca', 'grevas', 'botas', 'mochCouro'] },
+  ferrugem: { nome: 'Armaria da Ferrugem', vende: ['espada', 'sabre', 'lanca', 'maca', 'arco', 'flecha', 'colete', 'placas', 'calca', 'grevas', 'botas', 'capacete', 'mochCouro'], especial: true },
 };
 export const preco = id => Math.ceil(ITENS[id].val * (ITENS[id].max ? 1 : 1));
 export const precoVenda = id => Math.max(ITENS[id].val > 0 ? 1 : 0, Math.floor(ITENS[id].val * 0.5));
 
 // ---------- grade ----------
 let proxId = 1;
-export const novoItem = (id, q = 1) => ({ uid: proxId++, id, q, gira: false });
+export const novoItem = (id, q = 1, extra = {}) => ({ uid: proxId++, id, q, gira: false, ...extra });
 export const tam = it => { const d = ITENS[it.id]; return it.gira ? [d.h, d.w] : [d.w, d.h]; };
 export const novaGrade = (gw, gh) => ({ gw, gh, l: [] });   // l: [{it, x, y}]
 export function noLugar(gr, x, y) { return gr.l.find(e => { const [w, h] = tam(e.it); return x >= e.x && x < e.x + w && y >= e.y && y < e.y + h; }); }
@@ -83,6 +127,14 @@ export function guarda(gr, id, q = 1) {
     if (!p) return q;
     gr.l.push({ it, x: p[0], y: p[1] }); q -= it.q;
   }
+  return 0;
+}
+// guarda um item que já existe (mantém raridade e efeito); devolve quanto não coube
+export function guardaIt(gr, it) {
+  if (ITENS[it.id].max && !it.rar) return guarda(gr, it.id, it.q);
+  const p = lugarLivre(gr, it);
+  if (!p) return it.q;
+  gr.l.push({ it, x: p[0], y: p[1] });
   return 0;
 }
 export const conta = (gr, id) => gr.l.reduce((s, e) => s + (e.it.id === id ? e.it.q : 0), 0);
@@ -112,7 +164,12 @@ export function novoCorpo() {
 export const tem = (c, id) => conta(c.grade, id) > 0 || Object.values(c.eq).some(it => it && it.id === id);
 export const pesoTotal = c => pesoGrade(c.grade) + Object.values(c.eq).reduce((s, it) => s + (it ? ITENS[it.id].kg : 0), 0);
 export const cargaMax = c => 10 + (c.eq.mochila ? ITENS[c.eq.mochila.id].carga : 6);
-export const arma = c => (c.eq.arma1 ? ITENS[c.eq.arma1.id] : { nome: 'Mãos', classe: 'lamina', dano: 0.06, vel: 1.25, alc: 62, arco: 0.4, fol: 0.07, eq: 0.06 });
+export const arma = c => (c.eq.arma1 ? armaDe(c.eq.arma1) : { nome: 'Mãos', classe: 'lamina', dano: 0.06, vel: 1.25, alc: 62, arco: 0.4, fol: 0.07, eq: 0.06 });
+// a arma com a raridade: mais dano e o efeito
+export function armaDe(it) {
+  const d = ITENS[it.id], r = RARIDADE[it.rar || 0];
+  return { ...d, nome: nomeIt(it), dano: d.dano * r.mul, ef: it.ef || null, rar: it.rar || 0 };
+}
 export const armaId = c => (c.eq.arma1 ? c.eq.arma1.id : null);
 export const defesa = (c, parte) => { const it = c.eq[parte]; return it ? ITENS[it.id].def || 0 : 0; };
 export const solDe = c => ['cabeca', 'tronco'].reduce((s, k) => s + (c.eq[k] ? ITENS[c.eq[k].id].sol || 0 : 0), 0);
@@ -150,6 +207,7 @@ const DESENHOS = {
   flecha: ['............mm..', '...........mMm..', '..........dm....', '.........d......', '........d.......', '.......d........', '......d.........', '.....d..........', '..wwd...........', '..ww............', '.w..............'],
   lenco: ['................', '..rrrrrrrrrr....', '.rRRRRRRRRRRr...', '.rRRRRRRRRRRr...', '..rRRRRRRRRr....', '...rRRRRRRr.....', '....rRRRRr......', '.....rRRr.......', '......rr........'],
   chapeu: ['................', '.....bbbbbb.....', '....bBBBBBBb....', '....bBBBBBBb....', '....dddddddd....', '.bbbBBBBBBBBbbb.', 'bBBBBBBBBBBBBBBb', '.bbbbbbbbbbbbbb.'],
+  capacete: ['................', '.......mm.......', '.....oOOOOo.....', '....oOOOOOOo....', '...oOOOmOOOOo...', '...oOOOOOOOOo...', '...oOOOOOmOOo...', '..mmmmmmmmmmmm..', '..mMMMMMMMMMMm..', '...k........k...'],
   colete: ['...cc....cc.....', '..cCCc..cCCc....', '.cCCCCccCCCCc...', '.cCCCCCCCCCCc...', '.cCCCmCCmCCCc...', '.cCCCCCCCCCCc...', '.cCCCmCCmCCCc...', '.cCCCCCCCCCCc...', '.cccccccccccc...'],
   jaqueta: ['..ss......ss....', '.sSSs....sSSs...', 'sSSSSssssSSSSs..', 'sSSSSSSSSSSSSs..', 'sSs.sSSSSs.sSs..', 'sSs.sSSSSs.sSs..', 'sSs.sSSSSs.sSs..', 'sss.sSSSSs.sss..', '....ssssss......'],
   placas: ['...mm....mm.....', '..mMMm..mMMm....', '.mMMMMmmMMMMm...', '.mMMMtMMtMMMm...', '.mmmmmmmmmmmm...', '.mMMMtMMtMMMm...', '.mMMMMMMMMMMm...', '.mmmmmmmmmmmm...', '..mMMMMMMMMm....'],

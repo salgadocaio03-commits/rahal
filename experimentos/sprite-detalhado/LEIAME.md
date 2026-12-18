@@ -21,6 +21,9 @@ Não faz parte do jogo. Testa até onde dá para ir em detalhe com um modelo 3D 
   pés em (80, 172). `folha.json` guarda isso, com o nome de cada coluna e os 5 tons de cada cor (para trocar a cor
   da roupa no jogo).
 - `armas/<arma>.png` e `armas/armas.json`: as camadas das armas, em quadros de 300×260 com os pés em (150, 202).
+- `armas/extras.png` e `armas/extras.json` (`--extras`, uns 6 minutos): o lenço de cabeça, o chapéu e o capacete, e as
+  armas presas nas costas, renderizados uma vez por direção (o cabelo some para não furar o chapéu). O json guarda, para
+  cada direção e cada quadro, onde ficam a cabeça e o meio das costas, para o jogo mover a peça junto com o corpo.
 - `render_*.png`: o render 3D antes do pós-processo, parado, em cada direção.
 - `index.html`: dá para andar com ele (teclado, controle de Xbox ou clique do mouse), ver as 8 direções e o
   antes e depois.

@@ -24,6 +24,12 @@
   .botao.pad { border-radius: 50%; width: 30px; min-width: 0; padding: 0; background: #e2b33a; color: #2a1c12; }
   #aviso { position: absolute; left: 50%; top: 6%; transform: translateX(-50%); font-size: 21px; padding: 8px 16px; opacity: 0; transition: opacity .4s; max-width: 80%; pointer-events: none; }
   #aviso.on { opacity: 1; }
+  #cartaz { position: absolute; left: 0; right: 0; top: 30%; text-align: center; pointer-events: none; opacity: 0; }
+  #cartaz.on { animation: cartaz 3.2s ease forwards; }
+  #cartaz b { display: block; font-family: 'Pixelify Sans', monospace; font-size: 58px; color: #f4d48a; letter-spacing: 3px; text-shadow: 3px 3px 0 #2a140a, 0 0 18px rgba(240,138,42,.6); }
+  #cartaz span { display: block; font-size: 22px; color: #e8dcc0; text-shadow: 2px 2px 0 #1c0e06; margin-top: 4px; }
+  #cartaz::before, #cartaz::after { content: ''; display: block; height: 2px; width: 40%; margin: 10px auto; background: linear-gradient(90deg, transparent, #c87a34, transparent); }
+  @keyframes cartaz { 0% { opacity: 0; transform: scale(1.08); } 12% { opacity: 1; transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; } }
   #fala { position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%); width: min(78%, 820px); display: none; font-size: 23px; line-height: 1.4; text-align: left; }
   #fala.on { display: block; }
   #fala b { color: #e2b33a; display: block; margin-bottom: 4px; }
@@ -109,6 +115,7 @@
   <canvas id="tela"></canvas>
   <div id="dica" class="caixa"><span id="dicaBotao" class="botao">E</span><span id="dicaTexto"></span></div>
   <div id="aviso" class="caixa"></div>
+  <div id="cartaz"><b id="cartazTitulo"></b><span id="cartazSub"></span></div>
   <div id="fala" class="caixa"><b id="falaQuem"></b><span id="falaTexto"></span><span class="seguir"><span id="falaBotao" class="botao">E</span>seguir</span></div>
   <div id="escuro"></div>
   <div id="inicio" class="tela on">
@@ -133,6 +140,6 @@
   </div>
   <div id="fps"></div>
 </div>
-<script type="module" src="jogo.js?v=3"></script>
+<script type="module" src="jogo.js?v=4"></script>
 </body>
 </html>
