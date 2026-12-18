@@ -4,12 +4,12 @@
 // Mochila em grade no estilo Kenshi, roupas que mudam o desenho, armas que aparecem na mão, menu do personagem,
 // zoom em níveis inteiros, dia e noite, fome, sede e sono, bandidos, o Rastejante, moradores, tarefas e saves.
 // Controle de Xbox, teclado e mouse. Nenhum número na tela durante o jogo (só nos menus e no fps, F3).
-import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=10';
-import { ligaSom, som as somBase, ambiente, musica, lado, estadoMusica } from './som.js?v=10';
-import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=10';
-import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=10';
-import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=10';
-import * as SAVE from './salvar.js?v=10';
+import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=11';
+import { ligaSom, som as somBase, ambiente, musica, lado, estadoMusica } from './som.js?v=11';
+import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=11';
+import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=11';
+import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=11';
+import * as SAVE from './salvar.js?v=11';
 
 const $ = id => document.getElementById(id);
 const DEV = location.hash.includes('dev');
@@ -22,9 +22,9 @@ const som = new Proxy(somBase, { get: (o, k) => k === 'em' ? x => { lado(camRef 
 // ---------- arte ----------
 async function carrega(src) { const i = new Image(); i.src = src; await i.decode(); return i; }
 const FOLHAS = { andarilho: '../sprite-detalhado/folha', zuleica: 'arte/zuleica', celeste: 'arte/celeste', bandido: 'arte/bandido', calango: 'arte/calango' };
-const cen = await fetch('arte/cenario.json?v=10').then(r => r.json());
-const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=10').then(r => r.json());
-const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=10').then(r => r.json());
+const cen = await fetch('arte/cenario.json?v=11').then(r => r.json());
+const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=11').then(r => r.json());
+const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=11').then(r => r.json());
 const IMG = {}, FOLHA = {}, ARMA_IMG = {};
 // passada: quanto o pé apoiado anda na tela a cada quadro (medido no Blender, por direção). A animação avança pela
 // distância andada, então o pé fica parado no chão em vez de escorregar.
@@ -43,14 +43,14 @@ const PISA = { pe: 2, pd: 6 };
 const EXTRA = { img: null, info: EXTRAS_INFO, fw: EXTRAS_INFO.quadro[0], fh: EXTRAS_INFO.quadro[1], ox: EXTRAS_INFO.pes[0], oy: EXTRAS_INFO.pes[1],
   col: Object.fromEntries(EXTRAS_INFO.colunas.map((c, i) => [c, i])) };
 await Promise.all([
-  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=10').then(i => (IMG[n] = i))),
+  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=11').then(i => (IMG[n] = i))),
   ...Object.entries(FOLHAS).map(async ([n, cam]) => {
-    const [info, img] = await Promise.all([fetch(cam + '.json?v=10').then(r => r.json()), carrega(cam + '.png?v=10')]);
+    const [info, img] = await Promise.all([fetch(cam + '.json?v=11').then(r => r.json()), carrega(cam + '.png?v=11')]);
     FOLHA[n] = { img, info, fw: info.quadro[0], fh: info.quadro[1], ox: info.pes[0], oy: info.pes[1], col: Object.fromEntries(info.colunas.map((c, i) => [c, i])) };
   }),
-  carrega('../sprite-detalhado/armas/extras.png?v=10').then(i => (EXTRA.img = i)),
+  carrega('../sprite-detalhado/armas/extras.png?v=11').then(i => (EXTRA.img = i)),
   ...Object.entries(ARMAS_INFO).map(async ([n, inf]) => {
-    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=10');
+    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=11');
     ARMA_IMG[n] = { img, fw: inf.quadro[0], fh: inf.quadro[1], ox: inf.pes[0], oy: inf.pes[1], col: Object.fromEntries(inf.colunas.map((c, i) => [c, i])) };
   }),
 ]);
@@ -1970,10 +1970,16 @@ function desenhaPessoa(p) {
   if ((p.estado === 'dano' || p.estado === 'atordoado') && p.acao && p.acao.t < 0.07) g.filter = 'brightness(2.2)';
   const linha = p.caido ? 0 : p.dir, bob = p.agachado && p.anda ? (Math.floor(p.ph * 2) % 2) : 0;
   const x = Math.round(p.x), y = Math.round(p.y) - bob;
-  g.drawImage(img, col * F.fw, linha * F.fh, F.fw, F.fh, x - F.ox, y - F.oy, F.fw, F.fh);
+  // parado, respira: o tronco sobe um pixel devagar e as pernas ficam no chão
+  const respira = q === 'parado' && p.estado === 'livre' && !p.caido && Math.sin(G.t * 2.1 + p.x * 0.013) > 0.35 ? 1 : 0;
+  if (respira) {
+    const cint = F.oy - 74;   // a linha da cintura: em cima dela, uma linha repete para não abrir fresta
+    g.drawImage(img, col * F.fw, linha * F.fh + cint - 1, F.fw, F.fh - cint + 1, x - F.ox, y - F.oy + cint - 1, F.fw, F.fh - cint + 1);
+    g.drawImage(img, col * F.fw, linha * F.fh, F.fw, cint, x - F.ox, y - F.oy - 1, F.fw, cint);
+  } else g.drawImage(img, col * F.fw, linha * F.fh, F.fw, F.fh, x - F.ox, y - F.oy, F.fw, F.fh);
   const id = p.estado === 'minera' ? 'picareta' : p.corpo && armaId(p.corpo), AI = id && ARMA_IMG[id], naMao = AI && AI.col[q] !== undefined && !p.caido;
   if (naMao) g.drawImage(AI.img, AI.col[q] * AI.fw, linha * AI.fh, AI.fw, AI.fh, x - AI.ox, y - AI.oy, AI.fw, AI.fh);
-  if (p.corpo) desenhaExtras(g, p.corpo, q, linha, x, y, naMao);
+  if (p.corpo) desenhaExtras(g, p.corpo, q, linha, x, y - respira, naMao);
   g.globalAlpha = 1; g.filter = 'none';
   if (p.viu > 0) {
     const yy = Math.round(p.y) - 190 - Math.round(Math.sin(G.t * 20) * 2);
