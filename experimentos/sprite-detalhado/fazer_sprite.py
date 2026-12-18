@@ -26,20 +26,36 @@ import tempfile
 import bpy  # precisa vir antes de bmesh e mathutils
 import bmesh
 import numpy as np
-from mathutils import Vector
+from mathutils import Euler, Vector
 from PIL import Image
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 FW, FH = 160, 200        # quadro final, em pixels (1 unidade do Blender = 1 pixel)
 OX, OY = 80, 172         # onde ficam os pés dentro do quadro
+FWA, FHA, OXA, OYA = 300, 260, 150, 202   # quadro das camadas de arma (maior: armas compridas e golpes por cima)
 SS = 3                   # renderiza 3x maior e reduz
 ELEV = 30                # câmera: graus acima do horizonte (vista de cima em 3/4)
 DIRS = [('baixo', 0), ('baixo_direita', 45), ('direita', 90), ('cima_direita', 135),
         ('cima', 180), ('cima_esquerda', -135), ('esquerda', -90), ('baixo_esquerda', -45)]
 NPASSOS = 8
-QUADROS = (['parado'] + ['passo%d' % (i + 1) for i in range(NPASSOS)] +
-           ['golpe1', 'golpe2', 'golpe3', 'golpe4', 'bloqueio', 'dano', 'caido', 'agachado'])
-GOLPES = {'golpe1', 'golpe2', 'golpe3', 'golpe4'}   # quadros com a faca na mão
+QUADROS = (['parado'] + ['passo%d' % (i + 1) for i in range(NPASSOS)] + ['corre%d' % (i + 1) for i in range(NPASSOS)] +
+           ['golpe1', 'golpe2', 'golpe3', 'golpe4',     # corte da direita para a esquerda
+            'corteb1', 'corteb2', 'corteb3',            # corte de volta, da esquerda para a direita
+            'forte1', 'forte2', 'forte3',               # golpe forte, por cima da cabeça
+            'estoca1', 'estoca2', 'estoca3',            # estocada (lança)
+            'pancada1', 'pancada2', 'pancada3',         # pancada (porrete e maça)
+            'arco1', 'arco2',                           # puxar e soltar a flecha
+            'bloqueio', 'dano', 'caido', 'agachado',
+            'rola1', 'rola2', 'rola3', 'rola4'])        # rolamento
+# armas: desenhadas numa camada à parte, por cima do corpo (o corpo esconde a parte que fica atrás dele)
+ARMAS = ['faca', 'espada', 'sabre', 'lanca', 'porrete', 'maca', 'arco']
+CLASSE = {'faca': 'lamina', 'espada': 'lamina', 'sabre': 'lamina', 'lanca': 'lanca', 'porrete': 'clava', 'maca': 'clava', 'arco': 'arco'}
+QUADROS_CLASSE = {
+    'lamina': ['golpe1', 'golpe2', 'golpe3', 'golpe4', 'corteb1', 'corteb2', 'corteb3', 'forte1', 'forte2', 'forte3', 'bloqueio'],
+    'lanca': ['estoca1', 'estoca2', 'estoca3', 'bloqueio'],
+    'clava': ['pancada1', 'pancada2', 'pancada3', 'bloqueio'],
+    'arco': ['arco1', 'arco2'],
+}
 
 # ---------- cores base (sRGB) ----------
 COR = {
@@ -50,8 +66,9 @@ COR = {
     'bota': '#4e3420', 'sola': '#2a1f17', 'cadarco': '#b4a684',
     'couro': '#6a4428', 'metal': '#a4a49c',
     'mochila': '#6a5838', 'lona': '#4a3c26', 'rolo': '#8a5e3e', 'cantil': '#5e6a52', 'tampa': '#2a2a28',
+    'arma_metal': '#b8b8b0', 'arma_escuro': '#3a3430', 'arma_madeira': '#8e6c46', 'arma_couro': '#6e4628', 'arma_corda': '#dcd0b4',
 }
-METAL = {'metal'}
+METAL = {'metal', 'arma_metal'}
 # materiais manchados: ruído -> rampa de cores (nome: escala do ruído, [(posição, cor), ...])
 MANCHAS = {'camo': (0.11, [(0.0, 'camo3'), (0.40, 'camo4'), (0.48, 'camo1'), (0.60, 'camo2')])}
 SEM_TONS = {'olho'}      # o preto do olho fica de uma cor só
@@ -117,17 +134,19 @@ def material(nome):
     nt.links.new(cd.outputs['View Z Depth'], mr.inputs['Value'])
     prof = nt.nodes.new('ShaderNodeEmission')
     nt.links.new(mr.outputs['Result'], prof.inputs['Color'])
-    m['n'] = {'luz': bsdf.name, 'cor': emi.name, 'prof': prof.name}
+    hold = nt.nodes.new('ShaderNodeHoldout')   # para a camada das armas: o corpo vira um buraco que esconde a arma
+    m['n'] = {'luz': bsdf.name, 'cor': emi.name, 'prof': prof.name, 'hold': hold.name}
     nt.links.new(bsdf.outputs[0], out.inputs['Surface'])
     MATS[nome] = m
     return m
 
 
-def modo(qual):
-    for m in MATS.values():
+def modo(qual, so_armas=False):
+    for nome, m in MATS.items():
         nt = m.node_tree
         out = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
-        nt.links.new(nt.nodes[m['n'][qual]].outputs[0], out.inputs['Surface'])
+        q = 'hold' if so_armas and not nome.startswith('arma_') else qual
+        nt.links.new(nt.nodes[m['n'][q]].outputs[0], out.inputs['Surface'])
 
 
 # ---------- peças ----------
@@ -309,11 +328,7 @@ def montar():
         bola('polegar_' + lado, 1.5, (-1.4 * s, -3.6, -3.2), 'pele', pun, esc=(1, 1, 2.0), rot=(math.radians(20), 0, 0))
         for i in range(4):
             bola('dedo_%s%d' % (lado, i), 1.25, (0.2 * s, -2.4 + i * 1.65, -8.6), 'pele', pun, esc=(1, 0.9, 2.2))
-    # faca na mão direita: só aparece nos quadros de golpe (a escala vai a zero nos outros)
-    faca = J['faca'] = vazio('faca', (0, -1, -6.5), J['punho_dir'])
-    caixa('faca_mao_cabo', (2.6, 6, 2.6), (0, 1.5, 0), 'tampa', faca, 0.6)
-    caixa('faca_mao_guarda', (4.2, 1.0, 3.4), (0, -1.8, 0), 'metal', faca, 0.3)
-    caixa('faca_mao_lamina', (1.0, 15, 3.0), (0, -9.5, 0.3), 'metal', faca, 0.4)
+    montar_armas(J)
     # cabeça
     cab = J['cabeca'] = vazio('cabeca', (0, 0, 69), tr)
     bola('cranio', 13, (0, 0, 0), 'pele', cab, esc=(1, 0.95, 1.08), seg=28)
@@ -335,6 +350,100 @@ def montar():
         bola('bandana_no', 2.6, (0, 12.4, -4.6), 'bandana', cab, esc=(1.3, 0.8, 1.0))
     cabelo(cab)
     return J
+
+
+def montar_armas(J):
+    """Cada arma fica num vazio preso à mão (o eixo -Y é para onde a lâmina aponta). Começam escondidas (escala zero)."""
+    r = math.radians
+    AR = J['armas'] = {}
+
+    # inclinação da empunhadura: a lâmina segue o antebraço em vez de sair em ângulo reto do punho
+    ANG = {'faca': 50, 'espada': 62, 'sabre': 62, 'lanca': 84, 'porrete': 48, 'maca': 48}
+
+    def nova(nome, mao='dir'):
+        a = vazio('arma_' + nome, (0, -1, -6.5), J['punho_' + mao], (r(ANG.get(nome, 0)), 0, 0))
+        a.scale = (0, 0, 0)
+        AR[nome] = a
+        return a
+    a = nova('faca')
+    caixa('faca_cabo', (2.6, 6, 2.6), (0, 1.5, 0), 'arma_escuro', a, 0.6)
+    caixa('faca_guarda', (4.2, 1.0, 3.4), (0, -1.8, 0), 'arma_metal', a, 0.3)
+    caixa('faca_lamina', (1.0, 15, 3.0), (0, -9.5, 0.3), 'arma_metal', a, 0.4)
+    a = nova('espada')
+    caixa('esp_cabo', (2.8, 9, 2.8), (0, 3, 0), 'arma_couro', a, 0.6)
+    bola('esp_pomo', 2.4, (0, 8, 0), 'arma_metal', a)
+    caixa('esp_guarda', (13, 1.8, 2.8), (0, -2, 0), 'arma_metal', a, 0.5)
+    caixa('esp_lamina', (1.2, 44, 3.8), (0, -25, 0), 'arma_metal', a, 0.4)
+    bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=2.7, radius2=0, depth=5)
+    fs_ponta = bpy.context.active_object
+    _fim(fs_ponta, 'esp_ponta', 'arma_metal', a, (0, -49.5, 0), (r(90), 0, 0), liso=False)
+    fs_ponta.scale = (0.45, 1, 1)
+    a = nova('sabre')
+    caixa('sab_cabo', (2.8, 9, 2.8), (0, 3, 0), 'arma_escuro', a, 0.6)
+    caixa('sab_guarda', (9, 1.6, 2.6), (0, -2, 0), 'arma_metal', a, 0.5)
+    seg = vazio('sab_s0', (0, -3, 0), a)
+    for k in range(4):   # lâmina curva, em quatro pedaços que vão entortando
+        caixa('sab_lamina%d' % k, (1.2, 11, 4.4 - k * 0.6), (0, -5.5, 0), 'arma_metal', seg, 0.3)
+        seg = vazio('sab_s%d' % (k + 1), (0, -10.6, 0), seg, (r(9), 0, 0))
+    a = nova('lanca')
+    tubo('lanca_haste', 1.7, 1.7, 124, (0, 40, 0), 'arma_madeira', a, rot=(r(-90), 0, 0), lados=8)
+    anel('lanca_amarra', 2.2, 0.7, (0, -82, 0), 'arma_corda', a, rot=(r(90), 0, 0))
+    bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=3.6, radius2=0, depth=18)
+    ponta = bpy.context.active_object
+    _fim(ponta, 'lanca_ponta', 'arma_metal', a, (0, -93, 0), (r(90), 0, 0), liso=False)
+    ponta.scale = (1, 0.4, 1)
+    a = nova('porrete')
+    tubo('porrete_corpo', 2.2, 5.8, 42, (0, 7, 0), 'arma_madeira', a, rot=(r(-90), 0, 0), lados=10)
+    for k in range(5):
+        an = k * 1.26
+        caixa('porrete_cravo%d' % k, (2, 2, 2), (math.cos(an) * 5.2, -26 - k * 2.4, math.sin(an) * 5.2), 'arma_metal', a, 0.3)
+    a = nova('maca')
+    tubo('maca_cabo', 1.9, 2.2, 34, (0, 7, 0), 'arma_madeira', a, rot=(r(-90), 0, 0), lados=8)
+    bola('maca_cabeca', 7, (0, -30, 0), 'arma_escuro', a, seg=14)
+    for k in range(8):
+        an = k / 8 * 2 * math.pi
+        d = (math.cos(an), 0, math.sin(an)) if k % 2 else (math.cos(an) * 0.6, 0.8 if k % 4 == 1 else -0.8, math.sin(an) * 0.6)
+        bpy.ops.mesh.primitive_cone_add(vertices=5, radius1=1.8, radius2=0, depth=7)
+        c = bpy.context.active_object
+        rot = Vector(d).normalized().to_track_quat('Z', 'Y').to_euler()
+        _fim(c, 'maca_espinho%d' % k, 'arma_metal', a, tuple(Vector((0, -30, 0)) + Vector(d).normalized() * 8), rot, liso=False)
+    # arco na mão esquerda: corpo, corda solta e corda puxada com a flecha
+    a = nova('arco', 'esq')
+    for s in (-1, 1):
+        junta = vazio('arco_braco%d' % s, (0, 0, 0), a, (r(-90 * s + 0), 0, 0))
+        for k, (comp, curva) in enumerate(((14, 14), (13, 16), (12, 18))):
+            tubo('arco_seg%d_%d' % (s, k), 1.5 - k * 0.25, 1.3 - k * 0.25, comp + 1, (0, 0, 0), 'arma_madeira', junta, rot=(r(180), 0, 0), lados=6)
+            junta = vazio('arco_j%d_%d' % (s, k), (0, 0, comp), junta, (r(curva * s), 0, 0))
+        AR.setdefault('_pontas', []).append(junta)
+    caixa('arco_empunhadura', (3, 7, 3), (0, 0, 0), 'arma_couro', a, 0.6)
+    solta = vazio('arco_solta', (0, 0, 0), a)
+    puxada = vazio('arco_puxada', (0, 0, 0), a)
+    AR['_solta'], AR['_puxada'] = solta, puxada
+    return AR
+
+
+def cordas(J):
+    """Cria as cordas do arco depois de saber onde ficaram as pontas (corda reta solta; corda puxada em V com a flecha)."""
+    AR = J['armas']
+    AR['arco'].scale = (1, 1, 1)
+    bpy.context.view_layer.update()
+    inv = AR['arco'].matrix_world.inverted()
+    p1, p2 = [inv @ j.matrix_world.translation for j in AR['_pontas']]
+    AR['arco'].scale = (0, 0, 0)
+
+    def fio(nome, a, b, pai, raio=0.5, mat='arma_corda'):
+        v = b - a
+        bpy.ops.mesh.primitive_cylinder_add(vertices=5, radius=raio, depth=v.length)
+        o = bpy.context.active_object
+        _fim(o, nome, mat, pai, tuple((a + b) / 2), v.to_track_quat('Z', 'Y').to_euler(), liso=False)
+    fio('corda_solta', p1, p2, AR['_solta'])
+    meio = (p1 + p2) / 2 + Vector((0, 0, 24))      # puxada para perto do peito
+    fio('corda_p1', p1, meio, AR['_puxada'])
+    fio('corda_p2', meio, p2, AR['_puxada'])
+    fio('flecha', meio + Vector((0, 0, 3)), meio + Vector((0, 0, -34)), AR['_puxada'], 0.8, 'arma_madeira')
+    bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=1.8, radius2=0, depth=5)
+    o = bpy.context.active_object
+    _fim(o, 'flecha_ponta', 'arma_metal', AR['_puxada'], tuple(meio + Vector((0, 0, -36))), (math.pi, 0, 0), liso=False)
 
 
 def cabelo(cab):
@@ -405,7 +514,6 @@ def pose(J, nome):
             gira('cotovelo_' + lado, cot)
             gira('punho_' + lado, pun)
 
-    J['faca'].scale = (1, 1, 1) if nome in GOLPES else (0, 0, 0)
     gira('pelve')
     if nome.startswith('passo'):
         fase = 2 * math.pi * (int(nome[5:]) - 1) / NPASSOS
@@ -427,7 +535,94 @@ def pose(J, nome):
         gira('tronco', 5, 0, 7 * math.sin(fase))
         gira('cabeca', -3, 0, -4 * math.sin(fase))
         return
-    if nome == 'golpe1':      # prepara: faca lá atrás, por cima do ombro
+    if nome.startswith('corre'):   # corrida: passada longa, joelho alto, tronco inclinado, braços dobrados
+        fase = 2 * math.pi * (int(nome[5:]) - 1) / NPASSOS
+        alturas = []
+        for lado, s, f in (('esq', -1, fase), ('dir', 1, fase + math.pi)):
+            coxa = -40 * math.sin(f) - 6
+            joelho = 14 + 80 * max(0.0, math.cos(f)) ** 1.2
+            gira('coxa_' + lado, coxa, 2 * -s)
+            gira('joelho_' + lado, joelho)
+            gira('tornozelo_' + lado, -(coxa + joelho) * 0.7 + 10 * math.sin(f), -2 * -s)
+            alturas.append(COXA * math.cos(r(coxa)) + CANELA * math.cos(r(coxa + joelho)))
+            braco = 40 * math.sin(f)
+            gira('ombro_' + lado, braco - 8, 8 * -s)
+            gira('cotovelo_' + lado, -78)
+            gira('punho_' + lado, -10)
+        J['pelve'].location.z = TORNOZELO + max(alturas) + 3 * abs(math.sin(2 * fase))   # um pulinho a cada passada
+        gira('pelve', 0, 0, -6 * math.sin(fase))
+        gira('tronco', 14, 0, 10 * math.sin(fase))
+        gira('cabeca', -10, 0, -6 * math.sin(fase))
+        return
+    if nome.startswith('rola'):    # encolhido como uma bola (o laço principal gira o corpo inteiro)
+        pernas((-112, 140), (-104, 136), 8)
+        bracos((-70, 14, -110, 0), (-64, 14, -110, 0))
+        gira('tronco', 58); gira('cabeca', 34)
+        return
+    if nome == 'corteb1':     # corte de volta: a mão cruza o corpo e fica do lado esquerdo
+        pernas((-16, 14), (14, 10), 6)
+        bracos((-30, 12, -40, 0), (-88, -46, -70, 10))
+        gira('tronco', 2, 0, -22); gira('cabeca', -2, 0, 12)
+    elif nome == 'corteb2':   # abre o braço cortando para a direita
+        pernas((-20, 18), (16, 14), 6)
+        bracos((-24, 14, -30, 0), (-92, 34, -8, -10))
+        gira('tronco', 8, 0, 14); gira('cabeca', -2, 0, -8)
+        J['pelve'].location.z -= 2
+    elif nome == 'corteb3':
+        pernas((-14, 14), (12, 12), 6)
+        bracos((-18, 12, -30, 0), (-62, 60, -14, -10))
+        gira('tronco', 6, 0, 24); gira('cabeca', -2, 0, -12)
+    elif nome == 'forte1':    # golpe forte: arma lá no alto, corpo para trás
+        pernas((-22, 24), (18, 20), 8)
+        bracos((-120, 20, -60, 0), (-172, 8, -60, -20))
+        gira('tronco', -10, 0, 6); gira('cabeca', -12)
+        J['pelve'].location.z -= 2
+    elif nome == 'forte2':    # desce com tudo
+        pernas((-34, 36), (24, 22), 8)
+        bracos((-40, 16, -30, 0), (-74, 4, -6, 20))
+        gira('tronco', 24, 0, -6); gira('cabeca', 4)
+        J['pelve'].location.z -= 6
+    elif nome == 'forte3':
+        pernas((-30, 32), (22, 20), 8)
+        bracos((-20, 16, -30, 0), (-34, 6, -10, 20))
+        gira('tronco', 22, 0, -8); gira('cabeca', 6)
+        J['pelve'].location.z -= 6
+    elif nome == 'estoca1':   # recolhe a lança para trás
+        pernas((-14, 14), (16, 12), 7)
+        bracos((-52, 10, -44, 0), (22, 14, -98, 0))
+        gira('tronco', -2, 0, 22); gira('cabeca', 0, 0, -18)
+    elif nome == 'estoca2':   # estoca: o corpo vai junto, perna da frente dobrada
+        pernas((-36, 32), (26, 10), 7)
+        bracos((-20, 14, -30, 0), (-88, 2, -4, 0))
+        gira('tronco', 14, 0, -16); gira('cabeca', -4, 0, 12)
+        J['pelve'].location.z -= 3
+    elif nome == 'estoca3':
+        pernas((-24, 22), (18, 10), 7)
+        bracos((-30, 12, -36, 0), (-58, 6, -34, 0))
+        gira('tronco', 8, 0, -6); gira('cabeca', -2)
+    elif nome == 'pancada1':  # porrete por cima do ombro direito
+        pernas((-18, 18), (14, 14), 7)
+        bracos((-44, 14, -50, 0), (-150, 34, -84, -10))
+        gira('tronco', -6, 0, 22); gira('cabeca', -6, 0, -12)
+    elif nome == 'pancada2':  # bate de cima para baixo
+        pernas((-30, 34), (22, 22), 8)
+        bracos((-30, 14, -30, 0), (-64, 10, -8, 20))
+        gira('tronco', 22, 0, -12); gira('cabeca', 6, 0, 6)
+        J['pelve'].location.z -= 5
+    elif nome == 'pancada3':
+        pernas((-22, 24), (18, 16), 7)
+        bracos((-24, 14, -34, 0), (-34, 10, -24, 10))
+        gira('tronco', 12, 0, -4); gira('cabeca', 2)
+        J['pelve'].location.z -= 3
+    elif nome == 'arco1':     # puxa a corda: braço esquerdo esticado, mão direita no peito, corpo de lado
+        pernas((-18, 10), (16, 10), 10)
+        bracos((-88, 6, -2, 0), (-82, -44, -124, 0))
+        gira('tronco', 2, 0, 34); gira('cabeca', 0, 0, -30)
+    elif nome == 'arco2':     # soltou: a mão direita vai para trás
+        pernas((-18, 10), (16, 10), 10)
+        bracos((-88, 6, -2, 0), (-50, 30, -70, 0))
+        gira('tronco', 0, 0, 30); gira('cabeca', 0, 0, -26)
+    elif nome == 'golpe1':    # prepara: faca lá atrás, por cima do ombro
         pernas((-18, 14), (14, 10), 6)
         bracos((-40, 12, -40, 0), (42, 22, -96, -10))
         gira('tronco', -4, 0, 24); gira('cabeca', -4, 0, -16)
@@ -473,7 +668,7 @@ def animar(J):
     for i, q in enumerate(QUADROS):
         pose(J, q)
         for nome, o in J.items():
-            if nome == 'raiz':
+            if nome in ('raiz', 'armas'):
                 continue
             o.keyframe_insert('rotation_euler', frame=i + 1)
             o.keyframe_insert('location', frame=i + 1)
@@ -481,6 +676,20 @@ def animar(J):
 
 
 # ---------- câmera, luz, render ----------
+def enquadra(fw, fh, ox, oy):
+    """Muda o tamanho do quadro mantendo 1 unidade = 1 pixel e o chão do boneco no pixel (ox, oy)."""
+    global FW, FH, OX, OY
+    FW, FH, OX, OY = fw, fh, ox, oy
+    sc = bpy.context.scene
+    co = sc.camera
+    co.data.ortho_scale = FH
+    e = math.radians(ELEV)
+    sobe = OY - FH / 2
+    alvo = Vector((OX - FW / 2, sobe * math.sin(e), sobe * math.cos(e)))
+    co.location = alvo + Vector((0, -CAM_D * math.cos(e), CAM_D * math.sin(e)))
+    sc.render.resolution_x, sc.render.resolution_y = FW * SS, FH * SS
+
+
 def cena():
     sc = bpy.context.scene
     cam = bpy.data.cameras.new('cam')
@@ -524,9 +733,9 @@ def cena():
     sc.view_settings.look = 'None'
 
 
-def render(caminho, qual):
+def render(caminho, qual, so_armas=False):
     sc = bpy.context.scene
-    modo(qual)
+    modo(qual, so_armas)
     sc.cycles.samples = 64 if qual == 'luz' else 1
     sc.render.filepath = caminho
     bpy.ops.render.render(write_still=True)
@@ -573,8 +782,9 @@ def de_srgb(a):
     return np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
 
 
-def pixelizar(arq_luz, arq_cor, arq_prof):
-    luz, cha, prof = ler(arq_luz), ler(arq_cor), ler(arq_prof)
+def pixelizar(arq_luz, arq_cor, arq_prof=None):
+    luz, cha = ler(arq_luz), ler(arq_cor)
+    prof = ler(arq_prof) if arq_prof else np.zeros_like(cha)
     alfa = cha[..., 3] > 127
     dist = np.abs(cha[..., None, :3] - BASES[None, None]).sum(-1)
     ident = dist.argmin(-1)
@@ -635,6 +845,7 @@ def main():
     saida = next((a[8:] for a in sys.argv if a.startswith('--saida=')), os.path.join(AQUI, 'folha'))
     bpy.ops.wm.read_factory_settings(use_empty=True)
     J = montar()
+    cordas(J)
     animar(J)
     cena()
     sc = bpy.context.scene
@@ -644,30 +855,77 @@ def main():
     dirs = [d for d in DIRS if not so or d[0] in so[0][5:].split(',')]
     cols = [a for a in sys.argv if a.startswith('--colunas=')]
     cols = cols[0][10:].split(',') if cols else QUADROS
+    com_armas = '--armas' in sys.argv
+    so_armas = '--so-armas' in sys.argv     # pula o corpo (quando só as armas mudaram)
+    armas = [a for a in sys.argv if a.startswith('--quais=')]
+    armas = armas[0][8:].split(',') if armas else ARMAS
+    folhas_armas = {a: np.zeros((FHA * len(DIRS), FWA * len(QUADROS_CLASSE[CLASSE[a]]), 4), np.uint8) for a in armas}
+    os.makedirs(os.path.dirname(os.path.abspath(saida)), exist_ok=True)
+    CORPO = (FW, FH, OX, OY)
+
+    def posiciona(q, ang):
+        raiz = J['raiz']
+        if q == 'caido':   # caído é sempre igual: deitado de costas, cabeça para longe da câmera
+            raiz.rotation_euler, raiz.location = (math.radians(-90), 0, 0), (0, 0, 24)
+        elif q.startswith('rola'):   # rolamento: o corpo encolhido gira em volta do próprio centro
+            a = math.radians((int(q[4:]) - 1) * 90 + 20)
+            c = 30
+            perto = Vector((0, c * math.sin(a), c - c * math.cos(a)))
+            perto.rotate(Euler((0, 0, math.radians(ang))))
+            raiz.rotation_euler, raiz.location = (a, 0, math.radians(ang)), tuple(perto)
+        else:
+            raiz.rotation_euler, raiz.location = (0, 0, math.radians(ang)), (0, 0, 0)
+        sc.frame_set(QUADROS.index(q) + 1)
+
     for dnome, ang in dirs:
         li = [d[0] for d in DIRS].index(dnome)
         for ci, q in enumerate(QUADROS):
-            if q not in cols:
+            if q not in cols or so_armas:
                 continue
-            if q == 'caido':   # caído é sempre igual: deitado de costas, cabeça para longe da câmera
-                J['raiz'].rotation_euler = (math.radians(-90), 0, 0)
-                J['raiz'].location = (0, 0, 24)
-            else:
-                J['raiz'].rotation_euler = (0, 0, math.radians(ang))
-                J['raiz'].location = (0, 0, 0)
-            sc.frame_set(ci + 1)
+            posiciona(q, ang)
             b = os.path.join(tmp, '%s_%s' % (dnome, q))
             for qual in ('luz', 'cor', 'prof'):
                 render('%s_%s.png' % (b, qual), qual)
             folha[li * FH:(li + 1) * FH, ci * FW:(ci + 1) * FW] = pixelizar(b + '_luz.png', b + '_cor.png', b + '_prof.png')
             if '--grande' in sys.argv and q == 'parado':
                 os.replace(b + '_luz.png', os.path.join(AQUI, 'render_%s.png' % dnome))
+        # camada de cada arma: só a arma aparece; o corpo esconde a parte dela que fica atrás
+        if com_armas or so_armas:
+            AR = J['armas']
+            enquadra(FWA, FHA, OXA, OYA)
+            for nome in armas:
+                for ci, q in enumerate(QUADROS_CLASSE[CLASSE[nome]]):
+                    posiciona(q, ang)
+                    AR[nome].scale = (1, 1, 1)
+                    if nome == 'arco':
+                        AR['_puxada'].scale = (1, 1, 1) if q == 'arco1' else (0, 0, 0)
+                        AR['_solta'].scale = (0, 0, 0) if q == 'arco1' else (1, 1, 1)
+                    b = os.path.join(tmp, '%s_%s_%s' % (dnome, q, nome))
+                    for qual in ('luz', 'cor'):
+                        render('%s_%s.png' % (b, qual), qual, so_armas=True)
+                    folhas_armas[nome][li * FH:(li + 1) * FH, ci * FW:(ci + 1) * FW] = pixelizar(b + '_luz.png', b + '_cor.png')
+                    AR[nome].scale = (0, 0, 0)
+            enquadra(*CORPO)
         print('pronto:', dnome, flush=True)
-    Image.fromarray(folha).save(saida + '.png')
-    with open(saida + '.json', 'w') as f:
-        json.dump({'quadro': [FW, FH], 'pes': [OX, OY], 'colunas': QUADROS, 'linhas': [d[0] for d in DIRS]}, f, indent=1)
-    cores = {tuple(c) for c in folha[folha[..., 3] > 0][:, :3]}
-    print('%s.png salva: %dx%d, %d cores' % (saida, folha.shape[1], folha.shape[0], len(cores)))
+    paleta = {k: ['#%02x%02x%02x' % tuple(int(v) for v in c) for c in PALETA[i]] for i, k in enumerate(NOMES)}
+    info = {'quadro': [FW, FH], 'pes': [OX, OY], 'colunas': QUADROS, 'linhas': [d[0] for d in DIRS], 'paleta': paleta}
+    if not so_armas:
+        Image.fromarray(folha).save(saida + '.png')
+        with open(saida + '.json', 'w') as f:
+            json.dump(info, f, indent=1)
+        cores = {tuple(c) for c in folha[folha[..., 3] > 0][:, :3]}
+        print('%s.png salva: %dx%d, %d cores' % (saida, folha.shape[1], folha.shape[0], len(cores)))
+    if com_armas or so_armas:
+        pasta = os.path.join(os.path.dirname(saida), 'armas')
+        os.makedirs(pasta, exist_ok=True)
+        for nome, arr in folhas_armas.items():
+            Image.fromarray(arr).save(os.path.join(pasta, nome + '.png'))
+        arq = os.path.join(pasta, 'armas.json')
+        dados = json.load(open(arq)) if os.path.exists(arq) else {}
+        dados.update({n: {'classe': CLASSE[n], 'colunas': QUADROS_CLASSE[CLASSE[n]], 'quadro': [FWA, FHA], 'pes': [OXA, OYA]} for n in armas})
+        with open(arq, 'w') as f:
+            json.dump(dados, f, indent=1)
+        print('armas salvas:', ', '.join(armas))
 
 
 if __name__ == '__main__':

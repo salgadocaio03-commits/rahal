@@ -1,35 +1,137 @@
-// Rahal, mini teste: itens, mochila (lista com quantidades), lojas e ícones em pixel art feitos por código.
-// A sucata é o dinheiro. Números só aparecem nos menus (mochila e loja), nunca no jogo.
+// Rahal, mini jogo: itens no estilo Kenshi. Cada item ocupa um retângulo na grade da mochila e tem peso.
+// Equipamento por lugar do corpo: duas armas, cabeça, tronco, pernas, pés e a mochila (que define o tamanho da grade).
+// A sucata é o dinheiro (um número que só aparece nos menus).
 
+// classe da arma: lamina (combo de cortes + golpe forte por cima), lanca (estocadas longas), clava (pancadas pesadas), arco
 export const ITENS = {
-  cantil: { nome: 'Cantil', desc: 'Leva quatro goles de água. Enche no poço e na torneira da cisterna.', usa: 'beber' },
-  pao: { nome: 'Pão', desc: 'Pão duro de farinha de cacto. Mata bem a fome.', usa: 'comer', fome: 0.38 },
-  carne: { nome: 'Carne seca', desc: 'Salgada. Mata muita fome, mas dá um pouco de sede.', usa: 'comer', fome: 0.55, sede: 0.08 },
-  tamaras: { nome: 'Tâmaras', desc: 'Doces e molhadas. Matam um pouco de fome e de sede.', usa: 'comer', fome: 0.2, sede: -0.08 },
-  trapos: { nome: 'Trapos', desc: 'Pano para enfaixar um corte e parar o sangue.', usa: 'enfaixar' },
-  lampiao: { nome: 'Lampião de mão', desc: 'Ilumina em volta à noite. Mas quem está no escuro te vê de longe.', usa: 'acender' },
-  faca: { nome: 'Faca', desc: 'Sua faca de sempre. Corta e faz sangrar.', usa: null },
-  ferramentas: { nome: 'Caixa de ferramentas', desc: 'A caixa vermelha da Zuleica. Pesa.', usa: null },
-  engrenagem: { nome: 'Engrenagem boa', desc: 'Inteira, sem dente quebrado. A Dona Celeste precisa de uma.', usa: null },
+  // armas
+  faca: { nome: 'Faca', tipo: 'arma', classe: 'lamina', w: 1, h: 2, kg: 0.4, val: 4, dano: 0.10, vel: 1.3, alc: 74, arco: 0.35, fol: 0.08, eq: 0.10,
+    desc: 'Curta e rapidíssima. Faz sangrar.' },
+  espada: { nome: 'Espada', tipo: 'arma', classe: 'lamina', w: 1, h: 4, kg: 1.6, val: 18, dano: 0.17, vel: 1.0, alc: 100, arco: 0.3, fol: 0.12, eq: 0.16,
+    desc: 'Reta e equilibrada. Combo de cortes e um golpe forte por cima.' },
+  sabre: { nome: 'Sabre', tipo: 'arma', classe: 'lamina', w: 1, h: 4, kg: 1.3, val: 22, dano: 0.15, vel: 1.12, alc: 96, arco: 0.05, fol: 0.11, eq: 0.14,
+    desc: 'Lâmina curva: o corte pega um arco mais largo.' },
+  lanca: { nome: 'Lança', tipo: 'arma', classe: 'lanca', w: 1, h: 6, kg: 2.2, val: 16, dano: 0.17, vel: 0.95, alc: 150, arco: 0.8, fol: 0.12, eq: 0.15,
+    desc: 'Alcança longe. Estoca reto: ruim para quem está do lado.' },
+  porrete: { nome: 'Porrete cravejado', tipo: 'arma', classe: 'clava', w: 1, h: 3, kg: 2.0, val: 6, dano: 0.21, vel: 0.85, alc: 84, arco: 0.25, fol: 0.15, eq: 0.3,
+    desc: 'Pesado. Quebra a guarda e tira o equilíbrio.' },
+  maca: { nome: 'Maça de ferro', tipo: 'arma', classe: 'clava', w: 2, h: 3, kg: 3.6, val: 28, dano: 0.29, vel: 0.72, alc: 88, arco: 0.25, fol: 0.2, eq: 0.42,
+    desc: 'Muito lenta. Quando acerta, derruba quase todo mundo.' },
+  arco: { nome: 'Arco curto', tipo: 'arma', classe: 'arco', w: 2, h: 4, kg: 1.0, val: 20, dano: 0.2, vel: 1, alc: 720, fol: 0.08, eq: 0.08,
+    desc: 'Segure o golpe para puxar a corda e solte para atirar. Precisa de flechas.' },
+  flecha: { nome: 'Flechas', tipo: 'municao', w: 1, h: 2, kg: 0.04, val: 0.5, max: 20, desc: 'Ponta de chapa, pena de urubu. Dá para recolher depois.' },
+  // roupas: def = quanto do golpe segura naquela parte; cor = como fica no desenho
+  lenco: { nome: 'Lenço', tipo: 'roupa', slot: 'cabeca', w: 1, h: 1, kg: 0.1, val: 3, def: 0.03, sol: 0.25, desc: 'Protege do sol: a sede sobe mais devagar.' },
+  chapeu: { nome: 'Chapéu de palha', tipo: 'roupa', slot: 'cabeca', w: 2, h: 2, kg: 0.3, val: 6, def: 0.04, sol: 0.4, desc: 'Sombra boa. A sede sobe bem mais devagar no sol.' },
+  colete: { nome: 'Colete de couro', tipo: 'roupa', slot: 'tronco', w: 2, h: 2, kg: 2.0, val: 14, def: 0.16, cor: '#7a5032', desc: 'Couro grosso. Segura corte e pancada leve.' },
+  jaqueta: { nome: 'Jaqueta de lona', tipo: 'roupa', slot: 'tronco', w: 2, h: 2, kg: 1.2, val: 9, def: 0.1, cor: '#5c6a58', sol: 0.1, desc: 'Leve e fresca. Protege pouco.' },
+  placas: { nome: 'Peitoral de chapas', tipo: 'roupa', slot: 'tronco', w: 2, h: 3, kg: 6.0, val: 34, def: 0.32, cor: '#8a8c88', lento: 0.06, desc: 'Chapas de ferro velho rebitadas. Pesado e quente.' },
+  calca: { nome: 'Calça de couro', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 1.6, val: 10, def: 0.12, cor: '#6a4a30', desc: 'Grossa nas coxas.' },
+  grevas: { nome: 'Caneleiras de ferro', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 3.2, val: 20, def: 0.22, cor: '#7c7e7a', lento: 0.03, desc: 'Chapa nas canelas. Barulhentas.' },
+  botas: { nome: 'Botas reforçadas', tipo: 'roupa', slot: 'pes', w: 2, h: 2, kg: 1.4, val: 8, def: 0.08, cor: '#3a2618', desc: 'Sola grossa: correr cansa um pouco menos.' },
+  // mochilas: grade e quanto peso aguenta
+  bolsos: { nome: 'Mochila velha', tipo: 'mochila', slot: 'mochila', w: 2, h: 2, kg: 0.5, val: 1, gw: 6, gh: 4, carga: 14, desc: 'Remendada. Cabe pouca coisa.' },
+  mochLona: { nome: 'Mochila de lona', tipo: 'mochila', slot: 'mochila', w: 2, h: 3, kg: 1.0, val: 15, gw: 8, gh: 5, carga: 22, desc: 'Mais espaço e alças largas.' },
+  mochCouro: { nome: 'Mochila de couro', tipo: 'mochila', slot: 'mochila', w: 3, h: 3, kg: 1.6, val: 32, gw: 10, gh: 6, carga: 32, desc: 'Grande e firme. Dá para levar uma loja nas costas.' },
+  // comida, água, cura, luz
+  cantil: { nome: 'Cantil', tipo: 'agua', w: 1, h: 2, kg: 0.6, val: 5, desc: 'Leva quatro goles. Enche no poço e na torneira da cisterna.' },
+  pao: { nome: 'Pão', tipo: 'comida', w: 1, h: 1, kg: 0.3, val: 2, max: 5, fome: 0.38, desc: 'Pão duro de farinha de cacto. Mata bem a fome.' },
+  carne: { nome: 'Carne seca', tipo: 'comida', w: 1, h: 1, kg: 0.3, val: 3, max: 5, fome: 0.55, sede: 0.08, desc: 'Salgada. Mata muita fome, mas dá um pouco de sede.' },
+  tamaras: { nome: 'Tâmaras', tipo: 'comida', w: 1, h: 1, kg: 0.2, val: 1, max: 8, fome: 0.2, sede: -0.08, desc: 'Doces e molhadas.' },
+  trapos: { nome: 'Trapos', tipo: 'cura', w: 1, h: 1, kg: 0.1, val: 2, max: 6, desc: 'Para enfaixar um corte e parar o sangue.' },
+  lampiao: { nome: 'Lampião de mão', tipo: 'luz', w: 1, h: 2, kg: 0.8, val: 7, desc: 'Ilumina em volta à noite. Mas quem está no escuro te vê de longe.' },
+  ferramentas: { nome: 'Caixa de ferramentas', tipo: 'missao', w: 2, h: 2, kg: 3, val: 0, desc: 'A caixa vermelha da Zuleica. Pesa.' },
+  engrenagem: { nome: 'Engrenagem boa', tipo: 'missao', w: 1, h: 1, kg: 0.5, val: 0, desc: 'Inteira, sem dente quebrado. A Dona Celeste precisa de uma.' },
 };
+export const SLOTS = ['arma1', 'arma2', 'cabeca', 'tronco', 'pernas', 'pes', 'mochila'];
+export const SLOT_NOME = { arma1: 'Mão', arma2: 'Segunda arma', cabeca: 'Cabeça', tronco: 'Tronco', pernas: 'Pernas', pes: 'Pés', mochila: 'Mochila' };
 
-// lojas: o que cada um vende e por quanto (em sucata)
+// lojas: o que cada um vende (o preço é o val do item; vender rende a metade)
 export const LOJAS = {
-  zuleica: { nome: 'Ônibus do Posto 7', vende: [['pao', 2], ['trapos', 2], ['cantil', 5], ['lampiao', 7]] },
-  celeste: { nome: 'Barraca da Cisterna', vende: [['tamaras', 1], ['pao', 2], ['carne', 3], ['trapos', 2]] },
+  zuleica: { nome: 'Ônibus do Posto 7', vende: ['pao', 'trapos', 'cantil', 'lampiao', 'flecha', 'lenco', 'jaqueta', 'mochLona', 'faca'] },
+  celeste: { nome: 'Barraca da Cisterna', vende: ['tamaras', 'pao', 'carne', 'trapos', 'chapeu'] },
+  ferrugem: { nome: 'Armaria da Ferrugem', vende: ['espada', 'sabre', 'lanca', 'maca', 'arco', 'flecha', 'colete', 'placas', 'calca', 'grevas', 'botas', 'mochCouro'] },
 };
+export const preco = id => Math.ceil(ITENS[id].val * (ITENS[id].max ? 1 : 1));
+export const precoVenda = id => Math.max(ITENS[id].val > 0 ? 1 : 0, Math.floor(ITENS[id].val * 0.5));
 
-export const novaMochila = () => ({ itens: { faca: 1, trapos: 1, pao: 1 }, agua: 0, sucata: 0, lampiaoAceso: false });
-export const tem = (m, id) => (m.itens[id] || 0) > 0;
-export function poe(m, id, n = 1) { m.itens[id] = (m.itens[id] || 0) + n; if (id === 'cantil' && m.itens.cantil > 1) m.itens.cantil = 1; }
-export function tira(m, id, n = 1) { m.itens[id] = Math.max(0, (m.itens[id] || 0) - n); if (!m.itens[id]) delete m.itens[id]; }
-export const lista = m => Object.keys(ITENS).filter(id => tem(m, id));
+// ---------- grade ----------
+let proxId = 1;
+export const novoItem = (id, q = 1) => ({ uid: proxId++, id, q, gira: false });
+export const tam = it => { const d = ITENS[it.id]; return it.gira ? [d.h, d.w] : [d.w, d.h]; };
+export const novaGrade = (gw, gh) => ({ gw, gh, l: [] });   // l: [{it, x, y}]
+export function noLugar(gr, x, y) { return gr.l.find(e => { const [w, h] = tam(e.it); return x >= e.x && x < e.x + w && y >= e.y && y < e.y + h; }); }
+export function cabe(gr, it, x, y, ignora) {
+  const [w, h] = tam(it);
+  if (x < 0 || y < 0 || x + w > gr.gw || y + h > gr.gh) return false;
+  return gr.l.every(e => { if (e === ignora || e.it === ignora) return true; const [ew, eh] = tam(e.it); return x >= e.x + ew || x + w <= e.x || y >= e.y + eh || y + h <= e.y; });
+}
+export function lugarLivre(gr, it) {
+  for (const gira of [it.gira, !it.gira]) {
+    it.gira = gira;
+    for (let y = 0; y < gr.gh; y++) for (let x = 0; x < gr.gw; x++) if (cabe(gr, it, x, y)) return [x, y];
+  }
+  it.gira = false;
+  return null;
+}
+// guarda: primeiro empilha no que já tem, depois procura lugar. Devolve quanto NÃO coube.
+export function guarda(gr, id, q = 1) {
+  const max = ITENS[id].max || 1;
+  for (const e of gr.l) if (e.it.id === id && e.it.q < max && q > 0) { const n = Math.min(q, max - e.it.q); e.it.q += n; q -= n; }
+  while (q > 0) {
+    const it = novoItem(id, Math.min(q, max)), p = lugarLivre(gr, it);
+    if (!p) return q;
+    gr.l.push({ it, x: p[0], y: p[1] }); q -= it.q;
+  }
+  return 0;
+}
+export const conta = (gr, id) => gr.l.reduce((s, e) => s + (e.it.id === id ? e.it.q : 0), 0);
+export function tira(gr, id, q = 1) {
+  for (const e of [...gr.l]) {
+    if (e.it.id !== id || q <= 0) continue;
+    const n = Math.min(q, e.it.q); e.it.q -= n; q -= n;
+    if (e.it.q <= 0) gr.l.splice(gr.l.indexOf(e), 1);
+  }
+  return q === 0;
+}
+export const pesoGrade = gr => gr.l.reduce((s, e) => s + ITENS[e.it.id].kg * e.it.q, 0);
+// arruma tudo de novo numa grade (do maior para o menor); devolve os que não couberam
+export function rearruma(gr) {
+  const itens = gr.l.map(e => e.it).sort((a, b) => ITENS[b.id].w * ITENS[b.id].h - ITENS[a.id].w * ITENS[a.id].h);
+  gr.l = []; const sobra = [];
+  for (const it of itens) { const p = lugarLivre(gr, it); if (p) gr.l.push({ it, x: p[0], y: p[1] }); else sobra.push(it); }
+  return sobra;
+}
 
-// ---------- ícones 16x16 desenhados com caracteres (cada letra é uma cor) ----------
+// ---------- quem carrega: mochila + equipamento ----------
+export function novoCorpo() {
+  const c = { grade: novaGrade(6, 4), eq: { arma1: novoItem('faca'), arma2: null, cabeca: null, tronco: null, pernas: null, pes: null, mochila: novoItem('bolsos') }, sucata: 0, agua: 0, lampiaoAceso: false };
+  guarda(c.grade, 'trapos', 1); guarda(c.grade, 'pao', 1);
+  return c;
+}
+export const tem = (c, id) => conta(c.grade, id) > 0 || Object.values(c.eq).some(it => it && it.id === id);
+export const pesoTotal = c => pesoGrade(c.grade) + Object.values(c.eq).reduce((s, it) => s + (it ? ITENS[it.id].kg : 0), 0);
+export const cargaMax = c => 10 + (c.eq.mochila ? ITENS[c.eq.mochila.id].carga : 6);
+export const arma = c => (c.eq.arma1 ? ITENS[c.eq.arma1.id] : { nome: 'Mãos', classe: 'lamina', dano: 0.06, vel: 1.25, alc: 62, arco: 0.4, fol: 0.07, eq: 0.06 });
+export const armaId = c => (c.eq.arma1 ? c.eq.arma1.id : null);
+export const defesa = (c, parte) => { const it = c.eq[parte]; return it ? ITENS[it.id].def || 0 : 0; };
+export const solDe = c => ['cabeca', 'tronco'].reduce((s, k) => s + (c.eq[k] ? ITENS[c.eq[k].id].sol || 0 : 0), 0);
+export const lentidao = c => ['tronco', 'pernas'].reduce((s, k) => s + (c.eq[k] ? ITENS[c.eq[k].id].lento || 0 : 0), 0);
+// troca a mochila: a grade muda de tamanho e tudo é rearrumado (o que não couber volta)
+export function trocaMochila(c, nova) {
+  const d = ITENS[nova.id], velha = novaGrade(c.grade.gw, c.grade.gh); velha.l = c.grade.l;
+  const g = novaGrade(d.gw, d.gh); g.l = velha.l.slice();
+  const sobra = rearruma(g);
+  if (sobra.length) return false;
+  c.grade = g; return true;
+}
+
+// ---------- ícones em pixel art (cada letra é uma cor), desenhados por código ----------
 const PAL = {
-  k: '#1c130b', w: '#f4ead2', g: '#5e6a52', G: '#7a8a6a', t: '#2a2a28', b: '#c8964e', B: '#e6bc76', d: '#8a5e2e',
-  r: '#7a2e22', R: '#a8462e', p: '#c4b48c', P: '#e0d4b0', m: '#a4a49c', M: '#d8d8d0', y: '#ffd860', o: '#8e4c2a', O: '#b0703c',
-  v: '#6e3a5a', V: '#9a5a7e', e: '#4a3424', a: '#3c8cb0', A: '#bfe6f0',
+  k: '#1c130b', w: '#f4ead2', g: '#5e6a52', G: '#7a8a6a', t: '#2a2a28', b: '#c8964e', B: '#e6bc76', d: '#8a5e2e', D: '#5e3e1e',
+  r: '#7a2e22', R: '#a8462e', p: '#c4b48c', P: '#e0d4b0', m: '#8e8e88', M: '#d8d8d0', y: '#ffd860', o: '#8e4c2a', O: '#b0703c',
+  v: '#6e3a5a', V: '#9a5a7e', e: '#4a3424', a: '#3c8cb0', A: '#bfe6f0', c: '#6a4428', C: '#9a6a40', s: '#5c6a58', S: '#7e8c78',
+  f: '#3a2618', F: '#5a3e2a', z: '#4e5636', Z: '#68704a',
 };
 const DESENHOS = {
   cantil: ['......tt........', '.....tttt.......', '......gg........', '....gGGGGg......', '...gGGGGGGg.....', '...gGGGGGGg.....', '...eeeeeeee.....', '...gGGGGGGg.....', '...gGGGGGGg.....', '...gGGGGGGg.....', '...eeeeeeee.....', '...gGGGGGGg.....', '....gggggg......'],
@@ -39,6 +141,24 @@ const DESENHOS = {
   trapos: ['................', '..pp............', '.pPPpp..........', '.pPPPPpp........', '..pPpPPPpp......', '...ppPPpPPp.....', '.....ppPPPPp....', '.......pPpPPp...', '........ppPPp...', '..........pp....'],
   lampiao: ['......kk........', '.....k..k.......', '.....mmmm.......', '....mMMMMm......', '....mwyywm......', '....mwyywm......', '....mwyywm......', '....mMMMMm......', '.....mmmm.......', '....mmmmmm......'],
   faca: ['...........mm...', '..........mMm...', '.........mMm....', '........mMm.....', '.......mMm......', '......mMm.......', '.....mmm........', '....ee..........', '...ee...........', '..ee............'],
+  espada: ['..............mM', '.............mMm', '............mMm.', '...........mMm..', '..........mMm...', '.........mMm....', '........mMm.....', '.......mMm......', '..m...mMm.......', '...m.mMm........', '....mMm.........', '....mmm.........', '...cm..m........', '..cc............', '.mm.............'],
+  sabre: ['...............M', '.............MMm', '...........MMm..', '.........MMm....', '........MMm.....', '.......MMm......', '......MMm.......', '.....MMm........', '..m.mMm.........', '...mMm..........', '...mmm..........', '..tm.m..........', '.tt.............', 'tt..............'],
+  lanca: ['..............mM', '.............mMm', '............mm..', '...........d....', '..........d.....', '.........d......', '........d.......', '.......d........', '......d.........', '.....d..........', '....d...........', '...d............', '..d.............', '.d..............'],
+  porrete: ['..........mdDm..', '.........dDDDd..', '........mDDDDm..', '.......dDDDDd...', '......dDDDd.....', '.....dDDd.......', '....dDd.........', '...dDd..........', '..dd............', '.dd.............'],
+  maca: ['.........m.m.m..', '..........ttt...', '.........mtttm..', '..........ttt...', '.........m.d.m..', '..........d.....', '.........d......', '........d.......', '.......d........', '......d.........', '.....d..........', '....d...........'],
+  arco: ['...dd...........', '...d.p..........', '..d...p.........', '..d....p........', '.d......p.......', '.d.......p......', '.d.......p......', '.d......p.......', '..d....p........', '..d...p.........', '...d.p..........', '...dd...........'],
+  flecha: ['............mm..', '...........mMm..', '..........dm....', '.........d......', '........d.......', '.......d........', '......d.........', '.....d..........', '..wwd...........', '..ww............', '.w..............'],
+  lenco: ['................', '..rrrrrrrrrr....', '.rRRRRRRRRRRr...', '.rRRRRRRRRRRr...', '..rRRRRRRRRr....', '...rRRRRRRr.....', '....rRRRRr......', '.....rRRr.......', '......rr........'],
+  chapeu: ['................', '.....bbbbbb.....', '....bBBBBBBb....', '....bBBBBBBb....', '....dddddddd....', '.bbbBBBBBBBBbbb.', 'bBBBBBBBBBBBBBBb', '.bbbbbbbbbbbbbb.'],
+  colete: ['...cc....cc.....', '..cCCc..cCCc....', '.cCCCCccCCCCc...', '.cCCCCCCCCCCc...', '.cCCCmCCmCCCc...', '.cCCCCCCCCCCc...', '.cCCCmCCmCCCc...', '.cCCCCCCCCCCc...', '.cccccccccccc...'],
+  jaqueta: ['..ss......ss....', '.sSSs....sSSs...', 'sSSSSssssSSSSs..', 'sSSSSSSSSSSSSs..', 'sSs.sSSSSs.sSs..', 'sSs.sSSSSs.sSs..', 'sSs.sSSSSs.sSs..', 'sss.sSSSSs.sss..', '....ssssss......'],
+  placas: ['...mm....mm.....', '..mMMm..mMMm....', '.mMMMMmmMMMMm...', '.mMMMtMMtMMMm...', '.mmmmmmmmmmmm...', '.mMMMtMMtMMMm...', '.mMMMMMMMMMMm...', '.mmmmmmmmmmmm...', '..mMMMMMMMMm....'],
+  calca: ['..cccccccc......', '..cCCCCCCc......', '..cCCCCCCc......', '..cCCccCCc......', '..cCc..cCc......', '..cCc..cCc......', '..cCc..cCc......', '..cCc..cCc......', '..ccc..ccc......'],
+  grevas: ['..mmm..mmm......', '..mMm..mMm......', '..mMm..mMm......', '..mtm..mtm......', '..mMm..mMm......', '..mMm..mMm......', '..mmm..mmm......'],
+  botas: ['................', '..fff....fff....', '..fFf....fFf....', '..fFf....fFf....', '..fFf....fFf....', '..fFfff..fFfff..', '..fFFFf..fFFFf..', '..kkkkk..kkkkk..'],
+  bolsos: ['................', '....eeeeee......', '...ePPPPPPe.....', '..eppppppppe....', '..epppbbpppe....', '..epppppppppe...', '..eppppppppe....', '...eeeeeeee.....'],
+  mochLona: ['................', '.....eeee.......', '....e....e......', '..zzzzzzzzzz....', '..zZZZZZZZZz....', '..zZZZccZZZz....', '..zZZZZZZZZz....', '..zZZZZZZZZz....', '..zzzzzzzzzz....'],
+  mochCouro: ['................', '.....ffff.......', '....f....f......', '..cccccccccc....', '..cCCCCCCCCc....', '..cCCCmmCCCc....', '..cCCCCCCCCc....', '..cCCCCCCCCc....', '..cccccccccc....'],
   ferramentas: ['................', '.....mmmmm......', '.....m...m......', '..rrrrrrrrrrr...', '..rRRRRRRRRRr...', '..rRRRRmRRRRr...', '..rrrrrmrrrrr...', '..rRRRRRRRRRr...', '..rrrrrrrrrrr...'],
   engrenagem: ['......mm........', '...m.mMMm.m.....', '...mmMMMMmm.....', '..mMMMmmMMMm....', 'mmMMm....mMMmm..', '.mMMm....mMMm...', 'mmMMm....mMMmm..', '..mMMMmmMMMm....', '...mmMMMMmm.....', '...m.mMMm.m.....', '......mm........'],
   sucata: ['................', '..........mM....', '...oo....mMm....', '..oOOo..mMm.....', '.oOOOOooMm......', '.oOOOOOOOoo.....', 'ooOOmMMOOOOo....', 'oOOOmMMOOOOOo...', '.ooooooooooo....'],

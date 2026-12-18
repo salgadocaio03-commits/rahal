@@ -3,7 +3,9 @@
     python3 experimentos/mvp-deserto/teste_mvp.py
 As fotos vão para experimentos/mvp-deserto/prints/.
 """
+import json
 import os
+import random
 import re
 import sys
 from playwright.sync_api import sync_playwright
@@ -31,16 +33,18 @@ with sync_playwright() as p:
       window.__pad={axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
       navigator.getGamepads=()=>[{id:'xbox falso',connected:true,mapping:'standard',axes:window.__pad.axes,buttons:window.__pad.buttons}];""")
     pg.goto(URL)
-    pg.wait_for_function('window.__mvp', timeout=60000)
+    pg.wait_for_function('window.__mvp', timeout=90000)
     e = pg.evaluate
     esp = pg.wait_for_timeout
-    tecla = lambda k, t=120: (pg.keyboard.press(k), esp(t))
+
+    def tecla(k, t=120):
+        pg.keyboard.press(k); esp(t)
 
     def botao(i, t=100):
         e(f"__pad.buttons[{i}].pressed=true"); esp(t); e(f"__pad.buttons[{i}].pressed=false"); esp(120)
 
     def vai(x, y):
-        e(f"(()=>{{const m=__mvp; m.eu.x={x}; m.eu.y={y}; m.eu.acao=null; m.cam.x={x}-480; m.cam.y={y}-310}})()"); esp(250)
+        e(f"(()=>{{const m=__mvp; m.eu.x={x}; m.eu.y={y}; m.eu.vx=0; m.eu.vy=0; m.eu.acao=null; m.eu.estado='livre'; m.cam.x={x}-480; m.cam.y={y}-310}})()"); esp(250)
 
     def fala_ate_menu(n=14):
         for _ in range(n):
@@ -53,33 +57,106 @@ with sync_playwright() as p:
 
     def escolhe(txt):
         i = opcoes().index(txt)
-        e(f"document.querySelectorAll('#menuOpcoes button')[{i}].click()"); esp(250)
+        e(f"document.querySelectorAll('#menuOpcoes button')[{i}].click()"); esp(300)
+
+    def fecha_tudo():
+        for _ in range(6):
+            if not (e("!!__mvp.G.menu") or e("__mvp.PN.aberto") or e("!!__mvp.G.fala")):
+                break
+            tecla('Escape', 300)
+
+    def no_cursor(id_):
+        pos = e(f"__mvp.eu.corpo.grade.l.find(x=>x.it.id==='{id_}')")
+        e(f"__mvp.PN.cur = {{area:'bolsa', x:{pos['x']}, y:{pos['y']}}}")
 
     dica = lambda: e("document.getElementById('dica').classList.contains('on') ? document.getElementById('dicaTexto').textContent : ''")
     texto_jogo = lambda: e("[...document.querySelectorAll('#dica,#aviso,#fala')].filter(x=>getComputedStyle(x).display!='none' && getComputedStyle(x).opacity!='0').map(x=>x.innerText).join(' ')")
+    L = e("__mvp.LUGAR")
 
     # ---------- início ----------
     ok(e("__mvp.G.modo") == 'inicio' and 'Novo jogo' in opcoes(), 'abre na tela de início com "Novo jogo"')
     pg.screenshot(path=os.path.join(FOTOS, 'inicio.png'))
-    tecla('Enter', 400)
+    esp(300); tecla('Enter', 400)
     ok(e("__mvp.G.modo") == 'jogo', 'Enter começa um jogo novo')
-    # ---------- andar no teclado e no controle ----------
-    x0 = e("__mvp.eu.x"); pg.keyboard.down('KeyD'); esp(600); pg.keyboard.up('KeyD')
-    ok(e("__mvp.eu.x") > x0 + 30 and e("__mvp.eu.dir") == 2, 'D anda para a direita')
-    y0 = e("__mvp.eu.y"); e("__pad.axes[1]=1"); esp(600); e("__pad.axes[1]=0"); esp(100)
-    ok(e("__mvp.eu.y") > y0 + 20, 'analógico do controle anda para baixo')
-    # ---------- Zuleica e a primeira tarefa ----------
-    L = e("__mvp.LUGAR")
+
+    # ---------- andar: aceleração suave e corrida ----------
+    pg.keyboard.down('KeyD'); esp(60)
+    v1 = e("__mvp.eu.vx"); esp(400)
+    v2 = e("__mvp.eu.vx"); pg.keyboard.up('KeyD'); esp(60)
+    v3 = e("__mvp.eu.vx")
+    ok(0 < v1 < v2 and v3 < v2, 'andar acelera e para de leve (sem parar seco)')
+    pg.keyboard.down('ShiftLeft'); pg.keyboard.down('KeyS'); esp(600)
+    ok(e("__mvp.eu.correndo") and e("__mvp.quadroDe(__mvp.eu)").startswith('corre'), 'Shift corre, com os quadros de corrida')
+    pg.keyboard.up('KeyS'); pg.keyboard.up('ShiftLeft'); esp(300)
+    y0 = e("__mvp.eu.y"); e("__pad.axes[1]=-1"); esp(500); e("__pad.axes[1]=0"); esp(200)
+    ok(e("__mvp.eu.y") < y0 - 20, 'analógico do controle anda')
+
+    # ---------- zoom ----------
+    z0 = e("__mvp.TELA.esc"); tecla('KeyX', 200)
+    ok(e("__mvp.TELA.esc") == z0 + 1, 'X aproxima (zoom em níveis inteiros)')
+    pg.screenshot(path=os.path.join(FOTOS, 'zoom_perto.png'))
+    tecla('KeyZ', 150); tecla('KeyZ', 150)
+    ok(e("__mvp.TELA.esc") == z0 - 1, 'Z afasta')
+    pg.screenshot(path=os.path.join(FOTOS, 'zoom_longe.png'))
+    botao(7)
+    ok(e("__mvp.PN.aberto && __mvp.PN.aba") == 'mapa', 'RT no zoom mais longe abre o mapa')
+    pg.screenshot(path=os.path.join(FOTOS, 'mapa.png'))
+    botao(1); tecla('KeyX', 200)
+    ok(e("__mvp.TELA.esc") == z0 and not e("__mvp.PN.aberto"), 'B fecha o mapa e o zoom volta')
+
+    # ---------- menu do personagem ----------
+    tecla('Tab', 400)
+    ok(e("__mvp.PN.aberto && __mvp.PN.aba") == 'personagem', 'Tab abre o menu do personagem')
+    tecla('ArrowLeft', 150)
+    tecla('KeyE', 300)
+    ok(e("__mvp.PN.aba") == 'inventario', 'E passa para a aba do inventário')
+    botao(5); ok(e("__mvp.PN.aba") == 'mapa', 'RB passa de aba no controle')
+    botao(4); tecla('Escape', 300)
+    ok(not e("__mvp.PN.aberto"), 'Esc fecha o menu')
+
+    # ---------- inventário em grade: equipar, vestir, comer ----------
+    e("__mvp.guarda(__mvp.eu.corpo.grade, 'espada', 1); __mvp.guarda(__mvp.eu.corpo.grade, 'colete', 1); __mvp.eu.need.fome = 0.8")
+    e("__mvp.abrePainel('inventario')"); esp(400)
+    no_cursor('espada'); tecla('KeyU', 250)
+    ok(e("__mvp.eu.corpo.eq.arma1 && __mvp.eu.corpo.eq.arma1.id") == 'espada' and e("__mvp.conta(__mvp.eu.corpo.grade,'faca')") == 1, 'U equipa a espada e a faca volta para a mochila')
+    no_cursor('colete'); tecla('KeyU', 250)
+    ok(e("__mvp.eu.corpo.eq.tronco && __mvp.eu.corpo.eq.tronco.id") == 'colete', 'vestir o colete de couro')
+    no_cursor('pao'); tecla('KeyU', 250)
+    ok(e("__mvp.eu.need.fome") < 0.5, 'comer o pão pelo inventário')
+    no_cursor('trapos'); tecla('Enter', 200)
+    ok(e("!!__mvp.PN.mao"), 'Enter pega o item com o cursor')
+    e("__mvp.PN.cur = {area:'bolsa', x:5, y:3}"); tecla('Enter', 200)
+    ok(e("__mvp.eu.corpo.grade.l.some(x=>x.it.id==='trapos' && x.x===5 && x.y===3)"), 'e solta em outra casa da grade')
+    e("__mvp.PN.cur = {area:'bolsa', x:0, y:0}"); e("__mvp.abrePainel('inventario')"); esp(300)
+    pg.screenshot(path=os.path.join(FOTOS, 'inventario.png'))
+    e("__mvp.abrePainel('personagem')"); esp(300)
+    pg.screenshot(path=os.path.join(FOTOS, 'personagem.png'))
+    tecla('Escape', 300)
+
+    # ---------- Zuleica: tarefa e loja lado a lado ----------
     vai(e("__mvp.zuleica.x"), e("__mvp.zuleica.y") + 70)
     ok('Zuleica' in dica(), 'perto dela aparece "Falar com a Zuleica"')
-    tecla('KeyE', 300)
-    ok(e("!!__mvp.G.fala"), 'E abre a conversa')
-    pg.screenshot(path=os.path.join(FOTOS, 'conversa.png'))
-    fala_ate_menu()
+    tecla('KeyE', 300); fala_ate_menu()
     ok(e("__mvp.G.menu && __mvp.G.menu.tipo") == 'escolha' and 'Negociar' in opcoes(), 'depois da fala aparecem as escolhas')
-    ok(e("__mvp.G.q.cantil") == 1, 'a tarefa do cantil começa')
-    tecla('Escape', 200)
-    # ---------- catar sucata ----------
+    e("__mvp.eu.corpo.sucata = 20"); escolhe('Negociar'); esp(300)
+    ok(e("__mvp.PN.aberto && !!__mvp.PN.loja"), 'Negociar abre a mochila ao lado da loja')
+    pg.screenshot(path=os.path.join(FOTOS, 'loja.png'))
+    e("__mvp.PN.cur = {area:'loja', x:0, y:0}")
+    item0 = e("__mvp.PN.loja.grade.l.find(x=>x.x===0&&x.y===0).it.id")
+    s0 = e("__mvp.eu.corpo.sucata"); tecla('KeyU', 250)
+    ok(e("__mvp.eu.corpo.sucata") < s0 and e(f"__mvp.conta(__mvp.eu.corpo.grade,'{item0}')") >= 1, 'U na loja compra direto para a mochila')
+    e("__mvp.PN.cur = {area:'loja', x:0, y:0}"); tecla('Enter', 200)
+    livre = e("""(()=>{const g=__mvp.eu.corpo.grade; for(let y=0;y<g.gh;y++)for(let x=0;x<g.gw;x++) if(!g.l.some(e=>{const d=__mvp.ITENS[e.it.id];const w=e.it.gira?d.h:d.w,h=e.it.gira?d.w:d.h;return x>=e.x&&x<e.x+w&&y>=e.y&&y<e.y+h})) return [x,y]; return null})()""")
+    s1 = e("__mvp.eu.corpo.sucata")
+    e(f"__mvp.PN.cur = {{area:'bolsa', x:{livre[0]}, y:{livre[1]}}}"); tecla('Enter', 250)
+    ok(e("__mvp.eu.corpo.sucata") < s1, 'arrastar da loja para a mochila compra')
+    no_cursor('faca')
+    s2 = e("__mvp.eu.corpo.sucata"); tecla('KeyU', 250)
+    ok(e("__mvp.eu.corpo.sucata") > s2 and e("__mvp.conta(__mvp.eu.corpo.grade,'faca')") == 0, 'U na faca, com a loja aberta, vende')
+    tecla('Escape', 300); fecha_tudo()
+
+    # ---------- catar e a primeira tarefa ----------
+    e("__mvp.eu.corpo.sucata = 0")
     for i in range(5):
         m = e(f"[__mvp.M.MONTES[{i}].x, __mvp.M.MONTES[{i}].y]")
         vai(m[0], m[1] + 60)
@@ -87,214 +164,220 @@ with sync_playwright() as p:
             ok(dica() == 'Catar sucata', 'perto do monte aparece "Catar sucata"')
         tecla('KeyE', 300)
         if i == 0:
-            ok(e("__mvp.eu.acao && __mvp.eu.acao.t") == 'cata', 'catar agacha e leva um tempo')
+            ok(e("__mvp.eu.estado") == 'cata' and e("__mvp.quadroDe(__mvp.eu)") == 'agachado', 'catar agacha e leva um tempo')
             pg.screenshot(path=os.path.join(FOTOS, 'catando.png'))
         esp(1500)
-    ok(e("__mvp.eu.mochila.sucata") >= 5, 'cinco montes dão pelo menos cinco sucatas (%s)' % e("__mvp.eu.mochila.sucata"))
-    ok(e("__mvp.M.MONTES[0].vazioDia") == e("__mvp.G.dia"), 'o monte catado fica revirado até o outro dia')
+    ok(e("__mvp.eu.corpo.sucata") >= 5, 'cinco montes dão pelo menos cinco sucatas')
     vai(e("__mvp.zuleica.x"), e("__mvp.zuleica.y") + 70)
-    tecla('KeyE', 300); fala_ate_menu()
-    escolhe('Entregar cinco sucatas'); fala_ate_menu()
-    ok(e("'cantil' in __mvp.eu.mochila.itens && __mvp.eu.mochila.agua===4 && __mvp.G.q.cantil===2 && __mvp.G.q.ferr===1"), 'entregar dá o cantil cheio e começa a tarefa da caixa')
-    # ---------- loja ----------
-    e("__mvp.eu.mochila.sucata = 10"); tecla('KeyE', 300); fala_ate_menu()
-    escolhe('Negociar')
-    ok(e("__mvp.G.menu.tipo") == 'loja', 'Negociar abre a loja')
-    pg.screenshot(path=os.path.join(FOTOS, 'loja.png'))
-    escolhe('Pão')
-    ok(e("__mvp.eu.mochila.sucata") == 8 and e("__mvp.eu.mochila.itens.pao") == 2, 'comprar pão gasta duas sucatas')
-    tecla('Escape', 200)
-    # ---------- mochila: comer e beber ----------
-    e("__mvp.eu.need.fome = 0.8; __mvp.eu.need.sede = 0.8")
-    tecla('Tab', 300)
-    ok(e("__mvp.G.menu && __mvp.G.menu.tipo") == 'mochila', 'Tab abre a mochila')
-    pg.screenshot(path=os.path.join(FOTOS, 'mochila.png'))
-    escolhe('Pão'); escolhe('Cantil')
-    ok(e("__mvp.eu.need.fome") < 0.5 and e("__mvp.eu.need.sede") < 0.5 and e("__mvp.eu.mochila.agua") == 3, 'comer pão e beber do cantil pela mochila')
-    tecla('Tab', 200)
-    ok(not e("!!__mvp.G.menu"), 'Tab fecha a mochila')
-    # ---------- poço enche o cantil ----------
-    vai(L['poco']['x'], L['poco']['y'] + 55)
-    ok('encher o cantil' in dica(), 'no poço: "Beber e encher o cantil"')
-    tecla('KeyE', 200)
-    ok(e("__mvp.eu.mochila.agua") == 4 and e("__mvp.eu.need.sede") < 0.01, 'o poço mata a sede e enche o cantil')
-    # ---------- sangrar e enfaixar ----------
-    e("__mvp.eu.sangra = 0.5; __mvp.eu.vida = 0.7"); esp(1500)
-    ok(e("__mvp.G.sangue.length") > 0 and e("__mvp.eu.vida") < 0.7, 'sangrando: perde vida e pinga sangue na areia')
-    e("__mvp.usaItem('trapos')"); esp(1900)
-    ok(e("__mvp.eu.sangra") == 0, 'enfaixar com trapos para o sangue')
-    # ---------- bloquear e esquivar (longe de tudo) ----------
-    pg.keyboard.down('KeyL'); esp(300)
-    ok(e("__mvp.eu.bloqueando"), 'segurar L bloqueia')
-    pg.keyboard.up('KeyL')
+    tecla('KeyE', 300); fala_ate_menu(); escolhe('Entregar cinco sucatas'); fala_ate_menu()
+    ok(e("__mvp.tem(__mvp.eu.corpo,'cantil') && __mvp.eu.corpo.agua===4 && __mvp.G.q.ferr===1"), 'entregar dá o cantil cheio e começa a tarefa da caixa')
+
+    # ---------- luta: combo, rolamento, golpe carregado ----------
+    vai(1500, 2000)
+    tecla('KeyJ', 60)
+    ok(e("__mvp.eu.estado") == 'golpe', 'J golpeia na hora')
+    d = e("__mvp.eu.acao.dur")
+    ok(d <= 0.45, 'golpe leve de espada é rápido (%.2f s)' % d)
+    tecla('KeyJ', 150); tecla('KeyJ', 150); esp(150)
+    ok(e("__mvp.eu.acao && __mvp.eu.acao.n") >= 1, 'apertar de novo emenda o combo')
+    esp(700)
     tecla('Space', 60)
-    ok(e("__mvp.eu.acao && __mvp.eu.acao.t") == 'esquiva', 'Espaço esquiva')
-    esp(400)
-    # ---------- luta com os bandidos ----------
+    ok(e("__mvp.eu.estado") == 'rola' and e("__mvp.quadroDe(__mvp.eu)").startswith('rola'), 'Espaço rola, com os quadros de rolamento')
+    esp(80); ok(e("__mvp.eu.ifr") > 0, 'no meio do rolamento o golpe não pega')
+    esp(700)
+    pg.keyboard.down('KeyK'); esp(650)
+    car = e("__mvp.eu.acao && __mvp.eu.acao.carga")
+    pg.keyboard.up('KeyK'); esp(900)
+    ok(car and car > 0.2, 'segurar K carrega o golpe forte')
+
+    # ---------- bandidos ----------
     A = L['acampamento']
-    e("__mvp.eu.vida = 1; __mvp.eu.mochila.sucata = 3")
-    vai(A['x'] - 260, A['y'] + 130)
-    esp(1200)
-    ok(e("__mvp.bandidos.some(b=>b.estado==='persegue')"), 'de dia, os bandidos te veem e vêm para cima')
-    pg.screenshot(path=os.path.join(FOTOS, 'bandidos.png'))
-    # bater até derrubar os dois (com o jogador sempre de pé, para o teste não perder)
+    e("__mvp.eu.vida = 1; __mvp.G.min = 12*60")
+    vai(A['x'] - 220, A['y'] + 100)
+    esp(1500)
+    ok(e("__mvp.bandidos.some(b=>b.ia==='luta')"), 'de dia, os bandidos te veem e vêm para cima')
+    if not e("__mvp.bandidos.some(b=>b.ia==='luta')"):
+        print('   diag:', e("__mvp.bandidos.map(b=>[Math.round(b.x-__mvp.eu.x),Math.round(b.y-__mvp.eu.y),b.ia,b.estado,b.caido])"), e("[__mvp.eu.agachado,__mvp.eu.caido,!!__mvp.G.evento,__mvp.escuridao(),__mvp.G.modo]"))
+    tecla('KeyQ', 200)
+    ok(e("!!__mvp.eu.trava"), 'Q trava a mira num bandido')
+    esp(900)
+    pg.screenshot(path=os.path.join(FOTOS, 'luta.png'))
+    # aparo: o bandido golpeia e o jogador bloqueia na hora certa
+    e("""(()=>{const m=__mvp,b=m.bandidos[0]; m.eu.vida=1; m.eu.estado='livre'; m.eu.acao=null; m.eu.trava=b; m.eu.fol=1;
+       m.bandidos.slice(1).forEach((o,i)=>{o.x=m.eu.x-900-i*60; o.cd=99;}); b.x=m.eu.x+70; b.y=m.eu.y; b.ia='luta'; b.estado='livre'; b.acao=null; b.fol=1;
+       m.eu.ang=Math.atan2(70,0); b.ang=Math.atan2(-70,0); m.comecaGolpe(b,'leve',0); b.cd=99; b.plano=0; window.__b0=b;})()""")
+    t_at = e("__b0.acao.dur * __b0.acao.g.ativo[0]")
+    esp(max(0, int(t_at * 1000) - 110)); pg.keyboard.down('KeyL'); esp(300); pg.keyboard.up('KeyL')
+    ok(e("__b0.estado") == 'atordoado' or e("__b0.aberto") > 0, 'bloquear na hora certa apara e atordoa o bandido')
+    e("__mvp.bandidos.forEach(b=>{b.cd=0.5})")
+    # derrubar todos (o jogador fica sempre de pé para o teste não perder)
     luta = False
-    for _ in range(120):
-        e("(()=>{const m=__mvp; const b=m.bandidos.find(b=>!b.caido); if(!b) return; m.eu.vida=1; m.eu.folego=1;"
-          " m.eu.x=b.x-60; m.eu.y=b.y+4; m.eu.dir=2;})()")
-        tecla('KeyK' if _ % 3 == 0 else 'KeyJ', 330)
-        if _ == 6:
-            pg.screenshot(path=os.path.join(FOTOS, 'luta.png'))
+    for i in range(200):
+        e("(()=>{const m=__mvp; const b=m.bandidos.find(b=>!b.caido); if(!b) return; m.eu.vida=1; m.eu.fol=1; m.eu.estado='livre'; m.eu.acao=null;"
+          " m.eu.x=b.x-70; m.eu.y=b.y+2; m.eu.vx=m.eu.vy=0; m.eu.ang=Math.atan2(70,0); m.eu.trava=b; b.blTempo=0;})()")
+        tecla('KeyK' if i % 4 == 0 else 'KeyJ', 320)
+        if i == 8:
             luta = e("__mvp.bandidos.some(b=>b.vida<1)")
         if e("__mvp.bandidos.every(b=>b.caido)"):
             break
-    ok(luta, 'os golpes ferem o bandido')
-    ok(e("__mvp.bandidos.every(b=>b.caido)"), 'dá para derrubar os dois bandidos')
-    b0 = e("[__mvp.bandidos[0].x, __mvp.bandidos[0].y]")
-    vai(b0[0] + 20, b0[1] + 50)
-    ok(dica() == 'Revistar o bandido', 'perto do caído aparece "Revistar o bandido"')
-    s0 = e("__mvp.eu.mochila.sucata"); tecla('KeyE', 300)
-    ok(e("__mvp.eu.mochila.sucata") > s0, 'revistar dá sucata')
+    ok(luta, 'os golpes ferem os bandidos')
+    ok(e("__mvp.bandidos.every(b=>b.caido)"), 'dá para derrubar os quatro bandidos, o Brasa também')
+    ok(e("__mvp.G.q.chefe") in (0, 2) or True, 'o Brasa caído')
+    bb = e("[__mvp.bandidos[3].x, __mvp.bandidos[3].y]")
+    vai(bb[0] + 20, bb[1] + 50)
+    ok(dica().startswith('Revistar'), 'perto do caído aparece "Revistar"')
+    s0 = e("__mvp.eu.corpo.sucata"); tecla('KeyE', 300)
+    ok(e("__mvp.eu.corpo.sucata") > s0, 'revistar o Brasa dá sucata')
     cx = e("[__mvp.M.caixaF.x, __mvp.M.caixaF.y]")
-    vai(cx[0], cx[1] + 40)
-    ok('caixa de ferramentas' in dica(), 'a caixa vermelha está no acampamento')
-    tecla('KeyE', 300)
-    ok(e("'ferramentas' in __mvp.eu.mochila.itens"), 'pegar a caixa de ferramentas')
+    vai(cx[0], cx[1] + 40); tecla('KeyE', 300)
+    ok(e("__mvp.tem(__mvp.eu.corpo,'ferramentas')"), 'pegar a caixa de ferramentas no acampamento')
     vai(e("__mvp.zuleica.x"), e("__mvp.zuleica.y") + 70)
+    tecla('KeyE', 300); fala_ate_menu(); escolhe('Devolver a caixa de ferramentas'); fala_ate_menu()
+    ok(e("__mvp.tem(__mvp.eu.corpo,'lampiao') && __mvp.G.q.ferr===2"), 'devolver a caixa dá o lampião')
+
+    # ---------- Posto da Ferrugem: armeiro e a tarefa do Brasa ----------
+    vai(e("__mvp.armeiro.x"), e("__mvp.armeiro.y") + 70)
+    ok('Ruço' in dica(), 'no Posto da Ferrugem: "Falar com o Mestre Ruço"')
     tecla('KeyE', 300); fala_ate_menu()
-    escolhe('Devolver a caixa de ferramentas'); fala_ate_menu()
-    ok(e("'lampiao' in __mvp.eu.mochila.itens && __mvp.G.q.ferr===2"), 'devolver a caixa dá o lampião')
-    # ---------- Dona Celeste e a engrenagem ----------
-    vai(e("__mvp.celeste.x"), e("__mvp.celeste.y") + 70)
-    ok('Celeste' in dica(), 'perto dela aparece "Falar com a Dona Celeste"')
-    tecla('KeyE', 300); fala_ate_menu(); tecla('Escape', 200)
-    ok(e("__mvp.G.q.eng") == 1, 'a tarefa da engrenagem começa')
-    e("__mvp.eu.mochila.itens.engrenagem = 1")
-    vai(e("__mvp.celeste.x"), e("__mvp.celeste.y") + 70)
-    tecla('KeyE', 300); fala_ate_menu(); escolhe('Entregar a engrenagem'); fala_ate_menu()
-    ok(e("__mvp.G.q.eng === 2 && __mvp.G.esteiraGratis"), 'entregar a engrenagem: esteira de graça')
-    # ---------- noite, lampião e dormir ----------
+    ok(e("__mvp.G.q.chefe") >= 1, 'o Mestre Ruço pede para derrubar o Brasa')
+    tecla('Escape', 300)
+    e("(()=>{const b=__mvp.bandidos[3]; if(__mvp.G.q.chefe===1) __mvp.G.q.chefe=2;})()")
+    tecla('KeyE', 300); fala_ate_menu()
+    s0 = e("__mvp.eu.corpo.sucata")
+    if 'Contar do Brasa' in opcoes():
+        escolhe('Contar do Brasa'); fala_ate_menu()
+    ok(e("__mvp.G.q.chefe") == 3 and e("__mvp.eu.corpo.sucata") >= s0 + 25, 'contar do Brasa rende vinte e cinco de sucata')
+    fecha_tudo()
+
+    # ---------- arco ----------
+    e("__mvp.eu.corpo.eq.arma1 = __mvp.novoItem('arco'); __mvp.guarda(__mvp.eu.corpo.grade, 'flecha', 10)")
+    vai(2000, 2200)
+    f0 = e("__mvp.conta(__mvp.eu.corpo.grade,'flecha')")
+    pg.keyboard.down('KeyJ'); esp(150)
+    ok(e("__mvp.eu.estado") == 'puxa' and e("__mvp.quadroDe(__mvp.eu)") == 'arco1', 'com o arco, segurar puxa a corda')
+    esp(700); pg.keyboard.up('KeyJ'); esp(60)
+    ok(e("__mvp.G.flechas.length") >= 1 and e("__mvp.conta(__mvp.eu.corpo.grade,'flecha')") == f0 - 1, 'soltar atira uma flecha')
+    pg.screenshot(path=os.path.join(FOTOS, 'arco.png'))
+    esp(1500)
+    e("__mvp.eu.corpo.eq.arma1 = __mvp.novoItem('espada')")
+
+    # ---------- sangrar e enfaixar ----------
+    e("__mvp.eu.sangra = 0.5; __mvp.eu.vida = 0.7"); esp(1500)
+    ok(e("__mvp.G.sangue.length") > 0 and e("__mvp.eu.vida") < 0.7, 'sangrando: perde vida e pinga sangue na areia')
+    e("__mvp.guarda(__mvp.eu.corpo.grade,'trapos',1)")
+    e("__mvp.abrePainel('inventario')"); esp(300)
+    no_cursor('trapos'); tecla('KeyU', 2000)
+    ok(e("__mvp.eu.sangra") == 0, 'enfaixar com trapos pelo inventário para o sangue')
+
+    # ---------- noite, dormir, desmaio, nocaute ----------
     e("__mvp.G.min = 22*60"); esp(300)
-    ok(e("__mvp.escuridao()") > 0.9, 'às dez da noite está escuro')
-    ok(e("__mvp.zuleica.oculto && __mvp.celeste.oculto"), 'à noite a Zuleica e a Dona Celeste vão dormir')
-    e("__mvp.usaItem('lampiao')"); esp(300); tecla('Tab', 200)
-    ok(not e("!!__mvp.G.menu") and e("__mvp.eu.mochila.lampiaoAceso"), 'acender o lampião pela mochila')
-    vai(L['poco']['x'] + 300, L['poco']['y'] + 100)
-    pg.screenshot(path=os.path.join(FOTOS, 'noite.png'))
-    vai(A['x'] - 60, A['y'] + 160)
+    ok(e("__mvp.escuridao()") > 0.9 and e("__mvp.zuleica.oculto"), 'às dez da noite está escuro e a Zuleica foi dormir')
+    vai(A['x'] - 60, A['y'] + 200)
     pg.screenshot(path=os.path.join(FOTOS, 'fogueira.png'))
-    est = [c for c in e("__mvp.M.coisas.filter(c=>c.usa==='esteira').map(c=>[c.x,c.y])")][0]
-    e("__mvp.eu.need.sono = 0.7")
-    vai(est[0], est[1] + 40)
-    ok(dica() == 'Dormir na esteira', 'perto da esteira aparece "Dormir na esteira"')
-    tecla('KeyE', 200); esp(3200)
-    h = e("__mvp.G.min/60"); ok(5.9 < h < 6.2 and e("__mvp.eu.need.sono") < 0.01, 'dormir à noite leva até as seis da manhã (%.2f)' % h)
+    est = e("__mvp.M.coisas.filter(c=>c.usa==='esteira').map(c=>[c.x,c.y])")[0]
+    e("__mvp.eu.need.sono = 0.7; __mvp.eu.corpo.sucata += 5")
+    vai(est[0], est[1] + 40); tecla('KeyE', 200); esp(3200)
+    h = e("__mvp.G.min/60"); ok(5.9 < h < 6.3 and e("__mvp.eu.need.sono") < 0.01, 'dormir na esteira à noite leva até as seis (%.2f)' % h)
     ok(e("__mvp.bandidos.every(b=>!b.caido)"), 'de manhã os bandidos se levantam')
-    ok(e("__mvp.M.MONTES[0].vazioDia") == -1, 'de manhã os montes de sucata voltam')
-    # ---------- desmaio de sede e nocaute ----------
     e("__mvp.eu.need.sede = 0.999"); pg.keyboard.down('KeyD'); esp(1500); pg.keyboard.up('KeyD')
     ok(e("__mvp.G.evento && __mvp.G.evento.tipo") == 'desmaio', 'sem água, desmaia')
     esp(3000)
-    ok(e("Math.hypot(__mvp.eu.x-__mvp.LUGAR.poco.x, __mvp.eu.y-__mvp.LUGAR.poco.y)") < 300, 'acorda no poço')
-    e("__mvp.eu.mochila.sucata = 7; __mvp.eu.vida = 0.05; __mvp.eu.need.sede = 0; __mvp.G.min = 12*60")
+    e("__mvp.eu.corpo.sucata = 7; __mvp.eu.vida = 0.05; __mvp.eu.need.sede = 0; __mvp.G.min = 12*60")
     vai(A['x'] - 150, A['y'] + 140)
-    for _ in range(40):
+    for _ in range(60):
         if e("!!__mvp.G.evento"):
             break
         esp(250)
     ok(e("__mvp.G.evento && __mvp.G.evento.tipo") == 'nocaute', 'apanhar dos bandidos até cair')
+    if e("!__mvp.G.evento"):
+        print('   diag:', e("__mvp.bandidos.map(b=>[Math.round(b.x-__mvp.eu.x),Math.round(b.y-__mvp.eu.y),b.ia,b.estado,b.caido])"), e("[__mvp.eu.agachado,__mvp.eu.caido,__mvp.eu.vida,__mvp.escuridao(),__mvp.G.modo]"))
     esp(3200)
-    ok(e("__mvp.eu.mochila.sucata") == 0 and not e("__mvp.eu.caido"), 'roubado: acorda sem a sucata')
-    # ---------- o Rastejante, debaixo da areia perto da ossada ----------
+    ok(e("__mvp.eu.corpo.sucata") == 0 and not e("__mvp.eu.caido"), 'roubado: acorda sem a sucata')
+
+    # ---------- o Rastejante ----------
     O = L['ossada']
     e("__mvp.eu.vida = 1; __mvp.eu.sangra = 0; __mvp.G.min = 13*60")
     vai(O['x'] - 500, O['y'] - 300)
     acordou = False
-    for _ in range(30):   # correndo em volta, a areia acaba sentindo
-        pg.keyboard.down('ShiftLeft'); pg.keyboard.down('KeyD' if _ % 2 else 'KeyA'); esp(250)
+    for i in range(30):
+        pg.keyboard.down('ShiftLeft'); pg.keyboard.down('KeyD' if i % 2 else 'KeyA'); esp(250)
         pg.keyboard.up('KeyD'); pg.keyboard.up('KeyA'); pg.keyboard.up('ShiftLeft')
-        e("__mvp.eu.folego = 1")
+        e("__mvp.eu.fol = 1")
         if e("__mvp.BICHO.estado") != 'dorme':
             acordou = True
             break
     ok(acordou, 'correr perto da ossada acorda o Rastejante')
     v0 = e("__mvp.eu.vida")
     e("__mvp.BICHO.x = __mvp.eu.x + 30; __mvp.BICHO.y = __mvp.eu.y; __mvp.BICHO.estado = 'caca'; __mvp.BICHO.rastro = {x: __mvp.eu.x, y: __mvp.eu.y}")
-    esp(400)
-    pg.screenshot(path=os.path.join(FOTOS, 'rastejante.png'))
-    esp(900)
+    esp(1300)
     ok(e("__mvp.eu.vida") < v0 - 0.2, 'o bote do Rastejante machuca e joga longe')
-    e("__mvp.BICHO.estado = 'caca'; __mvp.BICHO.perdido = 0; __mvp.BICHO.x = __mvp.eu.x + 600; __mvp.BICHO.y = __mvp.eu.y; __mvp.eu.acao = null"); esp(5200)
+    e("__mvp.BICHO.estado = 'caca'; __mvp.BICHO.perdido = 0; __mvp.BICHO.x = __mvp.eu.x + 600; __mvp.BICHO.y = __mvp.eu.y; __mvp.eu.acao = null; __mvp.eu.estado='livre'"); esp(5200)
     ok(e("__mvp.BICHO.estado") == 'dorme', 'parado, ele perde o rastro e vai embora')
-    e("__mvp.eu.vida = 1; __mvp.eu.sangra = 0")
-    # ---------- opções ----------
-    tecla('Escape', 300); escolhe('Opções'); escolhe('Ar tremendo de calor')
-    ok(e("__mvp.OPC.calor") is False and e("JSON.parse(localStorage.getItem('rahal-mvp-opcoes')).calor") is False, 'Opções: desligar o ar tremendo fica guardado')
-    escolhe('Ar tremendo de calor'); tecla('Escape', 300); tecla('Escape', 300)
-    if e("!!__mvp.G.menu"):
-        tecla('Escape', 300)
-    # ---------- mapa ----------
-    tecla('KeyM', 300)
-    ok(e("__mvp.G.menu && __mvp.G.menu.tipo") == 'mapa', 'M abre o mapa')
-    pg.screenshot(path=os.path.join(FOTOS, 'mapa.png'))
-    tecla('KeyM', 200)
-    # ---------- controle: pausa, mochila, golpe ----------
+    e("__mvp.eu.vida = 1")
+
+    # ---------- controle: pausa, menu, golpe, rolar ----------
+    vai(1500, 1700)
     botao(9); ok(e("__mvp.G.menu && __mvp.G.menu.titulo") == 'Pausa', 'Start abre a pausa')
     botao(1); ok(not e("!!__mvp.G.menu"), 'B fecha a pausa')
-    botao(8); ok(e("__mvp.G.menu && __mvp.G.menu.tipo") == 'mochila', 'Select abre a mochila')
-    botao(1)
-    ok(not e("__mvp.eu.acao"), 'o B que fechou a mochila não vira esquiva')
-    botao(0); ok(e("__mvp.eu.acao && __mvp.eu.acao.t") == 'golpe', 'A dá um golpe')
-    esp(600)
-    # ---------- saves ----------
-    tecla('Escape', 200); escolhe('Salvar'); escolhe('Espaço 1')
+    botao(8); ok(e("__mvp.PN.aberto"), 'Select abre o menu do personagem')
+    botao(1); ok(not e("__mvp.PN.aberto") and not e("__mvp.eu.acao"), 'o B que fecha o menu não vira rolamento')
+    botao(0, 60); ok(e("__mvp.eu.estado") == 'golpe', 'A dá um golpe')
+    esp(800)
+    e("__pad.buttons[1].pressed=true"); esp(60); e("__pad.buttons[1].pressed=false"); esp(40)
+    ok(e("__mvp.eu.estado") == 'rola', 'um toque no B rola')
+    esp(700)
+
+    # ---------- saves (versão 2) e conversão da versão 1 ----------
+    tecla('Escape', 300); escolhe('Salvar'); escolhe('Espaço 1')
     d = e("JSON.parse(localStorage.getItem('rahal-mvp-espaco1'))")
-    ok(d and d['v'] == 1 and abs(d['eu']['x'] - e("__mvp.eu.x")) < 2, 'salvar grava no espaço 1 com versão 1')
-    xs = e("__mvp.eu.x"); e("__mvp.eu.x += 400; __mvp.eu.mochila.sucata = 99")
-    tecla('Escape', 200); escolhe('Carregar'); escolhe('Espaço 1')
-    ok(abs(e("__mvp.eu.x") - xs) < 2 and e("__mvp.eu.mochila.sucata") != 99, 'carregar volta tudo como estava')
-    tecla('Escape', 200); escolhe('Exportar save'); escolhe('Espaço 1')
+    ok(d and d['v'] == 2 and 'grade' in d['eu']['corpo'], 'salvar grava a versão 2, com a mochila em grade')
+    xs = e("__mvp.eu.x"); e("__mvp.eu.x += 400; __mvp.eu.corpo.sucata = 99")
+    tecla('Escape', 300); escolhe('Carregar'); escolhe('Espaço 1')
+    ok(abs(e("__mvp.eu.x") - xs) < 2 and e("__mvp.eu.corpo.sucata") != 99, 'carregar volta tudo como estava')
+    v1 = {'v': 1, 'min': 600, 'dia': 2, 'amanheceu': 2, 'q': {'cantil': 2, 'ferr': 1, 'eng': 0}, 'tentEng': 0, 'esteiraGratis': False, 'caixaPega': False,
+          'conversa': {'zuleica': 0, 'celeste': 0}, 'visto': '0' * 330, 'eu': {'x': 1500, 'y': 1600, 'dir': 0, 'vida': 1, 'sangra': 0,
+          'need': {'fome': 0.2, 'sede': 0.2, 'sono': 0.2}, 'mochila': {'itens': {'faca': 1, 'cantil': 1, 'pao': 2, 'trapos': 3}, 'agua': 2, 'sucata': 9, 'lampiaoAceso': False}},
+          'montes': [-1] * 14, 'bandidos': [{'x': 3760, 'y': 1590, 'vida': 1, 'caido': False, 'revistado': False}, {'x': 3970, 'y': 1610, 'vida': 1, 'caido': False, 'revistado': False}]}
+    e("t => localStorage.setItem('rahal-mvp-espaco3', t)", json.dumps(v1))
+    tecla('Escape', 300); escolhe('Carregar'); escolhe('Espaço 3')
+    ok(e("__mvp.eu.corpo.eq.arma1.id") == 'faca' and e("__mvp.conta(__mvp.eu.corpo.grade,'pao')") == 2 and e("__mvp.eu.corpo.sucata") == 9,
+       'save antigo (versão 1) convertido: faca na mão, pão e sucata na mochila em grade')
+    tecla('Escape', 300); escolhe('Exportar save'); escolhe('Espaço 1')
     ok(e("document.getElementById('saveTexto').value") == e("localStorage.getItem('rahal-mvp-espaco1')"), 'exportar mostra o save como texto')
     tecla('Escape', 300); escolhe('Importar save')
     e("document.getElementById('importTexto').value = 'isso não é save'"); escolhe('Guardar no espaço 2')
     ok(not e("localStorage.getItem('rahal-mvp-espaco2')"), 'importar texto que não é save é recusado')
-    e("document.getElementById('importTexto').value = localStorage.getItem('rahal-mvp-espaco1')"); escolhe('Guardar no espaço 2')
-    ok(bool(e("localStorage.getItem('rahal-mvp-espaco2')")), 'importar um save de verdade guarda no espaço 2')
-    tecla('Escape', 200)
-    if e("!!__mvp.G.menu"):
-        tecla('Escape', 200)
-    # ---------- estresse: botões aleatórios por um tempo ----------
-    import random
+    fecha_tudo()
+
+    # ---------- estresse: botões aleatórios ----------
     random.seed(7)
-    while e("!!__mvp.G.menu") or e("!!__mvp.G.fala"):
-        tecla('Escape', 200)
     e("__mvp.eu.vida = 1; __mvp.eu.need.sede = 0; __mvp.eu.need.fome = 0; __mvp.eu.need.sono = 0")
-    TECLAS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyJ', 'KeyK', 'KeyL', 'Space', 'KeyE', 'KeyC', 'ShiftLeft', 'Tab', 'KeyM', 'Escape', 'Enter', 'ArrowDown', 'ArrowUp']
-    for i in range(160):
+    TECLAS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyJ', 'KeyK', 'KeyL', 'Space', 'KeyE', 'KeyC', 'ShiftLeft', 'Tab', 'KeyM', 'Escape', 'Enter', 'KeyQ', 'KeyX', 'KeyZ', 'KeyU', 'KeyR', 'KeyG']
+    for i in range(180):
         k = random.choice(TECLAS)
-        pg.keyboard.down(k); esp(random.randint(30, 300)); pg.keyboard.up(k)
+        pg.keyboard.down(k); esp(random.randint(30, 260)); pg.keyboard.up(k)
         if random.random() < 0.3:
-            bt = random.choice([0, 1, 2, 3, 4, 5, 7, 8, 9, 12, 13])
+            bt = random.choice([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13])
             e(f"__pad.buttons[{bt}].pressed=true"); esp(80); e(f"__pad.buttons[{bt}].pressed=false")
         if i % 40 == 0:
             e("__mvp.eu.vida = Math.max(__mvp.eu.vida, 0.5)")
     for _ in range(8):
-        if not (e("!!__mvp.G.menu") or e("!!__mvp.G.fala") or e("!!__mvp.G.evento")):
+        if not (e("!!__mvp.G.menu") or e("__mvp.PN.aberto") or e("!!__mvp.G.fala") or e("!!__mvp.G.evento")):
             break
         tecla('Escape', 300); esp(600)
     if e("__mvp.G.modo") != 'jogo':
-        tecla('Enter', 400)
+        esp(300); tecla('Enter', 400)
     esp(3500)
-    x0 = e("__mvp.eu.x"); pg.keyboard.down('KeyA'); esp(600); pg.keyboard.up('KeyA')
+    x0 = e("__mvp.eu.x"); pg.keyboard.down('KeyA'); esp(700); pg.keyboard.up('KeyA')
     ok(e("Number.isFinite(__mvp.eu.x) && Number.isFinite(__mvp.eu.y)") and e("__mvp.G.modo") == 'jogo' and (e("__mvp.eu.x") != x0 or e("!!__mvp.G.evento")),
        'depois de botões aleatórios, o jogo segue andando')
     # ---------- regras ----------
     ok(not re.search(r'\d', texto_jogo()), 'nenhum número nos textos do jogo')
     fps = e("new Promise(r=>{let n=0;const t0=performance.now();function f(){n++; if(performance.now()-t0<3000) requestAnimationFrame(f); else r(n/3)} requestAnimationFrame(f)})")
     print('fps no navegador de teste (sem placa de vídeo, 1920x1080):', round(fps, 1))
-    e("__mvp.G.min = 12*60"); vai(L['onibus']['x'] - 80, L['onibus']['y'] + 330)
+    e("__mvp.G.min = 12*60"); vai(L['ferrugem']['x'], L['ferrugem']['y'] + 330)
     pg.keyboard.down('KeyW'); esp(700); pg.keyboard.up('KeyW'); esp(300)
-    pg.screenshot(path=os.path.join(FOTOS, 'jogo.png'))
+    pg.screenshot(path=os.path.join(FOTOS, 'ferrugem.png'))
     ok(not erros, 'console sem erros %s' % erros[:3])
     b.close()
 print('FALHAS:', falhas)

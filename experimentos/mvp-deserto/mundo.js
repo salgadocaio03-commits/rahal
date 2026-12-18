@@ -7,12 +7,14 @@ export const LUGAR = {
   cisterna: { x: 820, y: 600, nome: 'Cisterna' },
   acampamento: { x: 3850, y: 1480, nome: 'Acampamento' },
   ossada: { x: 1900, y: 2620, nome: 'Ossada' },
+  ferrugem: { x: 3560, y: 470, nome: 'Posto da Ferrugem' },
 };
 export const TRILHAS = [
   [[1400, 1560], [1800, 1420], [2250, 1240], [2600, 1140], [2780, 1150]],
   [[1380, 1480], [1200, 1150], [1000, 860], [860, 680]],
   [[2960, 1150], [3300, 1300], [3650, 1470], [3780, 1560]],
   [[1420, 1580], [1600, 2000], [1820, 2480]],
+  [[2900, 1000], [3150, 780], [3420, 560], [3540, 520]],
 ];
 
 let semente = 20261217;
@@ -46,11 +48,18 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   const fogueira = poe('fogueira', A.x - 20, A.y + 60, { fogo: true });
   poe('barril', A.x + 220, A.y - 60); poe('caixote', A.x - 170, A.y - 80); poe('caixote', A.x - 205, A.y - 40);
   const caixaF = poe('caixa_ferramentas', A.x + 170, A.y + 10, { usa: 'ferramentas', alcance: 105, raio: 0 });
+  // Posto avançado da Ferrugem: barraca, armaria, barris, caixotes e lampiões
+  const F = L.ferrugem;
+  poe('tenda', F.x - 160, F.y - 70);
+  poe('caixote', F.x + 90, F.y - 40); poe('caixote', F.x + 130, F.y - 10); poe('caixote', F.x + 100, F.y + 20);
+  poe('barril', F.x - 260, F.y + 30); poe('barril', F.x + 210, F.y - 60);
+  poe('lampiao', F.x - 70, F.y + 120, { luz: true }); poe('lampiao', F.x + 170, F.y + 110, { luz: true });
   // a ossada gigante
   poe('ossada', L.ossada.x, L.ossada.y);
   // lampiões ao longo das trilhas (acendem à noite)
   const LAMP = [[1530, 1440], [2560, 1160], [2990, 1110], [990, 730], [640, 660], [2050, 1310], [1150, 1080], [1760, 2430], [3460, 1360]];
-  const lampioes = LAMP.map(([x, y]) => poe('lampiao', x, y, { luz: true }));
+  LAMP.forEach(([x, y]) => poe('lampiao', x, y, { luz: true }));
+  const lampioes = coisas.filter(c => c.nome === 'lampiao');
   // montes de ferro velho
   const MONTES = [[700, 1100], [1900, 700], [3300, 800], [2300, 1800], [1100, 2050], [2600, 2400], [3400, 2200], [500, 2500],
     [3980, 1700], [4120, 1200], [2150, 2780], [3000, 520], [420, 320], [1600, 360]]

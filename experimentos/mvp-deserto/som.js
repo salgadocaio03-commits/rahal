@@ -62,5 +62,9 @@ export const som = {
   missao: () => [523, 659, 784, 1046].forEach((f, i) => tom(f, 0.4, 0.09, 'triangle', i * 0.12)),
   ronco: () => { tom(48, 0.9, 0.16, 'sawtooth', 0, 36); chiado(0.8, 180, 0.12); },
   erupcao: () => { chiado(0.6, 400, 0.4); tom(70, 0.7, 0.2, 'sawtooth', 0, 30); },
+  aparo: () => { tom(1600, 0.25, 0.1, 'square'); tom(2400, 0.3, 0.07, 'triangle', 0.03); chiado(0.1, 4000, 0.12, 'highpass'); },
+  quebra: () => { chiado(0.25, 800, 0.3); tom(200, 0.3, 0.12, 'sawtooth', 0, 90); },
+  critico: () => { chiado(0.15, 400, 0.4); tom(90, 0.35, 0.18, 'sine', 0, 40); },
+  rola: () => chiado(0.28, 500, 0.14),
   enfaixa: () => { for (let i = 0; i < 3; i++) chiado(0.12, 2000, 0.08, 'bandpass', i * 0.2); },
 };

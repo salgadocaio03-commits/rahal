@@ -1,0 +1,296 @@
+// Rahal, mini jogo: o menu do personagem, com abas. Personagem (o boneco com o que está vestindo, o estado do corpo,
+// a carga e a defesa), Inventário (mochila em grade no estilo Kenshi, com o equipamento ao lado e, na loja, a grade do
+// vendedor para comprar e vender arrastando), Mapa (com zoom), Diário e Controles.
+// Funciona no controle (cursor), no teclado e no mouse (clicar pega e solta, botão direito usa).
+import { E, AP } from './entrada.js?v=3';
+import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, pesoTotal, cargaMax, defesa, arma, preco, precoVenda, novaGrade, trocaMochila } from './itens.js?v=3';
+
+const $ = id => document.getElementById(id);
+const ABAS = [['personagem', 'Personagem'], ['inventario', 'Inventário'], ['mapa', 'Mapa'], ['diario', 'Diário'], ['controles', 'Controles']];
+const CEL = 40;   // tamanho de uma casa da grade, em pixels da tela
+
+export const PN = { aberto: false, aba: 'personagem', cur: { area: 'bolsa', x: 0, y: 0 }, mao: null, loja: null, dir: 0, zoomMapa: 1, ctx: null, espera: 0 };
+
+export function abrePainel(ctx, aba = 'personagem', loja = null) {
+  Object.assign(PN, { aberto: true, aba, ctx, loja, mao: null, espera: 0.12, cur: { area: 'bolsa', x: 0, y: 0 } });
+  if (loja) PN.aba = 'inventario';
+  $('painel').classList.add('on');
+  desenha();
+}
+export function fechaPainel() {
+  if (PN.mao) devolveMao();
+  PN.aberto = false; PN.loja = null;
+  $('painel').classList.remove('on');
+  if (PN.ctx && PN.ctx.aoFechar) PN.ctx.aoFechar();
+}
+
+// ---------- entrada do painel ----------
+let stickAntes = [0, 0];
+export function painelPasso(dt) {
+  if (PN.espera > 0) { PN.espera -= dt; return; }
+  if (AP.fecha()) { if (PN.mao && !E.apertou.has('Escape') && !E.pad.aperta.has(1) && false) devolveMao(); else fechaPainel(); return; }
+  if (AP.abaAnt() || AP.abaProx()) {
+    const i = ABAS.findIndex(a => a[0] === PN.aba), n = ABAS.length;
+    trocaAba(ABAS[(i + (AP.abaProx() ? 1 : n - 1)) % n][0]);
+    return;
+  }
+  const sx = E.pad.x > 0.6 ? 1 : E.pad.x < -0.6 ? -1 : 0, sy = E.pad.y > 0.6 ? 1 : E.pad.y < -0.6 ? -1 : 0;
+  const t = c => E.apertou.has(c), p = i => E.pad.aperta.has(i);
+  let dx = (t('ArrowRight') || t('KeyD') || p(15) || (sx === 1 && stickAntes[0] !== 1) ? 1 : 0) - (t('ArrowLeft') || t('KeyA') || p(14) || (sx === -1 && stickAntes[0] !== -1) ? 1 : 0);
+  let dy = (t('ArrowDown') || t('KeyS') || p(13) || (sy === 1 && stickAntes[1] !== 1) ? 1 : 0) - (t('ArrowUp') || t('KeyW') || p(12) || (sy === -1 && stickAntes[1] !== -1) ? 1 : 0);
+  stickAntes = [sx, sy];
+  if (PN.aba === 'personagem') { if (dx) { PN.dir = (PN.dir + (dx > 0 ? 7 : 1)) % 8; desenha(); } return; }
+  if (PN.aba === 'mapa') {
+    if (AP.zoomMais() || E.mouse.roda < 0) { PN.zoomMapa = Math.min(4, PN.zoomMapa * 2); desenha(); }
+    if (AP.zoomMenos() || E.mouse.roda > 0) { PN.zoomMapa = Math.max(1, PN.zoomMapa / 2); desenha(); }
+    return;
+  }
+  if (PN.aba !== 'inventario') return;
+  if (dx || dy) { moveCursor(dx, dy); desenha(); }
+  if (AP.pega()) { pegaSolta(); desenha(); }
+  if (AP.usa()) { usaNoCursor(); desenha(); }
+  if (AP.larga()) { largaNoChao(); desenha(); }
+  if (AP.gira() && PN.mao) { PN.mao.it.gira = !PN.mao.it.gira; desenha(); }
+}
+function trocaAba(aba) { if (PN.mao) devolveMao(); PN.aba = aba; desenha(); }
+
+// áreas do inventário: equipamento (lista de lugares), mochila (grade) e loja (grade)
+function grade(area) { return area === 'bolsa' ? PN.ctx.corpo.grade : PN.loja ? PN.loja.grade : null; }
+function moveCursor(dx, dy) {
+  const c = PN.cur;
+  if (c.area === 'eq') {
+    if (dy) c.y = (c.y + dy + SLOTS.length) % SLOTS.length;
+    if (dx > 0) { c.area = 'bolsa'; c.x = 0; c.y = Math.min(c.y, grade('bolsa').gh - 1); }
+    return;
+  }
+  const g = grade(c.area);
+  c.x += dx; c.y = Math.max(0, Math.min(g.gh - 1, c.y + dy));
+  if (c.x < 0) { if (c.area === 'loja') { c.area = 'bolsa'; c.x = grade('bolsa').gw - 1; c.y = Math.min(c.y, grade('bolsa').gh - 1); } else { c.area = 'eq'; c.x = 0; c.y = Math.min(c.y, SLOTS.length - 1); } }
+  else if (c.x >= g.gw) { if (c.area === 'bolsa' && PN.loja) { c.area = 'loja'; c.x = 0; c.y = Math.min(c.y, grade('loja').gh - 1); } else c.x = g.gw - 1; }
+}
+const dinheiro = () => PN.ctx.corpo.sucata;
+function aviso(t) { PN.ctx.aviso(t); $('painelAviso').textContent = t; clearTimeout(aviso.t); aviso.t = setTimeout(() => ($('painelAviso').textContent = ''), 2200); }
+
+// pegar e soltar com o cursor (ou o mouse): a mão leva {it, de, ex, ey} para devolver se precisar
+function pegaSolta() {
+  const c = PN.cur, corpo = PN.ctx.corpo;
+  if (c.area === 'eq') {
+    const slot = SLOTS[c.y];
+    if (PN.mao) return poeNoSlot(slot);
+    const it = corpo.eq[slot];
+    if (!it) return;
+    if (slot === 'mochila') return aviso('Para trocar de mochila, solte outra mochila aqui.');
+    corpo.eq[slot] = null; PN.mao = { it, de: 'eq', slot };
+    PN.ctx.mudouRoupa();
+    return;
+  }
+  const g = grade(c.area), e = noLugar(g, c.x, c.y);
+  if (!PN.mao) {
+    if (!e) return;
+    g.l.splice(g.l.indexOf(e), 1);
+    PN.mao = { it: e.it, de: c.area, ex: e.x, ey: e.y };
+    return;
+  }
+  const it = PN.mao.it;
+  // juntar pilhas do mesmo item
+  if (e && e.it.id === it.id && ITENS[it.id].max && (c.area === PN.mao.de)) {
+    const n = Math.min(it.q, ITENS[it.id].max - e.it.q); e.it.q += n; it.q -= n;
+    if (it.q <= 0) PN.mao = null;
+    return;
+  }
+  if (!cabe(g, it, c.x, c.y)) return aviso('Não cabe aí.');
+  if (!comercio(PN.mao.de, c.area, it)) return;
+  g.l.push({ it, x: c.x, y: c.y }); PN.mao = null;
+  PN.ctx.som('menu');
+}
+// comprar (loja -> mochila ou corpo) e vender (mochila -> loja)
+function comercio(de, para, it) {
+  if (!PN.loja || de === para) return true;
+  const corpo = PN.ctx.corpo;
+  if (de === 'loja' && para !== 'loja') {
+    const v = preco(it.id) * it.q;
+    if (corpo.sucata < v) { aviso('Falta sucata.'); PN.ctx.som('nao'); return false; }
+    corpo.sucata -= v; PN.ctx.som('moeda'); if (it.id === 'cantil') corpo.agua = 4; return true;
+  }
+  if (para === 'loja' && de !== 'loja') {
+    if (ITENS[it.id].tipo === 'missao') { aviso('Isso não está à venda.'); return false; }
+    corpo.sucata += precoVenda(it.id) * it.q; PN.ctx.som('moeda'); return true;
+  }
+  return true;
+}
+function poeNoSlot(slot) {
+  const corpo = PN.ctx.corpo, it = PN.mao.it, d = ITENS[it.id];
+  const serve = slot.startsWith('arma') ? d.tipo === 'arma' : d.slot === slot;
+  if (!serve) return aviso('Isso não vai aí.');
+  if (!comercio(PN.mao.de, 'eq', it)) return;
+  if (slot === 'mochila') {
+    if (!trocaMochila(corpo, it)) return aviso('As coisas da mochila não cabem na nova.');
+    const velha = corpo.eq.mochila; corpo.eq.mochila = it; PN.mao = velha ? { it: velha, de: 'eq', slot } : null;
+  } else {
+    const velho = corpo.eq[slot]; corpo.eq[slot] = it; PN.mao = velho ? { it: velho, de: 'eq', slot } : null;
+  }
+  PN.ctx.mudouRoupa(); PN.ctx.som('menu');
+}
+function devolveMao() {
+  const m = PN.mao, corpo = PN.ctx.corpo;
+  if (!m) return;
+  if (m.de === 'eq' && !corpo.eq[m.slot]) { corpo.eq[m.slot] = m.it; PN.ctx.mudouRoupa(); }
+  else if (m.de === 'loja' && PN.loja) PN.loja.grade.l.push({ it: m.it, x: m.ex, y: m.ey });
+  else if (m.de === 'bolsa' && cabe(corpo.grade, m.it, m.ex, m.ey)) corpo.grade.l.push({ it: m.it, x: m.ex, y: m.ey });
+  else if (guarda(corpo.grade, m.it.id, m.it.q) > 0) PN.ctx.largaChao(m.it.id, m.it.q);
+  PN.mao = null;
+}
+// usar: comer, beber, enfaixar, vestir ou tirar; na loja, comprar ou vender de uma vez
+function usaNoCursor() {
+  const c = PN.cur, corpo = PN.ctx.corpo;
+  if (PN.mao) return;
+  if (c.area === 'eq') {
+    const slot = SLOTS[c.y], it = corpo.eq[slot];
+    if (!it || slot === 'mochila') return;
+    if (guarda(corpo.grade, it.id, 1) > 0) return aviso('Não cabe na mochila.');
+    corpo.eq[slot] = null; PN.ctx.mudouRoupa(); PN.ctx.som('menu');
+    return;
+  }
+  const g = grade(c.area), e = noLugar(g, c.x, c.y);
+  if (!e) return;
+  if (c.area === 'loja') {   // compra direto para a mochila
+    const v = preco(e.it.id);
+    if (corpo.sucata < v) { PN.ctx.som('nao'); return aviso('Falta sucata.'); }
+    if (guarda(corpo.grade, e.it.id, 1) > 0) return aviso('Não cabe na mochila.');
+    corpo.sucata -= v; if (e.it.id === 'cantil') corpo.agua = 4;
+    e.it.q--; if (e.it.q <= 0) g.l.splice(g.l.indexOf(e), 1);
+    PN.ctx.som('moeda'); return;
+  }
+  if (PN.loja && ITENS[e.it.id].tipo !== 'missao' && !['agua', 'comida', 'cura'].includes(ITENS[e.it.id].tipo)) {   // vende o que não é de comer
+    corpo.sucata += precoVenda(e.it.id); guarda(PN.loja.grade, e.it.id, 1);
+    e.it.q--; if (e.it.q <= 0) g.l.splice(g.l.indexOf(e), 1);
+    PN.ctx.som('moeda'); return;
+  }
+  const d = ITENS[e.it.id];
+  if (d.tipo === 'arma' || d.tipo === 'roupa' || d.tipo === 'mochila') {
+    const slot = d.tipo === 'arma' ? (corpo.eq.arma1 && !corpo.eq.arma2 && d.classe === 'arco' ? 'arma2' : 'arma1') : d.slot;
+    g.l.splice(g.l.indexOf(e), 1); PN.mao = { it: e.it, de: 'bolsa', ex: e.x, ey: e.y };
+    poeNoSlot(slot);
+    if (PN.mao) devolveMao();
+    return;
+  }
+  PN.ctx.usaItem(e);
+}
+function largaNoChao() {
+  const c = PN.cur, corpo = PN.ctx.corpo;
+  if (PN.loja) return aviso('Aqui não: é a barraca de alguém.');
+  let it = null;
+  if (PN.mao) { it = PN.mao.it; PN.mao = null; }
+  else if (c.area === 'bolsa') { const e = noLugar(corpo.grade, c.x, c.y); if (e) { corpo.grade.l.splice(corpo.grade.l.indexOf(e), 1); it = e.it; } }
+  else if (c.area === 'eq') { const s = SLOTS[c.y]; if (corpo.eq[s] && s !== 'mochila') { it = corpo.eq[s]; corpo.eq[s] = null; PN.ctx.mudouRoupa(); } }
+  if (!it) return;
+  if (ITENS[it.id].tipo === 'missao') { guarda(corpo.grade, it.id, it.q); return aviso('Melhor não largar isso.'); }
+  PN.ctx.largaChao(it.id, it.q, it); PN.ctx.som('menu');
+}
+
+// ---------- desenho do painel (HTML) ----------
+export function desenha() {
+  if (!PN.aberto) return;
+  $('painelAbas').innerHTML = ABAS.map(([k, n]) => `<button data-aba="${k}" class="${k === PN.aba ? 'sel' : ''}">${n}</button>`).join('') +
+    `<span class="dicaAbas">${E.usaPad ? 'LB / RB' : 'Q / E'}</span>`;
+  $('painelAbas').querySelectorAll('button').forEach(b => (b.onclick = () => trocaAba(b.dataset.aba)));
+  const corpo = PN.ctx.corpo, c = $('painelCorpo');
+  if (PN.aba === 'personagem') c.innerHTML = abaPersonagem();
+  else if (PN.aba === 'inventario') c.innerHTML = abaInventario();
+  else if (PN.aba === 'mapa') c.innerHTML = '<canvas id="mapaPainel" width="760" height="518"></canvas>';
+  else if (PN.aba === 'diario') c.innerHTML = PN.ctx.diarioHTML();
+  else c.innerHTML = PN.ctx.controlesHTML();
+  $('painelRodape').textContent = rodape();
+  if (PN.aba === 'personagem') PN.ctx.desenhaRetrato($('retrato'), PN.dir);
+  if (PN.aba === 'mapa') PN.ctx.desenhaMapa($('mapaPainel'), PN.zoomMapa);
+  if (PN.aba === 'inventario') ligaMouseInventario();
+  void corpo;
+}
+function rodape() {
+  const pad = E.usaPad;
+  if (PN.aba === 'personagem') return pad ? 'Esquerda e direita giram o boneco · B fecha' : 'Setas giram o boneco · Tab ou Esc fecha';
+  if (PN.aba === 'mapa') return pad ? 'LT e RT: zoom · B fecha' : '+ e −, ou a roda do mouse: zoom · Tab fecha';
+  if (PN.aba !== 'inventario') return pad ? 'B fecha' : 'Tab ou Esc fecha';
+  return pad ? 'A pega e solta · X usa, veste, compra ou vende · Y larga no chão · RT gira · B fecha'
+    : 'Enter ou clique: pega e solta · U ou botão direito: usa, veste, compra ou vende · G larga no chão · R gira · Tab fecha';
+}
+const pct = v => Math.round(v * 100) + '%';
+function abaPersonagem() {
+  const ctx = PN.ctx, corpo = ctx.corpo, eu = ctx.eu, a = arma(corpo), kg = pesoTotal(corpo), max = cargaMax(corpo);
+  const estado = eu.vida > 0.9 ? 'Inteiro' : eu.vida > 0.6 ? 'Arranhado' : eu.vida > 0.3 ? 'Ferido' : 'Muito ferido';
+  const palavra = (v, nomes) => nomes[v < 0.35 ? 0 : v < 0.75 ? 1 : 2];
+  const golpes = { lamina: 'Combo de três cortes (golpe) · corte forte por cima (segurar carrega)', lanca: 'Estocadas de longe (golpe) · estocada carregada (forte)',
+    clava: 'Pancadas lentas que quebram a guarda · pancada carregada derruba', arco: 'Segure para puxar a corda, solte para atirar · precisa de flechas' };
+  return `<div class="pers">
+    <div class="persBoneco"><canvas id="retrato" width="300" height="260"></canvas><small>gire com ${E.usaPad ? 'o direcional' : 'as setas'}</small></div>
+    <table class="ficha">
+      <tr><th>Corpo</th><td>${estado}${eu.sangra > 0.03 ? ' · sangrando' : ''}</td></tr>
+      <tr><th>Fome</th><td>${palavra(eu.need.fome, ['Satisfeito', 'Com fome', 'Faminto'])}</td></tr>
+      <tr><th>Sede</th><td>${palavra(eu.need.sede, ['Sem sede', 'Com sede', 'Seco'])}</td></tr>
+      <tr><th>Sono</th><td>${palavra(eu.need.sono, ['Descansado', 'Cansado', 'Caindo de sono'])}</td></tr>
+      <tr><th>Carga</th><td>${kg.toFixed(1)} de ${max} kg${kg > max ? ' · <b class="mal">pesado demais</b>' : kg > max * 0.75 ? ' · pesado' : ''}</td></tr>
+      <tr><th>Sucata</th><td><img src="${ICONE.sucata.url}"> ${corpo.sucata}</td></tr>
+      <tr><th>Arma</th><td><b>${a.nome}</b><br><small>${golpes[a.classe]}</small></td></tr>
+      ${corpo.eq.arma2 ? `<tr><th>Segunda</th><td>${ITENS[corpo.eq.arma2.id].nome} <small>(troque no inventário)</small></td></tr>` : ''}
+      <tr><th>Defesa</th><td>cabeça ${pct(defesa(corpo, 'cabeca'))} · tronco ${pct(defesa(corpo, 'tronco'))} · pernas ${pct(defesa(corpo, 'pernas'))} · pés ${pct(defesa(corpo, 'pes'))}</td></tr>
+    </table></div>`;
+}
+function iconeItem(it, x, y, cel, extra = '') {
+  const [w, h] = tam(it), d = ITENS[it.id], s = Math.min(w, h) * cel * 0.9;
+  return `<div class="item${extra}" style="left:${x * cel}px;top:${y * cel}px;width:${w * cel - 2}px;height:${h * cel - 2}px">` +
+    `<img src="${(ICONE[it.id] || ICONE.sucata).url}" style="width:${s}px;height:${s}px">${d.max && it.q > 1 ? `<b>${it.q}</b>` : ''}</div>`;
+}
+function htmlGrade(area, g) {
+  let cels = '';
+  for (let y = 0; y < g.gh; y++) for (let x = 0; x < g.gw; x++) {
+    const cur = PN.cur.area === area && PN.cur.x === x && PN.cur.y === y;
+    cels += `<div class="cel${cur ? ' cur' : ''}" data-area="${area}" data-x="${x}" data-y="${y}" style="left:${x * CEL}px;top:${y * CEL}px"></div>`;
+  }
+  const itens = g.l.map(e => iconeItem(e.it, e.x, e.y, CEL)).join('');
+  let fantasma = '';
+  if (PN.mao && PN.cur.area === area) {
+    const ok = cabe(g, PN.mao.it, PN.cur.x, PN.cur.y);
+    fantasma = iconeItem(PN.mao.it, PN.cur.x, PN.cur.y, CEL, ok ? ' mao' : ' mao nao');
+  }
+  return `<div class="grade" style="width:${g.gw * CEL}px;height:${g.gh * CEL}px">${cels}${itens}${fantasma}</div>`;
+}
+function abaInventario() {
+  const corpo = PN.ctx.corpo, kg = pesoTotal(corpo), max = cargaMax(corpo);
+  const eq = SLOTS.map((s, i) => {
+    const it = corpo.eq[s], cur = PN.cur.area === 'eq' && PN.cur.y === i;
+    return `<div class="slot${cur ? ' cur' : ''}" data-area="eq" data-y="${i}"><span>${SLOT_NOME[s]}</span>${it ? `<img src="${ICONE[it.id].url}"><em>${ITENS[it.id].nome}</em>` : '<em class="vazio">vazio</em>'}</div>`;
+  }).join('');
+  // o item em foco: na mão, no cursor da grade ou no lugar do corpo
+  let foco = PN.mao ? PN.mao.it : null;
+  if (!foco && PN.cur.area === 'eq') foco = corpo.eq[SLOTS[PN.cur.y]];
+  else if (!foco) { const g = grade(PN.cur.area), e = g && noLugar(g, PN.cur.x, PN.cur.y); foco = e && e.it; }
+  let det = '<p class="vazio">Nada aqui.</p>';
+  if (foco) {
+    const d = ITENS[foco.id], linhas = [];
+    if (d.tipo === 'arma') linhas.push(`Dano ${'▮'.repeat(Math.round(d.dano * 20))} · ${d.vel >= 1.1 ? 'rápida' : d.vel < 0.85 ? 'lenta' : 'normal'} · alcance ${d.alc > 300 ? 'longo' : d.alc > 120 ? 'grande' : d.alc > 90 ? 'médio' : 'curto'}`);
+    if (d.def) linhas.push('Defesa ' + pct(d.def) + (d.lento ? ' · pesa nos movimentos' : ''));
+    if (d.sol) linhas.push('Protege do sol');
+    if (d.gw) linhas.push(`Grade ${d.gw} × ${d.gh} · aguenta mais ${d.carga} kg`);
+    linhas.push(`${(d.kg * foco.q).toFixed(1)} kg · vale ${PN.loja && PN.cur.area === 'loja' ? preco(foco.id) + ' de sucata' : precoVenda(foco.id) + ' de sucata na venda'}`);
+    det = `<h3><img src="${ICONE[foco.id].url}"> ${d.nome}${foco.q > 1 ? ' ×' + foco.q : ''}</h3><p>${d.desc}</p><p class="num">${linhas.join('<br>')}</p>`;
+  }
+  const loja = PN.loja ? `<div class="col"><h4>${PN.loja.nome}</h4>${htmlGrade('loja', PN.loja.grade)}<p class="num">Arraste para a sua mochila para comprar.</p></div>` : '';
+  return `<div class="inv">
+    <div class="col eq"><h4>Corpo</h4>${eq}</div>
+    <div class="col"><h4>Mochila <small>${kg.toFixed(1)} / ${max} kg · <img src="${ICONE.sucata.url}"> ${corpo.sucata}</small></h4>${htmlGrade('bolsa', corpo.grade)}
+      <div class="det">${det}</div><div id="painelAviso"></div></div>
+    ${loja}</div>`;
+}
+function ligaMouseInventario() {
+  document.querySelectorAll('#painelCorpo .cel, #painelCorpo .slot').forEach(el => {
+    const vai = () => { PN.cur = { area: el.dataset.area, x: +(el.dataset.x || 0), y: +el.dataset.y }; };
+    el.onmouseenter = () => { const a = PN.cur; vai(); if (a.area !== PN.cur.area || a.x !== PN.cur.x || a.y !== PN.cur.y) desenha(); };
+    el.onmousedown = ev => { vai(); if (ev.button === 2) usaNoCursor(); else pegaSolta(); desenha(); };
+  });
+}
+// uma loja: grade com o estoque do dia
+export function novaLoja(nome, ids) {
+  const g = novaGrade(8, 8);
+  for (const id of ids) guarda(g, id, ITENS[id].max ? Math.min(ITENS[id].max, 10) : 1);
+  return { nome, grade: g };
+}

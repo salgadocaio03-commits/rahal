@@ -1,0 +1,140 @@
+{
+ "espada": {
+  "classe": "lamina",
+  "colunas": [
+   "golpe1",
+   "golpe2",
+   "golpe3",
+   "golpe4",
+   "corteb1",
+   "corteb2",
+   "corteb3",
+   "forte1",
+   "forte2",
+   "forte3",
+   "bloqueio"
+  ],
+  "quadro": [
+   300,
+   260
+  ],
+  "pes": [
+   150,
+   202
+  ]
+ },
+ "lanca": {
+  "classe": "lanca",
+  "colunas": [
+   "estoca1",
+   "estoca2",
+   "estoca3",
+   "bloqueio"
+  ],
+  "quadro": [
+   300,
+   260
+  ],
+  "pes": [
+   150,
+   202
+  ]
+ },
+ "maca": {
+  "classe": "clava",
+  "colunas": [
+   "pancada1",
+   "pancada2",
+   "pancada3",
+   "bloqueio"
+  ],
+  "quadro": [
+   300,
+   260
+  ],
+  "pes": [
+   150,
+   202
+  ]
+ },
+ "faca": {
+  "classe": "lamina",
+  "colunas": [
+   "golpe1",
+   "golpe2",
+   "golpe3",
+   "golpe4",
+   "corteb1",
+   "corteb2",
+   "corteb3",
+   "forte1",
+   "forte2",
+   "forte3",
+   "bloqueio"
+  ],
+  "quadro": [
+   300,
+   260
+  ],
+  "pes": [
+   150,
+   202
+  ]
+ },
+ "sabre": {
+  "classe": "lamina",
+  "colunas": [
+   "golpe1",
+   "golpe2",
+   "golpe3",
+   "golpe4",
+   "corteb1",
+   "corteb2",
+   "corteb3",
+   "forte1",
+   "forte2",
+   "forte3",
+   "bloqueio"
+  ],
+  "quadro": [
+   300,
+   260
+  ],
+  "pes": [
+   150,
+   202
+  ]
+ },
+ "porrete": {
+  "classe": "clava",
+  "colunas": [
+   "pancada1",
+   "pancada2",
+   "pancada3",
+   "bloqueio"
+  ],
+  "quadro": [
+   300,
+   260
+  ],
+  "pes": [
+   150,
+   202
+  ]
+ },
+ "arco": {
+  "classe": "arco",
+  "colunas": [
+   "arco1",
+   "arco2"
+  ],
+  "quadro": [
+   300,
+   260
+  ],
+  "pes": [
+   150,
+   202
+  ]
+ }
+}

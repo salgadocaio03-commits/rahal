@@ -9,56 +9,83 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
 
 ## O que tem
 - **Lugares:** o poço (começo), o Posto 7 com o ônibus da Zuleica, a Cisterna da Dona Celeste com a barraca e a
-  esteira, o acampamento dos bandidos com barraca e fogueira, a ossada gigante, trilhas com lampiões e 14 montes de sucata.
+  esteira, o acampamento dos bandidos com barraca e fogueira, a ossada gigante, o Posto da Ferrugem (o armeiro Mestre
+  Ruço e dois guardas), trilhas com lampiões e 14 montes de sucata.
 - **Dia e noite:** 1 segundo = 1 minuto. Cor do céu por hora, noite escura com a luz dos lampiões, da fogueira e do
   seu lampião de mão. Sol e lua num arco no canto mostram a hora sem número. Ar tremendo de calor perto do meio-dia.
+- **Andar mais solto:** o andarilho acelera e para de leve, corre com quadros próprios de corrida e rola no chão.
+- **Zoom:** quatro níveis inteiros (a arte continua nítida). No controle, LT e RT; no zoom mais longe, o RT abre o mapa.
+- **Luta no estilo Dark Souls:** cada golpe gasta fôlego e, depois de começado, vai até o fim. Apertar de novo na hora
+  certa emenda o combo, e o golpe forte carrega se você segurar. Bloquear gasta fôlego e, se acabar, a guarda quebra.
+  Bloquear bem na hora em que o golpe vai bater **apara**: o inimigo fica tonto e o próximo golpe é um contragolpe que
+  tira muito. Rolar tem um instante em que nada pega. Travar a mira deixa você de frente para o inimigo. Inimigos
+  levam golpes até perder o equilíbrio. O chefe e os golpes fortes não param ao levar um golpe leve.
+- **Armas** (cada uma com desenho e golpes próprios): faca, espada e sabre (combo de três cortes e corte forte por cima),
+  lança (estocadas de longe), porrete e maça (pancadas lentas que quebram a guarda) e arco (segure para puxar a corda e
+  solte para atirar; precisa de flechas).
+- **Bandidos:** o de espada, o de porrete, o arqueiro (que se afasta e atira) e o **Brasa**, o chefe de maça, mais
+  forte e mais duro. Eles rodeiam, atacam em sequência, bloqueiam ou rolam para longe dos seus golpes e fogem quando
+  estão mal. Te veem menos de noite e com você agachado; mais se o seu lampião estiver aceso no escuro. Derrubado por
+  eles, você acorda na trilha sem a sucata e sem comida (roubado). Bandido caído dá para revistar.
+- **Menu do personagem** (Tab ou Select), com abas: Personagem (o boneco girando com a roupa e a arma, e como está o
+  corpo, sem atributos), Inventário, Mapa, Diário e Controles.
+- **Inventário em grade, no estilo do Kenshi:** cada item ocupa um tamanho e tem peso. Pegue, solte, gire, use, vista e
+  largue no chão. Espaços do corpo: mão, segunda arma, cabeça, tronco, pernas, pés e mochila (mochila maior = grade
+  maior e mais carga). Roupa protege a parte do corpo e muda a cor do desenho. Peso demais deixa lento.
+- **Lojas lado a lado:** a sua mochila de um lado e a loja do outro. Arraste para comprar ou vender. A Zuleica, a
+  Dona Celeste e o Mestre Ruço (armas e armaduras) vendem coisas diferentes.
 - **Corpo:** fome, sede, sono e fôlego em barras sem números, que só aparecem quando apertam. Vida, sangramento
   (pinga sangue na areia) e enfaixar com trapos. Sem água você desmaia; com sono demais cai no sono onde estiver.
-- **Mochila e lojas:** sucata é o dinheiro. Cantil com quatro goles (enche no poço e na torneira), pão, carne seca,
-  tâmaras, trapos, lampião. A Zuleica e a Dona Celeste vendem coisas diferentes.
-- **Luta:** golpe, golpe forte, bloquear e esquivar, com faca. Os bandidos te veem (menos de noite e com você
-  agachado; mais se o seu lampião estiver aceso no escuro), perseguem, bloqueiam, batem e fogem quando estão mal.
-  Derrubado por eles, você acorda na trilha sem a sucata e sem comida (roubado). Bandido caído dá para revistar.
 - **O Rastejante:** um bicho enorme debaixo da areia, em volta da ossada. Caça pela vibração: correr chama,
   ficar parado ou agachado faz ele perder o rastro.
 - **Gente com rotina:** a Zuleica e a Dona Celeste trabalham das 6 às 20 e somem à noite; a Dona Celeste anda entre a
   barraca, a torneira e os caixotes. Os bandidos rondam de dia e sentam na fogueira à noite.
-- **Conversas com escolhas e tarefas:** o cantil da Zuleica, a caixa de ferramentas roubada e a engrenagem da Dona
-  Celeste, anotadas no Diário (na pausa).
+- **Conversas com escolhas e tarefas:** o cantil da Zuleica, a caixa de ferramentas roubada, a engrenagem da Dona
+  Celeste e o Brasa (do Mestre Ruço), anotadas no Diário.
 - **Dormir:** na esteira da cisterna (paga ou de graça depois da engrenagem) ou em qualquer lugar quando o sono
   apertar, com risco de ser roubado perto do acampamento. De manhã os montes voltam e os bandidos se levantam.
-- **Mapa de papel** só com o que você já viu. **Saves** com número de versão (`SAVE_V` e `MIGRA` em `salvar.js`),
+- **Saves** com número de versão (`SAVE_V` e `MIGRA` em `salvar.js`; os saves antigos viram a mochila em grade),
   3 espaços, exportar e importar como texto. **Opções** com um interruptor para cada efeito e contador de fps.
 
 | | Teclado e mouse | Controle de Xbox |
 |---|---|---|
 | Andar | WASD, setas ou clique | Analógico ou direcional |
 | Correr | Shift | B (segurar) |
+| Rolar | Espaço | B (um toque) |
+| Golpe (combo) | J ou clique | A |
+| Golpe forte (segurar carrega) | K | X |
+| Arco (segurar puxa, soltar atira) | J | A |
+| Bloquear (na hora certa, apara) | L ou botão direito | RB (segurar) |
+| Travar a mira | Q ou botão do meio | R3 |
 | Agachar | Ctrl ou C | LB |
 | Usar, catar, falar | E ou clique | Y |
-| Golpe | J ou clique no bandido | A |
-| Golpe forte | K | X |
-| Bloquear | L ou botão direito (segurar) | RB (segurar) |
-| Esquivar | Espaço | B (um toque) |
-| Mochila | Tab ou I | Select |
-| Mapa | M | RT |
+| Zoom | X e Z, ou a roda do mouse | LT e RT |
+| Menu do personagem | Tab ou I | Select |
+| Mapa | M | RT no zoom mais longe |
 | Pausa | Esc | Start |
 | Contador de fps | F3 | |
+
+No inventário: Enter ou clique pega e solta, U ou botão direito usa, veste, compra ou vende, G larga no chão, R gira,
+Q e E trocam de aba (no controle: A pega, X usa, Y larga, RT gira, LB e RB trocam de aba, B fecha).
 
 ## Arquivos
 - `jogo.js`: estado, relógio, jogador, luta, bandidos, Rastejante, moradores, conversas, menus, saves e desenho.
 - `mundo.js`: lugares, peças, chão de areia pintado pixel a pixel, colisão e o que já foi descoberto.
-- `entrada.js`, `som.js`, `itens.js`, `salvar.js`: controles, sons feitos na hora, itens e lojas, saves.
+- `painel.js`: o menu do personagem (abas, inventário em grade, troca com a loja).
+- `itens.js`: itens, armas, roupas, mochilas, a grade e as lojas.
+- `entrada.js`, `som.js`, `salvar.js`: controles, sons feitos na hora, saves.
+- As armas na mão vêm de `experimentos/sprite-detalhado/armas/` (uma camada por arma, desenhada por cima do corpo).
 - `fazer_cenario.py`: monta no Blender as peças (pedras, sal, arbusto, sucata, poço, barril, caixote, ônibus,
   barraca, fogueira, lampião, cisterna, ossada, caixa de ferramentas, esteira) e converte em pixel art com o mesmo
   processo do andarilho. Grava `arte/<peça>.png` e `arte/cenario.json`.
 - `arte/zuleica.png`, `arte/celeste.png`, `arte/bandido.png`: feitas pelo script do andarilho com as cores de
-  `arte/cores_*.json` (o bandido tem lenço no rosto).
+  `arte/cores_*.json` (o bandido tem lenço no rosto). A roupa e os guardas da Ferrugem trocam as cores do desenho na hora.
 - `teste_mvp.py`: o teste completo (Playwright). `prints/`: fotos do jogo.
 
-Para gerar a arte de novo (uns 25 minutos na CPU):
+Para gerar a arte de novo (uma hora ou mais na CPU):
 
     python3 experimentos/sprite-detalhado/fazer_sprite.py --grande
+    python3 experimentos/sprite-detalhado/fazer_sprite.py --armas --grande
     python3 experimentos/sprite-detalhado/fazer_sprite.py --paleta=experimentos/mvp-deserto/arte/cores_bandido.json --saida=experimentos/mvp-deserto/arte/bandido
     python3 experimentos/sprite-detalhado/fazer_sprite.py --paleta=experimentos/mvp-deserto/arte/cores_zuleica.json --colunas=parado,passo1,passo2,passo3,passo4,passo5,passo6,passo7,passo8 --saida=experimentos/mvp-deserto/arte/zuleica
     python3 experimentos/sprite-detalhado/fazer_sprite.py --paleta=experimentos/mvp-deserto/arte/cores_celeste.json --colunas=parado,passo1,passo2,passo3,passo4,passo5,passo6,passo7,passo8 --saida=experimentos/mvp-deserto/arte/celeste

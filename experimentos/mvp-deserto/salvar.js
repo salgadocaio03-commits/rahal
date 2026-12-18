@@ -1,8 +1,24 @@
 // Rahal, mini teste: saves com número de versão desde o primeiro dia, 3 espaços, exportar e importar como texto.
 // Quando o formato mudar, suba SAVE_V e escreva em MIGRA[v] a conversão da versão v para a v+1.
-export const SAVE_V = 1;
+export const SAVE_V = 2;
+// v1 -> v2: a mochila virou grade (estilo Kenshi) com equipamento; a faca vai para a mão e o resto para a grade
+const TAM = { cantil: [1, 2], pao: [1, 1], carne: [1, 1], tamaras: [1, 1], trapos: [1, 1], lampiao: [1, 2], ferramentas: [2, 2], engrenagem: [1, 1] };
 export const MIGRA = {
-  // 1: d => { ...; d.v = 2; return d; },
+  1: d => {
+    const m = d.eu.mochila || { itens: {} }, l = [];
+    let x = 0, y = 0;
+    for (const [id, q] of Object.entries(m.itens || {})) {
+      if (id === 'faca' || !TAM[id]) continue;
+      const [w, h] = TAM[id];
+      if (x + w > 6) { x = 0; y += 2; }
+      if (y + h <= 4) { l.push([id, q, x, y, 0]); x += w; }
+    }
+    d.eu.corpo = { grade: { gw: 6, gh: 4, l }, eq: { arma1: 'faca', arma2: null, cabeca: null, tronco: null, pernas: null, pes: null, mochila: 'bolsos' },
+      sucata: m.sucata || 0, agua: m.agua || 0, lampiaoAceso: !!m.lampiaoAceso };
+    delete d.eu.mochila;
+    d.bandidos = (d.bandidos || []).map((b, i) => ({ ...b, arma: ['espada', 'porrete'][i] || null }));
+    d.v = 2; return d;
+  },
 };
 const CHAVE = n => 'rahal-mvp-espaco' + n;
 
@@ -35,5 +51,5 @@ export function resumo(n) {
   const d = le(n);
   if (!d) return 'vazio';
   const h = Math.floor(d.min / 60), m = Math.floor(d.min % 60);
-  return `dia ${d.dia}, ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} · ${d.eu.mochila.sucata} de sucata`;
+  return `dia ${d.dia}, ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} · ${d.eu.corpo.sucata} de sucata`;
 }
