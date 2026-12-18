@@ -36,7 +36,7 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
   esteira, o acampamento dos bandidos com barraca, fogueira e a jaula do Joca, a ossada gigante, o Posto da Ferrugem
   (o armeiro Mestre Ruço, dois guardas e o mural de contratos), a Pedreira ao norte, a Salina com crosta branca no
   sudoeste, trilhas com lampiões, 14 montes de sucata e calangos soltos pelo deserto.
-- **O mapa é grande e quase vazio:** 20000 × 14000 pixels (uns cinco minutos de caminhada de ponta a ponta). O chão é
+- **O mapa é grande e quase vazio:** 40000 × 28000 pixels, com os lugares bem afastados uns dos outros (o mapa é desenhado numa planta menor e `estica()` dobra a distância entre os lugares, sem mexer no que cada um tem por dentro). O chão é
   pintado em pedaços de 512 só quando a câmera chega perto, aos poucos e adiante de quem anda.
 - **O Ponto Final, a primeira cidade** (a sudeste, no fim da estrada velha que sai do Posto 7): praça com poço e
   fogueira, casas de barro e de chapa, muros, bandeirolas e lampiões.

@@ -1,6 +1,7 @@
 // Rahal, mini teste: saves com número de versão desde o primeiro dia, 3 espaços, exportar e importar como texto.
 // Quando o formato mudar, suba SAVE_V e escreva em MIGRA[v] a conversão da versão v para a v+1.
-export const SAVE_V = 5;
+import { estica, GW, GH, CEL } from './mundo.js?v=40';
+export const SAVE_V = 6;
 // v1 -> v2: a mochila virou grade (estilo Kenshi) com equipamento; a faca vai para a mão e o resto para a grade
 const TAM = { cantil: [1, 2], pao: [1, 1], carne: [1, 1], tamaras: [1, 1], trapos: [1, 1], lampiao: [1, 2], ferramentas: [2, 2], engrenagem: [1, 1] };
 export const MIGRA = {
@@ -29,6 +30,17 @@ export const MIGRA = {
   },
   // v4 -> v5: o dinheiro deixou de ser sucata e virou cunhas (a sucata agora é um material da mochila)
   4: d => { const c = d.eu.corpo; c.cunhas = c.sucata || 0; delete c.sucata; d.v = 5; return d; },
+  // v5 -> v6: o mapa dobrou e os lugares se afastaram; tudo o que tem posição vai junto com o seu lugar
+  5: d => {
+    const m = o => { if (o && Number.isFinite(o.x) && Number.isFinite(o.y)) [o.x, o.y] = estica(o.x, o.y); };
+    m(d.eu); m(d.cao); m(d.joca); (d.bandidos || []).forEach(m); (d.noChao || []).forEach(m); (d.fogueiras || []).forEach(m);
+    const velho = d.visto || '', novo = new Array(GW * GH).fill('0');
+    for (let i = 0; i < velho.length; i++) if (velho[i] === '1') {
+      const [x, y] = estica((i % 100 + 0.5) * 200, (Math.floor(i / 100) + 0.5) * 200);
+      for (let dy = -1; dy <= 0; dy++) for (let dx = -1; dx <= 0; dx++) { const cx = Math.floor(x / CEL) + dx, cy = Math.floor(y / CEL) + dy; if (cx >= 0 && cy >= 0 && cx < GW && cy < GH) novo[cy * GW + cx] = '1'; }
+    }
+    d.visto = novo.join(''); d.v = 6; return d;
+  },
 };
 const CHAVE = n => 'rahal-mvp-espaco' + n;
 

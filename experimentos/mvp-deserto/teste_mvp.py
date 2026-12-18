@@ -106,8 +106,8 @@ with sync_playwright() as p:
     ok(e("__mvp.eu.y") < y0 - 20, 'analógico do controle anda')
 
     # ---------- passos presos no chão (sem deslizar) e pegadas ----------
-    livre = e("(()=>{for(let y=1700;y<2600;y+=60){const ok=__mvp.M.coisas.every(c=>c.chao||c.x<1400||c.x>2100||Math.abs(c.y-y)>120); if(ok) return y;} return 1700})()")
-    e(f"__mvp.eu.x = 1500; __mvp.eu.y = {livre}; __mvp.eu.vx = __mvp.eu.vy = 0")
+    livre = e("(()=>{for(let y=3400;y<5200;y+=60){const ok=__mvp.M.coisas.every(c=>c.chao||c.x<2800||c.x>4200||Math.abs(c.y-y)>120); if(ok) return y;} return 3400})()")
+    e(f"__mvp.eu.x = 3000; __mvp.eu.y = {livre}; __mvp.eu.vx = __mvp.eu.vy = 0")
     pg.keyboard.down('KeyD'); esp(400)
     x0, f0 = e("[__mvp.eu.x, __mvp.eu.ph]"); esp(800)
     x1, f1 = e("[__mvp.eu.x, __mvp.eu.ph]"); pg.keyboard.up('KeyD'); esp(300)
@@ -197,7 +197,7 @@ with sync_playwright() as p:
     ok(e("__mvp.tem(__mvp.eu.corpo,'cantil') && __mvp.eu.corpo.agua===4 && __mvp.G.q.ferr===1"), 'entregar dá o cantil cheio e começa a tarefa da caixa')
 
     # ---------- luta: combo, rolamento, golpe carregado ----------
-    vai(1500, 2000)
+    vai(3000, 4000)
     tecla('KeyJ', 60)
     ok(e("__mvp.eu.estado") == 'golpe', 'J golpeia na hora')
     d = e("__mvp.eu.acao.dur")
@@ -215,7 +215,7 @@ with sync_playwright() as p:
     ok(car and car > 0.2, 'segurar K carrega o golpe forte')
 
     # golpe na corrida: correndo, o golpe vira um avanço longo
-    vai(1500, 2000)
+    vai(3000, 4000)
     pg.keyboard.down('ShiftLeft'); pg.keyboard.down('KeyD'); esp(700); pg.keyboard.press('KeyJ'); esp(60)
     ok(e("__mvp.eu.estado") == 'golpe' and e("__mvp.eu.acao.tipo") == 'corrida', 'correndo, o golpe vira golpe de corrida')
     pg.keyboard.up('KeyD'); pg.keyboard.up('ShiftLeft'); esp(900)
@@ -326,7 +326,7 @@ with sync_playwright() as p:
         tecla('KeyE', 400)
         ok(e("__mvp.G.lendas.presa") == 1, 'pegar a Presa da Ossada')
         e("__mvp.eu.corpo.eq.cabeca=__mvp.novoItem('capacete'); __mvp.eu.corpo.eq.arma1=__mvp.novoItem('espada'); __mvp.eu.corpo.eq.arma2=null")
-        vai(1600, 2000); pg.keyboard.down('KeyS'); esp(500); pg.keyboard.up('KeyS'); esp(200)
+        vai(3200, 4000); pg.keyboard.down('KeyS'); esp(500); pg.keyboard.up('KeyS'); esp(200)
         pg.screenshot(path=os.path.join(FOTOS, 'capacete_espada.png'))
         e("__mvp.eu.corpo.eq.cabeca=__mvp.novoItem('chapeu')"); pg.keyboard.down('KeyD'); esp(500); pg.keyboard.up('KeyD'); esp(100)
         pg.screenshot(path=os.path.join(FOTOS, 'chapeu.png'))
@@ -388,7 +388,7 @@ with sync_playwright() as p:
     if dar: escolhe(dar[0]); fala_ate_menu()
     ok(e("__mvp.joca.corpo.eq.arma1 && __mvp.joca.corpo.eq.arma1.id") == 'espada', 'o Joca fica com a espada')
     fecha_tudo()
-    vai(1500, 1700); pg.keyboard.down('KeyD'); esp(1500); pg.keyboard.up('KeyD'); esp(1200)
+    vai(3000, 3400); pg.keyboard.down('KeyD'); esp(1500); pg.keyboard.up('KeyD'); esp(1200)
     ok(e("Math.hypot(__mvp.joca.x-__mvp.eu.x, __mvp.joca.y-__mvp.eu.y)") < 260, 'o Joca vem atrás de você')
     ok(e("__mvp.eu.corpo.ajuda") > 0, 'com o Joca junto, dá para carregar mais peso')
     pg.screenshot(path=os.path.join(FOTOS, 'joca.png'))
@@ -438,7 +438,7 @@ with sync_playwright() as p:
     fala_ate_menu(); fecha_tudo()
     e("__mvp.eu.corpo.lampiaoAceso = false; __mvp.G.rep.ferrugem = 0.5")
     # ferimentos: perna machucada manca; a tala ajuda
-    e("__mvp.G.min = 12*60; __mvp.eu.ferida = {cabeca:0, tronco:0, pernas:0}; __mvp.eu.tala=false"); vai(1500, 1700)
+    e("__mvp.G.min = 12*60; __mvp.eu.ferida = {cabeca:0, tronco:0, pernas:0}; __mvp.eu.tala=false"); vai(3000, 3400)
     pg.keyboard.down('KeyD'); esp(900); v1 = e("Math.abs(__mvp.eu.vx)"); pg.keyboard.up('KeyD'); esp(300)
     e("__mvp.machuca('pernas', 0.9)")
     pg.keyboard.down('KeyD'); esp(900); v2 = e("Math.abs(__mvp.eu.vx)"); pg.keyboard.up('KeyD'); esp(300)
@@ -548,7 +548,7 @@ with sync_playwright() as p:
 
     # ---------- arco ----------
     e("__mvp.eu.corpo.eq.arma1 = __mvp.novoItem('arco'); __mvp.guarda(__mvp.eu.corpo.grade, 'flecha', 10)")
-    vai(2000, 2200)
+    vai(4000, 4400)
     f0 = e("__mvp.conta(__mvp.eu.corpo.grade,'flecha')")
     pg.keyboard.down('KeyJ'); esp(150)
     ok(e("__mvp.eu.estado") == 'puxa' and e("__mvp.quadroDe(__mvp.eu)") == 'arco1', 'com o arco, segurar puxa a corda')
@@ -596,7 +596,7 @@ with sync_playwright() as p:
     e("__mvp.eu.vida = 1; __mvp.eu.sangra = 0")
 
     # ---------- controle: pausa, menu, golpe, rolar ----------
-    vai(1500, 1700)
+    vai(3000, 3400)
     botao(9); ok(e("__mvp.G.menu && __mvp.G.menu.titulo") == 'Pausa', 'Start abre a pausa')
     botao(1); ok(not e("!!__mvp.G.menu"), 'B fecha a pausa')
     botao(8); ok(e("__mvp.PN.aberto"), 'Select abre o menu do personagem')
@@ -611,8 +611,9 @@ with sync_playwright() as p:
     e("__mvp.eu.corpo.eq.arma1 = __mvp.novaLendaria('presa'); __mvp.guardaIt(__mvp.eu.corpo.grade, __mvp.novoItem('faca',1,{rar:1}))")
     tecla('Escape', 300); escolhe('Salvar'); escolhe('Espaço 1')
     d = e("JSON.parse(localStorage.getItem('rahal-mvp-espaco1'))")
-    ok(d and d['v'] == 5 and 'grade' in d['eu']['corpo'] and len(d['visto']) == 7000 and 'cunhas' in d['eu']['corpo'], 'salvar grava a versão 5 (dinheiro em cunhas), com a mochila em grade')
+    ok(d and d['v'] == 6 and 'grade' in d['eu']['corpo'] and len(d['visto']) == 28000 and 'cunhas' in d['eu']['corpo'], 'salvar grava a versão 6 (mapa maior, dinheiro em cunhas), com a mochila em grade')
     ok(e("(()=>{const d={v:4,eu:{corpo:{sucata:13}}}; return __mvp.MIGRA[4](d).eu.corpo.cunhas === 13 && d.v === 5})()"), 'save antigo (versão 4) converte a sucata em cunhas')
+    ok(e("(()=>{const m=__mvp, d={v:5,eu:{x:1440,y:1650,corpo:{}},visto:'1'.repeat(7000)}; m.MIGRA[5](d); return d.v===6 && Math.hypot(d.eu.x-m.LUGAR.poco.x-40, d.eu.y-m.LUGAR.poco.y-150)<1 && d.visto.length===28000})()"), 'save da versão 5 vai junto com o mapa maior (perto do poço continua perto do poço)')
     xs = e("__mvp.eu.x"); e("__mvp.eu.x += 400; __mvp.eu.corpo.cunhas = 99")
     tecla('Escape', 300); escolhe('Carregar'); escolhe('Espaço 1')
     ok(abs(e("__mvp.eu.x") - xs) < 2 and e("__mvp.eu.corpo.cunhas") != 99, 'carregar volta tudo como estava')

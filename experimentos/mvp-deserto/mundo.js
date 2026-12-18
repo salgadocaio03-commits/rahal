@@ -1,8 +1,11 @@
 // Rahal, mini teste: o mapa. Lugares, peças, chão de areia pintado pixel a pixel, colisão e o que já foi descoberto.
 
 // o mapa é grande e quase vazio: a região do começo fica no canto noroeste, e o resto é deserto de verdade
-export const MW = 20000, MH = 14000;
-export const LUGAR = {
+// O mapa foi desenhado menor e depois esticado: cada lugar (com tudo o que tem em volta) fica igual por dentro, mas a
+// distância entre os lugares dobra. As posições escritas aqui são da planta antiga; estica() leva para o mapa de verdade.
+export const K = 2;
+export const MW = 20000 * K, MH = 14000 * K;
+const PLANTA = {
   poco: { x: 1400, y: 1500, nome: 'Poço' },
   onibus: { x: 2750, y: 1050, nome: 'Posto 7' },
   cisterna: { x: 820, y: 600, nome: 'Cisterna' },
@@ -13,11 +16,24 @@ export const LUGAR = {
   salina: { x: 560, y: 2720, nome: 'Salina' },
   cidade: { x: 8400, y: 4300, nome: 'Ponto Final' },
 };
+// cada lugar leva junto o que está a este raio dele (na planta); a cidade leva tudo o que está dentro da muralha
+const RAIO = { poco: 460, onibus: 520, cisterna: 460, acampamento: 540, ossada: 380, ferrugem: 480, pedreira: 320, salina: 650 };
+const CID = [6500, 3100, 10300, 5700];
+export function estica(x, y) {
+  const C = PLANTA.cidade;
+  if (x > CID[0] && x < CID[2] && y > CID[1] && y < CID[3]) return [x + C.x * (K - 1), y + C.y * (K - 1)];
+  let a = null, md = 1e9;
+  for (const [k, r] of Object.entries(RAIO)) { const l = PLANTA[k], d = Math.hypot(x - l.x, y - l.y); if (d < r && d < md) { md = d; a = l; } }
+  return a ? [x + a.x * (K - 1), y + a.y * (K - 1)] : [x * K, y * K];
+}
+const est = ([x, y, ...r]) => [...estica(x, y), ...r];
+export const LUGAR = Object.fromEntries(Object.entries(PLANTA).map(([k, l]) => [k, { ...l, x: l.x * K, y: l.y * K }]));
 // Minério, pensado para não sobrar: poucos veios, cada um com carga pequena que volta devagar (por dia de jogo).
 // O ferro fica longe das lojas ou perto de perigo; o cobre, raro, só onde o Rastejante caça ou no canto mais longe;
 // o sal, na salina do sudoeste, longe de tudo. Carregar pesa: a mochila decide quanto vale cada viagem.
-export const SALINAS = [{ x: 560, y: 2720, rx: 470, ry: 250 }];
-export const VEIOS = [
+const SALINAS0 = [{ x: 560, y: 2720, rx: 470, ry: 250 }];
+export const SALINAS = SALINAS0.map(S => { const [x, y] = estica(S.x, S.y); return { ...S, x, y }; });
+const VEIOS0 = [
   // ferro (carga 4, volta 1 por dia): a pedreira ao norte, perto da Ferrugem; o leste, perto dos bandidos; o oeste, longe
   ['ferro', 3170, 270], ['ferro', 3330, 215],
   ['ferro', 4190, 1900], ['ferro', 4290, 1580],
@@ -28,12 +44,13 @@ export const VEIOS = [
   // sal (carga 5, volta 1 por dia): a salina
   ['sal', 420, 2650], ['sal', 640, 2610], ['sal', 500, 2840], ['sal', 760, 2800],
 ];
+export const VEIOS = VEIOS0.map(([m, x, y]) => [m, ...estica(x, y)]);
 export const MINERIO = {
   ferro: { carga: 4, volta: 1, cada: 1, tempo: 2.6, img: 'veio_ferro', vazio: 'veio_vazio', verbo: 'Minerar ferro' },
   cobre: { carga: 3, volta: 1, cada: 2, tempo: 3.4, img: 'veio_cobre', vazio: 'veio_vazio', verbo: 'Minerar cobre' },
   sal: { carga: 5, volta: 1, cada: 1, tempo: 1.9, img: 'laje_sal', vazio: 'laje_sal', verbo: 'Cortar sal' },
 };
-export const TRILHAS = [
+const TRILHAS0 = [
   [[1400, 1560], [1800, 1420], [2250, 1240], [2600, 1140], [2780, 1150]],
   [[1380, 1480], [1200, 1150], [1000, 860], [860, 680]],
   [[2960, 1150], [3300, 1300], [3650, 1470], [3780, 1560]],
@@ -43,17 +60,20 @@ export const TRILHAS = [
   [[2960, 1150], [3500, 1260], [4500, 1800], [5400, 2350], [6200, 2900], [7000, 3150], [7900, 3220]],
 ];
 // as ruas do Ponto Final: a rua do portal (norte-sul), a rua grande que cruza a praça e as de trás
-export const RUAS = [
+const RUAS0 = [
   [[7900, 3220], [7900, 4380]],
   [[6800, 4380], [10000, 4380]], [[6900, 3600], [9900, 3600]], [[6900, 5150], [9900, 5150]],
   [[7000, 3600], [7000, 5150]], [[9100, 3600], [9100, 5150]], [[9800, 3600], [9800, 5150]], [[8400, 4560], [8400, 5150]],
 ];
-TRILHAS.push(...RUAS);
+TRILHAS0.push(...RUAS0);
+export const RUAS = RUAS0.map(t => t.map(est));
+export const TRILHAS = TRILHAS0.map(t => t.map(est));
 
 let semente = 20261217;
 export const sorte = () => ((semente = (semente * 16807) % 2147483647) / 2147483647);
 export const entre = (a, b) => a + sorte() * (b - a);
 
+const TRILHAS_E = () => TRILHAS;
 export function montaMundo(cen, IMG, AREIA, SAL) {
   const coisas = [];
   function poe(nome, x, y, extra = {}) {
@@ -62,7 +82,7 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
     coisas.push(c);
     return c;
   }
-  const L = LUGAR;
+  const L = PLANTA, RUAS = RUAS0, TRILHAS = TRILHAS0, VEIOS = VEIOS0;
   // Posto 7: o ônibus da Zuleica com barris e caixotes em volta
   poe('onibus', L.onibus.x, L.onibus.y, { caixas: [[-236, -38, 472, 70], [-92, 34, 160, 34]] });
   poe('barril', L.onibus.x + 290, L.onibus.y + 85); poe('barril', L.onibus.x + 335, L.onibus.y + 48);
@@ -186,6 +206,18 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   espalha('pedra_pequena', 34, 90); espalha('arbusto', 30, 110); espalha('sal', 18, 80);
   espalha('arbusto', 22, 110, 200, 300, 4600, 3000);   // mais galho seco perto do começo e da estrada
   espalha('arbusto', 12, 110, 5200, 3000, 6600, 6000);
+
+  // da planta para o mapa de verdade: cada coisa vai junto com o seu lugar
+  const muda = o => { const [x, y] = estica(o.x, o.y); if (o.ordem !== undefined) o.ordem += y - o.y; o.x = x; o.y = y; };
+  coisas.forEach(muda); muda(bar); barracas.forEach(muda);
+  // o deserto entre os lugares ficou maior: mais pedra, arbusto e sal para ele não ficar vazio (com o mapa de verdade)
+  const LUG = Object.values(LUGAR), TR = TRILHAS_E(), CC = [...estica(CID[0] + 1, CID[1] + 1), ...estica(CID[2] - 1, CID[3] - 1)];
+  const longe2 = (x, y, d) => coisas.every(c => Math.abs(c.x - x) > d + 200 || Math.abs(c.y - y) > d + 200 || Math.hypot(c.x - x, c.y - y) > d + (c.raio || 40)) &&
+    LUG.every(l => Math.hypot(l.x - x, l.y - y) > 600) && !(x > CC[0] - 100 && x < CC[2] + 100 && y > CC[1] - 100 && y < CC[3] + 100) &&
+    TR.every(t => t.every(([tx, ty]) => Math.hypot(tx - x, ty - y) > 160));
+  const espalha2 = (nome, n, d, x0 = 80, y0 = 260, x1 = MW - 80, y1 = MH - 40) => { for (let i = 0, t = 0; i < n && t < 6000; t++) { const x = entre(x0, x1), y = entre(y0, y1); if (longe2(x, y, d)) { poe(nome, x, y, { ...(EXTRA[nome] || {}), galhoDia: -1 }); i++; } } };
+  espalha2('pedra_pequena', 100, 90); espalha2('arbusto', 80, 110); espalha2('sal', 50, 80); espalha2('pedra_grande', 26, 140);
+  espalha2('arbusto', 50, 110, 300, 400, 9400, 6200);   // galho seco perto do começo e da estrada
 
   const chao = criaChao(coisas.filter(c => c.nome === 'sal'), AREIA, SAL);
   const mapa = chao.mapa;
