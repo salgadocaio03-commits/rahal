@@ -40,7 +40,8 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
   Forçar o cadeado leva um tempo e faz barulho (com a picareta é mais rápido). Solto, ele anda um pouco atrás de você,
   luta do seu lado (bloqueia e rola também), carrega parte do peso (a sua carga aguenta mais com ele por perto) e
   recebe a melhor arma da sua mochila se você der. Os bandidos brigam com quem estiver mais perto, você ou ele. Quando
-  cai, ele se levanta zonzo depois que a luta acaba. Dá para mandar esperar e chamar de novo.
+  cai, ele se levanta zonzo depois que a luta acaba. Dá para mandar esperar e chamar de novo. Ele comenta o que acontece num
+  balão em cima da cabeça (luta, bandido derrubado, mineração, calango, sangue, noite chegando), de vez em quando.
 - **Calangos:** lagartos (feitos no Blender, 8 direções, correndo em rajadas) espalhados pelo deserto. Fogem quando
   você chega perto (de longe se estiver correndo, quase nada se vier agachado). Um golpe ou uma flecha pega; sobra
   carne crua, que mata pouca fome e pode virar a barriga. A Dona Celeste assa (uma sucata cada) e a fogueira do
