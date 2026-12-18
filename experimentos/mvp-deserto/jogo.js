@@ -4,13 +4,13 @@
 // Mochila em grade no estilo Kenshi, roupas que mudam o desenho, armas que aparecem na mão, menu do personagem,
 // zoom em níveis inteiros, dia e noite, fome, sede e sono, bandidos, moradores, tarefas e saves.
 // Controle de Xbox, teclado e mouse. Nenhum número na tela durante o jogo (só nos menus e no fps, F3).
-import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=37';
-import { ligaSom, som as somBase, ambiente, musica, lado, estadoMusica } from './som.js?v=37';
-import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=37';
-import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, ICONE_P, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=37';
-import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=37';
-import * as SAVE from './salvar.js?v=37';
-import { PAGINAS, PAGINA, imagemDe, estiloImagem, ABERTURA, urlVideo } from './historia.js?v=37';
+import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=38';
+import { ligaSom, som as somBase, ambiente, musica, lado, estadoMusica } from './som.js?v=38';
+import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=38';
+import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, ICONE_P, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=38';
+import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=38';
+import * as SAVE from './salvar.js?v=38';
+import { PAGINAS, PAGINA, imagemDe, estiloImagem, ABERTURA, urlVideo, urlRetrato, urlSimbolo } from './historia.js?v=38';
 // as letras precisam estar prontas antes de desenhar texto no canvas (balões e mapa)
 await Promise.all(['500 16px "Alegreya Sans"', '400 16px "Alegreya Sans"', '600 16px "Cinzel"', '700 16px "Cinzel"'].map(f => document.fonts.load(f).catch(() => null)));
 
@@ -25,9 +25,9 @@ const som = new Proxy(somBase, { get: (o, k) => k === 'em' ? x => { lado(camRef 
 // ---------- arte ----------
 async function carrega(src) { const i = new Image(); i.src = src; await i.decode(); return i; }
 const FOLHAS = { cao: 'arte/cao', hiena: 'arte/hiena', couraca: 'arte/couraca', escamado: 'arte/escamado', andarilho: '../sprite-detalhado/folha', zuleica: 'arte/zuleica', celeste: 'arte/celeste', bandido: 'arte/bandido', calango: 'arte/calango' };
-const cen = await fetch('arte/cenario.json?v=37').then(r => r.json());
-const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=37').then(r => r.json());
-const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=37').then(r => r.json());
+const cen = await fetch('arte/cenario.json?v=38').then(r => r.json());
+const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=38').then(r => r.json());
+const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=38').then(r => r.json());
 const IMG = {}, FOLHA = {}, ARMA_IMG = {};
 // passada: quanto o pé apoiado anda na tela a cada quadro (medido no Blender, por direção). A animação avança pela
 // distância andada, então o pé fica parado no chão em vez de escorregar.
@@ -46,14 +46,14 @@ const PISA = { pe: 2, pd: 6 };
 const EXTRA = { img: null, info: EXTRAS_INFO, fw: EXTRAS_INFO.quadro[0], fh: EXTRAS_INFO.quadro[1], ox: EXTRAS_INFO.pes[0], oy: EXTRAS_INFO.pes[1],
   col: Object.fromEntries(EXTRAS_INFO.colunas.map((c, i) => [c, i])) };
 await Promise.all([
-  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=37').then(i => (IMG[n] = i))),
+  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=38').then(i => (IMG[n] = i))),
   ...Object.entries(FOLHAS).map(async ([n, cam]) => {
-    const [info, img] = await Promise.all([fetch(cam + '.json?v=37').then(r => r.json()), carrega(cam + '.png?v=37')]);
+    const [info, img] = await Promise.all([fetch(cam + '.json?v=38').then(r => r.json()), carrega(cam + '.png?v=38')]);
     FOLHA[n] = { img, info, fw: info.quadro[0], fh: info.quadro[1], ox: info.pes[0], oy: info.pes[1], col: Object.fromEntries(info.colunas.map((c, i) => [c, i])) };
   }),
-  carrega('../sprite-detalhado/armas/extras.png?v=37').then(i => (EXTRA.img = i)),
+  carrega('../sprite-detalhado/armas/extras.png?v=38').then(i => (EXTRA.img = i)),
   ...Object.entries(ARMAS_INFO).map(async ([n, inf]) => {
-    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=37');
+    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=38');
     ARMA_IMG[n] = { img, fw: inf.quadro[0], fh: inf.quadro[1], ox: inf.pes[0], oy: inf.pes[1], col: Object.fromEntries(inf.colunas.map((c, i) => [c, i])) };
   }),
 ]);
@@ -519,10 +519,11 @@ function furiaDoChefe(o) {
   if (o.corpo.eq.arma1) o.corpo.eq.arma1.ef = 'fogo';
   G.flash = 0.5; G.tremor = 0.5; som.erupcao(); vibra(1, 300);
   faisca(o.x, o.y - 120, '#f08a2a', 30);
-  cartaz('O Brasa se enfurece', 'A maça pega fogo');
+  cartaz('O Brasa se enfurece', 'A maça pega fogo', urlRetrato('brasa'));
 }
-function cartaz(titulo, sub) {
+function cartaz(titulo, sub, foto) {
   $('cartazTitulo').textContent = titulo; $('cartazSub').textContent = sub || '';
+  const f = $('cartazFoto'); if (foto) { f.src = foto; f.classList.remove('sem'); } else f.classList.add('sem');
   $('cartaz').classList.remove('on'); void $('cartaz').offsetWidth; $('cartaz').classList.add('on');
 }
 // ferimentos do jogador por parte do corpo: perna faz mancar, tronco cansa, cabeça escurece a vista
@@ -804,7 +805,7 @@ function passoBandido(b, dt) {
   }
   b.alvoLuta = b.ia === 'luta' ? escolheAlvo(b) : null;
   if (b.ia === 'luta' && b.viu > 1.3) joca_diz('luta', 0.5);
-  if (b.chefe && b.ia === 'luta' && !b.apresentou) { b.apresentou = true; cartaz('Brasa', 'O dono do acampamento'); }
+  if (b.chefe && b.ia === 'luta' && !b.apresentou) { b.apresentou = true; cartaz('Brasa', 'O dono do acampamento', urlRetrato('brasa')); }
   if (b.furia && R() < dt * 18 && naTela(b)) G.poeira.push({ x: b.x + Math.sin(b.ang) * 26 + entre(-8, 8), y: b.y - entre(70, 120), vx: entre(-12, 12), vy: entre(-70, -30), t: 0, v: entre(0.25, 0.5), tam: 3, c: [240, 138, 42] });
   if (b.ia === 'luta') {
     const al = b.alvoLuta;
@@ -928,6 +929,7 @@ function passoCalangos(dt) {
   }
 }
 function matouCalango(c, ux, uy) {
+  aprende('calango');
   joca_diz('calango', 0.5);
   c.vivo = false; som.em(c.x).acerto(0.1, true);
   for (let i = 0; i < 8; i++) G.poeira.push({ x: c.x, y: c.y - 6, vx: ux * entre(30, 110) + entre(-30, 30), vy: entre(-110, -30), t: 0, v: 1, tam: 1 + (R() * 2 | 0), c: [150, 30, 24], cai: true, chao: c.y + entre(-4, 6) });
@@ -1070,7 +1072,7 @@ function passoFera(f, dt) {
         f.ia = 'luta'; som.em(f.x).rosna(!!T.grande);
         if (f.bando !== undefined) for (const o of FERAS) if (o.bando === f.bando && !o.caido) o.ia = 'luta';
         aprende(f.fera === 'couraca' ? 'couraca' : f.fera === 'hiena' ? 'hienas' : null);
-        if (T.grande && !G.avisou.couraca) { G.avisou.couraca = 1; cartaz('A Couraça', 'Grande demais. Fuja, ou ache o lado mole.'); }
+        if (T.grande && !G.avisou.couraca) { G.avisou.couraca = 1; cartaz('A Couraça', 'Grande demais. Fuja, ou ache o lado mole.', urlSimbolo('bicho_couraca')); }
         else if (f.fera === 'hiena' && !G.avisou.hiena) { G.avisou.hiena = 1; aviso('Hienas-do-sal! Elas cercam e mordem. Bloqueie o bote ou role para o lado.', 4); }
       }
     }
@@ -1132,7 +1134,7 @@ function falaCao() {
   if (!CAO.dono) {
     if (!tem1) { som.em(CAO.x).late(); aviso('O cachorro cheira sua mão, vê que está vazia e deita de novo.', 3); return; }
     tira(corpo.grade, tem1, 1); som.come(); CAO.confia++;
-    if (CAO.confia >= 2) { CAO.dono = true; CAO.modo = 'segue'; som.missao(); aviso('O cachorro abana o rabo e vem atrás de você. Na coleira: Biscoito.', 4.5); balao(CAO, 'Au!', 1.6, 0); }
+    if (CAO.confia >= 2) { aprende('biscoito'); CAO.dono = true; CAO.modo = 'segue'; som.missao(); aviso('O cachorro abana o rabo e vem atrás de você. Na coleira: Biscoito.', 4.5); balao(CAO, 'Au!', 1.6, 0); }
     else aviso('O cachorro come num bocado só e fica te olhando. Mais um pedaço e ele vem junto.', 3.5);
     return;
   }
@@ -1726,7 +1728,13 @@ function tarefaFeita(nome) {
 }
 
 // retrato de quem fala: o rosto recortado do próprio desenho, de frente
+const RETRATO = { 'Zuleica': 'zuleica', 'Zuleica, lá de dentro': 'zuleica', 'Dona Celeste': 'celeste', 'Mestre Ruço': 'ruco', 'Guarda da Ferrugem': 'guarda_ferrugem',
+  'Joca': 'joca', 'Tonha': 'tonha', 'Velho Anselmo': 'anselmo', 'Irmã Vela': 'irma_vela', 'Dimas, o desertor': 'dimas', 'Mirela da caravana': 'mirela',
+  'Ferreiro Bento': 'bento', 'Seu Lauro': 'lauro', 'Dona Íris': 'iris', 'Guarda do Ponto Final': 'guarda_pf', 'Kesh': 'kesh', 'Ishka': 'ishka', 'Biscoito': 'biscoito' };
 function rosto(quem) {
+  const foto = $('falaFoto');
+  if (RETRATO[quem]) { foto.src = urlRetrato(RETRATO[quem]); foto.classList.remove('sem'); $('falaRosto').classList.add('sem'); return; }
+  foto.classList.add('sem');
   const c = $('falaRosto'), r = c.getContext('2d');
   const P = { 'Zuleica': ['zuleica'], 'Zuleica, lá de dentro': ['zuleica'], 'Dona Celeste': ['celeste'], 'Mestre Ruço': ['andarilho', armeiro.roupa],
     'Guarda da Ferrugem': ['andarilho', ROUPA_FERRUGEM], 'Joca': ['andarilho', ROUPA_JOCA] }[quem] || (c2 => c2 && [c2.folha, c2.roupa])(cidadaos.find(n => n.nome === quem));
@@ -1899,7 +1907,7 @@ function desenhaMapaEm(c, zoom = 1) {
 }
 const ctxPainel = {
   get corpo() { return eu.corpo; }, eu, aviso: t => aviso(t, 2), som: n => som[n] && som[n](),
-  mudouRoupa: () => {}, largaChao: (id, q, it) => largaChao(id, q, it), fama: () => fama(), rep: () => [G.rep.ferrugem, G.rep.moradores], raca: () => raca(), retrato: () => 'arte/retratos/jogador_' + eu.raca + '.jpg?v=37',
+  mudouRoupa: () => {}, largaChao: (id, q, it) => largaChao(id, q, it), fama: () => fama(), famaSimbolos: () => [urlSimbolo('simbolo_ferrugem'), urlSimbolo('simbolo_cidades_livres')], rep: () => [G.rep.ferrugem, G.rep.moradores], raca: () => raca(), retrato: () => 'arte/retratos/jogador_' + eu.raca + '.jpg?v=38',
   companheiro: () => joca.preso ? '' : 'Joca, ' + (joca.caido ? 'desacordado' : joca.vida > 0.9 ? 'inteiro' : joca.vida > 0.5 ? 'machucado' : 'muito ferido') +
     (joca.modo === 'espera' ? ', esperando onde você deixou' : ', andando com você') + ' · ' + (joca.corpo.eq.arma1 ? nomeIt(joca.corpo.eq.arma1).toLowerCase() : 'de mãos vazias'),
   usaItem: e => usaItem(e), diarioHTML, mundoHTML, mundoN: () => paginasAbertas().length, controlesHTML: () => CONTROLES, desenhaRetrato, desenhaMapa: desenhaMapaEm,
@@ -2034,7 +2042,7 @@ function carregaEspaco(n) {
   $('inicio').classList.remove('on'); aviso('Jogo carregado.', 2);
 }
 function escolheRaca() {
-  const fig = Object.entries(RACAS).map(([k, r], i) => `<figure data-i="${i}"${i ? '' : ' class="sel"'}><img src="arte/retratos/jogador_${k}.jpg?v=37" alt=""><figcaption>${r.nome}</figcaption></figure>`).join('');
+  const fig = Object.entries(RACAS).map(([k, r], i) => `<figure data-i="${i}"${i ? '' : ' class="sel"'}><img src="arte/retratos/jogador_${k}.jpg?v=38" alt=""><figcaption>${r.nome}</figcaption></figure>`).join('');
   abreMenu({ titulo: 'Quem é você?', aoVoltar: telaInicio, html: `<div class="racaEscolha">${fig}</div>`,
     aoMarcar: i => document.querySelectorAll('.racaEscolha figure').forEach(f => f.classList.toggle('sel', +f.dataset.i === i)), opcoes: [
     ...Object.entries(RACAS).map(([k, r]) => ({ txt: r.nome, info: r.desc, f: () => {
@@ -2141,8 +2149,9 @@ const CENA = (() => {
 
 // ---------- o diário do mundo (aba Mundo) e a abertura ----------
 const LORE_INICIO = { reino: 1, secagem: 1, torre: 1, imperio: 1, correntes: 1, voce: 1 };
-const LORE_CONVERSA = { anselmo: 'debaixo', dimas: 'ferrugem', armeiro: 'ferrugem', kesh: 'filhos', ishka: 'filhos', vela: 'peregrinos', mirela: 'guilda' };
+const LORE_CONVERSA = { anselmo: ['debaixo', 'osdebaixo'], dimas: 'ferrugem', armeiro: 'ferrugem', kesh: 'filhos', ishka: ['filhos', 'cemiterio'], vela: 'peregrinos', mirela: ['guilda', 'cemiterio'], tonha: 'dizimo' };
 function aprende(id) {
+  if (Array.isArray(id)) { id.forEach(aprende); return; }
   if (!id || !PAGINA[id] || G.lore[id]) return;
   G.lore[id] = 1; aviso('Anotado no diário: ' + PAGINA[id].titulo + '.', 3);
 }
@@ -2153,7 +2162,8 @@ const paginasAbertas = () => PAGINAS.filter(p => G.lore[p.id]);
 function mundoHTML(sel) {
   const ab = paginasAbertas(), p = ab[Math.min(sel, ab.length - 1)];
   const lista = PAGINAS.map(q => G.lore[q.id] ? `<li data-i="${ab.indexOf(q)}" class="${q === p ? 'sel' : ''}">${q.titulo}</li>` : '<li class="fechada">? ? ?</li>').join('');
-  const pag = p ? `<div class="mundoQuadro" style="${estiloImagem(imagemDe(p, eu.raca))}">${p.video ? `<video autoplay muted loop playsinline src="${urlVideo(p.video)}"></video>` : ''}</div><h3>${p.titulo}</h3>${p.texto.map(t => `<p>${t}</p>`).join('')}` : '';
+  const simb = p && p.simbolo && urlSimbolo(p.simbolo), rostos = p && p.rostos ? `<div class="mundoRostos">${p.rostos.map(r => `<img src="${urlRetrato(r)}" alt="">`).join('')}</div>` : '';
+  const pag = p ? `<div class="mundoQuadro" style="${estiloImagem(imagemDe(p, eu.raca))}">${p.video ? `<video autoplay muted loop playsinline src="${urlVideo(p.video)}"></video>` : ''}${simb ? `<img class="mundoSimbolo" src="${simb}" alt="">` : ''}</div>${rostos}<h3>${p.titulo}</h3>${p.texto.map(t => `<p>${t}</p>`).join('')}` : '';
   return `<div class="mundo"><ul class="mundoLista">${lista}</ul><div class="mundoPagina">${pag}</div></div>`;
 }
 function comecaAbertura(fim) {
@@ -2166,7 +2176,7 @@ function comecaAbertura(fim) {
 function quadroSeguinte() {
   const a = G.ab; a.i++; a.t = 0; a.espera = 0.35;
   if (a.i >= ABERTURA.length) { fimAbertura(); return; }
-  const q = ABERTURA[a.i], im = q.pagina ? imagemDe(PAGINA[q.pagina], eu.raca) : { url: 'arte/menu/fundo_menu.jpg?v=37', inteira: true };
+  const q = ABERTURA[a.i], im = q.pagina ? imagemDe(PAGINA[q.pagina], eu.raca) : { url: 'arte/menu/fundo_menu.jpg?v=38', inteira: true };
   const el = $('abQuadro'); el.classList.remove('on'); el.setAttribute('style', estiloImagem(im)); void el.offsetWidth; el.classList.add('on');
   const v = $('abVideo');
   if (q.video) {

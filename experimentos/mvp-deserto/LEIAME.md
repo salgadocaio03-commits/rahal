@@ -8,6 +8,10 @@ Não faz parte do jogo. Um pedaço jogável do mundo do Rahal com a arte feita n
 com `#dev` no fim do endereço, aparecem as áreas de colisão).
 
 ## O que tem
+- **Arte do Muse, lote 2:** 21 cenas do mundo e 4 bichos nas páginas do diário (24 páginas ao todo) e nos quadros da
+  abertura; 25 retratos nas conversas (o quadrinho do rosto), nas páginas do diário e nos cartazes (o Brasa, a Couraça);
+  6 símbolos de facção nas páginas e na fama da aba do personagem. Páginas novas: Os de Baixo, o Dízimo, a Cisterna, o
+  Posto da Ferrugem, o acampamento do Brasa, o cemitério de naves, o Biscoito e os calangos.
 - **Vídeos do Muse** (`arte/video/`, convertidos para WebM): o fundo do menu em loop (dois players que se revezam com
   uma troca suave, para não dar pulo; se o vídeo não tocar, fica a pintura animada), o mar e a Torre bebendo na
   abertura, a Cidade Branca na abertura e no diário, a Torre no diário e a fogueira na tela de dormir.

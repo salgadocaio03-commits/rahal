@@ -7,9 +7,9 @@
 <style>
   @font-face { font-family: 'Pixelify Sans'; font-weight: 500; src: url('../../fonts/pixelify-sans-latin-500-normal.woff2') format('woff2'); }
   @font-face { font-family: 'Pixelify Sans'; font-weight: 700; src: url('../../fonts/pixelify-sans-latin-700-normal.woff2') format('woff2'); }
-  @font-face { font-family: 'Cinzel'; font-weight: 400 900; src: url('../../fonts/cinzel-latin.woff2?v=37') format('woff2'); }
-  @font-face { font-family: 'Alegreya Sans'; font-weight: 400; src: url('../../fonts/alegreya-sans-latin-regular.woff2?v=37') format('woff2'); }
-  @font-face { font-family: 'Alegreya Sans'; font-weight: 500; src: url('../../fonts/alegreya-sans-latin-medium.woff2?v=37') format('woff2'); }
+  @font-face { font-family: 'Cinzel'; font-weight: 400 900; src: url('../../fonts/cinzel-latin.woff2?v=38') format('woff2'); }
+  @font-face { font-family: 'Alegreya Sans'; font-weight: 400; src: url('../../fonts/alegreya-sans-latin-regular.woff2?v=38') format('woff2'); }
+  @font-face { font-family: 'Alegreya Sans'; font-weight: 500; src: url('../../fonts/alegreya-sans-latin-medium.woff2?v=38') format('woff2'); }
   html, body { margin: 0; height: 100%; background: #120d09; overflow: hidden; }
   body { display: flex; align-items: center; justify-content: center; font-family: 'Alegreya Sans', system-ui, sans-serif; font-size: 18px; color: #f0e4c8; }
   #palco { position: relative; }
@@ -201,6 +201,16 @@
   .det { font-size: 17px; } .num { font-size: 16px; } .fichas { font-size: 17px; } .slot em { font-size: 17px; } .slot span { font-size: 16px; }
   .eqSlot em { font-size: 14px; } .eqSlot span { font-size: 14px; } #painelRodape { font-size: 17px; } .mundoPagina p { font-size: 20px; }
   .inv h4 small { font-size: 17px; } .mundoLista { font-size: 19px; } #aviso { font-size: 22px; } #dica { font-size: 23px; }
+  #falaFoto { float: left; width: 128px; height: 128px; margin: -6px 18px 4px -6px; border: 2px solid #8e6a40; border-radius: 4px; object-fit: cover; box-shadow: 0 0 0 3px #1c120a; }
+  #falaFoto.sem, #cartazFoto.sem { display: none; }
+  #fala { min-height: 128px; }
+  #cartazFoto { display: block; width: 160px; height: 160px; margin: 0 auto 10px; border: 3px solid #c87a34; border-radius: 50%; object-fit: cover; box-shadow: 0 0 24px rgba(240, 138, 42, .55); }
+  .mundoSimbolo { position: absolute; right: 10px; top: 10px; width: 78px; height: 78px; border: 2px solid #c8a060; box-shadow: 0 2px 8px rgba(0,0,0,.6); }
+  .mundoRostos { display: flex; gap: 8px; margin-top: 8px; }
+  .mundoRostos img { width: 64px; height: 64px; border: 2px solid #6e4e2e; border-radius: 4px; object-fit: cover; }
+  .famaSimbolo { width: 36px; height: 36px; border: 1px solid #6e4e2e; margin-right: 6px; vertical-align: middle; }
+  .fichas .famaL { flex-wrap: wrap; }
+  .fichas .famaL span { flex: 1 1 auto; }
 </style>
 </head>
 <body>
@@ -209,13 +219,13 @@
   <canvas id="tela"></canvas>
   <div id="dica" class="caixa"><span id="dicaBotao" class="botao">E</span><span id="dicaTexto"></span></div>
   <div id="aviso" class="caixa"></div>
-  <div id="cartaz"><b id="cartazTitulo"></b><span id="cartazSub"></span></div>
-  <div id="fala" class="caixa"><canvas id="falaRosto" width="64" height="64"></canvas><b id="falaQuem"></b><span id="falaTexto"></span><span class="seguir"><span id="falaBotao" class="botao">E</span>seguir</span></div>
-  <div id="escuro"><video id="sonoVideo" muted playsinline loop preload="none" src="arte/video/video_fogueira.webm?v=37"></video></div>
+  <div id="cartaz"><img id="cartazFoto" class="sem" alt=""><b id="cartazTitulo"></b><span id="cartazSub"></span></div>
+  <div id="fala" class="caixa"><canvas id="falaRosto" width="64" height="64"></canvas><img id="falaFoto" class="sem" alt=""><b id="falaQuem"></b><span id="falaTexto"></span><span class="seguir"><span id="falaBotao" class="botao">E</span>seguir</span></div>
+  <div id="escuro"><video id="sonoVideo" muted playsinline loop preload="none" src="arte/video/video_fogueira.webm?v=38"></video></div>
   <div id="inicio" class="tela on">
-    <div id="cenaInicio"><img id="cenaFundo" alt="" src="arte/menu/fundo_menu.jpg?v=37"><canvas id="cenaFx" width="960" height="540"></canvas>
-      <video id="cenaVideoA" class="cenaVideo" muted playsinline preload="auto" src="arte/video/menu_video_loop.webm?v=37"></video>
-      <video id="cenaVideoB" class="cenaVideo" muted playsinline preload="auto" src="arte/video/menu_video_loop.webm?v=37"></video></div>
+    <div id="cenaInicio"><img id="cenaFundo" alt="" src="arte/menu/fundo_menu.jpg?v=38"><canvas id="cenaFx" width="960" height="540"></canvas>
+      <video id="cenaVideoA" class="cenaVideo" muted playsinline preload="auto" src="arte/video/menu_video_loop.webm?v=38"></video>
+      <video id="cenaVideoB" class="cenaVideo" muted playsinline preload="auto" src="arte/video/menu_video_loop.webm?v=38"></video></div>
     <h1>RAHAL</h1>
     <p class="lema">O mundo acabou devagar. O deserto, não.</p>
     <p class="versao">Mini jogo do Rahal · um jogo do Caio</p>
@@ -238,6 +248,6 @@
   </div>
   <div id="fps"></div>
 </div>
-<script type="module" src="jogo.js?v=37"></script>
+<script type="module" src="jogo.js?v=38"></script>
 </body>
 </html>
