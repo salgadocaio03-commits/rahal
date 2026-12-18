@@ -1934,7 +1934,10 @@ function desenhaPessoa(p) {
   if (p.oculto) return;
   if (p.carregado) {   // nas costas de quem carrega: deitado de lado, por cima dos ombros
     const F = FOLHA[p.folha], img = folhaComRoupa(p.folha, p.roupa || (p.corpo ? trocasDaRoupa(p.corpo) : {}));
-    g.drawImage(img, F.col.caido * F.fw, 0, F.fw, F.fh, Math.round(eu.x) - F.ox + 4, Math.round(eu.y) - F.oy - 92, F.fw, F.fh);
+    g.save(); g.translate(Math.round(eu.x), Math.round(eu.y) - 118 + (eu.anda ? Math.round(Math.sin(eu.ph * Math.PI / 2)) : 0));
+    g.rotate((eu.dir >= 4 ? -1 : 1) * Math.PI / 2); g.scale(0.8, 0.8);   // atravessado nos ombros, cabeça para trás
+    g.drawImage(img, F.col.caido * F.fw, 0, F.fw, F.fh, -81, -107, F.fw, F.fh);
+    g.restore();
     return;
   }
   const F = FOLHA[p.folha], q = quadroDe(p), col = F.col[q] ?? 0;
