@@ -4,12 +4,12 @@
 // Mochila em grade no estilo Kenshi, roupas que mudam o desenho, armas que aparecem na mão, menu do personagem,
 // zoom em níveis inteiros, dia e noite, fome, sede e sono, bandidos, moradores, tarefas e saves.
 // Controle de Xbox, teclado e mouse. Nenhum número na tela durante o jogo (só nos menus e no fps, F3).
-import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=32';
-import { ligaSom, som as somBase, ambiente, musica, lado, estadoMusica } from './som.js?v=32';
-import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=32';
-import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, ICONE_P, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=32';
-import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=32';
-import * as SAVE from './salvar.js?v=32';
+import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=33';
+import { ligaSom, som as somBase, ambiente, musica, lado, estadoMusica } from './som.js?v=33';
+import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO } from './mundo.js?v=33';
+import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, ICONE_P, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=33';
+import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=33';
+import * as SAVE from './salvar.js?v=33';
 
 const $ = id => document.getElementById(id);
 const DEV = location.hash.includes('dev');
@@ -22,9 +22,9 @@ const som = new Proxy(somBase, { get: (o, k) => k === 'em' ? x => { lado(camRef 
 // ---------- arte ----------
 async function carrega(src) { const i = new Image(); i.src = src; await i.decode(); return i; }
 const FOLHAS = { cao: 'arte/cao', hiena: 'arte/hiena', couraca: 'arte/couraca', escamado: 'arte/escamado', andarilho: '../sprite-detalhado/folha', zuleica: 'arte/zuleica', celeste: 'arte/celeste', bandido: 'arte/bandido', calango: 'arte/calango' };
-const cen = await fetch('arte/cenario.json?v=32').then(r => r.json());
-const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=32').then(r => r.json());
-const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=32').then(r => r.json());
+const cen = await fetch('arte/cenario.json?v=33').then(r => r.json());
+const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=33').then(r => r.json());
+const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=33').then(r => r.json());
 const IMG = {}, FOLHA = {}, ARMA_IMG = {};
 // passada: quanto o pé apoiado anda na tela a cada quadro (medido no Blender, por direção). A animação avança pela
 // distância andada, então o pé fica parado no chão em vez de escorregar.
@@ -43,14 +43,14 @@ const PISA = { pe: 2, pd: 6 };
 const EXTRA = { img: null, info: EXTRAS_INFO, fw: EXTRAS_INFO.quadro[0], fh: EXTRAS_INFO.quadro[1], ox: EXTRAS_INFO.pes[0], oy: EXTRAS_INFO.pes[1],
   col: Object.fromEntries(EXTRAS_INFO.colunas.map((c, i) => [c, i])) };
 await Promise.all([
-  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=32').then(i => (IMG[n] = i))),
+  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=33').then(i => (IMG[n] = i))),
   ...Object.entries(FOLHAS).map(async ([n, cam]) => {
-    const [info, img] = await Promise.all([fetch(cam + '.json?v=32').then(r => r.json()), carrega(cam + '.png?v=32')]);
+    const [info, img] = await Promise.all([fetch(cam + '.json?v=33').then(r => r.json()), carrega(cam + '.png?v=33')]);
     FOLHA[n] = { img, info, fw: info.quadro[0], fh: info.quadro[1], ox: info.pes[0], oy: info.pes[1], col: Object.fromEntries(info.colunas.map((c, i) => [c, i])) };
   }),
-  carrega('../sprite-detalhado/armas/extras.png?v=32').then(i => (EXTRA.img = i)),
+  carrega('../sprite-detalhado/armas/extras.png?v=33').then(i => (EXTRA.img = i)),
   ...Object.entries(ARMAS_INFO).map(async ([n, inf]) => {
-    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=32');
+    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=33');
     ARMA_IMG[n] = { img, fw: inf.quadro[0], fh: inf.quadro[1], ox: inf.pes[0], oy: inf.pes[1], col: Object.fromEntries(inf.colunas.map((c, i) => [c, i])) };
   }),
 ]);
@@ -2030,6 +2030,74 @@ function escolheRaca() {
     { txt: 'Voltar', f: telaInicio },
   ] });
 }
+// ---------- a cena do menu inicial: pôr do sol no sal, os três gigantes no horizonte e um andarilho ----------
+const CENA = (() => {
+  const c = document.getElementById('cenaInicio'), g2 = c.getContext('2d'), W = 480, H = 270;
+  const sil = document.createElement('canvas'); sil.width = 60; sil.height = 75;
+  const sg = sil.getContext('2d');
+  const estrelas = Array.from({ length: 90 }, () => [R() * W, R() * 120, R() * 6.28, R() < 0.15 ? 2 : 1]);
+  const poeira = Array.from({ length: 40 }, () => [R() * W, 150 + R() * 120, 20 + R() * 40]);
+  const duna = (y0, amp, per, fase, t, vel) => x => y0 + Math.sin((x + t * vel) / per + fase) * amp + Math.sin((x + t * vel) / (per * 0.43) + fase * 2) * amp * 0.35;
+  function camada(f, cor) { g2.fillStyle = cor; g2.beginPath(); g2.moveTo(0, H); for (let x = 0; x <= W; x += 3) g2.lineTo(x, Math.round(f(x))); g2.lineTo(W, H); g2.fill(); }
+  return function (t) {
+    if (!c.offsetParent) return;
+    // céu
+    const ceu = g2.createLinearGradient(0, 0, 0, 170);
+    ceu.addColorStop(0, '#1c1834'); ceu.addColorStop(0.45, '#5a3048'); ceu.addColorStop(0.75, '#c0604a'); ceu.addColorStop(1, '#f0a85a');
+    g2.fillStyle = ceu; g2.fillRect(0, 0, W, H);
+    for (const [x, y, f, s] of estrelas) { g2.globalAlpha = (0.35 + 0.35 * Math.sin(t * 1.5 + f)) * (1 - y / 120); g2.fillStyle = '#fff4dc'; g2.fillRect(x | 0, y | 0, s, s); }
+    g2.globalAlpha = 1;
+    // o sol se pondo
+    const sx = 300, sy = 150;
+    const halo = g2.createRadialGradient(sx, sy, 6, sx, sy, 90); halo.addColorStop(0, 'rgba(255,220,150,.75)'); halo.addColorStop(1, 'rgba(255,160,90,0)');
+    g2.fillStyle = halo; g2.fillRect(sx - 90, sy - 90, 180, 180);
+    g2.fillStyle = '#ffe0a0'; g2.beginPath(); g2.arc(sx, sy, 22, 0, 6.283); g2.fill();
+    // horizonte: a Arca (naves empilhadas), a fumaça da Ferrugem e a Torre com fogo
+    const hz = 156, sombraLonge = '#5a2c40';
+    g2.fillStyle = sombraLonge;
+    // a Arca: cascos de nave deitados, empilhados, com pontas finas e janelas acesas
+    const casco = (x, y, w, h, dir) => { g2.beginPath(); g2.moveTo(x, y); g2.lineTo(x + w * 0.12, y - h); g2.lineTo(x + w * 0.85, y - h); g2.lineTo(x + w, y - h * 0.4); g2.lineTo(x + w * 0.9, y); g2.closePath(); g2.fill(); };
+    [[176, 0, 110, 12], [190, -12, 86, 11], [170, -23, 74, 11], [200, -34, 58, 10], [186, -44, 44, 9], [204, -53, 24, 8]].forEach(([x, dy, w, h], i) => casco(x, hz + dy, w, h, i % 2));
+    g2.fillRect(214, hz - 74, 2, 22); g2.fillRect(196, hz - 64, 1, 12);
+    g2.fillStyle = '#ffd070';
+    for (let i = 0; i < 18; i++) if (Math.sin(t * 0.7 + i * 2.1) > -0.4) g2.fillRect(180 + (i * 37) % 96, hz - 4 - ((i * 11) % 5) * 10, 1, 1);
+    for (let k = 0; k < 3; k++) for (let i = 0; i < 12; i++) {   // fumaça da Ferrugem subindo e indo com o vento
+      const fy = (t * 6 + i * 8 + k * 30) % 96, x = 352 + k * 9 + fy * 0.45 + Math.sin(t * 0.4 + i) * 1.5;
+      g2.globalAlpha = 0.16 * (1 - fy / 96); g2.fillStyle = '#3a2430'; g2.beginPath(); g2.arc(x, hz - 4 - fy, 1.5 + fy * 0.06, 0, 6.283); g2.fill();
+    }
+    g2.globalAlpha = 1;
+    const tx = 438;
+    for (let i = 0; i < 6; i++) { g2.globalAlpha = 0.12; g2.fillStyle = '#f4e8d8'; g2.beginPath(); g2.ellipse(tx + Math.sin(t * 0.5 + i) * 6, hz - 10 - i * 7, 26 - i * 2, 6, 0, 0, 6.283); g2.fill(); }
+    g2.globalAlpha = 1; g2.fillStyle = sombraLonge;
+    g2.fillRect(tx - 3, hz - 92, 6, 92); g2.fillRect(tx - 6, hz - 70, 12, 3); g2.fillRect(tx - 5, hz - 95, 10, 4);
+    const ch = 4 + Math.sin(t * 9) * 1.3 + R();
+    g2.fillStyle = '#ffb040'; g2.beginPath(); g2.ellipse(tx, hz - 99, 3, ch, 0, 0, 6.283); g2.fill();
+    g2.fillStyle = '#fff0a0'; g2.fillRect(tx - 1, hz - 100, 2, 2);
+    // dunas (três camadas que andam devagar)
+    camada(duna(hz + 4, 3, 40, 1, t, 2), '#7a3a44');
+    camada(duna(182, 8, 70, 2, t, 6), '#a85a48');
+    const perto = duna(222, 12, 90, 0.5, t, 14);
+    camada(perto, '#d8905a');
+    camada(duna(250, 6, 60, 3, t, 26), '#e8aa6a');
+    // o andarilho, recortado contra o sol, andando na crista da duna
+    const F = FOLHA.andarilho, q = 'passo' + (1 + Math.floor(t * 7) % 8), col = F.col[q] ?? 0;
+    sg.clearRect(0, 0, 60, 75); sg.globalCompositeOperation = 'source-over'; sg.imageSmoothingEnabled = true;
+    sg.drawImage(F.img, col * F.fw, 2 * F.fh, F.fw, F.fh, 0, 0, 60, 75);
+    sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#2a1424'; sg.fillRect(0, 0, 60, 75);
+    const ax = 150, ay = perto(ax);
+    g2.drawImage(sil, ax - 60 * F.ox / F.fw, ay - 75 * F.oy / F.fh + 1);
+    // areia no vento
+    g2.fillStyle = '#f4d0a0';
+    for (const p of poeira) { p[0] -= p[2] / 60; if (p[0] < 0) p[0] += W; g2.globalAlpha = 0.5; g2.fillRect(p[0] | 0, (p[1] + Math.sin(t * 2 + p[2]) * 2) | 0, 2, 1); }
+    g2.globalAlpha = 1;
+    // escurece as bordas
+    const vin = g2.createRadialGradient(W / 2, H / 2, 120, W / 2, H / 2, 300); vin.addColorStop(0, 'rgba(0,0,0,0)'); vin.addColorStop(1, 'rgba(10,4,8,.55)');
+    g2.fillStyle = vin; g2.fillRect(0, 0, W, H);
+    const esq = g2.createLinearGradient(0, 0, 260, 0); esq.addColorStop(0, 'rgba(14,6,10,.55)'); esq.addColorStop(1, 'rgba(14,6,10,0)');
+    g2.fillStyle = esq; g2.fillRect(0, 0, 260, H);
+  };
+})();
+
 function telaInicio() {
   musica('menu', OPC.musica);
   G.min = 17.4 * 60;   // o título fica no fim de tarde, com a luz dourada
@@ -2038,9 +2106,20 @@ function telaInicio() {
   abreMenu({ titulo: '', tipo: 'inicio', opcoes: [
     ult && SAVE.le(ult) && { txt: 'Continuar', info: SAVE.resumo(ult), f: () => carregaEspaco(ult) },
     { txt: 'Novo jogo', f: escolheRaca },
-    { txt: 'Opções', f: () => abreOpcoes(0, telaInicio) },
     temSave && { txt: 'Carregar', f: () => abreMenu({ titulo: 'Carregar', opcoes: [1, 2, 3].map(n => ({ txt: 'Espaço ' + n, info: SAVE.resumo(n), off: !SAVE.le(n), porque: 'Espaço vazio.', f: () => carregaEspaco(n) })).concat([{ txt: 'Voltar', f: telaInicio }]), aoVoltar: telaInicio }) },
+    { txt: 'Opções', f: () => abreOpcoes(0, telaInicio) },
+    { txt: 'Créditos', f: creditos },
   ], aoVoltar: telaInicio });
+}
+function creditos() {
+  abreMenu({ titulo: 'Créditos', aoVoltar: telaInicio, html: `<div class="creditos">
+    <p><b>Rahal</b>: um jogo do Caio.</p>
+    <p><b>Ideia, direção e testes:</b> Caio.</p>
+    <p><b>Código, arte em 3D (Blender) virada pixel art, sons e música feitos no navegador:</b> Claude, trabalhando com o Caio.</p>
+    <p><b>Fontes:</b> Pixelify Sans e Nunito (licença OFL).</p>
+    <p>Feito para rodar no navegador, no teclado e mouse ou no controle.</p>
+    <p><i>"Rahal" quer dizer o que anda, o viajante.</i></p></div>`,
+    opcoes: [{ txt: 'Voltar', f: telaInicio }] });
 }
 
 // ---------- eventos que escurecem a tela: dormir, desmaiar, nocaute ----------
@@ -2513,6 +2592,7 @@ function desenhaChao(ox, oy) {
   }
 }
 function desenha() {
+  if (G.modo === 'inicio') CENA(performance.now() / 1000);
   if (G.modo === 'inicio') {   // no título, a câmera passeia devagar pelo deserto
     const t = performance.now() / 1000;
     cam.x = clamp(1700 + Math.sin(t * 0.021) * 900 - VW / 2, 0, MW - VW); cam.y = clamp(1500 + Math.sin(t * 0.013 + 1) * 700 - VH / 2, 0, MH - VH);

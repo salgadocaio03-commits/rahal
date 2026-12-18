@@ -14,10 +14,18 @@
   #carregando { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 28px; color: #e8d6b0; background: #120d09; z-index: 50; }
   .tela { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px; text-align: center; }
   .tela.on { display: flex; }
-  #inicio { background: radial-gradient(ellipse at center, rgba(40, 26, 14, .5), rgba(12, 8, 5, .9)); justify-content: flex-start; padding-top: 11vh; box-sizing: border-box; }
-  #inicio h1 { font-size: 72px; margin: 0; letter-spacing: 8px; color: #f4d8a0; text-shadow: 4px 4px 0 #3a2210; }
-  #inicio p.lema { font-size: 27px; color: #f4d8a0; margin: 6px 0 14px; font-style: italic; letter-spacing: 1px; }
-  #inicio p { margin: 0; font-size: 21px; max-width: 680px; line-height: 1.35; color: #e8d6b0; text-shadow: 2px 2px 0 #2a1a0c; }
+  #inicio { background: #120d09; justify-content: flex-start; align-items: flex-start; padding: 12vh 0 0 8vw; box-sizing: border-box; text-align: left; }
+  #cenaInicio { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; image-rendering: pixelated; }
+  #inicio > *:not(canvas) { position: relative; z-index: 1; }
+  #inicio h1 { font-size: 112px; margin: 0; letter-spacing: 14px; color: #f8dca0; text-shadow: 5px 5px 0 #3a1a10, 0 0 30px rgba(240, 150, 70, .45); line-height: 1; }
+  #inicio p.lema { font-size: 26px; color: #f4d8a0; margin: 10px 0 0 6px; font-style: italic; letter-spacing: 1px; text-shadow: 2px 2px 0 #2a1208; }
+  #inicio p.versao { position: absolute; left: 8vw; bottom: 3.5vh; margin: 0; font-size: 16px; color: #c8a880; text-shadow: 2px 2px 0 #1a0c06; z-index: 1; }
+  #menu[data-tipo="inicio"] #menuOpcoes button { background: none; border: none; font-size: 30px; padding: 4px 0 4px 34px; color: #f0dcb4; text-shadow: 3px 3px 0 #2a1208; position: relative; }
+  #menu[data-tipo="inicio"] #menuOpcoes button small { font-size: 16px; margin-left: 14px; color: #d8b88a; }
+  #menu[data-tipo="inicio"] #menuOpcoes button.sel { background: none; color: #ffe8a8; }
+  #menu[data-tipo="inicio"] #menuOpcoes button.sel::before { content: ''; position: absolute; left: 6px; top: 50%; margin-top: -7px; border: 8px solid transparent; border-left: 12px solid #f0a040; filter: drop-shadow(2px 2px 0 #2a1208); }
+  .creditos { text-align: left; font-size: 19px; line-height: 1.5; max-width: 620px; }
+  .creditos b { color: #e2b33a; font-weight: 500; }
   .caixa { background: #2a1c12; border: 4px solid #6e4e2e; box-shadow: 0 0 0 4px #160e08, 6px 6px 0 4px rgba(0,0,0,.35); padding: 14px 20px; }
   #dica { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); display: none; align-items: center; gap: 10px; font-size: 22px; white-space: nowrap; }
   #dica.on { display: flex; }
@@ -39,7 +47,7 @@
   #fala { min-height: 100px; }
   #fala .seguir { float: right; margin-top: 6px; font-size: 18px; color: #c8b490; display: flex; align-items: center; gap: 8px; }
   #menu { background: rgba(12, 8, 5, .6); z-index: 5; }
-  #menu[data-tipo="inicio"] { background: none; justify-content: flex-end; padding-bottom: 12vh; box-sizing: border-box; }
+  #menu[data-tipo="inicio"] { background: none; justify-content: flex-start; align-items: flex-start; padding: 40vh 0 0 8vw; box-sizing: border-box; }
   #menu[data-tipo="escolha"] { justify-content: flex-end; padding-bottom: 6vh; background: rgba(12, 8, 5, .25); box-sizing: border-box; }
   #menuCaixa { display: flex; flex-direction: column; gap: 10px; min-width: 380px; max-width: 760px; max-height: 88vh; overflow: auto; }
   #menu[data-tipo="inicio"] #menuCaixa { background: none; border: none; box-shadow: none; }
@@ -151,10 +159,10 @@
   <div id="fala" class="caixa"><canvas id="falaRosto" width="64" height="64"></canvas><b id="falaQuem"></b><span id="falaTexto"></span><span class="seguir"><span id="falaBotao" class="botao">E</span>seguir</span></div>
   <div id="escuro"></div>
   <div id="inicio" class="tela on">
+    <canvas id="cenaInicio" width="480" height="270"></canvas>
     <h1>RAHAL</h1>
     <p class="lema">O mundo acabou devagar. O deserto, não.</p>
-    <p>Cate sucata e minério, faça nome no Posto e na Ferrugem, solte quem está preso,
-       e não corra perto da ossada.</p>
+    <p class="versao">Mini jogo do Rahal · um jogo do Caio</p>
   </div>
   <div id="menu" class="tela">
     <div id="menuCaixa" class="caixa">
@@ -173,6 +181,6 @@
   </div>
   <div id="fps"></div>
 </div>
-<script type="module" src="jogo.js?v=32"></script>
+<script type="module" src="jogo.js?v=33"></script>
 </body>
 </html>
