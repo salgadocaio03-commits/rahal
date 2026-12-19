@@ -1,5 +1,7 @@
 # Rahal: regras de trabalho
 
+**Continuando em outra conta? Leia `docs/PASSAGEM.md` primeiro.**
+
 Jogo do Caio. Deserto em pixel art visto de cima, que roda no navegador (PixiJS 8, sem etapa de compilação).
 O design completo está em `docs/design/2026-12-16-rahal-design.md`. A referência visual é `docs/design/prototipo-terra-firme.html`.
 As imagens de referência ficam em `docs/referencias/`.
