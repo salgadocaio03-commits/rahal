@@ -2,9 +2,9 @@
 // As pinturas vêm do Muse (arte/mundo/<nome>.jpg, listadas em arte/mundo/lista.json). Enquanto uma não chega,
 // a página usa um recorte da pintura do menu (com um tom de cor), para nunca ficar vazia.
 
-const FUNDO = 'arte/menu/fundo_menu.jpg?v=40';
+const FUNDO = 'arte/menu/fundo_menu.jpg?v=41';
 let LISTA = [];
-try { LISTA = await fetch('arte/mundo/lista.json?v=40').then(r => r.json()); } catch (e) { LISTA = []; }
+try { LISTA = await fetch('arte/mundo/lista.json?v=41').then(r => r.json()); } catch (e) { LISTA = []; }
 
 // cada página: título, texto, a pintura pedida ao Muse e o recorte da pintura do menu que fica no lugar
 // (x, y, largura, em 0 a 1, e um filtro de cor). "quando": como a página aparece (início, lugar visto ou conversa).
@@ -34,7 +34,7 @@ export const PAGINAS = [
   { id: 'pontofinal', titulo: 'O Ponto Final', img: 'mundo_06_ponto_final', rostos: ['tonha', 'bento', 'lauro', 'iris', 'guarda_pf'], recorte: [0.3, 0.55, 0.4, 'sepia(.5) saturate(1.1)'], quando: 'lugar', lugar: 'cidade',
     texto: ['A última estação do trem do Reino. O trem acabou, o nome ficou.', 'É a maior cidade livre daqui: adobe, chapa, um poço fundo e o bar A Última Gota.'] },
   { id: 'ossada', titulo: 'A Ossada', img: 'mundo_13_ossada', recorte: [0.0, 0.55, 0.5, 'saturate(.6) sepia(.3)'], quando: 'lugar', lugar: 'ossada',
-    texto: ['As costelas de um bicho do mar, do tempo em que aqui era água, meio enterradas na areia.', 'Dizem que ainda tem veneno nos dentes, e que uma lança feita de um deles ficou lá no meio.'] },
+    texto: ['As costelas de um bicho do mar, do tempo em que aqui era água, meio enterradas na areia.', 'Dizem que ainda tem veneno nos dentes. Um caçador fez uma lança de um deles e foi atrás de uma Couraça. Não voltou.'] },
   { id: 'salina', titulo: 'A Salina', img: 'mundo_15_salina', recorte: [0.5, 0.62, 0.45, 'saturate(.3) brightness(1.2)'], quando: 'lugar', lugar: 'salina',
     texto: ['Uma crosta branca e rachada que cega no meio do dia. Debaixo dela, dizem, a água canta.', 'O sal daqui compra água. Por isso todo mundo quer.'] },
   { id: 'guilda', titulo: 'A Guilda das Caravanas', img: 'mundo_20_caravana', simbolo: 'simbolo_guilda', rostos: ['mirela', 'ishka'], recorte: [0.4, 0.6, 0.4, ''], quando: 'conversa',
@@ -64,13 +64,13 @@ export const PAGINA = Object.fromEntries(PAGINAS.map(p => [p.id, p]));
 
 // a imagem de uma página: a pintura do Muse, se já chegou; o retrato do jogador; ou o recorte da pintura do menu
 export function imagemDe(p, raca = 'humano') {
-  if (p.retrato) return { url: `arte/retratos/jogador_${raca}.jpg?v=40`, inteira: true };
-  if (p.img && LISTA.includes(p.img)) return { url: `arte/mundo/${p.img}.jpg?v=40`, inteira: true, contem: p.img.startsWith('simbolo_') };
+  if (p.retrato) return { url: `arte/retratos/jogador_${raca}.jpg?v=41`, inteira: true };
+  if (p.img && LISTA.includes(p.img)) return { url: `arte/mundo/${p.img}.jpg?v=41`, inteira: true, contem: p.img.startsWith('simbolo_') };
   return { url: FUNDO, recorte: p.recorte };
 }
-export const urlRetrato = nome => `arte/retratos/${nome}.jpg?v=40`;
-export const urlSimbolo = nome => (LISTA.includes(nome) ? `arte/mundo/${nome}.jpg?v=40` : null);
-export const urlVideo = nome => `arte/video/${nome}.webm?v=40`;
+export const urlRetrato = nome => `arte/retratos/${nome}.jpg?v=41`;
+export const urlSimbolo = nome => (LISTA.includes(nome) ? `arte/mundo/${nome}.jpg?v=41` : null);
+export const urlVideo = nome => `arte/video/${nome}.webm?v=41`;
 // estilo CSS de um quadro com a imagem (o recorte vira tamanho e posição do fundo)
 export function estiloImagem(im) {
   if (im.inteira) return `background-image:url('${im.url}');background-size:${im.contem ? 'contain' : 'cover'};background-repeat:no-repeat;background-position:center`;

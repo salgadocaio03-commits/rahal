@@ -62,8 +62,8 @@ const TRILHAS0 = [
 // as ruas do Ponto Final: a rua do portal (norte-sul), a rua grande que cruza a praça e as de trás
 const RUAS0 = [
   [[7900, 3220], [7900, 4380]],
-  [[6800, 4380], [10000, 4380]], [[6900, 3600], [9900, 3600]], [[6900, 5150], [9900, 5150]],
-  [[7000, 3600], [7000, 5150]], [[9100, 3600], [9100, 5150]], [[9800, 3600], [9800, 5150]], [[8400, 4560], [8400, 5150]],
+  [[6850, 4380], [9950, 4380]], [[6950, 3600], [9850, 3600]], [[6950, 5150], [9850, 5150]],
+  [[7000, 3600], [7000, 5150]], [[9800, 3600], [9800, 5150]], [[8400, 4560], [8400, 5150]],
 ];
 TRILHAS0.push(...RUAS0);
 export const RUAS = RUAS0.map(t => t.map(est));
@@ -74,7 +74,46 @@ export const sorte = () => ((semente = (semente * 16807) % 2147483647) / 2147483
 export const entre = (a, b) => a + sorte() * (b - a);
 
 const TRILHAS_E = () => TRILHAS;
+// As casas da cidade foram desenhadas pequenas para o tamanho das pessoas: no jogo elas valem o dobro (pixel dobrado).
+const DOBRA = ['casa_barro', 'casa_chapa', 'casa_sobrado', 'casa_cupula', 'galpao', 'muro_barro', 'portal'];
+function preparaPecas(cen, IMG) {
+  const tela = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; };
+  for (const n of DOBRA) {
+    const im = IMG[n], p = cen.pecas[n];
+    if (!im || !p || p.dobrada) continue;
+    const [c, g] = tela(im.width * 2, im.height * 2); g.drawImage(im, 0, 0, c.width, c.height);
+    IMG[n] = c; p.pe = [p.pe[0] * 2, p.pe[1] * 2]; p.tam = [c.width, c.height]; p.raio = (p.raio || 0) * 2; p.dobrada = true;
+  }
+  // o lado da muralha (de cima, só o topo comprido do muro aparece), tirado das cores do muro de barro
+  if (!cen.pecas.muro_lado) {
+    const [c, g] = tela(52, 236), sorte2 = (k => () => ((k = (k * 16807) % 2147483647) / 2147483647))(77);
+    g.fillStyle = '#4a2e1a'; g.fillRect(2, 0, 48, 236);
+    g.fillStyle = '#b07a4a'; g.fillRect(4, 2, 44, 232);
+    g.fillStyle = '#c99462'; g.fillRect(8, 2, 36, 232);
+    g.fillStyle = '#8a5a34'; g.fillRect(40, 2, 8, 232);
+    for (let i = 0; i < 40; i++) { g.fillStyle = sorte2() < 0.5 ? '#a26c40' : '#d8a874'; g.fillRect(6 + (sorte2() * 38 | 0), 4 + (sorte2() * 226 | 0), 4, 4); }
+    for (let y = 20; y < 236; y += 56) { g.fillStyle = '#8a5a34'; g.fillRect(0, y, 52, 22); g.fillStyle = '#d8a874'; g.fillRect(2, y, 48, 16); g.fillStyle = '#b07a4a'; g.fillRect(2, y + 14, 48, 4); }
+    IMG.muro_lado = c; cen.pecas.muro_lado = { tam: [52, 236], pe: [26, 230], raio: 0 };
+  }
+  // a placa pendurada de cada loja: tábua com o desenho do que vende
+  const SIMB = {
+    armas: (g) => { g.fillStyle = '#d8dce0'; g.fillRect(22, 10, 6, 30); g.fillStyle = '#5a3a22'; g.fillRect(16, 38, 18, 5); g.fillRect(22, 42, 6, 8); g.fillStyle = '#8a8e92'; g.fillRect(26, 10, 2, 30); },
+    utilidades: (g) => { g.fillStyle = '#3a3e42'; g.fillRect(14, 22, 24, 22); g.fillRect(10, 20, 32, 5); g.fillStyle = '#5a5e62'; g.fillRect(16, 26, 6, 14); g.fillStyle = '#c8a46a'; g.fillRect(34, 12, 4, 12); },
+    roupas: (g) => { g.fillStyle = '#a63c2c'; g.fillRect(14, 16, 24, 28); g.fillRect(6, 16, 10, 12); g.fillRect(36, 16, 10, 12); g.fillStyle = '#e8d8b0'; g.fillRect(22, 16, 8, 5); g.fillStyle = '#7a2a1e'; g.fillRect(14, 40, 24, 4); },
+  };
+  for (const [t, f] of Object.entries(SIMB)) {
+    if (cen.pecas['placa_' + t]) continue;
+    const [c, g] = tela(120, 230);
+    g.fillStyle = '#3a2414'; g.fillRect(4, 0, 10, 230); g.fillStyle = '#5a3a22'; g.fillRect(6, 0, 6, 230);   // o poste
+    g.fillStyle = '#3a2414'; g.fillRect(4, 10, 100, 8); g.fillStyle = '#6e4e2e'; g.fillRect(4, 11, 98, 5);   // o braço
+    g.fillStyle = '#2a1a0e'; g.fillRect(40, 18, 2, 14); g.fillRect(96, 18, 2, 14);   // as correntes
+    g.fillStyle = '#2a1a0e'; g.fillRect(28, 30, 84, 64); g.fillStyle = '#8a6038'; g.fillRect(30, 32, 80, 60); g.fillStyle = '#a07448'; g.fillRect(30, 32, 80, 6); g.fillStyle = '#6e4a2a'; g.fillRect(30, 60, 80, 2);
+    g.save(); g.translate(44, 36); f(g); g.restore();
+    IMG['placa_' + t] = c; cen.pecas['placa_' + t] = { tam: [120, 230], pe: [9, 226], raio: 0 };
+  }
+}
 export function montaMundo(cen, IMG, AREIA, SAL) {
+  preparaPecas(cen, IMG);
   const coisas = [];
   function poe(nome, x, y, extra = {}) {
     const p = cen.pecas[nome];
@@ -119,17 +158,19 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   const mesas = [[bar.x - 120, bar.y + 50], [bar.x + 60, bar.y + 70], [bar.x - 250, bar.y + 150], [bar.x + 240, bar.y + 140]]
     .map(([x, y]) => poe('mesa_bar', x, y));
   poe('poco', C.x, C.y + 90, { usa: 'poco', alcance: 120 });
-  const barracas = ['armas', 'utilidades', 'roupas'].map((t, i) => {
-    const x = C.x + (i - 1) * 310, y = C.y + 400;
+  // as três lojas: cada uma numa casa de verdade, espalhadas pela cidade, com o balcão na porta (quem vende fica atrás dele)
+  const LOJAS_CASA = [['armas', 'galpao', 7450, 4250], ['utilidades', 'casa_chapa', 9450, 4250], ['roupas', 'casa_sobrado', 7450, 5020]];
+  const barracas = LOJAS_CASA.map(([t, casa, x, y]) => {
+    const pg = cen.pecas[casa], fundoCasa = y - 64;   // a casa logo atrás do balcão
+    const pz = { galpao: [-344, -164, 688, 328], casa_chapa: [-212, -144, 424, 280], casa_sobrado: [-292, -152, 528, 304] }[casa];
+    const hy = fundoCasa - (pz[1] + pz[3]);
+    poe(casa, x, hy, { caixas: [pz] });
     poe('barraca_' + t + '_fundo', x, y, { ordem: y - 50, caixas: [[-86, -52, 172, 8]] });
     poe('barraca_' + t + '_frente', x, y, { ordem: y + 40, caixas: [[-86, 12, 172, 30], [-92, -50, 8, 92], [84, -50, 8, 92]] });
+    poe('placa_' + t, x + pz[0] + pz[2] - 40, y + 36, { caixas: [[-8, -6, 16, 12]] });
+    void pg;
     return { t, x, y };
   });
-  for (const [x, y] of [[C.x - 660, C.y - 260], [C.x + 680, C.y - 240], [C.x - 700, C.y + 330], [C.x + 720, C.y + 360], [C.x - 330, C.y + 820]])
-    poe('casa_barro', x, y, { caixas: [[-122, -78, 244, 150]] });
-  for (const [x, y] of [[C.x - 1000, C.y + 20], [C.x + 1020, C.y + 60], [C.x + 330, C.y + 830], [C.x - 200, C.y - 640]])
-    poe('casa_chapa', x, y, { caixas: [[-106, -72, 212, 140]] });
-  for (const [x, y] of [[C.x - 330, C.y - 520], [C.x + 330, C.y - 520], [C.x + 600, C.y - 520]]) poe('muro_barro', x, y, { caixas: [[-112, -12, 224, 22]] });
   for (const [x, y] of [[C.x - 420, C.y - 40], [C.x + 420, C.y - 40], [C.x - 420, C.y + 250], [C.x + 420, C.y + 250]]) poe('bandeirola', x, y);
   for (const [x, y] of [[C.x - 300, C.y + 60], [C.x + 300, C.y + 60], [C.x - 200, bar.y + 120], [C.x + 220, bar.y + 110], [C.x + 150, C.y + 240], [7800, 4060], [6600, 3180], [5000, 2080]])
     poe('lampiao', x, y, { luz: true });
@@ -144,23 +185,31 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   const retDe = c => c.caixas ? c.caixas.map(([bx, by, bw, bh]) => [c.x + bx, c.y + by, bw, bh]) : c.raio ? [[c.x - c.raio, c.y - c.raio * 0.6, c.raio * 2, c.raio * 1.2]] : [];
   const cruza = (a, b, m) => a[0] < b[0] + b[2] + m && b[0] < a[0] + a[2] + m && a[1] < b[1] + b[3] + m && b[1] < a[1] + a[3] + m;
   const naRua = (r, m) => RUAS.some(([[ax, ay], [bx, by]]) => { for (let t = 0; t <= 1; t += 0.01) { const x = ax + (bx - ax) * t, y = ay + (by - ay) * t; if (x > r[0] - m && x < r[0] + r[2] + m && y > r[1] - m && y < r[1] + r[3] + m) return true; } return false; });
-  const livre = (r, m = 36) => !naRua(r, 70) && coisas.every(c => Math.abs(c.x - r[0]) > 700 || Math.abs(c.y - r[1]) > 500 || retDe(c).every(q => !cruza(q, r, m)));
+  const livre = (r, m = 36) => !naRua(r, 70) && coisas.every(c => Math.abs(c.x - r[0] - r[2] / 2) > r[2] / 2 + 800 || Math.abs(c.y - r[1] - r[3] / 2) > r[3] / 2 + 600 || retDe(c).every(q => !cruza(q, r, m)));
   const praca = (x, y) => ((x - C.x) / 560) ** 2 + ((y - C.y - 100) / 420) ** 2 < 1;
-  // muralha do norte, com o portal na rua que chega do noroeste
-  poe('portal', 7900, 3300, { caixas: [[-152, -22, 44, 44], [108, -22, 44, 44]] });
-  for (let x = 6920; x <= 9900; x += 228) if (Math.abs(x - 7900) > 220) poe('muro_barro', x, 3300, { caixas: [[-112, -12, 224, 22]] });
-  const TIPOS = ['casa_barro', 'casa_barro', 'casa_barro', 'casa_chapa', 'casa_chapa', 'casa_sobrado', 'casa_sobrado', 'casa_cupula', 'casa_cupula'];
-  for (let y = 3470; y <= 5420; y += 285) for (let x = 6930; x <= 9900; x += 250) {
-    const px = x + entre(-40, 40), py = y + entre(-30, 30);
-    if (praca(px, py) || sorte() < 0.12) continue;
-    const borda = px < 7250 || px > 9550 || py > 5000;
-    let tipo = borda && sorte() < 0.3 ? 'galpao' : TIPOS[sorte() * TIPOS.length | 0];
-    const pg = PEGADA[tipo], r = [px + pg[0], py + pg[1], pg[2], pg[3]];
-    if (!livre(r)) continue;
-    poe(tipo, px, py, { caixas: [pg] });
-    if (sorte() < 0.45) {   // um barril ou caixote do lado da porta
-      const dx = entre(-pg[2] / 2 + 20, pg[2] / 2 - 20), q = [px + dx - 30, py + pg[1] + pg[3] + 10, 60, 40];
-      if (livre(q, 10)) poe(sorte() < 0.5 ? 'barril' : 'caixote', px + dx, py + pg[1] + pg[3] + 30);
+  // a muralha em volta da cidade inteira: o portal ao norte é a única entrada (com dois guardas)
+  const MUR = { x0: 6760, x1: 10040, y0: 3300, y1: 5520 };
+  poe('portal', 7900, MUR.y0, { caixas: [[-304, -44, 88, 88], [216, -44, 88, 88]] });
+  for (let x = MUR.x0 + 224; x <= MUR.x1 - 224 + 1; x += 448) {
+    if (Math.abs(x - 7900) > 600) poe('muro_barro', x, MUR.y0, { caixas: [[-224, -24, 448, 46]] });
+    poe('muro_barro', x, MUR.y1, { caixas: [[-224, -24, 448, 46]] });
+  }
+  for (const x of [MUR.x0 - 26, MUR.x1 + 26]) for (let y = MUR.y0 + 230; y <= MUR.y1 + 10; y += 224) poe('muro_lado', x, y, { caixas: [[-26, -226, 52, 228]] });
+  // as casas: o dobro do tamanho de antes, poucas e grandes, sempre fora das ruas (para ninguém ficar preso)
+  const PEGADA2 = Object.fromEntries(Object.entries(PEGADA).map(([k, [a, b, c, d]]) => [k, [a * 2, b * 2, c * 2, d * 2]]));
+  const TIPOS = ['casa_barro', 'casa_barro', 'casa_chapa', 'casa_sobrado', 'casa_cupula', 'casa_cupula', 'galpao'];
+  for (let y = 3780; y <= 5420; y += 300) for (let x = 7000; x <= 9900; x += 330) {
+    const px = x + entre(-50, 50), py = y + entre(-40, 40);
+    if (praca(px, py)) continue;
+    for (const tipo of [TIPOS[sorte() * TIPOS.length | 0], 'casa_cupula']) {
+      const pg = PEGADA2[tipo], r = [px + pg[0], py + pg[1], pg[2], pg[3]];
+      if (r[0] < MUR.x0 + 70 || r[0] + r[2] > MUR.x1 - 70 || r[1] < MUR.y0 + 60 || r[1] + r[3] > MUR.y1 - 60 || !livre(r, 60)) continue;
+      poe(tipo, px, py, { caixas: [pg] });
+      if (sorte() < 0.45) {   // um barril ou caixote do lado da porta
+        const dx = entre(-pg[2] / 2 + 30, pg[2] / 2 - 30), q = [px + dx - 30, py + pg[1] + pg[3] + 10, 60, 40];
+        if (livre(q, 10)) poe(sorte() < 0.5 ? 'barril' : 'caixote', px + dx, py + pg[1] + pg[3] + 30);
+      }
+      break;
     }
   }
   // caixas d'água, palmeiras e lampiões nas ruas

@@ -2,11 +2,11 @@
 // a carga e a defesa), Inventário (mochila em grade no estilo Kenshi, com o equipamento ao lado e, na loja, a grade do
 // vendedor para comprar e vender arrastando), Mapa (com zoom), Diário e Controles.
 // Funciona no controle (cursor), no teclado e no mouse (clicar pega e solta, botão direito usa).
-import { E, AP } from './entrada.js?v=40';
-import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia } from './itens.js?v=40';
+import { E, AP } from './entrada.js?v=41';
+import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia } from './itens.js?v=41';
 
 const $ = id => document.getElementById(id);
-const ABAS = [['personagem', 'Personagem'], ['inventario', 'Inventário'], ['mapa', 'Mapa'], ['diario', 'Diário'], ['mundo', 'Mundo'], ['controles', 'Controles']];
+const ABAS = [['personagem', 'Personagem'], ['inventario', 'Inventário'], ['treino', 'Treino'], ['mapa', 'Mapa'], ['diario', 'Diário'], ['mundo', 'Mundo'], ['controles', 'Controles']];
 const CEL = 40;   // tamanho de uma casa da grade, em pixels da tela
 
 export const PN = { aberto: false, aba: 'personagem', cur: { area: 'bolsa', x: 0, y: 0 }, mao: null, loja: null, dir: 0, zoomMapa: 4, mundoSel: 0, ctx: null, espera: 0 };
@@ -201,6 +201,7 @@ export function desenha() {
   $('painelAbas').querySelectorAll('button').forEach(b => (b.onclick = () => trocaAba(b.dataset.aba)));
   const corpo = PN.ctx.corpo, c = $('painelCorpo');
   if (PN.aba === 'personagem') c.innerHTML = abaPersonagem();
+  else if (PN.aba === 'treino') c.innerHTML = abaTreino();
   else if (PN.aba === 'inventario') c.innerHTML = abaInventario();
   else if (PN.aba === 'mapa') c.innerHTML = '<canvas id="mapaPainel" width="760" height="518"></canvas>';
   else if (PN.aba === 'diario') c.innerHTML = PN.ctx.diarioHTML();
@@ -226,6 +227,15 @@ function rodape() {
 }
 const qtCunhas = n => n + (n === 1 ? ' cunha' : ' cunhas');
 const pct = v => Math.round(v * 100) + '%';
+// atributos e habilidades: o nome, a barra até o nível 30, o nível, como sobe e o que dá
+function abaTreino() {
+  const l = PN.ctx.treino ? PN.ctx.treino() : [];
+  const linha = t => `<div class="trL"><b>${t.nome}</b><i class="barra"><i style="width:${Math.round((t.v - 1) / 29 * 100)}%"></i><i class="prox" style="width:${Math.round((t.v % 1) * 100)}%"></i></i><span>nível ${Math.floor(t.v)}</span><small>${t.como} ${t.da}</small></div>`;
+  return `<div class="treino">
+    <p class="trIntro">Nada aqui se compra. Tudo sobe fazendo: carregar peso deixa você mais forte, apanhar deixa mais resistente, e cada arma melhora com o uso. Sobe rápido no começo e devagar depois, até o nível 30.</p>
+    <section><h5>Atributos</h5>${l.filter(t => t.tipo === 'atr').map(linha).join('')}</section>
+    <section><h5>Habilidades</h5>${l.filter(t => t.tipo === 'hab').map(linha).join('')}</section></div>`;
+}
 function abaPersonagem() {
   const ctx = PN.ctx, corpo = ctx.corpo, eu = ctx.eu, a = arma(corpo), kg = pesoTotal(corpo), max = cargaMax(corpo);
   const estado = eu.vida > 0.9 ? 'Inteiro' : eu.vida > 0.6 ? 'Arranhado' : eu.vida > 0.3 ? 'Ferido' : 'Muito ferido';
@@ -251,7 +261,7 @@ function abaPersonagem() {
     <div class="eqCol">${slot('cabeca', 'Cabeça')}${slot('tronco', 'Tronco')}${slot('pernas', 'Pernas')}${slot('pes', 'Pés')}</div>
     <div class="persBoneco"><canvas id="retrato" width="300" height="260"></canvas><small>gire com ${E.usaPad ? 'o direcional' : 'as setas'}</small></div>
     <div class="eqCol">${slot('arma1', 'Mão')}${slot('arma2', 'Segunda')}${slot('mochila', 'Mochila')}
-      <div class="eqSlot dinheiro2"><span>Cunhas</span><img src="${ICONE.cunha.url}"><em>${corpo.cunhas}</em></div></div>
+      <div class="eqSlot dinheiro2"><span>Cunhas</span><b class="moeda"><img src="${ICONE.cunha.url}">${corpo.cunhas}</b></div></div>
     <div class="fichas">
       <section>${ctx.retrato ? `<img class="retratoFicha" src="${ctx.retrato()}" alt="">` : ''}<h5>Corpo <b>${estado}${eu.sangra > 0.03 ? ' · <span class="mal">sangrando</span>' : ''}</b></h5>
         <div class="corpinho"><i class="cab ${parte(fer.cabeca || 0)}"></i><i class="tro ${parte(fer.tronco || 0)}"></i><i class="per ${parte(fer.pernas || 0)}"></i></div>

@@ -134,7 +134,8 @@ with sync_playwright() as p:
     tecla('ArrowLeft', 150)
     tecla('KeyE', 300)
     ok(e("__mvp.PN.aba") == 'inventario', 'E passa para a aba do inventário')
-    botao(5); ok(e("__mvp.PN.aba") == 'mapa', 'RB passa de aba no controle')
+    botao(5); ok(e("__mvp.PN.aba") == 'treino', 'RB passa de aba no controle (para o Treino)')
+    ok('Força' in e("document.getElementById('painel').innerText") and 'Lâminas' in e("document.getElementById('painel').innerText"), 'a aba Treino mostra atributos e habilidades')
     botao(4); tecla('Escape', 300)
     ok(not e("__mvp.PN.aberto"), 'Esc fecha o menu')
 
@@ -238,7 +239,7 @@ with sync_playwright() as p:
     pg.screenshot(path=os.path.join(FOTOS, 'luta.png'))
     # aparo: o bandido golpeia e o jogador bloqueia na hora certa
     e("""(()=>{const m=__mvp,b=m.bandidos[0]; m.G.flechas.length=0; m.eu.st={}; m.eu.vida=1; m.eu.ifr=0; m.eu.estado='livre'; m.eu.acao=null; m.eu.trava=b; m.eu.fol=1;
-       m.bandidos.slice(1).forEach((o,i)=>{o.x=m.eu.x-900-i*60; o.cd=99;}); b.x=m.eu.x+70; b.y=m.eu.y; b.ia='luta'; b.estado='livre'; b.acao=null; b.fol=1;
+       m.bandidos.slice(1).forEach((o,i)=>{o.x=m.eu.x-900-i*60; o.cd=99;}); b.x=b.casa.x; b.y=b.casa.y; b.ia='luta'; b.estado='livre'; b.acao=null; b.fol=1;
        m.eu.ang=Math.atan2(70,0); b.ang=Math.atan2(-70,0);  b.cd=99; b.plano=0; window.__b0=b;})()""")
     pg.keyboard.down('KeyL'); e("__mvp.comecaGolpe(__b0,'leve',0); __b0.cd=99"); esp(500); pg.keyboard.up('KeyL')
     if not (e("__b0.estado") == 'atordoado' or e("__b0.aberto") > 0):
@@ -297,12 +298,14 @@ with sync_playwright() as p:
     ok(it == 'Sabre gelado', 'arma rara com efeito ganha nome próprio (%s)' % it)
     raros = e("(()=>{let n=0; for(let i=0;i<400;i++){ if(__mvp.sorteia('espada',1).rar) n++ } return n})()")
     ok(20 < raros < 160, 'bandido às vezes tem arma incomum ou rara (%d em 400)' % raros)
-    e("(()=>{const m=__mvp,b=m.bandidos[0]; Object.assign(b,{caido:false,vida:1,ia:'luta',estado:'atordoado',acao:{t:0,dur:9},st:{},bloqueando:false,ifr:0}); b.x=m.eu.x+70; b.y=m.eu.y; m.eu.ang=Math.atan2(70,0); m.eu.trava=b; m.eu.estado='livre'; m.eu.acao=null;"
-      " m.eu.corpo.eq.arma1=m.novoItem('sabre',1,{rar:2,ef:'gelo'}); m.bandidos.slice(1).forEach(o=>{o.caido=true}); window.__b0=b;})()")
+    e("(()=>{const m=__mvp,b=m.bandidos[0]; Object.assign(b,{caido:false,vida:1,ia:'luta',estado:'atordoado',acao:{t:0,dur:9},st:{},bloqueando:false,ifr:0}); b.x=b.casa.x; b.y=b.casa.y; m.eu.ang=Math.atan2(70,0); m.eu.trava=b; m.eu.estado='livre'; m.eu.acao=null;"
+      " m.eu.corpo.eq.arma1=m.novoItem('sabre',1,{rar:2,ef:'gelo'}); m.bandidos.slice(1).forEach(o=>{o.caido=true}); window.__b0=b; window.__gp=m.guardas.map(g=>[g.x,g.y]); m.guardas.forEach(g=>{g.x+=4000; g.alvoLuta=null; g.trava=null});})()")
     vai(e("__b0.x") - 70, e("__b0.y"))
-    e("__mvp.eu.ang=Math.atan2(70,0); __mvp.comecaGolpe(__mvp.eu,'leve',0)"); esp(500)
+    viz = "(()=>{const m=__mvp,b=__b0; return [Math.round(b.x-m.eu.x),Math.round(b.y-m.eu.y),b.estado,m.FERAS.filter(f=>!f.caido&&Math.hypot(f.x-m.eu.x,f.y-m.eu.y)<300).map(f=>f.tipo||f.nome)]})()"
+    e("__mvp.eu.x=__b0.x-70; __mvp.eu.y=__b0.y; __mvp.eu.vx=__mvp.eu.vy=0; __mvp.eu.ang=Math.atan2(70,0); __mvp.eu.trava=__b0; __mvp.comecaGolpe(__mvp.eu,'leve',0)"); esp(500)
     ok(e("!!(__b0.st && __b0.st.gelo)"), 'o sabre gelado deixa o bandido lento')
-    e("__b0.vida=1; __b0.aberto=0; __b0.caido=false; __b0.st={}; __b0.estado='dano'; __b0.acao={t:0,dur:9}; __mvp.eu.corpo.eq.arma1=__mvp.novaLendaria('brasaViva'); __mvp.eu.estado='livre'; __mvp.eu.acao=null; __mvp.eu.ang=Math.atan2(70,0); __mvp.comecaGolpe(__mvp.eu,'leve',0)")
+    if not e("!!(__b0.st && __b0.st.gelo)"): print('   diag sabre:', e(viz))
+    e("__b0.vida=1; __b0.aberto=0; __b0.caido=false; __b0.st={}; __b0.estado='dano'; __b0.acao={t:0,dur:9}; __mvp.eu.corpo.eq.arma1=__mvp.novaLendaria('brasaViva'); __mvp.eu.estado='livre'; __mvp.eu.acao=null; __mvp.eu.x=__b0.x-70; __mvp.eu.y=__b0.y; __mvp.eu.vx=__mvp.eu.vy=0; __mvp.eu.trava=__b0; __mvp.eu.ang=Math.atan2(70,0); __mvp.comecaGolpe(__mvp.eu,'leve',0)")
     esp(700); v1 = e("__b0.vida"); esp(1200)
     ok(e("!!(__b0.st && __b0.st.fogo)") or e("__b0.vida") < v1, 'a Brasa Viva põe fogo, que vai queimando')
     ok(e("__b0.vida") < v1, 'o fogo tira vida sem novo golpe')
@@ -315,10 +318,11 @@ with sync_playwright() as p:
     e("__b0.ang=Math.PI; __b0.dir=4; __b0.espera=9; __b0.alvo={x:__b0.x,y:__b0.y-600}; __mvp.eu.x=__b0.x; __mvp.eu.y=__b0.y+50; __mvp.eu.ang=Math.PI; __mvp.comecaGolpe(__mvp.eu,'leve',0)"); esp(500)
     ok(e("__b0.vida") < 0.62, 'golpe pelas costas em quem não te viu entra inteiro (%.2f)' % e("__b0.vida"))
     if e("__b0.vida") >= 0.62: print('   diag costas:', e("[__b0.ia, __b0.ang, __b0.estado, __mvp.eu.estado, Math.round(__b0.y-__mvp.eu.y)]"))
-    e("__mvp.bandidos.forEach(b=>{b.caido=false; b.vida=1; b.ia='ronda'; b.st={}; b.x=b.casa.x; b.y=b.casa.y}); __mvp.eu.agachado=false")
-    # a Presa da Ossada, no meio dos ossos
+    e("__mvp.bandidos.forEach(b=>{b.caido=false; b.vida=1; b.ia='ronda'; b.st={}; b.x=b.casa.x; b.y=b.casa.y}); __mvp.eu.agachado=false; __mvp.guardas.forEach((g,i)=>{g.x=__gp[i][0]; g.y=__gp[i][1]})")
+    # a Presa da Ossada não fica mais jogada no chão: cai da primeira Couraça derrubada (aqui, posta à mão para testar pegar)
+    ok(e("!__mvp.G.noChao.some(c=>c.it && c.it.lend==='presa')"), 'a lança lendária não está jogada no chão no começo')
+    e("(()=>{const o=__mvp.LUGAR.ossada; __mvp.G.noChao.push({id:'lanca',q:1,x:o.x+20,y:o.y+120,it:__mvp.novaLendaria('presa'),brilha:true})})()")
     pr = e("(()=>{const c=__mvp.G.noChao.find(c=>c.it && c.it.lend==='presa'); return c ? [c.x,c.y] : null})()")
-    ok(pr is not None, 'a lança lendária está escondida na ossada')
     if pr:
         e("__mvp.eu.corpo.grade.l = __mvp.eu.corpo.grade.l.filter(x=>x.it.id==='cantil')")
         vai(pr[0], pr[1] + 40)
@@ -611,7 +615,7 @@ with sync_playwright() as p:
     e("__mvp.eu.corpo.eq.arma1 = __mvp.novaLendaria('presa'); __mvp.guardaIt(__mvp.eu.corpo.grade, __mvp.novoItem('faca',1,{rar:1}))")
     tecla('Escape', 300); escolhe('Salvar'); escolhe('Espaço 1')
     d = e("JSON.parse(localStorage.getItem('rahal-mvp-espaco1'))")
-    ok(d and d['v'] == 6 and 'grade' in d['eu']['corpo'] and len(d['visto']) == 28000 and 'cunhas' in d['eu']['corpo'], 'salvar grava a versão 6 (mapa maior, dinheiro em cunhas), com a mochila em grade')
+    ok(d and d['v'] == 7 and 'treino' in d and 'grade' in d['eu']['corpo'] and len(d['visto']) == 28000 and 'cunhas' in d['eu']['corpo'], 'salvar grava a versão 7 (mapa maior, cunhas, treino), com a mochila em grade')
     ok(e("(()=>{const d={v:4,eu:{corpo:{sucata:13}}}; return __mvp.MIGRA[4](d).eu.corpo.cunhas === 13 && d.v === 5})()"), 'save antigo (versão 4) converte a sucata em cunhas')
     ok(e("(()=>{const m=__mvp, d={v:5,eu:{x:1440,y:1650,corpo:{}},visto:'1'.repeat(7000)}; m.MIGRA[5](d); return d.v===6 && Math.hypot(d.eu.x-m.LUGAR.poco.x-40, d.eu.y-m.LUGAR.poco.y-150)<1 && d.visto.length===28000})()"), 'save da versão 5 vai junto com o mapa maior (perto do poço continua perto do poço)')
     xs = e("__mvp.eu.x"); e("__mvp.eu.x += 400; __mvp.eu.corpo.cunhas = 99")

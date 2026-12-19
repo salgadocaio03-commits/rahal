@@ -7,9 +7,9 @@
 <style>
   @font-face { font-family: 'Pixelify Sans'; font-weight: 500; src: url('../../fonts/pixelify-sans-latin-500-normal.woff2') format('woff2'); }
   @font-face { font-family: 'Pixelify Sans'; font-weight: 700; src: url('../../fonts/pixelify-sans-latin-700-normal.woff2') format('woff2'); }
-  @font-face { font-family: 'Cinzel'; font-weight: 400 900; src: url('../../fonts/cinzel-latin.woff2?v=40') format('woff2'); }
-  @font-face { font-family: 'Alegreya Sans'; font-weight: 400; src: url('../../fonts/alegreya-sans-latin-regular.woff2?v=40') format('woff2'); }
-  @font-face { font-family: 'Alegreya Sans'; font-weight: 500; src: url('../../fonts/alegreya-sans-latin-medium.woff2?v=40') format('woff2'); }
+  @font-face { font-family: 'Cinzel'; font-weight: 400 900; src: url('../../fonts/cinzel-latin.woff2?v=41') format('woff2'); }
+  @font-face { font-family: 'Alegreya Sans'; font-weight: 400; src: url('../../fonts/alegreya-sans-latin-regular.woff2?v=41') format('woff2'); }
+  @font-face { font-family: 'Alegreya Sans'; font-weight: 500; src: url('../../fonts/alegreya-sans-latin-medium.woff2?v=41') format('woff2'); }
   html, body { margin: 0; height: 100%; background: #120d09; overflow: hidden; }
   body { display: flex; align-items: center; justify-content: center; font-family: 'Alegreya Sans', system-ui, sans-serif; font-size: 18px; color: #f0e4c8; }
   #palco { position: relative; }
@@ -19,14 +19,12 @@
   .tela.on { display: flex; }
   #inicio { background: #120d09; justify-content: flex-start; align-items: flex-start; padding: 12vh 0 0 8vw; box-sizing: border-box; text-align: left; }
   #cenaInicio { position: absolute; left: 50%; top: 50%; width: max(100vw, 177.78vh); height: max(56.25vw, 100vh); z-index: 0; transform: translate(-50%, -50%); overflow: hidden; }
-  #cenaInicio img, #cenaInicio canvas, #cenaInicio video { position: absolute; inset: 0; width: 100%; height: 100%; }
-  #cenaInicio video { object-fit: cover; opacity: 0; transition: opacity 1.6s linear; }
-  #cenaInicio video.on { opacity: 1; }
-  #cenaInicio.comVideo canvas { display: none; }
-  #abVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s; }
-  #abVideo.on { opacity: 1; }
+  #cenaInicio img { position: absolute; inset: 0; width: 100%; height: 100%; }
   .mundoQuadro { position: relative; overflow: hidden; }
-  .mundoQuadro video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .mundoQuadro::before { content: ''; position: absolute; inset: 0; background: inherit; animation: zoomLento 24s ease-in-out infinite alternate; }
+  @keyframes zoomLento { from { transform: scale(1); } to { transform: scale(1.12) translate(-1.5%, -1%); } }
+  #cenaFundo { animation: zoomMenu 40s ease-in-out infinite alternate; transform-origin: 62% 45%; }
+  @keyframes zoomMenu { from { transform: scale(1); } to { transform: scale(1.14); } }
   #cenaInicio::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(12, 6, 10, .62), rgba(12, 6, 10, .25) 34%, rgba(12, 6, 10, 0) 55%), radial-gradient(ellipse at 60% 45%, transparent 55%, rgba(8, 4, 8, .55)); }
   #inicio > *:not(#cenaInicio):not(.versao) { position: relative; z-index: 1; }
   #inicio h1 { font-size: 112px; margin: 0; letter-spacing: 14px; color: #f8dca0; text-shadow: 5px 5px 0 #3a1a10, 0 0 30px rgba(240, 150, 70, .45); line-height: 1; }
@@ -45,8 +43,8 @@
   #menu[data-tipo="inicio"] #menuOpcoes button.sel::before { content: ''; position: absolute; left: 6px; top: 50%; margin-top: -7px; border: 8px solid transparent; border-left: 12px solid #f0a040; filter: drop-shadow(2px 2px 0 #2a1208); }
   #abertura { background: #000; z-index: 7; overflow: hidden; }
   #abQuadro { position: absolute; inset: -4%; opacity: 0; transition: opacity 1.2s; }
-  #abQuadro.on { opacity: 1; animation: abZoom 10s linear forwards; }
-  @keyframes abZoom { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.08) translate(-1.5%, -1%); } }
+  #abQuadro.on { opacity: 1; animation: abZoom 11s ease-out forwards; }
+  @keyframes abZoom { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.16) translate(-2%, -1.5%); } }
   #abertura::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.85), rgba(0,0,0,0) 45%), radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.6)); pointer-events: none; }
   #abTexto { position: absolute; left: 0; right: 0; bottom: 13vh; z-index: 1; text-align: center; }
   #abTexto p { margin: 6px auto; font-size: 30px; color: #f4e2c0; text-shadow: 2px 2px 0 #000, 0 0 12px #000; opacity: 0; animation: abLinha 1.4s ease forwards; max-width: 1100px; }
@@ -100,6 +98,8 @@
   #menuOpcoes button.sel { background: #6e4e2e; color: #fff2cc; border-color: #e2b33a; }
   #menuOpcoes button.off { opacity: .45; }
   #menuRodape { font-size: 17px; color: #c8b490; min-height: 22px; max-width: 560px; }
+  #menu.fixo #menuCaixa { width: 620px; box-sizing: border-box; }
+  #menu.fixo #menuRodape { max-width: none; min-height: 46px; }
   .dinheiro { display: flex; align-items: center; gap: 8px; font-size: 20px; color: #e2b33a; }
   .dinheiro img { width: 32px; height: 32px; image-rendering: pixelated; }
   #controles { font-size: 18px; line-height: 1.55; text-align: left; border-collapse: collapse; }
@@ -121,11 +121,26 @@
   #painelRodape { font-size: 16px; color: #a8987a; }
   .pers { display: flex; gap: 14px; align-items: flex-start; }
   .eqCol { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
-  .eqSlot { display: grid; grid-template-columns: 56px; grid-template-rows: auto 56px auto; justify-items: center; width: 132px; padding: 4px; background: #1e140c; border: 2px solid #4a3420; }
-  .eqSlot span { font-size: 13px; color: #8e7a5a; }
-  .eqSlot img { width: 56px; height: 56px; image-rendering: pixelated; object-fit: contain; }
-  .eqSlot em { font-style: normal; font-size: 13px; text-align: center; width: 128px; line-height: 1.1; }
-  .eqSlot.vazio em { color: #5a4a34; grid-row: 2; align-self: center; }
+  .eqSlot { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 140px; height: 96px; padding: 4px 6px 6px; box-sizing: border-box; background: #1e140c; border: 2px solid #4a3420; overflow: hidden; }
+  .eqSlot span { align-self: flex-start; font-size: 13px; color: #8e7a5a; line-height: 1.1; }
+  .eqSlot img { flex: 0 0 52px; width: 52px; height: 52px; max-width: 52px; max-height: 52px; image-rendering: pixelated; object-fit: contain; }
+  .eqSlot em { font-style: normal; font-size: 13px; text-align: center; width: 100%; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .eqSlot.vazio em { color: #5a4a34; margin: auto 0; }
+  .eqSlot.dinheiro2 { height: 64px; }
+  .eqSlot .moeda { display: flex; align-items: center; justify-content: center; gap: 8px; flex: 1; font-size: 22px; color: #e2b33a; }
+  .eqSlot .moeda img { flex: 0 0 28px; width: 28px; height: 28px; }
+  .treino { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 900px; max-width: 100%; }
+  .treino .trIntro { grid-column: 1 / -1; margin: 0; color: #c8b490; font-size: 16px; }
+  .treino section { background: rgba(30, 20, 12, .8); border: 2px solid #4a3420; padding: 8px 12px; align-self: start; }
+  .treino h5 { margin: 0 0 6px; font-size: 18px; color: #e2b33a; font-weight: 500; font-family: 'Cinzel', serif; }
+  .trL { display: grid; grid-template-columns: 112px 1fr 64px; align-items: center; column-gap: 10px; padding: 5px 0; border-bottom: 1px solid rgba(110,78,46,.4); }
+  .trL:last-child { border-bottom: 0; }
+  .trL b { color: #f0e0b8; font-weight: 500; }
+  .trL span { color: #e2b33a; font-size: 15px; text-align: right; }
+  .trL small { grid-column: 1 / -1; color: #a8987a; font-size: 14px; line-height: 1.25; margin-top: 2px; }
+  .trL .barra { display: block; width: auto; position: relative; height: 10px; }
+  .trL .barra > i:first-child { background: linear-gradient(#e8c060, #b8862e) !important; }
+  .trL .barra > i.prox { position: absolute; left: 0; top: auto; bottom: 0; height: 2px; background: #fff2cc; opacity: .55; }
   .fichas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-width: 470px; font-size: 16px; }
   .fichas section { background: rgba(30, 20, 12, .8); border: 2px solid #4a3420; padding: 6px 10px; }
   .fichas h5 { margin: 0 0 6px; font-size: 17px; color: #e2b33a; font-weight: 500; }
@@ -182,8 +197,6 @@
   #mapaPainel { width: 1140px; height: 777px; max-width: 90vw; max-height: 70vh; object-fit: contain; border: 4px solid #6e4e2e; }
   #escuro { position: absolute; inset: 0; background: #0c0805; opacity: 0; pointer-events: none; transition: opacity 1.1s; }
   #escuro.on { opacity: 1; }
-  #sonoVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.5s; filter: brightness(.75); }
-  #sonoVideo.on { opacity: 1; }
   #fps { position: absolute; right: 8px; bottom: 6px; font-size: 16px; color: #fff2cc; text-shadow: 1px 1px 0 #000; display: none; }
   #fps.on { display: block; }
   /* tipografia: Cinzel (letra entalhada) nos títulos, abas e menu; Alegreya Sans no texto */
@@ -221,16 +234,14 @@
   <div id="aviso" class="caixa"></div>
   <div id="cartaz"><img id="cartazFoto" class="sem" alt=""><b id="cartazTitulo"></b><span id="cartazSub"></span></div>
   <div id="fala" class="caixa"><canvas id="falaRosto" width="64" height="64"></canvas><img id="falaFoto" class="sem" alt=""><b id="falaQuem"></b><span id="falaTexto"></span><span class="seguir"><span id="falaBotao" class="botao">E</span>seguir</span></div>
-  <div id="escuro"><video id="sonoVideo" muted playsinline loop preload="none" src="arte/video/video_fogueira.webm?v=40"></video></div>
+  <div id="escuro"></div>
   <div id="inicio" class="tela on">
-    <div id="cenaInicio"><img id="cenaFundo" alt="" src="arte/menu/fundo_menu.jpg?v=40"><canvas id="cenaFx" width="960" height="540"></canvas>
-      <video id="cenaVideoA" class="cenaVideo" muted playsinline preload="auto" src="arte/video/menu_video_loop.webm?v=40"></video>
-      <video id="cenaVideoB" class="cenaVideo" muted playsinline preload="auto" src="arte/video/menu_video_loop.webm?v=40"></video></div>
+    <div id="cenaInicio"><img id="cenaFundo" alt="" src="arte/menu/fundo_menu.jpg?v=41"></div>
     <h1>RAHAL</h1>
     <p class="lema">O mundo acabou devagar. O deserto, não.</p>
     <p class="versao">Mini jogo do Rahal · um jogo do Caio</p>
   </div>
-  <div id="abertura" class="tela"><div id="abQuadro"></div><video id="abVideo" muted playsinline preload="auto"></video><div id="abTexto"></div><div id="abDica"></div></div>
+  <div id="abertura" class="tela"><div id="abQuadro"></div><div id="abTexto"></div><div id="abDica"></div></div>
   <div id="menu" class="tela">
     <div id="menuCaixa" class="caixa">
       <h2 id="menuTitulo"></h2>
@@ -248,6 +259,6 @@
   </div>
   <div id="fps"></div>
 </div>
-<script type="module" src="jogo.js?v=40"></script>
+<script type="module" src="jogo.js?v=41"></script>
 </body>
 </html>

@@ -203,7 +203,7 @@ export function novoCorpo() {
 }
 export const tem = (c, id) => conta(c.grade, id) > 0 || Object.values(c.eq).some(it => it && it.id === id);
 export const pesoTotal = c => pesoGrade(c.grade) + Object.values(c.eq).reduce((s, it) => s + (it ? ITENS[it.id].kg : 0), 0);
-export const cargaMax = c => 10 + (c.eq.mochila ? ITENS[c.eq.mochila.id].carga : 6) + (c.ajuda || 0);   // ajuda: um companheiro que carrega parte
+export const cargaMax = c => 10 + (c.eq.mochila ? ITENS[c.eq.mochila.id].carga : 6) + (c.ajuda || 0) + (c.bonusKg || 0);   // bonusKg: a Força treinada   // ajuda: um companheiro que carrega parte
 export const arma = c => (c.eq.arma1 ? armaDe(c.eq.arma1) : { nome: 'Mãos', classe: 'lamina', dano: 0.06, vel: 1.25, alc: 62, arco: 0.4, fol: 0.07, eq: 0.06 });
 // a arma com a raridade: mais dano e o efeito
 export function armaDe(it) {
@@ -299,10 +299,10 @@ for (const [id, base] of Object.entries(PARECE)) {
 // Os pequenos continuam em ICONE_P (o contador de cunhas na tela usa).
 export const ICONE_P = { ...ICONE };
 try {
-  const info = await fetch('arte/icones.json?v=40').then(r => r.json());
+  const info = await fetch('arte/icones.json?v=41').then(r => r.json());
   await Promise.all(Object.keys(info).map(id => new Promise(ok => {
     const i = new Image();
     i.onload = () => { i.url = i.src; i.novo = true; ICONE[id] = i; ok(); };
-    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=40';
+    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=41';
   })));
 } catch (e) { /* sem os ícones novos, ficam os desenhos */ }

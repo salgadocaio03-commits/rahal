@@ -1,7 +1,7 @@
 // Rahal, mini teste: saves com número de versão desde o primeiro dia, 3 espaços, exportar e importar como texto.
 // Quando o formato mudar, suba SAVE_V e escreva em MIGRA[v] a conversão da versão v para a v+1.
-import { estica, GW, GH, CEL } from './mundo.js?v=40';
-export const SAVE_V = 6;
+import { estica, GW, GH, CEL } from './mundo.js?v=41';
+export const SAVE_V = 7;
 // v1 -> v2: a mochila virou grade (estilo Kenshi) com equipamento; a faca vai para a mão e o resto para a grade
 const TAM = { cantil: [1, 2], pao: [1, 1], carne: [1, 1], tamaras: [1, 1], trapos: [1, 1], lampiao: [1, 2], ferramentas: [2, 2], engrenagem: [1, 1] };
 export const MIGRA = {
@@ -41,6 +41,8 @@ export const MIGRA = {
     }
     d.visto = novo.join(''); d.v = 6; return d;
   },
+  // v6 -> v7: atributos e habilidades que sobem com o uso; quem vem de antes começa tudo no nível 1
+  6: d => { d.treino = d.treino || {}; d.v = 7; return d; },
 };
 const CHAVE = n => 'rahal-mvp-espaco' + n;
 
