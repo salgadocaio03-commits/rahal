@@ -289,6 +289,7 @@ with sync_playwright() as p:
     print('   diag brasa:', e("[__mvp.G.lendas.brasaViva, __mvp.bandidos[3].revistado, __mvp.G.noChao.filter(c=>c.it).map(c=>c.it.lend||c.it.id).join(',')]"))
     ok(e("__mvp.G.lendas.brasaViva === 1 && (__mvp.eu.corpo.grade.l.some(x=>x.it.lend==='brasaViva') || __mvp.G.noChao.some(c=>c.it && c.it.lend==='brasaViva'))"),
        'revistar o Brasa dá a lendária Brasa Viva')
+    e("__mvp.eu.corpo.grade.l = __mvp.eu.corpo.grade.l.filter(x=>!__mvp.ITENS[x.it.id].ilegal)")   # o saque sorteado (contrabando) pode encher a mochila pequena
     cx = e("[__mvp.M.caixaF.x, __mvp.M.caixaF.y]")
     vai(cx[0], cx[1] + 40); tecla('KeyE', 300)
     ok(e("__mvp.tem(__mvp.eu.corpo,'ferramentas')"), 'pegar a caixa de ferramentas no acampamento')
