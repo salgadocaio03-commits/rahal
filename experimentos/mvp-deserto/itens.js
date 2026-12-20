@@ -65,6 +65,8 @@ export const ITENS = {
   placaCouraca: { nome: 'Placa de Couraça', tipo: 'material', w: 2, h: 2, kg: 4.0, val: 45, desc: 'Um pedaço da carapaça da Couraça, com o espinho ainda preso. Vale uma fortuna para quem sabe trabalhar.' },
   carneAssada: { nome: 'Calango assado', tipo: 'comida', w: 1, h: 1, kg: 0.2, val: 4, max: 6, fome: 0.42, desc: 'Assado na brasa, com sal. Mata bem a fome.' },
   tamaras: { nome: 'Tâmaras', tipo: 'comida', w: 1, h: 1, kg: 0.2, val: 1, max: 8, fome: 0.2, sede: -0.08, desc: 'Doces e molhadas.' },
+  mapaRabisco: { nome: 'Mapa rabiscado', tipo: 'mapa', w: 2, h: 2, kg: 0.1, val: 14, desc: 'Um pedaço de lona com um lugar marcado a carvão. Leia para ver no seu mapa o lugar mais perto que você ainda não achou.' },
+  mapaGarimpo: { nome: 'Mapa de garimpeiro', tipo: 'mapa', w: 2, h: 2, kg: 0.1, val: 18, desc: 'Cruzes de tinta onde a pedra dá ferro, cobre e sal. Leia para marcar no seu mapa os veios mais perto que você ainda não viu.' },
   tala: { nome: 'Tala', tipo: 'tala', w: 1, h: 2, kg: 0.4, val: 6, max: 3, desc: 'Duas ripas e um pano. Segura a perna ou o braço machucado: sara bem mais rápido.' },
   trapos: { nome: 'Trapos', tipo: 'cura', w: 1, h: 1, kg: 0.1, val: 2, max: 6, desc: 'Para enfaixar um corte e parar o sangue.' },
   lampiao: { nome: 'Lampião de mão', tipo: 'luz', w: 1, h: 2, kg: 0.8, val: 7, desc: 'Ilumina em volta à noite. Mas quem está no escuro te vê de longe.' },
@@ -139,15 +141,15 @@ export const SLOT_NOME = { arma1: 'Mão', arma2: 'Segunda arma', cabeca: 'Cabeç
 
 // lojas: o que cada um vende (o preço é o val do item; vender rende a metade)
 export const LOJAS = {
-  zuleica: { nome: 'Ônibus do Posto 7', vende: ['pao', 'trapos', 'cantil', 'lampiao', 'flecha', 'lenco', 'jaqueta', 'mochLona', 'faca'] },
+  zuleica: { nome: 'Ônibus do Posto 7', vende: ['pao', 'trapos', 'cantil', 'lampiao', 'flecha', 'lenco', 'jaqueta', 'mochLona', 'faca', 'mapaRabisco'] },
   celeste: { nome: 'Barraca da Cisterna', vende: ['tamaras', 'pao', 'carne', 'trapos', 'tala', 'chapeu'] },
   tonha: { nome: 'Bar A Última Gota', vende: ['cerveja', 'moringa', 'sopa', 'espeto', 'boloTamara', 'pao', 'carne', 'tamaras'] },
   bento: { nome: 'Forja do Bento', vende: ['faca', 'espada', 'sabre', 'lanca', 'porrete', 'maca', 'arco', 'flecha', 'capacete'], especial: true },
-  lauro: { nome: 'Utilidades do Seu Lauro', vende: ['lenha', 'pederneira', 'picareta', 'cantil', 'trapos', 'tala', 'lampiao', 'flecha', 'mochLona', 'mochCouro'] },
+  lauro: { nome: 'Utilidades do Seu Lauro', vende: ['lenha', 'pederneira', 'picareta', 'cantil', 'trapos', 'tala', 'lampiao', 'flecha', 'mochLona', 'mochCouro', 'mapaGarimpo', 'mapaRabisco'] },
   iris: { nome: 'Panos da Dona Íris', vende: ['tunica', 'bata', 'manto', 'sobretudo', 'brigantina', 'jaqueta', 'colete', 'calca', 'bombacha', 'calcaAzul', 'grevas', 'sandalias', 'botas', 'botasCano', 'lenco', 'chapeu', 'turbante', 'capuz', 'oculos'] },
   lua: { nome: 'Mesa da Lua', vende: ['faca', 'sabre', 'flecha', 'trapos', 'tala', 'lenco', 'jaqueta', 'pederneira', 'erva', 'polvora'], ilegal: true },
   joana: { nome: 'Despensa da Velha Joana', vende: ['tamaras', 'pao', 'moringa', 'sopa', 'trapos', 'tala', 'lenha', 'flecha', 'lenco'] },
-  ferrugem: { nome: 'Armaria da Ferrugem', vende: ['picareta', 'espada', 'sabre', 'lanca', 'maca', 'arco', 'flecha', 'colete', 'placas', 'calca', 'grevas', 'botas', 'capacete', 'mochCouro', 'polvora', 'ferroArca'], especial: true, ilegal: true },
+  ferrugem: { nome: 'Armaria da Ferrugem', vende: ['picareta', 'espada', 'sabre', 'lanca', 'maca', 'arco', 'flecha', 'colete', 'placas', 'calca', 'grevas', 'botas', 'capacete', 'mochCouro', 'polvora', 'ferroArca', 'mapaGarimpo'], especial: true, ilegal: true },
 };
 export const preco = id => Math.ceil(ITENS[id].val * (ITENS[id].max ? 1 : 1));
 export const precoVenda = id => Math.max(ITENS[id].val > 0 ? 1 : 0, Math.floor(ITENS[id].val * 0.5));
@@ -301,6 +303,8 @@ const DESENHOS = {
   chaveEstacao: ['................', '..kkk...........', '.kBBBk..........', 'kBk.kBk.........', 'kBk.kBkkkkkkkk..', 'kBk.kBBBBBBBBBk.', '.kBBBkkkkkkkBkBk', '..kkk.......kk.k'],
   meiaAncora: ['.......kk.......', '......kOOk......', '......kOOk......', '.....kkOOk......', '....kOOOOOk.....', '.....kkOOk......', '.......kOk......', '.......kOk......', '.......kOk......', '..k....kOk......', '.kOk...kOk......', '.kOOk..kOk......', '..kOOkkOOk......', '...kOOOOyk......', '....kkkkk.......'],
   prova: ['................', '.....kkkk.......', '....kRRRRk......', '...kRRrRRRk.....', '...kRrRRrRk.....', '....kRRRRk......', '.....kRRk.......', '....kRkkRk......', '...kRk..kRk.....', '...kk....kk.....'],
+  mapaRabisco: ['................', '..kkkkkkkkkkkk..', '.kPPPpPPPPpPPk..', '.kPpPPPPpPPPPk..', '.kPPPPrPPPPpPk..', '.kPpPPPRrPPPPk..', '.kPPPrPPPPpPPk..', '.kPPPPPPpPPPPk..', '.kPpPPPPPPPpPk..', '..kkkkkkkkkkkk..'],
+  mapaGarimpo: ['................', '..kkkkkkkkkkkk..', '.kPPPpPPPPpPPk..', '.kPoPoPPmPmPPk..', '.kPPoPPPPmPPPk..', '.kPoPoPPmPmPPk..', '.kPPPPPPPPPpPk..', '.kPpPPMPMPPPPk..', '.kPPPPPMPPPpPk..', '..kkkkkkkkkkkk..'],
   sucata: ['................', '..........mM....', '...oo....mMm....', '..oOOo..mMm.....', '.oOOOOooMm......', '.oOOOOOOOoo.....', 'ooOOmMMOOOOo....', 'oOOOmMMOOOOOo...', '.ooooooooooo....'],
 };
 // roupas novas: o mesmo desenho de uma peça parecida, com as cores do pano
@@ -326,10 +330,10 @@ for (const [id, base] of Object.entries(PARECE)) {
 // Os pequenos continuam em ICONE_P (o contador de cunhas na tela usa).
 export const ICONE_P = { ...ICONE };
 try {
-  const info = await fetch('arte/icones.json?v=45').then(r => r.json());
+  const info = await fetch('arte/icones.json?v=46').then(r => r.json());
   await Promise.all(Object.keys(info).map(id => new Promise(ok => {
     const i = new Image();
     i.onload = () => { i.url = i.src; i.novo = true; ICONE[id] = i; ok(); };
-    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=45';
+    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=46';
   })));
 } catch (e) { /* sem os ícones novos, ficam os desenhos */ }

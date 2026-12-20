@@ -4,7 +4,7 @@ Leia isto e o `CLAUDE.md` antes de tudo. O trabalho atual é todo no **mini jogo
 publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site sai do branch `main`).
 
 ## Estado
-- Versão no ar: carimbo `?v=45`. Save na versão 7 (`SAVE_V` em `experimentos/mvp-deserto/salvar.js`, com `MIGRA`;
+- Versão no ar: carimbo `?v=46`. Save na versão 8 (v46: lugares espalhados, `MIGRA[7]`). Antes, versão 7 (`SAVE_V` em `experimentos/mvp-deserto/salvar.js`, com `MIGRA`;
   a v7 trouxe `treino`, os atributos e habilidades).
 - Última entrega (19/12/2026, pedidos do Caio):
   - Sem vídeos: menu, abertura, sono e diário só com imagens com zoom lento. Título com **Carregar jogo**.
@@ -102,7 +102,7 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
     camisa e mochila. Atlas em `sprite-detalhado/nu/andarilho` e `mvp-deserto/arte/escamado_nu`; `folhaDoJogador`
     monta a folha. Os NPCs continuam com a folha vestida antiga. **Publicado na v45 ainda sem os atlas** (o render
     leva ~1 h por raça): `NU_ARQ` está vazio e o jogador usa a reserva (`trocasPintadas` + `semMochilaECurta`, a
-    pintura por cima da folha vestida). Quando os atlas ficarem prontos, é só preencher `NU_ARQ` e publicar.
+    pintura por cima da folha vestida). Quando os atlas ficarem prontos, é só preencher `NU_ARQ` e publicar. **Feito na v46:** os dois atlas (andarilho e escamado, 2064 quadros cada) estão em `NU_ARQ`.
   - **Clima** (`clima()`, `passoClima` em `jogo.js`; `frio` nas roupas e `frioDe` em `itens.js`): de 9h às 17h o sol
     pega na pele que a roupa da cabeça e do tronco não cobrem (`solDe`); a pele exposta vai queimando (`G.queima`):
     queimado, a sede sobe mais e a vida não volta sozinha; sara na sombra e de noite. De noite (e no fim da tarde)
@@ -110,6 +110,40 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
     fome e sono sobem mais rápido, a vida não volta, e o boneco treme. Teto (casa, túnel) e fogueira acabam com o frio.
     Descalço de 11h às 15h30 a areia queima: correr cansa mais. O HUD mostra o sol e o frio (mostradores) só quando
     pesam; o painel do Corpo tem Sol, Frio e Pés; o detalhe da roupa diz se protege do sol e se esquenta à noite.
+- **v46, mapa:** a folha do mapa tem duas versões (`M.mapa` em cima, `M.mapaSub` com os túneis e as salas, usada
+  no mapa e no minimapa só com `eu.sub`), então o retângulo de papel que tapava os túneis sumiu; a muralha do Ponto
+  Final (`MURALHA` em `mundo.js`, coordenadas da planta, passadas por `estica`) é um traço com o vão do portal; os
+  medalhões são todos desenhados antes dos nomes, e um nome sem lado livre vai para o lado que cobre menos.
+  O teste `fecha_tudo` espera o jogo fechar antes de apertar Esc de novo (no site, um Esc a mais abria a Pausa).
+- **v46, Lote 4 (otimizar o que já existe, pedido do Caio em 20/12/2026):**
+  - **Mapa espalhado:** os lugares do começo saíram do canto de cima à esquerda. `NOVO` em `mundo.js` diz o novo centro
+    (na planta) de Poço, Cisterna, Posto 7, Acampamento, Ferrugem, Pedreira, Salina e Ossada; `estica` leva cada lugar
+    inteiro (o que está no `RAIO` dele) e deixa o que é solto (sucata, veios, pedras, bichos) onde estava. `esticaVelha`
+    é a de antes (usada no `MIGRA[5]`), `migraV46` converte um ponto do mapa da v45 para o da v46 (`MIGRA[7]`, save v8:
+    posições do jogador, cachorro, Joca, mercenário, bandidos, chão, fogueiras e o que já foi visto em volta de cada
+    lugar). As trilhas do começo são refeitas por `curva` (mesmas pontas, curva leve), com um lampião no meio de cada
+    uma; pedra, arbusto e sal em cima delas saem. Mais três salinas (`SALINAS0`), 12 veios novos e 8 montes de sucata
+    soltos no deserto grande, sempre no **fim** das listas (o save guarda veios e montes pela ordem).
+  - **Ritmo:** sucata volta em 3 dias (`amanhecer`); ferro e sal a cada 2 dias, cobre a cada 3 (`MINERIO.cada`).
+  - **Carcaças** (`G.carcacas`, salvas): bicho morto vira carcaça 1,5 s depois (o bicho fica `oculto` até voltar);
+    bandido que não levantou vira carcaça quando o bando volta de manhã (`levanta`, com `morreuT` do `derruba`).
+    Fresco no 1º dia, esverdeado com moscas no 2º, escurece com a ossada aparecendo até o 4º, só ossos até o 7º, depois
+    some (`idadeC`, `desenhaCarcaca`, `quadroPodre` guarda o quadro tingido, `caixaCaido` mede o corpo para a ossada).
+    Cheirando (meio dia a 3,5 dias), urubus rodam em cima (`desenhaUrubus`) e os carniceiros (`carniceiro` no `FERA`:
+    hiena, raposa, fuçador) que passam a até 2600 vão comer (`carcacaPerto`, `f.come`); comer envelhece a carcaça.
+  - **Dois bichos:** Raposa-do-sal (pequena, foge de gente, `foge`) e Fuçador (porco-da-areia de presas, `neutro`: só
+    briga depois de apanhar, investe). Feitos no `fazer_feras.py` (`raposa`, `fucador`; orelha `grande`, cauda `peluda`,
+    extra `presas`). Ficam no **fim** de `FERAS` (o save guarda os bichos pela ordem).
+  - **Biscoito com necessidades:** `CAO.fome`, `CAO.sede`, `CAO.ferido` (`passoCao`): bebe sozinho perto de poço,
+    cisterna, oásis ou cidade; com fome ou sede demais fica fraco (não briga, anda devagar); ferido anda mais devagar e
+    sara em 2 dias. Na conversa: dar carne, pão, água do cantil, enfaixar a pata (trapos), fazer carinho (mostra o estado).
+  - **Dano em número** na mochila e no menu do personagem ("Dano 10"); **comparação na loja** e na mochila com o que
+    está em uso (`comparaCom` em `painel.js`: ▲ melhor, ▼ pior). **Mapas à venda** (`mapaRabisco`, `mapaGarimpo` em
+    `itens.js`; Zuleica, Lauro, Ferrugem): revelam o lugar mais perto ainda não visto ou os 6 veios mais perto.
+  - **Assalto ao cair para bandido:** além das cunhas e da comida, o mais perto leva a peça mais valiosa (roupa vestida,
+    menos o trapo, ou item da mochila de valor 6+), em `b.leva` (salvo); revistar devolve.
+  - **Card do Corpo saiu:** o estado e os ferimentos aparecem embaixo do boneco no menu do personagem (`persEstado`), e
+    o retrato com a raça foi para a aba Treino (`trRaca`).
 - Lore: as perguntas foram respondidas no fim de `docs/design/2026-12-18-lore.md` (Sefar, duas cidades, sem final...).
 
 ## Decisões do Caio (19/12/2026)

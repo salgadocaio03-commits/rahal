@@ -1,7 +1,7 @@
 // Rahal, mini teste: saves com número de versão desde o primeiro dia, 3 espaços, exportar e importar como texto.
 // Quando o formato mudar, suba SAVE_V e escreva em MIGRA[v] a conversão da versão v para a v+1.
-import { estica, GW, GH, CEL } from './mundo.js?v=45';
-export const SAVE_V = 7;
+import { esticaVelha as estica, migraV46, MUDOU, GW, GH, CEL } from './mundo.js?v=46';
+export const SAVE_V = 8;
 // v1 -> v2: a mochila virou grade (estilo Kenshi) com equipamento; a faca vai para a mão e o resto para a grade
 const TAM = { cantil: [1, 2], pao: [1, 1], carne: [1, 1], tamaras: [1, 1], trapos: [1, 1], lampiao: [1, 2], ferramentas: [2, 2], engrenagem: [1, 1] };
 export const MIGRA = {
@@ -43,6 +43,25 @@ export const MIGRA = {
   },
   // v6 -> v7: atributos e habilidades que sobem com o uso; quem vem de antes começa tudo no nível 1
   6: d => { d.treino = d.treino || {}; d.v = 7; return d; },
+  // v7 -> v8 (v46): os lugares do começo se espalharam; quem estava perto de um deles vai junto, e o que já foi visto lá continua visto
+  7: d => {
+    const m = o => { if (o && Number.isFinite(o.x) && Number.isFinite(o.y)) [o.x, o.y] = migraV46(o.x, o.y); };
+    if (!(d.eu && d.eu.sub)) m(d.eu);
+    if (d.cao) m(d.cao); if (d.joca && !d.joca.sub) m(d.joca); if (d.merc && !d.merc.sub) m(d.merc);
+    (d.bandidos || []).forEach(m); (d.noChao || []).forEach(m); (d.fogueiras || []).forEach(m); (d.carcacas || []).forEach(c => { if (!c.sub) m(c); });
+    if (typeof d.visto === 'string') {
+      const v = d.visto.split(''), cel = (x, y) => Math.floor(y / CEL) * GW + Math.floor(x / CEL);
+      for (const { de, para } of MUDOU) {
+        if (v[cel(de[0], de[1])] !== '1') continue;
+        for (let dy = -1000; dy <= 1000; dy += CEL) for (let dx = -1000; dx <= 1000; dx += CEL) {
+          if (dx * dx + dy * dy > 1e6) continue;
+          const x = para[0] + dx, y = para[1] + dy; if (x >= 0 && y >= 0 && x < GW * CEL && y < GH * CEL) v[cel(x, y)] = '1';
+        }
+      }
+      d.visto = v.join('');
+    }
+    d.v = 8; return d;
+  },
 };
 const CHAVE = n => 'rahal-mvp-espaco' + n;
 

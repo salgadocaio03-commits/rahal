@@ -7,9 +7,9 @@
 <style>
   @font-face { font-family: 'Pixelify Sans'; font-weight: 500; src: url('../../fonts/pixelify-sans-latin-500-normal.woff2') format('woff2'); }
   @font-face { font-family: 'Pixelify Sans'; font-weight: 700; src: url('../../fonts/pixelify-sans-latin-700-normal.woff2') format('woff2'); }
-  @font-face { font-family: 'Cinzel'; font-weight: 400 900; src: url('../../fonts/cinzel-latin.woff2?v=45') format('woff2'); }
-  @font-face { font-family: 'Alegreya Sans'; font-weight: 400; src: url('../../fonts/alegreya-sans-latin-regular.woff2?v=45') format('woff2'); }
-  @font-face { font-family: 'Alegreya Sans'; font-weight: 500; src: url('../../fonts/alegreya-sans-latin-medium.woff2?v=45') format('woff2'); }
+  @font-face { font-family: 'Cinzel'; font-weight: 400 900; src: url('../../fonts/cinzel-latin.woff2?v=46') format('woff2'); }
+  @font-face { font-family: 'Alegreya Sans'; font-weight: 400; src: url('../../fonts/alegreya-sans-latin-regular.woff2?v=46') format('woff2'); }
+  @font-face { font-family: 'Alegreya Sans'; font-weight: 500; src: url('../../fonts/alegreya-sans-latin-medium.woff2?v=46') format('woff2'); }
   html, body { margin: 0; height: 100%; background: #120d09; overflow: hidden; }
   body { display: flex; align-items: center; justify-content: center; font-family: 'Alegreya Sans', system-ui, sans-serif; font-size: 18px; color: #f0e4c8; }
   #palco { position: relative; }
@@ -141,13 +141,21 @@
   .trL .barra { display: block; width: auto; position: relative; height: 10px; }
   .trL .barra > i:first-child { background: linear-gradient(#e8c060, #b8862e) !important; }
   .trL .barra > i.prox { position: absolute; left: 0; top: auto; bottom: 0; height: 2px; background: #fff2cc; opacity: .55; }
-  .fichas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-width: 470px; font-size: 16px; }
+  .fichas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; min-width: 470px; font-size: 16px; }
   .fichas section { background: rgba(30, 20, 12, .8); border: 2px solid #4a3420; padding: 6px 10px; }
   .fichas h5 { margin: 0 0 6px; font-size: 17px; color: #e2b33a; font-weight: 500; }
   .fichas h5 b { float: right; color: #fff2cc; font-weight: 400; }
   .fichas p { margin: 4px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .fichas p span { width: 62px; color: #c8b490; }
-  .fichas small { color: #a8987a; }
+  .fichas small { color: #a8987a; white-space: nowrap; }
+  .fichas p .barra { flex: 1 1 40px; min-width: 30px; }
+  .fichas p:not(.famaL):not(.armaL) { flex-wrap: nowrap; }
+  .fichas .armaL { display: block; }
+  .fichas .armaL small { white-space: normal; }
+  .fichas p span { flex: 0 0 auto; }
+  .fichas .famaL small { margin-left: auto; }
+  .fichas .famaL span { flex: 1 1 0 !important; min-width: 0; }
+  .fichas .famaL .barra { flex: 1 1 100%; }
   .fichas .raca { clear: both; display: block; margin-top: 8px; }
   .fichas .raca b { color: #e2b33a; font-weight: 500; margin-right: 6px; }
   .fichas .famaL span { width: auto; flex: 1 1 100%; }
@@ -163,6 +171,15 @@
   .corpinho .perD { left: 8px; } .corpinho .perE { left: 17px; }
   .corpinho .p1 { background: #c8a43a; } .corpinho .p2 { background: #d8703e; } .corpinho .p3 { background: #b8322a; }
   .persBoneco { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #8e7a5a; }
+  .det .melhor { color: #8ab45e; } .det .pior { color: #d8583e; }
+  .persEstado { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; max-width: 300px; font-size: 15px; }
+  .persEstado b { color: #8ab45e; font-weight: 600; width: 100%; text-align: center; font-size: 17px; }
+  .persEstado b.mal { color: #e2b33a; }
+  .persEstado span { padding: 1px 8px; border-radius: 9px; background: rgba(216, 88, 62, .18); border: 1px solid rgba(216, 88, 62, .55); color: #f0b8a0; }
+  .treino .trRaca { grid-column: 1 / -1; display: flex; gap: 14px; align-items: center; }
+  .treino .trRaca img { width: 84px; height: 84px; border: 2px solid #6e4e2e; }
+  .treino .trRaca p { margin: 0; color: #c8b490; font-size: 16px; }
+  .treino .trRaca b { display: block; color: #e2b33a; font-size: 20px; font-weight: 600; }
   #retrato { width: 360px; height: 312px; image-rendering: pixelated; background: radial-gradient(ellipse at 50% 80%, #4a3420, #1e140c); border: 3px solid #4a3420; }
   .ficha { font-size: 19px; border-collapse: collapse; }
   .ficha th { text-align: left; color: #e2b33a; padding: 6px 18px 6px 0; vertical-align: top; font-weight: 500; }
@@ -239,7 +256,7 @@
   <div id="fala" class="caixa"><canvas id="falaRosto" width="64" height="64"></canvas><img id="falaFoto" class="sem" alt=""><b id="falaQuem"></b><span id="falaTexto"></span><span class="seguir"><span id="falaBotao" class="botao">E</span>seguir</span></div>
   <div id="escuro"></div>
   <div id="inicio" class="tela on">
-    <div id="cenaInicio"><img id="cenaFundo" alt="" src="arte/menu/fundo_menu.jpg?v=45"></div>
+    <div id="cenaInicio"><img id="cenaFundo" alt="" src="arte/menu/fundo_menu.jpg?v=46"></div>
     <h1>RAHAL</h1>
     <p class="lema">O mundo acabou devagar. O deserto, não.</p>
     <p class="versao">Mini jogo do Rahal · um jogo do Caio</p>
@@ -262,6 +279,6 @@
   </div>
   <div id="fps"></div>
 </div>
-<script type="module" src="jogo.js?v=45"></script>
+<script type="module" src="jogo.js?v=46"></script>
 </body>
 </html>
