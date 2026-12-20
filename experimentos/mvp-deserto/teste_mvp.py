@@ -62,10 +62,15 @@ with sync_playwright() as p:
         e(f"document.querySelectorAll('#menuOpcoes button')[{i}].click()"); esp(300)
 
     def fecha_tudo():
+        aberto = lambda: e("[!!__mvp.G.menu, !!__mvp.PN.aberto, !!__mvp.G.fala].join()")
         for _ in range(6):
-            if not (e("!!__mvp.G.menu") or e("__mvp.PN.aberto") or e("!!__mvp.G.fala")):
+            antes = aberto()
+            if antes == 'false,false,false':
                 break
-            tecla('Escape', 300)
+            tecla('Escape', 150)
+            for _ in range(20):   # espera o jogo fechar antes de apertar de novo (senão abre a pausa)
+                if aberto() != antes: break
+                esp(50)
 
     def no_cursor(id_):
         pos = e(f"__mvp.eu.corpo.grade.l.find(x=>x.it.id==='{id_}')")
@@ -129,6 +134,10 @@ with sync_playwright() as p:
     ok(bool(mo) and e("Math.hypot(%d-__mvp.LUGAR.poco.x, %d-__mvp.LUGAR.poco.y)" % (mo[0], mo[1])) < 600, 'uma mochila velha largada perto do poço')
     e(f"__mvp.eu.x={mo[0]}; __mvp.eu.y={mo[1]}-12"); esp(400)
     ok('mochila' in dica().lower(), 'perto dela aparece "Pegar mochila velha"')
+    if 'mochila' not in dica().lower():
+        print('   diag mochila:', e("[document.getElementById('dicaTexto').textContent, document.getElementById('dica').className, __mvp.G.modo, __mvp.G.menu&&__mvp.G.menu.tipo, !!__mvp.PN.aberto, !!__mvp.G.fala, !!__mvp.G.evento, __mvp.eu.estado, __mvp.eu.sub, Math.round(__mvp.eu.x), Math.round(__mvp.eu.y), JSON.stringify(__mvp.G.noChao.filter(c=>c.id==='bolsos'))]"))
+        if os.environ.get('PARA'): raise SystemExit
+    if os.environ.get('SOCOMECO'): raise SystemExit
     tecla('KeyE', 400)
     ok(e("__mvp.eu.corpo.eq.mochila && __mvp.eu.corpo.eq.mochila.id") == 'bolsos' and e("__mvp.eu.corpo.grade.gw") == 6, 'E pega e já veste a mochila nas costas (a grade cresce)')
     e("__mvp.abrePainel('mundo')"); esp(400)
@@ -872,7 +881,9 @@ with sync_playwright() as p:
     ok(e("__mvp.G.lendas.elo") == 1, 'o Capataz deixa a lendária Elo Partido')
     perto("c=>c.usa==='jaulaT'", 60); e("__mvp.eu.sub=true"); tecla('KeyE', 400); fala_ate_menu(); fecha_tudo()
     ok(e("__mvp.G.q.escamados") == 2 and e("!__mvp.cidadaos.find(c=>c.id==='sesh').preso"), 'a chave abre as jaulas e o Sesh e o Varo voltam para a vila')
+    e("__mvp.eu.corpo.grade.l = __mvp.eu.corpo.grade.l.filter(x=>!__mvp.ITENS[x.it.id].ilegal && !x.it.rar)")   # o saque sorteado pode encher a mochila pequena
     perto("c=>c.usa==='cofre'", 60); e("__mvp.eu.sub=true"); tecla('KeyE', 400); fala_ate_menu(); fecha_tudo()
+    if not e("__mvp.tem(__mvp.eu.corpo,'meiaAncora')"): print('   diag cofre:', e("[document.getElementById('aviso').textContent, __mvp.G.q.ancora, __mvp.eu.corpo.grade.l.map(x=>x.it.id).join(',')]"))
     ok(e("__mvp.tem(__mvp.eu.corpo,'meiaAncora')") and e("__mvp.G.q.ancora") == 4, 'a chave do oásis abre o cofre do trem: a meia âncora')
     pg.screenshot(path=os.path.join(FOTOS, 'cofre.png'))
     # salvar e carregar debaixo da terra
