@@ -1112,6 +1112,33 @@ with sync_playwright() as p:
     d['eu']['raca'] = 'humano'; e("d => { __mvp.aplicaSave(d) }", d); esp(300)
     vai(L['poco']['x'] + 200, L['poco']['y'] + 150)
 
+    # ---------- Lote 5: o deserto vivo ----------
+    e("(()=>{const m=__mvp; m.eu.vida=1; m.G.min=12*60; m.G.dia=Math.max(m.G.dia,3); m.G.tormenta={dia:m.G.dia, em:12*60-10, dur:120, avisou:true, passou:false}})()")
+    esp(1500)
+    ok(e("__mvp.forcaTormenta()") > 0.2, 'a tempestade de areia começa na hora marcada')
+    e("__mvp.G.tormenta=null"); esp(300)
+    e("(()=>{const m=__mvp; m.fimDaViagem(); m.G.min=10*60; m.comecaViagem('mascate')})()"); esp(300)
+    ok(e("__mvp.VIAGEM.tipo") == 'mascate' and not e("__mvp.viajantes[3].oculto"), 'um mascate atravessa o deserto')
+    vx, vy = e("__mvp.viajantes[3].x"), e("__mvp.viajantes[3].y")
+    vai(vx + 20, vy + 70); tecla('KeyE', 500); fala_ate_menu()
+    ok('Ver o fardo' in opcoes(), 'dá para negociar com o mascate')
+    if e("!!__mvp.G.menu"): escolhe('Ver o fardo'); esp(400)
+    ok(e("__mvp.PN.aberto && __mvp.PN.loja && __mvp.PN.loja.nome") == 'O fardo do mascate', 'o fardo do mascate abre como loja')
+    fecha_tudo()
+    e("__mvp.fimDaViagem()")
+    c = e("(()=>{const c=__mvp.cenaDeBriga(__mvp.eu,true); return c&&{x:c.x,y:c.y}})()")
+    ok(bool(c), 'uma briga acontece longe de você')
+    if c:
+        vai(c['x'], c['y'] + 150); esp(900)
+        ok('briga' in texto_jogo(), 'chegando na briga, o jogo conta o que houve')
+    ok(e("__mvp.tocas().length") >= 5 and e("(__mvp.G.trilhas||[]).length") > 0, 'as hienas têm tocas e deixam trilha até elas')
+    ok(e("__mvp.duasCheias(7) && __mvp.duasCheias(19) && !__mvp.duasCheias(8)"), 'as duas luas ficam cheias juntas a cada doze dias')
+    e("(()=>{const m=__mvp; m.G.min=12*60; m.G.miragem=null; m.G.miragemT=0})()")
+    for _ in range(40):
+        e("__mvp.G.miragemT=0"); esp(80)
+        if e("!!__mvp.G.miragem"): break
+    ok(e("!!__mvp.G.miragem"), 'ao meio-dia aparece uma miragem')
+    vai(L['poco']['x'] + 200, L['poco']['y'] + 150)
     # ---------- estresse: botões aleatórios ----------
     random.seed(7)
     e("__mvp.eu.vida = 1; __mvp.eu.need.sede = 0; __mvp.eu.need.fome = 0; __mvp.eu.need.sono = 0")

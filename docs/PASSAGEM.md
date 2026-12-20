@@ -4,7 +4,7 @@ Leia isto e o `CLAUDE.md` antes de tudo. O trabalho atual é todo no **mini jogo
 publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site sai do branch `main`).
 
 ## Estado
-- Versão no ar: carimbo `?v=47` (v47 abaixo, save continua 8 com campos novos opcionais). Save na versão 8 (v46: lugares espalhados, `MIGRA[7]`). Antes, versão 7 (`SAVE_V` em `experimentos/mvp-deserto/salvar.js`, com `MIGRA`;
+- Versão no ar: carimbo `?v=48` (v48, Lote 5, abaixo, save continua 8 com campos novos opcionais). Save na versão 8 (v46: lugares espalhados, `MIGRA[7]`). Antes, versão 7 (`SAVE_V` em `experimentos/mvp-deserto/salvar.js`, com `MIGRA`;
   a v7 trouxe `treino`, os atributos e habilidades).
 - Última entrega (19/12/2026, pedidos do Caio):
   - Sem vídeos: menu, abertura, sono e diário só com imagens com zoom lento. Título com **Carregar jogo**.
@@ -115,6 +115,29 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
   Final (`MURALHA` em `mundo.js`, coordenadas da planta, passadas por `estica`) é um traço com o vão do portal; os
   medalhões são todos desenhados antes dos nomes, e um nome sem lado livre vai para o lado que cobre menos.
   O teste `fecha_tudo` espera o jogo fechar antes de apertar Esc de novo (no site, um Esc a mais abria a Pausa).
+- **v48, Lote 5 "o deserto vivo" (aprovado pelo Caio em 20/12/2026, os quatro grupos):**
+  - **Tempestade de areia** (`tempestadeDoDia`, chance de 1 em 3 por dia a partir do 2º, `G.tormenta`; `forcaTormenta`,
+    `passoTormenta`, `desenhaTormenta`): aviso antes, vista curta, mais sede e passo mais lento no vento, inimigos enxergam
+    menos (`visTorm`), minimapa coberto de poeira, pegadas e rastros apagados. Abrigo atrás de pedra grande ou peça a
+    oeste, ou num túnel (`abrigado`, `ABRIGA`). No fim, a areia mexida descobre um casco ou uma ossada (`areiaMexe`).
+  - **Achados** (`G.achados`, salvos; `ACH`, `BILHETES`, `semeiaAchados`, `repoeAchados` todo amanhecer, `abreAchado`):
+    mochila de quem não chegou, garrafa com bilhete, cofre enterrado (só aparece marcado no mapa ou de perto; precisa de
+    picareta), casco e ossada. O mapa de garimpo também marca o cofre mais perto (X vermelho).
+  - **Gente cruzando o mapa** (`viajantes`, `VIAGEM`, `comecaViagem(tipo?)`, `passoViajantes`; nada vai no save):
+    caravana (vende água, ensina o caminho, conta notícias), mascate (loja `LOJAS.mascate`, "O fardo do mascate") e
+    peregrino (lore, bênção uma vez por dia). Andam em fila, deixam rastro (`G.rastros`, some em 1 dia), acampam de noite
+    com fogueira que se vê de longe (luz, aviso, ponto no minimapa).
+  - **O que acontece sem você** (`cenaDeBriga`, `G.cenas`; `tocas`, `trilhaAte`, `trilhasDoDia`, `G.trilhas`;
+    `passoSemVoce`, `desenhaSemVoce`): perto de metade dos amanheceres, longe de você, uma briga de bandido com hienas
+    deixa corpos (`deixaCarcaca`), sangue, uma arma no chão e a pegada da hiena que fugiu indo para a toca. Cada bando de
+    hienas tem uma toca (buraco com ossos), e todo dia trilhas de pegada levam até ela. Cenas e trilhas não vão no save.
+  - **Detalhes:** miragem de oásis ao meio-dia que some quando você chega perto (`passoMiragem`, `desenhaMiragem`);
+    pássaros ciscando que voam quando você chega ou corre (`passoAves`, `desenhaAves`, `som.revoada`); olhos que brilham
+    no escuro (`desenhaOlhos`) e uivo de hiena de noite (`passoNoite`, `som.uivo`); duas luas com fase no relógio do HUD
+    (`LUAS`: Lua Grande 12 dias, Lua Menina 6; `desenhaLuas`, `luar` clareia a noite). A cada 12 dias (dia 7, 19, 31...)
+    as duas ficam cheias (`duasCheias`, `noiteBrava`): aviso ao anoitecer, hienas enxergam e vão mais longe, uivam mais.
+  - Fogueiras de bandido no deserto (da proposta) **não** foram feitas: só os acampamentos dos viajantes.
+  - Corrigido: clicar num botão de menu que já tinha fechado dava erro (`escolhe` sem `G.menu`).
 - **v47 (pedidos do Caio em 20/12/2026):**
   - **Cartaz de chefe/líder** saiu do meio da tela: `#cartaz` no canto de cima à direita, entra deslizando e some em 4 s.
   - **Jogo só pausa no menu de pausa:** mochila, lojas, baús, conversas e o mapa deixam o mundo andar. `passo` roda o
