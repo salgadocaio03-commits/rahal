@@ -157,10 +157,11 @@ with sync_playwright() as p:
     ok(e("__mvp.eu.y") < y0 - 20, 'analógico do controle anda')
 
     # ---------- passos presos no chão (sem deslizar) e pegadas ----------
-    livre = e("(()=>{for(let y=3400;y<5200;y+=60){const ok=__mvp.M.coisas.every(c=>c.chao||c.x<2800||c.x>4200||Math.abs(c.y-y)>120); if(ok) return y;} return 3400})()")
-    e(f"__mvp.eu.x = 3000; __mvp.eu.y = {livre}; __mvp.eu.vx = __mvp.eu.vy = 0")
+    # num trecho vazio do deserto, longe de gente e de lugares (o Poço mudou de lugar na v46)
+    livre = e("(()=>{for(let y=1800;y<5200;y+=60){const ok=__mvp.M.coisas.every(c=>c.chao||c.x<19800||c.x>21200||Math.abs(c.y-y)>120); if(ok) return y;} return 1800})()")
+    e(f"__mvp.eu.x = 20000; __mvp.eu.y = {livre}; __mvp.eu.vx = __mvp.eu.vy = 0")
     pg.keyboard.down('KeyD'); esp(900); pg.keyboard.up('KeyD'); esp(400)   # aquece (a primeira vez que desenha os passos)
-    e(f"__mvp.eu.x = 3000; __mvp.eu.y = {livre}; __mvp.eu.vx = __mvp.eu.vy = 0")
+    e(f"__mvp.eu.x = 20000; __mvp.eu.y = {livre}; __mvp.eu.vx = __mvp.eu.vy = 0")
     e("window.__s=[];(function f(){__s.push([__mvp.eu.x,__mvp.eu.y,__mvp.eu.ph,__mvp.eu.dir,__mvp.eu.anda,__mvp.eu.correndo]); if(__s.length<150) requestAnimationFrame(f)})()")
     pg.keyboard.down('KeyD'); esp(2600); pg.keyboard.up('KeyD'); esp(300)
     # cada quadro do passo avança o corpo o tanto que o pé apoiado anda nele (o pé não escorrega)
@@ -170,7 +171,7 @@ with sync_playwright() as p:
       return n ? err/n : 99})()""")
     ok(erro < 3.5, 'a perna anda no ritmo do chão: o pé apoiado escorrega %.1f px por quadro' % erro)
     # mancar: com a perna esquerda machucada, o passo na perna esquerda é curto e o corpo afunda nele
-    e(f"__mvp.eu.x = 3000; __mvp.eu.y = {livre}; __mvp.eu.ferida.pernas = 0.7; __mvp.eu.ferida.lado = 'e'")
+    e(f"__mvp.eu.x = 20000; __mvp.eu.y = {livre}; __mvp.eu.ferida.pernas = 0.7; __mvp.eu.ferida.lado = 'e'")
     e("window.__m=[];(function f(){__m.push([__mvp.eu.manca,__mvp.eu.ph,__mvp.eu.anda]); if(__m.length<120) requestAnimationFrame(f)})()")
     pg.keyboard.down('KeyD'); esp(2000); pg.keyboard.up('KeyD'); esp(300)
     afunda = e("__m.filter(m=>m[2]&&m[0]>0).length / Math.max(1,__m.filter(m=>m[2]).length)")
