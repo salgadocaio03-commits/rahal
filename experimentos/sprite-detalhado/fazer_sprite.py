@@ -64,7 +64,7 @@ COR = {
     'camisa': '#7c7e7e',
     'camo1': '#4e5636', 'camo2': '#68704a', 'camo3': '#363d26', 'camo4': '#5e5236',
     'bota': '#4e3420', 'sola': '#2a1f17', 'cadarco': '#b4a684',
-    'couro': '#6a4428', 'metal': '#a4a49c',
+    'couro': '#6a4428', 'metal': '#a4a49c', 'trapo': '#8a7656', 'trapo_corda': '#5a4630',
     'mochila': '#6a5838', 'lona': '#4a3c26', 'rolo': '#8a5e3e', 'cantil': '#5e6a52', 'tampa': '#2a2a28',
     'arma_metal': '#b8b8b0', 'arma_escuro': '#3a3430', 'arma_madeira': '#8e6c46', 'arma_couro': '#6e4628', 'arma_corda': '#dcd0b4',
     'arma_chapeu': '#8a6a44', 'arma_fita': '#4a3020', 'arma_pano': '#cbb68c', 'arma_pano_escuro': '#9c8460',
@@ -163,8 +163,12 @@ def vazio(nome, loc, pai=None, rot=(0, 0, 0)):
     return o
 
 
+GRUPO = [None]   # a camada de roupa da peça que está sendo feita (None: o corpo)
+
+
 def _fim(o, nome, mat, pai, loc, rot, liso=True):
     o.name = nome
+    o['g'] = GRUPO[0] or ''
     o.data.materials.append(material(mat))
     if liso:
         for p in o.data.polygons:
@@ -247,7 +251,17 @@ def montar():
     J = {}
     raiz = J['raiz'] = vazio('andarilho', (0, 0, 0))
     pelve = J['pelve'] = vazio('pelve', (0, 0, QUADRIL), raiz)
+    # corpo sem roupa (fica por baixo de tudo): quadril, peito, pernas e pés descalços
+    caixa('quadril_nu', (22, 13, 13), (0, 0, 2), 'pele', pelve, 5)
+    # trapo de pano amarrado na cintura (o prisioneiro)
+    GRUPO[0] = 'trapo'
+    caixa('trapo', (24, 14.6, 13), (0, 0, 2.5), 'trapo', pelve, 5, dobra=0.8)
+    c = tubo('trapo_corda', 12.6, 12.6, 1.6, (0, 0, 8.4), 'trapo_corda', pelve, lados=24)
+    c.scale = (1, 0.62, 1)
+    caixa('trapo_no', (3, 1.6, 3), (3, -8.6, 7.6), 'trapo_corda', pelve, 0.6)
+    caixa('trapo_ponta', (2, 1.2, 6), (4.2, -8.8, 3.4), 'trapo_corda', pelve, 0.4, rot=(0, math.radians(-12), 0))
     # quadril e cinto
+    GRUPO[0] = 'calca'
     caixa('quadril', (25, 15, 14), (0, 0, 2), 'camo', pelve, 5, dobra=0.5)
     cinto = tubo('cinto', 13.2, 13.2, 4.2, (0, 0, 10.6), 'couro', pelve, lados=28)
     cinto.scale = (1, 0.66, 1)
@@ -261,21 +275,37 @@ def montar():
     # pernas: quadril -> joelho -> tornozelo
     for lado, s in (('esq', -1), ('dir', 1)):
         coxa = J['coxa_' + lado] = vazio('coxa_' + lado, (9 * s, 0, 0), pelve)
+        GRUPO[0] = None
+        tubo('coxa_nu_' + lado, 7.0, 5.6, COXA + 1, (0, 0, 1), 'pele', coxa)
+        GRUPO[0] = 'trapo'   # o pano desce até o meio da coxa, rasgado
+        tubo('trapo_coxa_' + lado, 7.9, 7.4, 15, (0, 0, 1), 'trapo', coxa, lados=12, dobra=0.9)
+        GRUPO[0] = 'calca'
         tubo('calca_coxa_' + lado, 7.8, 6.4, COXA + 2, (0, 0, 1), 'camo', coxa, dobra=0.7)
         # bolso lateral com tampa e botão
         caixa('bolso_' + lado, (2.4, 11, 12), (7.2 * s, 0, -17), 'camo', coxa, 1.0, dobra=0.3)
         caixa('bolso_tampa_' + lado, (2.8, 11.6, 3.4), (7.6 * s, 0, -11.6), 'camo', coxa, 0.8)
         caixa('bolso_botao_' + lado, (1.0, 1.6, 1.6), (9.1 * s, 0, -12.2), 'metal', coxa, 0.3)
         joe = J['joelho_' + lado] = vazio('joelho_' + lado, (0, 0, -COXA), coxa)
+        GRUPO[0] = None
+        bola('joelho_nu_' + lado, 5.5, (0, -0.6, 0), 'pele', joe)
+        tubo('canela_nu_' + lado, 5.3, 3.7, CANELA, (0, 0, 0), 'pele', joe)
+        GRUPO[0] = 'calca'
         bola('joelho_' + lado, 6.6, (0, -0.4, 0), 'camo', joe)
         tubo('calca_canela_' + lado, 6.3, 5.6, CANELA - 8, (0, 0, 0), 'camo', joe, dobra=0.6)
         # cano da bota com cadarço
+        GRUPO[0] = 'botas'
         tubo('cano_' + lado, 6.0, 5.6, 13, (0, 0, -CANELA + 13), 'bota', joe)
         anel('borda_cano_' + lado, 5.9, 1.0, (0, 0, -CANELA + 13), 'bota', joe)
         for i in range(4):
             caixa('cadarco_%s%d' % (lado, i), (5.2, 0.8, 0.9), (0, -5.7, -CANELA + 11 - i * 3), 'cadarco', joe, 0.3,
                   rot=(0, math.radians(18 if i % 2 else -18), 0))
         tor = J['tornozelo_' + lado] = vazio('tornozelo_' + lado, (0, 0, -CANELA), joe)
+        GRUPO[0] = None   # pé descalço, com calcanhar, peito do pé e cinco dedos
+        caixa('pe_nu_' + lado, (8.6, 15, 5.6), (0, -3.6, -6.2), 'pele', tor, 2.4)
+        bola('calcanhar_' + lado, 3.6, (0, 2.4, -6.4), 'pele', tor, esc=(1.1, 1, 0.8))
+        for i, (dx, r0) in enumerate(((-2.9, 1.5), (-0.9, 1.25), (0.9, 1.15), (2.5, 1.05), (3.9, 0.95))):
+            bola('dedo_pe_%s%d' % (lado, i), r0, (dx * -s, -11.6 + abs(i - 1) * 0.6, -7.8), 'pele', tor, esc=(1, 1.25, 0.9))
+        GRUPO[0] = 'botas'
         caixa('pe_' + lado, (11.5, 19, 9), (0, -4.5, -4.2), 'bota', tor, 3.2)
         bola('bico_' + lado, 5.8, (0, -12.5, -4.8), 'bota', tor, esc=(1, 1.1, 0.75))
         caixa('lingua_' + lado, (5, 6, 2), (0, -8.5, -0.6), 'bota', tor, 0.8, rot=(math.radians(-20), 0, 0))
@@ -284,11 +314,18 @@ def montar():
                   rot=(math.radians(-20), 0, math.radians(15 if i % 2 else -15)))
         caixa('sola_' + lado, (12.6, 25, 2.8), (0, -6.2, -8.6), 'sola', tor, 1.0)
     # tronco
+    GRUPO[0] = None
     tr = J['tronco'] = vazio('tronco', (0, 0, 8), pelve)
+    caixa('torso_nu', (26, 15, 39), (0, 0, 25.5), 'pele', tr, 7)
+    for s in (-1, 1):   # peito e a linha da barriga, de leve
+        bola('peito_nu_%d' % s, 6.2, (5.6 * s, -5.6, 36), 'pele', tr, esc=(1.25, 0.55, 0.9))
+    GRUPO[0] = 'camisa'
     caixa('camisa', (30, 18, 40), (0, 0, 26), 'camisa', tr, 7, dobra=0.8)
     caixa('barra', (31, 19, 4), (0, 0, 7.5), 'camisa', tr, 1.8)
     anel('gola', 5.8, 1.5, (0, -0.8, 46.2), 'camisa', tr, rot=(math.radians(-12), 0, 0))
+    GRUPO[0] = None
     tubo('pescoco', 5.0, 5.4, 10, (0, 0.5, 54), 'pele', tr)
+    GRUPO[0] = 'mochila'
     # alças da mochila: por cima do ombro e descendo pela frente, com tira no peito e fivela
     for s in (-1, 1):
         caixa('alca_ombro_%d' % s, (4.2, 19, 1.6), (8.5 * s, 0.5, 46.6), 'lona', tr, 0.6)
@@ -320,9 +357,14 @@ def montar():
     # braços: ombro -> cotovelo -> punho
     for lado, s in (('esq', -1), ('dir', 1)):
         omb = J['ombro_' + lado] = vazio('ombro_' + lado, (16.5 * s, 0, 40), tr)
+        GRUPO[0] = None
+        bola('ombro_nu_' + lado, 5.3, (-0.8 * s, 0, -1.5), 'pele', omb)
+        tubo('braco_cima_' + lado, 5.0, 4.7, 11, (0, 0, -1), 'pele', omb)
+        GRUPO[0] = 'camisa'
         bola('ombro_' + lado, 7.0, (0, 0, -1), 'camisa', omb)
         tubo('manga_' + lado, 7.0, 6.6, 13, (0, 0, 0), 'camisa', omb, dobra=0.5)
         anel('barra_manga_' + lado, 6.2, 0.9, (0, 0, -12.6), 'camisa', omb)
+        GRUPO[0] = None
         tubo('braco_' + lado, 4.7, 4.3, 16, (0, 0, -10), 'pele', omb)
         cot = J['cotovelo_' + lado] = vazio('cotovelo_' + lado, (0, 0, -26), omb)
         bola('cotovelo_' + lado, 4.3, (0, 0, 0), 'pele', cot)
@@ -1017,6 +1059,73 @@ def pixelizar(arq_luz, arq_cor, arq_prof=None):
     return out
 
 
+CAMADAS = ['trapo', 'calca', 'botas', 'camisa', 'mochila']
+
+
+def camadas(J, posiciona, dirs, cols, tmp, saida):
+    """Renderiza o corpo sem roupa ('base') e cada peça de roupa à parte. Na camada de uma peça, o corpo vira buraco
+    (esconde o que fica atrás dele) e as outras peças somem. Tudo vai para um atlas só, cada quadro recortado."""
+    malhas = [o for o in bpy.data.objects if o.type == 'MESH' and o.material_slots]
+    orig = {o.name: o.material_slots[0].material for o in malhas}
+    hold = bpy.data.materials.new('_buraco')
+    hold.use_nodes = True
+    nt = hold.node_tree
+    nt.nodes.clear()
+    nt.links.new(nt.nodes.new('ShaderNodeHoldout').outputs[0], nt.nodes.new('ShaderNodeOutputMaterial').inputs['Surface'])
+
+    def mostra(cam):
+        for o in malhas:
+            g = o.get('g', '')
+            if cam is None:
+                o.hide_render = g != ''
+                o.material_slots[0].material = orig[o.name]
+            else:
+                o.hide_render = g != '' and g != cam
+                o.material_slots[0].material = orig[o.name] if g == cam else hold
+    pecas = {c: {} for c in ['base'] + CAMADAS}
+    for dnome, ang in dirs:
+        li = [d[0] for d in DIRS].index(dnome)
+        for ci, q in enumerate(QUADROS):
+            if q not in cols:
+                continue
+            posiciona(q, ang)
+            for cam in [None] + CAMADAS:
+                b = os.path.join(tmp, '%s_%s_%s' % (dnome, q, cam or 'base'))
+                mostra(cam)
+                quais = ('luz', 'cor', 'prof') if cam is None else ('luz', 'cor')
+                for qual in quais:
+                    render('%s_%s.png' % (b, qual), qual)
+                im = pixelizar(*['%s_%s.png' % (b, qual) for qual in quais])
+                ys, xs = np.nonzero(im[..., 3])
+                if len(xs):
+                    x0, y0 = xs.min(), ys.min()
+                    pecas[cam or 'base']['%d,%d' % (li, ci)] = (int(x0), int(y0), im[y0:ys.max() + 1, x0:xs.max() + 1])
+        print('pronto:', dnome, flush=True)
+    mostra(None)
+    # empacota em prateleiras
+    LARG, x, y, alto = 4096, 0, 0, 0
+    tudo = sorted(((c, k, v) for c in pecas for k, v in pecas[c].items()), key=lambda t: -t[2][2].shape[0])
+    pos = {}
+    for c, k, (fx, fy, im) in tudo:
+        h, w = im.shape[:2]
+        if x + w > LARG:
+            x, y, alto = 0, y + alto + 1, 0
+        pos[(c, k)] = (x, y)
+        x, alto = x + w + 1, max(alto, h)
+    atlas = np.zeros((y + alto + 1, LARG, 4), np.uint8)
+    info = {'quadro': [FW, FH], 'pes': [OX, OY], 'colunas': QUADROS, 'linhas': [d[0] for d in DIRS], 'camadas': {}}
+    for c, k, (fx, fy, im) in tudo:
+        ax, ay = pos[(c, k)]
+        h, w = im.shape[:2]
+        atlas[ay:ay + h, ax:ax + w] = im
+        info['camadas'].setdefault(c, {})[k] = [ax, ay, w, h, fx, fy]
+    info['paleta'] = {k: ['#%02x%02x%02x' % tuple(int(v) for v in c) for c in PALETA[i]] for i, k in enumerate(NOMES)}
+    Image.fromarray(atlas).save(saida + '.png')
+    with open(saida + '.json', 'w') as f:
+        json.dump(info, f)
+    print('%s.png salva: %dx%d, %d quadros' % (saida, atlas.shape[1], atlas.shape[0], len(tudo)))
+
+
 def main():
     # --paleta=arquivo.json troca cores (outra pessoa); --saida=nome muda o nome da folha
     for a in sys.argv:
@@ -1066,6 +1175,8 @@ def main():
             raiz.rotation_euler, raiz.location = (0, 0, math.radians(ang)), (0, 0, 0)
         sc.frame_set(QUADROS.index(q) + 1)
 
+    if '--camadas' in sys.argv:   # o jogador: corpo sem roupa e uma camada para cada peça
+        return camadas(J, posiciona, dirs, cols, tmp, saida)
     for dnome, ang in dirs:
         li = [d[0] for d in DIRS].index(dnome)
         for ci, q in enumerate(QUADROS):

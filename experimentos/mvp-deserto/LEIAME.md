@@ -223,6 +223,10 @@ Q e E trocam de aba (no controle: A pega, X usa, Y larga, RT gira, LB e RB troca
 - Cidade: `casa_barro`, `casa_chapa`, `mesa_bar`, `muro_barro`, `bandeirola`, e o bar e as barracas partidos em
   fundo e frente (`bar_fundo`, `bar_frente`, `barraca_*_fundo`, `barraca_*_frente`), para quem atende ficar entre
   as duas partes. No jogo, `ordem` diz em que altura cada parte entra no desenho.
+- `arte/escamado_nu.png` e `../sprite-detalhado/nu/andarilho.png` (com o `.json` de cada): o jogador em camadas, feito
+  com `--camadas`: o corpo sem roupa (descalço, sem camisa, sem mochila) e cada peça à parte (trapo, calça, botas,
+  camisa, mochila), cada quadro recortado num atlas. O jogo (`folhaDoJogador` em `jogo.js`) troca as cores e desenha
+  só as camadas do que está vestido.
 - `arte/escamado.png`: a raça Escamada, feita pelo script do andarilho com `arte/cores_escamado.json` (a cor
   `escamas` liga a cabeça de lagarto, a crista e a cauda).
 - Carimbo de versão: todos os `import`, as imagens e o `index.html` levam `?v=N`; a cada publicação o número sobe,
@@ -241,6 +245,8 @@ Para gerar a arte de novo (uma hora ou mais na CPU):
     python3 experimentos/sprite-detalhado/fazer_sprite.py --paleta=experimentos/mvp-deserto/arte/cores_zuleica.json --saida=experimentos/mvp-deserto/arte/zuleica
     python3 experimentos/sprite-detalhado/fazer_sprite.py --paleta=experimentos/mvp-deserto/arte/cores_celeste.json --saida=experimentos/mvp-deserto/arte/celeste
     python3 experimentos/sprite-detalhado/fazer_sprite.py --paleta=experimentos/mvp-deserto/arte/cores_escamado.json --saida=experimentos/mvp-deserto/arte/escamado
+    python3 experimentos/sprite-detalhado/fazer_sprite.py --camadas --saida=experimentos/sprite-detalhado/nu/andarilho
+    python3 experimentos/sprite-detalhado/fazer_sprite.py --camadas --paleta=experimentos/mvp-deserto/arte/cores_escamado.json --saida=experimentos/mvp-deserto/arte/escamado_nu
     python3 experimentos/mvp-deserto/fazer_cenario.py
     python3 experimentos/mvp-deserto/fazer_bichos.py
     python3 experimentos/mvp-deserto/fazer_feras.py

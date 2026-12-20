@@ -23,33 +23,33 @@ export const ITENS = {
     desc: 'Para tirar minério da pedra. Basta estar na mochila. Na mão, é uma arma ruim e pesada.' },
   flecha: { nome: 'Flechas', tipo: 'municao', w: 1, h: 2, kg: 0.04, val: 0.5, max: 20, desc: 'Ponta de chapa, pena de urubu. Dá para recolher depois.' },
   // roupas: def = quanto do golpe segura naquela parte; cor = como fica no desenho
-  lenco: { nome: 'Lenço de cabeça', tipo: 'roupa', slot: 'cabeca', w: 1, h: 1, kg: 0.1, val: 3, def: 0.03, sol: 0.25, desc: 'Enrolado na cabeça, protege do sol: a sede sobe mais devagar.' },
-  chapeu: { nome: 'Chapéu de aba', tipo: 'roupa', slot: 'cabeca', w: 2, h: 2, kg: 0.3, val: 6, def: 0.04, sol: 0.4, desc: 'Sombra boa. A sede sobe bem mais devagar no sol.' },
-  capacete: { nome: 'Capacete de sucata', tipo: 'roupa', slot: 'cabeca', w: 2, h: 2, kg: 1.8, val: 16, def: 0.3, sol: -0.1, desc: 'Uma panela velha com borda rebitada. Segura pancada na cabeça, mas esquenta.' },
-  turbante: { nome: 'Turbante de viagem', tipo: 'roupa', slot: 'cabeca', w: 2, h: 1, kg: 0.3, val: 14, def: 0.05, sol: 0.5, desc: 'Muitas voltas de pano claro com uma faixa azul. O melhor contra o sol do meio-dia.' },
-  capuz: { nome: 'Capuz de peregrino', tipo: 'roupa', slot: 'cabeca', w: 2, h: 2, kg: 0.4, val: 12, def: 0.04, sol: 0.35, desc: 'Roxo, como o dos Peregrinos da Torre. Cai até os ombros.' },
-  oculos: { nome: 'Óculos de areia', tipo: 'roupa', slot: 'cabeca', w: 2, h: 1, kg: 0.2, val: 16, def: 0.03, sol: 0.1, desc: 'Lentes grossas numa tira de couro. A areia do vento não entra nos olhos.' },
-  colete: { nome: 'Colete de couro', tipo: 'roupa', slot: 'tronco', w: 2, h: 2, kg: 2.0, val: 14, def: 0.16, cor: '#7a5032', desc: 'Couro grosso. Segura corte e pancada leve.' },
-  jaqueta: { nome: 'Jaqueta de lona', tipo: 'roupa', slot: 'tronco', w: 2, h: 2, kg: 1.2, val: 9, def: 0.1, cor: '#5c6a58', sol: 0.1, desc: 'Leve e fresca. Protege pouco.' },
-  placas: { nome: 'Peitoral de chapas', tipo: 'roupa', slot: 'tronco', w: 2, h: 3, kg: 6.0, val: 34, def: 0.32, cor: '#8a8c88', lento: 0.06, desc: 'Chapas de ferro velho rebitadas. Pesado e quente.' },
-  calca: { nome: 'Calça de couro', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 1.6, val: 10, def: 0.12, cor: '#6a4a30', desc: 'Grossa nas coxas.' },
-  grevas: { nome: 'Caneleiras de ferro', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 3.2, val: 20, def: 0.22, cor: '#7c7e7a', lento: 0.03, desc: 'Chapa nas canelas. Barulhentas.' },
-  botas: { nome: 'Botas reforçadas', tipo: 'roupa', slot: 'pes', w: 2, h: 2, kg: 1.4, val: 8, def: 0.08, cor: '#3a2618', desc: 'Sola grossa: correr cansa um pouco menos.' },
+  lenco: { nome: 'Lenço de cabeça', tipo: 'roupa', slot: 'cabeca', w: 1, h: 1, kg: 0.1, val: 3, frio: 0.05, def: 0.03, sol: 0.25, desc: 'Enrolado na cabeça, protege do sol: a sede sobe mais devagar.' },
+  chapeu: { nome: 'Chapéu de aba', tipo: 'roupa', slot: 'cabeca', w: 2, h: 2, kg: 0.3, val: 6, frio: 0.03, def: 0.04, sol: 0.4, desc: 'Sombra boa. A sede sobe bem mais devagar no sol.' },
+  capacete: { nome: 'Capacete de sucata', tipo: 'roupa', slot: 'cabeca', w: 2, h: 2, kg: 1.8, val: 16, frio: 0.05, def: 0.3, sol: -0.1, desc: 'Uma panela velha com borda rebitada. Segura pancada na cabeça, mas esquenta.' },
+  turbante: { nome: 'Turbante de viagem', tipo: 'roupa', slot: 'cabeca', w: 2, h: 1, kg: 0.3, val: 14, frio: 0.12, def: 0.05, sol: 0.5, desc: 'Muitas voltas de pano claro com uma faixa azul. O melhor contra o sol do meio-dia.' },
+  capuz: { nome: 'Capuz de peregrino', tipo: 'roupa', slot: 'cabeca', w: 2, h: 2, kg: 0.4, val: 12, frio: 0.22, def: 0.04, sol: 0.35, desc: 'Roxo, como o dos Peregrinos da Torre. Cai até os ombros.' },
+  oculos: { nome: 'Óculos de areia', tipo: 'roupa', slot: 'cabeca', w: 2, h: 1, kg: 0.2, val: 16, frio: 0, def: 0.03, sol: 0.1, desc: 'Lentes grossas numa tira de couro. A areia do vento não entra nos olhos.' },
+  colete: { nome: 'Colete de couro', tipo: 'roupa', slot: 'tronco', w: 2, h: 2, kg: 2.0, val: 14, frio: 0.25, sol: 0.1, def: 0.16, cor: '#7a5032', desc: 'Couro grosso. Segura corte e pancada leve.' },
+  jaqueta: { nome: 'Jaqueta de lona', tipo: 'roupa', slot: 'tronco', w: 2, h: 2, kg: 1.2, val: 9, frio: 0.3, def: 0.1, cor: '#5c6a58', sol: 0.1, desc: 'Leve e fresca. Protege pouco.' },
+  placas: { nome: 'Peitoral de chapas', tipo: 'roupa', slot: 'tronco', w: 2, h: 3, kg: 6.0, val: 34, frio: 0.12, sol: -0.15, def: 0.32, cor: '#8a8c88', lento: 0.06, desc: 'Chapas de ferro velho rebitadas. Pesado e quente.' },
+  calca: { nome: 'Calça de couro', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 1.6, val: 10, frio: 0.2, def: 0.12, cor: '#6a4a30', desc: 'Grossa nas coxas.' },
+  grevas: { nome: 'Caneleiras de ferro', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 3.2, val: 20, frio: 0.08, def: 0.22, cor: '#7c7e7a', lento: 0.03, desc: 'Chapa nas canelas. Barulhentas.' },
+  botas: { nome: 'Botas reforçadas', tipo: 'roupa', slot: 'pes', w: 2, h: 2, kg: 1.4, val: 8, frio: 0.1, def: 0.08, cor: '#3a2618', desc: 'Sola grossa: correr cansa um pouco menos.' },
   // roupas do Ponto Final (Dona Íris): mais bonitas, algumas boas no sol, outras na briga
-  tunica: { nome: 'Túnica de linho', tipo: 'roupa', slot: 'tronco', w: 2, h: 2, kg: 0.6, val: 12, def: 0.04, cor: '#d6cbb0', sol: 0.3, desc: 'Clara e larga: o sol escorrega nela. Protege pouco de lâmina.' },
-  bata: { nome: 'Bata bordada', tipo: 'roupa', slot: 'tronco', w: 2, h: 2, kg: 0.7, val: 20, def: 0.05, cor: '#a63c2c', sol: 0.15, desc: 'Vermelha, com bordado de fio de sal nas mangas. Roupa de festa no Ponto Final.' },
-  manto: { nome: 'Manto de peregrino', tipo: 'roupa', slot: 'tronco', w: 2, h: 3, kg: 1.1, val: 24, def: 0.07, cor: '#5c405e', sol: 0.35, capa: 'capa', desc: 'Roxo desbotado, igual ao dos Peregrinos da Torre. Fresco e comprido.' },
-  sobretudo: { nome: 'Sobretudo de viajante', tipo: 'roupa', slot: 'tronco', w: 2, h: 3, kg: 2.4, val: 32, def: 0.15, cor: '#46566a', sol: 0.05, desc: 'Lona dupla, azul de fábrica velha. Aguenta vento de areia e um corte ou outro.' },
-  brigantina: { nome: 'Brigantina de rebites', tipo: 'roupa', slot: 'tronco', w: 2, h: 3, kg: 4.4, val: 46, def: 0.27, cor: '#6e3426', lento: 0.03, desc: 'Couro vermelho por fora, placas rebitadas por dentro. Quase tão boa quanto as chapas, bem mais leve.' },
+  tunica: { nome: 'Túnica de linho', tipo: 'roupa', slot: 'tronco', w: 2, h: 2, kg: 0.6, val: 12, frio: 0.15, def: 0.04, cor: '#d6cbb0', sol: 0.3, desc: 'Clara e larga: o sol escorrega nela. Protege pouco de lâmina.' },
+  bata: { nome: 'Bata bordada', tipo: 'roupa', slot: 'tronco', w: 2, h: 2, kg: 0.7, val: 20, frio: 0.15, def: 0.05, cor: '#a63c2c', sol: 0.15, desc: 'Vermelha, com bordado de fio de sal nas mangas. Roupa de festa no Ponto Final.' },
+  manto: { nome: 'Manto de peregrino', tipo: 'roupa', slot: 'tronco', w: 2, h: 3, kg: 1.1, val: 24, frio: 0.3, def: 0.07, cor: '#5c405e', sol: 0.35, capa: 'capa', desc: 'Roxo desbotado, igual ao dos Peregrinos da Torre. Fresco e comprido.' },
+  sobretudo: { nome: 'Sobretudo de viajante', tipo: 'roupa', slot: 'tronco', w: 2, h: 3, kg: 2.4, val: 32, frio: 0.5, def: 0.15, cor: '#46566a', sol: 0.05, desc: 'Lona dupla, azul de fábrica velha. Aguenta vento de areia e um corte ou outro.' },
+  brigantina: { nome: 'Brigantina de rebites', tipo: 'roupa', slot: 'tronco', w: 2, h: 3, kg: 4.4, val: 46, frio: 0.25, sol: 0.1, def: 0.27, cor: '#6e3426', lento: 0.03, desc: 'Couro vermelho por fora, placas rebitadas por dentro. Quase tão boa quanto as chapas, bem mais leve.' },
   // contrabando: só quem vive fora da lei compra e vende (a Lua e a Armaria da Ferrugem). O Cobrador do Império toma o que achar.
   erva: { nome: 'Erva-de-sal', tipo: 'contrabando', ilegal: true, w: 1, h: 1, kg: 0.1, val: 18, max: 8, desc: 'Folha seca que se masca para esquecer a sede. A Arca proíbe: diz que ela amolece o povo.' },
   polvora: { nome: 'Pólvora em saco', tipo: 'contrabando', ilegal: true, w: 1, h: 1, kg: 0.6, val: 26, max: 5, desc: 'Pó preto que cheira a ovo podre. Só o Império pode ter. A Ferrugem paga bem por ela.' },
   ferroArca: { nome: 'Lingote da Arca', tipo: 'contrabando', ilegal: true, w: 1, h: 2, kg: 2.2, val: 40, max: 3, desc: 'Ferro bom, com o selo da Arca batido em cima. Roubado de alguma caravana. Ninguém honesto toca nisso.' },
-  tanga: { nome: 'Trapo de pano', tipo: 'roupa', slot: 'pernas', w: 1, h: 1, kg: 0.2, val: 0, def: 0, cor: '#8a7656', curta: true, desc: 'Um pano de saco amarrado na cintura. Foi o que sobrou da prisão.' },
-  bombacha: { nome: 'Bombacha de linho', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 0.5, val: 8, def: 0.04, cor: '#c8b894', desc: 'Larga e fresca. Corre-se bem com ela.' },
-  calcaAzul: { nome: 'Calça de lona azul', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 1.0, val: 12, def: 0.08, cor: '#3c4c66', desc: 'Lona grossa, tingida de azul. Rara por aqui.' },
-  sandalias: { nome: 'Sandálias de couro', tipo: 'roupa', slot: 'pes', w: 2, h: 1, kg: 0.3, val: 4, def: 0.02, cor: '#9a6a3e', desc: 'Leves. Areia quente entra pelos lados.' },
-  botasCano: { nome: 'Botas de cano alto', tipo: 'roupa', slot: 'pes', w: 2, h: 2, kg: 1.8, val: 18, def: 0.12, cor: '#5c2c1c', desc: 'Couro tingido até o joelho. Bonitas e duras.' },
+  tanga: { nome: 'Trapo de pano', tipo: 'roupa', slot: 'pernas', w: 1, h: 1, kg: 0.2, val: 0, frio: 0.03, def: 0, cor: '#8a7656', curta: true, desc: 'Um pano de saco amarrado na cintura. Foi o que sobrou da prisão.' },
+  bombacha: { nome: 'Bombacha de linho', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 0.5, val: 8, frio: 0.12, def: 0.04, cor: '#c8b894', desc: 'Larga e fresca. Corre-se bem com ela.' },
+  calcaAzul: { nome: 'Calça de lona azul', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 1.0, val: 12, frio: 0.2, def: 0.08, cor: '#3c4c66', desc: 'Lona grossa, tingida de azul. Rara por aqui.' },
+  sandalias: { nome: 'Sandálias de couro', tipo: 'roupa', slot: 'pes', w: 2, h: 1, kg: 0.3, val: 4, frio: 0.02, def: 0.02, cor: '#9a6a3e', desc: 'Leves. Areia quente entra pelos lados.' },
+  botasCano: { nome: 'Botas de cano alto', tipo: 'roupa', slot: 'pes', w: 2, h: 2, kg: 1.8, val: 18, frio: 0.15, def: 0.12, cor: '#5c2c1c', desc: 'Couro tingido até o joelho. Bonitas e duras.' },
   // mochilas: grade e quanto peso aguenta
   bolsos: { nome: 'Mochila velha', tipo: 'mochila', slot: 'mochila', w: 2, h: 2, kg: 0.5, val: 1, gw: 6, gh: 4, carga: 14, desc: 'Remendada. Cabe pouca coisa.' },
   mochLona: { nome: 'Mochila de lona', tipo: 'mochila', slot: 'mochila', w: 2, h: 3, kg: 1.0, val: 15, gw: 8, gh: 5, carga: 22, desc: 'Mais espaço e alças largas.' },
@@ -232,6 +232,8 @@ export function armaDe(it) {
 export const armaId = c => (c.eq.arma1 ? c.eq.arma1.id : null);
 export const defesa = (c, parte) => { const it = c.eq[parte]; return it ? ITENS[it.id].def || 0 : 0; };
 export const solDe = c => ['cabeca', 'tronco'].reduce((s, k) => s + (c.eq[k] ? ITENS[c.eq[k].id].sol || 0 : 0), 0);
+// o quanto a roupa esquenta à noite (somando as quatro partes)
+export const frioDe = c => ['cabeca', 'tronco', 'pernas', 'pes'].reduce((s, k) => s + (c.eq[k] ? ITENS[c.eq[k].id].frio || 0 : 0), 0);
 export const lentidao = c => ['tronco', 'pernas'].reduce((s, k) => s + (c.eq[k] ? ITENS[c.eq[k].id].lento || 0 : 0), 0);
 // troca a mochila: a grade muda de tamanho e tudo é rearrumado (o que não couber volta)
 export function trocaMochila(c, nova) {
@@ -324,10 +326,10 @@ for (const [id, base] of Object.entries(PARECE)) {
 // Os pequenos continuam em ICONE_P (o contador de cunhas na tela usa).
 export const ICONE_P = { ...ICONE };
 try {
-  const info = await fetch('arte/icones.json?v=44').then(r => r.json());
+  const info = await fetch('arte/icones.json?v=45').then(r => r.json());
   await Promise.all(Object.keys(info).map(id => new Promise(ok => {
     const i = new Image();
     i.onload = () => { i.url = i.src; i.novo = true; ICONE[id] = i; ok(); };
-    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=44';
+    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=45';
   })));
 } catch (e) { /* sem os ícones novos, ficam os desenhos */ }

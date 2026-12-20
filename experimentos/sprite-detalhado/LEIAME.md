@@ -24,6 +24,11 @@ Não faz parte do jogo. Testa até onde dá para ir em detalhe com um modelo 3D 
 - `armas/extras.png` e `armas/extras.json` (`--extras`, uns 6 minutos): o lenço de cabeça, o chapéu e o capacete, e as
   armas presas nas costas, renderizados uma vez por direção (o cabelo some para não furar o chapéu). O json guarda, para
   cada direção e cada quadro, onde ficam a cabeça e o meio das costas, para o jogo mover a peça junto com o corpo.
+- `--camadas` (uma hora por raça na CPU): o jogador em camadas. Renderiza o corpo sem roupa (descalço com dedos, sem
+  camisa, sem mochila) e cada peça à parte (`trapo` calção de pano rasgado, `calca` com cinto, `botas`, `camisa`,
+  `mochila` com as alças), com o corpo servindo de buraco (esconde o que fica atrás dele). Cada quadro é recortado e
+  tudo vai para um atlas (`nu/andarilho.png` e `.json`, com `camadas[nome]["linha,coluna"] = [x, y, w, h, dx, dy]`).
+  Cada peça do modelo diz a camada dela em `o['g']` (variável `GRUPO` no `montar`).
 - `render_*.png`: o render 3D antes do pós-processo, parado, em cada direção.
 - `index.html`: dá para andar com ele (teclado, controle de Xbox ou clique do mouse), ver as 8 direções e o
   antes e depois.

@@ -44,7 +44,7 @@ with sync_playwright() as p:
         e(f"__pad.buttons[{i}].pressed=true"); esp(t); e(f"__pad.buttons[{i}].pressed=false"); esp(120)
 
     def vai(x, y):
-        e(f"(()=>{{const m=__mvp; m.eu.x={x}; m.eu.y={y}; m.eu.vx=0; m.eu.vy=0; m.eu.acao=null; m.eu.estado='livre'; if(!m.G.evento){{m.eu.need.sede=Math.min(m.eu.need.sede,0.3); m.eu.need.fome=Math.min(m.eu.need.fome,0.3); m.eu.need.sono=Math.min(m.eu.need.sono,0.3);}} m.cam.x={x}-480; m.cam.y={y}-310}})()"); esp(250)
+        e(f"(()=>{{const m=__mvp; m.eu.x={x}; m.eu.y={y}; m.eu.sub=!!m.dentroTunel({x},{y}); m.eu.vx=0; m.eu.vy=0; m.eu.acao=null; m.eu.estado='livre'; if(!m.G.evento){{m.eu.need.sede=Math.min(m.eu.need.sede,0.3); m.eu.need.fome=Math.min(m.eu.need.fome,0.3); m.eu.need.sono=Math.min(m.eu.need.sono,0.3);}} m.cam.x={x}-480; m.cam.y={y}-310}})()"); esp(250)
 
     def fala_ate_menu(n=14):
         for _ in range(n):
@@ -91,6 +91,40 @@ with sync_playwright() as p:
     ok(e("__mvp.G.modo") == 'jogo' and e("__mvp.eu.raca") == 'humano', 'Esc pula a abertura e o jogo de humano começa')
     ok(e("!__mvp.eu.corpo.eq.mochila && !__mvp.eu.corpo.eq.tronco && !__mvp.eu.corpo.eq.pes && __mvp.eu.corpo.eq.pernas && __mvp.eu.corpo.eq.pernas.id") == 'tanga', 'começa como saiu da prisão: trapo nas pernas, descalço, sem camisa e sem mochila')
     pg.screenshot(path=os.path.join(FOTOS, 'preso.png'))
+    # ---------- o boneco em camadas: só aparece o que está vestido ----------
+    tem_nu = e("!!__mvp.NU[__mvp.eu.folha]")
+    if tem_nu: ok(e("__mvp.trocasDaRoupa(__mvp.eu.corpo,true)._eu") == 'base,trapo', 'o prisioneiro é desenhado só com o corpo e o trapo (sem mochila nem botas)')
+    def opaco(cam, li=0):   # quantos pixels a camada tem no quadro parado
+        return e(f"(()=>{{const N=__mvp.NU[__mvp.eu.folha]; const r=N.info.camadas['{cam}']||{{}}; const k=Object.keys(r).find(k=>k.startsWith('{li},')); return k?r[k][2]*r[k][3]:0}})()")
+    if tem_nu: ok(opaco('base') > 0 and opaco('trapo') > 0 and opaco('mochila') > 0 and opaco('botas') > 0, 'o atlas tem o corpo, o trapo, as botas e a mochila')
+    e("(()=>{const c=__mvp.eu.corpo; c.eq.pes=__mvp.novoItem('botas'); c.eq.tronco=__mvp.novoItem('jaqueta'); c.eq.mochila=__mvp.novoItem('bolsos'); })()")
+    if tem_nu: ok(e("__mvp.trocasDaRoupa(__mvp.eu.corpo,true)._eu") == 'base,trapo,botas,camisa,mochila', 'vestido, entram as botas, a camisa e a mochila')
+    esp(300); pg.screenshot(path=os.path.join(FOTOS, 'vestido.png'))
+    e("(()=>{const c=__mvp.eu.corpo; c.eq.pes=null; c.eq.tronco=null; c.eq.mochila=null})()"); esp(200)
+    # ---------- clima: sol, frio e areia quente ----------
+    e("__mvp.G.min = 12*60"); esp(200)
+    c0 = e("__mvp.clima()")
+    ok(c0['sol'] > 0.9 and c0['chao'], 'ao meio-dia, sem camisa e descalço: o sol pega na pele e a areia queima os pés')
+    e("__mvp.eu.corpo.eq.cabeca=__mvp.novoItem('chapeu'); __mvp.eu.corpo.eq.tronco=__mvp.novoItem('tunica'); __mvp.eu.corpo.eq.pes=__mvp.novoItem('sandalias')")
+    c1 = e("__mvp.clima()")
+    ok(c1['sol'] < 0.2 and not c1['chao'], f'chapéu e túnica protegem do sol e sandália protege os pés ({c1["sol"]:.2f})')
+    e("__mvp.eu.corpo.eq.cabeca=null; __mvp.eu.corpo.eq.tronco=null; __mvp.eu.corpo.eq.pes=null; __mvp.G.queima=0")
+    q0 = e("__mvp.G.queima"); esp(4000)
+    ok(e("__mvp.G.queima") > q0, 'pele exposta no sol vai queimando')
+    e("__mvp.G.min = 23*60"); esp(200)
+    f0 = e("__mvp.clima().frio")
+    ok(f0 > 0.6, f'de noite, só de trapo, faz frio ({f0:.2f})')
+    e("__mvp.eu.corpo.eq.tronco=__mvp.novoItem('sobretudo'); __mvp.eu.corpo.eq.pernas=__mvp.novoItem('calca'); __mvp.eu.corpo.eq.pes=__mvp.novoItem('botas')")
+    f1 = e("__mvp.clima().frio")
+    ok(f1 < 0.1, f'sobretudo, calça e botas esquentam ({f1:.2f})')
+    e("__mvp.eu.corpo.eq.tronco=null; __mvp.eu.corpo.eq.pernas=__mvp.novoItem('tanga'); __mvp.eu.corpo.eq.pes=null")
+    fg = e("(()=>{const f=__mvp.M.fogos.find(f=>f&&f.fogo); return [f.x,f.y]})()")
+    vai(fg[0] + 80, fg[1] + 40)
+    ok(e("__mvp.clima().frio") == 0, 'perto da fogueira não faz frio')
+    e("__mvp.abrePainel('personagem')"); esp(300)
+    tx = e("document.getElementById('painel').innerText")
+    ok('Frio' in tx and 'Sol' in tx and 'Descalço' in tx, 'o painel do corpo mostra o sol, o frio e os pés')
+    fecha_tudo(); e("__mvp.G.min = 8*60; __mvp.G.queima = 0"); esp(200)
     mo = e("(()=>{const c=__mvp.G.noChao.find(c=>c.id==='bolsos'); return c && [c.x,c.y]})()")
     ok(bool(mo) and e("Math.hypot(%d-__mvp.LUGAR.poco.x, %d-__mvp.LUGAR.poco.y)" % (mo[0], mo[1])) < 600, 'uma mochila velha largada perto do poço')
     e(f"__mvp.eu.x={mo[0]}; __mvp.eu.y={mo[1]}-12"); esp(400)
@@ -115,6 +149,8 @@ with sync_playwright() as p:
 
     # ---------- passos presos no chão (sem deslizar) e pegadas ----------
     livre = e("(()=>{for(let y=3400;y<5200;y+=60){const ok=__mvp.M.coisas.every(c=>c.chao||c.x<2800||c.x>4200||Math.abs(c.y-y)>120); if(ok) return y;} return 3400})()")
+    e(f"__mvp.eu.x = 3000; __mvp.eu.y = {livre}; __mvp.eu.vx = __mvp.eu.vy = 0")
+    pg.keyboard.down('KeyD'); esp(900); pg.keyboard.up('KeyD'); esp(400)   # aquece (a primeira vez que desenha os passos)
     e(f"__mvp.eu.x = 3000; __mvp.eu.y = {livre}; __mvp.eu.vx = __mvp.eu.vy = 0")
     e("window.__s=[];(function f(){__s.push([__mvp.eu.x,__mvp.eu.y,__mvp.eu.ph,__mvp.eu.dir,__mvp.eu.anda,__mvp.eu.correndo]); if(__s.length<150) requestAnimationFrame(f)})()")
     pg.keyboard.down('KeyD'); esp(2600); pg.keyboard.up('KeyD'); esp(300)
@@ -257,7 +293,7 @@ with sync_playwright() as p:
     pg.screenshot(path=os.path.join(FOTOS, 'luta.png'))
     # aparo: o bandido golpeia e o jogador bloqueia na hora certa
     e("""(()=>{const m=__mvp,b=m.bandidos[0]; m.G.flechas.length=0; m.eu.st={}; m.eu.vida=1; m.eu.ifr=0; m.eu.estado='livre'; m.eu.acao=null; m.eu.trava=b; m.eu.fol=1;
-       m.bandidos.slice(1).forEach((o,i)=>{o.x=m.eu.x-900-i*60; o.cd=99;}); b.x=b.casa.x; b.y=b.casa.y; b.ia='luta'; b.estado='livre'; b.acao=null; b.fol=1;
+       m.bandidos.slice(1).forEach((o,i)=>{o.x=m.eu.x-900-i*60; o.cd=99;}); b.x=m.eu.x+70; b.y=m.eu.y; b.vx=0; b.vy=0; b.ia='luta'; b.estado='livre'; b.acao=null; b.fol=1;
        m.eu.ang=Math.atan2(70,0); b.ang=Math.atan2(-70,0);  b.cd=99; b.plano=0; window.__b0=b;})()""")
     pg.keyboard.down('KeyL'); e("__mvp.comecaGolpe(__b0,'leve',0); __b0.cd=99"); esp(500); pg.keyboard.up('KeyL')
     if not (e("__b0.estado") == 'atordoado' or e("__b0.aberto") > 0):
@@ -690,6 +726,46 @@ with sync_playwright() as p:
         e(f"__mvp.abreLoja('{quem}')"); esp(250)
         ok(e(f"__mvp.PN.loja.grade.l.some(x=>x.it.id==='{it}')"), f'a barraca de {quem} vende {it}')
         fecha_tudo()
+    # ---------- lojas e bar com interior (v45) ----------
+    for cid, quem in [('armas', 'bento'), ('utilidades', 'lauro'), ('roupas', 'iris'), ('bar', 'tonha')]:
+        pt = e(f"(()=>{{const c=__mvp.CASAS.find(k=>k.id==='{cid}'); return [c.porta.x, c.porta.y, c.nome]}})()")
+        vai(pt[0], pt[1] + 20); e("__mvp.eu.sub=false"); esp(250)
+        ok('Entrar' in dica() and pt[2] in dica(), f'na porta de {cid} aparece "Entrar: {pt[2]}"')
+        tecla('KeyE', 500)
+        dentro = e(f"__mvp.eu.sub && (__mvp.casaEm(__mvp.eu.x, __mvp.eu.y)||{{}}).id==='{cid}'")
+        ok(dentro, f'E entra na casa {cid}')
+        v = e(f"(()=>{{const n=__mvp.cidadaos.find(c=>c.id==='{quem}'); const k=__mvp.casaEm(n.x,n.y); return [!!n.sub, k&&k.id]}})()")
+        ok(v[0] and v[1] == cid, f'{quem} está dentro da casa {cid}')
+        mp = e("(()=>{const o=__mvp.ondeNoMapa(); return [Math.round(o.x), Math.round(o.y)]})()")
+        ok(abs(mp[0] - pt[0]) < 5 and abs(mp[1] - pt[1]) < 5, f'dentro de {cid} o mapa marca a porta')
+        if cid == 'roupas':
+            tecla('KeyM', 400); pg.screenshot(path=os.path.join(FOTOS, 'casa_mapa.png')); tecla('KeyM', 300); fecha_tudo()
+        n = e(f"(()=>{{const n=__mvp.cidadaos.find(c=>c.id==='{quem}'); return [n.x,n.y]}})()")
+        vai(n[0], n[1] + 80); e("__mvp.eu.sub=true"); esp(250)
+        ok(quem.capitalize()[:3] in dica() or 'Falar' in dica(), f'dentro dá para falar com {quem} ({dica()})')
+        pg.screenshot(path=os.path.join(FOTOS, f'casa_{cid}.png'))
+        sa = e(f"(()=>{{const c=__mvp.CASAS.find(k=>k.id==='{cid}'); const [x,y,w,h]=c.sala; return [x+w/2, y+h-10]}})()")
+        vai(sa[0], sa[1]); e("__mvp.eu.sub=true"); esp(250)
+        ok('Sair' in dica(), f'perto da porta de dentro de {cid} aparece "Sair"')
+        tecla('KeyE', 500)
+        fora = e("[__mvp.eu.sub, Math.round(__mvp.eu.x), Math.round(__mvp.eu.y)]")
+        ok(not fora[0] and abs(fora[1] - pt[0]) < 60 and abs(fora[2] - pt[1]) < 80, f'sair de {cid} volta para a rua na porta')
+    fora_bar = e("__mvp.cidadaos.filter(c=>!c.sub && !c.oculto && Math.hypot(c.x-__mvp.BAR.x, c.y-__mvp.BAR.y) < 900).length")
+    ok(fora_bar >= 2, f'há gente do lado de fora do bar ({fora_bar})')
+    # salvar dentro da casa e carregar
+    pt = e("(()=>{const c=__mvp.CASAS.find(k=>k.id==='armas'); const [x,y,w,h]=c.sala; return [x+w/2, y+h-60]})()")
+    vai(pt[0], pt[1]); esp(200)
+    d = e("__mvp.dadosSave()"); print('   save dentro:', d['eu'].get('sub') if isinstance(d.get('eu'), dict) else '?')
+    vai(3000, 4000); e("d => { __mvp.aplicaSave(d) }", d); esp(500)
+    ld = e("[!!__mvp.eu.sub, (__mvp.casaEm(__mvp.eu.x,__mvp.eu.y)||{}).id]")
+    ok(ld[0] and ld[1] == 'armas', f'salvar dentro da loja e carregar volta para dentro ({ld})')
+    fecha_tudo()
+    # de noite a loja fecha a porta
+    e("__mvp.G.min = 23*60"); esp(400)
+    pt = e("(()=>{const c=__mvp.CASAS.find(k=>k.id==='roupas'); return [c.porta.x, c.porta.y]})()")
+    vai(pt[0], pt[1] + 20); e("__mvp.eu.sub=false"); esp(250); tecla('KeyE', 400)
+    ok(not e("__mvp.eu.sub") and 'fechado' in e("(document.getElementById('falaTexto')||{}).textContent||''"), 'de noite a loja está fechada')
+    fala_ate_menu(); fecha_tudo()
     e("__mvp.G.min = 23*60"); esp(400)
     ok(e("__mvp.cidadaos.find(c=>c.id==='iris').oculto") and not e("__mvp.cidadaos.find(c=>c.id==='tonha').oculto"), 'de noite as barracas fecham e o bar fica aberto')
     pg.screenshot(path=os.path.join(FOTOS, 'bar_noite.png'))
@@ -878,7 +954,7 @@ with sync_playwright() as p:
     ok(any(o.startswith('Contratar (você já tem') for o in opcoes()), 'um contratado de cada vez')
     fecha_tudo()
     # o arqueiro briga de longe
-    e("(()=>{const m=__mvp; const p=m.cidadaos.find(c=>c.id==='pequi'); window.__bb=m.bandidos[1]; m.G.flechas.length=0; m.eu.x=__bb.casa.x-600; m.eu.y=__bb.casa.y; p.x=m.eu.x-60; p.y=m.eu.y+20; Object.assign(__bb,{caido:false,oculto:false,vida:1,ia:'luta',viu:1.4,x:__bb.casa.x,y:__bb.casa.y,irritado:true}); m.cam.x=m.eu.x-480; m.cam.y=m.eu.y-310})()")
+    e("(()=>{const m=__mvp; const p=m.cidadaos.find(c=>c.id==='pequi'); window.__bb=m.bandidos[1]; m.G.flechas.length=0; m.eu.x=__bb.casa.x-600; m.eu.y=__bb.casa.y; m.eu.sub=false; p.sub=false; p.x=m.eu.x-60; p.y=m.eu.y+20; Object.assign(__bb,{caido:false,oculto:false,vida:1,ia:'luta',viu:1.4,x:__bb.casa.x,y:__bb.casa.y,irritado:true}); m.cam.x=m.eu.x-480; m.cam.y=m.eu.y-310})()")
     voou = False
     for i in range(40):
         e("__mvp.eu.vida=1; __mvp.eu.ifr=1")

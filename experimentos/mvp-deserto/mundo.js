@@ -47,6 +47,17 @@ export const SALAS = [
   [33320, 23360, 2160, 1430],   // o pátio do Capataz
   [35440, 23860, 820, 430],     // a sala do cofre
 ];
+// v45: por dentro das lojas e do bar. Ficam no escuro da rocha dos túneis, embaixo e longe das salas de lá e uma da outra
+// (mais de meia tela de distância, para não aparecer a vizinha), na camada eu.sub.
+// sala = o chão onde se anda; porta = onde fica a porta lá fora (preenchida em montaMundo, no mapa de verdade)
+export const CASAS = [
+  { id: 'armas', nome: 'Forja do Bento', sala: [31500, 25900, 820, 480], porta: null },
+  { id: 'utilidades', nome: 'casa do Seu Lauro', sala: [33600, 25900, 820, 480], porta: null },
+  { id: 'roupas', nome: 'casa da Dona Íris', sala: [35700, 25900, 820, 480], porta: null },
+  { id: 'bar', nome: 'A Última Gota', sala: [37700, 25900, 900, 640], porta: null },
+];
+const SALAS_E_CASAS = [...SALAS, ...CASAS.map(c => c.sala)];
+export const casaEm = (x, y) => CASAS.find(({ sala: [a, b, w, h] }) => x >= a - 40 && x <= a + w + 40 && y >= b - 60 && y <= b + h + 60) || null;
 export const chaoSala = ([x, y, w, h]) => [x - 16, y - 60, w + 32, h + 70];
 // o trilho do trem, do muro do Ponto Final até a Estação Velha (passa pela Vila do Trilho)
 export const FERRO = [[18600, 8800], [21000, 8900], [23800, 8800], [24900, 8900], [26300, 9900], [27500, 11100], [28200, 11750]];
@@ -131,6 +142,7 @@ function preparaPecas(cen, IMG) {
     armas: (g) => { g.fillStyle = '#d8dce0'; g.fillRect(22, 10, 6, 30); g.fillStyle = '#5a3a22'; g.fillRect(16, 38, 18, 5); g.fillRect(22, 42, 6, 8); g.fillStyle = '#8a8e92'; g.fillRect(26, 10, 2, 30); },
     utilidades: (g) => { g.fillStyle = '#3a3e42'; g.fillRect(14, 22, 24, 22); g.fillRect(10, 20, 32, 5); g.fillStyle = '#5a5e62'; g.fillRect(16, 26, 6, 14); g.fillStyle = '#c8a46a'; g.fillRect(34, 12, 4, 12); },
     casa: (g) => { g.fillStyle = '#e8c860'; g.fillRect(8, 22, 12, 12); g.fillStyle = '#8a6038'; g.fillRect(12, 26, 4, 4); g.fillStyle = '#e8c860'; g.fillRect(20, 26, 22, 4); g.fillRect(34, 30, 4, 8); g.fillRect(40, 30, 4, 6); g.fillStyle = '#3c6ea0'; g.fillRect(14, 42, 24, 6); },
+    bar: (g) => { g.fillStyle = '#e8d8b0'; g.fillRect(12, 14, 22, 30); g.fillStyle = '#c8a046'; g.fillRect(14, 22, 18, 20); g.fillStyle = '#e8d8b0'; g.fillRect(34, 20, 6, 4); g.fillRect(38, 20, 4, 16); g.fillRect(34, 32, 6, 4); g.fillStyle = '#fff8e0'; g.fillRect(12, 10, 22, 6); },
     roupas: (g) => { g.fillStyle = '#a63c2c'; g.fillRect(14, 16, 24, 28); g.fillRect(6, 16, 10, 12); g.fillRect(36, 16, 10, 12); g.fillStyle = '#e8d8b0'; g.fillRect(22, 16, 8, 5); g.fillStyle = '#7a2a1e'; g.fillRect(14, 40, 24, 4); },
   };
   for (const [t, f] of Object.entries(SIMB)) {
@@ -194,7 +206,58 @@ function pecasNovas(cen, IMG) {
     IMG.porta_azul = c; cen.pecas.porta_azul = { tam: [82, 140], pe: [41, 140], raio: 0 };
   }
 }
+// v45: o que vai dentro das lojas e do bar, e a porta de madeira de fora
+function pecasDeDentro(cen, IMG) {
+  const tela = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; };
+  const R = (g, cor, x, y, w, h) => { g.fillStyle = cor; g.fillRect(x, y, w, h); };
+  const balcao = (nome, w) => {   // tábua grossa por cima, frente de pranchas
+    if (cen.pecas[nome]) return;
+    const [c, g] = tela(w, 110);
+    R(g, '#1a100a', 0, 20, w, 90); R(g, '#5a3a22', 4, 44, w - 8, 62);
+    for (let x = 8; x < w - 8; x += 36) { R(g, '#6e4a2c', x, 46, 30, 58); R(g, '#7e5634', x, 46, 30, 4); }
+    R(g, '#2a1a0e', 0, 18, w, 30); R(g, '#8a6038', 2, 20, w - 4, 22); R(g, '#a87a4a', 2, 20, w - 4, 5); R(g, '#4a2e18', 2, 40, w - 4, 4);
+    IMG[nome] = c; cen.pecas[nome] = { tam: [w, 110], pe: [w / 2, 104], raio: 0 };
+  };
+  balcao('balcao', 420); balcao('balcao_bar', 640);
+  const estante = (nome, enche) => {   // estante encostada na parede, com o que a loja vende
+    if (cen.pecas[nome]) return;
+    const [c, g] = tela(240, 200);
+    R(g, '#1a100a', 6, 0, 228, 196); R(g, '#4a2e1a', 10, 4, 220, 188);
+    for (const y of [60, 120, 180]) { R(g, '#2a1a0e', 10, y, 220, 10); R(g, '#7a5434', 10, y, 220, 6); }
+    enche(g, R);
+    IMG[nome] = c; cen.pecas[nome] = { tam: [240, 200], pe: [120, 196], raio: 0 };
+  };
+  estante('estante_armas', (g, R) => {
+    for (let i = 0; i < 5; i++) { R(g, '#c8ccd0', 24 + i * 42, 8, 6, 50); R(g, '#5a3a22', 18 + i * 42, 50, 18, 5); R(g, '#8a8e92', 28 + i * 42, 8, 2, 42); }   // espadas em pé
+    for (let i = 0; i < 3; i++) { R(g, '#6a6e72', 22 + i * 70, 84, 50, 30); R(g, '#9a9ea2', 24 + i * 70, 86, 46, 6); }   // placas de ferro
+    for (let i = 0; i < 6; i++) { R(g, '#5a3a22', 18 + i * 34, 136, 6, 40); R(g, '#a8acb0', 14 + i * 34, 132, 14, 10); }   // machadinhas e maças
+  });
+  estante('estante_util', (g, R) => {
+    for (let i = 0; i < 6; i++) { R(g, i % 2 ? '#c8a46a' : '#8a9a6a', 20 + i * 34, 28, 24, 32); R(g, '#3a2a1a', 24 + i * 34, 24, 16, 6); }   // potes
+    for (let i = 0; i < 4; i++) { R(g, '#b89a6a', 20 + i * 52, 80, 44, 40); R(g, '#8a6e44', 20 + i * 52, 80, 44, 6); }   // sacos
+    for (let i = 0; i < 5; i++) { R(g, '#4a6a8a', 24 + i * 42, 150, 26, 30); R(g, '#7a9aba', 28 + i * 42, 154, 6, 20); }   // cantis
+  });
+  estante('estante_roupa', (g, R) => {
+    const cs = ['#a63c2c', '#3e6a6a', '#c8b894', '#5c405e', '#6a7a4e', '#2e2a36'];
+    for (let i = 0; i < 6; i++) { R(g, cs[i], 18 + i * 36, 14, 28, 44); R(g, cs[(i + 2) % 6], 18 + i * 36, 14, 28, 6); }   // camisas penduradas
+    for (let i = 0; i < 4; i++) { R(g, cs[(i + 3) % 6], 20 + i * 52, 78, 44, 36); R(g, '#00000033', 20 + i * 52, 104, 44, 4); }   // pilhas dobradas
+    for (let i = 0; i < 5; i++) { R(g, '#5a3a22', 22 + i * 42, 150, 30, 28); R(g, '#3a2414', 22 + i * 42, 170, 34, 8); }   // botas
+  });
+  estante('estante_bar', (g, R) => {
+    const cs = ['#3e6a3a', '#7a3a2a', '#c8a046', '#4a4a6a'];
+    for (const y of [16, 76, 136]) for (let i = 0; i < 9; i++) { const k = (i + y) % 4; R(g, cs[k], 18 + i * 23, y + 14, 12, 30); R(g, cs[k], 21 + i * 23, y + 4, 6, 12); R(g, '#ffffff55', 20 + i * 23, y + 18, 2, 18); }
+  });
+  if (!cen.pecas.porta_loja) {   // porta de tábuas de madeira com tranca
+    const [c, g] = tela(82, 140);
+    R(g, '#1a1410', 0, 0, 82, 140); R(g, '#3a2414', 2, 2, 78, 138);
+    for (let x = 2; x < 78; x += 19) { R(g, '#6e4a2c', x + 1, 2, 16, 138); R(g, '#86603a', x + 2, 2, 3, 138); }
+    R(g, '#3a2414', 2, 28, 78, 6); R(g, '#3a2414', 2, 104, 78, 6);
+    R(g, '#c8a46a', 64, 66, 6, 6);
+    IMG.porta_loja = c; cen.pecas.porta_loja = { tam: [82, 140], pe: [41, 140], raio: 0 };
+  }
+}
 export function montaMundo(cen, IMG, AREIA, SAL) {
+  pecasDeDentro(cen, IMG);
   pecasNovas(cen, IMG);
   preparaPecas(cen, IMG);
   const coisas = [];
@@ -252,7 +315,7 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
     poe('barraca_' + t + '_frente', x, y, { ordem: y + 40, caixas: [[-86, 12, 172, 30], [-92, -50, 8, 92], [84, -50, 8, 92]] });
     poe('placa_' + t, x + pz[0] + pz[2] - 40, y + 36, { caixas: [[-8, -6, 16, 12]] });
     void pg;
-    return { t, x, y };
+    return { t, x, y, casa, hy };
   });
   for (const [x, y] of [[C.x - 420, C.y - 40], [C.x + 420, C.y - 40], [C.x - 420, C.y + 250], [C.x + 420, C.y + 250]]) poe('bandeirola', x, y);
   for (const [x, y] of [[C.x - 300, C.y + 60], [C.x + 300, C.y + 60], [C.x - 200, bar.y + 120], [C.x + 220, bar.y + 110], [C.x + 150, C.y + 240], [7800, 4060], [6600, 3180], [5000, 2080]])
@@ -344,8 +407,42 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   espalha('arbusto', 12, 110, 5200, 3000, 6600, 6000);
 
   // da planta para o mapa de verdade: cada coisa vai junto com o seu lugar
+  // v45: o bar e as lojas viram casas de verdade, com porta para entrar (feito depois de espalhar as casas, para o resto
+  // da cidade sair igual). As barracas da frente e o bar aberto saem; quem atendia vai lá para dentro.
+  const sai = n => { for (let i = coisas.length - 1; i >= 0; i--) if (coisas[i].nome === n) coisas.splice(i, 1); };
+  for (const t of ['armas', 'utilidades', 'roupas']) { sai('barraca_' + t + '_fundo'); sai('barraca_' + t + '_frente'); }
+  sai('bar_fundo'); sai('bar_frente');
+  for (const c of coisas) if ((c.nome === 'barril' || c.nome === 'caixote') && Math.abs(c.x - bar.x) < 300 && c.y < bar.y + 10 && c.y > bar.y - 80) { c.x += c.x > bar.x ? 140 : -150; c.y += 60; }
+  const pzBar = [-292, -152, 528, 304], frenteBar = bar.y - 30;
+  poe('casa_sobrado', bar.x, frenteBar - (pzBar[1] + pzBar[3]), { caixas: [pzBar] });
+  const portas = [];
+  // a porta de madeira tampa o vão de porta que o desenho da casa já tem (medido na imagem: o meio do vão e o pé da parede)
+  const VAO = { galpao: -65, casa_chapa: 67, casa_sobrado: 80, casa_barro: -97 };
+  const porta = (id, casa, hx, hy) => {
+    const x = hx + VAO[casa], y = hy + 76;
+    poe('porta_loja', x, y, { ordem: y - 2 }); portas.push(coisas[coisas.length - 1]);
+    const pt = { tipo: 'ponto', x, y: hy + 170, usa: 'entrar', casa: id, alcance: 140 }; coisas.push(pt); portas.push(pt);
+  };
+  const hyBar = frenteBar - (pzBar[1] + pzBar[3]);
+  porta('bar', 'casa_sobrado', bar.x, hyBar);
+  poe('placa_bar', bar.x + 170, frenteBar + 40, { caixas: [[-8, -6, 16, 12]] });
+  for (const b of barracas) porta(b.t, b.casa, b.x, b.hy);
   const muda = o => { const [x, y] = estica(o.x, o.y); if (o.ordem !== undefined) o.ordem += y - o.y; o.x = x; o.y = y; };
   coisas.forEach(muda); muda(bar); barracas.forEach(muda);
+  for (const pt of portas) if (pt.usa === 'entrar') CASAS.find(c => c.id === pt.casa).porta = { x: pt.x, y: pt.y };
+  // o lado de dentro: balcão, estante, lampiões, a saída, e no bar mesas e barris
+  for (const C of CASAS) {
+    const [x, y, w, h] = C.sala, mx = x + w / 2, bar_ = C.id === 'bar';
+    coisas.push({ tipo: 'ponto', x: mx, y: y + h + 20, usa: 'sair', casa: C.id, alcance: 120 });
+    poe(bar_ ? 'balcao_bar' : 'balcao', bar_ ? x + 330 : mx, y + 170, { caixas: [[bar_ ? -320 : -210, -40, bar_ ? 640 : 420, 44]] });
+    const est = { armas: 'estante_armas', utilidades: 'estante_util', roupas: 'estante_roupa', bar: 'estante_bar' }[C.id];
+    poe(est, bar_ ? x + 200 : mx - 180, y + 8, { caixas: [[-110, -20, 220, 26]] }); poe(est, bar_ ? x + 460 : mx + 180, y + 8, { caixas: [[-110, -20, 220, 26]] });
+    poe('lampiao', x + 30, y + 60, { luz: true }); poe('lampiao', x + w - 30, y + 60, { luz: true });
+    if (bar_) {
+      for (const [dx, dy] of [[w - 150, 150], [w - 170, 430], [180, 420], [480, 470]]) poe('mesa_bar', x + dx, y + dy);
+      poe('barril', x + w - 40, y + 200); poe('barril', x + w - 40, y + 250); poe('caixote', x + 40, y + 560);
+    } else poe(C.id === 'armas' ? 'barril' : 'caixote', x + 40, y + h - 40);
+  }
   // ---------- v42: a Vila do Trilho, o oásis, a Estação Velha e os túneis (já no mapa de verdade) ----------
   const fora = c => ['pedra_pequena', 'arbusto', 'sal', 'pedra_grande'].includes(c.nome) && (dentroTunel(c.x, c.y, 300) || pertoFerro(c.x, c.y, 160) ||
     ['vila', 'oasis', 'estacao'].some(k => Math.hypot(c.x - LUGAR[k].x, c.y - LUGAR[k].y) < 900));
@@ -434,6 +531,28 @@ function pintaFerro(g, x0, y0) {   // dormentes de madeira e dois trilhos, com p
   }
   g.restore();
 }
+function pintaCasas(g) {   // parede de reboco com viga, rodapé, chão de tábua e a porta aberta embaixo
+  for (const C of CASAS) {
+    const [x, y, w, h] = C.sala, bar = C.id === 'bar', X = x - 40, W = w + 80, Y = y - 170, Hh = h + 230;
+    g.fillStyle = '#0c0806'; g.fillRect(X - 14, Y - 14, W + 28, Hh + 28);
+    g.fillStyle = bar ? '#5a3c28' : '#8a6a4c'; g.fillRect(X, Y, W, 170);                     // a parede
+    g.fillStyle = bar ? '#6a4a32' : '#a07e5c'; for (let i = 0; i < 60; i++) { const hx = hash(i, x) * (W - 20), hy = hash(y, i) * 150; g.fillRect(X + 10 + hx, Y + 6 + hy, 10 + (i % 4) * 6, 4); }
+    g.fillStyle = '#3a2414'; for (let vx = X; vx < X + W; vx += 160) g.fillRect(vx, Y, 12, 170);   // vigas
+    g.fillStyle = '#2a1a0e'; g.fillRect(X, Y, W, 10); g.fillRect(X, Y + 150, W, 20);            // forro e rodapé
+    g.fillStyle = '#4a3020'; g.fillRect(X, Y + 152, W, 6);
+    g.fillStyle = bar ? '#4a3220' : '#6a4a30'; g.fillRect(X, y, W, h + 60);                     // o chão de tábuas
+    for (let ty = y; ty < y + h + 60; ty += 20) {
+      g.fillStyle = bar ? '#3a2616' : '#5a3e26'; g.fillRect(X, ty, W, 2);
+      for (let tx = X + ((ty / 20) % 3) * 70; tx < X + W; tx += 210) g.fillRect(tx, ty, 2, 20);
+    }
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(X, y, W, 26);                                   // a sombra da parede no chão
+    g.fillStyle = '#2a1a0e'; g.fillRect(X - 14, y + h + 60, W + 28, 14);                        // a parede da frente (só o topo)
+    const px = x + w / 2;
+    g.fillStyle = '#e8c890'; g.fillRect(px - 50, y + h + 54, 100, 22);                          // a porta aberta: luz de fora
+    g.fillStyle = '#f8e4b4'; g.fillRect(px - 42, y + h + 58, 84, 14);
+    g.fillStyle = '#7a4a2e'; g.fillRect(px - 60, y + h + 20, 120, 34); g.fillStyle = '#9a5e3a'; g.fillRect(px - 56, y + h + 24, 112, 26);   // o capacho
+  }
+}
 function pintaTunel(g, x0, y0) {   // rocha escura, chão de laje, a parede de tijolo no alto de cada sala e trilho nos corredores
   const B = TUNEL.box;
   g.save(); g.translate(-x0, -y0);
@@ -459,6 +578,7 @@ function pintaTunel(g, x0, y0) {   // rocha escura, chão de laje, a parede de t
   g.fillStyle = '#6a625a'; g.fillRect(c1[0], c1[1] + 50, c1[2], 4); g.fillRect(c1[0], c1[1] + 82, c1[2], 4);
   for (let y = c3[1]; y < c3[1] + c3[3]; y += 30) { g.fillStyle = '#3a2a1e'; g.fillRect(c3[0] + 80, y, 60, 8); }
   g.fillStyle = '#6a625a'; g.fillRect(c3[0] + 92, c3[1], 4, c3[3]); g.fillRect(c3[0] + 124, c3[1], 4, c3[3]);
+  pintaCasas(g);
   g.restore();
 }
 function criaChao(sais, AREIA, SAL) {
@@ -636,9 +756,10 @@ export function empurra(p, coisas, gente, R = 16) {
     if (d < min && d > 0.001) { p.x = o.x + dx / d * min; p.y = o.y + dy / d * min / 1.8; }
   }
   if (p.sub) {   // lá embaixo: só onde tem chão (salas e corredores)
-    if (!SALAS.some(([x, y, w, h]) => p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h)) {
+    const AREAS = SALAS_E_CASAS;
+    if (!AREAS.some(([x, y, w, h]) => p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h)) {
       let bx = p.x, by = p.y, bd = 1e9;
-      for (const [x, y, w, h] of SALAS) { const cx = Math.max(x, Math.min(x + w, p.x)), cy = Math.max(y, Math.min(y + h, p.y)), d = Math.hypot(cx - p.x, cy - p.y); if (d < bd) { bd = d; bx = cx; by = cy; } }
+      for (const [x, y, w, h] of AREAS) { const cx = Math.max(x, Math.min(x + w, p.x)), cy = Math.max(y, Math.min(y + h, p.y)), d = Math.hypot(cx - p.x, cy - p.y); if (d < bd) { bd = d; bx = cx; by = cy; } }
       p.x = bx; p.y = by;
     }
     return;

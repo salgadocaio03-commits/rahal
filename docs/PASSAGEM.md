@@ -4,7 +4,7 @@ Leia isto e o `CLAUDE.md` antes de tudo. O trabalho atual é todo no **mini jogo
 publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site sai do branch `main`).
 
 ## Estado
-- Versão no ar: carimbo `?v=44`. Save na versão 7 (`SAVE_V` em `experimentos/mvp-deserto/salvar.js`, com `MIGRA`;
+- Versão no ar: carimbo `?v=45`. Save na versão 7 (`SAVE_V` em `experimentos/mvp-deserto/salvar.js`, com `MIGRA`;
   a v7 trouxe `treino`, os atributos e habilidades).
 - Última entrega (19/12/2026, pedidos do Caio):
   - Sem vídeos: menu, abertura, sono e diário só com imagens com zoom lento. Título com **Carregar jogo**.
@@ -86,7 +86,30 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
   - **Sombras da cidade:** a sombra de contato usa a largura do pé da peça (`peDaPeca`, lê os pixels uma vez), não a
     largura da imagem (palmeiras, placas e lampiões tinham elipses enormes); a sombra comprida das casas é encurtada
     (`f = 220 / oy` em `sombraLonga`), porque a imagem vista de cima inclui o telhado (fazia faixas escuras na rua).
-  - Próximo: **Lote 3** (lojas e bar com interior para entrar, gente do lado de fora do bar).
+- **v45, Lote 3 (lojas e bar com interior):**
+  - As barracas na frente das casas saíram. Cada loja (forja do Bento, casa do Seu Lauro, casa da Dona Íris) e o bar
+    A Última Gota (agora num sobrado com placa de caneca) têm uma porta na rua: "Entrar" leva para uma sala de dentro,
+    na mesma camada de baixo dos túneis (`eu.sub`). As salas ficam em `CASAS` (`mundo.js`, abaixo dos túneis, longe umas
+    das outras) e são pintadas por `pintaCasas` (parede de reboco com vigas, piso de tábua, porta acesa embaixo);
+    móveis em `pecasDeDentro` (balcão, estantes por loja, porta). `casaEm(x,y)` diz em que sala você está.
+  - Dentro: o vendedor atrás do balcão; no bar, a Tonha, a Lua, os três mercenários e mesas. Fora do bar ficam os
+    fregueses nas mesas da rua. "Sair para a rua" volta para a porta. De noite as lojas dizem "Tá fechado!" na porta.
+  - No mapa e no minimapa, dentro de uma casa você aparece na porta (`ondeNoMapa`). A luz de dentro é quente e pouco
+    escura. Dormir na Tonha acorda dentro do bar. Save guarda `eu.sub` e a posição (sem mudar a versão do save).
+- **v45, boneco sem roupa e clima (pedido do Caio: o prisioneiro tinha "mochila de pele" e tênis):**
+  - O jogador agora é desenhado em camadas feitas no Blender (`fazer_sprite.py --camadas`): corpo sem roupa (descalço,
+    com dedos, peito à mostra), e por cima só o que está vestido: trapo (calção de pano rasgado) ou calça, botas,
+    camisa e mochila. Atlas em `sprite-detalhado/nu/andarilho` e `mvp-deserto/arte/escamado_nu`; `folhaDoJogador`
+    monta a folha. Os NPCs continuam com a folha vestida antiga. **Publicado na v45 ainda sem os atlas** (o render
+    leva ~1 h por raça): `NU_ARQ` está vazio e o jogador usa a reserva (`trocasPintadas` + `semMochilaECurta`, a
+    pintura por cima da folha vestida). Quando os atlas ficarem prontos, é só preencher `NU_ARQ` e publicar.
+  - **Clima** (`clima()`, `passoClima` em `jogo.js`; `frio` nas roupas e `frioDe` em `itens.js`): de 9h às 17h o sol
+    pega na pele que a roupa da cabeça e do tronco não cobrem (`solDe`); a pele exposta vai queimando (`G.queima`):
+    queimado, a sede sobe mais e a vida não volta sozinha; sara na sombra e de noite. De noite (e no fim da tarde)
+    faz frio conforme a roupa (`frioDe`, soma das 4 partes; o Escamado sente mais): com frio, o fôlego volta devagar,
+    fome e sono sobem mais rápido, a vida não volta, e o boneco treme. Teto (casa, túnel) e fogueira acabam com o frio.
+    Descalço de 11h às 15h30 a areia queima: correr cansa mais. O HUD mostra o sol e o frio (mostradores) só quando
+    pesam; o painel do Corpo tem Sol, Frio e Pés; o detalhe da roupa diz se protege do sol e se esquenta à noite.
 - Lore: as perguntas foram respondidas no fim de `docs/design/2026-12-18-lore.md` (Sefar, duas cidades, sem final...).
 
 ## Decisões do Caio (19/12/2026)
