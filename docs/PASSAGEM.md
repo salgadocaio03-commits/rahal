@@ -4,7 +4,7 @@ Leia isto e o `CLAUDE.md` antes de tudo. O trabalho atual é todo no **mini jogo
 publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site sai do branch `main`).
 
 ## Estado
-- Versão no ar: carimbo `?v=42`. Save na versão 7 (`SAVE_V` em `experimentos/mvp-deserto/salvar.js`, com `MIGRA`;
+- Versão no ar: carimbo `?v=43`. Save na versão 7 (`SAVE_V` em `experimentos/mvp-deserto/salvar.js`, com `MIGRA`;
   a v7 trouxe `treino`, os atributos e habilidades).
 - Última entrega (19/12/2026, pedidos do Caio):
   - Sem vídeos: menu, abertura, sono e diário só com imagens com zoom lento. Título com **Carregar jogo**.
@@ -32,6 +32,23 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
   `fasesDoChefe`: apito com dois reforços a 66%, fúria com raio a 33%; lendária Elo Partido) e o cofre do trem.
   Missão **A meia âncora** (Dimas → Joana → esqueleto → cofre → entregar ao Ruço ou esconder com a Tonha) e
   **Os Escamados das Correntes**. **Quadro do Ponto Final** com 4 procurados (`QUADRO`): revistar dá a prova, o quadro paga.
+- **v43, Caminho B (facções e contratados, 20/12/2026):** fama com quatro grupos (`GRUPOS` em `jogo.js`: Ferrugem,
+  moradores, Império da Arca e bandidos; `G.rep.imperio`, `G.rep.bandidos` começa em -0.2). A **Lua, a atravessadora**
+  (no bar) vende a proteção dos bandidos e tem loja própria: com fama "Conhecido" entre eles, o bando do Brasa só
+  cumprimenta (`amistoso(b)`); bater num deles acaba com a paz (`irritado`). As Correntes e os procurados nunca ficam
+  amigos. O **Cobrador do Dízimo** aparece no portal de três em três dias (8h às 17h): pagar sobe o Império e baixa um
+  pouco moradores e Ferrugem; a taxa muda com a fama (5%, 10% ou 20%). Moradores "Odiado": as lojas da cidade não vendem.
+  **Mercenários** no bar (`MERCS`): Ravi (lança, fica longe e recua), Brita (espada, bloqueia muito) e Pequi (arco,
+  atira de longe), três dias por contrato, um de cada vez (`G.merc`, `falaMerc`, `dispensa`, `fimDoContrato`).
+- **v43 (junto), Caminho C (casa própria, 20/12/2026):** a **casa da porta azul** na rua de baixo do Ponto Final (`minhaCasa` e
+  `placaCasa` em `mundo.js`; a placa com a chave é a entrada, `usa: 'casa'`). A Tonha aluga (20 cunhas por 7 dias,
+  `G.casa = { dono, ate }`, `alugaCasa`, `fimDoAluguel` no amanhecer) ou vende (12 sucatas, 6 lenhas e 60 cunhas,
+  `compraCasa`). Dentro (`falaCasa`): **cama** (`dormir(true, true)`: cura mais), **baú** (`G.bau`, grade 10×8, abre no
+  painel como loja com `bau: true`, sem preço; U passa o item inteiro de um lado para o outro) e **bancada**
+  (`bancada('casa')`: afia com sucata da mochila ou do baú). **Fio das armas:** cada golpe corpo a corpo que acerta gasta
+  `it.gasto` (+0,005, `gastaFio`); o dano cai até 35% (`armaDe` em `itens.js`); o painel diz em palavras (`fioDe`:
+  afiada, com fio bom, com o fio gasto, cega); o Bento também afia por cunhas. Save: `casa`, `bau`, e `g` no item.
+  Aluguel vencido não some com nada: o baú fica guardado.
 - Lore: as perguntas foram respondidas no fim de `docs/design/2026-12-18-lore.md` (Sefar, duas cidades, sem final...).
 
 ## Decisões do Caio (19/12/2026)

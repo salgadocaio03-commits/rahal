@@ -130,6 +130,7 @@ function preparaPecas(cen, IMG) {
   const SIMB = {
     armas: (g) => { g.fillStyle = '#d8dce0'; g.fillRect(22, 10, 6, 30); g.fillStyle = '#5a3a22'; g.fillRect(16, 38, 18, 5); g.fillRect(22, 42, 6, 8); g.fillStyle = '#8a8e92'; g.fillRect(26, 10, 2, 30); },
     utilidades: (g) => { g.fillStyle = '#3a3e42'; g.fillRect(14, 22, 24, 22); g.fillRect(10, 20, 32, 5); g.fillStyle = '#5a5e62'; g.fillRect(16, 26, 6, 14); g.fillStyle = '#c8a46a'; g.fillRect(34, 12, 4, 12); },
+    casa: (g) => { g.fillStyle = '#e8c860'; g.fillRect(8, 22, 12, 12); g.fillStyle = '#8a6038'; g.fillRect(12, 26, 4, 4); g.fillStyle = '#e8c860'; g.fillRect(20, 26, 22, 4); g.fillRect(34, 30, 4, 8); g.fillRect(40, 30, 4, 6); g.fillStyle = '#3c6ea0'; g.fillRect(14, 42, 24, 6); },
     roupas: (g) => { g.fillStyle = '#a63c2c'; g.fillRect(14, 16, 24, 28); g.fillRect(6, 16, 10, 12); g.fillRect(36, 16, 10, 12); g.fillStyle = '#e8d8b0'; g.fillRect(22, 16, 8, 5); g.fillStyle = '#7a2a1e'; g.fillRect(14, 40, 24, 4); },
   };
   for (const [t, f] of Object.entries(SIMB)) {
@@ -183,6 +184,14 @@ function pecasNovas(cen, IMG) {
     for (let i = 0; i < 4; i++) { const a = i * 1.571; g.beginPath(); g.moveTo(65, 66); g.lineTo(65 + Math.cos(a) * 22, 66 + Math.sin(a) * 22); g.stroke(); }
     R(g, '#b08a3a', 60, 32, 10, 3); R(g, '#b08a3a', 63, 32, 4, 12); R(g, '#b08a3a', 56, 42, 18, 3);   // a âncora
     IMG.cofre = c; cen.pecas.cofre = { tam: [130, 130], pe: [65, 124], raio: 0 };
+  }  if (!cen.pecas.porta_azul) {   // v44: a porta azul da casa que se aluga (tábuas pintadas, a tinta descascando)
+    const [c, g] = tela(82, 140);
+    R(g, '#1a1410', 0, 0, 82, 140); R(g, '#24405e', 2, 2, 78, 138);
+    for (let x = 2; x < 78; x += 19) { R(g, '#3c6ea0', x + 1, 2, 16, 138); R(g, '#4c82b4', x + 2, 2, 3, 138); }
+    R(g, '#24405e', 2, 28, 78, 6); R(g, '#24405e', 2, 104, 78, 6);   // as travessas
+    for (const [x, y, w, h] of [[14, 46, 6, 10], [48, 72, 9, 6], [30, 120, 7, 8], [60, 14, 5, 8]]) R(g, '#9a7a52', x, y, w, h);   // tinta descascada
+    R(g, '#c8a46a', 66, 68, 5, 5); R(g, '#6e5432', 67, 73, 3, 6);   // a maçaneta e o cadeado
+    IMG.porta_azul = c; cen.pecas.porta_azul = { tam: [82, 140], pe: [41, 140], raio: 0 };
   }
 }
 export function montaMundo(cen, IMG, AREIA, SAL) {
@@ -272,6 +281,10 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   for (const x of [MUR.x0 - 26, MUR.x1 + 26]) for (let y = MUR.y0 + 230; y <= MUR.y1 + 10; y += 224) poe('muro_lado', x, y, { caixas: [[-26, -226, 52, 228]] });
   // as casas: o dobro do tamanho de antes, poucas e grandes, sempre fora das ruas (para ninguém ficar preso)
   const PEGADA2 = Object.fromEntries(Object.entries(PEGADA).map(([k, [a, b, c, d]]) => [k, [a * 2, b * 2, c * 2, d * 2]]));
+  // v44: a casa da porta azul, na rua de baixo: aluga-se (ou compra-se, consertando o telhado). A placa do lado da porta é a entrada.
+  const minhaCasa = poe('casa_barro', 9150, 4900, { caixas: [PEGADA2.casa_barro] });
+  poe('porta_azul', 9150 - 101, 4900 + 68, { ordem: 4900 + 3 });
+  const placaCasa = poe('placa_casa', 9150 - 48, 4900 + 100, { caixas: [[-8, -6, 16, 12]], usa: 'casa', alcance: 150 });
   const TIPOS = ['casa_barro', 'casa_barro', 'casa_chapa', 'casa_sobrado', 'casa_cupula', 'casa_cupula', 'galpao'];
   for (let y = 3780; y <= 5420; y += 300) for (let x = 7000; x <= 9900; x += 330) {
     const px = x + entre(-50, 50), py = y + entre(-40, 40);
@@ -380,7 +393,7 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
 
   const chao = criaChao(coisas.filter(c => c.nome === 'sal'), AREIA, SAL);
   const mapa = chao.mapa;
-  return { coisas, MONTES, lampioes: coisas.filter(c => c.nome === 'lampiao'), fogueira, caixaF, chao, mapa, veios, jaula, bar, barracas, mesas, fogueiraCidade, fogoVila, fogoTunel, boca, jaulasT, cofre };
+  return { coisas, MONTES, lampioes: coisas.filter(c => c.nome === 'lampiao'), fogueira, caixaF, chao, mapa, veios, jaula, bar, barracas, mesas, fogueiraCidade, fogoVila, fogoTunel, boca, jaulasT, cofre, minhaCasa, placaCasa };
 }
 
 // ---------- o chão em pedaços: cada pedaço de 512×512 é pintado pixel a pixel só quando a câmera chega perto ----------

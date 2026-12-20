@@ -122,10 +122,12 @@ export function nomeIt(it) {
 export const corIt = it => RARIDADE[(it && it.rar) || 0].cor;
 export const descIt = it => (it.lend ? LENDARIAS[it.lend].desc : ITENS[it.id].desc) + (it.ef ? ' ' + EFEITOS[it.ef].desc : '');
 export const precoIt = it => Math.ceil(ITENS[it.id].val * RARIDADE[it.rar || 0].val);
-export const precoVendaIt = it => Math.max(ITENS[it.id].val > 0 ? 1 : 0, Math.floor(precoIt(it) * 0.5));
+export const precoVendaIt = it => Math.max(ITENS[it.id].val > 0 ? 1 : 0, Math.floor(precoIt(it) * 0.5 * (1 - 0.5 * (it.gasto || 0))));
+// v44: o fio da arma em palavras (gasto vai de 0, nova, a 1, cega)
+export const fioDe = it => { const g = it.gasto || 0; return g < 0.15 ? 'afiada' : g < 0.4 ? 'com fio bom' : g < 0.75 ? 'com o fio gasto' : 'cega'; };
 // para o save: item comum vira só o nome; com raridade, vira um objeto
-export const serIt = it => (it.rar || it.ef || it.lend ? { id: it.id, rar: it.rar || 0, ef: it.ef || null, lend: it.lend || null } : it.id);
-export const desIt = x => (typeof x === 'string' ? novoItem(x) : novoItem(x.id, 1, { rar: x.rar || 0, ...(x.ef ? { ef: x.ef } : {}), ...(x.lend ? { lend: x.lend } : {}) }));
+export const serIt = it => (it.rar || it.ef || it.lend || it.gasto ? { id: it.id, rar: it.rar || 0, ef: it.ef || null, lend: it.lend || null, ...(it.gasto ? { g: Math.round(it.gasto * 1000) / 1000 } : {}) } : it.id);
+export const desIt = x => (typeof x === 'string' ? novoItem(x) : novoItem(x.id, 1, { rar: x.rar || 0, ...(x.ef ? { ef: x.ef } : {}), ...(x.lend ? { lend: x.lend } : {}), ...(x.g ? { gasto: x.g } : {}) }));
 
 export const SLOTS = ['arma1', 'arma2', 'cabeca', 'tronco', 'pernas', 'pes', 'mochila'];
 export const SLOT_NOME = { arma1: 'Mão', arma2: 'Segunda arma', cabeca: 'Cabeça', tronco: 'Tronco', pernas: 'Pernas', pes: 'Pés', mochila: 'Mochila' };
@@ -138,6 +140,7 @@ export const LOJAS = {
   bento: { nome: 'Forja do Bento', vende: ['faca', 'espada', 'sabre', 'lanca', 'porrete', 'maca', 'arco', 'flecha', 'capacete'], especial: true },
   lauro: { nome: 'Utilidades do Seu Lauro', vende: ['lenha', 'pederneira', 'picareta', 'cantil', 'trapos', 'tala', 'lampiao', 'flecha', 'mochLona', 'mochCouro'] },
   iris: { nome: 'Panos da Dona Íris', vende: ['tunica', 'bata', 'manto', 'sobretudo', 'brigantina', 'jaqueta', 'colete', 'calca', 'bombacha', 'calcaAzul', 'grevas', 'sandalias', 'botas', 'botasCano', 'lenco', 'chapeu', 'turbante', 'capuz', 'oculos'] },
+  lua: { nome: 'Mesa da Lua', vende: ['faca', 'sabre', 'flecha', 'trapos', 'tala', 'lenco', 'jaqueta', 'pederneira'] },
   joana: { nome: 'Despensa da Velha Joana', vende: ['tamaras', 'pao', 'moringa', 'sopa', 'trapos', 'tala', 'lenha', 'flecha', 'lenco'] },
   ferrugem: { nome: 'Armaria da Ferrugem', vende: ['picareta', 'espada', 'sabre', 'lanca', 'maca', 'arco', 'flecha', 'colete', 'placas', 'calca', 'grevas', 'botas', 'capacete', 'mochCouro'], especial: true },
 };
@@ -213,7 +216,7 @@ export const arma = c => (c.eq.arma1 ? armaDe(c.eq.arma1) : { nome: 'Mãos', cla
 // a arma com a raridade: mais dano e o efeito
 export function armaDe(it) {
   const d = ITENS[it.id], r = RARIDADE[it.rar || 0];
-  return { ...d, nome: nomeIt(it), dano: d.dano * r.mul, ef: it.ef || null, rar: it.rar || 0 };
+  return { ...d, nome: nomeIt(it), dano: d.dano * r.mul * (1 - 0.35 * (it.gasto || 0)), ef: it.ef || null, rar: it.rar || 0 };
 }
 export const armaId = c => (c.eq.arma1 ? c.eq.arma1.id : null);
 export const defesa = (c, parte) => { const it = c.eq[parte]; return it ? ITENS[it.id].def || 0 : 0; };
@@ -307,10 +310,10 @@ for (const [id, base] of Object.entries(PARECE)) {
 // Os pequenos continuam em ICONE_P (o contador de cunhas na tela usa).
 export const ICONE_P = { ...ICONE };
 try {
-  const info = await fetch('arte/icones.json?v=42').then(r => r.json());
+  const info = await fetch('arte/icones.json?v=43').then(r => r.json());
   await Promise.all(Object.keys(info).map(id => new Promise(ok => {
     const i = new Image();
     i.onload = () => { i.url = i.src; i.novo = true; ICONE[id] = i; ok(); };
-    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=42';
+    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=43';
   })));
 } catch (e) { /* sem os ícones novos, ficam os desenhos */ }
