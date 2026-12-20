@@ -4,13 +4,13 @@
 // Mochila em grade no estilo Kenshi, roupas que mudam o desenho, armas que aparecem na mão, menu do personagem,
 // zoom em níveis inteiros, dia e noite, fome, sede e sono, bandidos, moradores, tarefas e saves.
 // Controle de Xbox, teclado e mouse. Nenhum número na tela durante o jogo (só nos menus e no fps, F3).
-import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=43';
-import { ligaSom, som as somBase, ambiente, musica, lado, estadoMusica } from './som.js?v=43';
-import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO, estica, K, TUNEL, dentroTunel } from './mundo.js?v=43';
-import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, ICONE_P, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt, fioDe } from './itens.js?v=43';
-import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=43';
-import * as SAVE from './salvar.js?v=43';
-import { PAGINAS, PAGINA, imagemDe, estiloImagem, ABERTURA, urlRetrato, urlSimbolo } from './historia.js?v=43';
+import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=44';
+import { ligaSom, som as somBase, ambiente, musica, lado, estadoMusica } from './som.js?v=44';
+import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO, estica, K, TUNEL, dentroTunel } from './mundo.js?v=44';
+import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, ICONE_P, novoCorpo, novoPreso, trocaMochila, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt, fioDe } from './itens.js?v=44';
+import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=44';
+import * as SAVE from './salvar.js?v=44';
+import { PAGINAS, PAGINA, imagemDe, estiloImagem, ABERTURA, urlRetrato, urlSimbolo } from './historia.js?v=44';
 // as letras precisam estar prontas antes de desenhar texto no canvas (balões e mapa)
 await Promise.all(['500 16px "Alegreya Sans"', '400 16px "Alegreya Sans"', '600 16px "Cinzel"', '700 16px "Cinzel"'].map(f => document.fonts.load(f).catch(() => null)));
 
@@ -25,9 +25,9 @@ const som = new Proxy(somBase, { get: (o, k) => k === 'em' ? x => { lado(camRef 
 // ---------- arte ----------
 async function carrega(src) { const i = new Image(); i.src = src; await i.decode(); return i; }
 const FOLHAS = { cao: 'arte/cao', hiena: 'arte/hiena', couraca: 'arte/couraca', escamado: 'arte/escamado', andarilho: '../sprite-detalhado/folha', zuleica: 'arte/zuleica', celeste: 'arte/celeste', bandido: 'arte/bandido', calango: 'arte/calango' };
-const cen = await fetch('arte/cenario.json?v=43').then(r => r.json());
-const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=43').then(r => r.json());
-const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=43').then(r => r.json());
+const cen = await fetch('arte/cenario.json?v=44').then(r => r.json());
+const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=44').then(r => r.json());
+const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=44').then(r => r.json());
 const IMG = {}, FOLHA = {}, ARMA_IMG = {};
 // passada: quanto o pé apoiado anda na tela a cada quadro (medido no Blender, por direção). A animação avança pela
 // distância andada, então o pé fica parado no chão em vez de escorregar.
@@ -43,17 +43,33 @@ const PASSADA = (() => {
 })();
 // quadros em que cada pé toca o chão (o pé mais à frente): esquerdo e direito
 const PISA = { pe: 2, pd: 6 };
+// a passada quadro a quadro: em cada quadro, quanto o pé apoiado anda para trás (o Blender não anda por igual: no meio
+// do passo o pé quase não se move). O quadro dura o tempo do corpo andar isso, e o pé fica colado no chão.
+// apoio[i] diz qual pé está no chão naquele quadro ('pe' esquerdo, 'pd' direito)
+const PASSO_Q = EXTRAS_INFO.linhas.map((l, li) => {
+  const A = EXTRAS_INFO.ancoras[l], a = li * Math.PI / 4, ux = Math.sin(a), uy = Math.cos(a), r = {};
+  for (const pre of ['passo', 'corre']) {
+    const d = [], apoio = [];
+    for (let i = 1; i <= 8; i++) {
+      const j = i % 8 + 1, tras = k => -((A[pre + j][k][0] - A[pre + i][k][0]) * ux + (A[pre + j][k][1] - A[pre + i][k][1]) * uy);
+      const e = tras('pe'), dd = tras('pd');
+      d.push(Math.max(2, e, dd)); apoio.push(e >= dd ? 'pe' : 'pd');
+    }
+    r[pre] = d; r[pre + 'Apoio'] = apoio; r[pre + 'Med'] = d.reduce((s, v) => s + v, 0) / 8;
+  }
+  return r;
+});
 const EXTRA = { img: null, info: EXTRAS_INFO, fw: EXTRAS_INFO.quadro[0], fh: EXTRAS_INFO.quadro[1], ox: EXTRAS_INFO.pes[0], oy: EXTRAS_INFO.pes[1],
   col: Object.fromEntries(EXTRAS_INFO.colunas.map((c, i) => [c, i])) };
 await Promise.all([
-  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=43').then(i => (IMG[n] = i))),
+  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=44').then(i => (IMG[n] = i))),
   ...Object.entries(FOLHAS).map(async ([n, cam]) => {
-    const [info, img] = await Promise.all([fetch(cam + '.json?v=43').then(r => r.json()), carrega(cam + '.png?v=43')]);
+    const [info, img] = await Promise.all([fetch(cam + '.json?v=44').then(r => r.json()), carrega(cam + '.png?v=44')]);
     FOLHA[n] = { img, info, fw: info.quadro[0], fh: info.quadro[1], ox: info.pes[0], oy: info.pes[1], col: Object.fromEntries(info.colunas.map((c, i) => [c, i])) };
   }),
-  carrega('../sprite-detalhado/armas/extras.png?v=43').then(i => (EXTRA.img = i)),
+  carrega('../sprite-detalhado/armas/extras.png?v=44').then(i => (EXTRA.img = i)),
   ...Object.entries(ARMAS_INFO).map(async ([n, inf]) => {
-    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=43');
+    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=44');
     ARMA_IMG[n] = { img, fw: inf.quadro[0], fh: inf.quadro[1], ox: inf.pes[0], oy: inf.pes[1], col: Object.fromEntries(inf.colunas.map((c, i) => [c, i])) };
   }),
 ]);
@@ -93,9 +109,10 @@ function folhaComRoupa(nome, trocas) {   // trocas: { material: [cor base, multi
   const F = FOLHA[nome], pal = F.info.paleta;
   if (!pal || !Object.keys(trocas).length) return (CACHE_FOLHA[chave] = F.img);
   const mapa = new Map(), k = c => (c[0] << 16) | (c[1] << 8) | c[2];
-  for (const [mat, [base, mul]] of Object.entries(trocas)) {
-    if (!pal[mat]) continue;
-    const velhos = pal[mat].map(cor), novos = rampa(base, mul);
+  for (const [mat, v] of Object.entries(trocas)) {
+    if (!pal[mat] || mat[0] === '_') continue;
+    const [base, mul] = v;
+    const velhos = pal[mat].map(cor), novos = base[0] === '=' ? (pal[base.slice(1)] || pal[mat]).map(cor) : rampa(base, mul);
     velhos.forEach((c, i) => mapa.set(k(c), novos[i]));
     for (const e of [0.62, 0.42]) mapa.set(k(velhos[0].map(v => Math.floor(v * e))), novos[0].map(v => Math.floor(v * e)));
   }
@@ -107,15 +124,69 @@ function folhaComRoupa(nome, trocas) {   // trocas: { material: [cor base, multi
     const n = mapa.get((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]);
     if (n) { d[i] = n[0]; d[i + 1] = n[1]; d[i + 2] = n[2]; }
   }
+  if ((trocas._sem || trocas._curta) && pal.pele) semMochilaECurta(d, c.width, c.height, F, pal, !!trocas._sem, !!trocas._curta, new Set([...mapa].filter(([v]) => ['camo1', 'camo2', 'camo3', 'camo4'].some(m => pal[m] && pal[m].map(cor).some(c => k(c) === v))).map(([, n]) => k(n))), mapa);
   gg.putImageData(im, 0, 0);
   return (CACHE_FOLHA[chave] = c);
 }
-function trocasDaRoupa(corpo) {
+// nu: o jogador sem a peça fica com a pele à mostra (sem camisa, descalço, sem mochila nas costas)
+function trocasDaRoupa(corpo, nu = false) {
   const t = {}, it = s => corpo.eq[s] && ITENS[corpo.eq[s].id];
-  if (it('tronco')) t.camisa = [it('tronco').cor, 1];
-  if (it('pernas')) { const c = it('pernas').cor; Object.assign(t, { camo1: [c, 1], camo2: [c, 1.12], camo3: [c, 0.8], camo4: [c, 0.92] }); }
-  if (it('pes')) t.bota = [it('pes').cor, 1];
+  if (it('tronco')) t.camisa = [it('tronco').cor, 1]; else if (nu) t.camisa = ['=pele', 1];
+  if (it('pernas')) { const c = it('pernas').cor; Object.assign(t, { camo1: [c, 1], camo2: [c, 1.12], camo3: [c, 0.8], camo4: [c, 0.92] }); if (it('pernas').curta) t._curta = 1; }
+  else if (nu) { const c = '#8a7656'; Object.assign(t, { camo1: [c, 1], camo2: [c, 1.12], camo3: [c, 0.8], camo4: [c, 0.92], _curta: 1 }); }
+  if (it('pes')) t.bota = [it('pes').cor, 1]; else if (nu) Object.assign(t, { bota: ['=pele', 1], sola: ['=pele', 1], cadarco: ['=pele', 1] });
+  if (nu && !corpo.eq.mochila) t._sem = 1;
   return t;
+}
+// tira a mochila desenhada nas costas (o que fica por cima do corpo vira pele; o que sobra para fora some)
+// e encurta a calça em trapo (abaixo do joelho vira perna)
+function semMochilaECurta(d, W, H, F, pal, sem, curta, calcaNova, mapa) {
+  const k = c => (c[0] << 16) | (c[1] << 8) | c[2], ton = m => (pal[m] || []).map(cor);
+  const MOCH = ['mochila', 'lona', 'rolo', 'cantil', 'tampa'], ALCA = ['couro', 'metal'];
+  const varia = c => [c, ...[0.62, 0.42].map(e => c.map(v => Math.floor(v * e)))];
+  const mochila = new Set(), alca = new Set(), corpo = new Set();
+  for (const m of Object.keys(pal)) for (const c0 of ton(m)) for (const c of varia(c0)) {
+    const n = mapa.get(k(c)), kk = n ? k(n) : k(c);
+    if (MOCH.includes(m)) mochila.add(kk); else { corpo.add(kk); if (ALCA.includes(m)) alca.add(kk); }
+  }
+  const pele = ton('pele'), joelho = F.oy - 44, cintura = F.oy - 74, px = i => (d[i] << 16) | (d[i + 1] << 8) | d[i + 2];
+  const tira = new Uint8Array(W * H), fila = [];   // 1: era mochila e sumiu
+  if (sem) for (let y = 0; y < H; y++) {
+    const fy = y % F.fh, ehMoch = kk => mochila.has(kk) || (fy < cintura && alca.has(kk));
+    for (let x0 = 0; x0 < W; x0 += F.fw) {
+      let l = -1, r = -1, tem = false;   // o corpo nesta linha (sem contorno nem mochila)
+      for (let x = x0, i = (y * W + x0) * 4; x < x0 + F.fw; x++, i += 4) {
+        if (!d[i + 3]) continue;
+        const kk = px(i);
+        if (ehMoch(kk)) tem = true; else if (corpo.has(kk)) { if (l < 0) l = x; r = x; }
+      }
+      if (!tem) continue;
+      for (let x = x0, i = (y * W + x0) * 4; x < x0 + F.fw; x++, i += 4) {
+        if (!d[i + 3] || !ehMoch(px(i))) continue;
+        if (x > l && x < r) { const c = x - l < 3 || r - x < 3 ? pele[1] : pele[2]; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; }   // por cima das costas: pele
+        else { d[i + 3] = 0; tira[y * W + x] = 1; fila.push(y * W + x); }
+      }
+    }
+  }
+  // o contorno que era da mochila fica solto no ar: some
+  for (let n = 0; n < fila.length; n++) {
+    const p0 = fila[n], y0 = p0 / W | 0, x0 = p0 % W;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const x = x0 + dx, y = y0 + dy; if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) continue;
+      const q = y * W + x, i = q * 4; if (tira[q] || !d[i + 3] || corpo.has(px(i))) continue;
+      let toca = false;
+      for (let ey = -1; ey <= 1 && !toca; ey++) for (let ex = -1; ex <= 1; ex++) { const j = ((y + ey) * W + x + ex) * 4; if (!tira[(y + ey) * W + x + ex] && d[j + 3] && corpo.has(px(j))) { toca = true; break; } }
+      if (!toca && n < 400000) { d[i + 3] = 0; tira[q] = 1; fila.push(q); }
+    }
+  }
+  if (curta) for (let y = 0; y < H; y++) {
+    const fy = y % F.fh; if (fy < joelho || fy >= F.oy - 8) continue;
+    for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 4; if (!d[i + 3] || !calcaNova.has(px(i))) continue;
+      const lum = (d[i] + d[i + 1] + d[i + 2]) / 3, c = lum < 60 ? pele[0] : lum < 90 ? pele[1] : pele[2];
+      d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2];
+    }
+  }
 }
 
 // ---------- tela e zoom (níveis inteiros, como no jogo principal) ----------
@@ -158,7 +229,7 @@ function lutador(nome, folha, x, y, extra = {}) {
     equil: 1, equilMax: 1, estado: 'livre', acao: null, bloqueando: false, blT: 0, ifr: 0, caido: false, oculto: false, aberto: 0,
     corpo: null, ...extra };
 }
-const eu = lutador('eu', 'andarilho', 0, 0, { raca: 'humano', agachado: false, cansado: false, need: { fome: 0, sede: 0, sono: 0 }, corpo: novoCorpo(), alvoMouse: null, quer: null, trava: null, buffer: null });
+const eu = lutador('eu', 'andarilho', 0, 0, { raca: 'humano', agachado: false, cansado: false, need: { fome: 0, sede: 0, sono: 0 }, corpo: novoPreso(), alvoMouse: null, quer: null, trava: null, buffer: null });
 // ---------- as raças: humanos e Escamados (gente-lagarto do sal) ----------
 const RACAS = {
   humano: { nome: 'Humano', folha: 'andarilho', desc: 'Gente do deserto. Dorme menos e aguenta melhor as noites frias.', sede: 1, sono: 0.85, folNoite: 1 },
@@ -278,7 +349,7 @@ const OPC = Object.assign({ calor: true, tremor: true, vibrar: true, fps: false,
 const guardaOpc = () => localStorage.setItem('rahal-mvp-opcoes', JSON.stringify(OPC));
 $('fps').classList.toggle('on', OPC.fps);
 
-function abasteceLojas() { for (const [k, l] of Object.entries(LOJAS)) G.lojas[k] = novaLoja(l.nome, l.vende, l.especial); }
+function abasteceLojas() { for (const [k, l] of Object.entries(LOJAS)) G.lojas[k] = novaLoja(l.nome, l.vende, l.especial, l.ilegal); }
 function novoJogo(rc = 'humano') {
   G.lore = { ...LORE_INICIO };
   if (typeof FERAS !== 'undefined') for (const f of FERAS) Object.assign(f, { morto: false, caido: false, vida: 1, sangra: 0, x: f.casa.x, y: f.casa.y, ia: 'ronda', estado: 'livre', acao: null, st: {}, ...(f === CAO ? { dono: false, confia: 0, modo: 'segue' } : {}) });
@@ -286,10 +357,11 @@ function novoJogo(rc = 'humano') {
   for (const f of (M.fogos || []).filter(f => f.feita)) apagaFogueira(f);
   G.monta = null;
   Object.assign(eu, { x: LUGAR.poco.x + 40, y: LUGAR.poco.y + 150, vx: 0, vy: 0, ang: Math.PI, dir: 4, vida: 1, sangra: 0, fol: 1, equil: 1, estado: 'livre', acao: null, caido: false, agachado: false,
-    need: { fome: 0.2, sede: 0.15, sono: 0.1 }, corpo: novoCorpo(), trava: null, buffer: null });
+    need: { fome: 0.2, sede: 0.15, sono: 0.1 }, corpo: novoPreso(), trava: null, buffer: null });
   Object.assign(G, { min: 7 * 60, dia: 1, amanheceu: 1, q: { cantil: 0, ferr: 0, eng: 0, chefe: 0 }, tentEng: 0, esteiraGratis: false, caixaPega: false,
     conversa: { zuleica: 0, celeste: 0, armeiro: 0, joca: 0 }, rodada: -1, avisou: {}, sangue: [], flechas: [], noChao: [], visto: new Uint8Array(GW * GH), espaco: 0, lendas: {}, lento: 0, rep: { ferrugem: 0, moradores: 0, imperio: 0, bandidos: -0.2 }, merc: null, casa: null, bau: novaGrade(10, 8), repBandidos: 0, suspeita: false, presos: 0, proxProcurado: 0, treino: {} });
   eu.carrega = null; eu.sub = false; joca.sub = false; CAO.sub = false;
+  G.noChao.push({ id: 'bolsos', q: 1, x: LUGAR.poco.x - 230, y: LUGAR.poco.y + 250, it: novoItem('bolsos'), brilha: true });   // a mochila de quem não chegou ao poço
   for (const c of M.coisas) if (c.usa === 'tamareira') c.colheuDia = -1;
   eu.ferida = { cabeca: 0, tronco: 0, pernas: 0 }; eu.tala = false;
   escondePresa();
@@ -609,13 +681,15 @@ function cartaz(titulo, sub, foto) {
 // ferimentos do jogador por parte do corpo: perna faz mancar, tronco cansa, cabeça escurece a vista
 function machuca(parte, k) {
   const f = eu.ferida, antes = f[parte];
+  if (parte === 'pernas' && (antes < 0.15 || !f.lado)) f.lado = R() < 0.5 ? 'e' : 'd';   // qual perna: a esquerda ou a direita
   f[parte] = clamp(f[parte] + k, 0, 1);
-  if (antes < 0.4 && f[parte] >= 0.4) aviso({ pernas: 'A perna dói: você manca.', tronco: 'Costelas doendo: o fôlego custa a voltar.', cabeca: 'A pancada na cabeça escurece a vista.' }[parte], 3);
+  if (antes < 0.4 && f[parte] >= 0.4) aviso({ pernas: 'A perna ' + (f.lado === 'd' ? 'direita' : 'esquerda') + ' dói: você manca.', tronco: 'Costelas doendo: o fôlego custa a voltar.', cabeca: 'A pancada na cabeça escurece a vista.' }[parte], 3);
 }
 function anel(x, y, cor, raio = 60, v = 0.35) { G.aneis.push({ x, y, cor, raio, v, t: 0 }); }
 function chuta(x, y) { if (!OPC.tremor) return; G.kick.x = clamp(G.kick.x + x, -14, 14); G.kick.y = clamp(G.kick.y + y, -10, 10); }
 function faisca(x, y, c, n) { for (let i = 0; i < n; i++) G.faiscas.push({ x, y, vx: entre(-160, 160), vy: entre(-160, 80), t: 0, v: entre(0.12, 0.28), c }); }
 function derruba(o, por) {
+  if (o.cravadas) { largaChao('flecha', o.cravadas, null, o.x + entre(-20, 20), o.y + 14); o.cravadas = 0; }
   if (o.fera) return caiFera(o, por);
   o.vida = 0; o.caido = true; o.acao = null; o.estado = 'livre'; o.bloqueando = false; o.vx = o.vy = 0;
   if (o === eu) { som.desmaio(); comecaEvento('nocaute', { por: por && por.fera ? 'bicho' : por && por.inimigo ? 'bandido' : 'corpo' }); return; }
@@ -683,7 +757,7 @@ function passoTreino(dt) {
 // cada lutador, a cada passo: golpe, rolamento, dano, fôlego, equilíbrio e sangue
 function passoLutador(f, dt) {
   if (f.caido) return;
-  if (f.furtivo > 0) f.furtivo -= dt;
+  if (f.furtivo > 0) { f.furtivo -= dt; if (f.furtivoEm && Math.hypot(f.x - f.furtivoEm.x, f.y - f.furtivoEm.y) > 700) f.furtivo = 0; }   // fingiu de morto: só vale ali, enquanto se afasta
   passoEfeitos(f, dt);
   if (f.caido) return;
   if (f.st && f.st.gelo) dt *= 0.62;
@@ -789,10 +863,17 @@ function move(f, dt) {
   f.correndo = f.anda && v > 130;
   const antes = Math.floor(f.ph) % 8;
   if (f.anda) {
-    const p = PASSADA[f.dir] || { passo: 14, corre: 22 };
-    // perna machucada: um passo arrasta mais que o outro (manca no desenho, não só na velocidade)
-    const manca = f === eu && eu.ferida && eu.ferida.pernas > 0.4 && !f.correndo ? (antes < 4 ? 0.62 : 1.5) : 1;
-    f.ph += dt * Math.hypot(f.vx, f.vy) / (f.correndo ? p.corre : p.passo) * manca;
+    const T = PASSO_Q[f.dir] || PASSO_Q[0], pre = f.correndo ? 'corre' : 'passo';
+    // perna machucada: sai rápido de cima dela e se apoia mais tempo na boa (manca do lado certo)
+    const lado = f === eu && eu.ferida && eu.ferida.pernas > 0.4 && !f.correndo ? (eu.ferida.lado === 'd' ? 'pd' : 'pe') : null;
+    let falta = dt * Math.hypot(f.vx, f.vy);
+    if (f.fera) { const p = PASSADA[f.dir] || { passo: 14, corre: 22 }; f.ph += falta / (f.correndo ? p.corre : p.passo); falta = 0; }   // bicho: passo por igual
+    for (let n = 0; n < 4 && falta > 0; n++) {
+      const i = Math.floor(f.ph) % 8, fr = f.ph - Math.floor(f.ph);
+      const d = T[pre][i] * (lado ? (T[pre + 'Apoio'][i] === lado ? 1.9 : 0.62) : 1), resta = (1 - fr) * d;
+      if (falta < resta) { f.ph += falta / d; falta = 0; } else { f.ph = Math.floor(f.ph) + 1; falta -= resta; }
+    }
+    f.manca = lado && T[pre + 'Apoio'][Math.floor(f.ph) % 8] === lado ? 2 : 0;   // em cima da perna ruim, o corpo afunda
     const col = Math.floor(f.ph) % 8;
     if (col !== antes && !f.fera) for (const pe of ['pe', 'pd']) if (col === PISA[pe]) pisa(f, pe, col);
   }
@@ -1085,10 +1166,11 @@ function passoFlechas(dt) {
         if (f.dono === eu && o.inimigo) treina('arco', 0.06);
         recebe(o, f.dono, f.dano * (f.dono === eu ? 1 + tk('arco') * 0.012 : 1), false, { classe: 'arco', eq: 0.15, ef: f.ef }, f.vx / d, f.vy * 1.6 / d, true);
         f.vida = -1; f.acertou = 1;
+        if (f.dono === eu && R() < 0.65) o.cravadas = (o.cravadas || 0) + 1;   // a flecha fica cravada e cai junto quando ele cai
       }
     }
     if (!f.dono.inimigo) for (const c of CALANGOS) if (c.vivo && f.vida > 0 && Math.hypot(c.x - f.x, (c.y - f.y) * 1.6) < 18) { matouCalango(c, f.vx / 600, f.vy / 600); f.vida = -1; f.acertou = 1; }
-    if (f.vida <= 0 && !f.acertou && f.dono === eu && R() < 0.6) largaChao('flecha', 1, null, f.x, f.y);
+    if (f.vida <= 0 && !f.acertou && f.dono === eu && R() < 0.75) largaChao('flecha', 1, null, f.x, f.y);
   }
   G.flechas = G.flechas.filter(f => f.vida > 0);
 }
@@ -1264,7 +1346,7 @@ function passoFera(f, dt) {
   const vai = (x, y, vel) => { const dx = x - f.x, dy = y - f.y, dd = Math.hypot(dx, dy); if (dd < 10) { anda(f, 0, 0, dt); return true; } anda(f, dx / dd * vel, dy / dd * vel * 0.78, dt); return false; };
   let alvo = null;
   if (f.inimigo) {
-    if (f.ia !== 'luta' && !G.evento) {
+    if (f.ia !== 'luta' && !G.evento && !(eu.furtivo > 0)) {
       let vista = noite ? T.vistaNoite : T.vista;
       if (eu.agachado) vista *= 0.55 * (1 - tk('furtivo') * 0.012);
       if (eu.corpo.lampiaoAceso && escuridao() > 0.3) vista *= 1.4;
@@ -1386,7 +1468,10 @@ function passoPassantes(dt) {
 function passoMoradores(dt) {
   const aberto = hora() >= 6 && hora() < 20;
   { const n = cidadao('cobrador'), vem = G.dia % 3 === 2 && hora() >= 8 && hora() < 17;
-    if (n.oculto !== !vem) { n.oculto = !vem; if (G.fala && G.fala.quem === n.nome && !vem) fechaFala(); if (vem && Math.hypot(eu.x - n.x, eu.y - n.y) < 3000) aviso('Um sino toca no portal: o Cobrador do Dízimo chegou.', 3.5); } }
+    if (n.oculto !== !vem) { n.oculto = !vem; if (G.fala && G.fala.quem === n.nome && !vem) fechaFala(); if (vem && Math.hypot(eu.x - n.x, eu.y - n.y) < 3000) aviso('Um sino toca no portal: o Cobrador do Dízimo chegou.', 3.5); }
+    if (vem && !G.fala && !G.menu && !PN.aberto && G.q.olhouDia !== G.dia && Math.hypot(eu.x - n.x, eu.y - n.y) < 170 && contrabando().length) {   // passou perto com contrabando: metade das vezes ele para você
+      G.q.olhouDia = G.dia; if (R() < 0.5) revistaCobrador(n);
+    } }
   for (const n of cidadaos) if (n.horario) {
     const ab = hora() >= 6 && hora() < 21;
     if (n.oculto !== !ab) { n.oculto = !ab; if (G.fala && G.fala.quem === n.nome && !ab) fechaFala(); }
@@ -1550,6 +1635,7 @@ function usa(c) {
     const n = (b.boss === 'capataz' ? 16 : b.chefe ? 10 : b.cacado ? 7 : 4) + (R() * 3 | 0); corpo.cunhas += n;
     const achou = ['umas cunhas'];
     if (guarda(corpo.grade, 'trapos', 1) === 0) achou.push('trapos');
+    { const r = R(); if (r < 0.25 && guarda(corpo.grade, 'erva', 1 + (R() * 2 | 0)) === 0) achou.push('erva-de-sal (contrabando)'); else if (r > 0.85 && guarda(corpo.grade, 'polvora', 1) === 0) achou.push('um saco de pólvora (contrabando)'); }
     let arm = b.corpo.eq.arma1;
     if (b.cacado && qd(b.cacado) < 2) { G.q.quadro[b.cacado] = 2; if (guarda(corpo.grade, 'prova', 1) > 0) largaChao('prova', 1, null, b.x - 20, b.y + 10); achou.push('a prova para o Quadro: o lenço de ' + b.nome); }
     if (b.boss === 'capataz' && G.q.capataz < 2) { G.q.capataz = 2; achou.push('a chave das jaulas, presa no cinto'); }
@@ -1566,7 +1652,12 @@ function usa(c) {
     if (BANDIDOS[b.n].arma === 'arco') guarda(corpo.grade, 'flecha', 4 + (R() * 5 | 0));
     som.moeda(); aviso('Nos bolsos: ' + achou.join(', ') + '.');
   } else if (c.usa === 'chao') {
-    const ch = c.ref, sobra = ch.it ? guardaIt(corpo.grade, ch.it) : guarda(corpo.grade, ch.id, ch.q);
+    const ch = c.ref;
+    if (ch.it && ITENS[ch.id].tipo === 'mochila' && !corpo.eq.mochila && trocaMochila(corpo, ch.it)) {   // sem mochila: já veste nas costas
+      corpo.eq.mochila = ch.it; G.noChao.splice(G.noChao.indexOf(ch), 1); som.achou();
+      aviso(nomeIt(ch.it) + ' nas costas. Agora cabe bem mais coisa.', 3.5); return;
+    }
+    const sobra = ch.it ? guardaIt(corpo.grade, ch.it) : guarda(corpo.grade, ch.id, ch.q);
     if (sobra >= ch.q) { aviso('Não cabe na mochila.'); return; }
     ch.q = sobra; if (!ch.q) G.noChao.splice(G.noChao.indexOf(ch), 1);
     som.achou();
@@ -1581,6 +1672,7 @@ function catou(c) {
   else if (R() < 0.15) { guarda(corpo.grade, 'trapos'); extra.push('uns trapos'); }
   else if (R() < 0.12) { guarda(corpo.grade, 'flecha', 3); extra.push('umas flechas tortas'); }
   else if (R() < 0.08) { guarda(corpo.grade, 'tamaras'); extra.push('um saquinho de tâmaras'); }
+  else if (R() < 0.05) { if (guarda(corpo.grade, 'ferroArca') === 0) extra.push('um lingote com o selo da Arca (contrabando)'); }
   else if (R() < 0.05) { const it = sorteia('faca', 2); if (guardaIt(corpo.grade, it) === 0) extra.push('uma ' + nomeIt(it).toLowerCase() + ' enterrada'); }
   som.achou();
   aviso('No meio da ferrugem: ' + (n > 2 ? 'um bom punhado de sucata' : n > 1 ? 'dois pedaços de sucata' : 'um pedaço de sucata') + (extra.length ? ' e ' + extra.join(' e ') : '') + '.');
@@ -1822,8 +1914,21 @@ function fimDoContrato() {
   const m = merc();
   if (m && G.dia >= G.merc.ate) { dispensa(m, true); aviso('O contrato ' + (m.ela ? 'da ' : 'do ') + m.nome.split(/[ ,]/)[0] + ' acabou. ' + (m.ela ? 'Ela' : 'Ele') + ' voltou para o bar do Ponto Final.', 4.5); }
 }
+// o contrabando na mochila: o Cobrador do Império revista e toma (quem paga o Dízimo em dia passa sem revista)
+const contrabando = () => eu.corpo.grade.l.filter(e => ITENS[e.it.id].ilegal);
+function revistaCobrador(c, depois) {
+  const l = contrabando();
+  if (!l.length || G.rep.imperio >= 0.45 || G.q.revistaDia === G.dia) return false;
+  G.q.revistaDia = G.dia;
+  const nomes = [...new Set(l.map(e => nomeIt(e.it).toLowerCase()))].join(', ');
+  for (const e of l) eu.corpo.grade.l.splice(eu.corpo.grade.l.indexOf(e), 1);
+  som.nao(); mudaFama('imperio', -0.15);
+  abreFala(c.nome, ['Parado. Abre a mochila.', 'O que é isso aqui? ' + nomes[0].toUpperCase() + nomes.slice(1) + '. Contrabando, em terra da Arca.', 'Fica tudo comigo. E seu nome vai para o livro preto.'], depois);
+  return true;
+}
 function falaCobrador(c) {
   const corpo = eu.corpo, r = G.rep.imperio;
+  if (revistaCobrador(c, () => falaCobrador(c))) return;
   if (G.q.dizimoDia === G.dia) { abreFala(c.nome, [G.q.dizimoPago === G.dia ? 'Já está no livro. Siga em paz, sob a Arca.' : 'Seu nome já está no livro. Na coluna errada.']); return; }
   const taxa = r >= 0.45 ? 0.05 : r < -0.5 ? 0.2 : 0.1, n = Math.max(5, Math.round(corpo.cunhas * taxa));
   const lin = r < -0.5 ? ['Seu nome está no livro preto da Arca.', 'Hoje o Dízimo é dobrado. Para você.'] : r >= 0.45 ? ['Ah, o andarilho que paga em dia. A Arca lembra de quem lembra dela.', 'Para você, meio Dízimo.'] : !G.avisou.cobrador ? ['Em nome da Arca e do Almirante: o Dízimo.', 'Um décimo do que você carrega em cunhas. Quem paga bebe água limpa. Quem não paga, a Arca anota.'] : ['O Dízimo, andarilho.'];
@@ -2280,6 +2385,7 @@ const CONTROLES = '<table id="controles"><tr><th></th><th>Teclado e mouse</th><t
   '<tr><td>Arco: puxar e soltar</td><td>J ou K, segurando</td><td>A ou X, segurando</td></tr>' +
   '<tr><td>Bloquear (na hora certa apara)</td><td>L ou botão direito</td><td>RB</td></tr>' +
   '<tr><td>Travar a mira</td><td>Q ou botão do meio</td><td>R3</td></tr>' +
+  '<tr><td>Trocar a arma (mão e costas)</td><td>F</td><td>L3 (apertar o analógico esquerdo)</td></tr>' +
   '<tr><td>Agachar</td><td>Ctrl ou C</td><td>LB</td></tr>' +
   '<tr><td>Usar: catar, minerar, falar, furtar, carregar e largar um corpo</td><td>E ou clique</td><td>Y</td></tr>' +
   '<tr><td>Menu do personagem</td><td>Tab ou I</td><td>Select</td></tr>' +
@@ -2386,7 +2492,7 @@ function diarioHTML() {
 function desenhaRetrato(c, dir) {
   const rg = c.getContext('2d'); rg.imageSmoothingEnabled = false;
   rg.clearRect(0, 0, c.width, c.height);
-  const F = FOLHA[eu.folha], img = folhaComRoupa(eu.folha, trocasDaRoupa(eu.corpo));
+  const F = FOLHA[eu.folha], img = folhaComRoupa(eu.folha, trocasDaRoupa(eu.corpo, true));
   const id = armaId(eu.corpo), A2 = id && ARMA_IMG[id];
   const q = A2 ? (A2.col.bloqueio !== undefined ? 'bloqueio' : Object.keys(A2.col)[0]) : 'parado', col = F.col[q];
   rg.fillStyle = 'rgba(96,52,30,.3)'; rg.beginPath(); rg.ellipse(150, 222, 34, 9, 0, 0, 6.283); rg.fill();
@@ -2394,46 +2500,147 @@ function desenhaRetrato(c, dir) {
   if (A2) rg.drawImage(A2.img, A2.col[q] * A2.fw, dir * A2.fh, A2.fw, A2.fh, 150 - A2.ox, 222 - A2.oy, A2.fw, A2.fh);
   desenhaExtras(rg, eu.corpo, q, dir, 150, 222, !!A2);
 }
-function desenhaMapaEm(c, zoom = 1) {
-  const mg = c.getContext('2d'), k = c.width / MW * zoom;
-  const cx = zoom > 1 ? clamp(eu.x * k - c.width / 2, 0, MW * k - c.width) : 0, cy = zoom > 1 ? clamp(eu.y * k - c.height / 2, 0, MH * k - c.height) : 0;
-  mg.imageSmoothingEnabled = true;
-  mg.fillStyle = '#d8c49a'; mg.fillRect(0, 0, c.width, c.height);
-  mg.drawImage(M.mapa, -cx, -cy, MW * k, MH * k);
-  mg.fillStyle = '#d8c49a';
-  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (!G.visto[y * GW + x]) mg.fillRect(Math.floor(x * CEL * k - cx), Math.floor(y * CEL * k - cy), Math.ceil(CEL * k) + 1, Math.ceil(CEL * k) + 1);
-  mg.font = '600 ' + (11 + zoom * 2) + 'px "Cinzel", serif'; mg.textAlign = 'center';
-  for (const l of Object.values(LUGAR)) {
-    if (!G.visto[Math.floor(l.y / CEL) * GW + Math.floor(l.x / CEL)]) continue;
-    mg.fillStyle = '#4a2e1a'; mg.fillRect(l.x * k - cx - 3, l.y * k - cy - 3, 6, 6);
-    mg.fillStyle = '#2a1a0e'; mg.fillText(l.nome, l.x * k - cx, l.y * k - cy - 8);
+// ---------- o mapa (aba Mapa): pergaminho, névoa macia no que não foi visto, ícone em cada lugar achado ----------
+// tipo de cada lugar: a cor do medalhão e o desenho dentro
+const MAPA_TIPO = { poco: ['agua', 'poco'], cisterna: ['agua', 'gota'], oasis: ['agua', 'palma'], onibus: ['gente', 'onibus'], cidade: ['gente', 'muralha'],
+  vila: ['gente', 'casa'], acampamento: ['perigo', 'caveira'], ossada: ['perigo', 'ossos'], tuneis: ['perigo', 'arco'], ferrugem: ['gente', 'torre'],
+  pedreira: ['trabalho', 'picareta'], salina: ['trabalho', 'cristal'], estacao: ['trabalho', 'roda'] };
+const MAPA_COR = { agua: '#2e6a86', gente: '#7a4a26', perigo: '#8e2c20', trabalho: '#5a5648' };
+let PERGAMINHO = null, NEVOA = null;
+function pergaminho() {   // a textura do papel, feita uma vez
+  if (PERGAMINHO) return PERGAMINHO;
+  const c = document.createElement('canvas'); c.width = c.height = 256; const p = c.getContext('2d');
+  p.fillStyle = '#d9c597'; p.fillRect(0, 0, 256, 256);
+  let sd = 7; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 2600; i++) { const v = rr(); p.fillStyle = v < 0.5 ? 'rgba(120,88,48,' + (0.05 + rr() * 0.08) + ')' : 'rgba(255,244,214,' + (0.05 + rr() * 0.1) + ')'; p.fillRect(rr() * 256 | 0, rr() * 256 | 0, 1 + (rr() * 3 | 0), 1 + (rr() * 2 | 0)); }
+  for (let i = 0; i < 30; i++) { p.strokeStyle = 'rgba(110,80,44,.06)'; p.beginPath(); const y = rr() * 256; p.moveTo(0, y); p.bezierCurveTo(80, y + rr() * 20 - 10, 170, y + rr() * 20 - 10, 256, y); p.stroke(); }
+  return (PERGAMINHO = c);
+}
+function iconeMapa(mg, tipo, x, y, r) {
+  const [cat, des] = MAPA_TIPO[tipo] || ['gente', 'casa'];
+  mg.fillStyle = 'rgba(40,24,10,.35)'; mg.beginPath(); mg.arc(x + 1.5, y + 2, r + 2, 0, 6.283); mg.fill();
+  mg.fillStyle = '#2a1a0e'; mg.beginPath(); mg.arc(x, y, r + 2, 0, 6.283); mg.fill();
+  mg.fillStyle = '#e8d6a8'; mg.beginPath(); mg.arc(x, y, r + 0.8, 0, 6.283); mg.fill();
+  mg.fillStyle = MAPA_COR[cat]; mg.beginPath(); mg.arc(x, y, r - 0.6, 0, 6.283); mg.fill();
+  const k = r / 9; mg.save(); mg.translate(x, y); mg.scale(k, k);
+  mg.fillStyle = mg.strokeStyle = '#f4e8c8'; mg.lineWidth = 1.6; mg.lineCap = 'round'; mg.lineJoin = 'round';
+  const R = (a, b, w, h) => mg.fillRect(a, b, w, h), L = (...p) => { mg.beginPath(); mg.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) mg.lineTo(p[i], p[i + 1]); mg.stroke(); };
+  const C = (a, b, rr, f = true) => { mg.beginPath(); mg.arc(a, b, rr, 0, 6.283); f ? mg.fill() : mg.stroke(); };
+  if (des === 'poco') { mg.strokeRect(-4.5, -1, 9, 5); L(-5, -1, 0, -5, 5, -1); L(0, -5, 0, 1); }
+  else if (des === 'gota') { mg.beginPath(); mg.moveTo(0, -6); mg.quadraticCurveTo(5, 1, 0, 5); mg.quadraticCurveTo(-5, 1, 0, -6); mg.fill(); }
+  else if (des === 'palma') { L(0, 6, 0.5, -2); L(0.5, -2, -5, -1); L(0.5, -2, 5, -1); L(0.5, -2, -3, -5); L(0.5, -2, 4, -5); }
+  else if (des === 'onibus') { R(-6, -3, 12, 6); mg.fillStyle = MAPA_COR.gente; R(-4.5, -2, 2.5, 2); R(-1, -2, 2.5, 2); R(2.5, -2, 2.5, 2); mg.fillStyle = '#f4e8c8'; C(-3.5, 4, 1.4); C(3.5, 4, 1.4); }
+  else if (des === 'muralha') { R(-6, -1, 12, 6); R(-6, -4, 2.5, 3); R(-1.2, -4, 2.5, 3); R(3.5, -4, 2.5, 3); mg.fillStyle = MAPA_COR.gente; R(-1.3, 1.5, 2.6, 3.5); }
+  else if (des === 'casa') { mg.beginPath(); mg.moveTo(-6, 0); mg.lineTo(0, -6); mg.lineTo(6, 0); mg.fill(); R(-4.5, 0, 9, 5.5); mg.fillStyle = MAPA_COR.gente; R(-1, 2, 2.2, 3.5); }
+  else if (des === 'caveira') { C(0, -1.5, 4.6); R(-2.6, 2, 5.2, 3); mg.fillStyle = MAPA_COR.perigo; C(-1.8, -1.6, 1.2); C(1.8, -1.6, 1.2); R(-0.4, 2.2, 0.8, 2.4); }
+  else if (des === 'ossos') { mg.lineWidth = 2.2; L(-5, -5, 5, 5); L(5, -5, -5, 5); C(-5, -5, 1.6); C(5, 5, 1.6); C(5, -5, 1.6); C(-5, 5, 1.6); }
+  else if (des === 'arco') { mg.lineWidth = 2.2; mg.beginPath(); mg.arc(0, 1, 4.5, Math.PI, 0); mg.stroke(); L(-4.5, 1, -4.5, 5.5); L(4.5, 1, 4.5, 5.5); L(-6.5, 5.5, 6.5, 5.5); }
+  else if (des === 'torre') { R(-2.5, -3, 5, 9); R(-4, -6, 8, 3); mg.fillStyle = MAPA_COR.gente; R(-1, -1, 2, 2); }
+  else if (des === 'picareta') { mg.lineWidth = 2; L(-4, 5, 3, -2); mg.beginPath(); mg.moveTo(-3, -5); mg.quadraticCurveTo(3, -6, 6, 0); mg.stroke(); }
+  else if (des === 'cristal') { mg.beginPath(); mg.moveTo(-4, 5); mg.lineTo(-3, -2); mg.lineTo(-1, 5); mg.fill(); mg.beginPath(); mg.moveTo(-1, 5); mg.lineTo(1, -6); mg.lineTo(3, 5); mg.fill(); mg.beginPath(); mg.moveTo(3, 5); mg.lineTo(4.5, 0); mg.lineTo(6, 5); mg.fill(); }
+  else if (des === 'roda') { mg.lineWidth = 1.8; C(0, 0, 5, false); C(0, 0, 1.4); L(-5, 0, 5, 0); L(0, -5, 0, 5); L(-3.5, -3.5, 3.5, 3.5); L(3.5, -3.5, -3.5, 3.5); }
+  mg.restore();
+}
+// os lugares de dentro do Ponto Final: aparecem com o mapa mais perto
+const MAPA_CIDADE = { placa_armas: 'Forja do Bento', placa_utilidades: 'Seu Lauro', placa_roupas: 'Dona Íris', bar_frente: 'Bar A Última Gota', placa_casa: 'Casa da porta azul' };
+// nome no mapa, sem cobrir outro nome: tenta em cima, embaixo e dos lados (ocupados: os retângulos já usados)
+function rotuloLivre(mg, txt, x, y, r, tam, ocupados, opcional = false) {
+  mg.font = '600 ' + tam + 'px "Cinzel", serif';
+  const w = mg.measureText(txt).width + 6, h = tam + 4;
+  const tenta = [[x, y - r - 6], [x, y + r + tam + 4], [x + r + 4 + w / 2, y + tam / 2 - 1], [x - r - 4 - w / 2, y + tam / 2 - 1], [x + r + 2 + w / 2, y - r - 2], [x - r - 2 - w / 2, y - r - 2], [x + r + 2 + w / 2, y + r + tam + 2], [x - r - 2 - w / 2, y + r + tam + 2]];
+  for (const [tx, ty] of tenta) {
+    const q = [tx - w / 2, ty - tam, w, h];
+    if (!ocupados.some(o => q[0] < o[0] + o[2] && o[0] < q[0] + q[2] && q[1] < o[1] + o[3] && o[1] < q[1] + q[3])) { ocupados.push(q); rotuloMapa(mg, txt, tx, ty, tam); return; }
   }
+  if (!opcional) rotuloMapa(mg, txt, tenta[0][0], tenta[0][1], tam);   // sem lugar livre: um nome menor some, em vez de cobrir outro
+}
+function rotuloMapa(mg, txt, x, y, tam) {
+  mg.font = '600 ' + tam + 'px "Cinzel", serif'; mg.textAlign = 'center'; mg.textBaseline = 'alphabetic';
+  mg.lineWidth = 3.2; mg.strokeStyle = 'rgba(236,220,180,.92)'; mg.lineJoin = 'round'; mg.strokeText(txt, x, y);
+  mg.fillStyle = '#2a1a0e'; mg.fillText(txt, x, y);
+}
+function rosaDosVentos(mg, x, y, r) {
+  mg.save(); mg.translate(x, y);
+  mg.fillStyle = 'rgba(42,26,14,.18)'; mg.beginPath(); mg.arc(0, 0, r * 0.62, 0, 6.283); mg.fill();
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4, l = i % 2 ? r * 0.5 : r, w = i % 2 ? r * 0.1 : r * 0.16;
+    mg.save(); mg.rotate(a);
+    mg.fillStyle = '#3a2412'; mg.beginPath(); mg.moveTo(0, -l); mg.lineTo(w, 0); mg.lineTo(0, 0); mg.fill();
+    mg.fillStyle = '#b89a62'; mg.beginPath(); mg.moveTo(0, -l); mg.lineTo(-w, 0); mg.lineTo(0, 0); mg.fill();
+    mg.restore();
+  }
+  rotuloMapa(mg, 'N', 0, -r - 4, 12);
+  mg.restore();
+}
+function desenhaMapaEm(c, zoom = 1) {
+  const W = c.width, H = c.height, pad = 26, mg = c.getContext('2d'), k = Math.min((W - 2 * pad) / MW, (H - 2 * pad) / MH) * zoom;
+  // longe: o mapa inteiro no meio do papel, com margem; perto: segue você
+  const cx = zoom > 1 ? clamp(eu.x * k - W / 2, -pad, MW * k - W + pad) : (MW * k - W) / 2, cy = zoom > 1 ? clamp(eu.y * k - H / 2, -pad, MH * k - H + pad) : (MH * k - H) / 2;
+  mg.imageSmoothingEnabled = true;
+  mg.fillStyle = mg.createPattern(pergaminho(), 'repeat'); mg.fillRect(0, 0, W, H);
+  // o chão, puxado para a cor de tinta velha e misturado ao papel
+  mg.globalAlpha = 0.82; mg.filter = 'sepia(.45) saturate(.8) contrast(1.08)';
+  mg.drawImage(M.mapa, -cx, -cy, MW * k, MH * k);
+  mg.filter = 'none'; mg.globalAlpha = 1;
+  if (!eu.sub) { const [a0, b0, a1, b1] = TUNEL.box; mg.fillStyle = mg.createPattern(pergaminho(), 'repeat'); mg.fillRect(a0 * k - cx - 4, b0 * k - cy - 4, (a1 - a0) * k + 8, (b1 - b0) * k + 8); }   // os túneis ficam embaixo da terra
+  // a névoa: o que nunca foi visto volta a ser papel em branco, com a borda macia
+  if (!NEVOA) { NEVOA = document.createElement('canvas'); NEVOA.width = GW; NEVOA.height = GH; }
+  const nv = NEVOA.getContext('2d'), im = nv.createImageData(GW, GH);
+  for (let i = 0; i < GW * GH; i++) { im.data[i * 4] = 217; im.data[i * 4 + 1] = 197; im.data[i * 4 + 2] = 151; im.data[i * 4 + 3] = G.visto[i] ? 0 : 255; }
+  nv.putImageData(im, 0, 0);
+  mg.drawImage(NEVOA, -cx, -cy, MW * k, MH * k);
+  mg.globalAlpha = 0.55; mg.fillStyle = mg.createPattern(pergaminho(), 'repeat');
+  mg.globalCompositeOperation = 'source-atop'; mg.fillRect(0, 0, W, H); mg.globalCompositeOperation = 'source-over'; mg.globalAlpha = 1;
+  const visto = (x, y) => G.visto[Math.floor(y / CEL) * GW + Math.floor(x / CEL)];
   // veios já vistos (para planejar a mineração): ferro cor de ferrugem, cobre verde, sal branco; vazio fica oco
   for (const v of M.veios) {
-    if (!G.visto[Math.floor(v.y / CEL) * GW + Math.floor(v.x / CEL)]) continue;
+    if (!visto(v.x, v.y)) continue;
     const vx = v.x * k - cx, vy = v.y * k - cy, cor = { ferro: '#8a3e24', cobre: '#3e8a6a', sal: '#f4f0e6' }[v.min];
-    mg.fillStyle = '#2a1a0e'; mg.beginPath(); mg.arc(vx, vy, 4.5, 0, 6.283); mg.fill();
-    mg.fillStyle = v.carga > 0 ? cor : '#a89878'; mg.beginPath(); mg.arc(vx, vy, 3.2, 0, 6.283); mg.fill();
+    mg.fillStyle = '#2a1a0e'; mg.beginPath(); mg.moveTo(vx, vy - 5); mg.lineTo(vx + 4.5, vy); mg.lineTo(vx, vy + 5); mg.lineTo(vx - 4.5, vy); mg.fill();
+    mg.fillStyle = v.carga > 0 ? cor : '#a89878'; mg.beginPath(); mg.moveTo(vx, vy - 3.4); mg.lineTo(vx + 3, vy); mg.lineTo(vx, vy + 3.4); mg.lineTo(vx - 3, vy); mg.fill();
+  }
+  // os lugares achados: medalhão com o desenho do tipo e o nome com fundo claro
+  const r = 7 + Math.min(zoom, 4) * 1.2, ocupados = [];
+  const lugares = Object.entries(LUGAR).filter(([id, l]) => visto(l.x, l.y) && !(id === 'tuneis' && !eu.sub));
+  for (const [, l] of lugares) { const x = l.x * k - cx, y = l.y * k - cy; ocupados.push([x - r - 2, y - r - 2, 2 * r + 4, 2 * r + 4]); }
+  for (const [id, l] of lugares) {
+    const x = l.x * k - cx, y = l.y * k - cy; if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue;
+    iconeMapa(mg, id, x, y, r);
+    rotuloLivre(mg, l.nome, x, y, r, 11 + Math.min(zoom, 4), ocupados);
+  }
+  if (zoom >= 4) for (const co of M.coisas) {   // perto: as lojas, o bar e a casa do Ponto Final
+    const nome = MAPA_CIDADE[co.nome]; if (!nome || !visto(co.x, co.y)) continue;
+    const x = co.x * k - cx, y = co.y * k - cy; if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue;
+    mg.fillStyle = '#2a1a0e'; mg.fillRect(x - 4, y - 4, 8, 8); mg.fillStyle = co.nome === 'placa_casa' ? '#3c6ec0' : '#c8964e'; mg.fillRect(x - 2.5, y - 2.5, 5, 5);
+    rotuloLivre(mg, nome, x, y, 4, zoom >= 8 ? 13 : 11, ocupados, zoom < 8);
   }
   // o Joca, se estiver solto
   if (!joca.preso) {
     const jx = joca.x * k - cx, jy = joca.y * k - cy;
     mg.fillStyle = '#2a1a0e'; mg.beginPath(); mg.arc(jx, jy, 6, 0, 6.283); mg.fill();
     mg.fillStyle = '#d88a3a'; mg.beginPath(); mg.arc(jx, jy, 4.5, 0, 6.283); mg.fill();
-    if (joca.modo === 'espera') { mg.fillStyle = '#2a1a0e'; mg.fillText('Joca', jx, jy - 9); }
+    if (joca.modo === 'espera') rotuloMapa(mg, 'Joca', jx, jy - 9, 11);
   }
   if (CAO.dono) {   // o Biscoito
     const bx = CAO.x * k - cx, by = CAO.y * k - cy;
     mg.fillStyle = '#2a1a0e'; mg.beginPath(); mg.arc(bx, by, 4.5, 0, 6.283); mg.fill();
     mg.fillStyle = '#e0b070'; mg.beginPath(); mg.arc(bx, by, 3.2, 0, 6.283); mg.fill();
   }
-  const px = eu.x * k - cx, py = eu.y * k - cy;
-  mg.fillStyle = '#b02a1a'; mg.beginPath(); mg.arc(px, py, 5, 0, 6.283); mg.fill();
-  mg.strokeStyle = '#b02a1a'; mg.lineWidth = 2; mg.beginPath(); mg.moveTo(px, py); mg.lineTo(px + Math.sin(eu.ang) * 13, py + Math.cos(eu.ang) * 13 / 1.6); mg.stroke();
+  // você: uma seta vermelha que aponta para onde olha
+  const px = eu.x * k - cx, py = eu.y * k - cy, a = Math.atan2(Math.cos(eu.ang) / 1.6, Math.sin(eu.ang));
+  mg.save(); mg.translate(px, py); mg.rotate(a);
+  mg.fillStyle = '#2a1a0e'; mg.beginPath(); mg.moveTo(11, 0); mg.lineTo(-7, -7.5); mg.lineTo(-3, 0); mg.lineTo(-7, 7.5); mg.closePath(); mg.fill();
+  mg.fillStyle = '#c0301c'; mg.beginPath(); mg.moveTo(8, 0); mg.lineTo(-5, -5.2); mg.lineTo(-2, 0); mg.lineTo(-5, 5.2); mg.closePath(); mg.fill();
+  mg.restore();
+  // moldura: vinheta, filete duplo e a rosa dos ventos
+  const vg = mg.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.42, W / 2, H / 2, Math.max(W, H) * 0.72);
+  vg.addColorStop(0, 'rgba(90,56,24,0)'); vg.addColorStop(1, 'rgba(90,56,24,.38)'); mg.fillStyle = vg; mg.fillRect(0, 0, W, H);
+  mg.strokeStyle = '#3a2412'; mg.lineWidth = 2; mg.strokeRect(6, 6, W - 12, H - 12); mg.lineWidth = 1; mg.strokeRect(11, 11, W - 22, H - 22);
+  rosaDosVentos(mg, W - 52, H - 58, 30);
 }
 const ctxPainel = {
   get corpo() { return eu.corpo; }, eu, aviso: t => aviso(t, 2), som: n => som[n] && som[n](),
-  mudouRoupa: () => {}, largaChao: (id, q, it) => largaChao(id, q, it), fama: () => fama(), famaSimbolos: () => GRUPOS.map(g => urlSimbolo(g[2])), rep: () => GRUPOS.map(g => G.rep[g[0]]), raca: () => raca(), retrato: () => 'arte/retratos/jogador_' + eu.raca + '.jpg?v=43',
+  mudouRoupa: () => {}, largaChao: (id, q, it) => largaChao(id, q, it), fama: () => fama(), famaSimbolos: () => GRUPOS.map(g => urlSimbolo(g[2])), rep: () => GRUPOS.map(g => G.rep[g[0]]), raca: () => raca(), retrato: () => 'arte/retratos/jogador_' + eu.raca + '.jpg?v=44',
   companheiro: () => joca.preso ? '' : 'Joca, ' + (joca.caido ? 'desacordado' : joca.vida > 0.9 ? 'inteiro' : joca.vida > 0.5 ? 'machucado' : 'muito ferido') +
     (joca.modo === 'espera' ? ', esperando onde você deixou' : ', andando com você') + ' · ' + (joca.corpo.eq.arma1 ? nomeIt(joca.corpo.eq.arma1).toLowerCase() : 'de mãos vazias'),
   usaItem: e => usaItem(e), diarioHTML, mundoHTML, mundoN: () => paginasAbertas().length, controlesHTML: () => CONTROLES, desenhaRetrato, desenhaMapa: desenhaMapaEm,
@@ -2580,7 +2787,7 @@ function carregaEspaco(n) {
   $('inicio').classList.remove('on'); aviso('Jogo carregado.', 2);
 }
 function escolheRaca() {
-  const fig = Object.entries(RACAS).map(([k, r], i) => `<figure data-i="${i}"${i ? '' : ' class="sel"'}><img src="arte/retratos/jogador_${k}.jpg?v=43" alt=""><figcaption>${r.nome}</figcaption></figure>`).join('');
+  const fig = Object.entries(RACAS).map(([k, r], i) => `<figure data-i="${i}"${i ? '' : ' class="sel"'}><img src="arte/retratos/jogador_${k}.jpg?v=44" alt=""><figcaption>${r.nome}</figcaption></figure>`).join('');
   abreMenu({ titulo: 'Quem é você?', aoVoltar: telaInicio, html: `<div class="racaEscolha">${fig}</div>`,
     aoMarcar: i => document.querySelectorAll('.racaEscolha figure').forEach(f => f.classList.toggle('sel', +f.dataset.i === i)), opcoes: [
     ...Object.entries(RACAS).map(([k, r]) => ({ txt: r.nome, info: r.desc, f: () => {
@@ -2625,7 +2832,7 @@ function comecaAbertura(fim) {
 function quadroSeguinte() {
   const a = G.ab; a.i++; a.t = 0; a.espera = 0.35;
   if (a.i >= ABERTURA.length) { fimAbertura(); return; }
-  const q = ABERTURA[a.i], im = q.pagina ? imagemDe(PAGINA[q.pagina], eu.raca) : { url: 'arte/menu/fundo_menu.jpg?v=43', inteira: true };
+  const q = ABERTURA[a.i], im = q.pagina ? imagemDe(PAGINA[q.pagina], eu.raca) : { url: 'arte/menu/fundo_menu.jpg?v=44', inteira: true };
   const el = $('abQuadro'); el.classList.remove('on'); el.setAttribute('style', estiloImagem(im)); void el.offsetWidth; el.classList.add('on');
   a.dura = q.dura || 9.5;
   $('abTexto').innerHTML = q.linhas.map((l, k) => `<p style="animation-delay:${0.6 + k * 1.6}s">${l}</p>`).join('');
@@ -2690,7 +2897,7 @@ function eventoPasso(dt) {
       const ate = hora() >= 18 || hora() < 5 ? (360 - G.min + 1440) % 1440 : 360;
       passaTempo(ate);
       n.sono = 0; n.fome = clamp(n.fome + 0.18, 0, 0.92); n.sede = clamp(n.sede + 0.22, 0, 0.92);
-      for (const k in eu.ferida) eu.ferida[k] *= ev.casa ? 0.15 : ev.seguro ? 0.3 : 0.55;
+      for (const k of ['cabeca', 'tronco', 'pernas']) eu.ferida[k] *= ev.casa ? 0.15 : ev.seguro ? 0.3 : 0.55;
       eu.vida = Math.min(1, eu.vida + (ev.casa ? 0.7 : 0.45)); eu.sangra *= 0.3;
       const roubo = !ev.seguro && bandidos.some(b => !b.caido) && Math.hypot(eu.x - AC.x, eu.y - AC.y) < 1800 && R() < 0.55 && corpo.cunhas > 0;
       if (roubo) { const perde = Math.ceil(corpo.cunhas / 2); corpo.cunhas -= perde; msg = 'Você acorda com a mochila aberta. Levaram metade das cunhas.'; }
@@ -2698,31 +2905,26 @@ function eventoPasso(dt) {
       if (G.espaco) SAVE.grava(G.espaco, dadosSave());
       som.dormir();
     } else if (ev.tipo === 'desmaio') {
-      eu.sub = false; passaTempo(180); n.sede = 0.1; eu.vida = Math.max(0.3, eu.vida);
-      eu.x = LUGAR.poco.x + 40; eu.y = LUGAR.poco.y + 150;
-      msg = 'Alguém te arrastou até o poço. Você acorda com a boca molhada.';
+      passaTempo(180); n.sede = 0.55; eu.vida = Math.max(0.3, eu.vida);   // acorda no mesmo lugar
+      msg = 'Você acorda horas depois, no mesmo lugar, com a boca rachada. Alguém que passou deixou um gole na sua boca. Ache água logo.';
     } else if (ev.tipo === 'nocaute') {
-      const noTunel = eu.sub, longeDoBando = Math.hypot(eu.x - AC.x, eu.y - AC.y) > 3000; eu.sub = false;
+      // fingir de morto: você fica no chão até o perigo ir embora e acorda no mesmo lugar (sem ser levado para longe)
+      const noTunel = eu.sub;
       passaTempo(240);
-      eu.caido = false; eu.vida = 0.3; eu.sangra = 0; eu.agachado = false; eu.fol = 1;
+      eu.caido = false; eu.vida = 0.3; eu.sangra = 0; eu.agachado = false; eu.fol = 1; eu.furtivo = 30; eu.furtivoEm = { x: eu.x, y: eu.y };
       if (ev.por === 'bandido') {
         const levou = corpo.cunhas; corpo.cunhas = 0;
         for (const id of ['pao', 'carne', 'tamaras']) tira(corpo.grade, id, 99);
-        if (noTunel) { eu.x = TUNEL.boca.x; eu.y = TUNEL.boca.y + 90; }
-        else if (longeDoBando) { eu.x += entre(-80, 80); eu.y += 120; }
-        else [eu.x, eu.y] = estica(3300, 1310);
-        msg = noTunel ? (levou ? 'Você acorda na areia, na boca do túnel. As Correntes levaram as cunhas e a comida, e te largaram ali como aviso.' : 'Você acorda na boca do túnel. As Correntes te largaram ali como aviso.') :
-          levou ? 'Você acorda na trilha, sem as cunhas e sem comida. Levaram tudo o que dava.' : 'Você acorda na trilha. Não tinha nada para levarem, só o orgulho.';
+        msg = (noTunel ? 'Você se fingiu de morto no chão do túnel. ' : 'Você se fingiu de morto. ') + (levou ? 'Reviraram seus bolsos, levaram as cunhas e a comida e foram embora rindo. Saia daí antes que voltem.' : 'Reviraram seus bolsos, não acharam nada e foram embora. Saia daí antes que voltem.');
         for (const b of bandidos) if (!b.caido) { b.ia = 'volta'; b.vida = 1; }
         if (!joca.preso) { Object.assign(joca, { x: eu.x - 60, y: eu.y + 20, caido: false, vida: 0.4, estado: 'livre', acao: null }); }
       } else if (ev.por === 'bicho') {   // derrubado por bicho: alguém te arrastou até o lugar com gente mais perto
-        const perto = [[LUGAR.poco, 'no poço'], [LUGAR.cidade, 'no Ponto Final'], [LUGAR.onibus, 'no Posto 7']].sort((a, b) => Math.hypot(a[0].x - eu.x, a[0].y - eu.y) - Math.hypot(b[0].x - eu.x, b[0].y - eu.y))[0];
         for (const f of FERAS) if (f.inimigo && !f.caido) { f.ia = 'volta'; f.x = f.casa.x; f.y = f.casa.y; }
-        eu.x = perto[0].x + 40; eu.y = perto[0].y + 150; eu.ferida.pernas = Math.max(eu.ferida.pernas, 0.3);
+        eu.ferida.pernas = Math.max(eu.ferida.pernas, 0.3); eu.ferida.lado = eu.ferida.lado || (R() < 0.5 ? 'e' : 'd');
         if (!joca.preso) Object.assign(joca, { x: eu.x - 60, y: eu.y + 20, caido: false, vida: Math.max(joca.vida, 0.4), estado: 'livre', acao: null });
         if (CAO.dono && CAO.modo !== 'fica') Object.assign(CAO, { x: eu.x + 50, y: eu.y + 30, caido: false, vida: Math.max(CAO.vida, 0.4), estado: 'livre', acao: null });
-        msg = 'Você acorda ' + perto[1] + ', mordido e cheio de areia. Alguém te arrastou para longe dos bichos.';
-      } else { eu.x = LUGAR.poco.x + 40; eu.y = LUGAR.poco.y + 150; msg = 'Você acorda no poço, fraco. Alguém te achou a tempo.'; }
+        msg = 'Você ficou imóvel, sem respirar. O bicho cheirou, perdeu o interesse e voltou para a toca. Você acorda mordido e cheio de areia, no mesmo lugar.';
+      } else msg = 'Você apaga ali mesmo e acorda horas depois, fraco, no mesmo lugar.';
     }
     cam.x = eu.x - VW / 2; cam.y = eu.y - VH / 2;
     $('escuro').classList.remove('on');
@@ -2759,6 +2961,14 @@ function amanhecer(dia = G.dia) {
 }
 
 // ---------- jogador ----------
+// troca a arma da mão pela segunda arma (a das costas) com um botão
+function trocaArma() {
+  const c = eu.corpo;
+  if (eu.estado !== 'livre' || eu.puxando) return;
+  if (!c.eq.arma2) { som.nao(); aviso(c.eq.arma1 ? 'Sem segunda arma nas costas. Ponha uma no lugar "Segunda arma" da mochila.' : 'Nenhuma arma para trocar.', 2.5); return; }
+  [c.eq.arma1, c.eq.arma2] = [c.eq.arma2, c.eq.arma1];
+  som.menu(); aviso('Na mão: ' + nomeIt(c.eq.arma1).toLowerCase() + '.', 1.5);
+}
 function alvoMaisPerto() {
   let melhor = null, md = 1e9;
   for (const b of bandidos) {
@@ -2793,6 +3003,7 @@ function passoJogador(dt) {
   passoLutador(eu, dt);
   if (eu.caido || G.evento) return;
   if (eu.trava && (eu.trava.caido || dist(eu, eu.trava) > 720)) eu.trava = null;
+  if (A.trocaArma()) trocaArma();
   if (A.trava()) { eu.trava = eu.trava ? null : alvoMaisPerto(); if (!eu.trava) aviso('Mira solta.', 1); som.menu(); }
   let mx = A.movX(), my = A.movY();
   // mouse: clique num inimigo golpeia; clique em algo usável vai até lá; senão anda até o ponto
@@ -3016,7 +3227,7 @@ function efeitos(dt) {
   for (const m of M.MONTES) if (m.vazioDia < 0 && claro) { m.brilho -= dt; if (m.brilho < 0) { m.brilho = entre(1.5, 4); G.brilhos.push({ x: m.x + entre(-30, 30), y: m.y - entre(20, 50), t: 0, v: 0.5 }); } }
   for (const a of G.areiaVento) { a.x += a.v * dt; a.y += a.v * 0.12 * dt; if (a.x > 2000) { a.x -= 2000; a.y = R() * 1200; } if (a.y > 1200) a.y -= 1200; }
   G.tremor = Math.max(0, (G.tremor || 0) - dt);
-  for (const k in eu.ferida) eu.ferida[k] = Math.max(0, eu.ferida[k] - dt * (eu.tala && k === 'pernas' ? 0.004 : 0.0009));
+  for (const k of ['cabeca', 'tronco', 'pernas']) eu.ferida[k] = Math.max(0, eu.ferida[k] - dt * (eu.tala && k === 'pernas' ? 0.004 : 0.0009));
   if (eu.tala && eu.ferida.pernas <= 0.05) eu.tala = false;
   const mola = Math.pow(0.0004, dt); G.kick.x *= mola; G.kick.y *= mola;
   const df = Math.min(...M.fogos.map(f => Math.hypot(eu.x - f.x, eu.y - f.y)));
@@ -3052,9 +3263,27 @@ function solAgora() {
   const ph = Math.PI * (h - 6) / 12, e = Math.sin(ph), L = clamp(0.42 / Math.max(e, 0.12), 0.35, 2.6);
   return { sx: -Math.cos(ph) * L, sy: -0.3 * L, a: 0.34 * clamp((e - 0.04) * 5, 0, 1) };
 }
-function sombraLonga(S, img, sx, sy, w, h, x, y, ox, oy) {
-  g.save(); g.globalAlpha = S.a; g.translate(Math.round(x), Math.round(y)); g.transform(1, 0, -S.sx, -S.sy, 0, 0);
+function sombraLonga(S, img, sx, sy, w, h, x, y, ox, oy, f = 1) {   // f encurta: casa vista de cima tem telhado, não só altura
+  g.save(); g.globalAlpha = S.a; g.translate(Math.round(x), Math.round(y)); g.transform(1, 0, -S.sx * f, -S.sy * f, 0, 0);
   g.drawImage(silhueta(img, sx, sy, w, h), -ox, -oy); g.restore();
+}
+// a largura do pé de uma peça (só o que encosta no chão), para a sombra de contato não passar do tamanho dela
+const PE_PECA = new WeakMap();
+function peDaPeca(c) {
+  let r = PE_PECA.get(c.img);
+  if (r) return r;
+  r = { w: c.img.width * 0.5, dx: 0 };
+  try {
+    const W = c.img.width, y0 = Math.max(0, Math.round(c.oy) - 14), hh = Math.min(c.img.height - y0, 18);
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = hh;
+    const cx = cv.getContext('2d'); cx.drawImage(c.img, 0, -y0);
+    const d = cx.getImageData(0, 0, W, hh).data;
+    let a = W, b = -1;
+    for (let y = 0; y < hh; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 120) { if (x < a) a = x; if (x > b) b = x; }
+    if (b >= a) r = { w: b - a + 1, dx: (a + b) / 2 - c.ox };
+  } catch (e) { /* imagem sem acesso aos pixels: fica a estimativa */ }
+  PE_PECA.set(c.img, r);
+  return r;
 }
 function sombra(x, y, rx, ry, a = 0.26) {
   g.fillStyle = `rgba(96, 52, 30, ${a * (1 - escuridao() * 0.7)})`;
@@ -3087,7 +3316,7 @@ function desenhaExtras(cx, corpo, q, linha, x, y, naMao) {
 function desenhaPessoa(p) {
   if (p.oculto) return;
   if (p.carregado) {   // nas costas de quem carrega: deitado de lado, por cima dos ombros
-    const F = FOLHA[p.folha], img = folhaComRoupa(p.folha, p.roupa || (p.corpo ? trocasDaRoupa(p.corpo) : {}));
+    const F = FOLHA[p.folha], img = folhaComRoupa(p.folha, p.roupa || (p.corpo ? trocasDaRoupa(p.corpo, p === eu) : {}));
     g.save(); g.translate(Math.round(eu.x), Math.round(eu.y) - 118 + (eu.anda ? Math.round(Math.sin(eu.ph * Math.PI / 2)) : 0));
     g.rotate((eu.dir >= 4 ? -1 : 1) * Math.PI / 2); g.scale(0.8, 0.8);   // atravessado nos ombros, cabeça para trás
     g.drawImage(img, F.col.caido * F.fw, 0, F.fw, F.fh, -81, -107, F.fw, F.fh);
@@ -3095,7 +3324,7 @@ function desenhaPessoa(p) {
     return;
   }
   const F = FOLHA[p.folha], q = quadroDe(p), col = F.col[q] ?? 0;
-  const img = folhaComRoupa(p.folha, p.roupa || (p.corpo ? trocasDaRoupa(p.corpo) : {}));
+  const img = folhaComRoupa(p.folha, p.roupa || (p.corpo ? trocasDaRoupa(p.corpo, p === eu) : {}));
   sombra(p.x, p.y - 1, p.caido ? 40 : 22, 7);
   if (p.estado === 'rola' && p.ifr > 0) {
     p.ecos = p.ecos || [];
@@ -3109,14 +3338,19 @@ function desenhaPessoa(p) {
   const x = Math.round(p.x), y = Math.round(p.y) - bob;
   // parado, respira: o tronco sobe um pixel devagar e as pernas ficam no chão
   const respira = q === 'parado' && p.estado === 'livre' && !p.caido && Math.sin(G.t * 2.1 + p.x * 0.013) > 0.35 ? 1 : 0;
-  if (respira) {
+  const afunda = p.anda && p.manca ? p.manca : 0;
+  if (afunda) {   // mancando: as pernas no lugar, o tronco desce um pouco
+    const cint = F.oy - 74;
+    g.drawImage(img, col * F.fw, linha * F.fh + cint, F.fw, F.fh - cint, x - F.ox, y - F.oy + cint, F.fw, F.fh - cint);
+    g.drawImage(img, col * F.fw, linha * F.fh, F.fw, cint + afunda, x - F.ox, y - F.oy + afunda, F.fw, cint + afunda);
+  } else if (respira) {
     const cint = F.oy - 74;   // a linha da cintura: em cima dela, uma linha repete para não abrir fresta
     g.drawImage(img, col * F.fw, linha * F.fh + cint - 1, F.fw, F.fh - cint + 1, x - F.ox, y - F.oy + cint - 1, F.fw, F.fh - cint + 1);
     g.drawImage(img, col * F.fw, linha * F.fh, F.fw, cint, x - F.ox, y - F.oy - 1, F.fw, cint);
   } else g.drawImage(img, col * F.fw, linha * F.fh, F.fw, F.fh, x - F.ox, y - F.oy, F.fw, F.fh);
   const id = p.estado === 'minera' ? 'picareta' : p.corpo && armaId(p.corpo), AI = id && ARMA_IMG[id], naMao = AI && AI.col[q] !== undefined && !p.caido;
-  if (naMao) g.drawImage(AI.img, AI.col[q] * AI.fw, linha * AI.fh, AI.fw, AI.fh, x - AI.ox, y - AI.oy, AI.fw, AI.fh);
-  if (p.corpo) desenhaExtras(g, p.corpo, q, linha, x, y - respira, naMao);
+  if (naMao) g.drawImage(AI.img, AI.col[q] * AI.fw, linha * AI.fh, AI.fw, AI.fh, x - AI.ox, y - AI.oy + afunda, AI.fw, AI.fh);
+  if (p.corpo) desenhaExtras(g, p.corpo, q, linha, x, y - respira + afunda, naMao);
   g.globalAlpha = 1; g.filter = 'none';
   if (p.viu > 0) {
     const yy = Math.round(p.y) - 190 - Math.round(Math.sin(G.t * 20) * 2);
@@ -3182,12 +3416,12 @@ function desenha() {
   for (const s of G.sangue) { g.fillStyle = s.t < 6 ? '#7a1a12' : '#6a2a1a'; g.fillRect(Math.round(s.x), Math.round(s.y), s.tam + 1, s.tam); }
   for (const c of M.coisas) if (visivel(c) && c.tipo === 'peca') {
     if (c.chao) g.drawImage(c.img, c.x - c.ox, c.y - c.oy);
-    else if (!c.oculto && !['onibus', 'cisterna', 'ossada', 'lampiao'].includes(c.nome)) sombra(c.x, c.y - 2, c.img.width * 0.34, c.img.width * 0.09);
+    else if (!c.oculto && !['onibus', 'cisterna', 'ossada', 'lampiao'].includes(c.nome)) { const pe = peDaPeca(c), rx = Math.max(8, pe.w * 0.6); sombra(c.x + pe.dx, c.y - 2, rx, Math.min(rx * 0.26, 34)); }
   }
   sombra(LUGAR.onibus.x + 10, LUGAR.onibus.y + 6, 270, 46); sombra(LUGAR.cisterna.x - 10, LUGAR.cisterna.y, 150, 40);
   const S = OPC.sombras !== false && !eu.sub && solAgora();
   if (S) {   // sombras compridas: as coisas e as pessoas (de dia; somem à noite)
-    for (const c of M.coisas) if (c.tipo === 'peca' && !c.chao && !c.oculto && visivel(c) && c.img) sombraLonga(S, c.img, 0, 0, c.img.width, c.img.height, c.x, c.y, c.ox, c.oy);
+    for (const c of M.coisas) if (c.tipo === 'peca' && !c.chao && !c.oculto && visivel(c) && c.img) sombraLonga(S, c.img, 0, 0, c.img.width, c.img.height, c.x, c.y, c.ox, c.oy, Math.min(1, 220 / Math.max(1, c.oy)));
     for (const p of gente) if (!p.oculto && !p.carregado && visivel(p)) {
       const F = FOLHA[p.folha], q = quadroDe(p), col = F.col[q] ?? 0, linha = p.caido ? 0 : p.dir;
       sombraLonga(S, F.img, col * F.fw, linha * F.fh, F.fw, F.fh, p.x, p.y, F.ox, F.oy);
@@ -3512,9 +3746,9 @@ telaInicio();
 requestAnimationFrame(laco);
 // prepara as roupas de quem aparece (bandidos, guardas) na tela de início, uma por vez, para não travar no meio do jogo
 {
-  const fila = gente.map(p => [p.folha, p.roupa || (p.corpo ? trocasDaRoupa(p.corpo) : {})]);
+  const fila = gente.map(p => [p.folha, p.roupa || (p.corpo ? trocasDaRoupa(p.corpo, p === eu) : {})]);
   const um = () => { const x = fila.shift(); if (!x) return; folhaComRoupa(x[0], x[1]); setTimeout(um, 30); };
   setTimeout(um, 300);
 }
 window.__mvp = { estica, aprende, comecaAbertura, ABERTURA, MIGRA: SAVE.MIGRA, FERAS, CAO, ferasBravas, voltamFeras, aplicaSave, acendeFogueira, passoFogueiras, cen, cidadaos, falaCidadao, boato, eu, G, M, bandidos, zuleica, celeste, armeiro, guardas, cam, LUGAR, SAVE, dadosSave, passaTempo, usaItem, abreLoja, abrePausa, pertoDe, escuridao,
-  comecaEvento, amanhecer, OPC, TELA, mudaZoom, PN, abrePainel: aba => abrePainel(ctxPainel, aba), ITENS, guarda, tem, conta, novoItem, quadroDe, comecaGolpe, sorteia, nomeIt, novaLendaria, guardaIt, EXTRA, PASSADA, MINERIO, oficina, joca, mudaFama, fama, machuca, guardas, abreLoja, renovaMural, textoContrato, CALANGOS, estadoMusica, QUADRO, TUNEL, temCasa, bancada, armasGastas, gastaFio };
+  comecaEvento, amanhecer, OPC, TELA, mudaZoom, PN, abrePainel: aba => abrePainel(ctxPainel, aba), ITENS, guarda, tem, conta, novoItem, quadroDe, comecaGolpe, sorteia, nomeIt, novaLendaria, guardaIt, EXTRA, PASSADA, PASSO_Q, MINERIO, oficina, joca, mudaFama, fama, machuca, guardas, abreLoja, renovaMural, textoContrato, CALANGOS, estadoMusica, QUADRO, TUNEL, temCasa, bancada, armasGastas, gastaFio, trocaArma, revistaCobrador, cidadao, derruba };

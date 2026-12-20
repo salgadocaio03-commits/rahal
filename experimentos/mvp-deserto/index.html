@@ -7,9 +7,9 @@
 <style>
   @font-face { font-family: 'Pixelify Sans'; font-weight: 500; src: url('../../fonts/pixelify-sans-latin-500-normal.woff2') format('woff2'); }
   @font-face { font-family: 'Pixelify Sans'; font-weight: 700; src: url('../../fonts/pixelify-sans-latin-700-normal.woff2') format('woff2'); }
-  @font-face { font-family: 'Cinzel'; font-weight: 400 900; src: url('../../fonts/cinzel-latin.woff2?v=43') format('woff2'); }
-  @font-face { font-family: 'Alegreya Sans'; font-weight: 400; src: url('../../fonts/alegreya-sans-latin-regular.woff2?v=43') format('woff2'); }
-  @font-face { font-family: 'Alegreya Sans'; font-weight: 500; src: url('../../fonts/alegreya-sans-latin-medium.woff2?v=43') format('woff2'); }
+  @font-face { font-family: 'Cinzel'; font-weight: 400 900; src: url('../../fonts/cinzel-latin.woff2?v=44') format('woff2'); }
+  @font-face { font-family: 'Alegreya Sans'; font-weight: 400; src: url('../../fonts/alegreya-sans-latin-regular.woff2?v=44') format('woff2'); }
+  @font-face { font-family: 'Alegreya Sans'; font-weight: 500; src: url('../../fonts/alegreya-sans-latin-medium.woff2?v=44') format('woff2'); }
   html, body { margin: 0; height: 100%; background: #120d09; overflow: hidden; }
   body { display: flex; align-items: center; justify-content: center; font-family: 'Alegreya Sans', system-ui, sans-serif; font-size: 18px; color: #f0e4c8; }
   #palco { position: relative; }
@@ -159,7 +159,8 @@
   .corpinho i { position: absolute; background: #5a8a3e; border: 1px solid #120c08; }
   .corpinho .cab { left: 10px; top: 0; width: 13px; height: 13px; border-radius: 50%; }
   .corpinho .tro { left: 5px; top: 15px; width: 23px; height: 24px; border-radius: 4px; }
-  .corpinho .per { left: 8px; top: 41px; width: 17px; height: 22px; border-radius: 2px; }
+  .corpinho .perD, .corpinho .perE { top: 41px; width: 8px; height: 22px; border-radius: 2px; }
+  .corpinho .perD { left: 8px; } .corpinho .perE { left: 17px; }
   .corpinho .p1 { background: #c8a43a; } .corpinho .p2 { background: #d8703e; } .corpinho .p3 { background: #b8322a; }
   .persBoneco { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #8e7a5a; }
   #retrato { width: 360px; height: 312px; image-rendering: pixelated; background: radial-gradient(ellipse at 50% 80%, #4a3420, #1e140c); border: 3px solid #4a3420; }
@@ -175,6 +176,8 @@
   .inv h4 small { color: #c8b490; font-size: 16px; }
   .inv h4 img, .det h3 img { width: 22px; height: 22px; image-rendering: pixelated; vertical-align: middle; object-fit: contain; }
   .slot { display: flex; align-items: center; gap: 8px; width: 230px; height: 44px; padding: 0 8px; background: #1e140c; border: 2px solid #4a3420; cursor: pointer; }
+  .organiza { font: inherit; font-size: 13px; color: #e8d6b0; background: #3a2616; border: 2px solid #6e4a2a; padding: 1px 8px; margin: 0 6px; cursor: pointer; vertical-align: middle; } .organiza:hover { border-color: #e0b040; }
+  .subtit { margin: 8px 0 2px; font-size: 12px; color: #b8a27e; font-style: italic; }
   .slot span { width: 92px; font-size: 15px; color: #8e7a5a; }
   .slot img { width: 40px; height: 40px; image-rendering: pixelated; object-fit: contain; }
   .slot em { font-style: normal; font-size: 16px; }
@@ -236,7 +239,7 @@
   <div id="fala" class="caixa"><canvas id="falaRosto" width="64" height="64"></canvas><img id="falaFoto" class="sem" alt=""><b id="falaQuem"></b><span id="falaTexto"></span><span class="seguir"><span id="falaBotao" class="botao">E</span>seguir</span></div>
   <div id="escuro"></div>
   <div id="inicio" class="tela on">
-    <div id="cenaInicio"><img id="cenaFundo" alt="" src="arte/menu/fundo_menu.jpg?v=43"></div>
+    <div id="cenaInicio"><img id="cenaFundo" alt="" src="arte/menu/fundo_menu.jpg?v=44"></div>
     <h1>RAHAL</h1>
     <p class="lema">O mundo acabou devagar. O deserto, não.</p>
     <p class="versao">Mini jogo do Rahal · um jogo do Caio</p>
@@ -259,6 +262,6 @@
   </div>
   <div id="fps"></div>
 </div>
-<script type="module" src="jogo.js?v=43"></script>
+<script type="module" src="jogo.js?v=44"></script>
 </body>
 </html>

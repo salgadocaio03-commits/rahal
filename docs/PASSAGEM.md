@@ -4,7 +4,7 @@ Leia isto e o `CLAUDE.md` antes de tudo. O trabalho atual é todo no **mini jogo
 publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site sai do branch `main`).
 
 ## Estado
-- Versão no ar: carimbo `?v=43`. Save na versão 7 (`SAVE_V` em `experimentos/mvp-deserto/salvar.js`, com `MIGRA`;
+- Versão no ar: carimbo `?v=44`. Save na versão 7 (`SAVE_V` em `experimentos/mvp-deserto/salvar.js`, com `MIGRA`;
   a v7 trouxe `treino`, os atributos e habilidades).
 - Última entrega (19/12/2026, pedidos do Caio):
   - Sem vídeos: menu, abertura, sono e diário só com imagens com zoom lento. Título com **Carregar jogo**.
@@ -49,6 +49,44 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
   `it.gasto` (+0,005, `gastaFio`); o dano cai até 35% (`armaDe` em `itens.js`); o painel diz em palavras (`fioDe`:
   afiada, com fio bom, com o fio gasto, cega); o Bento também afia por cunhas. Save: `casa`, `bau`, e `g` no item.
   Aluguel vencido não some com nada: o baú fica guardado.
+- **v44, Lote 1 dos pedidos de 20/12/2026 (correções rápidas):**
+  - **Fingir de morto:** sem água ou sem vida você não volta mais para o poço. Desmaio de sede: acorda horas depois
+    no mesmo lugar, com um gole. Nocaute: acorda no mesmo lugar; bandido revira os bolsos (cunhas e comida), bicho
+    perde o interesse e volta para a toca. Depois do nocaute `eu.furtivo` (30 s) deixa bandidos e feras sem te ver, até você andar 700 px de onde caiu
+    (`eu.furtivoEm`); o desmaio de sede não dá furtivo.
+  - **Caixa das lojas:** cada vendedor tem cunhas (`CAIXA` em `painel.js`, de 60 a 380, volta todo dia em
+    `abasteceLojas`); comprar enche o caixa, vender esvazia; sem cunhas ele não compra. O cabeçalho mostra "N em caixa".
+  - **Organizar a mochila:** botão no cabeçalho, tecla O ou LT (`organiza()` em `painel.js`: junta pilhas e chama
+    `rearruma`; com o cursor no baú, arruma o baú).
+  - **Flechas de volta:** flecha que acerta fica cravada (65%, `o.cravadas`) e cai no chão quando ele cai (`derruba`);
+    flecha que erra cai no chão 75% das vezes.
+  - **Trocar de arma com um botão:** F ou L3 (`trocaArma`) troca a Mão com a Segunda arma.
+  - Painel do corpo: a seção de baixo virou "Proteção da roupa (não é ferimento)", com "nenhuma" no lugar de 0%.
+  - **Começo de prisioneiro:** `novoPreso()` em `itens.js`: trapo de pano (`tanga`, calça curta), descalço, sem camisa,
+    sem mochila (bolsos 4×2). Uma **Mochila velha** fica no chão perto do poço; pegar com E já veste (se não tiver
+    mochila). O visual sai de `trocasDaRoupa(corpo, nu)` (só o jogador): camisa e botas viram a cor da pele (`'=pele'`),
+    e `semMochilaECurta` em `jogo.js` apaga a mochila desenhada na folha (o que fica sobre as costas vira pele, o que
+    sobra para fora e o contorno solto somem) e pinta de pele a calça abaixo do joelho.
+  - **Contrabando:** Erva-de-sal, Pólvora em saco e Lingote da Arca (`ilegal: true` em `itens.js`). Só a Lua e a
+    Armaria da Ferrugem compram e vendem (`ilegal: true` em `LOJAS`); as outras lojas recusam. Vem de revistar bandidos
+    e, raro, dos montes de sucata. O **Cobrador do Dízimo** revista quem passa perto com contrabando (metade das vezes,
+    uma por dia) ou quem fala com ele, e toma tudo (Império -0,15); com fama alta no Império ele não revista.
+- **v44, Lote 2 (animação, mapa e sombras):**
+  - **Passo preso no chão:** `PASSO_Q` (montado depois de `PISA`) mede, por direção e quadro, quanto o pé apoiado anda
+    para trás (`EXTRAS_INFO.ancoras`); `move()` avança o quadro pela distância andada usando esse tamanho de cada quadro
+    (antes era um tamanho só). Escorregão medido do pé: de 5 a 10 px por quadro para menos de 2,3.
+  - **Mancar do lado certo:** `machuca('pernas')` sorteia `eu.ferida.lado` ('e' ou 'd'). Com a perna machucada
+    (>0,4, andando) o passo na perna ruim é curto e rápido, o da boa é longo, e o tronco afunda 2 px quando a ruim
+    pisa (`f.manca`, usado em `desenhaPessoa`). O painel diz "Perna esquerda/direita" e pinta só essa perna no
+    bonequinho; o cabeçalho diz "Machucado" (não "Inteiro") quando há ferida com a vida cheia.
+  - **Mapa novo** (`desenhaMapaEm`): papel envelhecido (`pergaminho()`), chão em sépia, névoa macia no que nunca foi
+    visto (`NEVOA`), medalhões com desenho por tipo de lugar (`iconeMapa`), nomes que não se cobrem (`rotuloLivre`),
+    rosa dos ventos, moldura dupla, veios como losangos, você como seta vermelha. De perto (zoom 4 e 8) aparecem as
+    lojas, o bar e a casa do Ponto Final (`MAPA_CIDADE`). Os túneis só aparecem quando você está embaixo.
+  - **Sombras da cidade:** a sombra de contato usa a largura do pé da peça (`peDaPeca`, lê os pixels uma vez), não a
+    largura da imagem (palmeiras, placas e lampiões tinham elipses enormes); a sombra comprida das casas é encurtada
+    (`f = 220 / oy` em `sombraLonga`), porque a imagem vista de cima inclui o telhado (fazia faixas escuras na rua).
+  - Próximo: **Lote 3** (lojas e bar com interior para entrar, gente do lado de fora do bar).
 - Lore: as perguntas foram respondidas no fim de `docs/design/2026-12-18-lore.md` (Sefar, duas cidades, sem final...).
 
 ## Decisões do Caio (19/12/2026)

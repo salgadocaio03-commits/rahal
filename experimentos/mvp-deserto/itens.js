@@ -41,6 +41,11 @@ export const ITENS = {
   manto: { nome: 'Manto de peregrino', tipo: 'roupa', slot: 'tronco', w: 2, h: 3, kg: 1.1, val: 24, def: 0.07, cor: '#5c405e', sol: 0.35, capa: 'capa', desc: 'Roxo desbotado, igual ao dos Peregrinos da Torre. Fresco e comprido.' },
   sobretudo: { nome: 'Sobretudo de viajante', tipo: 'roupa', slot: 'tronco', w: 2, h: 3, kg: 2.4, val: 32, def: 0.15, cor: '#46566a', sol: 0.05, desc: 'Lona dupla, azul de fábrica velha. Aguenta vento de areia e um corte ou outro.' },
   brigantina: { nome: 'Brigantina de rebites', tipo: 'roupa', slot: 'tronco', w: 2, h: 3, kg: 4.4, val: 46, def: 0.27, cor: '#6e3426', lento: 0.03, desc: 'Couro vermelho por fora, placas rebitadas por dentro. Quase tão boa quanto as chapas, bem mais leve.' },
+  // contrabando: só quem vive fora da lei compra e vende (a Lua e a Armaria da Ferrugem). O Cobrador do Império toma o que achar.
+  erva: { nome: 'Erva-de-sal', tipo: 'contrabando', ilegal: true, w: 1, h: 1, kg: 0.1, val: 18, max: 8, desc: 'Folha seca que se masca para esquecer a sede. A Arca proíbe: diz que ela amolece o povo.' },
+  polvora: { nome: 'Pólvora em saco', tipo: 'contrabando', ilegal: true, w: 1, h: 1, kg: 0.6, val: 26, max: 5, desc: 'Pó preto que cheira a ovo podre. Só o Império pode ter. A Ferrugem paga bem por ela.' },
+  ferroArca: { nome: 'Lingote da Arca', tipo: 'contrabando', ilegal: true, w: 1, h: 2, kg: 2.2, val: 40, max: 3, desc: 'Ferro bom, com o selo da Arca batido em cima. Roubado de alguma caravana. Ninguém honesto toca nisso.' },
+  tanga: { nome: 'Trapo de pano', tipo: 'roupa', slot: 'pernas', w: 1, h: 1, kg: 0.2, val: 0, def: 0, cor: '#8a7656', curta: true, desc: 'Um pano de saco amarrado na cintura. Foi o que sobrou da prisão.' },
   bombacha: { nome: 'Bombacha de linho', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 0.5, val: 8, def: 0.04, cor: '#c8b894', desc: 'Larga e fresca. Corre-se bem com ela.' },
   calcaAzul: { nome: 'Calça de lona azul', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 1.0, val: 12, def: 0.08, cor: '#3c4c66', desc: 'Lona grossa, tingida de azul. Rara por aqui.' },
   sandalias: { nome: 'Sandálias de couro', tipo: 'roupa', slot: 'pes', w: 2, h: 1, kg: 0.3, val: 4, def: 0.02, cor: '#9a6a3e', desc: 'Leves. Areia quente entra pelos lados.' },
@@ -140,9 +145,9 @@ export const LOJAS = {
   bento: { nome: 'Forja do Bento', vende: ['faca', 'espada', 'sabre', 'lanca', 'porrete', 'maca', 'arco', 'flecha', 'capacete'], especial: true },
   lauro: { nome: 'Utilidades do Seu Lauro', vende: ['lenha', 'pederneira', 'picareta', 'cantil', 'trapos', 'tala', 'lampiao', 'flecha', 'mochLona', 'mochCouro'] },
   iris: { nome: 'Panos da Dona Íris', vende: ['tunica', 'bata', 'manto', 'sobretudo', 'brigantina', 'jaqueta', 'colete', 'calca', 'bombacha', 'calcaAzul', 'grevas', 'sandalias', 'botas', 'botasCano', 'lenco', 'chapeu', 'turbante', 'capuz', 'oculos'] },
-  lua: { nome: 'Mesa da Lua', vende: ['faca', 'sabre', 'flecha', 'trapos', 'tala', 'lenco', 'jaqueta', 'pederneira'] },
+  lua: { nome: 'Mesa da Lua', vende: ['faca', 'sabre', 'flecha', 'trapos', 'tala', 'lenco', 'jaqueta', 'pederneira', 'erva', 'polvora'], ilegal: true },
   joana: { nome: 'Despensa da Velha Joana', vende: ['tamaras', 'pao', 'moringa', 'sopa', 'trapos', 'tala', 'lenha', 'flecha', 'lenco'] },
-  ferrugem: { nome: 'Armaria da Ferrugem', vende: ['picareta', 'espada', 'sabre', 'lanca', 'maca', 'arco', 'flecha', 'colete', 'placas', 'calca', 'grevas', 'botas', 'capacete', 'mochCouro'], especial: true },
+  ferrugem: { nome: 'Armaria da Ferrugem', vende: ['picareta', 'espada', 'sabre', 'lanca', 'maca', 'arco', 'flecha', 'colete', 'placas', 'calca', 'grevas', 'botas', 'capacete', 'mochCouro', 'polvora', 'ferroArca'], especial: true, ilegal: true },
 };
 export const preco = id => Math.ceil(ITENS[id].val * (ITENS[id].max ? 1 : 1));
 export const precoVenda = id => Math.max(ITENS[id].val > 0 ? 1 : 0, Math.floor(ITENS[id].val * 0.5));
@@ -209,6 +214,12 @@ export function novoCorpo() {
   guarda(c.grade, 'trapos', 1); guarda(c.grade, 'pao', 1);
   return c;
 }
+// o começo: saiu da prisão com um trapo nas pernas, descalço, sem camisa e sem mochila (só os bolsos do trapo)
+export function novoPreso() {
+  const c = novoCorpo(); c.eq.mochila = null; c.eq.pernas = novoItem('tanga'); c.grade = novaGrade(4, 2);
+  guarda(c.grade, 'trapos', 1); guarda(c.grade, 'pao', 1);
+  return c;
+}
 export const tem = (c, id) => conta(c.grade, id) > 0 || Object.values(c.eq).some(it => it && it.id === id);
 export const pesoTotal = c => pesoGrade(c.grade) + Object.values(c.eq).reduce((s, it) => s + (it ? ITENS[it.id].kg : 0), 0);
 export const cargaMax = c => 10 + (c.eq.mochila ? ITENS[c.eq.mochila.id].carga : 6) + (c.ajuda || 0) + (c.bonusKg || 0);   // bonusKg: a Força treinada   // ajuda: um companheiro que carrega parte
@@ -253,6 +264,9 @@ const DESENHOS = {
   carneAssada: ['................', '.......d........', '....dddDdd......', '...dDDoDDDdd....', '..dDoDDDDoDDd...', '..dDDDDoDDDDd...', '...ddDDDDDdd....', '.....ddddd......'],
   tamaras: ['................', '.......e........', '......e.e.......', '.....vv.vv......', '....vVvvVvv.....', '....vvvvvvv.....', '...vVv.vVvv.....', '...vvv.vvvv.....', '....vv..vv......', '..dddddddddd....', '..dpppppppppd...', '...dddddddd.....'],
   tala: ['................', '...dd.....dd....', '...dD.....dD....', '...dDppppPdD....', '...dDpPPpPdD....', '...dD.....dD....', '...dDppppPdD....', '...dDpPPpPdD....', '...dD.....dD....', '...dd.....dd....'],
+  erva: ['................', '.......Z........', '......ZzZ.......', '..Z..ZzZzZ..Z...', '..ZZ.ZzzzZ.ZZ...', '...ZZzZzZzZZ....', '....ZzzzzzZ.....', '.....ZzZzZ......', '......dzd.......', '.......d........'],
+  polvora: ['................', '......kk........', '.....kpPk.......', '......kk........', '....kpPPpk......', '...kpPPPPPk.....', '...kpPtPtPk.....', '...kpPPtPPk.....', '...kppPPppk.....', '....kkkkkk......'],
+  ferroArca: ['................', '...kkkkkkkk.....', '..kMMMMMMMMk....', '..kmMMyyMMmk....', '..kmMyMMyMmk....', '..kmMMyyMMmk....', '..kmmmmmmmmk....', '...kkkkkkkk.....'],
   trapos: ['................', '..pp............', '.pPPpp..........', '.pPPPPpp........', '..pPpPPPpp......', '...ppPPpPPp.....', '.....ppPPPPp....', '.......pPpPPp...', '........ppPPp...', '..........pp....'],
   lampiao: ['......kk........', '.....k..k.......', '.....mmmm.......', '....mMMMMm......', '....mwyywm......', '....mwyywm......', '....mwyywm......', '....mMMMMm......', '.....mmmm.......', '....mmmmmm......'],
   faca: ['...........mm...', '..........mMm...', '.........mMm....', '........mMm.....', '.......mMm......', '......mMm.......', '.....mmm........', '....ee..........', '...ee...........', '..ee............'],
@@ -288,7 +302,7 @@ const DESENHOS = {
   sucata: ['................', '..........mM....', '...oo....mMm....', '..oOOo..mMm.....', '.oOOOOooMm......', '.oOOOOOOOoo.....', 'ooOOmMMOOOOo....', 'oOOOmMMOOOOOo...', '.ooooooooooo....'],
 };
 // roupas novas: o mesmo desenho de uma peça parecida, com as cores do pano
-const PARECE = { tunica: 'jaqueta', bata: 'jaqueta', manto: 'jaqueta', sobretudo: 'jaqueta', brigantina: 'colete', bombacha: 'calca', calcaAzul: 'calca', sandalias: 'botas', botasCano: 'botas' };
+const PARECE = { tanga: 'calca', tunica: 'jaqueta', bata: 'jaqueta', manto: 'jaqueta', sobretudo: 'jaqueta', brigantina: 'colete', bombacha: 'calca', calcaAzul: 'calca', sandalias: 'botas', botasCano: 'botas' };
 const LETRAS = { jaqueta: ['s', 'S'], colete: ['c', 'C'], calca: ['c', 'C'], botas: ['f', 'F'] };
 export const ICONE = {};
 for (const [id, linhas] of Object.entries(DESENHOS)) {
@@ -310,10 +324,10 @@ for (const [id, base] of Object.entries(PARECE)) {
 // Os pequenos continuam em ICONE_P (o contador de cunhas na tela usa).
 export const ICONE_P = { ...ICONE };
 try {
-  const info = await fetch('arte/icones.json?v=43').then(r => r.json());
+  const info = await fetch('arte/icones.json?v=44').then(r => r.json());
   await Promise.all(Object.keys(info).map(id => new Promise(ok => {
     const i = new Image();
     i.onload = () => { i.url = i.src; i.novo = true; ICONE[id] = i; ok(); };
-    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=43';
+    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=44';
   })));
 } catch (e) { /* sem os ícones novos, ficam os desenhos */ }
