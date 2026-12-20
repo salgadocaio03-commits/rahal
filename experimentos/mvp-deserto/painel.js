@@ -2,8 +2,8 @@
 // a carga e a defesa), Inventário (mochila em grade no estilo Kenshi, com o equipamento ao lado e, na loja, a grade do
 // vendedor para comprar e vender arrastando), Mapa (com zoom), Diário e Controles.
 // Funciona no controle (cursor), no teclado e no mouse (clicar pega e solta, botão direito usa).
-import { E, AP } from './entrada.js?v=46';
-import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia, fioDe, rearruma } from './itens.js?v=46';
+import { E, AP } from './entrada.js?v=47';
+import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia, fioDe, rearruma } from './itens.js?v=47';
 
 const $ = id => document.getElementById(id);
 const ABAS = [['personagem', 'Personagem'], ['inventario', 'Inventário'], ['treino', 'Treino'], ['mapa', 'Mapa'], ['diario', 'Diário'], ['mundo', 'Mundo'], ['controles', 'Controles']];
@@ -19,7 +19,9 @@ export function abrePainel(ctx, aba = 'personagem', loja = null) {
 }
 export function fechaPainel() {
   if (PN.mao) devolveMao();
+  const loja = PN.loja;
   PN.aberto = false; PN.loja = null;
+  if (loja && loja.aoFechar) loja.aoFechar();
   $('painel').classList.remove('on');
   if (PN.ctx && PN.ctx.aoFechar) PN.ctx.aoFechar();
 }
@@ -132,6 +134,7 @@ function comercio(de, para, it) {
   }
   if (para === 'loja' && de !== 'loja') {
     if (ITENS[it.id].tipo === 'missao') { aviso('Isso não está à venda.'); return false; }
+    if (ITENS[it.id].tipo === 'dinheiro') { aviso('Cunha não se vende: é o dinheiro.'); return false; }
     if (ITENS[it.id].ilegal && !PN.loja.ilegal) { aviso(CONTRABANDO); PN.ctx.som('nao'); return false; }
     const v = venda(it) * it.q;
     if (PN.loja.cunhas < v) { aviso('O vendedor não tem cunhas para pagar isso hoje.'); PN.ctx.som('nao'); return false; }
@@ -190,12 +193,13 @@ function usaNoCursor() {
     corpo.cunhas -= v; PN.loja.cunhas += v; if (e.it.id === 'cantil') corpo.agua = 4;
     PN.ctx.som('moeda'); return;
   }
-  if (PN.loja && ITENS[e.it.id].tipo !== 'missao' && !['agua', 'comida', 'cura'].includes(ITENS[e.it.id].tipo)) {   // vende o que não é de comer
+  if (PN.loja && ITENS[e.it.id].tipo !== 'missao' && ITENS[e.it.id].tipo !== 'dinheiro' && !['agua', 'comida', 'cura'].includes(ITENS[e.it.id].tipo)) {   // vende o que não é de comer
     if (ITENS[e.it.id].ilegal && !PN.loja.ilegal) { PN.ctx.som('nao'); return aviso(CONTRABANDO); }
-    if (PN.loja.cunhas < venda(e.it)) { PN.ctx.som('nao'); return aviso('O vendedor não tem cunhas para pagar isso hoje.'); }
-    corpo.cunhas += venda(e.it); PN.loja.cunhas -= venda(e.it);
+    const v = venda(e.it);
+    if (PN.loja.cunhas < v) { PN.ctx.som('nao'); return aviso('O vendedor não tem cunhas para pagar isso hoje.'); }
     if (!ITENS[e.it.id].max || e.it.rar) { g.l.splice(g.l.indexOf(e), 1); guardaIt(PN.loja.grade, e.it); }
     else { guarda(PN.loja.grade, e.it.id, 1); e.it.q--; if (e.it.q <= 0) g.l.splice(g.l.indexOf(e), 1); }
+    corpo.cunhas += v; PN.loja.cunhas -= v;   // o dinheiro entra depois que o item sai, para caber na mochila
     PN.ctx.som('moeda'); return;
   }
   const d = ITENS[e.it.id];

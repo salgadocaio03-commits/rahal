@@ -4,7 +4,7 @@ Leia isto e o `CLAUDE.md` antes de tudo. O trabalho atual é todo no **mini jogo
 publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site sai do branch `main`).
 
 ## Estado
-- Versão no ar: carimbo `?v=46`. Save na versão 8 (v46: lugares espalhados, `MIGRA[7]`). Antes, versão 7 (`SAVE_V` em `experimentos/mvp-deserto/salvar.js`, com `MIGRA`;
+- Versão no ar: carimbo `?v=47` (v47 abaixo, save continua 8 com campos novos opcionais). Save na versão 8 (v46: lugares espalhados, `MIGRA[7]`). Antes, versão 7 (`SAVE_V` em `experimentos/mvp-deserto/salvar.js`, com `MIGRA`;
   a v7 trouxe `treino`, os atributos e habilidades).
 - Última entrega (19/12/2026, pedidos do Caio):
   - Sem vídeos: menu, abertura, sono e diário só com imagens com zoom lento. Título com **Carregar jogo**.
@@ -115,6 +115,27 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
   Final (`MURALHA` em `mundo.js`, coordenadas da planta, passadas por `estica`) é um traço com o vão do portal; os
   medalhões são todos desenhados antes dos nomes, e um nome sem lado livre vai para o lado que cobre menos.
   O teste `fecha_tudo` espera o jogo fechar antes de apertar Esc de novo (no site, um Esc a mais abria a Pausa).
+- **v47 (pedidos do Caio em 20/12/2026):**
+  - **Cartaz de chefe/líder** saiu do meio da tela: `#cartaz` no canto de cima à direita, entra deslizando e some em 4 s.
+  - **Jogo só pausa no menu de pausa:** mochila, lojas, baús, conversas e o mapa deixam o mundo andar. `passo` roda o
+    mundo sempre; `G.semMao` (menu, painel ou fala abertos) troca a entrada do jogador por `NADA` (proxy que responde 0).
+    Só os `abreMenu` com `pausa: true` (pausa, opções, espaços, textos, importar) param o tempo (`pausado()`).
+  - **Inimigo não larga a luta do nada:** quem apanha fica com raiva 15 s (`o.raiva`); bicho entra na briga com ameaça a
+    200 px e só desiste se estiver longe de casa **e** você tiver fugido (ou muito longe de casa, ou quase morto, `f.fugiu`);
+    bandido só desiste a 2200 (3200 bravo) de casa e com você a mais de 700.
+  - **Dinheiro é item:** `cunha` em `itens.js` (pilha de 500, quase sem peso, não se vende). `corpo.cunhas` virou
+    getter/setter (`moedasNaMochila`) que conta e mexe nas cunhas da grade; save antigo com número vira pilha.
+  - **Interior da casa própria:** sala `casa` em `CASAS` (`mundo.js`), com cama (`usa:'cama'`), baú (`bauCasa`, a grade
+    `G.bau`), bancada (`bancadaCasa`), prateleira, mesa e tapete; a placa da casa passa a ser a porta (`entraCasa('casa')`).
+  - **Ordens de combate** (`TATICAS`: junto, frente, longe, protege, recua; `daOrdem`, `ordensDe`, `abreOrdens`): tecla O
+    ou segurar Select (toque curto em Select segue abrindo o menu do personagem). Também na conversa do Joca e do contratado.
+    `passoAmigo` escolhe alvo por tática e espalha a equipe (cada um pega um); `lugarNaFila` põe cada um no lugar certo
+    quando não há briga; `pesoAlvo` faz bandidos e bichos preferirem quem está na linha de frente e evitarem quem fica
+    fora da briga. Contratado vem com tática pelo estilo (Pequi longe, Brita frente, Ravi junto).
+  - **Mochila do Joca** (`MOCHILA_JOCA`, 9×6, salva em `d.joca.grade`, mais `arma2` e `tatica`): "Abrir a mochila dele"
+    abre o painel lado a lado (`aoFechar` → `arrumaJoca`: melhor arma de perto na mão, arco nas costas). Na tática
+    "De longe" ele troca para o arco e gasta as flechas da mochila dele; sem flecha avisa e volta para a arma de perto.
+    A palavra da tática aparece ao lado da barra do companheiro no HUD (barra do contratado também).
 - **v46, Lote 4 (otimizar o que já existe, pedido do Caio em 20/12/2026):**
   - **Mapa espalhado:** os lugares do começo saíram do canto de cima à esquerda. `NOVO` em `mundo.js` diz o novo centro
     (na planta) de Poço, Cisterna, Posto 7, Acampamento, Ferrugem, Pedreira, Salina e Ossada; `estica` leva cada lugar

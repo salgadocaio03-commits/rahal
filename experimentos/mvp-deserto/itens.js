@@ -1,6 +1,6 @@
 // Rahal, mini jogo: itens no estilo Kenshi. Cada item ocupa um retângulo na grade da mochila e tem peso.
 // Equipamento por lugar do corpo: duas armas, cabeça, tronco, pernas, pés e a mochila (que define o tamanho da grade).
-// O dinheiro são as cunhas (um número que só aparece nos menus). A sucata é um material: cata nos montes e vende.
+// O dinheiro são as cunhas: desde a v47 são um item na mochila (dá para guardar no baú), e corpo.cunhas lê e muda essa pilha. A sucata é um material: cata nos montes e vende.
 
 // classe da arma: lamina (combo de cortes + golpe forte por cima), lanca (estocadas longas), clava (pancadas pesadas), arco
 export const ITENS = {
@@ -83,6 +83,7 @@ export const ITENS = {
   ferro: { nome: 'Minério de ferro', tipo: 'minerio', w: 1, h: 1, kg: 2.5, val: 5, max: 8, desc: 'Pedra pesada e cor de ferrugem. O Mestre Ruço usa para refinar armas.' },
   cobre: { nome: 'Minério de cobre', tipo: 'minerio', w: 1, h: 1, kg: 2.0, val: 13, max: 8, desc: 'Pedra verde com pontos alaranjados. Raro. Faz uma arma boa virar rara.' },
   sal: { nome: 'Bloco de sal', tipo: 'minerio', w: 1, h: 1, kg: 1.5, val: 4, max: 10, desc: 'Sal da salina, cortado em bloco. A Zuleica e a Dona Celeste compram para salgar carne.' },
+  cunha: { nome: 'Cunhas', tipo: 'dinheiro', w: 1, h: 1, kg: 0.002, val: 1, max: 500, desc: 'O dinheiro do deserto: cunhas de cobre batido, furadas no meio. Pesam quase nada; dá para guardar no baú.' },
   sucata: { nome: 'Sucata', tipo: 'material', w: 1, h: 1, kg: 0.4, val: 2, max: 20, desc: 'Ferro velho, lata e parafuso. Sozinha vale pouco, mas toda loja compra e o Mestre Ruço usa.' },
   ferramentas: { nome: 'Caixa de ferramentas', tipo: 'missao', w: 2, h: 2, kg: 3, val: 0, desc: 'A caixa vermelha da Zuleica. Pesa.' },
   engrenagem: { nome: 'Engrenagem boa', tipo: 'missao', w: 1, h: 1, kg: 0.5, val: 0, desc: 'Inteira, sem dente quebrado. A Dona Celeste precisa de uma.' },
@@ -330,10 +331,10 @@ for (const [id, base] of Object.entries(PARECE)) {
 // Os pequenos continuam em ICONE_P (o contador de cunhas na tela usa).
 export const ICONE_P = { ...ICONE };
 try {
-  const info = await fetch('arte/icones.json?v=46').then(r => r.json());
+  const info = await fetch('arte/icones.json?v=47').then(r => r.json());
   await Promise.all(Object.keys(info).map(id => new Promise(ok => {
     const i = new Image();
     i.onload = () => { i.url = i.src; i.novo = true; ICONE[id] = i; ok(); };
-    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=46';
+    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=47';
   })));
 } catch (e) { /* sem os ícones novos, ficam os desenhos */ }

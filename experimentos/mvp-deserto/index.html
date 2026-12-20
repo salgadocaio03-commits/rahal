@@ -7,9 +7,9 @@
 <style>
   @font-face { font-family: 'Pixelify Sans'; font-weight: 500; src: url('../../fonts/pixelify-sans-latin-500-normal.woff2') format('woff2'); }
   @font-face { font-family: 'Pixelify Sans'; font-weight: 700; src: url('../../fonts/pixelify-sans-latin-700-normal.woff2') format('woff2'); }
-  @font-face { font-family: 'Cinzel'; font-weight: 400 900; src: url('../../fonts/cinzel-latin.woff2?v=46') format('woff2'); }
-  @font-face { font-family: 'Alegreya Sans'; font-weight: 400; src: url('../../fonts/alegreya-sans-latin-regular.woff2?v=46') format('woff2'); }
-  @font-face { font-family: 'Alegreya Sans'; font-weight: 500; src: url('../../fonts/alegreya-sans-latin-medium.woff2?v=46') format('woff2'); }
+  @font-face { font-family: 'Cinzel'; font-weight: 400 900; src: url('../../fonts/cinzel-latin.woff2?v=47') format('woff2'); }
+  @font-face { font-family: 'Alegreya Sans'; font-weight: 400; src: url('../../fonts/alegreya-sans-latin-regular.woff2?v=47') format('woff2'); }
+  @font-face { font-family: 'Alegreya Sans'; font-weight: 500; src: url('../../fonts/alegreya-sans-latin-medium.woff2?v=47') format('woff2'); }
   html, body { margin: 0; height: 100%; background: #120d09; overflow: hidden; }
   body { display: flex; align-items: center; justify-content: center; font-family: 'Alegreya Sans', system-ui, sans-serif; font-size: 18px; color: #f0e4c8; }
   #palco { position: relative; }
@@ -68,12 +68,13 @@
   .botao.pad { border-radius: 50%; width: 30px; min-width: 0; padding: 0; background: #e2b33a; color: #2a1c12; }
   #aviso { position: absolute; left: 50%; top: 6%; transform: translateX(-50%); font-size: 21px; padding: 8px 16px; opacity: 0; transition: opacity .4s; max-width: 80%; pointer-events: none; }
   #aviso.on { opacity: 1; }
-  #cartaz { position: absolute; left: 0; right: 0; top: 30%; text-align: center; pointer-events: none; opacity: 0; }
-  #cartaz.on { animation: cartaz 3.2s ease forwards; }
-  #cartaz b { display: block; font-family: 'Cinzel', serif; font-size: 58px; color: #f4d48a; letter-spacing: 3px; text-shadow: 3px 3px 0 #2a140a, 0 0 18px rgba(240,138,42,.6); }
-  #cartaz span { display: block; font-size: 22px; color: #e8dcc0; text-shadow: 2px 2px 0 #1c0e06; margin-top: 4px; }
-  #cartaz::before, #cartaz::after { content: ''; display: block; height: 2px; width: 40%; margin: 10px auto; background: linear-gradient(90deg, transparent, #c87a34, transparent); }
-  @keyframes cartaz { 0% { opacity: 0; transform: scale(1.08); } 12% { opacity: 1; transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; } }
+  #cartaz { position: absolute; right: 14px; top: 78px; max-width: 360px; display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; pointer-events: none; opacity: 0;
+    background: linear-gradient(90deg, rgba(28,14,6,.55), rgba(28,14,6,.88)); border-right: 3px solid #c87a34; border-radius: 6px 0 0 6px; }
+  #cartaz.on { animation: cartaz 4s ease forwards; }
+  #cartaz div { text-align: right; flex: 1; }
+  #cartaz b { display: block; font-family: 'Cinzel', serif; font-size: 24px; color: #f4d48a; letter-spacing: 1px; text-shadow: 2px 2px 0 #2a140a; }
+  #cartaz span { display: block; font-size: 15px; color: #e8dcc0; text-shadow: 1px 1px 0 #1c0e06; margin-top: 2px; }
+  @keyframes cartaz { 0% { opacity: 0; transform: translateX(40px); } 10% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; } }
   #fala { position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%); width: min(78%, 820px); display: none; font-size: 23px; line-height: 1.4; text-align: left; }
   #fala.on { display: block; }
   #fala b { color: #e2b33a; display: block; margin-bottom: 4px; }
@@ -237,7 +238,7 @@
   #falaFoto { float: left; width: 128px; height: 128px; margin: -6px 18px 4px -6px; border: 2px solid #8e6a40; border-radius: 4px; object-fit: cover; box-shadow: 0 0 0 3px #1c120a; }
   #falaFoto.sem, #cartazFoto.sem { display: none; }
   #fala { min-height: 128px; }
-  #cartazFoto { display: block; width: 160px; height: 160px; margin: 0 auto 10px; border: 3px solid #c87a34; border-radius: 50%; object-fit: cover; box-shadow: 0 0 24px rgba(240, 138, 42, .55); }
+  #cartazFoto { display: block; order: 2; width: 58px; height: 58px; border: 2px solid #c87a34; border-radius: 50%; object-fit: cover; box-shadow: 0 0 10px rgba(240, 138, 42, .45); }
   .mundoSimbolo { position: absolute; right: 10px; top: 10px; width: 78px; height: 78px; border: 2px solid #c8a060; box-shadow: 0 2px 8px rgba(0,0,0,.6); }
   .mundoRostos { display: flex; gap: 8px; margin-top: 8px; }
   .mundoRostos img { width: 64px; height: 64px; border: 2px solid #6e4e2e; border-radius: 4px; object-fit: cover; }
@@ -252,11 +253,11 @@
   <canvas id="tela"></canvas>
   <div id="dica" class="caixa"><span id="dicaBotao" class="botao">E</span><span id="dicaTexto"></span></div>
   <div id="aviso" class="caixa"></div>
-  <div id="cartaz"><img id="cartazFoto" class="sem" alt=""><b id="cartazTitulo"></b><span id="cartazSub"></span></div>
+  <div id="cartaz"><img id="cartazFoto" class="sem" alt=""><div><b id="cartazTitulo"></b><span id="cartazSub"></span></div></div>
   <div id="fala" class="caixa"><canvas id="falaRosto" width="64" height="64"></canvas><img id="falaFoto" class="sem" alt=""><b id="falaQuem"></b><span id="falaTexto"></span><span class="seguir"><span id="falaBotao" class="botao">E</span>seguir</span></div>
   <div id="escuro"></div>
   <div id="inicio" class="tela on">
-    <div id="cenaInicio"><img id="cenaFundo" alt="" src="arte/menu/fundo_menu.jpg?v=46"></div>
+    <div id="cenaInicio"><img id="cenaFundo" alt="" src="arte/menu/fundo_menu.jpg?v=47"></div>
     <h1>RAHAL</h1>
     <p class="lema">O mundo acabou devagar. O deserto, não.</p>
     <p class="versao">Mini jogo do Rahal · um jogo do Caio</p>
@@ -279,6 +280,6 @@
   </div>
   <div id="fps"></div>
 </div>
-<script type="module" src="jogo.js?v=46"></script>
+<script type="module" src="jogo.js?v=47"></script>
 </body>
 </html>
