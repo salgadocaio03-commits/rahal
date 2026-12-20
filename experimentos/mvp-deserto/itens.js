@@ -79,6 +79,9 @@ export const ITENS = {
   sucata: { nome: 'Sucata', tipo: 'material', w: 1, h: 1, kg: 0.4, val: 2, max: 20, desc: 'Ferro velho, lata e parafuso. Sozinha vale pouco, mas toda loja compra e o Mestre Ruço usa.' },
   ferramentas: { nome: 'Caixa de ferramentas', tipo: 'missao', w: 2, h: 2, kg: 3, val: 0, desc: 'A caixa vermelha da Zuleica. Pesa.' },
   engrenagem: { nome: 'Engrenagem boa', tipo: 'missao', w: 1, h: 1, kg: 0.5, val: 0, desc: 'Inteira, sem dente quebrado. A Dona Celeste precisa de uma.' },
+  chaveEstacao: { nome: 'Chave da estação', tipo: 'missao', w: 1, h: 1, kg: 0.2, val: 0, desc: 'Chave de latão com a âncora do Reino gravada. Estava no bolso de um chefe de estação, morto no oásis.' },
+  meiaAncora: { nome: 'Meia âncora de bronze', tipo: 'missao', w: 1, h: 2, kg: 1.2, val: 0, desc: 'Metade do selo real de Sefar. O Senhor da Ferrugem tem a outra metade, e daria muito por esta.' },
+  prova: { nome: 'Prova de procurado', tipo: 'missao', w: 1, h: 1, kg: 0.1, val: 0, max: 4, desc: 'O lenço de um procurado do Quadro do Ponto Final. O guarda do portal paga por ela.' },
 };
 // ---------- raridade e efeitos (como no Ilhéu) ----------
 // rar: 0 comum, 1 incomum (+10% de dano), 2 rara (+20% e um efeito), 3 lendária (+35%, efeito e nome próprio)
@@ -98,6 +101,7 @@ export const EFEITOS = {
 };
 export const LENDARIAS = {
   brasaViva: { base: 'maca', nome: 'Brasa Viva', ef: 'fogo', desc: 'A maça do Brasa, com carvão aceso preso nos cravos. Ainda está quente.' },
+  elo: { base: 'porrete', nome: 'Elo Partido', ef: 'raio', desc: 'O porrete do Capataz, enrolado na corrente que ele usava nos presos. Cada pancada dá um tranco que trava o corpo.' },
   presa: { base: 'lanca', nome: 'Presa da Ossada', ef: 'veneno', desc: 'Um dente da ossada amarrado numa haste. O veneno do bicho de antes nunca secou.' },
 };
 export const novaLendaria = k => novoItem(LENDARIAS[k].base, 1, { rar: 3, ef: LENDARIAS[k].ef, lend: k });
@@ -134,6 +138,7 @@ export const LOJAS = {
   bento: { nome: 'Forja do Bento', vende: ['faca', 'espada', 'sabre', 'lanca', 'porrete', 'maca', 'arco', 'flecha', 'capacete'], especial: true },
   lauro: { nome: 'Utilidades do Seu Lauro', vende: ['lenha', 'pederneira', 'picareta', 'cantil', 'trapos', 'tala', 'lampiao', 'flecha', 'mochLona', 'mochCouro'] },
   iris: { nome: 'Panos da Dona Íris', vende: ['tunica', 'bata', 'manto', 'sobretudo', 'brigantina', 'jaqueta', 'colete', 'calca', 'bombacha', 'calcaAzul', 'grevas', 'sandalias', 'botas', 'botasCano', 'lenco', 'chapeu', 'turbante', 'capuz', 'oculos'] },
+  joana: { nome: 'Despensa da Velha Joana', vende: ['tamaras', 'pao', 'moringa', 'sopa', 'trapos', 'tala', 'lenha', 'flecha', 'lenco'] },
   ferrugem: { nome: 'Armaria da Ferrugem', vende: ['picareta', 'espada', 'sabre', 'lanca', 'maca', 'arco', 'flecha', 'colete', 'placas', 'calca', 'grevas', 'botas', 'capacete', 'mochCouro'], especial: true },
 };
 export const preco = id => Math.ceil(ITENS[id].val * (ITENS[id].max ? 1 : 1));
@@ -274,6 +279,9 @@ const DESENHOS = {
   ferramentas: ['................', '.....mmmmm......', '.....m...m......', '..rrrrrrrrrrr...', '..rRRRRRRRRRr...', '..rRRRRmRRRRr...', '..rrrrrmrrrrr...', '..rRRRRRRRRRr...', '..rrrrrrrrrrr...'],
   engrenagem: ['......mm........', '...m.mMMm.m.....', '...mmMMMMmm.....', '..mMMMmmMMMm....', 'mmMMm....mMMmm..', '.mMMm....mMMm...', 'mmMMm....mMMmm..', '..mMMMmmMMMm....', '...mmMMMMmm.....', '...m.mMMm.m.....', '......mm........'],
   cunha: ['................', '....k...........', '...kOk..kkk.....', '..kOyOk.kOOk....', '..kOkOk.kOyOk...', '..kOyOk.kOkOk...', '...kOk..kOyOk...', '....k....kOk....', '..........k.....'],
+  chaveEstacao: ['................', '..kkk...........', '.kBBBk..........', 'kBk.kBk.........', 'kBk.kBkkkkkkkk..', 'kBk.kBBBBBBBBBk.', '.kBBBkkkkkkkBkBk', '..kkk.......kk.k'],
+  meiaAncora: ['.......kk.......', '......kOOk......', '......kOOk......', '.....kkOOk......', '....kOOOOOk.....', '.....kkOOk......', '.......kOk......', '.......kOk......', '.......kOk......', '..k....kOk......', '.kOk...kOk......', '.kOOk..kOk......', '..kOOkkOOk......', '...kOOOOyk......', '....kkkkk.......'],
+  prova: ['................', '.....kkkk.......', '....kRRRRk......', '...kRRrRRRk.....', '...kRrRRrRk.....', '....kRRRRk......', '.....kRRk.......', '....kRkkRk......', '...kRk..kRk.....', '...kk....kk.....'],
   sucata: ['................', '..........mM....', '...oo....mMm....', '..oOOo..mMm.....', '.oOOOOooMm......', '.oOOOOOOOoo.....', 'ooOOmMMOOOOo....', 'oOOOmMMOOOOOo...', '.ooooooooooo....'],
 };
 // roupas novas: o mesmo desenho de uma peça parecida, com as cores do pano
@@ -299,10 +307,10 @@ for (const [id, base] of Object.entries(PARECE)) {
 // Os pequenos continuam em ICONE_P (o contador de cunhas na tela usa).
 export const ICONE_P = { ...ICONE };
 try {
-  const info = await fetch('arte/icones.json?v=41').then(r => r.json());
+  const info = await fetch('arte/icones.json?v=42').then(r => r.json());
   await Promise.all(Object.keys(info).map(id => new Promise(ok => {
     const i = new Image();
     i.onload = () => { i.url = i.src; i.novo = true; ICONE[id] = i; ok(); };
-    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=41';
+    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=42';
   })));
 } catch (e) { /* sem os ícones novos, ficam os desenhos */ }

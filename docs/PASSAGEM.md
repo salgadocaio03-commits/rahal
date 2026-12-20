@@ -1,10 +1,10 @@
-# Passagem: onde paramos (19/12/2026)
+# Passagem: onde paramos (20/12/2026)
 
 Leia isto e o `CLAUDE.md` antes de tudo. O trabalho atual é todo no **mini jogo** `experimentos/mvp-deserto/`,
 publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site sai do branch `main`).
 
 ## Estado
-- Versão no ar: carimbo `?v=41`. Save na versão 7 (`SAVE_V` em `experimentos/mvp-deserto/salvar.js`, com `MIGRA`;
+- Versão no ar: carimbo `?v=42`. Save na versão 7 (`SAVE_V` em `experimentos/mvp-deserto/salvar.js`, com `MIGRA`;
   a v7 trouxe `treino`, os atributos e habilidades).
 - Última entrega (19/12/2026, pedidos do Caio):
   - Sem vídeos: menu, abertura, sono e diário só com imagens com zoom lento. Título com **Carregar jogo**.
@@ -24,6 +24,14 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
   - **Ponto Final novo:** casas no dobro do tamanho (pixel dobrado em código, `preparaPecas` em `mundo.js`), muralha
     nos quatro lados com o portal ao norte como única entrada, e as três lojas em casas de verdade espalhadas (forja do
     Bento a oeste, Lauro a leste, Íris ao sul), cada uma com balcão na porta e placa pendurada. Ruas sem casas no meio.
+- **v42, Caminho A (mais deserto, 20/12/2026):** Vila do Trilho a leste do portal (Velha Joana com loja e cama,
+  Tobias, poço, fogueira), Oásis da Palmeira Torta ao sul (lago para beber, tamareiras, hienas com a Hiena-mãe e o
+  esqueleto do chefe da estação com a chave), trilhos (`FERRO`) até a Estação Velha, e a boca para os **Túneis da
+  Estação** (camada de baixo: `eu.sub`, salas em `SALAS`, `TUNEL`, `dentroTunel` em `mundo.js`; colisão presa nas salas
+  em `empurra`). Lá embaixo: as Correntes, os Escamados Sesh e Varo presos, o chefe **O Capataz** (3 fases em
+  `fasesDoChefe`: apito com dois reforços a 66%, fúria com raio a 33%; lendária Elo Partido) e o cofre do trem.
+  Missão **A meia âncora** (Dimas → Joana → esqueleto → cofre → entregar ao Ruço ou esconder com a Tonha) e
+  **Os Escamados das Correntes**. **Quadro do Ponto Final** com 4 procurados (`QUADRO`): revistar dá a prova, o quadro paga.
 - Lore: as perguntas foram respondidas no fim de `docs/design/2026-12-18-lore.md` (Sefar, duas cidades, sem final...).
 
 ## Decisões do Caio (19/12/2026)

@@ -4,13 +4,13 @@
 // Mochila em grade no estilo Kenshi, roupas que mudam o desenho, armas que aparecem na mão, menu do personagem,
 // zoom em níveis inteiros, dia e noite, fome, sede e sono, bandidos, moradores, tarefas e saves.
 // Controle de Xbox, teclado e mouse. Nenhum número na tela durante o jogo (só nos menus e no fps, F3).
-import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=41';
-import { ligaSom, som as somBase, ambiente, musica, lado, estadoMusica } from './som.js?v=41';
-import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO, estica, K } from './mundo.js?v=41';
-import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, ICONE_P, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=41';
-import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=41';
-import * as SAVE from './salvar.js?v=41';
-import { PAGINAS, PAGINA, imagemDe, estiloImagem, ABERTURA, urlRetrato, urlSimbolo } from './historia.js?v=41';
+import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=42';
+import { ligaSom, som as somBase, ambiente, musica, lado, estadoMusica } from './som.js?v=42';
+import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO, estica, K, TUNEL, dentroTunel } from './mundo.js?v=42';
+import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, ICONE_P, novoCorpo, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt } from './itens.js?v=42';
+import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=42';
+import * as SAVE from './salvar.js?v=42';
+import { PAGINAS, PAGINA, imagemDe, estiloImagem, ABERTURA, urlRetrato, urlSimbolo } from './historia.js?v=42';
 // as letras precisam estar prontas antes de desenhar texto no canvas (balões e mapa)
 await Promise.all(['500 16px "Alegreya Sans"', '400 16px "Alegreya Sans"', '600 16px "Cinzel"', '700 16px "Cinzel"'].map(f => document.fonts.load(f).catch(() => null)));
 
@@ -25,9 +25,9 @@ const som = new Proxy(somBase, { get: (o, k) => k === 'em' ? x => { lado(camRef 
 // ---------- arte ----------
 async function carrega(src) { const i = new Image(); i.src = src; await i.decode(); return i; }
 const FOLHAS = { cao: 'arte/cao', hiena: 'arte/hiena', couraca: 'arte/couraca', escamado: 'arte/escamado', andarilho: '../sprite-detalhado/folha', zuleica: 'arte/zuleica', celeste: 'arte/celeste', bandido: 'arte/bandido', calango: 'arte/calango' };
-const cen = await fetch('arte/cenario.json?v=41').then(r => r.json());
-const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=41').then(r => r.json());
-const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=41').then(r => r.json());
+const cen = await fetch('arte/cenario.json?v=42').then(r => r.json());
+const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=42').then(r => r.json());
+const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=42').then(r => r.json());
 const IMG = {}, FOLHA = {}, ARMA_IMG = {};
 // passada: quanto o pé apoiado anda na tela a cada quadro (medido no Blender, por direção). A animação avança pela
 // distância andada, então o pé fica parado no chão em vez de escorregar.
@@ -46,14 +46,14 @@ const PISA = { pe: 2, pd: 6 };
 const EXTRA = { img: null, info: EXTRAS_INFO, fw: EXTRAS_INFO.quadro[0], fh: EXTRAS_INFO.quadro[1], ox: EXTRAS_INFO.pes[0], oy: EXTRAS_INFO.pes[1],
   col: Object.fromEntries(EXTRAS_INFO.colunas.map((c, i) => [c, i])) };
 await Promise.all([
-  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=41').then(i => (IMG[n] = i))),
+  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=42').then(i => (IMG[n] = i))),
   ...Object.entries(FOLHAS).map(async ([n, cam]) => {
-    const [info, img] = await Promise.all([fetch(cam + '.json?v=41').then(r => r.json()), carrega(cam + '.png?v=41')]);
+    const [info, img] = await Promise.all([fetch(cam + '.json?v=42').then(r => r.json()), carrega(cam + '.png?v=42')]);
     FOLHA[n] = { img, info, fw: info.quadro[0], fh: info.quadro[1], ox: info.pes[0], oy: info.pes[1], col: Object.fromEntries(info.colunas.map((c, i) => [c, i])) };
   }),
-  carrega('../sprite-detalhado/armas/extras.png?v=41').then(i => (EXTRA.img = i)),
+  carrega('../sprite-detalhado/armas/extras.png?v=42').then(i => (EXTRA.img = i)),
   ...Object.entries(ARMAS_INFO).map(async ([n, inf]) => {
-    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=41');
+    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=42');
     ARMA_IMG[n] = { img, fw: inf.quadro[0], fh: inf.quadro[1], ox: inf.pes[0], oy: inf.pes[1], col: Object.fromEntries(inf.colunas.map((c, i) => [c, i])) };
   }),
 ]);
@@ -62,7 +62,7 @@ const AREIA = cen.areia.map(cor), SAL = cen.sal.map(cor);
 $('carregando').textContent = 'Pintando o deserto...';
 await new Promise(r => setTimeout(r, 30));
 const M = montaMundo(cen, IMG, AREIA, SAL);
-M.fogos = [M.fogueira, M.fogueiraCidade];   // as fogueiras acesas (as que você monta entram aqui)
+M.fogos = [M.fogueira, M.fogueiraCidade, M.fogoVila, M.fogoTunel];   // as fogueiras acesas (as que você monta entram aqui)
 while (M.chao.prepara(LUGAR.poco.x, LUGAR.poco.y, 1, 1000));   // o chão do começo já sai pintado
 $('carregando').remove();
 
@@ -189,10 +189,24 @@ const cidadaos = [
   cid('bento', 'Ferreiro Bento', 'andarilho', BARR[0].x - 10, BARR[0].y - 14, { alcance: 160, loja: 'bento', horario: true, roupa: { camisa: ['#4a3a30', 1], cabelo: ['#141010', 1], camo1: ['#3a3430', 1], camo2: ['#46403a', 1], camo3: ['#2c2824', 1], camo4: ['#38322e', 1] } }),
   cid('lauro', 'Seu Lauro', 'andarilho', BARR[1].x - 10, BARR[1].y - 14, { alcance: 160, loja: 'lauro', horario: true, roupa: { camisa: ['#6a7a4e', 1], cabelo: ['#9a948a', 1] }, corpo: chapeu('chapeu') }),
   cid('iris', 'Dona Íris', 'zuleica', BARR[2].x - 10, BARR[2].y - 14, { alcance: 160, loja: 'iris', horario: true, roupa: { camisa: ['#a63c2c', 1], cabelo: ['#1e1410', 1], camo1: ['#c8b894', 1], camo2: ['#d6c6a2', 1], camo3: ['#a89878', 1], camo4: ['#bcac8a', 1] } }),
+  // v42: a Velha Joana e o Tobias na Vila do Trilho; dois Escamados presos nas jaulas das Correntes (depois vão para a vila)
+  cid('joana', 'Velha Joana', 'celeste', LUGAR.vila.x - 100, LUGAR.vila.y - 230, { alcance: 140, loja: 'joana', roupa: { camisa: ['#5a4a6a', 1], cabelo: ['#d8d4cc', 1] }, corpo: chapeu('lenco') }),
+  cid('tobias', 'Tobias, o guarda-linha', 'andarilho', LUGAR.vila.x + 230, LUGAR.vila.y + 120, { roupa: { camisa: ['#3e4a5e', 1], cabelo: ['#6a5a4a', 1], camo1: ['#4a4438', 1], camo2: ['#565044', 1], camo3: ['#3a3428', 1], camo4: ['#464034', 1] }, corpo: chapeu('chapeu') }),
+  cid('sesh', 'Sesh', 'escamado', 0, 0, { preso: true, roupa: { camisa: ['#6a5a3a', 1], pele: ['#7a8a6a', 1], escamas: ['#5a6a4a', 1] } }),
+  cid('varo', 'Varo', 'escamado', 0, 0, { preso: true, roupa: { camisa: ['#5a3a2a', 1], pele: ['#8a7a5a', 1], escamas: ['#6a5a3a', 1] } }),
   ...[estica(7900 - 170, 3380), estica(7900 + 170, 3380)].map(([x, y], i) => cid('guardaPF', 'Guarda do Ponto Final', 'andarilho', x, y, { n: i, roupa: { camisa: ['#3e5a6e', 1], camo1: ['#3a3e40', 1], camo2: ['#464a4c', 1], camo3: ['#2c3032', 1], camo4: ['#383c3e', 1], cabelo: ['#1e1612', 1] }, corpo: (() => { const c = chapeu('capacete'); c.eq.arma1 = novoItem('espada'); return c; })(), guarda: true, vidaMax: 2.4, equilMax: 1.6, equil: 1.6 })),
 ];
 const cidadao = id => cidadaos.find(c => c.id === id);
 const AC = LUGAR.acampamento;
+const COR_CORRENTES = { camisa: ['#3a3a3e', 1], camo1: ['#2e2c2a', 1], camo2: ['#3a3836', 1], camo3: ['#242220', 1], camo4: ['#302e2c', 1], cabelo: ['#141010', 1] };
+// o Quadro do Ponto Final: quatro procurados, cada um num canto novo do mapa. A prova sai dos bolsos dele.
+const QUADRO = [
+  { id: 'caoVelho', nome: 'Cão Velho', arma: 'arco', x: 20600, y: 7250, vida: 1.3, paga: 45, onde: 'atira em quem vai para a Vila do Trilho, nas pedras ao norte da estrada', roupa: { tronco: 'jaqueta', cabeca: 'chapeu' } },
+  { id: 'maoTorta', nome: 'Mão-Torta', arma: 'faca', x: 22950, y: 11150, vida: 1.4, paga: 55, onde: 'assalta na trilha entre a vila e o oásis, de faca', roupa: { tronco: 'colete', cabeca: 'lenco', pernas: 'calca' } },
+  { id: 'viuva', nome: 'Viúva do Sal', arma: 'sabre', x: 27000, y: 10450, vida: 1.6, paga: 70, onde: 'mora nos trilhos antes da Estação Velha, de sabre', roupa: { tronco: 'sobretudo', cabeca: 'turbante', pernas: 'calca' } },
+  { id: 'ilario', nome: 'Gordo Ilário', arma: 'maca', x: 15200, y: 14800, vida: 2.0, paga: 80, onde: 'come o que rouba no deserto ao sul do Ponto Final, de maça', roupa: { tronco: 'placas', cabeca: 'capacete', pernas: 'grevas' } },
+];
+const qd = id => ((G.q.quadro || (G.q.quadro = {}))[id] || 0);
 const pos = (x, y) => { const [a, b] = estica(x, y); return { x: a, y: b }; };   // posição da planta para o mapa de verdade
 const BANDIDOS = [
   { arma: 'espada', x: AC.x - 90, y: AC.y + 110, roupa: { tronco: 'jaqueta' } },
@@ -200,12 +214,21 @@ const BANDIDOS = [
   { arma: 'arco', x: AC.x + 260, y: AC.y - 20, roupa: { pernas: 'calca', cabeca: 'lenco' } },
   { arma: 'maca', x: AC.x + 10, y: AC.y - 10, chefe: true, roupa: { tronco: 'placas', pernas: 'grevas', cabeca: 'capacete' } },
   { arma: 'lanca', ...pos(180, 1950), procurado: true, roupa: { tronco: 'colete', cabeca: 'chapeu', pernas: 'calca' } },
+  // v42: os homens das Correntes no salão dos túneis, o Capataz no pátio e dois que ele chama no apito
+  ...[[33800, 21250, 'espada'], [34650, 21000, 'porrete'], [34700, 21750, 'lanca'], [33900, 21800, 'arco']].map(([x, y, arma]) => ({ arma, x, y, nome: 'Correntes', grupo: 'correntes', cores: COR_CORRENTES, roupa: { tronco: 'colete', cabeca: 'capuz' } })),
+  { arma: 'porrete', x: 34400, y: 24050, nome: 'O Capataz', grupo: 'correntes', chefe: true, boss: 'capataz', cores: { ...COR_CORRENTES, camisa: ['#2a2a2e', 1] }, roupa: { tronco: 'brigantina', pernas: 'grevas', cabeca: 'capacete' } },
+  ...[[34250, 23420], [34560, 23420]].map(([x, y]) => ({ arma: 'espada', x, y, nome: 'Correntes', grupo: 'correntes', reforco: true, cores: COR_CORRENTES, roupa: { tronco: 'colete', cabeca: 'capuz' } })),
+  // v42: os procurados do Quadro do Ponto Final (vivos ou mortos: basta a prova)
+  ...QUADRO.map(Q => ({ arma: Q.arma, x: Q.x, y: Q.y, nome: Q.nome, cacado: Q.id, vida: Q.vida, roupa: Q.roupa })),
 ];
 const bandidos = BANDIDOS.map((b, i) => {
   const corpo = novoCorpo(); corpo.eq.arma1 = b.chefe ? novoItem(b.arma) : sorteia(b.arma, 1);
   for (const [s, id] of Object.entries(b.roupa)) corpo.eq[s] = novoItem(id);
-  return lutador(b.chefe ? 'Brasa' : b.procurado ? 'Dente-de-Ferro' : 'bandido', 'bandido', b.x, b.y, { inimigo: true, chefe: !!b.chefe, procurado: !!b.procurado, ...(b.procurado ? { vidaMax: 1.5, equilMax: 1.6, equil: 1.6 } : {}), casa: { x: b.x, y: b.y }, ia: 'ronda',
-    alvo: null, espera: R() * 3, cd: 1, viu: 0, revistado: false, n: i, corpo, equilMax: b.chefe ? 2.2 : 1, equil: b.chefe ? 2.2 : 1, vidaMax: b.chefe ? 2.4 : 1, lado: 1, ladoT: 0, plano: 0 });
+  const cap = b.boss === 'capataz';
+  return lutador(b.nome || (b.chefe ? 'Brasa' : b.procurado ? 'Dente-de-Ferro' : 'bandido'), 'bandido', b.x, b.y, { inimigo: true, chefe: !!b.chefe, boss: b.boss || (b.chefe ? 'brasa' : null), procurado: !!b.procurado,
+    grupo: b.grupo || null, cacado: b.cacado || null, reforco: !!b.reforco, sub: dentroTunel(b.x, b.y), ...(b.cores ? { roupa: b.cores } : {}), casa: { x: b.x, y: b.y }, ia: 'ronda',
+    alvo: null, espera: R() * 3, cd: 1, viu: 0, revistado: false, n: i, corpo, equilMax: cap ? 2.6 : b.chefe ? 2.2 : 1, equil: cap ? 2.6 : b.chefe ? 2.2 : 1, vidaMax: cap ? 3.2 : b.chefe ? 2.4 : b.vida || 1, lado: 1, ladoT: 0, plano: 0,
+    ...(b.procurado ? { vidaMax: 1.5, equilMax: 1.6, equil: 1.6 } : {}), ...(b.cacado ? { equilMax: 1.3, equil: 1.3 } : {}) });
 });
 // o Joca: carregador de caravana preso pelos bandidos. Solto, anda com você, luta do seu lado e carrega peso.
 const ROUPA_JOCA = { camisa: ['#8a4a2e', 1], cabelo: ['#241812', 1], camo1: ['#5a554c', 1], camo2: ['#6a6458', 1], camo3: ['#46423a', 1], camo4: ['#585248', 1], mochila: ['#5e5040', 1] };
@@ -250,7 +273,8 @@ function novoJogo(rc = 'humano') {
     need: { fome: 0.2, sede: 0.15, sono: 0.1 }, corpo: novoCorpo(), trava: null, buffer: null });
   Object.assign(G, { min: 7 * 60, dia: 1, amanheceu: 1, q: { cantil: 0, ferr: 0, eng: 0, chefe: 0 }, tentEng: 0, esteiraGratis: false, caixaPega: false,
     conversa: { zuleica: 0, celeste: 0, armeiro: 0, joca: 0 }, rodada: -1, avisou: {}, sangue: [], flechas: [], noChao: [], visto: new Uint8Array(GW * GH), espaco: 0, lendas: {}, lento: 0, rep: { ferrugem: 0, moradores: 0 }, repBandidos: 0, suspeita: false, presos: 0, proxProcurado: 0, treino: {} });
-  eu.carrega = null;
+  eu.carrega = null; eu.sub = false; joca.sub = false; CAO.sub = false;
+  for (const c of M.coisas) if (c.usa === 'tamareira') c.colheuDia = -1;
   eu.ferida = { cabeca: 0, tronco: 0, pernas: 0 }; eu.tala = false;
   escondePresa();
   for (const v of M.veios) v.carga = MINERIO[v.min].carga;
@@ -259,7 +283,7 @@ function novoJogo(rc = 'humano') {
   espalhaCalangos();
   for (const m of M.MONTES) m.vazioDia = -1;
   for (const b of bandidos) levanta(b);
-  prendeJoca();
+  prendeJoca(); poePresos();
   M.caixaF.oculto = false;
   abasteceLojas();
   cam.x = eu.x - VW / 2; cam.y = eu.y - VH / 2;
@@ -282,7 +306,9 @@ function vestePronto(b) {   // veste o procurado da vez e põe no lugar dele
   for (const k of ['tronco', 'cabeca', 'pernas', 'pes']) b.corpo.eq[k] = P.roupa[k] ? novoItem(P.roupa[k]) : null;
   BANDIDOS[b.n].arma = P.arma;
 }
+function some(b) { Object.assign(b, { caido: true, oculto: true, revistado: true, carregado: false, ia: 'caido' }); }
 function levanta(b) {
+  if (b.cacado && qd(b.cacado) >= 2 || b.grupo === 'correntes' && G.q.capataz || b.reforco) { some(b); return; }   // procurado já pago, túneis limpos, reforço que ainda não foi chamado
   if (b.procurado && (!procAtual() || G.dia < G.proxProcurado)) { Object.assign(b, { caido: true, oculto: true, revistado: true, carregado: false }); return; }   // na cadeia, ou o próximo ainda não chegou
   if (b.procurado) vestePronto(b);
   Object.assign(b, { x: b.casa.x, y: b.casa.y, vx: 0, vy: 0, vida: 1, sangra: 0, fol: 1, equil: b.equilMax, caido: false, revistado: false, ia: 'ronda', estado: 'livre', acao: null, viu: 0,
@@ -298,6 +324,7 @@ function aviso(txt, dur = 3.2) {
 const hora = () => G.min / 60;
 const ehNoite = () => hora() >= 20 || hora() < 5.5;
 function escuridao() {
+  if (eu.sub) return 0.8;   // nos túneis é sempre noite: só o lampião e as tochas
   const h = hora();
   if (h >= 7 && h < 18) return 0;
   if (h >= 18 && h < 21) return (h - 18) / 3;
@@ -500,7 +527,7 @@ function recebe(o, at, dano, forte, ar, ux, uy, flecha = false) {
   if (o === eu) { G.tremor = forte ? 0.3 : 0.18; vibra(forte ? 0.8 : 0.5, 120); }
   else if (at === eu) vibra(0.2 + peso * 0.4, 60 + peso * 60);
   if (ar.ef && o.vida > 0) { aplicaEfeito(o, ar.ef, forte || critico); faisca(o.x, o.y - 100, EFEITOS[ar.ef].cor, 8); }
-  if (o.chefe && !o.furia && o.vida > 0 && o.vida < 0.5) furiaDoChefe(o);
+  if (o.chefe && o.vida > 0) fasesDoChefe(o);
   if (o.dorme) o.dorme = false;
   if (o.vida <= 0) derruba(o, at);
   else if (o.inimigo && o.ia !== 'luta' && !o.caido) { o.ia = 'luta'; o.viu = 1.2; }
@@ -539,6 +566,22 @@ function furiaDoChefe(o) {
   faisca(o.x, o.y - 120, '#f08a2a', 30);
   cartaz('O Brasa se enfurece', 'A maça pega fogo', urlRetrato('brasa'));
 }
+// as fases de cada chefe: o Brasa se enfurece na metade; o Capataz apita (vem reforço) e depois perde a paciência
+const CHEFES = { brasa: ['Brasa', 'O dono do acampamento', 'brasa'], capataz: ['O Capataz', 'Dono dos túneis das Correntes', 'correntes'] };
+function fasesDoChefe(o) {
+  if (o.boss !== 'capataz') { if (!o.furia && o.vida < 0.5) furiaDoChefe(o); return; }
+  if (!o.apitou && o.vida < 0.66) {
+    o.apitou = true; o.estado = 'dano'; o.bloqueando = false; o.acao = { t: 0, dur: 0.9 }; o.ifr = 0.9;
+    G.tremor = 0.3; som.alerta(); vibra(0.6, 200);
+    cartaz('O Capataz apita', 'Mais dois saem do escuro', urlRetrato('correntes'));
+    for (const b of bandidos) if (b.reforco) Object.assign(b, { caido: false, oculto: false, revistado: false, vida: 1, equil: b.equilMax, x: b.casa.x, y: b.casa.y, ia: 'luta', viu: 1.4, estado: 'livre', acao: null, st: {} });
+  } else if (o.apitou && !o.furia && o.vida < 0.33) {
+    o.furia = true; o.estado = 'dano'; o.bloqueando = false; o.acao = { t: 0, dur: 1 }; o.ifr = 1; o.equil = o.equilMax;
+    if (o.corpo.eq.arma1) o.corpo.eq.arma1.ef = 'raio';
+    G.flash = 0.4; G.tremor = 0.5; som.erupcao(); vibra(1, 300); faisca(o.x, o.y - 120, '#f4e45a', 26);
+    cartaz('O Capataz perde a paciência', 'Bate mais rápido, e cada pancada trava', urlRetrato('correntes'));
+  }
+}
 function cartaz(titulo, sub, foto) {
   $('cartazTitulo').textContent = titulo; $('cartazSub').textContent = sub || '';
   const f = $('cartazFoto'); if (foto) { f.src = foto; f.classList.remove('sem'); } else f.classList.add('sem');
@@ -561,15 +604,18 @@ function derruba(o, por) {
   if (o.guarda) { o.caidoT = 40; o.alvoLuta = null; som.em(o.x).grito(); return; }
   som.em(o.x).grito(); o.ia = 'caido'; o.viu = 0; o.st = {};
   setTimeout(() => { if (naTela(o)) { som.acerto(0.9, false); for (let i = 0; i < 16; i++) G.poeira.push({ x: o.x + entre(-40, 40), y: o.y + entre(-6, 6), vx: entre(-90, 90), vy: entre(-60, -10), t: 0, v: entre(0.5, 0.9), tam: 2 + (R() * 3 | 0), c: AREIA[3 + (R() < 0.5 ? 1 : 0)] }); } }, 180);
-  if (o.chefe || bandidos.every(b => b.caido)) G.lento = 0.9;   // câmera lenta no último golpe
+  const bando = bandidos.filter(b => b.n < 4), doBando = o.n < 4;
+  if (o.chefe || doBando && bando.every(b => b.caido)) G.lento = 0.9;   // câmera lenta no último golpe
   if (o.inimigo && (por === eu || por === joca)) setTimeout(() => joca_diz('derrubou', 0.6), 700);
   if (o.inimigo) for (const c of G.contratos.aceitos) if (c.tipo === 'caca' && c.feitos < c.q && ++c.feitos >= c.q) setTimeout(() => aviso('Contrato cumprido: volte ao mural da Ferrugem para receber.', 3.5), 1500);
   if (o.inimigo && G.repBandidos < 0.45) { G.repBandidos += 0.05; mudaFama('ferrugem', 0.03); mudaFama('moradores', 0.02); }
   if (eu.trava === o) eu.trava = null;
   if (o.procurado) { o.acorda = G.t + 150; if (!G.avisou.carregar) { G.avisou.carregar = 1; setTimeout(() => aviso('O ' + o.nome + ' está desacordado. Carregue até os guardas da Ferrugem antes que ele acorde.', 4.5), 1200); } }
-  if (o.chefe && G.q.chefe === 1) { G.q.chefe = 2; aviso('O Brasa caiu. O Mestre Ruço vai querer saber.', 4); }
-  else if (bandidos.every(b => b.caido)) aviso('O acampamento fica em silêncio.', 3.5);
-  else aviso(o.chefe ? 'O Brasa cai de joelhos e desaba.' : 'O bandido cai e não levanta.', 2.5);
+  if (o.boss === 'capataz') { if (!G.q.capataz) G.q.capataz = 1; aviso('O Capataz cai de cara na laje. Lá no salão, os presos começam a bater nas grades.', 4.5); }
+  else if (o.boss === 'brasa' && G.q.chefe === 1) { G.q.chefe = 2; aviso('O Brasa caiu. O Mestre Ruço vai querer saber.', 4); }
+  else if (doBando && bando.every(b => b.caido)) aviso('O acampamento fica em silêncio.', 3.5);
+  else if (o.cacado) aviso(o.nome + ' cai. Reviste os bolsos: o Quadro paga pela prova.', 3.5);
+  else aviso(o.boss === 'brasa' ? 'O Brasa cai de joelhos e desaba.' : o.grupo === 'correntes' ? 'O homem das Correntes cai e a corrente da cintura tilinta na laje.' : 'O bandido cai e não levanta.', 2.5);
 }
 // ---------- treino: atributos e habilidades sobem fazendo, como no Kenshi ----------
 // Cada um vai do nível 1 ao 30. Sobe rápido no começo e devagar depois. Os efeitos são pequenos por nível e somam.
@@ -922,7 +968,7 @@ function passoBandido(b, dt) {
   if (b.ia !== 'luta' && b.ia !== 'foge' && guardasNaLuta().some(gd => gd.alvoLuta === b && dist(gd, b) < 320)) { b.dorme = false; b.ia = 'luta'; b.viu = 1.4; }
   b.alvoLuta = b.ia === 'luta' ? escolheAlvo(b) : null;
   if (b.ia === 'luta' && b.viu > 1.3) joca_diz('luta', 0.5);
-  if (b.chefe && b.ia === 'luta' && !b.apresentou) { b.apresentou = true; cartaz('Brasa', 'O dono do acampamento', urlRetrato('brasa')); }
+  if (b.chefe && b.ia === 'luta' && !b.apresentou) { b.apresentou = true; const C = CHEFES[b.boss] || CHEFES.brasa; cartaz(C[0], C[1], urlRetrato(C[2])); }
   if (b.furia && R() < dt * 18 && naTela(b)) G.poeira.push({ x: b.x + Math.sin(b.ang) * 26 + entre(-8, 8), y: b.y - entre(70, 120), vx: entre(-12, 12), vy: entre(-70, -30), t: 0, v: entre(0.25, 0.5), tam: 3, c: [240, 138, 42] });
   if (b.ia === 'luta') {
     const al = b.alvoLuta;
@@ -965,7 +1011,7 @@ function passoBandido(b, dt) {
           b.plano = forte ? 0 : Math.floor(R() * (b.chefe ? 3 : 2.4));
           comecaGolpe(b, forte ? 'forte' : 'leve', 0);
           if (forte) b.segurarAte = R() < 0.4 ? 0.6 : 0;
-          b.cd = (b.chefe ? 1.1 : 1.5) + R() * 1.2;
+          b.cd = ((b.chefe ? 1.1 : 1.5) + R() * 1.2) * (b.furia && b.boss === 'capataz' ? 0.65 : 1);
         }
       } else if (d > longe * 2) ir(ux, uy, d > 320 ? 190 : 95);
       else if (d < longe * 1.1) ir(-ux, -uy, 75);
@@ -976,7 +1022,7 @@ function passoBandido(b, dt) {
     if (vai(b.casa, b.ia === 'foge' ? 140 : 80)) b.ia = 'ronda';
   } else {   // ronda de dia, perto da fogueira à noite; sara devagar em casa
     b.vida = Math.min(1, b.vida + 0.01 * dt); b.bloqueando = false;
-    const fogo = M.fogueira, lugarFogo = b.procurado ? b.casa : { x: fogo.x + [-70, 70, 0, -20][b.n], y: fogo.y + [30, 30, 70, -40][b.n] };
+    const fogo = b.grupo === 'correntes' ? M.fogoTunel : M.fogueira, lugarFogo = b.n >= 4 ? b.casa : { x: fogo.x + [-70, 70, 0, -20][b.n], y: fogo.y + [30, 30, 70, -40][b.n] };
     if (noite) {
       if (vai(lugarFogo, 60)) { b.ang = angDe(fogo.x - b.x, fogo.y - b.y); b.dir = dirDe(b.ang); if (hora() < 5 && !b.acordado) b.dorme = true; }
       if (b.dorme && naTela(b) && R() < dt * 0.8) G.zzz.push({ x: b.x + 10, y: b.y - 120, t: 0 });   // ronco
@@ -1115,6 +1161,9 @@ BANDOS.forEach(([x, y], b) => { for (let k = 0; k < 3; k++) FERAS.push(fera('hie
 FERAS.push(fera('couraca', ...estica(5600, 6500)), fera('couraca', ...estica(12600, 2500)));
 const CAO = fera('cao', LUGAR.cidade.x + 300, LUGAR.cidade.y + 140, { inimigo: false, usa: 'cao', alcance: 95, dono: false, confia: 0, modo: 'segue', caidoT: 0 });
 FERAS.push(CAO);
+// v42: o bando do oásis, com uma hiena-mãe maior e mais dura (bebem lá à noite)
+for (let k = 0; k < 3; k++) FERAS.push(fera('hiena', LUGAR.oasis.x - 520 + k * 80, LUGAR.oasis.y - 560 + (k % 2) * 50, { bando: 9 }));
+FERAS.push(fera('hiena', LUGAR.oasis.x - 440, LUGAR.oasis.y - 640, { bando: 9, nome: 'Hiena-mãe', vidaMax: 1.8, equilMax: 1.7, equil: 1.7, mae: true }));
 gente.push(...FERAS);
 const ferasBravas = () => FERAS.filter(f => f.inimigo && !f.caido && !f.oculto);
 function quadroFera(p) {
@@ -1307,7 +1356,7 @@ function passoMoradores(dt) {
   }
   if (Math.hypot(eu.x - BAR.x, eu.y - BAR.y) < 520 && !G.fala && (G.prosaBar = (G.prosaBar ?? 4) - dt) < 0) {
     G.prosaBar = 7 + R() * 6;
-    const quem = cidadaos.filter(n => !n.oculto && !n.horario && !n.passante && n.id !== 'guardaPF'), n = quem[R() * quem.length | 0];
+    const quem = cidadaos.filter(n => !n.oculto && !n.horario && !n.passante && CONVERSA_BAR[n.id] && Math.hypot(n.x - BAR.x, n.y - BAR.y) < 900), n = quem[R() * quem.length | 0];
     if (n) balao(n, CONVERSA_BAR[n.id][R() * CONVERSA_BAR[n.id].length | 0], 3.4, 0);
   }
   for (const n of cidadaos) if (!n.oculto && !n.passante && Math.hypot(eu.x - n.x, eu.y - n.y) < 300) { n.ang = angDe(eu.x - n.x, eu.y - n.y); n.dir = dirDe(n.ang); }
@@ -1341,7 +1390,7 @@ function largaChao(id, q = 1, it = null, x = eu.x + entre(-20, 20), y = eu.y + e
 // ---------- o que dá para fazer por perto ----------
 function interativos() {
   const l = [];
-  for (const c of M.coisas) if (c.usa && !c.oculto && !(c.usa === 'sucata' && c.vazioDia >= 0) && !(c.usa === 'veio' && c.carga <= 0) && !(c.usa === 'jaula' && !joca.preso) && !(c.usa === 'furto' && (escuridao() < 0.55 || c.furtadoDia === G.dia)) && !(c.usa === 'galho' && c.galhoDia === G.dia) && !(c.usa === 'lenhaFogo' && (temCru() || !conta(eu.corpo.grade, 'lenha')))) l.push(c);
+  for (const c of M.coisas) if (c.usa && !c.oculto && !(c.usa === 'sucata' && c.vazioDia >= 0) && !(c.usa === 'veio' && c.carga <= 0) && !(c.usa === 'jaula' && !joca.preso) && !(c.usa === 'furto' && (escuridao() < 0.55 || c.furtadoDia === G.dia)) && !(c.usa === 'galho' && c.galhoDia === G.dia) && !(c.usa === 'tamareira' && c.colheuDia === G.dia) && !(c.usa === 'esqueleto' && G.q.chave) && !(c.usa === 'jaulaT' && G.q.escamados === 2) && !(c.usa === 'lenhaFogo' && (temCru() || !conta(eu.corpo.grade, 'lenha')))) l.push(c);
   if (temCru()) for (const f of M.fogos) l.push({ x: f.x, y: f.y, usa: 'fogueira', alcance: 100 });
   for (const n of [zuleica, celeste, armeiro, ...guardas, ...cidadaos]) if (!n.oculto) l.push(n);
   if (!CAO.caido) l.push(CAO);
@@ -1355,8 +1404,8 @@ function interativos() {
 function pertoDe() {
   let melhor = null, md = 1e9;
   for (const c of interativos()) {
-    // coisas no chão (a esteira) cedem para quem está em pé do lado; o Joca, que anda colado, vem depois de tudo
-    const bonus = c === joca ? 400 : c.passante ? 150 : c.chao ? 60 : 0, d = Math.hypot(c.x - eu.x, (c.y - eu.y) * 1.6);
+    // coisas no chão (a esteira) cedem para quem está em pé do lado; o Joca e o cachorro, que andam colados, vêm depois de tudo
+    const bonus = c === joca || (c === CAO && CAO.dono) ? 400 : c.passante ? 150 : c.chao ? 60 : 0, d = Math.hypot(c.x - eu.x, (c.y - eu.y) * 1.6);
     if (d < c.alcance && d + bonus < md) { md = d + bonus; melhor = c; }
   }
   return melhor;
@@ -1384,7 +1433,15 @@ function textoDica(c) {
     case 'guarda': return 'Falar com o guarda';
     case 'cidadao': return 'Falar com ' + (DICA[c.id] || c.nome);
     case 'porta': return 'Bater na porta do ônibus';
-    case 'revistar': return c.ref.chefe ? 'Revistar o Brasa' : c.ref.procurado ? 'Revistar o ' + c.ref.nome : 'Revistar o bandido';
+    case 'revistar': return c.ref.boss === 'capataz' ? 'Revistar o Capataz' : c.ref.chefe ? 'Revistar o Brasa' : c.ref.procurado || c.ref.cacado ? 'Revistar ' + c.ref.nome : c.ref.grupo === 'correntes' ? 'Revistar o homem das Correntes' : 'Revistar o bandido';
+    case 'lago': return encher ? 'Beber e encher o cantil no oásis' : 'Beber água do oásis';
+    case 'tamareira': return 'Colher tâmaras';
+    case 'esqueleto': return 'Revistar o esqueleto';
+    case 'tunel': return 'Descer para os túneis';
+    case 'subir': return 'Subir a escada para a estação';
+    case 'jaulaT': return G.q.capataz >= 2 ? 'Abrir as jaulas com a chave do Capataz' : 'Olhar o cadeado da jaula';
+    case 'cofre': return G.q.ancora >= 4 ? 'O cofre do trem (vazio)' : 'Abrir o cofre do trem';
+    case 'quadro': return 'Ler o Quadro do Ponto Final';
     case 'carregar': return 'Carregar o ' + c.ref.nome + ' nas costas';
     case 'chao': return 'Pegar ' + ITENS[c.ref.id].nome.toLowerCase();
   }
@@ -1392,7 +1449,7 @@ function textoDica(c) {
 }
 function usa(c) {
   const corpo = eu.corpo;
-  if (c.usa === 'poco' || c.usa === 'torneira') {
+  if (c.usa === 'poco' || c.usa === 'torneira' || c.usa === 'lago') {
     eu.need.sede = 0; G.avisou.sede = 0; som.bebe();
     const encheu = tem(corpo, 'cantil') && corpo.agua < 4; if (encheu) corpo.agua = 4;
     aviso(encheu ? 'Você bebe e enche o cantil até a boca.' : 'Você bebe até a garganta parar de arder.');
@@ -1402,6 +1459,22 @@ function usa(c) {
     if (!G.avisou.jaula) { G.avisou.jaula = 1; aviso('O cadeado range. Se tiver bandido acordado por perto, ele vai ouvir.', 3); }
   }
   else if (c.usa === 'joca') falaJoca();
+  else if (c.usa === 'tamareira') {
+    const n = 1 + (R() < 0.5 ? 1 : 0), sobra = guarda(corpo.grade, 'tamaras', n); if (sobra) largaChao('tamaras', sobra);
+    c.colheuDia = G.dia; som.achou(); aviso(n > 1 ? 'Dois cachos de tâmara, doces e moles de maduras.' : 'Um cacho de tâmara. O resto os pássaros comeram.', 2.5);
+  }
+  else if (c.usa === 'esqueleto') {
+    G.q.chave = 1; som.achou();
+    if (guarda(corpo.grade, 'chaveEstacao', 1) > 0) largaChao('chaveEstacao', 1);
+    aviso('Farda do Reino, botão de latão. No bolso, uma chave com a âncora gravada: a chave do cofre do trem.', 5);
+    aprende('oasis');
+    if (!G.q.ancora) setTimeout(() => aviso('Quem saberia de que porta é essa chave? Talvez alguém na Vila do Trilho.', 4), 5200);
+  }
+  else if (c.usa === 'tunel') entraTunel();
+  else if (c.usa === 'subir') saiTunel();
+  else if (c.usa === 'jaulaT') abreJaulas();
+  else if (c.usa === 'cofre') abreCofre();
+  else if (c.usa === 'quadro') falaQuadro();
   else if (c.usa === 'mural') falaMural();
   else if (c.usa === 'carregar') { eu.carrega = c.ref; c.ref.carregado = true; som.em(c.ref.x).acerto(0.6, false); aviso('Pesado. Sem correr, sem brigar. Leve até os guardas da Ferrugem.', 3.5); }
   else if (c.usa === 'galho') {
@@ -1435,11 +1508,14 @@ function usa(c) {
   else if (c.usa === 'porta') abreFala('Zuleica, lá de dentro', ['Tá fechado! Volta quando o sol nascer.']);
   else if (c.usa === 'revistar') {
     const b = c.ref; b.revistado = true;
-    const n = (b.chefe ? 10 : 4) + (R() * 3 | 0); corpo.cunhas += n;
+    const n = (b.boss === 'capataz' ? 16 : b.chefe ? 10 : b.cacado ? 7 : 4) + (R() * 3 | 0); corpo.cunhas += n;
     const achou = ['umas cunhas'];
     if (guarda(corpo.grade, 'trapos', 1) === 0) achou.push('trapos');
     let arm = b.corpo.eq.arma1;
-    if (b.chefe && !G.lendas.brasaViva) { arm = novaLendaria('brasaViva'); G.lendas.brasaViva = 1; }
+    if (b.cacado && qd(b.cacado) < 2) { G.q.quadro[b.cacado] = 2; if (guarda(corpo.grade, 'prova', 1) > 0) largaChao('prova', 1, null, b.x - 20, b.y + 10); achou.push('a prova para o Quadro: o lenço de ' + b.nome); }
+    if (b.boss === 'capataz' && G.q.capataz < 2) { G.q.capataz = 2; achou.push('a chave das jaulas, presa no cinto'); }
+    if (b.boss === 'brasa' && !G.lendas.brasaViva) { arm = novaLendaria('brasaViva'); G.lendas.brasaViva = 1; }
+    else if (b.boss === 'capataz' && !G.lendas.elo) { arm = novaLendaria('elo'); G.lendas.elo = 1; }
     else if (arm) arm.ef = arm.rar >= 2 ? arm.ef : null;   // o fogo da fúria apaga quando ele cai
     if (arm && (b.chefe || arm.rar || R() < 0.6)) {
       const nome = nomeIt(arm).toLowerCase() + (arm.rar === 3 ? ' (lendária!)' : arm.rar === 2 ? ' (rara)' : arm.rar === 1 ? ' (incomum)' : '');
@@ -1501,7 +1577,7 @@ const PROSA = {
   ],
 };
 // ---------- conversas do Ponto Final ----------
-const DICA = { passante: 'o morador', kesh: 'o Kesh', ishka: 'a Ishka', tonha: 'a Tonha', anselmo: 'o Velho Anselmo', vela: 'a Irmã Vela', dimas: 'o Dimas', mirela: 'a Mirela', bento: 'o Ferreiro Bento', lauro: 'o Seu Lauro', iris: 'a Dona Íris', guardaPF: 'o guarda' };
+const DICA = { joana: 'a Velha Joana', tobias: 'o Tobias', sesh: 'o Sesh', varo: 'o Varo', passante: 'o morador', kesh: 'o Kesh', ishka: 'a Ishka', tonha: 'a Tonha', anselmo: 'o Velho Anselmo', vela: 'a Irmã Vela', dimas: 'o Dimas', mirela: 'a Mirela', bento: 'o Ferreiro Bento', lauro: 'o Seu Lauro', iris: 'a Dona Íris', guardaPF: 'o guarda' };
 Object.assign(PROSA, {
   tonha: [
     ['Isso aqui se chama Ponto Final porque era o fim da linha do trem. O trem acabou. O nome ficou.'],
@@ -1568,6 +1644,27 @@ Object.assign(PROSA, {
   guardaPF: [
     ['No Ponto Final, arma fica na bainha. Puxou, saiu da cidade.'],
     ['Os bandidos não vêm até aqui. Ainda. A gente fica de olho na estrada do noroeste.'],
+    ['Viu o quadro aí do lado? Procurado de verdade, não papel velho. Traz a prova que a gente confere.'],
+  ],
+  joana: [
+    ['Essa estaçãozinha era a penúltima parada. Os passageiros desciam, bebiam do poço e seguiam até o Ponto Final.', 'Hoje desce só poeira.'],
+    ['O trilho ainda zune quando venta forte. Meu marido dizia que é o trem voltando. Ele morreu esperando.'],
+    ['Aqui ninguém paga Dízimo. O Cobrador vem até o portal do Ponto Final e volta. Diz que a vila é pobre demais para valer a viagem.', 'Graças a Deus pela pobreza.'],
+    ['No oásis tem água boa e tâmara de graça. E hiena. A água é de todo mundo, inclusive delas.'],
+  ],
+  tobias: [
+    ['Eu cuidava da linha. Apertava parafuso, tirava areia do trilho. A linha acabou e eu continuei acordando cedo.'],
+    ['A Estação Velha é o fim dos trilhos. Embaixo dela tem túnel do Reino, de quando o trem ia mais longe.', 'Hoje as Correntes moram lá. Gente que vende gente.'],
+    ['O último trem levava o cofre do Reino. Ninguém sabe o que tinha dentro. Todo mundo sabe o que diz que tinha.'],
+  ],
+  sesh: [
+    ['A Joana deixou a gente dormir no galpão. Humano bom existe. Pouco, mas existe.'],
+    ['Lá embaixo, o Capataz contava a gente de manhã e de noite. Se faltasse um, ele batia em dois.'],
+    ['Sangue frio, a gente aguenta o sol. A noite nos túneis quase matou o Varo.'],
+  ],
+  varo: [
+    ['Obrigado. Não sei falar mais que isso. Obrigado.'],
+    ['Os Filhos do Sal vivem nas fendas da salina. Se for lá, diga que o Varo está vivo.'],
   ],
 });
 const CONVERSA_BAR = {
@@ -1589,6 +1686,9 @@ const BOATOS = [
   () => ['Ao sul daqui mora uma Couraça. Bicho do tamanho de uma casa, com placas na frente e chifre no focinho.', 'Por trás ela é mole. Mas quem chega por trás de uma Couraça?'],
   () => ['Tem um cachorro magro rondando a praça. Ninguém é dono. Quem der comida, ganha um amigo pra vida inteira.'],
   () => ['Tem gente dizendo que viu luz andando de noite lá no leste, longe, onde não tem nada. Luz de lanterna. Ou de outra coisa.'],
+  () => G.q.capataz ? ['Dizem que os túneis da Estação Velha ficaram quietos. Alguém apagou o Capataz das Correntes.'] : ['As Correntes fizeram toca debaixo da Estação Velha, no fim dos trilhos. O Capataz deles vende gente para as minas de sal.'],
+  () => ['Pregaram um quadro de procurados do lado de dentro do portal. Paga bem, e não precisa trazer vivo.'],
+  () => ['Seguindo a estrada para o leste tem a Vila do Trilho. Gente pobre e boa. E ao sul dela, um oásis de verdade, com água que dá para ver.'],
 ];
 function boato() {
   const i = (G.conversa.boato || 0) % BOATOS.length; G.conversa.boato = i + 1;
@@ -1597,15 +1697,22 @@ function boato() {
 function falaCidadao(c) {
   const corpo = eu.corpo, id = c.id, tchau = { txt: 'Até mais', f: () => {} };
   if (id === 'guardaPF') return prosa('guardaPF', c.nome);
+  if (c.preso) return G.q.capataz >= 2 ? abreJaulas() : abreFala(c.nome, [eu.raca === 'escamado' ? 'Um Filho do Sal solto? Então ainda tem jeito...' : 'Humano? Você não é das Correntes...', 'O Capataz tem a chave das jaulas no cinto. Ele fica lá embaixo, no pátio, depois da descida.']);
+  if (id === 'dimas' && (!G.q.ancora || G.q.ancora === 4 && tem(corpo, 'meiaAncora'))) return falaDimas(c);
+  if (id === 'joana') return falaJoana(c);
   if (!c.loja) return prosa(id, c.nome);
   if (id === 'tonha') {
     const pri = !G.conversa.tonha;
     abreFala('Tonha', pri ? [eu.raca === 'escamado' ? 'Um Filho do Sal! Entra, entra. Aqui escama e pele pagam o mesmo preço.' : 'Bem-vindo à Última Gota. Cerveja de cacto, sopa quente e boato fresco.', 'O que vai ser?'] : [['Senta aí. O que vai ser?'], ['Voltou! O deserto não te comeu ainda.'], ['Fala, andarilho.']][G.dia % 3], () => escolhas('Tonha', [
       { txt: 'Comer e beber', f: () => abreLoja('tonha') },
+      G.q.ancora === 4 && tem(corpo, 'meiaAncora') && { txt: 'Deixar a meia âncora escondida com a Tonha', f: () => {
+        tira(corpo.grade, 'meiaAncora', 1); corpo.cunhas += 40; G.q.ancora = 6; som.missao();
+        abreFala('Tonha', ['Debaixo do balcão tem um fundo falso que nem o Cobrador acha.', 'Enquanto ela ficar aqui, nem a Ferrugem nem o Império viram rei de ninguém. Toma quarenta cunhas, e hoje você bebe de graça.'], () => { tarefaFeita('A meia âncora'); setTimeout(() => { mudaFama('moradores', 0.3); mudaFama('ferrugem', -0.1); }, 4400); });
+      } },
       { txt: 'Ouvir os boatos', f: () => abreFala('Tonha', boato(), () => falaCidadao(c)) },
       G.rodada !== G.dia && { txt: 'Pagar uma rodada para o bar (oito cunhas)', off: corpo.cunhas < 8, f: () => {
         corpo.cunhas -= 8; G.rodada = G.dia; som.moeda(); mudaFama('moradores', 0.08);
-        for (const n of cidadaos) if (!n.oculto && !n.horario && n.id !== 'tonha') balao(n, ['Saúde!', 'Ao andarilho!', 'Essa é das boas.', 'Que o sal te poupe!'][n.x % 4 | 0], 3);
+        for (const n of cidadaos) if (!n.oculto && !n.horario && n.id !== 'tonha' && Math.hypot(n.x - BAR.x, n.y - BAR.y) < 900) balao(n, ['Saúde!', 'Ao andarilho!', 'Essa é das boas.', 'Que o sal te poupe!'][n.x % 4 | 0], 3);
         abreFala('Tonha', ['Uma rodada pela casa do andarilho!', 'Escuta, já que você é gente boa: o Velho Anselmo já entrou na Arca. Uma vez. Pergunta a ele como.']);
       } },
       { txt: 'Dormir num catre nos fundos (três cunhas)', off: corpo.cunhas < 3, f: () => {
@@ -1625,6 +1732,97 @@ function falaCidadao(c) {
   ]));
 }
 
+// ---------- v42: a meia âncora, os túneis das Correntes e o Quadro do Ponto Final ----------
+function falaDimas(c) {
+  const q = G.q;
+  if (!q.ancora) {
+    abreFala(c.nome, ['Você tem cara de quem anda longe. Escuta uma coisa que ninguém neste bar quer ouvir.', 'O Senhor da Ferrugem diz que é herdeiro do Reino. Ele tem meio selo real: meia âncora de bronze. Eu vi. Servi na guarda dele.',
+      'A outra metade sumiu com o último trem do Reino. Se alguém sabe onde esse trem parou, é a gente da Vila do Trilho. Sai pelo portal e segue a estrada para o leste.'], () => { q.ancora = 1; aprende('selo'); novaTarefa('A meia âncora'); });
+    return;
+  }
+  abreFala(c.nome, ['...Você achou. Deixa eu ver. É ela.', 'Pensa bem antes de entregar. Com as duas metades, o Senhor da Ferrugem diz que é rei e chama os capitães velhos do Almirantado. Pode ser bom para quem passa sede. Pode ser só outro dono.',
+    'O Mestre Ruço, no posto da Ferrugem, paga o que você pedir. A Tonha esconde debaixo do balcão, onde nem o Império acha. Ou você fica com ela e espera.']);
+}
+function falaJoana(c) {
+  const q = G.q, corpo = eu.corpo, lin = [];
+  if (q.ancora === 1) {
+    lin.push('O último trem? Passou aqui faz sessenta anos. Minha mãe viu. Ia para a Estação Velha, no fim dos trilhos, e nunca voltou.', 'O chefe da estação fugiu a pé, com a chave do cofre do trem no bolso. Foi para o oásis do sul. Ninguém viu ele de novo.',
+      'E cuidado: as Correntes fizeram toca nos túneis debaixo da estação. Levaram dois Escamados daqui, o Sesh e o Varo. Se puder, traz eles de volta.');
+    q.ancora = 2; aprende(['vila', 'estacao']);
+    if (!q.escamados) { q.escamados = 1; setTimeout(() => novaTarefa('Os Escamados das Correntes'), 4300); }
+  } else if (q.escamados === 2 && !G.avisou.joanaObrigada) { G.avisou.joanaObrigada = 1; lin.push('Você trouxe os meninos. Não tenho como pagar isso.', 'Mas aqui você come e dorme de graça, enquanto eu viver.'); }
+  else if (G.avisou.joanaOi) lin.push(['Senta, andarilho. A sopa é rala, mas é quente.', 'Voltou! O trilho zuniu de manhã. Achei que era você.'][G.dia % 2]);
+  else { G.avisou.joanaOi = 1; lin.push('Visita na Vila do Trilho! Faz tempo. Sou a Joana. O que precisar, a gente tem pouco, mas tem.'); }
+  abreFala('Velha Joana', lin, () => escolhas('Velha Joana', [
+    { txt: 'Negociar', f: () => abreLoja('joana') },
+    { txt: q.escamados === 2 ? 'Dormir no galpão (de graça)' : 'Dormir no galpão (duas cunhas)', off: q.escamados !== 2 && corpo.cunhas < 2, f: () => {
+      if (eu.need.sono < 0.3) { aviso('Você não está com sono.', 2); return; }
+      if (q.escamados !== 2) { corpo.cunhas -= 2; som.moeda(); }
+      eu.x = LUGAR.vila.x + 150; eu.y = LUGAR.vila.y - 250; dormir(true);
+    } },
+    { txt: 'Conversar', f: () => prosa('joana', 'Velha Joana', () => falaJoana(c)) },
+    { txt: 'Até mais', f: () => {} },
+  ]));
+}
+function entraTunel() {
+  const p = TUNEL.chega;
+  $('escuro').classList.add('on'); setTimeout(() => $('escuro').classList.remove('on'), 120);
+  Object.assign(eu, { sub: true, x: p.x, y: p.y, vx: 0, vy: 0, trava: null }); cam.x = eu.x - VW / 2; cam.y = eu.y - VH / 2;
+  som.passo(false, false);
+  if (!G.avisou.tunel) { G.avisou.tunel = 1; aviso(eu.corpo.lampiaoAceso && tem(eu.corpo, 'lampiao') ? 'Cheiro de ferro e de gente presa. Seu lampião pega pouco do escuro.' : 'Escuro de verdade. Um lampião aceso ajudaria (tecla do lampião no menu de controles).', 4.5); }
+}
+function saiTunel() {
+  const p = TUNEL.boca;
+  $('escuro').classList.add('on'); setTimeout(() => $('escuro').classList.remove('on'), 120);
+  Object.assign(eu, { sub: false, x: p.x, y: p.y + 70, vx: 0, vy: 0, trava: null }); cam.x = eu.x - VW / 2; cam.y = eu.y - VH / 2;
+  aviso('A luz de fora arde nos olhos.', 2);
+}
+// os amigos que andam com você descem e sobem junto
+function segueNoTunel() {
+  for (const o of [joca, CAO]) if (amigos().includes(o) && (o !== joca || joca.modo === 'segue') && !!o.sub !== !!eu.sub) Object.assign(o, { sub: !!eu.sub, x: eu.x - 60, y: eu.y + 24, vx: 0, vy: 0 });
+}
+function poePresos() {
+  const livres = G.q.escamados === 2;
+  ['sesh', 'varo'].forEach((id, i) => {
+    const c = cidadao(id), j = M.jaulasT[i];
+    if (livres) Object.assign(c, { preso: false, agachado: false, sub: false, jaula: null, x: LUGAR.vila.x + 820 + i * 80, y: LUGAR.vila.y + 200 - i * 50 });
+    else Object.assign(c, { preso: true, agachado: true, sub: true, jaula: j, x: j.x + 4, y: j.y + 2 });
+    j.img = livres ? IMG.jaula_aberta : IMG.jaula;
+  });
+}
+function abreJaulas() {
+  if (G.q.capataz < 2) { som.nao(); aviso(G.q.capataz ? 'O Capataz caiu, mas a chave ainda está no cinto dele. Reviste o Capataz.' : 'Cadeado grosso, das Correntes. A chave fica no cinto do Capataz, lá embaixo no pátio.', 4); return; }
+  G.q.escamados = 2; som.missao(); mudaFama('moradores', 0.12);
+  const [a, b] = [cidadao('sesh'), cidadao('varo')];
+  abreFala('Sesh', ['Aberta! Varo, levanta. Levanta!', 'A gente volta para a Vila do Trilho, para a Joana. Se passar lá, a casa é sua.'], () => {
+    poePresos(); aprende('filhos'); tarefaFeita('Os Escamados das Correntes');
+  });
+  void a; void b;
+}
+function abreCofre() {
+  const q = G.q, corpo = eu.corpo;
+  if (q.ancora >= 4) { aviso('O cofre está vazio. Só sobrou o cheiro de óleo velho.', 2.5); return; }
+  if (!tem(corpo, 'chaveEstacao')) { som.nao(); aviso('Trancado. A fechadura tem a âncora do Reino gravada. A chave deve estar com quem cuidava da estação.', 4.5); return; }
+  if (guarda(corpo.grade, 'meiaAncora', 1) > 0) { aviso('Não cabe na mochila. Abra espaço.'); return; }
+  tira(corpo.grade, 'chaveEstacao', 1);
+  corpo.cunhas += 30; q.ancora = 4; som.missao(); G.flash = 0.35;
+  if (!G.lore.selo) aprende('selo');
+  abreFala('O cofre do trem', ['A roda gira com um gemido. Dentro: papel que vira pó, cunhas velhas com a cara de um rei sem nome...', '...e, embrulhada num pano azul, a meia âncora de bronze. A outra metade do selo de Sefar.'],
+    () => aviso('A meia âncora está na mochila. Quem vai ficar com ela? O Dimas, no bar do Ponto Final, sabe o que ela vale.', 5));
+}
+function falaQuadro() {
+  const corpo = eu.corpo, q = G.q;
+  if (!q.quadroLido) { q.quadroLido = 1; for (const Q of QUADRO) if (!qd(Q.id)) q.quadro[Q.id] = 1; setTimeout(() => novaTarefa('O Quadro do Ponto Final'), 400); }
+  const lin = QUADRO.map(Q => qd(Q.id) >= 3 ? 'PAGO: ' + Q.nome + '. Um risco de carvão em cima do rosto.' : 'PROCURA-SE: ' + Q.nome + '. ' + Q.onde[0].toUpperCase() + Q.onde.slice(1) + '. Vivo ou morto: ' + Q.paga + ' cunhas pela prova.');
+  const prontos = QUADRO.filter(Q => qd(Q.id) === 2);
+  abreFala('Quadro do Ponto Final', lin, () => escolhas('Quadro do Ponto Final', [
+    ...prontos.map(Q => ({ txt: 'Entregar a prova de ' + Q.nome + ' (' + Q.paga + ' cunhas)', off: !conta(corpo.grade, 'prova'), f: () => {
+      tira(corpo.grade, 'prova', 1); corpo.cunhas += Q.paga; q.quadro[Q.id] = 3; som.moeda(); mudaFama('moradores', 0.05);
+      abreFala('Guarda do Ponto Final', ['Deixa eu ver... É dele mesmo. ' + Q.paga + ' cunhas, contadas.', 'Um a menos na estrada. O Ponto Final agradece.'], () => tarefaFeita('Procura-se: ' + Q.nome));
+    } })),
+    { txt: 'Fechar', f: () => {} },
+  ]));
+}
 function falaZuleica() {
   const q = G.q, corpo = eu.corpo, lin = [];
   if (G.suspeita === 'falou') { G.suspeita = false; lin.push('Sumiu coisa da minha caixa essa noite. Não tô dizendo que foi você.', 'Mas tô dizendo.'); }
@@ -1818,6 +2016,10 @@ function falaArmeiro() {
       corpo.cunhas += 25; q.chefe = 3; som.missao(); tarefaFeita('O Brasa');
       abreFala('Mestre Ruço', ['Ha! Bem feito para ele. Toma, vinte e cinco pedaços, como combinado.', 'E pode ficar com a maça, se achou. Eu já fiz outra melhor.']);
     } },
+    q.ancora === 4 && tem(corpo, 'meiaAncora') && { txt: 'Entregar a meia âncora de bronze', f: () => {
+      tira(corpo.grade, 'meiaAncora', 1); corpo.cunhas += 120; q.ancora = 5; som.missao(); G.flash = 0.3;
+      abreFala('Mestre Ruço', ['...Bronze do Reino. Olha o corte: encaixa certinho na metade do Senhor.', 'Ele vai saber o seu nome. Toma, cento e vinte cunhas. A Ferrugem não esquece quem ajuda.'], () => { tarefaFeita('A meia âncora'); setTimeout(() => { mudaFama('ferrugem', 0.3); mudaFama('moradores', -0.15); }, 4400); });
+    } },
     ...entregas('armeiro'),
     { txt: 'Negociar', f: () => abreLoja('ferrugem') },
     ...oficina(),
@@ -1841,7 +2043,7 @@ function mudaFama(grupo, d) {
   const agora = palavraFama(G.rep[grupo]);
   if (agora !== antes) aviso((grupo === 'ferrugem' ? 'Na Ferrugem' : 'No Posto e na Cisterna') + ', agora você é: ' + agora.toLowerCase() + '.', 3.5);
 }
-const FAMA_TAREFA = { 'Procura-se: Dente-de-Ferro': ['moradores', 0.05], 'Procura-se: Zé Faísca': ['moradores', 0.05], 'Procura-se: Rato do Sal': ['moradores', 0.05], 'O cantil da Zuleica': ['moradores', 0.1], 'A caixa de ferramentas': ['moradores', 0.15], 'A engrenagem da Dona Celeste': ['moradores', 0.15], 'O Brasa': ['ferrugem', 0.2], 'O preso do acampamento': ['moradores', 0.1] };
+const FAMA_TAREFA = { 'Os Escamados das Correntes': ['moradores', 0.1], 'Procura-se: Dente-de-Ferro': ['moradores', 0.05], 'Procura-se: Zé Faísca': ['moradores', 0.05], 'Procura-se: Rato do Sal': ['moradores', 0.05], 'O cantil da Zuleica': ['moradores', 0.1], 'A caixa de ferramentas': ['moradores', 0.15], 'A engrenagem da Dona Celeste': ['moradores', 0.15], 'O Brasa': ['ferrugem', 0.2], 'O preso do acampamento': ['moradores', 0.1] };
 function tarefaFeita(nome) {
   aviso('Tarefa cumprida: ' + nome + '.', 4);
   if (FAMA_TAREFA[nome]) setTimeout(() => mudaFama(...FAMA_TAREFA[nome]), 4300);
@@ -1974,6 +2176,12 @@ function diarioHTML() {
     t('Procura-se: ' + P.nome, feito, feito ? 'Entreguei o ' + P.nome + ' aos guardas da Ferrugem e recebi a recompensa.' : 'Ele ' + P.onde + '. Derrubar, carregar nas costas e entregar vivo aos guardas da Ferrugem.');
   }
   if (q.chefe) t('O Brasa', q.chefe === 3, q.chefe === 3 ? 'O Mestre Ruço pagou pelo Brasa.' : q.chefe === 2 ? 'O Brasa caiu. Contar ao Mestre Ruço, no Posto da Ferrugem.' : 'Derrubar o chefe dos bandidos, o Brasa, no acampamento do leste.');
+  if (q.ancora) t('A meia âncora', q.ancora >= 5, q.ancora === 5 ? 'Entreguei a meia âncora ao Mestre Ruço. O Senhor da Ferrugem tem o selo inteiro agora.' : q.ancora === 6 ? 'A meia âncora ficou escondida debaixo do balcão da Tonha.' :
+    q.ancora === 4 ? (tem(eu.corpo, 'meiaAncora') ? 'Achei a meia âncora no cofre do trem. Decidir com quem ela fica: o Mestre Ruço paga, a Tonha esconde. O Dimas sabe o que ela vale.' : 'Achei a meia âncora no cofre do trem, mas ela não está comigo.') :
+    q.ancora >= 2 ? 'O último trem parou na Estação Velha, no fim dos trilhos. O cofre está nos túneis, com as Correntes. A chave ficou com o chefe da estação, que fugiu para o oásis ao sul.' + (q.chave ? ' Já tenho a chave.' : '') :
+    'O Dimas contou: a outra metade do selo do Reino sumiu com o último trem. Perguntar na Vila do Trilho, seguindo a estrada para o leste.');
+  if (q.escamados) t('Os Escamados das Correntes', q.escamados === 2, q.escamados === 2 ? 'Abri as jaulas. O Sesh e o Varo voltaram para a Vila do Trilho.' : q.capataz >= 2 ? 'Peguei a chave das jaulas no cinto do Capataz. Abrir as jaulas no salão dos túneis.' : 'As Correntes prenderam dois Escamados nos túneis da Estação Velha. A chave das jaulas fica com o Capataz.');
+  for (const Q of QUADRO) if (qd(Q.id)) t('Procura-se: ' + Q.nome, qd(Q.id) >= 3, qd(Q.id) >= 3 ? 'Entreguei a prova no Quadro do Ponto Final e recebi ' + Q.paga + ' cunhas.' : qd(Q.id) === 2 ? 'Tenho a prova. Entregar no Quadro do Ponto Final, do lado de dentro do portal.' : 'Ele ' + Q.onde + '. Vivo ou morto: a prova vale ' + Q.paga + ' cunhas no Quadro.');
   for (const c of G.contratos.aceitos) t('Contrato: ' + textoContrato(c), false, (c.tipo === 'caca' && c.feitos >= c.q ? 'Feito. Receber no mural da Ferrugem.' : c.tipo === 'caca' ? 'Bandidos derrubados por mim ou pelo Joca contam.' : 'Entregar conversando com quem pediu.') + ' Paga ' + c.paga + ' cunhas.');
   if (!l.length) l.push('<li>Nada anotado ainda. Fale com as pessoas.</li>');
   return `<ul class="diario">${l.join('')}</ul>`;
@@ -2029,7 +2237,7 @@ function desenhaMapaEm(c, zoom = 1) {
 }
 const ctxPainel = {
   get corpo() { return eu.corpo; }, eu, aviso: t => aviso(t, 2), som: n => som[n] && som[n](),
-  mudouRoupa: () => {}, largaChao: (id, q, it) => largaChao(id, q, it), fama: () => fama(), famaSimbolos: () => [urlSimbolo('simbolo_ferrugem'), urlSimbolo('simbolo_cidades_livres')], rep: () => [G.rep.ferrugem, G.rep.moradores], raca: () => raca(), retrato: () => 'arte/retratos/jogador_' + eu.raca + '.jpg?v=41',
+  mudouRoupa: () => {}, largaChao: (id, q, it) => largaChao(id, q, it), fama: () => fama(), famaSimbolos: () => [urlSimbolo('simbolo_ferrugem'), urlSimbolo('simbolo_cidades_livres')], rep: () => [G.rep.ferrugem, G.rep.moradores], raca: () => raca(), retrato: () => 'arte/retratos/jogador_' + eu.raca + '.jpg?v=42',
   companheiro: () => joca.preso ? '' : 'Joca, ' + (joca.caido ? 'desacordado' : joca.vida > 0.9 ? 'inteiro' : joca.vida > 0.5 ? 'machucado' : 'muito ferido') +
     (joca.modo === 'espera' ? ', esperando onde você deixou' : ', andando com você') + ' · ' + (joca.corpo.eq.arma1 ? nomeIt(joca.corpo.eq.arma1).toLowerCase() : 'de mãos vazias'),
   usaItem: e => usaItem(e), diarioHTML, mundoHTML, mundoN: () => paginasAbertas().length, controlesHTML: () => CONTROLES, desenhaRetrato, desenhaMapa: desenhaMapaEm,
@@ -2125,8 +2333,8 @@ function dadosSave() {
   return {
     min: G.min, dia: G.dia, amanheceu: G.amanheceu, q: G.q, tentEng: G.tentEng, esteiraGratis: G.esteiraGratis, caixaPega: G.caixaPega,
     conversa: G.conversa, visto: Array.from(G.visto).join(''), noChao: G.noChao.map(c => ({ id: c.id, q: c.q, x: c.x, y: c.y, ...(c.it ? { it: serIt(c.it), brilha: !!c.brilha } : {}) })), lendas: G.lendas, veios: M.veios.map(v => v.carga), contratos: G.contratos, presos: G.presos, proxProcurado: G.proxProcurado, rep: G.rep, repBandidos: G.repBandidos, suspeita: G.suspeita, ferida: eu.ferida, tala: !!eu.tala,
-    joca: { preso: joca.preso, modo: joca.modo, x: joca.x, y: joca.y, vida: joca.vida, arma: joca.corpo.eq.arma1 ? serIt(joca.corpo.eq.arma1) : null },
-    eu: { raca: eu.raca, x: eu.x, y: eu.y, dir: eu.dir, vida: eu.vida, sangra: eu.sangra, need: eu.need, corpo: serCorpo(eu.corpo) },
+    joca: { preso: joca.preso, modo: joca.modo, sub: !!joca.sub, x: joca.x, y: joca.y, vida: joca.vida, arma: joca.corpo.eq.arma1 ? serIt(joca.corpo.eq.arma1) : null },
+    eu: { raca: eu.raca, sub: !!eu.sub, x: eu.x, y: eu.y, dir: eu.dir, vida: eu.vida, sangra: eu.sangra, need: eu.need, corpo: serCorpo(eu.corpo) },
     montes: M.MONTES.map(m => m.vazioDia),
     lore: G.lore,
     treino: G.treino,
@@ -2151,13 +2359,15 @@ function aplicaSave(d) {
   eu.ferida = { cabeca: 0, tronco: 0, pernas: 0, ...(d.ferida || {}) }; eu.tala = !!d.tala;
   M.veios.forEach((v, k) => { v.carga = d.veios && d.veios[k] !== undefined ? d.veios[k] : MINERIO[v.min].carga; });
   if (d.joca && !d.joca.preso) {
-    Object.assign(joca, { preso: false, agachado: false, modo: d.joca.modo, x: d.joca.x, y: d.joca.y, vida: d.joca.vida, caido: false });
+    Object.assign(joca, { preso: false, agachado: false, modo: d.joca.modo, sub: !!d.joca.sub, x: d.joca.x, y: d.joca.y, vida: d.joca.vida, caido: false });
     joca.corpo.eq.arma1 = d.joca.arma ? desIt(d.joca.arma) : null; M.jaula.img = IMG.jaula_aberta; M.jaula.usa = null;
   }
   G.visto = new Uint8Array(GW * GH); if (typeof d.visto === 'string') for (let i = 0; i < Math.min(d.visto.length, G.visto.length); i++) G.visto[i] = d.visto.charCodeAt(i) === 49 ? 1 : 0;   // save de mapa menor: o resto começa coberto
-  Object.assign(eu, { x: d.eu.x, y: d.eu.y, dir: d.eu.dir, ang: d.eu.dir * Math.PI / 4, vida: d.eu.vida, sangra: d.eu.sangra, need: d.eu.need, corpo: desCorpo(d.eu.corpo), caido: false, acao: null, estado: 'livre' });
+  Object.assign(eu, { sub: !!d.eu.sub, x: d.eu.x, y: d.eu.y, dir: d.eu.dir, ang: d.eu.dir * Math.PI / 4, vida: d.eu.vida, sangra: d.eu.sangra, need: d.eu.need, corpo: desCorpo(d.eu.corpo), caido: false, acao: null, estado: 'livre' });
   (d.montes || []).forEach((v, i) => { if (M.MONTES[i]) M.MONTES[i].vazioDia = v; });
-  (d.bandidos || []).forEach((b, i) => { if (!bandidos[i]) return; Object.assign(bandidos[i], { x: b.x, y: b.y, vida: b.vida, caido: b.caido, revistado: b.revistado, ia: b.caido ? 'caido' : 'ronda', acao: null, estado: 'livre', st: {}, furia: !!b.furia, apresentou: false }); bandidos[i].corpo.eq.arma1 = b.arma ? desIt(b.arma) : null; });
+  (d.bandidos || []).forEach((b, i) => { if (!bandidos[i]) return; Object.assign(bandidos[i], { x: b.x, y: b.y, vida: b.vida, caido: b.caido, revistado: b.revistado, ia: b.caido ? 'caido' : 'ronda', acao: null, estado: 'livre', st: {}, furia: !!b.furia, apresentou: false }); bandidos[i].corpo.eq.arma1 = b.arma ? desIt(b.arma) : null; if (!b.caido) bandidos[i].oculto = false; });
+  for (const b of bandidos) if (b.n >= 5 && (b.cacado && qd(b.cacado) >= 2 || b.boss === 'capataz' && G.q.capataz)) some(b);
+  poePresos();
   M.caixaF.oculto = G.caixaPega;
   cam.x = eu.x - VW / 2; cam.y = eu.y - VH / 2;
 }
@@ -2168,7 +2378,7 @@ function carregaEspaco(n) {
   $('inicio').classList.remove('on'); aviso('Jogo carregado.', 2);
 }
 function escolheRaca() {
-  const fig = Object.entries(RACAS).map(([k, r], i) => `<figure data-i="${i}"${i ? '' : ' class="sel"'}><img src="arte/retratos/jogador_${k}.jpg?v=41" alt=""><figcaption>${r.nome}</figcaption></figure>`).join('');
+  const fig = Object.entries(RACAS).map(([k, r], i) => `<figure data-i="${i}"${i ? '' : ' class="sel"'}><img src="arte/retratos/jogador_${k}.jpg?v=42" alt=""><figcaption>${r.nome}</figcaption></figure>`).join('');
   abreMenu({ titulo: 'Quem é você?', aoVoltar: telaInicio, html: `<div class="racaEscolha">${fig}</div>`,
     aoMarcar: i => document.querySelectorAll('.racaEscolha figure').forEach(f => f.classList.toggle('sel', +f.dataset.i === i)), opcoes: [
     ...Object.entries(RACAS).map(([k, r]) => ({ txt: r.nome, info: r.desc, f: () => {
@@ -2181,7 +2391,7 @@ function escolheRaca() {
 // ---------- a cena do menu inicial: só a pintura do Muse, com um zoom lento (feito no CSS) ----------
 // ---------- o diário do mundo (aba Mundo) e a abertura ----------
 const LORE_INICIO = { reino: 1, secagem: 1, torre: 1, imperio: 1, correntes: 1, voce: 1 };
-const LORE_CONVERSA = { anselmo: ['debaixo', 'osdebaixo'], dimas: 'ferrugem', armeiro: 'ferrugem', kesh: 'filhos', ishka: ['filhos', 'cemiterio'], vela: 'peregrinos', mirela: ['guilda', 'cemiterio'], tonha: 'dizimo' };
+const LORE_CONVERSA = { joana: 'vila', tobias: 'estacao', sesh: 'filhos', varo: 'filhos', anselmo: ['debaixo', 'osdebaixo'], dimas: 'ferrugem', armeiro: 'ferrugem', kesh: 'filhos', ishka: ['filhos', 'cemiterio'], vela: 'peregrinos', mirela: ['guilda', 'cemiterio'], tonha: 'dizimo' };
 function aprende(id) {
   if (Array.isArray(id)) { id.forEach(aprende); return; }
   if (!id || !PAGINA[id] || G.lore[id]) return;
@@ -2213,7 +2423,7 @@ function comecaAbertura(fim) {
 function quadroSeguinte() {
   const a = G.ab; a.i++; a.t = 0; a.espera = 0.35;
   if (a.i >= ABERTURA.length) { fimAbertura(); return; }
-  const q = ABERTURA[a.i], im = q.pagina ? imagemDe(PAGINA[q.pagina], eu.raca) : { url: 'arte/menu/fundo_menu.jpg?v=41', inteira: true };
+  const q = ABERTURA[a.i], im = q.pagina ? imagemDe(PAGINA[q.pagina], eu.raca) : { url: 'arte/menu/fundo_menu.jpg?v=42', inteira: true };
   const el = $('abQuadro'); el.classList.remove('on'); el.setAttribute('style', estiloImagem(im)); void el.offsetWidth; el.classList.add('on');
   a.dura = q.dura || 9.5;
   $('abTexto').innerHTML = q.linhas.map((l, k) => `<p style="animation-delay:${0.6 + k * 1.6}s">${l}</p>`).join('');
@@ -2286,17 +2496,21 @@ function eventoPasso(dt) {
       if (G.espaco) SAVE.grava(G.espaco, dadosSave());
       som.dormir();
     } else if (ev.tipo === 'desmaio') {
-      passaTempo(180); n.sede = 0.1; eu.vida = Math.max(0.3, eu.vida);
+      eu.sub = false; passaTempo(180); n.sede = 0.1; eu.vida = Math.max(0.3, eu.vida);
       eu.x = LUGAR.poco.x + 40; eu.y = LUGAR.poco.y + 150;
       msg = 'Alguém te arrastou até o poço. Você acorda com a boca molhada.';
     } else if (ev.tipo === 'nocaute') {
+      const noTunel = eu.sub, longeDoBando = Math.hypot(eu.x - AC.x, eu.y - AC.y) > 3000; eu.sub = false;
       passaTempo(240);
       eu.caido = false; eu.vida = 0.3; eu.sangra = 0; eu.agachado = false; eu.fol = 1;
       if (ev.por === 'bandido') {
         const levou = corpo.cunhas; corpo.cunhas = 0;
         for (const id of ['pao', 'carne', 'tamaras']) tira(corpo.grade, id, 99);
-        [eu.x, eu.y] = estica(3300, 1310);
-        msg = levou ? 'Você acorda na trilha, sem as cunhas e sem comida. Os bandidos levaram tudo o que dava.' : 'Você acorda na trilha. Não tinha nada para levarem, só o orgulho.';
+        if (noTunel) { eu.x = TUNEL.boca.x; eu.y = TUNEL.boca.y + 90; }
+        else if (longeDoBando) { eu.x += entre(-80, 80); eu.y += 120; }
+        else [eu.x, eu.y] = estica(3300, 1310);
+        msg = noTunel ? (levou ? 'Você acorda na areia, na boca do túnel. As Correntes levaram as cunhas e a comida, e te largaram ali como aviso.' : 'Você acorda na boca do túnel. As Correntes te largaram ali como aviso.') :
+          levou ? 'Você acorda na trilha, sem as cunhas e sem comida. Levaram tudo o que dava.' : 'Você acorda na trilha. Não tinha nada para levarem, só o orgulho.';
         for (const b of bandidos) if (!b.caido) { b.ia = 'volta'; b.vida = 1; }
         if (!joca.preso) { Object.assign(joca, { x: eu.x - 60, y: eu.y + 20, caido: false, vida: 0.4, estado: 'livre', acao: null }); }
       } else if (ev.por === 'bicho') {   // derrubado por bicho: alguém te arrastou até o lugar com gente mais perto
@@ -2563,6 +2777,7 @@ function passo(dt) {
   if (G.min > 19.5 * 60 && G.min < 19.6 * 60) joca_diz('noite', 0.05);
   passoCalangos(dt);
   for (const f of FERAS) passoFera(f, dt);
+  segueNoTunel();
   eu.corpo.ajuda = !joca.preso && !joca.caido && joca.modo === 'segue' && dist(joca, eu) < 600 ? 12 : 0;
   passoFlechas(dt);
   passoMoradores(dt);
@@ -2641,8 +2856,8 @@ function sombra(x, y, rx, ry, a = 0.26) {
   g.beginPath(); g.ellipse(x + rx * 0.12, y, rx, ry, 0, 0, 6.283); g.fill();
 }
 // as grades da frente da jaula, por cima do preso
-function gradesDaJaula() {   // posições medidas na imagem da jaula
-  const j = M.jaula, x0 = Math.round(j.x), y0 = Math.round(j.y);
+function gradesDaJaula(j = M.jaula) {   // posições medidas na imagem da jaula
+  const x0 = Math.round(j.x), y0 = Math.round(j.y);
   for (const dx of [-42, -29, -16, -3, 10, 24, 37]) {
     g.fillStyle = '#4a4e4c'; g.fillRect(x0 + dx, y0 - 93, 3, 105);
     g.fillStyle = '#9aa09c'; g.fillRect(x0 + dx + 1, y0 - 93, 1, 105);
@@ -2765,7 +2980,7 @@ function desenha() {
     else if (!c.oculto && !['onibus', 'cisterna', 'ossada', 'lampiao'].includes(c.nome)) sombra(c.x, c.y - 2, c.img.width * 0.34, c.img.width * 0.09);
   }
   sombra(LUGAR.onibus.x + 10, LUGAR.onibus.y + 6, 270, 46); sombra(LUGAR.cisterna.x - 10, LUGAR.cisterna.y, 150, 40);
-  const S = OPC.sombras !== false && solAgora();
+  const S = OPC.sombras !== false && !eu.sub && solAgora();
   if (S) {   // sombras compridas: as coisas e as pessoas (de dia; somem à noite)
     for (const c of M.coisas) if (c.tipo === 'peca' && !c.chao && !c.oculto && visivel(c) && c.img) sombraLonga(S, c.img, 0, 0, c.img.width, c.img.height, c.x, c.y, c.ox, c.oy);
     for (const p of gente) if (!p.oculto && !p.carregado && visivel(p)) {
@@ -2783,7 +2998,7 @@ function desenha() {
   for (const c of CALANGOS) if (c.vivo && visivel(c)) lista.push({ calango: c, y: c.y, x: c.x });
   lista.sort((a, b) => (a.ordem ?? a.y) - (b.ordem ?? b.y));
   for (const c of lista) {
-    if (c.folha) { desenhaPessoa(c); if (c.preso) gradesDaJaula(); continue; }
+    if (c.folha) { desenhaPessoa(c); if (c.preso) gradesDaJaula(c.jaula); continue; }
     if (c.calango) { desenhaCalango(c.calango); continue; }
     const apagado = c.usa === 'sucata' && c.vazioDia >= 0 || c.usa === 'veio' && c.min === 'sal' && c.carga <= 0;
     if (apagado) { g.globalAlpha = 0.75; g.filter = 'saturate(.5) brightness(.9)'; }
@@ -2852,7 +3067,7 @@ function desenha() {
   g.restore();
   luzDoDia(ox, oy);
   g.fillStyle = `rgba(${AREIA[4].join(',')}, ${0.45 * (1 - escuridao() * 0.8)})`;
-  for (const a of G.areiaVento) {
+  if (!eu.sub) for (const a of G.areiaVento) {
     const x = Math.round((a.x - ox * 0.3) % 2000 + 2000) % 2000 - 100, y = Math.round((a.y - oy * 0.3) % 1200 + 1200) % 1200 - 60;
     if (x < VW && y < VH) g.fillRect(x, y, Math.round(a.c), 1);
   }
@@ -2889,7 +3104,7 @@ function luzes() {
   return l;
 }
 function luzDoDia(ox, oy) {
-  const c = corDoCeu(hora()), esc = escuridao();
+  const c = eu.sub ? [150, 128, 112] : corDoCeu(hora()), esc = escuridao();
   if (c.some(v => v < 255)) { g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgb(${c.join(',')})`; g.fillRect(0, 0, VW, VH); g.globalCompositeOperation = 'source-over'; }
   const L = luzes();
   if (esc > 0.02) {
@@ -3034,7 +3249,7 @@ function minimapa(s) {
     const viu = (x, y) => G.visto[Math.floor(y / CEL) * GW + Math.floor(x / CEL)];
     mg.fillStyle = '#3a2614';   // as construções e os montes já vistos, em manchas escuras
     for (const c of M.coisas) {
-      if (c.tipo !== 'peca' || !(c.raio > 24) || Math.abs(c.x - eu.x) > MINI.VIS / 2 + 200 || Math.abs(c.y - eu.y) > MINI.VIS / 2 + 200 || !viu(c.x, c.y)) continue;
+      if (c.tipo !== 'peca' || c.oculto || !(c.raio > 24) || Math.abs(c.x - eu.x) > MINI.VIS / 2 + 200 || Math.abs(c.y - eu.y) > MINI.VIS / 2 + 200 || !viu(c.x, c.y)) continue;
       const r = Math.max(3.5, c.raio * k * 0.9);
       if (c.caixas) for (const [bx, by, bw, bh] of c.caixas) mg.fillRect((c.x + bx - x0) * k, (c.y + by - y0) * k, Math.max(4, bw * k), Math.max(4, bh * k * 1.6));
       else { mg.beginPath(); mg.ellipse((c.x - x0) * k, (c.y - y0) * k, r, r * 0.7, 0, 0, 6.283); mg.fill(); }
@@ -3096,4 +3311,4 @@ requestAnimationFrame(laco);
   setTimeout(um, 300);
 }
 window.__mvp = { estica, aprende, comecaAbertura, ABERTURA, MIGRA: SAVE.MIGRA, FERAS, CAO, ferasBravas, voltamFeras, aplicaSave, acendeFogueira, passoFogueiras, cen, cidadaos, falaCidadao, boato, eu, G, M, bandidos, zuleica, celeste, armeiro, guardas, cam, LUGAR, SAVE, dadosSave, passaTempo, usaItem, abreLoja, abrePausa, pertoDe, escuridao,
-  comecaEvento, amanhecer, OPC, TELA, mudaZoom, PN, abrePainel: aba => abrePainel(ctxPainel, aba), ITENS, guarda, tem, conta, novoItem, quadroDe, comecaGolpe, sorteia, nomeIt, novaLendaria, guardaIt, EXTRA, PASSADA, MINERIO, oficina, joca, mudaFama, fama, machuca, guardas, abreLoja, renovaMural, textoContrato, CALANGOS, estadoMusica };
+  comecaEvento, amanhecer, OPC, TELA, mudaZoom, PN, abrePainel: aba => abrePainel(ctxPainel, aba), ITENS, guarda, tem, conta, novoItem, quadroDe, comecaGolpe, sorteia, nomeIt, novaLendaria, guardaIt, EXTRA, PASSADA, MINERIO, oficina, joca, mudaFama, fama, machuca, guardas, abreLoja, renovaMural, textoContrato, CALANGOS, estadoMusica, QUADRO, TUNEL };

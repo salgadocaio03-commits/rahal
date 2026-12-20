@@ -2,9 +2,9 @@
 // As pinturas vêm do Muse (arte/mundo/<nome>.jpg, listadas em arte/mundo/lista.json). Enquanto uma não chega,
 // a página usa um recorte da pintura do menu (com um tom de cor), para nunca ficar vazia.
 
-const FUNDO = 'arte/menu/fundo_menu.jpg?v=41';
+const FUNDO = 'arte/menu/fundo_menu.jpg?v=42';
 let LISTA = [];
-try { LISTA = await fetch('arte/mundo/lista.json?v=41').then(r => r.json()); } catch (e) { LISTA = []; }
+try { LISTA = await fetch('arte/mundo/lista.json?v=42').then(r => r.json()); } catch (e) { LISTA = []; }
 
 // cada página: título, texto, a pintura pedida ao Muse e o recorte da pintura do menu que fica no lugar
 // (x, y, largura, em 0 a 1, e um filtro de cor). "quando": como a página aparece (início, lugar visto ou conversa).
@@ -57,6 +57,16 @@ export const PAGINAS = [
     texto: ['Cascos de nave do Reino, meio enterrados até onde a vista alcança. O mar foi embora e deixou os barcos para trás.', 'Catadores sobem neles com corda atrás de ferro bom. Alguns não descem.'] },
   { id: 'biscoito', titulo: 'O Biscoito', img: 'bicho_biscoito', rostos: ['biscoito'], recorte: [0.1, 0.5, 0.4, ''], quando: 'conversa',
     texto: ['Um cachorro magro da praça do Ponto Final, de coleira vermelha. Ninguém era dono dele.', 'Dois pedaços de carne e ele virou seu: late quando tem perigo e briga do seu lado.'] },
+  { id: 'selo', titulo: 'O selo de Sefar', img: 'mundo_23_selo', rostos: ['senhor_ferrugem', 'dimas'], recorte: [0.5, 0.05, 0.3, 'sepia(.5) contrast(1.1)'], quando: 'conversa',
+    texto: ['Os reis de Sefar selavam as ordens com uma âncora de bronze partida ao meio: uma metade com o rei, a outra com o almirante. Só as duas juntas valiam.', 'O Senhor da Ferrugem tem uma metade. A outra sumiu no último trem. Quem juntar as duas pode dizer que é herdeiro, e muita gente vai acreditar.'] },
+  { id: 'vila', titulo: 'A Vila do Trilho', img: 'mundo_22_vila_do_trilho', rostos: [], recorte: [0.2, 0.55, 0.45, 'sepia(.35) saturate(.9)'], quando: 'lugar', lugar: 'vila',
+    texto: ['A penúltima parada do trem do Reino: um galpão de estação, um poço e meia dúzia de casas de barro em volta do trilho.', 'Ninguém aqui paga Dízimo. O Cobrador acha a vila pobre demais para valer a viagem. A Velha Joana manda em tudo sem mandar em nada.'] },
+  { id: 'oasis', titulo: 'O Oásis da Palmeira Torta', img: 'mundo_24_oasis', recorte: [0.0, 0.6, 0.4, 'hue-rotate(40deg) saturate(.8)'], quando: 'lugar', lugar: 'oasis',
+    texto: ['Água que dá para ver: uma lagoa de verdade, com capim e palmeiras de tâmara em volta. A água é de todo mundo, inclusive das hienas, que bebem à noite.', 'Na beira, um esqueleto de farda do Reino. Quem fugiu para cá com sede não teve tempo de beber.'] },
+  { id: 'estacao', titulo: 'A Estação Velha', img: 'mundo_25_estacao_velha', recorte: [0.55, 0.45, 0.4, 'saturate(.6) contrast(1.15)'], quando: 'lugar', lugar: 'estacao',
+    texto: ['O fim dos trilhos: um galpão de estação, vagões tombados na areia e uma boca de túnel com a placa do Reino, Linha 4.', 'O último trem parou aqui com o cofre do Reino dentro. Depois, os túneis viraram toca das Correntes.'] },
+  { id: 'tuneis', titulo: 'Os túneis das Correntes', img: 'mundo_14_mina_de_sal', simbolo: 'simbolo_correntes', rostos: ['correntes'], recorte: [0.0, 0.35, 0.5, 'saturate(.4) brightness(.6)'], quando: 'lugar', lugar: 'tuneis',
+    texto: ['Debaixo da Estação Velha, o Reino cavou salas de laje e corredores com trilho. Agora as Correntes guardam ali quem pegam, em jaulas, antes de vender para as minas.', 'O Capataz manda no fundo, no pátio, com um apito pendurado no pescoço. Quando apita, sai mais gente do escuro.'] },
   { id: 'calango', titulo: 'Calangos', img: 'bicho_calango', recorte: [0.3, 0.6, 0.4, 'saturate(.8)'], quando: 'conversa',
     texto: ['Lagartos rápidos que correm em rajadas pelas dunas. Fogem de quem chega correndo; agachado, dá para chegar perto.', 'Carne pouca, mas assada na brasa, com sal, vale mais que pão.'] },
 ];
@@ -64,13 +74,13 @@ export const PAGINA = Object.fromEntries(PAGINAS.map(p => [p.id, p]));
 
 // a imagem de uma página: a pintura do Muse, se já chegou; o retrato do jogador; ou o recorte da pintura do menu
 export function imagemDe(p, raca = 'humano') {
-  if (p.retrato) return { url: `arte/retratos/jogador_${raca}.jpg?v=41`, inteira: true };
-  if (p.img && LISTA.includes(p.img)) return { url: `arte/mundo/${p.img}.jpg?v=41`, inteira: true, contem: p.img.startsWith('simbolo_') };
+  if (p.retrato) return { url: `arte/retratos/jogador_${raca}.jpg?v=42`, inteira: true };
+  if (p.img && LISTA.includes(p.img)) return { url: `arte/mundo/${p.img}.jpg?v=42`, inteira: true, contem: p.img.startsWith('simbolo_') };
   return { url: FUNDO, recorte: p.recorte };
 }
-export const urlRetrato = nome => `arte/retratos/${nome}.jpg?v=41`;
-export const urlSimbolo = nome => (LISTA.includes(nome) ? `arte/mundo/${nome}.jpg?v=41` : null);
-export const urlVideo = nome => `arte/video/${nome}.webm?v=41`;
+export const urlRetrato = nome => `arte/retratos/${nome}.jpg?v=42`;
+export const urlSimbolo = nome => (LISTA.includes(nome) ? `arte/mundo/${nome}.jpg?v=42` : null);
+export const urlVideo = nome => `arte/video/${nome}.webm?v=42`;
 // estilo CSS de um quadro com a imagem (o recorte vira tamanho e posição do fundo)
 export function estiloImagem(im) {
   if (im.inteira) return `background-image:url('${im.url}');background-size:${im.contem ? 'contain' : 'cover'};background-repeat:no-repeat;background-position:center`;

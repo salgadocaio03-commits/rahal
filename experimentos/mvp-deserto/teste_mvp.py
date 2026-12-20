@@ -249,15 +249,15 @@ with sync_playwright() as p:
     # derrubar todos (o jogador fica sempre de pé para o teste não perder)
     luta = False
     for i in range(200):
-        e("(()=>{const m=__mvp; const b=m.bandidos.find(b=>!b.caido); if(!b) return; m.eu.vida=1; m.eu.st={}; m.eu.sangra=0; m.eu.fol=1; m.eu.ifr=0.4; m.eu.caido=false; m.eu.estado='livre'; m.eu.acao=null; m.G.min=12*60;"
+        e("(()=>{const m=__mvp; const b=m.bandidos.filter(b=>!b.sub&&!b.oculto&&!b.cacado).find(b=>!b.caido); if(!b) return; m.eu.vida=1; m.eu.st={}; m.eu.sangra=0; m.eu.fol=1; m.eu.ifr=0.4; m.eu.caido=false; m.eu.estado='livre'; m.eu.acao=null; m.G.min=12*60;"
           " m.eu.ifr=0; m.eu.x=b.x-70; m.eu.y=b.y+2; m.eu.vx=m.eu.vy=0; m.eu.ang=Math.atan2(70,0); m.eu.trava=b; b.blTempo=0;})()")
         tecla('KeyK' if i % 4 == 0 else 'KeyJ', 320)
         if i == 8:
             luta = e("__mvp.bandidos.some(b=>b.vida<1)")
-        if e("__mvp.bandidos.every(b=>b.caido)"):
+        if e("__mvp.bandidos.filter(b=>!b.sub&&!b.oculto&&!b.cacado).every(b=>b.caido)"):
             break
     ok(luta, 'os golpes ferem os bandidos')
-    ok(e("__mvp.bandidos.every(b=>b.caido)"), 'dá para derrubar os quatro bandidos, o Brasa também')
+    ok(e("__mvp.bandidos.filter(b=>!b.sub&&!b.oculto&&!b.cacado).every(b=>b.caido)"), 'dá para derrubar os quatro bandidos, o Brasa também')
     ok(e("__mvp.bandidos[3].furia"), 'na metade da vida o Brasa se enfurece (maça em fogo)')
     ok(e("__mvp.G.lendas.brasaViva") == None, 'a lendária do Brasa ainda não saiu')
     e("__mvp.bandidos.slice(0,3).forEach((b,i)=>{b.x=__mvp.bandidos[3].casa.x+700+i*80; b.y=__mvp.bandidos[3].casa.y+300}); __mvp.bandidos[3].x=__mvp.bandidos[3].casa.x; __mvp.bandidos[3].y=__mvp.bandidos[3].casa.y")   # os outros caídos longe, para revistar só o Brasa
@@ -707,6 +707,92 @@ with sync_playwright() as p:
     ok(e("Math.hypot(__mvp.CAO.x-__mvp.eu.x, __mvp.CAO.y-__mvp.eu.y)") < 320, 'o Biscoito segue você')
     pg.screenshot(path=os.path.join(FOTOS, 'biscoito.png'))
     ok(e("__mvp.dadosSave().cao.dono") == True, 'o cachorro vai no save')
+
+    # ---------- v42: Vila do Trilho, oásis, Estação Velha e os túneis das Correntes ----------
+    fecha_tudo(); e("__mvp.G.min = 11*60; __mvp.eu.vida = 1")
+    def perto(sel, dy=50):
+        p = e(f"(()=>{{const c=__mvp.M.coisas.find({sel}); return c && [c.x,c.y]}})()")
+        vai(p[0], p[1] + dy); e("__mvp.G.parada = 0; __mvp.G.lento = 0"); esp(250)
+        return p
+    dimas = e("[__mvp.cidadaos.find(c=>c.id==='dimas').x, __mvp.cidadaos.find(c=>c.id==='dimas').y]")
+    vai(dimas[0], dimas[1] + 60); esp(200); tecla('KeyE', 300); fala_ate_menu(); fecha_tudo()
+    ok(e("__mvp.G.q.ancora") == 1 and e("!!__mvp.G.lore.selo"), 'o Dimas conta da meia âncora e manda procurar a Vila do Trilho')
+    jo = e("[__mvp.cidadaos.find(c=>c.id==='joana').x, __mvp.cidadaos.find(c=>c.id==='joana').y]")
+    vai(jo[0], jo[1] + 60); esp(200); tecla('KeyE', 300); fala_ate_menu()
+    ok(e("__mvp.G.q.ancora") == 2 and e("__mvp.G.q.escamados") == 1, 'a Velha Joana conta do trem, do oásis e dos Escamados presos')
+    ok('Negociar' in opcoes() and any(o.startswith('Dormir no galpão') for o in opcoes()), 'a Joana tem loja e cama')
+    pg.screenshot(path=os.path.join(FOTOS, 'vila.png')); fecha_tudo()
+    # oásis: beber, tâmaras, o esqueleto do chefe da estação
+    e("__mvp.eu.need.sede = 0.8"); perto("c=>c.usa==='lago'", 30)
+    print('   dica lago:', dica()); tecla('KeyE', 400)
+    ok(e("__mvp.eu.need.sede") < 0.5, 'dá para beber no oásis')
+    perto("c=>c.usa==='tamareira'", 40); t0 = e("__mvp.conta(__mvp.eu.corpo.grade,'tamaras')"); print('   dica tamareira:', dica()); tecla('KeyE', 400)
+    ok(e("__mvp.conta(__mvp.eu.corpo.grade,'tamaras')") > t0, 'as tamareiras do oásis dão tâmaras')
+    perto("c=>c.usa==='esqueleto'", 40); print('   dica esqueleto:', dica()); tecla('KeyE', 400); fala_ate_menu(); fecha_tudo()
+    ok(e("__mvp.tem(__mvp.eu.corpo,'chaveEstacao')"), 'o esqueleto no oásis guarda a chave do cofre do trem')
+    pg.screenshot(path=os.path.join(FOTOS, 'oasis.png'))
+    # a estação e a descida
+    perto("c=>c.usa==='tunel'", 60); print('   dica boca:', dica()); tecla('KeyE', 900)
+    ok(e("__mvp.eu.sub") and e("__mvp.escuridao()") >= 0.7, 'a boca da estação leva aos túneis, que são escuros')
+    pg.screenshot(path=os.path.join(FOTOS, 'tunel.png'))
+    x0 = e("__mvp.eu.x"); pg.keyboard.down('KeyA'); esp(1500); pg.keyboard.up('KeyA')
+    ok(e("__mvp.TUNEL.box[0] < __mvp.eu.x") and e("__mvp.eu.x") <= x0, 'a parede do túnel segura o jogador')
+    # as jaulas ainda trancadas
+    perto("c=>c.usa==='jaulaT'", 60); tecla('KeyE', 400); fala_ate_menu(); fecha_tudo()
+    ok(e("__mvp.G.q.escamados") == 1, 'a jaula dos Escamados não abre sem a chave do Capataz')
+    # o Capataz e suas fases
+    e("(()=>{const m=__mvp; window.__cap=m.bandidos.find(b=>b.boss==='capataz'); m.bandidos.filter(b=>b.grupo==='correntes'&&!b.chefe&&!b.reforco).forEach(b=>{b.caido=true;b.vida=0;b.revistado=true;b.x=b.casa.x+2000})})()")
+    ok(e("__cap.sub && !__cap.oculto && __cap.chefe"), 'o Capataz está no pátio de baixo')
+    ok(e("__mvp.bandidos.filter(b=>b.reforco).every(b=>b.oculto)"), 'os reforços do Capataz ainda não apareceram')
+    fases = {}
+    for i in range(400):
+        e("(()=>{const m=__mvp, b=__cap.caido ? m.bandidos.find(b=>b.reforco&&!b.caido&&!b.oculto) : __cap; if(!b) return; m.eu.sub=true; m.eu.vida=1; m.eu.st={}; m.eu.sangra=0; m.eu.fol=1; m.eu.caido=false; m.eu.estado='livre'; m.eu.acao=null; m.G.min=12*60;"
+          " m.eu.ifr=0; m.eu.x=b.x-70; m.eu.y=b.y+2; m.eu.vx=m.eu.vy=0; m.eu.ang=Math.atan2(70,0); m.eu.trava=b; b.blTempo=0; m.cam.x=b.x-480; m.cam.y=b.y-310;})()")
+        tecla('KeyK' if i % 4 == 0 else 'KeyJ', 300)
+        if e("__cap.apitou") and 'apito' not in fases:
+            fases['apito'] = e("__mvp.bandidos.filter(b=>b.reforco&&!b.oculto).length"); pg.screenshot(path=os.path.join(FOTOS, 'capataz.png'))
+        if e("__cap.furia"): fases['furia'] = 1
+        if e("__cap.caido && __mvp.bandidos.filter(b=>b.reforco).every(b=>b.caido)"): break
+    ok(fases.get('apito') == 2, 'abaixo de dois terços o Capataz apita e chegam dois reforços')
+    ok(fases.get('furia') == 1, 'abaixo de um terço o Capataz se enfurece (porrete com raio)')
+    ok(e("__cap.caido") and e("__mvp.G.q.capataz") == 1, 'dá para derrubar o Capataz')
+    e("__mvp.bandidos.filter(b=>b.reforco).forEach(b=>{b.x+=900})")
+    vai(e("__cap.x") + 20, e("__cap.y") + 50); e("__mvp.eu.sub=true; __mvp.G.parada = 0; __mvp.G.lento = 0"); esp(300)
+    tecla('KeyE', 400); fala_ate_menu(); fecha_tudo()
+    ok(e("__mvp.G.q.capataz") == 2, 'revistar o Capataz dá a chave das jaulas')
+    ok(e("__mvp.G.lendas.elo") == 1, 'o Capataz deixa a lendária Elo Partido')
+    perto("c=>c.usa==='jaulaT'", 60); e("__mvp.eu.sub=true"); tecla('KeyE', 400); fala_ate_menu(); fecha_tudo()
+    ok(e("__mvp.G.q.escamados") == 2 and e("!__mvp.cidadaos.find(c=>c.id==='sesh').preso"), 'a chave abre as jaulas e o Sesh e o Varo voltam para a vila')
+    perto("c=>c.usa==='cofre'", 60); e("__mvp.eu.sub=true"); tecla('KeyE', 400); fala_ate_menu(); fecha_tudo()
+    ok(e("__mvp.tem(__mvp.eu.corpo,'meiaAncora')") and e("__mvp.G.q.ancora") == 4, 'a chave do oásis abre o cofre do trem: a meia âncora')
+    pg.screenshot(path=os.path.join(FOTOS, 'cofre.png'))
+    # salvar e carregar debaixo da terra
+    d = e("__mvp.dadosSave()"); e("d => { __mvp.aplicaSave(d) }", d); esp(400)
+    ok(e("__mvp.eu.sub") and e("__cap.oculto || __cap.caido"), 'o save guarda que você está nos túneis e que o Capataz caiu')
+    perto("c=>c.usa==='subir'", 50); e("__mvp.eu.sub=true"); tecla('KeyE', 900)
+    ok(not e("__mvp.eu.sub"), 'a escada leva de volta para fora')
+    # entregar a meia âncora
+    to = e("[__mvp.cidadaos.find(c=>c.id==='tonha').x, __mvp.cidadaos.find(c=>c.id==='tonha').y]")
+    vai(to[0], to[1] + 70); esp(200); tecla('KeyE', 300); fala_ate_menu()
+    c0 = e("__mvp.eu.corpo.cunhas"); escolhe('Deixar a meia âncora escondida com a Tonha'); fala_ate_menu(); fecha_tudo()
+    ok(e("__mvp.G.q.ancora") == 6 and e("__mvp.eu.corpo.cunhas") == c0 + 40, 'a Tonha esconde a meia âncora e paga quarenta cunhas')
+    # o quadro de procurados
+    perto("c=>c.usa==='quadro'", 60); print('   dica quadro:', dica()); tecla('KeyE', 400); fala_ate_menu(); fecha_tudo()
+    ok(e("__mvp.G.q.quadroLido") == 1, 'o Quadro do Ponto Final mostra os procurados')
+    e("(()=>{const m=__mvp; window.__cc=m.bandidos.find(b=>b.cacado); __cc.vida=0.01; m.eu.x=__cc.x-70; m.eu.y=__cc.y; m.eu.trava=__cc; m.eu.ang=0; m.cam.x=__cc.x-480; m.cam.y=__cc.y-310})()")
+    for i in range(30):
+        if e("__cc.caido"): break
+        e("(()=>{const m=__mvp; m.eu.vida=1; m.eu.estado='livre'; m.eu.acao=null; m.eu.x=__cc.x-70; m.eu.y=__cc.y+2; m.eu.ang=0; m.eu.trava=__cc; __cc.blTempo=0})()"); tecla('KeyJ', 300)
+    vai(e("__cc.x") + 20, e("__cc.y") + 50); e("__mvp.G.parada = 0; __mvp.G.lento = 0"); esp(300); tecla('KeyE', 400); fala_ate_menu(); fecha_tudo()
+    ok(e("__mvp.conta(__mvp.eu.corpo.grade,'prova')") == 1, 'derrubar e revistar um procurado dá a prova')
+    perto("c=>c.usa==='quadro'", 60); tecla('KeyE', 400); fala_ate_menu()
+    pr = [o for o in opcoes() if o.startswith('Entregar a prova')]
+    c0 = e("__mvp.eu.corpo.cunhas")
+    if pr: escolhe(pr[0]); fala_ate_menu()
+    fecha_tudo()
+    ok(e("__mvp.eu.corpo.cunhas") > c0 and e("__mvp.conta(__mvp.eu.corpo.grade,'prova')") == 0, 'entregar a prova no quadro paga a recompensa')
+    fps = e("(async()=>{const m=__mvp; m.eu.sub=true; m.eu.x=34300; m.eu.y=21500; await new Promise(r=>setTimeout(r,800)); return await new Promise(r=>{let n=0;const t0=performance.now();function f(){n++; if(performance.now()-t0<2000) requestAnimationFrame(f); else r(n/2)} requestAnimationFrame(f)})})()")
+    print('   fps nos túneis:', round(fps, 1)); e("__mvp.eu.sub=false"); vai(L['poco']['x'] + 200, L['poco']['y'] + 150)
 
     # ---------- a raça escamada ----------
     d = e("__mvp.dadosSave()"); d['eu']['raca'] = 'escamado'

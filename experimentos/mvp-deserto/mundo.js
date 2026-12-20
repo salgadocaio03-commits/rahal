@@ -28,6 +28,37 @@ export function estica(x, y) {
 }
 const est = ([x, y, ...r]) => [...estica(x, y), ...r];
 export const LUGAR = Object.fromEntries(Object.entries(PLANTA).map(([k, l]) => [k, { ...l, x: l.x * K, y: l.y * K }]));
+// ---------- o leste e o sul (v42): lugares novos, escritos já no mapa de verdade ----------
+// a Vila do Trilho na linha do trem velho, o oásis ao sul dela, a Estação Velha no fim dos trilhos
+// e os túneis debaixo da estação (num canto vazio do mapa: só se chega pela boca do túnel)
+Object.assign(LUGAR, {
+  vila: { x: 24400, y: 8600, nome: 'Vila do Trilho' },
+  oasis: { x: 21800, y: 14000, nome: 'Oásis da Palmeira Torta' },
+  estacao: { x: 28600, y: 12000, nome: 'Estação Velha' },
+  tuneis: { x: 31600, y: 21400, nome: 'Túneis da Estação' },
+});
+export const TUNEL = { box: [30400, 20400, 39600, 27600], boca: { x: 28950, y: 12230 }, chega: { x: 31300, y: 21420 } };
+// onde os pés podem pisar lá embaixo: salas e corredores (cada corredor entra um pouco nas salas que liga)
+export const SALAS = [
+  [31020, 21060, 1160, 630],    // a entrada, com a escada
+  [32140, 21300, 1420, 150],    // corredor com trilho
+  [33520, 20860, 1660, 1130],   // o salão das Correntes, com as jaulas
+  [34220, 21950, 220, 1420],    // a descida
+  [33320, 23360, 2160, 1430],   // o pátio do Capataz
+  [35440, 23860, 820, 430],     // a sala do cofre
+];
+export const chaoSala = ([x, y, w, h]) => [x - 16, y - 60, w + 32, h + 70];
+// o trilho do trem, do muro do Ponto Final até a Estação Velha (passa pela Vila do Trilho)
+export const FERRO = [[18600, 8800], [21000, 8900], [23800, 8800], [24900, 8900], [26300, 9900], [27500, 11100], [28200, 11750]];
+export const OASIS = { x: 21800, y: 14000, rx: 300, ry: 165 };
+export const dentroTunel = (x, y, m = 0) => { const B = TUNEL.box; return x > B[0] - m && x < B[2] + m && y > B[1] - m && y < B[3] + m; };
+const distSeg = (x, y, [ax, ay], [bx, by]) => { const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - ax - dx * t, y - ay - dy * t); };
+const pertoFerro = (x, y, d) => FERRO.some((p, i) => i && distSeg(x, y, FERRO[i - 1], p) < d);
+const TRILHAS_R = [
+  [[16300, 7520], [17400, 7300], [18800, 7250], [20500, 7700], [22500, 8300], [23900, 8600]],   // do portal à vila
+  [[24000, 8900], [23200, 10500], [22400, 12300], [21950, 13700]],                                // da vila ao oásis
+  FERRO.slice(3),                                                                                  // da vila à estação, pelos trilhos
+];
 // Minério, pensado para não sobrar: poucos veios, cada um com carga pequena que volta devagar (por dia de jogo).
 // O ferro fica longe das lojas ou perto de perigo; o cobre, raro, só onde o Rastejante caça ou no canto mais longe;
 // o sal, na salina do sudoeste, longe de tudo. Carregar pesa: a mochila decide quanto vale cada viagem.
@@ -67,7 +98,7 @@ const RUAS0 = [
 ];
 TRILHAS0.push(...RUAS0);
 export const RUAS = RUAS0.map(t => t.map(est));
-export const TRILHAS = TRILHAS0.map(t => t.map(est));
+export const TRILHAS = [...TRILHAS0.map(t => t.map(est)), ...TRILHAS_R];
 
 let semente = 20261217;
 export const sorte = () => ((semente = (semente * 16807) % 2147483647) / 2147483647);
@@ -112,7 +143,50 @@ function preparaPecas(cen, IMG) {
     IMG['placa_' + t] = c; cen.pecas['placa_' + t] = { tam: [120, 230], pe: [9, 226], raio: 0 };
   }
 }
+// peças novas feitas aqui mesmo (v42): esqueleto, boca do túnel, escada, cofre
+function pecasNovas(cen, IMG) {
+  const tela = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; };
+  const R = (g, cor, x, y, w, h) => { g.fillStyle = cor; g.fillRect(x, y, w, h); };
+  if (!cen.pecas.esqueleto) {   // ossos deitados na areia, de lado: crânio, costelas, braço estendido
+    const [c, g] = tela(120, 44), osso = '#e8dcc0', som = '#a89878', esc = '#3a2a1e';
+    R(g, som, 14, 24, 18, 14); R(g, osso, 12, 20, 18, 14); R(g, esc, 16, 24, 4, 4); R(g, esc, 23, 24, 4, 4); R(g, esc, 19, 30, 6, 2);   // crânio
+    R(g, osso, 30, 28, 54, 3);   // espinha
+    for (let i = 0; i < 6; i++) { R(g, som, 36 + i * 8, 20, 3, 18); R(g, osso, 35 + i * 8, 19, 3, 16); }   // costelas
+    R(g, osso, 84, 26, 22, 3); R(g, osso, 104, 22, 3, 8); R(g, osso, 60, 34, 30, 3); R(g, osso, 88, 36, 3, 6);   // bacia, pernas
+    R(g, '#4e3e2a', 44, 6, 26, 12); R(g, '#6a5434', 46, 8, 22, 8);   // um trapo de uniforme
+    R(g, '#c8a040', 54, 10, 4, 4);   // o botão de latão da farda do Reino
+    IMG.esqueleto = c; cen.pecas.esqueleto = { tam: [120, 44], pe: [60, 40], raio: 0 };
+  }
+  if (!cen.pecas.boca) {   // a boca do túnel: buraco escuro com escada de pedra descendo e uma moldura de vigas
+    const [c, g] = tela(260, 200);
+    R(g, '#6e5a42', 20, 70, 220, 120); R(g, '#16100c', 40, 86, 180, 104);
+    for (let i = 0; i < 5; i++) R(g, ['#5a4a3a', '#4a3c2e', '#3a2e24', '#2a2018', '#1e1812'][i], 46 + i * 6, 100 + i * 18, 168 - i * 12, 12);
+    R(g, '#2a1a0e', 26, 30, 22, 160); R(g, '#5a3a22', 30, 30, 14, 160); R(g, '#2a1a0e', 212, 30, 22, 160); R(g, '#5a3a22', 216, 30, 14, 160);   // vigas
+    R(g, '#2a1a0e', 16, 20, 228, 22); R(g, '#6e4a2a', 18, 22, 224, 14); R(g, '#8a6038', 18, 22, 224, 4);   // lintel
+    R(g, '#8a8278', 60, 4, 140, 16); R(g, '#c8bca8', 62, 6, 136, 12);   // placa
+    g.fillStyle = '#2a1a0e'; g.font = 'bold 10px monospace'; g.textAlign = 'center'; g.fillText('SEFAR · LINHA 4', 130, 15);
+    IMG.boca = c; cen.pecas.boca = { tam: [260, 200], pe: [130, 190], raio: 0 };
+  }
+  if (!cen.pecas.escada) {   // escada de ferro presa na parede do túnel, subindo para a luz
+    const [c, g] = tela(80, 240);
+    const gr = g.createLinearGradient(0, 0, 0, 90); gr.addColorStop(0, 'rgba(255,230,170,.55)'); gr.addColorStop(1, 'rgba(255,230,170,0)');
+    g.fillStyle = gr; g.fillRect(4, 0, 72, 90);
+    R(g, '#2a2420', 14, 0, 8, 236); R(g, '#6a625a', 16, 0, 4, 236); R(g, '#2a2420', 58, 0, 8, 236); R(g, '#6a625a', 60, 0, 4, 236);
+    for (let y = 14; y < 236; y += 22) { R(g, '#2a2420', 18, y, 44, 6); R(g, '#8a8278', 18, y, 44, 3); }
+    IMG.escada = c; cen.pecas.escada = { tam: [80, 240], pe: [40, 236], raio: 0 };
+  }
+  if (!cen.pecas.cofre) {   // o cofre do trem: ferro rebitado, roda de abrir e a âncora do Reino gravada
+    const [c, g] = tela(130, 130);
+    R(g, '#1a1410', 8, 18, 114, 108); R(g, '#4a4c50', 12, 22, 106, 100); R(g, '#5e6064', 16, 26, 98, 92); R(g, '#3a3c40', 16, 110, 98, 8);
+    for (const [x, y] of [[20, 30], [104, 30], [20, 104], [104, 104]]) R(g, '#8a8c90', x, y, 5, 5);
+    g.fillStyle = '#2a2c30'; g.beginPath(); g.arc(65, 66, 24, 0, 6.283); g.fill(); g.strokeStyle = '#a8a090'; g.lineWidth = 4; g.beginPath(); g.arc(65, 66, 17, 0, 6.283); g.stroke();
+    for (let i = 0; i < 4; i++) { const a = i * 1.571; g.beginPath(); g.moveTo(65, 66); g.lineTo(65 + Math.cos(a) * 22, 66 + Math.sin(a) * 22); g.stroke(); }
+    R(g, '#b08a3a', 60, 32, 10, 3); R(g, '#b08a3a', 63, 32, 4, 12); R(g, '#b08a3a', 56, 42, 18, 3);   // a âncora
+    IMG.cofre = c; cen.pecas.cofre = { tam: [130, 130], pe: [65, 124], raio: 0 };
+  }
+}
 export function montaMundo(cen, IMG, AREIA, SAL) {
+  pecasNovas(cen, IMG);
   preparaPecas(cen, IMG);
   const coisas = [];
   function poe(nome, x, y, extra = {}) {
@@ -190,6 +264,7 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   // a muralha em volta da cidade inteira: o portal ao norte é a única entrada (com dois guardas)
   const MUR = { x0: 6760, x1: 10040, y0: 3300, y1: 5520 };
   poe('portal', 7900, MUR.y0, { caixas: [[-304, -44, 88, 88], [216, -44, 88, 88]] });
+  poe('mural', 8200, 3480, { usa: 'quadro', alcance: 115 });   // v42: o Quadro do Ponto Final, logo depois do portal
   for (let x = MUR.x0 + 224; x <= MUR.x1 - 224 + 1; x += 448) {
     if (Math.abs(x - 7900) > 600) poe('muro_barro', x, MUR.y0, { caixas: [[-224, -24, 448, 46]] });
     poe('muro_barro', x, MUR.y1, { caixas: [[-224, -24, 448, 46]] });
@@ -236,7 +311,6 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   // lampiões ao longo das trilhas (acendem à noite)
   const LAMP0 = [[1530, 1440], [2560, 1160], [2990, 1110], [990, 730], [640, 660], [2050, 1310], [1150, 1080], [1760, 2430], [3460, 1360]];
   LAMP0.forEach(([x, y]) => poe('lampiao', x, y, { luz: true }));
-  const lampioes = coisas.filter(c => c.nome === 'lampiao');
   // montes de ferro velho
   const MONTES = [[700, 1100], [1900, 700], [3300, 800], [2300, 1800], [1100, 2050], [2600, 2400], [3400, 2200], [500, 2500],
     [3980, 1700], [4120, 1200], [2150, 2780], [3000, 520], [420, 320], [1600, 360], [5600, 2700], [7100, 3000], [9300, 5200], [6300, 4300]]
@@ -259,10 +333,46 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   // da planta para o mapa de verdade: cada coisa vai junto com o seu lugar
   const muda = o => { const [x, y] = estica(o.x, o.y); if (o.ordem !== undefined) o.ordem += y - o.y; o.x = x; o.y = y; };
   coisas.forEach(muda); muda(bar); barracas.forEach(muda);
+  // ---------- v42: a Vila do Trilho, o oásis, a Estação Velha e os túneis (já no mapa de verdade) ----------
+  const fora = c => ['pedra_pequena', 'arbusto', 'sal', 'pedra_grande'].includes(c.nome) && (dentroTunel(c.x, c.y, 300) || pertoFerro(c.x, c.y, 160) ||
+    ['vila', 'oasis', 'estacao'].some(k => Math.hypot(c.x - LUGAR[k].x, c.y - LUGAR[k].y) < 900));
+  for (let i = coisas.length - 1; i >= 0; i--) if (fora(coisas[i])) coisas.splice(i, 1);
+  const casa = (tipo, x, y) => poe(tipo, x, y, { caixas: [PEGADA2[tipo]] });
+  const V = LUGAR.vila;   // a vila: a estaçãozinha do trilho, casas de barro em volta do poço
+  casa('galpao', V.x, V.y - 440); casa('casa_barro', V.x - 700, V.y - 260); casa('casa_cupula', V.x + 600, V.y - 280);
+  casa('casa_chapa', V.x - 1050, V.y + 650); casa('casa_barro', V.x + 600, V.y + 650);
+  poe('poco', V.x, V.y + 20, { usa: 'poco', alcance: 120 });
+  for (const [x, y] of [[V.x - 250, V.y - 60], [V.x + 280, V.y - 60], [V.x + 20, V.y + 420], [V.x - 1100, V.y + 40]]) poe('lampiao', x, y, { luz: true });
+  const fogoVila = poe('fogueira', V.x - 150, V.y + 480, { fogo: true });
+  for (const [x, y] of [[V.x - 1450, V.y - 350], [V.x + 1100, V.y + 50], [V.x + 1000, V.y - 300]]) poe('palmeira', x, y);
+  poe('barril', V.x + 360, V.y - 180); poe('caixote', V.x - 350, V.y - 200); poe('caixote', V.x - 400, V.y - 160);
+  const O = OASIS;   // o oásis: água de verdade, palmeiras com tâmara e o esqueleto do chefe da estação
+  coisas.push({ tipo: 'peca', nome: 'lago', x: O.x, y: O.y, oculto: true, raio: O.rx });
+  coisas.push({ tipo: 'ponto', x: O.x, y: O.y + O.ry + 40, usa: 'lago', alcance: 140 });
+  for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + 0.3; poe('palmeira', O.x + Math.cos(a) * (O.rx + 190), O.y + Math.sin(a) * (O.ry + 140), i % 2 ? {} : { usa: 'tamareira', alcance: 110, colheuDia: -1 }); }
+  poe('esqueleto', O.x + 620, O.y + 330, { usa: 'esqueleto', alcance: 110, chao: true });
+  poe('pedra_grande', O.x - 720, O.y - 200); poe('pedra_grande', O.x + 760, O.y - 140);
+  for (const [x, y] of [[O.x - 520, O.y + 330], [O.x + 380, O.y - 380], [O.x - 300, O.y - 420]]) poe('arbusto', x, y, { usa: 'galho', alcance: 95, galhoDia: -1 });
+  const E = LUGAR.estacao;   // a estação: o prédio, vagões tombados fora do trilho e a boca do túnel
+  casa('galpao', E.x - 100, E.y - 420);
+  const vagao = { caixas: [[-236, -38, 472, 70], [-92, 34, 160, 34]] };
+  poe('onibus', E.x - 1400, E.y - 400, vagao); poe('onibus', E.x - 500, E.y + 400, vagao);
+  const boca = poe('boca', TUNEL.boca.x, TUNEL.boca.y, { usa: 'tunel', alcance: 140, caixas: [[-114, -170, 30, 170], [84, -170, 30, 170]] });
+  for (const [x, y] of [[E.x + 160, E.y + 60], [E.x - 400, E.y - 120]]) poe('lampiao', x, y, { luz: true });
+  poe('caixote', E.x + 520, E.y - 120); poe('barril', E.x + 560, E.y - 60);
+  [[E.x - 700, E.y], [E.x + 700, E.y - 100], [E.x + 100, E.y + 700]].forEach(([x, y]) => MONTES.push(poe('sucata', x, y, { usa: 'sucata', alcance: 105, n: MONTES.length, vazioDia: -1, brilho: sorte() * 3 })));
+  // os túneis: escada de volta, o salão das Correntes com duas jaulas, a descida, o pátio do Capataz e o cofre
+  poe('escada', 31130, 21064, { usa: 'subir', alcance: 130, ordem: 21000 });
+  for (const [x, y] of [[31800, 21064], [33620, 20866], [35100, 20866], [34240, 22600], [33420, 23366], [35360, 23366], [36200, 23866]]) poe('lampiao', x, y, { luz: true });
+  const fogoTunel = poe('fogueira', 34300, 21420, { fogo: true });
+  poe('caixote', 33640, 21940); poe('caixote', 33700, 21900); poe('barril', 35120, 21930); poe('barril', 35060, 21960);
+  const jaulasT = [[34800, 21040], [35000, 21520]].map(([x, y], i) => poe('jaula', x, y, { usa: 'jaulaT', n: i, alcance: 115, caixas: [[-54, -40, 108, 46]] }));
+  poe('pedra_grande', 33900, 23900); poe('pedra_grande', 34950, 24350);
+  const cofre = poe('cofre', 35980, 23960, { usa: 'cofre', alcance: 130, caixas: [[-56, -30, 112, 34]] });
   // o deserto entre os lugares ficou maior: mais pedra, arbusto e sal para ele não ficar vazio (com o mapa de verdade)
   const LUG = Object.values(LUGAR), TR = TRILHAS_E(), CC = [...estica(CID[0] + 1, CID[1] + 1), ...estica(CID[2] - 1, CID[3] - 1)];
   const longe2 = (x, y, d) => coisas.every(c => Math.abs(c.x - x) > d + 200 || Math.abs(c.y - y) > d + 200 || Math.hypot(c.x - x, c.y - y) > d + (c.raio || 40)) &&
-    LUG.every(l => Math.hypot(l.x - x, l.y - y) > 600) && !(x > CC[0] - 100 && x < CC[2] + 100 && y > CC[1] - 100 && y < CC[3] + 100) &&
+    LUG.every(l => Math.hypot(l.x - x, l.y - y) > 900) && !(x > CC[0] - 100 && x < CC[2] + 100 && y > CC[1] - 100 && y < CC[3] + 100) && !dentroTunel(x, y, 300) && !pertoFerro(x, y, 160) &&
     TR.every(t => t.every(([tx, ty]) => Math.hypot(tx - x, ty - y) > 160));
   const espalha2 = (nome, n, d, x0 = 80, y0 = 260, x1 = MW - 80, y1 = MH - 40) => { for (let i = 0, t = 0; i < n && t < 6000; t++) { const x = entre(x0, x1), y = entre(y0, y1); if (longe2(x, y, d)) { poe(nome, x, y, { ...(EXTRA[nome] || {}), galhoDia: -1 }); i++; } } };
   espalha2('pedra_pequena', 100, 90); espalha2('arbusto', 80, 110); espalha2('sal', 50, 80); espalha2('pedra_grande', 26, 140);
@@ -270,12 +380,74 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
 
   const chao = criaChao(coisas.filter(c => c.nome === 'sal'), AREIA, SAL);
   const mapa = chao.mapa;
-  return { coisas, MONTES, lampioes, fogueira, caixaF, chao, mapa, veios, jaula, bar, barracas, mesas, fogueiraCidade };
+  return { coisas, MONTES, lampioes: coisas.filter(c => c.nome === 'lampiao'), fogueira, caixaF, chao, mapa, veios, jaula, bar, barracas, mesas, fogueiraCidade, fogoVila, fogoTunel, boca, jaulasT, cofre };
 }
 
 // ---------- o chão em pedaços: cada pedaço de 512×512 é pintado pixel a pixel só quando a câmera chega perto ----------
 const CH = 512;
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+// ---------- v42: o chão dos lugares novos, pintado por cima da areia ----------
+function pintaOasis(g, x0, y0) {
+  const O = OASIS;
+  g.save(); g.translate(-x0, -y0);
+  for (let k = 0; k < 700; k++) {   // capim em volta da água
+    const a = hash(k, 7) * 6.283, r = 1.05 + hash(k, 11) * 1.1, x = Math.round(O.x + Math.cos(a) * O.rx * r), y = Math.round(O.y + Math.sin(a) * O.ry * r * 1.15);
+    if (x < x0 - 6 || x > x0 + CH || y < y0 - 6 || y > y0 + CH) continue;
+    g.fillStyle = ['#6e7a3e', '#8a9450', '#5a6434'][k % 3]; g.fillRect(x, y, 2, 4 + (k % 3)); g.fillRect(x + 2, y + 1, 2, 3);
+  }
+  const elipse = (k, cor) => { g.fillStyle = cor; g.beginPath(); g.ellipse(O.x, O.y, O.rx * k, O.ry * k, 0, 0, 6.283); g.fill(); };
+  elipse(1.16, '#a88a5c'); elipse(1.06, '#8a6e48'); elipse(1, '#2f6a78'); elipse(0.78, '#3a7a88'); elipse(0.45, '#2a5e6c');
+  g.fillStyle = '#8ac0c8';
+  for (let k = 0; k < 14; k++) { const x = Math.round(O.x + (hash(k, 3) - 0.5) * O.rx * 1.2), y = Math.round(O.y + (hash(3, k) - 0.5) * O.ry * 1.1); g.fillRect(x, y, 10 + (k % 4) * 6, 2); }
+  g.restore();
+}
+function pintaFerro(g, x0, y0) {   // dormentes de madeira e dois trilhos, com pedaços faltando
+  g.save(); g.translate(-x0, -y0);
+  for (let i = 1; i < FERRO.length; i++) {
+    const [ax, ay] = FERRO[i - 1], [bx, by] = FERRO[i], L = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / L, uy = (by - ay) / L, nx = -uy, ny = ux;
+    if (Math.min(ax, bx) > x0 + CH + 60 || Math.max(ax, bx) < x0 - 60 || Math.min(ay, by) > y0 + CH + 60 || Math.max(ay, by) < y0 - 60) continue;
+    for (let t = 0; t < L; t += 34) {
+      if (hash(i * 977 + (t | 0), 5) < 0.12) continue;   // dormente que o vento levou
+      const x = ax + ux * t, y = ay + uy * t;
+      if (x < x0 - 40 || x > x0 + CH + 40 || y < y0 - 40 || y > y0 + CH + 40) continue;
+      g.fillStyle = '#5a4430'; g.beginPath(); g.moveTo(x + nx * 22 - ux * 4, y + ny * 22 - uy * 4); g.lineTo(x + nx * 22 + ux * 4, y + ny * 22 + uy * 4); g.lineTo(x - nx * 22 + ux * 4, y - ny * 22 + uy * 4); g.lineTo(x - nx * 22 - ux * 4, y - ny * 22 - uy * 4); g.fill();
+    }
+    for (const lado of [-13, 13]) for (let t = 0; t < L; t += 120) {
+      if (hash(i * 131 + (t | 0), lado + 50) < 0.1) continue;   // trilho arrancado
+      const e = Math.min(L, t + 120);
+      g.strokeStyle = '#4a4038'; g.lineWidth = 4; g.beginPath(); g.moveTo(ax + ux * t + nx * lado, ay + uy * t + ny * lado); g.lineTo(ax + ux * e + nx * lado, ay + uy * e + ny * lado); g.stroke();
+      g.strokeStyle = '#8a7a68'; g.lineWidth = 1; g.beginPath(); g.moveTo(ax + ux * t + nx * lado, ay + uy * t + ny * lado - 1); g.lineTo(ax + ux * e + nx * lado, ay + uy * e + ny * lado - 1); g.stroke();
+    }
+  }
+  g.restore();
+}
+function pintaTunel(g, x0, y0) {   // rocha escura, chão de laje, a parede de tijolo no alto de cada sala e trilho nos corredores
+  const B = TUNEL.box;
+  g.save(); g.translate(-x0, -y0);
+  g.fillStyle = '#15100c'; g.fillRect(B[0], B[1], B[2] - B[0], B[3] - B[1]);
+  for (let k = 0; k < 220; k++) { const x = x0 + hash(k, x0 + 3) * CH, y = y0 + hash(y0 + 5, k) * CH; g.fillStyle = k % 2 ? '#211812' : '#0e0a08'; g.fillRect(Math.round(x), Math.round(y), 3 + (k % 4), 2); }
+  const salas = SALAS.map(chaoSala);
+  for (const [x, y, w] of salas) {   // a parede: faixa de tijolo
+    g.fillStyle = '#2e241c'; g.fillRect(x, y, w, 52);
+    g.fillStyle = '#3c3026'; for (let yy = y + 2; yy < y + 50; yy += 12) for (let xx = x + ((yy / 12 | 0) % 2) * 14; xx < x + w; xx += 28) g.fillRect(xx, yy, 24, 9);
+    g.fillStyle = '#1a140f'; g.fillRect(x, y + 50, w, 3);
+  }
+  for (const [x, y, w, h] of salas) {   // o chão de laje
+    g.fillStyle = '#4a3e32'; g.fillRect(x, y + 53, w, h - 53);
+    const ax = Math.max(x, x0 - 40), bx = Math.min(x + w, x0 + CH + 40), ay = Math.max(y + 53, y0 - 30), by = Math.min(y + h, y0 + CH + 30);
+    for (let yy = ay - (ay - y) % 22; yy < by; yy += 22) for (let xx = ax - (ax - x) % 34; xx < bx; xx += 34) {
+      const r = hash(xx, yy); g.fillStyle = r < 0.33 ? '#54463a' : r < 0.66 ? '#43372c' : '#4e4236';
+      g.fillRect(xx + 1, Math.max(yy + 1, y + 53), 32, 20);
+    }
+  }
+  g.fillStyle = '#5e5650';   // trilhos: o corredor de cima (deitado) e a descida (em pé)
+  const [c1, , c3] = [SALAS[1], 0, SALAS[3]];
+  for (let x = c1[0]; x < c1[0] + c1[2]; x += 30) { g.fillStyle = '#3a2a1e'; g.fillRect(x, c1[1] + 40, 8, 54); }
+  g.fillStyle = '#6a625a'; g.fillRect(c1[0], c1[1] + 50, c1[2], 4); g.fillRect(c1[0], c1[1] + 82, c1[2], 4);
+  for (let y = c3[1]; y < c3[1] + c3[3]; y += 30) { g.fillStyle = '#3a2a1e'; g.fillRect(c3[0] + 80, y, 60, 8); }
+  g.fillStyle = '#6a625a'; g.fillRect(c3[0] + 92, c3[1], 4, c3[3]); g.fillRect(c3[0] + 124, c3[1], 4, c3[3]);
+  g.restore();
+}
 function criaChao(sais, AREIA, SAL) {
   const G = 64, gw = Math.ceil(MW / G) + 2, gh = Math.ceil(MH / G) + 2;
   const grade = () => { const a = new Float32Array(gw * gh); for (let i = 0; i < a.length; i++) a[i] = sorte(); return a; };
@@ -306,7 +478,10 @@ function criaChao(sais, AREIA, SAL) {
       dt[j * tw + i] = m;
     }
     const temSal = SALINAS.some(S => x0 < S.x + S.rx * 1.2 && x0 + CH > S.x - S.rx * 1.2 && y0 < S.y + S.ry * 1.2 && y0 + CH > S.y - S.ry * 1.2);
-    return { ci, cj, x0, y0, c, g, im, d: im.data, segs, TG, tw, dt, temSal, py: 0 };
+    const B = TUNEL.box, tun = x0 < B[2] && x0 + CH > B[0] && y0 < B[3] && y0 + CH > B[1];
+    const oas = x0 < OASIS.x + 700 && x0 + CH > OASIS.x - 700 && y0 < OASIS.y + 500 && y0 + CH > OASIS.y - 500;
+    const fer = FERRO.some((p, i) => i && x0 < Math.max(p[0], FERRO[i - 1][0]) + 60 && x0 + CH > Math.min(p[0], FERRO[i - 1][0]) - 60 && y0 < Math.max(p[1], FERRO[i - 1][1]) + 60 && y0 + CH > Math.min(p[1], FERRO[i - 1][1]) - 60);
+    return { ci, cj, x0, y0, c, g, im, d: im.data, segs: tun ? [] : segs, TG, tw, dt, temSal, tun, oas, fer, py: 0 };
   }
   function linha(J) {
     const { x0, y0, d, segs, TG, tw, dt, temSal } = J, py = J.py++, y = y0 + py;
@@ -353,6 +528,9 @@ function criaChao(sais, AREIA, SAL) {
         g.fillRect(Math.round(sl.x + Math.cos(a) * dd) - x0, Math.round(sl.y + Math.sin(a) * dd * 0.5) - y0, 2 + (hash(k, sl.x) * 3 | 0), 1 + (hash(sl.y, k) * 2 | 0));
       }
     }
+    if (J.oas) pintaOasis(g, x0, y0);
+    if (J.fer) pintaFerro(g, x0, y0);
+    if (J.tun) pintaTunel(g, x0, y0);
     J.im = J.d = null;
     return J.c;
   }
@@ -384,6 +562,11 @@ function criaChao(sais, AREIA, SAL) {
     mg.putImageData(im, 0, 0);
     mg.strokeStyle = `rgb(${T[1].join(',')})`; mg.lineWidth = 3;
     for (const q of SEG) { mg.beginPath(); mg.moveTo(q.ax / kx, q.ay / ky); mg.lineTo(q.bx / kx, q.by / ky); mg.stroke(); }
+    mg.strokeStyle = '#4a3a2e'; mg.lineWidth = 2; mg.setLineDash([3, 2]);   // o trilho do trem
+    mg.beginPath(); FERRO.forEach(([x, y], i) => i ? mg.lineTo(x / kx, y / ky) : mg.moveTo(x / kx, y / ky)); mg.stroke(); mg.setLineDash([]);
+    mg.fillStyle = '#4a8a98'; mg.beginPath(); mg.ellipse(OASIS.x / kx, OASIS.y / ky, OASIS.rx / kx * 1.4, OASIS.ry / ky * 1.4, 0, 0, 6.283); mg.fill();
+    const B = TUNEL.box; mg.fillStyle = '#3a2e24'; mg.fillRect(B[0] / kx, B[1] / ky, (B[2] - B[0]) / kx, (B[3] - B[1]) / ky);
+    mg.fillStyle = '#a08a6a'; for (const r of SALAS) { const [x, y, w, h] = chaoSala(r); mg.fillRect(x / kx, y / ky, Math.max(2, w / kx), Math.max(2, h / ky)); }
     mg.globalCompositeOperation = 'multiply'; mg.fillStyle = '#e8d8b0'; mg.fillRect(0, 0, PW, PH);
   }
   return {
@@ -438,6 +621,18 @@ export function empurra(p, coisas, gente, R = 16) {
     if (o === p || o.caido || o.oculto) continue;
     const dx = p.x - o.x, dy = (p.y - o.y) * 1.8, d = Math.hypot(dx, dy), min = (o.raioP || 15) + (p.raioP || 15);
     if (d < min && d > 0.001) { p.x = o.x + dx / d * min; p.y = o.y + dy / d * min / 1.8; }
+  }
+  if (p.sub) {   // lá embaixo: só onde tem chão (salas e corredores)
+    if (!SALAS.some(([x, y, w, h]) => p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h)) {
+      let bx = p.x, by = p.y, bd = 1e9;
+      for (const [x, y, w, h] of SALAS) { const cx = Math.max(x, Math.min(x + w, p.x)), cy = Math.max(y, Math.min(y + h, p.y)), d = Math.hypot(cx - p.x, cy - p.y); if (d < bd) { bd = d; bx = cx; by = cy; } }
+      p.x = bx; p.y = by;
+    }
+    return;
+  }
+  if (dentroTunel(p.x, p.y, R)) {   // aqui em cima, a rocha dos túneis é parede
+    const B = TUNEL.box, m = [p.x - (B[0] - R), B[2] + R - p.x, p.y - (B[1] - R), B[3] + R - p.y], k = m.indexOf(Math.min(...m));
+    if (k === 0) p.x = B[0] - R; else if (k === 1) p.x = B[2] + R; else if (k === 2) p.y = B[1] - R; else p.y = B[3] + R;
   }
   p.x = Math.max(40, Math.min(MW - 40, p.x)); p.y = Math.max(190, Math.min(MH - 12, p.y));
 }
