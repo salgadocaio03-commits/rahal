@@ -146,11 +146,17 @@ Outras ideias (escolha as que quiser; dá para fazer antes da expansão, num lot
 
 Antes da v47 dá para fazer um **Lote 5** pequeno com as ideias de "deserto vivo" que você escolher.
 
-## Perguntas para você
+## Decisões do Caio (20/12/2026)
 
-1. Os **Cascos** como pensados (sem comer, conserta com sucata, peças trocáveis, Império quer prender) fazem sentido?
-   Prefere outro nome (Cascos, Autômatos, Vigias, Latões)?
-2. **Montar** no animal de carga: só carregar (como no Kenshi) ou também montar?
-3. A **Cidade Branca** deve ser difícil de entrar (precisa de passe ou fama) ou aberta desde o começo?
-4. A ordem das versões está boa, ou quer alguma coisa antes (por exemplo, a Cidade Branca mais cedo)?
-5. Das ideias de deserto vivo, quais você quer no Lote 5?
+1. **Cascos:** sim, com esse nome e do jeito proposto acima.
+2. **Animais de carga:** só carregam, ninguém monta (como no Kenshi).
+3. **Cidade Branca:** fechada. Para entrar: passe ou fama com o Império, **e também um jeito furtivo**: derrubar
+   (matar ou nocautear) alguém da Cidade Branca que esteja do lado de fora, pegar a roupa dele e entrar disfarçado.
+   O alvo natural é o **Cobrador do Dízimo**, que já aparece no portal do Ponto Final a cada 3 dias. Ideias para
+   detalhar quando chegar a v50: a roupa do Império fica num espaço de roupa como as outras; a Guarda Dourada olha
+   de perto quem passa e pode desconfiar (raça errada, Escamado e Casco são reconhecidos mais fácil, sangue na roupa,
+   andar armado demais); se for descoberto, a Guarda prende ou ataca, e o Império fica com raiva de você; o
+   Cobrador some por uns dias, e os moradores do Ponto Final reparam (uns agradecem, outros têm medo).
+4. **Deserto vivo (Lote 5):** os quatro grupos escolhidos: tempestade de areia (ideias 1 e 8), gente cruzando o
+   mapa (ideias 2 e 3), coisas que acontecem sem você (ideias 4 e 5) e detalhes pequenos (ideias 6, 7, 9, 10 e 11).
+5. **Ordem:** fica como está (Lote 5, v47, v48, v49, v50, v51). **Não começar a construir até o Caio mandar.**
