@@ -4,6 +4,11 @@ Leia isto e o `CLAUDE.md` antes de tudo. O trabalho atual é todo no **mini jogo
 publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site sai do branch `main`).
 
 ## Onde paramos (fim do chat de 21/12/2026)
+- **Personagens únicos (em andamento, fora do jogo ainda):** o Caio pediu que cada personagem seja único e com bem mais
+  pixels. Amostra com Bento, Celeste, Joca e Kesh em `experimentos/sprite-detalhado/gente.py` (o dobro da resolução,
+  `D = 2`; folha recortada com `quadros`; `python3 gente.py bento`). Fotos em `docs/design/amostras/`. Falta ele aprovar;
+  depois, ligar no jogo (tela na resolução cheia, armas e chapéus) e fazer os outros ~25.
+- **Sal Branco:** plano em `docs/design/2026-12-21-sal-branco.md`, esperando a aprovação dele.
 - **No ar: carimbo `?v=52`** (v52, roupas com forma própria). Teste completo com FALHAS: 0 no computador e no site.
 - **Próximo passo aprovado:** Sal Branco (planície de sal, Vila das Fendas, preço por cidade). Depois Estradas, A Arca e
   A Torre, uma de cada vez, cada uma testada antes de publicar.

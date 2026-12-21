@@ -1087,13 +1087,17 @@ NOMES = list(COR)
 BASES = np.array([hex_rgb(COR[k]) for k in NOMES], float)
 
 
+# valor, saturação e puxada de matiz de cada tom, do mais escuro ao mais claro (gente.py usa uma tabela com mais tons)
+TONS = ((0.52, 1.18, 0.06), (0.74, 1.10, 0.03), (1, 1, 0), (1.17, 0.88, -0.025), (1.33, 0.72, -0.045))
+
+
 def rampa(rgb, nome):
     """5 tons: sombra funda, sombra, meio, luz, brilho. A sombra puxa para o azul-violeta e a luz para o amarelo."""
     if nome in SEM_TONS:
-        return [rgb] * 5
+        return [rgb] * len(TONS)
     h, s, v = colorsys.rgb_to_hsv(*(c / 255 for c in rgb))
     out = []
-    for i, (kv, ks, kh) in enumerate(((0.52, 1.18, 0.06), (0.74, 1.10, 0.03), (1, 1, 0), (1.17, 0.88, -0.025), (1.33, 0.72, -0.045))):
+    for i, (kv, ks, kh) in enumerate(TONS):
         alvo = 0.72 if kh > 0 else 0.14          # violeta frio para a sombra, amarelo quente para a luz
         dh = ((alvo - h + 0.5) % 1.0) - 0.5
         hh = (h + dh * abs(kh) * 4) % 1.0 if s > 0.05 else h
@@ -1139,7 +1143,7 @@ def pixelizar(arq_luz, arq_cor, arq_prof=None):
     cont = (np.eye(K, dtype=np.int32)[id_b] * a_b[..., None]).sum(2)
     k = cont.argmax(-1)
     certo = a_b & (id_b == k[..., None])
-    t = (np.eye(5, dtype=np.int32)[tom_b] * certo[..., None]).sum(2).argmax(-1)
+    t = (np.eye(len(TONS), dtype=np.int32)[tom_b] * certo[..., None]).sum(2).argmax(-1)
     zz = np.where(certo, z_b, 1e9).min(-1)
     cheio = a_b.sum(-1) >= 4
     # linhas internas: um pixel fica mais escuro quando o vizinho está bem mais perto da câmera
