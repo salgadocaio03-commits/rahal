@@ -241,6 +241,82 @@ def anel(nome, r, grossura, loc, mat, pai, rot=(0, 0, 0), esc=(1, 1, 1)):
     return _fim(o, nome, mat, pai, loc, rot)
 
 
+# ---------- roupas de cada tipo (uma camada para cada; a cor vem da roupa vestida, pelo material 'camisa') ----------
+ROUPAS_NOVAS = ['colete', 'jaqueta', 'placas', 'tunica', 'sobretudo', 'grevas']
+
+
+def roupas_tronco(tr, pelve):
+    r = math.radians
+    GRUPO[0] = 'colete'   # sem manga, aberto na frente, dois bolsos (colete de couro e brigantina)
+    caixa('colete', (31, 19.2, 36), (0, 0, 27.5), 'camisa', tr, 7, dobra=0.6)
+    caixa('colete_abertura', (2.6, 1.2, 33), (0, -9.7, 27), 'olho', tr, 0.4)
+    for s in (-1, 1):
+        caixa('colete_bolso_%d' % s, (8, 1.4, 7), (8 * s, -9.9, 17), 'camisa', tr, 1.0)
+        caixa('colete_botao_%d' % s, (1.4, 1.0, 1.4), (2.6 * s, -10.2, 34 - 8 * (s > 0)), 'metal', tr, 0.3)
+    GRUPO[0] = 'jaqueta'   # manga comprida, gola alta, zíper e bolsos no peito
+    caixa('jaqueta', (31.5, 19.5, 41), (0, 0, 26), 'camisa', tr, 7, dobra=0.8)
+    caixa('jaqueta_barra', (32, 20, 4), (0, 0, 7.5), 'camisa', tr, 1.8)
+    caixa('jaqueta_gola', (21, 16, 6.5), (0, 1, 46.5), 'camisa', tr, 2.5, rot=(r(-8), 0, 0))
+    caixa('jaqueta_ziper', (1.2, 1.2, 36), (0, -10.0, 26), 'metal', tr, 0.3)
+    for s in (-1, 1):
+        caixa('jaqueta_bolso_%d' % s, (8, 1.3, 6.5), (7.5 * s, -10.0, 34), 'camisa', tr, 1.0)
+    GRUPO[0] = 'placas'   # peitoral de chapas: placa do peito, três lâminas na barriga, tiras e rebites
+    caixa('placa_peito', (31.5, 20.5, 19), (0, -0.4, 36), 'camisa', tr, 6)
+    for k in range(3):
+        caixa('placa_lamina_%d' % k, (29.5 - k * 1.2, 19.4 - k * 0.4, 5.2), (0, -0.2, 23.5 - k * 5), 'camisa', tr, 2)
+    for s in (-1, 1):
+        caixa('placa_tira_%d' % s, (2.6, 21, 3), (13 * s, 0, 30), 'couro', tr, 0.6)
+        for z in (42, 31):
+            bola('placa_rebite_%d_%d' % (s, z), 1.1, (10.5 * s, -10.8, z), 'metal', tr)
+    GRUPO[0] = 'tunica'   # comprida até o meio da coxa, gola redonda, cinto de pano
+    caixa('tunica', (31, 19.2, 41), (0, 0, 26), 'camisa', tr, 7, dobra=0.9)
+    anel('tunica_gola', 6.0, 1.4, (0, -0.8, 46.2), 'camisa', tr, rot=(r(-12), 0, 0))
+    caixa('tunica_quadril', (29, 19.6, 10), (0, 0, -2), 'camisa', pelve, 5, dobra=0.7)
+    t = tubo('tunica_cinto', 14.6, 14.6, 3.4, (0, 0, 8.6), 'couro', pelve, lados=28)
+    t.scale = (1, 0.7, 1)
+    GRUPO[0] = 'sobretudo'   # casaco comprido até o joelho, lapela, botões, gola de pé e manga comprida
+    caixa('sobretudo', (32.5, 20.5, 42), (0, 0, 26), 'camisa', tr, 7, dobra=0.8)
+    caixa('sobretudo_gola', (23, 18, 8), (0, 1, 47.5), 'camisa', tr, 3, rot=(r(-6), 0, 0))
+    for s in (-1, 1):
+        caixa('lapela_%d' % s, (6, 1.6, 16), (4.6 * s, -10.6, 37), 'camisa', tr, 1.0, rot=(0, r(-14 * s), 0))
+    for k in range(3):
+        bola('sobretudo_botao_%d' % k, 1.2, (2.8, -10.8, 28 - k * 7), 'metal', tr)
+    caixa('sobretudo_quadril', (32, 21.5, 13), (0, 0.5, -3), 'camisa', pelve, 5, dobra=0.7)
+    caixa('sobretudo_costas', (30, 5, 38), (0, 10.5, -19), 'camisa', pelve, 2.5, dobra=0.8)
+
+
+def roupas_braco(lado, s, omb, cot):
+    GRUPO[0] = 'jaqueta'
+    bola('jaq_ombro_' + lado, 7.2, (0, 0, -1), 'camisa', omb)
+    tubo('jaq_manga_' + lado, 7.1, 6.3, 27, (0, 0, 0), 'camisa', omb, dobra=0.5)
+    tubo('jaq_antebraco_' + lado, 6.2, 5.3, 18, (0, 0, 0), 'camisa', cot, dobra=0.4)
+    anel('jaq_punho_' + lado, 5.4, 1.1, (0, 0, -18), 'camisa', cot)
+    GRUPO[0] = 'sobretudo'
+    bola('sob_ombro_' + lado, 7.6, (0, 0, -1), 'camisa', omb)
+    tubo('sob_manga_' + lado, 7.6, 6.8, 27, (0, 0, 0), 'camisa', omb, dobra=0.5)
+    tubo('sob_antebraco_' + lado, 6.8, 6.0, 18, (0, 0, 0), 'camisa', cot, dobra=0.4)
+    anel('sob_punho_' + lado, 6.0, 1.3, (0, 0, -18), 'camisa', cot)
+    GRUPO[0] = 'tunica'
+    bola('tun_ombro_' + lado, 7.0, (0, 0, -1), 'camisa', omb)
+    tubo('tun_manga_' + lado, 7.2, 7.0, 27, (0, 0, 0), 'camisa', omb, dobra=0.6)
+    tubo('tun_antebraco_' + lado, 6.6, 6.4, 8, (0, 0, 0), 'camisa', cot, dobra=0.5)
+    GRUPO[0] = 'placas'   # ombreira de duas lâminas
+    bola('ombreira_' + lado, 8.6, (0.6 * s, 0, -0.5), 'camisa', omb, esc=(1.1, 1.1, 0.7))
+    bola('ombreira2_' + lado, 7.6, (0.8 * s, 0, -6.5), 'camisa', omb, esc=(1.05, 1.05, 0.5))
+
+
+def roupas_perna(lado, s, coxa, joe):
+    GRUPO[0] = 'tunica'   # a saia da túnica abre em duas abas, uma em cada coxa
+    caixa('tun_aba_' + lado, (15.5, 18.5, 18), (1.2 * s, 0, -8), 'camisa', coxa, 4, dobra=0.7)
+    GRUPO[0] = 'sobretudo'   # as abas do casaco vão até o joelho
+    caixa('sob_aba_' + lado, (17, 21, 38), (1.4 * s, 0.5, -16), 'camisa', coxa, 4, dobra=0.8)
+    GRUPO[0] = 'grevas'   # caneleira de ferro com joelheira e duas tiras
+    bola('joelheira_' + lado, 7.4, (0, -1.6, 0), 'metal', joe, esc=(1, 0.9, 0.85))
+    tubo('caneleira_' + lado, 7.2, 6.4, 19, (0, -0.4, -3.5), 'metal', joe, lados=14)
+    for k, z in enumerate((-8, -18)):
+        anel('caneleira_tira_%s%d' % (lado, k), 7.0, 0.9, (0, -0.4, z), 'couro', joe)
+
+
 # ---------- o personagem (olha para -Y; 1 unidade = 1 pixel) ----------
 COXA, CANELA = 36.0, 33.0
 TORNOZELO = 9.0
@@ -286,6 +362,7 @@ def montar():
         caixa('bolso_tampa_' + lado, (2.8, 11.6, 3.4), (7.6 * s, 0, -11.6), 'camo', coxa, 0.8)
         caixa('bolso_botao_' + lado, (1.0, 1.6, 1.6), (9.1 * s, 0, -12.2), 'metal', coxa, 0.3)
         joe = J['joelho_' + lado] = vazio('joelho_' + lado, (0, 0, -COXA), coxa)
+        roupas_perna(lado, s, coxa, joe)
         GRUPO[0] = None
         bola('joelho_nu_' + lado, 5.5, (0, -0.6, 0), 'pele', joe)
         tubo('canela_nu_' + lado, 5.3, 3.7, CANELA, (0, 0, 0), 'pele', joe)
@@ -323,6 +400,7 @@ def montar():
     caixa('camisa', (30, 18, 40), (0, 0, 26), 'camisa', tr, 7, dobra=0.8)
     caixa('barra', (31, 19, 4), (0, 0, 7.5), 'camisa', tr, 1.8)
     anel('gola', 5.8, 1.5, (0, -0.8, 46.2), 'camisa', tr, rot=(math.radians(-12), 0, 0))
+    roupas_tronco(tr, pelve)
     GRUPO[0] = None
     tubo('pescoco', 5.0, 5.4, 10, (0, 0.5, 54), 'pele', tr)
     GRUPO[0] = 'mochila'
@@ -367,6 +445,8 @@ def montar():
         GRUPO[0] = None
         tubo('braco_' + lado, 4.7, 4.3, 16, (0, 0, -10), 'pele', omb)
         cot = J['cotovelo_' + lado] = vazio('cotovelo_' + lado, (0, 0, -26), omb)
+        roupas_braco(lado, s, omb, cot)
+        GRUPO[0] = None
         bola('cotovelo_' + lado, 4.3, (0, 0, 0), 'pele', cot)
         tubo('antebraco_' + lado, 4.3, 3.3, 21, (0, 0, 0), 'pele', cot)
         pun = J['punho_' + lado] = vazio('punho_' + lado, (0, 0, -21), cot)
@@ -463,7 +543,7 @@ def casco(J, cab, tr, pelve):
     for s in (-1, 1):
         bola('rebite_peito_%d' % s, 1.2, (9 * s, -9.2, 40), 'pele', tr)
         bola('ombreira_%d' % s, 7.6, (16.5 * s, 0, 41), 'chapa', tr, esc=(1, 1, 0.75))
-        caixa('placa_coxa_%d' % s, (6, 12, 14), (9 * s, -4.6, -12), 'chapa', pelve, 1.6)
+        caixa('placa_coxa_%d' % s, (6, 3.4, 14), (0, -5.3, -14), 'chapa', J['coxa_' + ('esq' if s < 0 else 'dir')], 1.2)
     tubo('pescoco_anel', 6.2, 6.2, 2, (0, 0.5, 57), 'chapa', tr, lados=12)
     tubo('pescoco_anel2', 5.8, 5.8, 2, (0, 0.5, 53), 'chapa', tr, lados=12)
 
@@ -1093,7 +1173,7 @@ def pixelizar(arq_luz, arq_cor, arq_prof=None):
     return out
 
 
-CAMADAS = ['trapo', 'calca', 'botas', 'camisa', 'mochila']
+CAMADAS = ['trapo', 'calca', 'botas', 'camisa', 'mochila'] + ROUPAS_NOVAS
 
 
 def camadas(J, posiciona, dirs, cols, tmp, saida):
@@ -1116,14 +1196,16 @@ def camadas(J, posiciona, dirs, cols, tmp, saida):
             else:
                 o.hide_render = g != '' and g != cam
                 o.material_slots[0].material = orig[o.name] if g == cam else hold
-    pecas = {c: {} for c in ['base'] + CAMADAS}
+    qq = [a[16:].split(',') for a in sys.argv if a.startswith('--quais-camadas=')]
+    lista = qq[0] if qq else ['base'] + CAMADAS   # --quais-camadas=colete,jaqueta: só essas (atlas à parte)
+    pecas = {c: {} for c in lista}
     for dnome, ang in dirs:
         li = [d[0] for d in DIRS].index(dnome)
         for ci, q in enumerate(QUADROS):
             if q not in cols:
                 continue
             posiciona(q, ang)
-            for cam in [None] + CAMADAS:
+            for cam in [None if c == 'base' else c for c in lista]:
                 b = os.path.join(tmp, '%s_%s_%s' % (dnome, q, cam or 'base'))
                 mostra(cam)
                 quais = ('luz', 'cor', 'prof') if cam is None else ('luz', 'cor')
@@ -1213,6 +1295,10 @@ def main():
             raiz.rotation_euler, raiz.location = (0, 0, math.radians(ang)), (0, 0, 0)
         sc.frame_set(QUADROS.index(q) + 1)
 
+    if '--camadas' not in sys.argv:   # folha vestida (gente do mundo): as roupas de cada tipo ficam escondidas
+        for o in bpy.data.objects:
+            if o.get('g', '') in ROUPAS_NOVAS:
+                o.hide_render = True
     if '--camadas' in sys.argv:   # o jogador: corpo sem roupa e uma camada para cada peça
         return camadas(J, posiciona, dirs, cols, tmp, saida)
     for dnome, ang in dirs:

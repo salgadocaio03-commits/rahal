@@ -30,7 +30,9 @@ const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=51').then
 const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=51').then(r => r.json());
 const IMG = {}, FOLHA = {}, ARMA_IMG = {};
 // o jogador em camadas: o corpo sem roupa e cada peça à parte (atlas feito no Blender com --camadas)
-const NU_ARQ = { andarilho: '../sprite-detalhado/nu/andarilho', escamado: 'arte/escamado_nu', casco: 'arte/casco_nu' }, NU = {};   // o jogador em camadas: corpo sem roupa e as peças por cima
+const NU_ARQ = { andarilho: '../sprite-detalhado/nu/andarilho', escamado: 'arte/escamado_nu', casco: 'arte/casco_nu' }, NU = {};
+// v52: as roupas de cada forma (colete, jaqueta, peitoral, túnica, sobretudo, caneleiras) num atlas à parte; o Casco já tem tudo no dele
+const NU_ROUPAS = { andarilho: '../sprite-detalhado/nu/andarilho_roupas', escamado: 'arte/escamado_roupas' };   // o jogador em camadas: corpo sem roupa e as peças por cima
 // passada: quanto o pé apoiado anda na tela a cada quadro (medido no Blender, por direção). A animação avança pela
 // distância andada, então o pé fica parado no chão em vez de escorregar.
 const PASSADA = (() => {
@@ -73,6 +75,9 @@ await Promise.all([
   ...Object.entries(NU_ARQ).map(async ([n, cam]) => {
     const vem = Promise.all([fetch(cam + '.json?v=51').then(r => r.json()), carrega(cam + '.png?v=51')]).then(([info, img]) => { NU[n] = { img, info }; });
     if (n !== 'casco') await vem;   // v49: o Casco em camadas chega depois; até lá ele usa a folha vestida
+  }),
+  ...Object.entries(NU_ROUPAS).map(async ([n, cam]) => {   // chega depois; até lá a roupa nova sai como camisa
+    Promise.all([fetch(cam + '.json?v=51').then(r => r.json()), carrega(cam + '.png?v=51')]).then(([info, img]) => { NU_R[n] = { img, info }; FOLHA_EU = null; for (const k in CACHE_FOLHA) delete CACHE_FOLHA[k]; }).catch(() => {});
   }),
   ...Object.entries(ARMAS_INFO).map(async ([n, inf]) => {
     const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=51');
@@ -143,7 +148,7 @@ function trocasDaRoupa(corpo, ehEu = false) {
   if (it('tronco')) t.camisa = [it('tronco').cor, 1];
   if (calca) { const c = it('pernas').cor; Object.assign(t, { camo1: [c, 1], camo2: [c, 1.12], camo3: [c, 0.8], camo4: [c, 0.92] }); }
   if (it('pes')) t.bota = [it('pes').cor, 1];
-  if (ehEu) t._eu = ['base', calca ? 'calca' : 'trapo', it('pes') && (it('pes').sola ? 'sandalia' : 'botas'), it('tronco') && 'camisa', corpo.eq.mochila && 'mochila'].filter(Boolean).join(',');
+  if (ehEu) t._eu = ['base', calca ? 'calca' : 'trapo', it('pernas') && it('pernas').forma, it('pes') && (it('pes').sola ? 'sandalia' : 'botas'), it('tronco') && (it('tronco').forma || 'camisa'), corpo.eq.mochila && 'mochila'].filter(Boolean).join(',');
   return t;
 }
 // sandália: da camada da bota fica só a sola e uma tira por cima do pé (o pé descalço do corpo aparece no resto)
@@ -165,6 +170,14 @@ function soDaSola(at, ax, ay, w, h) {
 }
 // monta a folha inteira do jogador a partir do atlas: troca as cores das peças e desenha as camadas na ordem
 let FOLHA_EU = null;
+const NU_R = {};
+// a camada de uma peça: no atlas das roupas novas, ou no do corpo; sem a forma nova, o tronco sai como camisa
+function ondeCamada(nome, cam) {
+  const R = NU_R[nome], N = NU[nome];
+  if (R && R.info.camadas[cam]) return [R, cam];
+  if (N.info.camadas[cam]) return [N, cam];
+  return ['colete', 'jaqueta', 'placas', 'tunica', 'sobretudo'].includes(cam) ? [N, 'camisa'] : [null, cam];
+}
 function folhaDoJogador(nome, trocas, chave) {
   if (FOLHA_EU && FOLHA_EU.chave === chave) return FOLHA_EU.c;
   const N = NU[nome], F = FOLHA[nome];
@@ -175,19 +188,24 @@ function folhaDoJogador(nome, trocas, chave) {
     velhos.forEach((c, i) => mapa.set(k(c), novos[i]));
     for (const e of [0.62, 0.42]) mapa.set(k(velhos[0].map(x => Math.floor(x * e))), novos[0].map(x => Math.floor(x * e)));
   }
-  const at = document.createElement('canvas'); at.width = N.img.width; at.height = N.img.height;
-  const ag = at.getContext('2d'); ag.drawImage(N.img, 0, 0);
-  if (mapa.size) {
-    const im = ag.getImageData(0, 0, at.width, at.height), d = im.data;
-    for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const n = mapa.get((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]); if (n) { d[i] = n[0]; d[i + 1] = n[1]; d[i + 2] = n[2]; } }
-    ag.putImageData(im, 0, 0);
-  }
+  const pinta = A => {   // o atlas com as cores da roupa vestida
+    const at = document.createElement('canvas'); at.width = A.img.width; at.height = A.img.height;
+    const ag = at.getContext('2d'); ag.drawImage(A.img, 0, 0);
+    if (mapa.size) {
+      const im = ag.getImageData(0, 0, at.width, at.height), d = im.data;
+      for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const n = mapa.get((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]); if (n) { d[i] = n[0]; d[i + 1] = n[1]; d[i + 2] = n[2]; } }
+      ag.putImageData(im, 0, 0);
+    }
+    return at;
+  };
+  const pintados = new Map(), atDe = A => pintados.get(A) || (pintados.set(A, pinta(A)), pintados.get(A));
   const c = (FOLHA_EU && FOLHA_EU.c) || document.createElement('canvas');
   c.width = F.img.width; c.height = F.img.height;
   const cg = c.getContext('2d'); cg.clearRect(0, 0, c.width, c.height);
   const fw = N.info.quadro[0], fh = N.info.quadro[1], dx0 = F.ox - N.info.pes[0], dy0 = F.oy - N.info.pes[1];
   for (const cam of trocas._eu.split(',')) {
-    const rs = N.info.camadas[cam === 'sandalia' ? 'botas' : cam] || {};
+    const [A, cn] = ondeCamada(nome, cam === 'sandalia' ? 'botas' : cam); if (!A) continue;
+    const rs = A.info.camadas[cn] || {}, at = atDe(A);
     for (const [lc, [ax, ay, w, h, fx, fy]] of Object.entries(rs)) {
       const [li, ci] = lc.split(',').map(Number);
       if (cam === 'sandalia') { cg.drawImage(soDaSola(at, ax, ay, w, h), ci * F.fw + fx + dx0, li * F.fh + fy + dy0); continue; }
@@ -5061,5 +5079,5 @@ requestAnimationFrame(laco);
   const um = () => { const x = fila.shift(); if (!x) return; folhaComRoupa(x[0], x[1]); setTimeout(um, 30); };
   setTimeout(um, 300);
 }
-window.__mvp = { abasteceLojas, LOJAS, falaCarga, CARGAS, CARGA, compraCarga, falaGuilda, revistaNave, consertaCasco, odete, RACAS, LUAS, brilhoLua, duasCheias, noiteBrava, luar, passoMiragem, tocas, trilhaAte, trilhasDoDia, cenaDeBriga, VIAGEM, viajantes, comecaViagem, fimDaViagem, forcaTormenta, tempestadeDoDia, abrigado, areiaMexe, semeiaAchados, abreAchado, poeAchado, lugarAberto, ACH, abreOrdens, ordensDe, daOrdem, mochilaDoJoca, arrumaJoca, TATICAS, merc, passoAmigo, pesoAlvo, armaPraTatica, deixaCarcaca, idadeC, cheira, carcacaPerto, FERA, agoraDia, assalta, passoCao, estadoCao, caoRitmo, estica, MURALHA, MW, MH, NU, clima, trocasDaRoupa, folhaComRoupa, BAR, CASAS, casaEm, ondeNoMapa, entraCasa, saiCasa, dentroTunel, aprende, comecaAbertura, ABERTURA, MIGRA: SAVE.MIGRA, FERAS, CAO, ferasBravas, voltamFeras, aplicaSave, acendeFogueira, passoFogueiras, cen, cidadaos, falaCidadao, boato, eu, G, M, bandidos, zuleica, celeste, armeiro, guardas, cam, LUGAR, SAVE, dadosSave, passaTempo, usaItem, abreLoja, abrePausa, pertoDe, escuridao,
+window.__mvp = { abasteceLojas, LOJAS, NU_R, ondeCamada, falaCarga, CARGAS, CARGA, compraCarga, falaGuilda, revistaNave, consertaCasco, odete, RACAS, LUAS, brilhoLua, duasCheias, noiteBrava, luar, passoMiragem, tocas, trilhaAte, trilhasDoDia, cenaDeBriga, VIAGEM, viajantes, comecaViagem, fimDaViagem, forcaTormenta, tempestadeDoDia, abrigado, areiaMexe, semeiaAchados, abreAchado, poeAchado, lugarAberto, ACH, abreOrdens, ordensDe, daOrdem, mochilaDoJoca, arrumaJoca, TATICAS, merc, passoAmigo, pesoAlvo, armaPraTatica, deixaCarcaca, idadeC, cheira, carcacaPerto, FERA, agoraDia, assalta, passoCao, estadoCao, caoRitmo, estica, MURALHA, MW, MH, NU, clima, trocasDaRoupa, folhaComRoupa, BAR, CASAS, casaEm, ondeNoMapa, entraCasa, saiCasa, dentroTunel, aprende, comecaAbertura, ABERTURA, MIGRA: SAVE.MIGRA, FERAS, CAO, ferasBravas, voltamFeras, aplicaSave, acendeFogueira, passoFogueiras, cen, cidadaos, falaCidadao, boato, eu, G, M, bandidos, zuleica, celeste, armeiro, guardas, cam, LUGAR, SAVE, dadosSave, passaTempo, usaItem, abreLoja, abrePausa, pertoDe, escuridao,
   comecaEvento, amanhecer, OPC, TELA, mudaZoom, PN, abrePainel: aba => abrePainel(ctxPainel, aba), ITENS, guarda, tem, conta, novoItem, quadroDe, comecaGolpe, sorteia, nomeIt, novaLendaria, guardaIt, EXTRA, PASSADA, PASSO_Q, MINERIO, oficina, joca, mudaFama, fama, machuca, guardas, abreLoja, renovaMural, textoContrato, CALANGOS, estadoMusica, QUADRO, TUNEL, temCasa, bancada, armasGastas, gastaFio, trocaArma, revistaCobrador, cidadao, derruba };
