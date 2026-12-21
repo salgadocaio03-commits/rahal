@@ -348,12 +348,13 @@ with sync_playwright() as p:
     ok(dica().startswith('Revistar'), 'perto do caído aparece "Revistar"')
     if not dica().startswith('Revistar'): print('   diag revistar:', dica(), e("[__mvp.bandidos.map(b=>b.caido).join(','), __mvp.bandidos[3].revistado, __mvp.eu.estado, !!__mvp.G.fala, !!__mvp.G.menu, !!__mvp.G.evento, __mvp.G.modo, __mvp.PN.aberto, __mvp.G.min/60, (__mvp.pertoDe()||{}).usa, __mvp.eu.caido, __mvp.eu.bloqueando, __mvp.G.parada, !!__mvp.eu.carrega, __mvp.G.lento]"))
     print('   antes de revistar:', e("(()=>{const p=__mvp.pertoDe(); return [p&&p.usa, p&&p.ref&&p.ref.nome, p&&p.ref&&p.ref.chefe, __mvp.bandidos.map(b=>[Math.round(b.x),Math.round(b.y),b.caido,b.revistado]).join('|'), Math.round(__mvp.eu.x), Math.round(__mvp.eu.y), __mvp.G.lendas.brasaViva]})()"))
+    e("window.__antes = __mvp.eu.corpo.grade.l.slice()")
     s0 = e("__mvp.eu.corpo.cunhas"); tecla('KeyE', 300)
     ok(e("__mvp.eu.corpo.cunhas") > s0, 'revistar o Brasa dá cunhas')
     print('   diag brasa:', e("[__mvp.G.lendas.brasaViva, __mvp.bandidos[3].revistado, __mvp.G.noChao.filter(c=>c.it).map(c=>c.it.lend||c.it.id).join(',')]"))
     ok(e("__mvp.G.lendas.brasaViva === 1 && (__mvp.eu.corpo.grade.l.some(x=>x.it.lend==='brasaViva') || __mvp.G.noChao.some(c=>c.it && c.it.lend==='brasaViva'))"),
        'revistar o Brasa dá a lendária Brasa Viva')
-    e("__mvp.eu.corpo.grade.l = __mvp.eu.corpo.grade.l.filter(x=>!__mvp.ITENS[x.it.id].ilegal)")   # o saque sorteado (contrabando) pode encher a mochila pequena
+    e("__mvp.eu.corpo.grade.l = __mvp.eu.corpo.grade.l.filter(x=>__antes.includes(x) || x.it.lend==='brasaViva' || x.it.id==='cunha')")   # o saque sorteado pode encher a mochila pequena: fica só a lendária e as cunhas
     cx = e("[__mvp.M.caixaF.x, __mvp.M.caixaF.y]")
     vai(cx[0], cx[1] + 40); tecla('KeyE', 300)
     ok(e("__mvp.tem(__mvp.eu.corpo,'ferramentas')"), 'pegar a caixa de ferramentas no acampamento')
