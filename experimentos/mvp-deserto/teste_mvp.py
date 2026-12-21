@@ -571,7 +571,7 @@ with sync_playwright() as p:
     esp(600)
     ok(not e("__mvp.CALANGOS[1].vivo") and e("__mvp.G.noChao.some(c=>c.id==='carneCrua')"), 'um golpe pega o calango e sobra a carne no chão')
     e("__mvp.eu.corpo.grade.l = __mvp.eu.corpo.grade.l.filter(x=>x.it.id==='cantil'); __mvp.guarda(__mvp.eu.corpo.grade,'carneCrua',2); __mvp.eu.corpo.cunhas += 5")
-    vai(e("__mvp.celeste.x"), e("__mvp.celeste.y") + 70)
+    vai(e("__mvp.celeste.x"), e("__mvp.celeste.y") + 45)
     print('   antes da Celeste:', dica(), e("[(__mvp.pertoDe()||{}).usa, __mvp.celeste.oculto, __mvp.G.min/60, __mvp.eu.estado, !!__mvp.G.fala, !!__mvp.G.menu, __mvp.PN.aberto, !!__mvp.G.evento]"))
     tecla('KeyE', 300); fala_ate_menu()
     asa = [o for o in opcoes() if o.startswith('Assar')]
