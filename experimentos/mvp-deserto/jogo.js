@@ -31,8 +31,8 @@ const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=51').th
 const IMG = {}, FOLHA = {}, ARMA_IMG = {};
 // o jogador em camadas: o corpo sem roupa e cada peça à parte (atlas feito no Blender com --camadas)
 const NU_ARQ = { andarilho: '../sprite-detalhado/nu/andarilho', escamado: 'arte/escamado_nu', casco: 'arte/casco_nu' }, NU = {};
-// v52: as roupas de cada forma (colete, jaqueta, peitoral, túnica, sobretudo, caneleiras) num atlas à parte; o Casco já tem tudo no dele
-const NU_ROUPAS = { andarilho: '../sprite-detalhado/nu/andarilho_roupas', escamado: 'arte/escamado_roupas' };   // o jogador em camadas: corpo sem roupa e as peças por cima
+// v52: as roupas de cada forma (colete, jaqueta, peitoral, túnica, sobretudo, caneleiras) num atlas à parte; no Casco também o corpo, o trapo e a calça, com a placa da coxa presa na perna
+const NU_ROUPAS = { andarilho: '../sprite-detalhado/nu/andarilho_roupas', escamado: 'arte/escamado_roupas', casco: 'arte/casco_roupas' };   // o jogador em camadas: corpo sem roupa e as peças por cima
 // passada: quanto o pé apoiado anda na tela a cada quadro (medido no Blender, por direção). A animação avança pela
 // distância andada, então o pé fica parado no chão em vez de escorregar.
 const PASSADA = (() => {

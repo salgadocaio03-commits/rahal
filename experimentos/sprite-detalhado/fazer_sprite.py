@@ -1071,10 +1071,13 @@ def cena():
     sc.view_settings.look = 'None'
 
 
+AMOSTRAS = [next((int(a[11:]) for a in sys.argv if a.startswith('--amostras=')), 0)]
+
+
 def render(caminho, qual, so_armas=False):
     sc = bpy.context.scene
     modo(qual, so_armas)
-    sc.cycles.samples = 64 if qual == 'luz' else 1
+    sc.cycles.samples = (AMOSTRAS[0] or 64) if qual == 'luz' else 1
     sc.render.filepath = caminho
     bpy.ops.render.render(write_still=True)
 
