@@ -9,10 +9,10 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
   `D = 2`; folha recortada com `quadros`; `python3 gente.py bento`). Fotos em `docs/design/amostras/`. **Aprovado.** Outros 11
   em `gente2.py` (`python3 gente2.py lista`) e mais 8 em `gente3.py` (Tesh, Osha, Rukh, Sira, Joana, Tobias, Lua, Odete). As folhas prontas ficam em `mvp-deserto/arte/gente/`. Falta desenhar os outros
   (Sesh, Varo, Ravi, Brita, Pequi, guardas, bandidos, chefes, mercenários, passantes) e ligar no jogo.
-- **Sal Branco (v53): construído no branch `claude/charming-dirac-fggq08`, ainda NÃO publicado.** Plano em
-  `docs/design/2026-12-21-sal-branco.md`, teste em `teste_sal.py`. Só vai para o `main` quando o Caio disser.
+- **Sal Branco (v53): publicado em 21/12/2026, com o sim do Caio.** Plano em
+  `docs/design/2026-12-21-sal-branco.md`, teste em `teste_sal.py`.
 - **Regra nova do Caio:** o jogo é sandbox; missões só sutis, nunca definindo o jogo.
-- **No ar: carimbo `?v=52`** (v52, roupas com forma própria). Teste completo com FALHAS: 0 no computador e no site.
+- **No ar: carimbo `?v=53`** (v53, Sal Branco, save v9). Teste completo com FALHAS: 0 no computador e no site.
 - **Depois do Sal Branco:** Estradas, A Arca e
   A Torre, uma de cada vez, cada uma testada antes de publicar.
 - **Ideia nova do Caio, plano mostrado e ESPERANDO A RESPOSTA DELE ("Três começos"):**
