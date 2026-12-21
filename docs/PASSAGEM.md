@@ -4,7 +4,7 @@ Leia isto e o `CLAUDE.md` antes de tudo. O trabalho atual é todo no **mini jogo
 publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site sai do branch `main`).
 
 ## Estado
-- Versão no ar: carimbo `?v=50` (v50, Carga e máquinas, abaixo, save continua 8 com campos novos opcionais). Save na versão 8 (v46: lugares espalhados, `MIGRA[7]`). Antes, versão 7 (`SAVE_V` em `experimentos/mvp-deserto/salvar.js`, com `MIGRA`;
+- Versão no ar: carimbo `?v=51` (v50, Carga e máquinas, mais a revisão de 21/12, abaixo, save continua 8 com campos novos opcionais). Save na versão 8 (v46: lugares espalhados, `MIGRA[7]`). Antes, versão 7 (`SAVE_V` em `experimentos/mvp-deserto/salvar.js`, com `MIGRA`;
   a v7 trouxe `treino`, os atributos e habilidades).
 - Última entrega (19/12/2026, pedidos do Caio):
   - Sem vídeos: menu, abertura, sono e diário só com imagens com zoom lento. Título com **Carregar jogo**.
