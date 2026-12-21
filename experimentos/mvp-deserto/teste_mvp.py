@@ -1084,8 +1084,8 @@ with sync_playwright() as p:
     ok(uni and e(f"__mvp.G.esgotou['zuleica:{uni}']") == e("__mvp.G.dia") and volta == 0, f'comprou o único {uni}: nos dias seguintes ele não volta ({volta})')
     varia = e("(()=>{const s=new Set(); for(let k=0;k<12;k++){__mvp.abasteceLojas(); s.add(__mvp.G.lojas.bento.grade.l.map(x=>x.it.id+x.it.q).sort().join())} return s.size})()")
     ok(varia > 3, f'o estoque do Bento muda de um dia para o outro ({varia} estoques diferentes em 12 dias)')
-    e(f"__mvp.G.dia += 6"); e("__mvp.abasteceLojas(true)")
-    ok(e(f"__mvp.G.lojas.zuleica.grade.l.some(x=>x.it.id==='{uni}')"), 'depois de uns dias ele volta')
+    e(f"__mvp.G.dia += 6"); esp(400)   # deixa o jogo virar o dia antes de encher a loja
+    ok(e(f"(()=>{{__mvp.abasteceLojas(true); return __mvp.G.lojas.zuleica.grade.l.some(x=>x.it.id==='{uni}')}})()"), 'depois de uns dias ele volta')
     e(f"__mvp.G.dia -= 6"); e("__mvp.abasteceLojas(true)")
     pil = e("(()=>{const m=__mvp; for(const [k,l] of Object.entries(m.LOJAS)) {const id=l.vende.find(i=>m.ITENS[i].max>1); if(id) return [k,id];} return null})()")
     e(f"__mvp.G.esgotou['{pil[0]}:{pil[1]}'] = __mvp.G.dia - 1; __mvp.abasteceLojas(true)")
