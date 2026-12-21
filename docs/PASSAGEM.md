@@ -122,6 +122,13 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
     resto) e `novaLoja` sorteia quanto. `abasteceLojas(true)` traz tudo (menos o esgotado), para os testes.
   - **Chinelo:** `sandalias` tem `sola: true`; `trocasDaRoupa` usa a camada `sandalia`, que `folhaDoJogador` tira das
     botas com `soDaSola` (só a sola e uma tira; o pé fica à mostra).
+- **Revisão de 21/12/2026 (pedido do Caio: "pense como eu"):** comida e coisa de pilha voltam à loja no outro dia
+  (peça única ainda demora 3 a 5); bichos de carga no mapa, no minimapa e na ficha do personagem; a bênção do peregrino
+  e a água da caravana têm fala de Casco (a bênção não conserta chapa); o Casco "religa" ao acordar.
+  **Achado e não resolvido (precisa de arte nova no Blender, esperando o Caio):** toda roupa de tronco é a mesma
+  camiseta recolorida (colete, jaqueta, peitoral de chapas, túnica, bata, sobretudo, brigantina) e toda roupa de perna
+  é a mesma calça (as caneleiras de ferro viram calça cinza): `trocasDaRoupa` só tem as camadas `camisa` e `calca`.
+  No Casco, as peças do joelho furam a calça (o corpo vira buraco na camada da calça).
 - **v50, "Carga e máquinas" (aprovada, da proposta `docs/design/2026-12-20-expansao-proposta.md`):**
   - **Posto da Guilda** (`LUGAR.guilda`, entre o oásis e o Cemitério, com trilhas): galpão, estábulo, bandeiras, poço,
     fogueira. A **Odete da Guilda** (`odete`, `falaGuilda`) tem o Armazém (`LOJAS.guilda`: forragem, óleo, kit de reparo,

@@ -1087,6 +1087,9 @@ with sync_playwright() as p:
     e(f"__mvp.G.dia += 6"); e("__mvp.abasteceLojas(true)")
     ok(e(f"__mvp.G.lojas.zuleica.grade.l.some(x=>x.it.id==='{uni}')"), 'depois de uns dias ele volta')
     e(f"__mvp.G.dia -= 6"); e("__mvp.abasteceLojas(true)")
+    pil = e("(()=>{const m=__mvp; for(const [k,l] of Object.entries(m.LOJAS)) {const id=l.vende.find(i=>m.ITENS[i].max>1); if(id) return [k,id];} return null})()")
+    e(f"__mvp.G.esgotou['{pil[0]}:{pil[1]}'] = __mvp.G.dia - 1; __mvp.abasteceLojas(true)")
+    ok(e(f"__mvp.G.lojas['{pil[0]}'].grade.l.some(x=>x.it.id==='{pil[1]}')"), f'comida e coisa de pilha ({pil[1]}) voltam no dia seguinte')
     e("__mvp.abreLoja('lua')"); esp(400)
     if e("__mvp.PN.aberto && !!__mvp.PN.loja"):
         e("__mvp.PN.loja.cunhas = 300"); no_cursor('erva'); c0 = e("__mvp.eu.corpo.cunhas"); tecla('KeyU', 300)
@@ -1183,6 +1186,9 @@ with sync_playwright() as p:
     d = e("__mvp.dadosSave()"); e(f"{gar}.dono=false; {gar}.grade.l=[]")
     e("d => { __mvp.aplicaSave(d) }", d); esp(300)
     ok(e(f"{gar}.dono") and e(f"__mvp.conta({gar}.grade,'sal')") == 6, 'o save guarda o bicho e o que ele carrega')
+    e(f"{gar}.modo='fica'"); e("__mvp.abrePainel('personagem')"); esp(300)
+    ok('Garapa' in e("document.getElementById('painel').innerText"), 'a ficha do personagem conta como a Garapa está')
+    fecha_tudo(); e(f"{gar}.modo='segue'")
     # o Cemitério de Naves
     nv = e("(()=>{const c=__mvp.M.coisas.find(c=>c.usa==='nave'&&c.n===1); return c&&{x:c.x,y:c.y}})()")
     ok(bool(nv), 'o Cemitério de Naves tem naves para revirar')
