@@ -953,9 +953,9 @@ with sync_playwright() as p:
     ok(not e("__mvp.bandidos.some(b=>!b.sub&&!b.cacado&&b.ia==='luta')"), 'com a proteção paga, os bandidos do Brasa te deixam passar')
     pg.screenshot(path=os.path.join(FOTOS, 'bandido_amigo.png'))
     r0 = e("__mvp.G.rep.bandidos")
-    e("(()=>{const m=__mvp; m.eu.x=__bb.x-70; m.eu.y=__bb.y; m.eu.ang=Math.atan2(70,0); m.eu.trava=__bb; m.eu.estado='livre'; m.eu.acao=null})()")
-    for i in range(6):
-        tecla('KeyJ', 300)
+    for i in range(8):
+        e("(()=>{const m=__mvp; m.eu.x=__bb.x-60; m.eu.y=__bb.y; m.eu.ang=Math.atan2(60,0); m.eu.trava=__bb; m.eu.estado='livre'; m.eu.acao=null; m.eu.fol=1})()")
+        tecla('KeyJ', 350)
         if e("__bb.ia==='luta'"): break
     ok(e("__bb.ia==='luta' && __bb.irritado") and e("__mvp.G.rep.bandidos") < r0, 'bater num deles acaba com a paz e derruba a fama')
     e("__mvp.bandidos.forEach(b=>{if(!b.sub&&!b.cacado){b.caido=true;b.revistado=true;b.ia='caido'}})")
@@ -1148,7 +1148,8 @@ with sync_playwright() as p:
     e("(()=>{const m=__mvp; m.fimDaViagem(); m.G.min=10*60; m.comecaViagem('mascate')})()"); esp(300)
     ok(e("__mvp.VIAGEM.tipo") == 'mascate' and not e("__mvp.viajantes[3].oculto"), 'um mascate atravessa o deserto')
     vx, vy = e("__mvp.viajantes[3].x"), e("__mvp.viajantes[3].y")
-    vai(vx + 20, vy + 70); tecla('KeyE', 500); fala_ate_menu()
+    vai(vx + 20, vy + 70); e("(()=>{const m=__mvp; m.CAO.modo='fica'; m.CAO.x=m.eu.x+900; m.CAO.y=m.eu.y+600})()")   # o Biscoito longe: o E é para o mascate
+    tecla('KeyE', 500); fala_ate_menu(); e("__mvp.CAO.modo='segue'")
     ok('Ver o fardo' in opcoes(), 'dá para negociar com o mascate')
     if e("!!__mvp.G.menu"): escolhe('Ver o fardo'); esp(400)
     ok(e("__mvp.PN.aberto && __mvp.PN.loja && __mvp.PN.loja.nome") == 'O fardo do mascate', 'o fardo do mascate abre como loja')

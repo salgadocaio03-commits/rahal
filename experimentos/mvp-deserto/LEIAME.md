@@ -252,6 +252,9 @@ Para gerar a arte de novo (uma hora ou mais na CPU):
     python3 experimentos/sprite-detalhado/fazer_sprite.py --paleta=experimentos/mvp-deserto/arte/cores_escamado.json --saida=experimentos/mvp-deserto/arte/escamado
     python3 experimentos/sprite-detalhado/fazer_sprite.py --camadas --saida=experimentos/sprite-detalhado/nu/andarilho
     python3 experimentos/sprite-detalhado/fazer_sprite.py --camadas --paleta=experimentos/mvp-deserto/arte/cores_escamado.json --saida=experimentos/mvp-deserto/arte/escamado_nu
+    python3 experimentos/sprite-detalhado/fazer_sprite.py --camadas --amostras=24 --quais-camadas=colete,jaqueta,placas,tunica,sobretudo,grevas --saida=experimentos/sprite-detalhado/nu/andarilho_roupas
+    python3 experimentos/sprite-detalhado/fazer_sprite.py --camadas --amostras=24 --quais-camadas=colete,jaqueta,placas,tunica,sobretudo,grevas --paleta=experimentos/mvp-deserto/arte/cores_escamado.json --saida=experimentos/mvp-deserto/arte/escamado_roupas
+    python3 experimentos/sprite-detalhado/fazer_sprite.py --camadas --amostras=24 --quais-camadas=base,trapo,calca,colete,jaqueta,placas,tunica,sobretudo,grevas --paleta=experimentos/mvp-deserto/arte/cores_casco.json --saida=experimentos/mvp-deserto/arte/casco_roupas
     python3 experimentos/mvp-deserto/fazer_cenario.py
     python3 experimentos/mvp-deserto/fazer_bichos.py
     python3 experimentos/mvp-deserto/fazer_feras.py

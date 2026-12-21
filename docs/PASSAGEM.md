@@ -125,10 +125,18 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
 - **Revisão de 21/12/2026 (pedido do Caio: "pense como eu"):** comida e coisa de pilha voltam à loja no outro dia
   (peça única ainda demora 3 a 5); bichos de carga no mapa, no minimapa e na ficha do personagem; a bênção do peregrino
   e a água da caravana têm fala de Casco (a bênção não conserta chapa); o Casco "religa" ao acordar.
-  **Achado e não resolvido (precisa de arte nova no Blender, esperando o Caio):** toda roupa de tronco é a mesma
-  camiseta recolorida (colete, jaqueta, peitoral de chapas, túnica, bata, sobretudo, brigantina) e toda roupa de perna
-  é a mesma calça (as caneleiras de ferro viram calça cinza): `trocasDaRoupa` só tem as camadas `camisa` e `calca`.
-  No Casco, as peças do joelho furam a calça (o corpo vira buraco na camada da calça).
+  Achado: toda roupa de tronco era a mesma camiseta e toda roupa de perna a mesma calça; no Casco o joelho furava a
+  calça. **Resolvido na v52** (abaixo).
+- **v52, roupas com forma própria (pedido do Caio: "Refazer as roupas"):** no Blender (`fazer_sprite.py`,
+  `ROUPAS_NOVAS`, `roupas_tronco`, `roupas_braco`, `roupas_perna`) há colete sem manga (também a brigantina), jaqueta
+  de gola e manga comprida, peitoral de chapas com ombreiras, túnica com cinto e aba, sobretudo até o joelho e
+  caneleiras de ferro por cima da calça. O item diz a forma (`forma` em `itens.js`); `trocasDaRoupa` põe a camada
+  certa em `_eu` e `ondeCamada` acha a camada no atlas das roupas (`NU_R`, de `NU_ROUPAS`: `nu/andarilho_roupas`,
+  `arte/escamado_roupas`, `arte/casco_roupas`), que carrega depois da abertura (até lá sai camisa). Bata e manto
+  continuam camisa. No Casco, a placa da coxa agora é presa na coxa e o atlas do Casco foi refeito com `base`, `trapo`
+  e `calca` (sem buraco no joelho). A folha vestida dos Cascos selvagens (`arte/casco.png`) é a antiga.
+  Gerar: `fazer_sprite.py --camadas --amostras=24 --quais-camadas=colete,jaqueta,placas,tunica,sobretudo,grevas
+  --saida=...` (umas 40 min por raça; o Casco com `base,trapo,calca,` na frente leva uns 60).
 - **v50, "Carga e máquinas" (aprovada, da proposta `docs/design/2026-12-20-expansao-proposta.md`):**
   - **Posto da Guilda** (`LUGAR.guilda`, entre o oásis e o Cemitério, com trilhas): galpão, estábulo, bandeiras, poço,
     fogueira. A **Odete da Guilda** (`odete`, `falaGuilda`) tem o Armazém (`LOJAS.guilda`: forragem, óleo, kit de reparo,
