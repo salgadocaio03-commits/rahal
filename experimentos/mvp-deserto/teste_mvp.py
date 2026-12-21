@@ -105,6 +105,8 @@ with sync_playwright() as p:
     e("(()=>{const c=__mvp.eu.corpo; c.eq.pes=__mvp.novoItem('botas'); c.eq.tronco=__mvp.novoItem('jaqueta'); c.eq.mochila=__mvp.novoItem('bolsos'); })()")
     if tem_nu: ok(e("__mvp.trocasDaRoupa(__mvp.eu.corpo,true)._eu") == 'base,trapo,botas,camisa,mochila', 'vestido, entram as botas, a camisa e a mochila')
     esp(300); pg.screenshot(path=os.path.join(FOTOS, 'vestido.png'))
+    e("__mvp.eu.corpo.eq.pes=__mvp.novoItem('sandalias')"); esp(200)
+    if tem_nu: ok(e("__mvp.trocasDaRoupa(__mvp.eu.corpo,true)._eu").split(',')[2] == 'sandalia', 'sandália é desenhada como sandália, não como bota')
     e("(()=>{const c=__mvp.eu.corpo; c.eq.pes=null; c.eq.tronco=null; c.eq.mochila=null})()"); esp(200)
     # ---------- clima: sol, frio e areia quente ----------
     e("__mvp.G.min = 12*60"); esp(200)
@@ -736,7 +738,7 @@ with sync_playwright() as p:
     escolhe('Pagar uma rodada para o bar (oito cunhas)'); esp(200)
     ok(e("__mvp.eu.corpo.cunhas") == 22 and e("__mvp.G.rep.moradores") > r0, 'pagar a rodada custa e melhora a fama')
     fala_ate_menu(); fecha_tudo()
-    e("__mvp.abreLoja('tonha')"); esp(300)
+    e("__mvp.abasteceLojas(true)"); e("__mvp.abreLoja('tonha')"); esp(300)
     ok(e("__mvp.PN.loja.grade.l.some(x=>x.it.id==='sopa')"), 'o bar vende sopa')
     pg.screenshot(path=os.path.join(FOTOS, 'bar_loja.png')); fecha_tudo()
     for quem, it in [('bento', 'espada'), ('lauro', 'lenha'), ('iris', 'bata')]:
@@ -1065,13 +1067,24 @@ with sync_playwright() as p:
 
     # ---------- v44: caixa das lojas, contrabando, organizar, trocar de arma, flechas ----------
     fecha_tudo(); vai(e("__mvp.zuleica.x"), e("__mvp.zuleica.y") + 70); e("__mvp.G.min = 12*60"); esp(200)
-    e("__mvp.abreLoja('zuleica')"); esp(400)
+    e("__mvp.abasteceLojas(true)"); e("__mvp.abreLoja('zuleica')"); esp(400)
     ok(e("__mvp.PN.aberto && __mvp.PN.loja && __mvp.PN.loja.cunhas") is not None and 'em caixa' in e("document.getElementById('painel').innerText"), 'a loja mostra quantas cunhas o vendedor tem em caixa')
     e("__mvp.guarda(__mvp.eu.corpo.grade,'erva',2)"); no_cursor('erva'); tecla('KeyU', 300)
     ok(e("__mvp.conta(__mvp.eu.corpo.grade,'erva')") == 2 and 'contrabando' in e("document.getElementById('aviso').textContent"), 'a Zuleica não compra contrabando (erva-de-sal)')
     e("__mvp.PN.loja.cunhas = 1; __mvp.guarda(__mvp.eu.corpo.grade,'faca',1)"); no_cursor('faca'); c0 = e("__mvp.eu.corpo.cunhas"); tecla('KeyU', 300)
     ok(e("__mvp.eu.corpo.cunhas") == c0 and 'não tem cunhas' in e("document.getElementById('aviso').textContent"), 'sem cunhas em caixa, o vendedor não compra')
     fecha_tudo()
+    # v49: o estoque muda por dia, e o que você levou por último demora a voltar
+    e("__mvp.abasteceLojas(true)"); e("__mvp.abreLoja('zuleica')"); esp(300)
+    uni = e("(()=>{const e=__mvp.PN.loja.grade.l.find(x=>!__mvp.ITENS[x.it.id].max && !x.it.rar); if(!e) return null; __mvp.PN.cur={area:'loja',x:e.x,y:e.y}; __mvp.eu.corpo.cunhas=999; return e.it.id})()")
+    tecla('KeyU', 300); fecha_tudo()
+    volta = e(f"(()=>{{let n=0; for(let k=0;k<12;k++){{__mvp.abasteceLojas(); if(__mvp.G.lojas.zuleica.grade.l.some(x=>x.it.id==='{uni}')) n++;}} return n}})()")
+    ok(uni and e(f"__mvp.G.esgotou['zuleica:{uni}']") == e("__mvp.G.dia") and volta == 0, f'comprou o único {uni}: nos dias seguintes ele não volta ({volta})')
+    varia = e("(()=>{const s=new Set(); for(let k=0;k<12;k++){__mvp.abasteceLojas(); s.add(__mvp.G.lojas.bento.grade.l.map(x=>x.it.id+x.it.q).sort().join())} return s.size})()")
+    ok(varia > 3, f'o estoque do Bento muda de um dia para o outro ({varia} estoques diferentes em 12 dias)')
+    e(f"__mvp.G.dia += 6"); e("__mvp.abasteceLojas(true)")
+    ok(e(f"__mvp.G.lojas.zuleica.grade.l.some(x=>x.it.id==='{uni}')"), 'depois de uns dias ele volta')
+    e(f"__mvp.G.dia -= 6"); e("__mvp.abasteceLojas(true)")
     e("__mvp.abreLoja('lua')"); esp(400)
     if e("__mvp.PN.aberto && !!__mvp.PN.loja"):
         e("__mvp.PN.loja.cunhas = 300"); no_cursor('erva'); c0 = e("__mvp.eu.corpo.cunhas"); tecla('KeyU', 300)

@@ -2,8 +2,8 @@
 // a carga e a defesa), Inventário (mochila em grade no estilo Kenshi, com o equipamento ao lado e, na loja, a grade do
 // vendedor para comprar e vender arrastando), Mapa (com zoom), Diário e Controles.
 // Funciona no controle (cursor), no teclado e no mouse (clicar pega e solta, botão direito usa).
-import { E, AP } from './entrada.js?v=48';
-import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia, fioDe, rearruma } from './itens.js?v=48';
+import { E, AP } from './entrada.js?v=49';
+import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia, fioDe, rearruma } from './itens.js?v=49';
 
 const $ = id => document.getElementById(id);
 const ABAS = [['personagem', 'Personagem'], ['inventario', 'Inventário'], ['treino', 'Treino'], ['mapa', 'Mapa'], ['diario', 'Diário'], ['mundo', 'Mundo'], ['controles', 'Controles']];
@@ -122,6 +122,10 @@ function pegaSolta() {
 // o preço da loja muda com a fama: quem é conhecido paga menos e vende melhor
 const compra = it => Math.ceil(precoIt(it) * ((PN.loja && PN.loja.mul) || 1));
 const venda = it => Math.max(ITENS[it.id].val > 0 ? 1 : 0, Math.floor(precoVendaIt(it) * ((PN.loja && PN.loja.mulV) || 1)));
+// levou o último: o vendedor só repõe depois de uns dias (avisa o jogo, que guarda o dia no save)
+function acabou(id) {
+  if (PN.loja && PN.loja.chave && !PN.loja.grade.l.some(e => e.it.id === id) && PN.ctx.esgotou) PN.ctx.esgotou(PN.loja.chave, id);
+}
 // comprar (loja -> mochila ou corpo) e vender (mochila -> loja)
 function comercio(de, para, it) {
   if (!PN.loja || de === para) return true;
@@ -130,7 +134,7 @@ function comercio(de, para, it) {
   if (de === 'loja' && para !== 'loja') {
     const v = compra(it) * it.q;
     if (corpo.cunhas < v) { aviso('Faltam cunhas.'); PN.ctx.som('nao'); return false; }
-    corpo.cunhas -= v; PN.loja.cunhas += v; PN.ctx.som('moeda'); if (it.id === 'cantil') corpo.agua = 4; return true;
+    corpo.cunhas -= v; PN.loja.cunhas += v; PN.ctx.som('moeda'); if (it.id === 'cantil') corpo.agua = 4; acabou(it.id); return true;
   }
   if (para === 'loja' && de !== 'loja') {
     if (ITENS[it.id].tipo === 'missao') { aviso('Isso não está à venda.'); return false; }
@@ -190,7 +194,7 @@ function usaNoCursor() {
     if (corpo.cunhas < v) { PN.ctx.som('nao'); return aviso('Faltam cunhas.'); }
     if (unico) { g.l.splice(g.l.indexOf(e), 1); if (guardaIt(corpo.grade, e.it) > 0) { g.l.push(e); return aviso('Não cabe na mochila.'); } }
     else { if (guarda(corpo.grade, e.it.id, 1) > 0) return aviso('Não cabe na mochila.'); e.it.q--; if (e.it.q <= 0) g.l.splice(g.l.indexOf(e), 1); }
-    corpo.cunhas -= v; PN.loja.cunhas += v; if (e.it.id === 'cantil') corpo.agua = 4;
+    corpo.cunhas -= v; PN.loja.cunhas += v; if (e.it.id === 'cantil') corpo.agua = 4; acabou(e.it.id);
     PN.ctx.som('moeda'); return;
   }
   if (PN.loja && ITENS[e.it.id].tipo !== 'missao' && ITENS[e.it.id].tipo !== 'dinheiro' && !['agua', 'comida', 'cura'].includes(ITENS[e.it.id].tipo)) {   // vende o que não é de comer
@@ -401,14 +405,15 @@ function ligaMouseInventario() {
 }
 // uma loja: grade com o estoque do dia
 const CONTRABANDO = 'Isso é contrabando. Aqui ninguém compra: procure a Lua, no Ponto Final, ou a Armaria da Ferrugem.';
-export function novaLoja(nome, ids, especial = false, ilegal = false) {
+export function novaLoja(nome, ids, especial = false, ilegal = false, chave = '') {
   const g = novaGrade(8, 8);
-  for (const id of ids) guarda(g, id, ITENS[id].max ? Math.min(ITENS[id].max, 10) : 1);
+  // a quantidade varia de um dia para o outro (de 3 a 10 do que se compra em monte)
+  for (const id of ids) guarda(g, id, ITENS[id].max ? Math.min(ITENS[id].max, 3 + (Math.random() * 8 | 0)) : 1);
   if (especial) {   // uma ou duas peças melhores por dia, mais caras
     const armas = ids.filter(id => ITENS[id].tipo === 'arma');
     for (let k = 0; k < 2; k++) { const it = sorteia(armas[Math.random() * armas.length | 0], 2); if (it.rar) guardaIt(g, it); }
   }
-  return { nome, grade: g, cunhas: CAIXA[nome] || 150, ilegal };
+  return { nome, grade: g, cunhas: CAIXA[nome] || 150, ilegal, chave };
 }
 // quanto cada vendedor tem em caixa por dia (para comprar o que você vende)
 const CAIXA = { 'Ônibus do Posto 7': 90, 'Barraca da Cisterna': 60, 'Bar A Última Gota': 70, 'Forja do Bento': 260, 'Utilidades do Seu Lauro': 150, 'Panos da Dona Íris': 200, 'Mesa da Lua': 320, 'Despensa da Velha Joana': 60, 'Armaria da Ferrugem': 380 };

@@ -48,7 +48,7 @@ export const ITENS = {
   tanga: { nome: 'Trapo de pano', tipo: 'roupa', slot: 'pernas', w: 1, h: 1, kg: 0.2, val: 0, frio: 0.03, def: 0, cor: '#8a7656', curta: true, desc: 'Um pano de saco amarrado na cintura. Foi o que sobrou da prisão.' },
   bombacha: { nome: 'Bombacha de linho', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 0.5, val: 8, frio: 0.12, def: 0.04, cor: '#c8b894', desc: 'Larga e fresca. Corre-se bem com ela.' },
   calcaAzul: { nome: 'Calça de lona azul', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 1.0, val: 12, frio: 0.2, def: 0.08, cor: '#3c4c66', desc: 'Lona grossa, tingida de azul. Rara por aqui.' },
-  sandalias: { nome: 'Sandálias de couro', tipo: 'roupa', slot: 'pes', w: 2, h: 1, kg: 0.3, val: 4, frio: 0.02, def: 0.02, cor: '#9a6a3e', desc: 'Leves. Areia quente entra pelos lados.' },
+  sandalias: { nome: 'Sandálias de couro', tipo: 'roupa', slot: 'pes', sola: true, w: 2, h: 1, kg: 0.3, val: 4, frio: 0.02, def: 0.02, cor: '#9a6a3e', desc: 'Leves. Areia quente entra pelos lados.' },
   botasCano: { nome: 'Botas de cano alto', tipo: 'roupa', slot: 'pes', w: 2, h: 2, kg: 1.8, val: 18, frio: 0.15, def: 0.12, cor: '#5c2c1c', desc: 'Couro tingido até o joelho. Bonitas e duras.' },
   // mochilas: grade e quanto peso aguenta
   bolsos: { nome: 'Mochila velha', tipo: 'mochila', slot: 'mochila', w: 2, h: 2, kg: 0.5, val: 1, gw: 6, gh: 4, carga: 14, desc: 'Remendada. Cabe pouca coisa.' },
@@ -331,10 +331,10 @@ for (const [id, base] of Object.entries(PARECE)) {
 // Os pequenos continuam em ICONE_P (o contador de cunhas na tela usa).
 export const ICONE_P = { ...ICONE };
 try {
-  const info = await fetch('arte/icones.json?v=48').then(r => r.json());
+  const info = await fetch('arte/icones.json?v=49').then(r => r.json());
   await Promise.all(Object.keys(info).map(id => new Promise(ok => {
     const i = new Image();
     i.onload = () => { i.url = i.src; i.novo = true; ICONE[id] = i; ok(); };
-    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=48';
+    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=49';
   })));
 } catch (e) { /* sem os ícones novos, ficam os desenhos */ }
