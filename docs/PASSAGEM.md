@@ -3,8 +3,27 @@
 Leia isto e o `CLAUDE.md` antes de tudo. O trabalho atual é todo no **mini jogo** `experimentos/mvp-deserto/`,
 publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site sai do branch `main`).
 
+## Onde paramos (fim do chat de 21/12/2026)
+- **No ar: carimbo `?v=52`** (v52, roupas com forma própria). Teste completo com FALHAS: 0 no computador e no site.
+- **Próximo passo aprovado:** Sal Branco (planície de sal, Vila das Fendas, preço por cidade). Depois Estradas, A Arca e
+  A Torre, uma de cada vez, cada uma testada antes de publicar.
+- **Ideia nova do Caio, plano mostrado e ESPERANDO A RESPOSTA DELE ("Três começos"):**
+  - Cada raça com começo e história própria. Humano: como hoje, fugido das Correntes perto do Poço/Posto 7 (era
+    carregador de caravana vendido por dívida). Escamado: nas planícies de sal, fugindo de uma turma das Correntes que
+    raspa sal (nasceu nas colônias do sal, procura parentes). Casco: acorda no Cemitério de Naves sem memória e com pouco
+    óleo, religado por engano por um catador; a Guilda da Odete fica perto.
+  - Os personagens das duas raças que o jogador não escolheu aparecem no mundo e viram companheiros (como o Joca:
+    seguem, ordens, mochila própria) por uma missão. Humano: guia de caravana presa na Vila do Trilho; recuperar a
+    carroça dela numa toca de hienas. Escamado: um dos presos de "Os Escamados das Correntes"; ao libertar, ele pede
+    para ir junto. Casco: desligado no Cemitério de Naves; juntar peças e óleo para religar (usa o conserto que já
+    existe). O Joca continua à parte. Saves antigos mantêm o começo de hoje (subir o save com `MIGRA`).
+  - Sugestão feita: fazer o Sal Branco primeiro e o Escamado começar na Vila das Fendas; se o Caio quiser agora, o
+    Escamado começa na Salina e muda depois. Os nomes dos três seriam inventados, se o Caio não escolher.
+  - Pergunta pendente ao Caio: "Faço o Sal Branco primeiro e depois os três começos?"
+- Opcional pendente: refazer `arte/casco.png` (folha vestida dos Cascos selvagens) com a placa da coxa nova (~25 min).
+
 ## Estado
-- Versão no ar: carimbo `?v=51` (v50, Carga e máquinas, mais a revisão de 21/12, abaixo, save continua 8 com campos novos opcionais). Save na versão 8 (v46: lugares espalhados, `MIGRA[7]`). Antes, versão 7 (`SAVE_V` em `experimentos/mvp-deserto/salvar.js`, com `MIGRA`;
+- Versão no ar: carimbo `?v=52` (antes `?v=51`: (v50, Carga e máquinas, mais a revisão de 21/12, abaixo, save continua 8 com campos novos opcionais). Save na versão 8 (v46: lugares espalhados, `MIGRA[7]`). Antes, versão 7 (`SAVE_V` em `experimentos/mvp-deserto/salvar.js`, com `MIGRA`;
   a v7 trouxe `treino`, os atributos e habilidades).
 - Última entrega (19/12/2026, pedidos do Caio):
   - Sem vídeos: menu, abertura, sono e diário só com imagens com zoom lento. Título com **Carregar jogo**.
