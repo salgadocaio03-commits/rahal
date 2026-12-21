@@ -1,7 +1,7 @@
 // Rahal, mini teste: saves com número de versão desde o primeiro dia, 3 espaços, exportar e importar como texto.
 // Quando o formato mudar, suba SAVE_V e escreva em MIGRA[v] a conversão da versão v para a v+1.
-import { esticaVelha as estica, migraV46, MUDOU, GW, GH, CEL } from './mundo.js?v=52';
-export const SAVE_V = 8;
+import { esticaVelha as estica, migraV46, MUDOU, GW, GH, CEL } from './mundo.js?v=53';
+export const SAVE_V = 9;
 // v1 -> v2: a mochila virou grade (estilo Kenshi) com equipamento; a faca vai para a mão e o resto para a grade
 const TAM = { cantil: [1, 2], pao: [1, 1], carne: [1, 1], tamaras: [1, 1], trapos: [1, 1], lampiao: [1, 2], ferramentas: [2, 2], engrenagem: [1, 1] };
 export const MIGRA = {
@@ -62,6 +62,8 @@ export const MIGRA = {
     }
     d.v = 8; return d;
   },
+  // v8 -> v9 (v53, o Sal Branco): o mercado de cada lugar e a conta dos Filhos do Sal; antes ninguém conhecia as Fendas
+  8: d => { d.mercado = d.mercado || {}; d.fendas = d.fendas || { conf: 0 }; d.v = 9; return d; },
 };
 const CHAVE = n => 'rahal-mvp-espaco' + n;
 

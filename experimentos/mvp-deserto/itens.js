@@ -158,8 +158,22 @@ export const LOJAS = {
   lua: { nome: 'Mesa da Lua', vende: ['faca', 'sabre', 'flecha', 'trapos', 'tala', 'lenco', 'jaqueta', 'pederneira', 'erva', 'polvora'], ilegal: true },
   joana: { nome: 'Despensa da Velha Joana', vende: ['tamaras', 'pao', 'moringa', 'sopa', 'trapos', 'tala', 'lenha', 'flecha', 'lenco'] },
   guilda: { nome: 'Armazém da Guilda', vende: ['forragem', 'oleo', 'kitReparo', 'cantil', 'trapos', 'tala', 'pao', 'carne', 'lampiao', 'mochLona', 'mochCouro', 'mapaRabisco'] },
+  fendas: { nome: 'Sal do Tesh', vende: ['sal', 'oculos', 'turbante', 'lenco', 'tunica', 'moringa', 'tamaras', 'erva', 'picareta', 'lampiao', 'tala'] },
   ferrugem: { nome: 'Armaria da Ferrugem', vende: ['picareta', 'espada', 'sabre', 'lanca', 'maca', 'arco', 'flecha', 'colete', 'placas', 'calca', 'grevas', 'botas', 'capacete', 'mochCouro', 'polvora', 'ferroArca', 'mapaGarimpo'], especial: true, ilegal: true },
 };
+// v53: cada lugar dá valor a uma coisa. 1 é o preço de sempre; menos de 1, aqui sobra; mais de 1, aqui falta.
+// Vale para comprar e para vender. As quatro lojas do Ponto Final dividem o mesmo mercado.
+export const LUGAR_DA_LOJA = { bento: 'pontofinal', lauro: 'pontofinal', iris: 'pontofinal', tonha: 'pontofinal', zuleica: 'posto', celeste: 'cisterna', joana: 'vila', guilda: 'guilda', ferrugem: 'ferrugem', fendas: 'fendas' };
+export const PRECO_LUGAR = {
+  pontofinal: { sal: 2, cobre: 1.4, couro: 1.4, moringa: 1.3 },
+  posto: { sal: 1.4, sucata: 1.4, lenha: 1.4 },
+  cisterna: { moringa: 0.5, sal: 1.5, lenha: 1.5 },
+  vila: { sal: 1.6, pao: 1.4, carne: 1.4, lenha: 0.8 },
+  guilda: { oleo: 0.7, cobre: 1.4, chapaCasco: 1.4 },
+  ferrugem: { ferro: 0.6, cobre: 0.7, pao: 1.5, carne: 1.5, oleo: 1.4, sucata: 0.8 },
+  fendas: { sal: 0.5, erva: 0.7, lenha: 3, pao: 1.8, carne: 1.8, carneBichoAssada: 1.5, carneAssada: 1.5, moringa: 1.8, cantil: 1.8, ferro: 1.8, couro: 1.6, trapos: 1.5 },
+};
+export const fatorDe = (loja, id) => ((PRECO_LUGAR[LUGAR_DA_LOJA[loja]] || {})[id] || 1);
 export const preco = id => Math.ceil(ITENS[id].val * (ITENS[id].max ? 1 : 1));
 export const precoVenda = id => Math.max(ITENS[id].val > 0 ? 1 : 0, Math.floor(ITENS[id].val * 0.5));
 
@@ -345,10 +359,10 @@ for (const [id, base] of Object.entries(PARECE)) {
 // Os pequenos continuam em ICONE_P (o contador de cunhas na tela usa).
 export const ICONE_P = { ...ICONE };
 try {
-  const info = await fetch('arte/icones.json?v=52').then(r => r.json());
+  const info = await fetch('arte/icones.json?v=53').then(r => r.json());
   await Promise.all(Object.keys(info).map(id => new Promise(ok => {
     const i = new Image();
     i.onload = () => { i.url = i.src; i.novo = true; ICONE[id] = i; ok(); };
-    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=52';
+    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=53';
   })));
 } catch (e) { /* sem os ícones novos, ficam os desenhos */ }

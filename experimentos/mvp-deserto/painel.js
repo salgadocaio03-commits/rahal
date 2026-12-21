@@ -2,8 +2,8 @@
 // a carga e a defesa), Inventário (mochila em grade no estilo Kenshi, com o equipamento ao lado e, na loja, a grade do
 // vendedor para comprar e vender arrastando), Mapa (com zoom), Diário e Controles.
 // Funciona no controle (cursor), no teclado e no mouse (clicar pega e solta, botão direito usa).
-import { E, AP } from './entrada.js?v=52';
-import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia, fioDe, rearruma } from './itens.js?v=52';
+import { E, AP } from './entrada.js?v=53';
+import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia, fioDe, rearruma, fatorDe } from './itens.js?v=53';
 
 const $ = id => document.getElementById(id);
 const ABAS = [['personagem', 'Personagem'], ['inventario', 'Inventário'], ['treino', 'Treino'], ['mapa', 'Mapa'], ['diario', 'Diário'], ['mundo', 'Mundo'], ['controles', 'Controles']];
@@ -120,8 +120,14 @@ function pegaSolta() {
   PN.ctx.som('menu');
 }
 // o preço da loja muda com a fama: quem é conhecido paga menos e vende melhor
-const compra = it => Math.ceil(precoIt(it) * ((PN.loja && PN.loja.mul) || 1));
-const venda = it => Math.max(ITENS[it.id].val > 0 ? 1 : 0, Math.floor(precoVendaIt(it) * ((PN.loja && PN.loja.mulV) || 1)));
+// v53: e com o lugar (aqui sobra, aqui falta). Quem vende muito do mesmo no mesmo lugar vê o preço de venda cair.
+const fator = it => (PN.loja && !PN.loja.bau && PN.loja.chave ? fatorDe(PN.loja.chave, it.id) : 1);
+const cheio = it => (PN.loja && PN.loja.nivel ? PN.loja.nivel(it.id) : 0);
+const compra = it => Math.max(ITENS[it.id].val > 0 ? 1 : 0, Math.ceil(precoIt(it) * fator(it) * ((PN.loja && PN.loja.mul) || 1)));
+const venda = it => Math.min(compra(it), Math.max(ITENS[it.id].val > 0 ? 1 : 0, Math.floor(precoVendaIt(it) * fator(it) * (1 - 0.5 * cheio(it)) * ((PN.loja && PN.loja.mulV) || 1))));   // nunca mais que o preço de compra: ninguém lucra indo e voltando no mesmo balcão
+// vender uma pilha: cada peça já sai um pouco mais barata que a anterior
+function vende(it, q) { let v = 0; for (let i = 0; i < q; i++) { v += venda(it); if (PN.loja.vendeu) PN.loja.vendeu(it.id); } return v; }
+function quantoDa(it, q) { if (!PN.loja || !PN.loja.somaNivel) return venda(it) * q; let v = 0; const n0 = PN.loja.nivel; let n = n0(it.id); PN.loja.nivel = () => n; for (let i = 0; i < q; i++) { v += venda(it); n = PN.loja.somaNivel(it.id, n); } PN.loja.nivel = n0; return v; }
 // levou o último: o vendedor só repõe depois de uns dias (avisa o jogo, que guarda o dia no save)
 function acabou(id) {
   if (PN.loja && PN.loja.chave && !PN.loja.grade.l.some(e => e.it.id === id) && PN.ctx.esgotou) PN.ctx.esgotou(PN.loja.chave, id);
@@ -140,8 +146,9 @@ function comercio(de, para, it) {
     if (ITENS[it.id].tipo === 'missao') { aviso('Isso não está à venda.'); return false; }
     if (ITENS[it.id].tipo === 'dinheiro') { aviso('Cunha não se vende: é o dinheiro.'); return false; }
     if (ITENS[it.id].ilegal && !PN.loja.ilegal) { aviso(CONTRABANDO); PN.ctx.som('nao'); return false; }
-    const v = venda(it) * it.q;
+    const v = quantoDa(it, it.q);
     if (PN.loja.cunhas < v) { aviso('O vendedor não tem cunhas para pagar isso hoje.'); PN.ctx.som('nao'); return false; }
+    vende(it, it.q);
     corpo.cunhas += v; PN.loja.cunhas -= v; PN.ctx.som('moeda'); return true;
   }
   return true;
@@ -203,6 +210,7 @@ function usaNoCursor() {
     if (PN.loja.cunhas < v) { PN.ctx.som('nao'); return aviso('O vendedor não tem cunhas para pagar isso hoje.'); }
     if (!ITENS[e.it.id].max || e.it.rar) { g.l.splice(g.l.indexOf(e), 1); guardaIt(PN.loja.grade, e.it); }
     else { guarda(PN.loja.grade, e.it.id, 1); e.it.q--; if (e.it.q <= 0) g.l.splice(g.l.indexOf(e), 1); }
+    vende(e.it, 1);
     corpo.cunhas += v; PN.loja.cunhas -= v;   // o dinheiro entra depois que o item sai, para caber na mochila
     PN.ctx.som('moeda'); return;
   }
@@ -386,6 +394,11 @@ function abaInventario() {
     if (d.gw) linhas.push(`Grade ${d.gw} × ${d.gh} · aguenta mais ${d.carga} kg`);
     const cmp = comparaCom(corpo, foco, d); if (cmp) linhas.push(cmp);
     linhas.push(`${(d.kg * foco.q).toFixed(1)} kg · vale ${lj && PN.cur.area === 'loja' ? qtCunhas(compra(foco)) : qtCunhas(lj ? venda(foco) : precoVendaIt(foco)) + ' na venda'}`);
+    if (lj && d.tipo !== 'dinheiro' && d.tipo !== 'missao') {   // v53: o preço do lugar, em palavras
+      const f = fator(foco);
+      if (f < 0.85) linhas.push('<b style="color:#8fb0b8">Aqui sobra</b>: vale pouco neste lugar.'); else if (f > 1.2) linhas.push('<b style="color:#e2b33a">Aqui falta</b>: dão mais por isso.');
+      if (PN.cur.area !== 'loja' && cheio(foco) > 0.25) linhas.push('Já compraram muito disso. Em uns dias o preço volta.');
+    }
     const ic = ICONE[foco.id], k = ic.novo ? Math.min(3, 120 / ic.height, 96 / ic.width) : 0;
     const grande = ic.novo ? `<div class="detIc" style="${foco.rar ? 'border-color:' + corIt(foco) : ''}"><img src="${ic.url}" style="width:${Math.round(ic.width * k)}px;height:${Math.round(ic.height * k)}px"></div>` : '';
     det = grande + `<h3 style="color:${foco.rar ? corIt(foco) : 'inherit'}">${ic.novo ? '' : `<img src="${ic.url}"> `}${nomeIt(foco)}${foco.q > 1 ? ' ×' + foco.q : ''}</h3><p>${descIt(foco)}</p><p class="num">${linhas.join('<br>')}</p>`;
@@ -418,4 +431,4 @@ export function novaLoja(nome, ids, especial = false, ilegal = false, chave = ''
   return { nome, grade: g, cunhas: CAIXA[nome] || 150, ilegal, chave };
 }
 // quanto cada vendedor tem em caixa por dia (para comprar o que você vende)
-const CAIXA = { 'Ônibus do Posto 7': 90, 'Barraca da Cisterna': 60, 'Bar A Última Gota': 70, 'Forja do Bento': 260, 'Utilidades do Seu Lauro': 150, 'Panos da Dona Íris': 200, 'Mesa da Lua': 320, 'Despensa da Velha Joana': 60, 'Armaria da Ferrugem': 380, 'Armazém da Guilda': 220 };
+const CAIXA = { 'Ônibus do Posto 7': 90, 'Barraca da Cisterna': 60, 'Bar A Última Gota': 70, 'Forja do Bento': 260, 'Utilidades do Seu Lauro': 150, 'Panos da Dona Íris': 200, 'Mesa da Lua': 320, 'Despensa da Velha Joana': 60, 'Armaria da Ferrugem': 380, 'Armazém da Guilda': 220, 'Sal do Tesh': 160 };

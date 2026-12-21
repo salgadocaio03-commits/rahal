@@ -6,11 +6,14 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
 ## Onde paramos (fim do chat de 21/12/2026)
 - **Personagens únicos (em andamento, fora do jogo ainda):** o Caio pediu que cada personagem seja único e com bem mais
   pixels. Amostra com Bento, Celeste, Joca e Kesh em `experimentos/sprite-detalhado/gente.py` (o dobro da resolução,
-  `D = 2`; folha recortada com `quadros`; `python3 gente.py bento`). Fotos em `docs/design/amostras/`. Falta ele aprovar;
-  depois, ligar no jogo (tela na resolução cheia, armas e chapéus) e fazer os outros ~25.
-- **Sal Branco:** plano em `docs/design/2026-12-21-sal-branco.md`, esperando a aprovação dele.
+  `D = 2`; folha recortada com `quadros`; `python3 gente.py bento`). Fotos em `docs/design/amostras/`. **Aprovado.** Outros 11
+  em `gente2.py` (`python3 gente2.py lista`) e mais 8 em `gente3.py` (Tesh, Osha, Rukh, Sira, Joana, Tobias, Lua, Odete). As folhas prontas ficam em `mvp-deserto/arte/gente/`. Falta desenhar os outros
+  (Sesh, Varo, Ravi, Brita, Pequi, guardas, bandidos, chefes, mercenários, passantes) e ligar no jogo.
+- **Sal Branco (v53): construído no branch `claude/charming-dirac-fggq08`, ainda NÃO publicado.** Plano em
+  `docs/design/2026-12-21-sal-branco.md`, teste em `teste_sal.py`. Só vai para o `main` quando o Caio disser.
+- **Regra nova do Caio:** o jogo é sandbox; missões só sutis, nunca definindo o jogo.
 - **No ar: carimbo `?v=52`** (v52, roupas com forma própria). Teste completo com FALHAS: 0 no computador e no site.
-- **Próximo passo aprovado:** Sal Branco (planície de sal, Vila das Fendas, preço por cidade). Depois Estradas, A Arca e
+- **Depois do Sal Branco:** Estradas, A Arca e
   A Torre, uma de cada vez, cada uma testada antes de publicar.
 - **Ideia nova do Caio, plano mostrado e ESPERANDO A RESPOSTA DELE ("Três começos"):**
   - Cada raça com começo e história própria. Humano: como hoje, fugido das Correntes perto do Poço/Posto 7 (era

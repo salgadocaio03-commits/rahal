@@ -330,7 +330,7 @@ with sync_playwright() as p:
     e("__mvp.bandidos.forEach(b=>{b.cd=0.5})")
     # derrubar todos (o jogador fica sempre de pé para o teste não perder)
     luta = False
-    for i in range(200):
+    for i in range(320):   # v53: são cinco a mais (a Raspagem)
         e("(()=>{const m=__mvp; const b=m.bandidos.filter(b=>!b.sub&&!b.oculto&&!b.cacado).find(b=>!b.caido); if(!b) return; m.eu.vida=1; m.eu.st={}; m.eu.sangra=0; m.eu.fol=1; m.eu.ifr=0.4; m.eu.caido=false; m.eu.estado='livre'; m.eu.acao=null; m.G.min=12*60;"
           " m.eu.ifr=0; m.eu.x=b.x-70; m.eu.y=b.y+2; m.eu.vx=m.eu.vy=0; m.eu.ang=Math.atan2(70,0); m.eu.trava=b; b.blTempo=0;})()")
         tecla('KeyK' if i % 4 == 0 else 'KeyJ', 320)
@@ -714,7 +714,7 @@ with sync_playwright() as p:
     e("__mvp.eu.corpo.eq.arma1 = __mvp.novaLendaria('presa'); __mvp.guardaIt(__mvp.eu.corpo.grade, __mvp.novoItem('faca',1,{rar:1}))")
     tecla('Escape', 300); escolhe('Salvar'); escolhe('Espaço 1')
     d = e("JSON.parse(localStorage.getItem('rahal-mvp-espaco1'))")
-    ok(d and d['v'] == 8 and 'treino' in d and 'grade' in d['eu']['corpo'] and len(d['visto']) == 28000 and 'cunhas' in d['eu']['corpo'], 'salvar grava a versão 8 (mapa maior, cunhas, treino, lugares espalhados), com a mochila em grade')
+    ok(d and d['v'] == 9 and 'treino' in d and 'grade' in d['eu']['corpo'] and len(d['visto']) == 28000 and 'cunhas' in d['eu']['corpo'], 'salvar grava a versão 9 (mapa maior, cunhas, treino, lugares espalhados), com a mochila em grade')
     ok(e("(()=>{const d={v:4,eu:{corpo:{sucata:13}}}; return __mvp.MIGRA[4](d).eu.corpo.cunhas === 13 && d.v === 5})()"), 'save antigo (versão 4) converte a sucata em cunhas')
     ok(e("(()=>{const m=__mvp, d={v:5,eu:{x:1440,y:1650,corpo:{}},visto:'1'.repeat(7000)}; m.MIGRA[5](d); m.MIGRA[6](d); m.MIGRA[7](d); return d.v===8 && Math.hypot(d.eu.x-m.LUGAR.poco.x-40, d.eu.y-m.LUGAR.poco.y-150)<1 && d.visto.length===28000})()"), 'save da versão 5 vai junto com o mapa maior (perto do poço continua perto do poço)')
     xs = e("__mvp.eu.x"); e("__mvp.eu.x += 400; __mvp.eu.corpo.cunhas = 99")
@@ -1216,6 +1216,7 @@ with sync_playwright() as p:
     ok(ci >= 0 and e("__mvp.bandidos.filter(b=>b.grupo==='cascos').length") >= 3 and e(f"__mvp.bandidos[{ci}].maquina && __mvp.bandidos[{ci}].folha==='casco'"), 'Cascos selvagens guardam as naves')
     if ci >= 0:
         b0 = e("__mvp.G.rep.bandidos")
+        e(f"__mvp.bandidos.forEach((b,i)=>{{ if(b.grupo==='cascos' && i!=={ci}) {{ b.x+=3000; b.casa={{x:b.x,y:b.y}}; }} }})")   # os outros longe: um golpe deles na hora do botão interrompe o desmonte
         e(f"__mvp.derruba(__mvp.bandidos[{ci}], __mvp.eu)"); esp(200)
         ok(e("__mvp.G.rep.bandidos") == b0, 'derrubar um Casco não mexe com a fama dos bandidos')
         bx, by = e(f"__mvp.bandidos[{ci}].x"), e(f"__mvp.bandidos[{ci}].y")

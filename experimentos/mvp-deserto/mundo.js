@@ -67,6 +67,23 @@ Object.assign(LUGAR, {
   guilda: { x: 19000, y: 18600, nome: 'Posto da Guilda' },
   naves: { x: 17000, y: 24200, nome: 'Cemitério de Naves' },
 });
+// v53 (Sal Branco): a planície de sal no leste vazio, a Vila das Fendas, dos Filhos do Sal, cavada numa rachadura do chão
+// (corre de oeste a leste; entra-se pela ponta oeste ou por escada de corda), e a Raspagem, o acampamento das Correntes
+Object.assign(LUGAR, {
+  fendas: { x: 36200, y: 8600, nome: 'Vila das Fendas' },
+  raspagem: { x: 33400, y: 5200, nome: 'A Raspagem' },
+});
+export const BRANCO = { x: 35200, y: 9000, rx: 4300, ry: 6200 };
+export const noBranco = (x, y, k = 1) => ((x - BRANCO.x) / (BRANCO.rx * k)) ** 2 + ((y - BRANCO.y) / (BRANCO.ry * k)) ** 2 < 1;
+export const FENDA = { x0: 34900, x1: 37560, alto: 236 };   // alto: a altura da parede de rocha do lado norte
+// o pé da parede norte e a beira sul do chão da fenda, em cada x (a ponta leste vai fechando)
+export const fendaN = x => 8390 + Math.round(26 * Math.sin(x * 0.0052) + 13 * Math.sin(x * 0.017) + Math.max(0, x - 37200) * 0.22);
+export const fendaS = x => 8830 + Math.round(22 * Math.sin(x * 0.0061 + 2) + 11 * Math.sin(x * 0.021) - Math.max(0, x - 37100) * 0.42);
+export const naFenda = (x, y, m = 0) => x > FENDA.x0 - 260 - m && x < FENDA.x1 + 90 + m && y > fendaN(x) - FENDA.alto - m && y < fendaS(x) + 60 + m;
+// as portas cavadas na rocha; as com id abrem (as outras são de quem mora lá)
+export const PORTAS_FENDA = [{ x: 35290, cor: 0 }, { x: 35640, id: 'fendas', cor: 1 }, { x: 35960, cor: 2 }, { x: 36260, id: 'pouso', cor: 3 }, { x: 36560, cor: 1 }, { x: 37180, id: 'gruta', cor: 4 }];
+export const CORDAS = [{ x: 36860, sul: false }, { x: 36080, sul: true }];
+const TRILHA_SAL = [[28700, 12050], [30300, 11300], [32000, 9900], [33500, 8900], [34500, 8640], [35000, 8620]];
 // as naves tombadas do cemitério: onde ficam e para que lado deitaram (o raio é para não pôr nada em cima)
 export const NAVES = [[16300, 23500], [17900, 24000], [16700, 25000], [18300, 25300], [15500, 24600]];
 export const MURALHA = { x0: 6760, x1: 10040, y0: 3300, y1: 5520, portal: 7900 };   // a muralha do Ponto Final (o portal fica no lado de cima)
@@ -90,6 +107,10 @@ export const CASAS = [
   { id: 'bar', nome: 'A Última Gota', sala: [37700, 25900, 900, 640], porta: null },
   // v47: a sua casa (a da porta azul), por dentro: cama, baú, bancada, mesa e o buraco do telhado
   { id: 'casa', nome: 'Sua casa', sala: [37000, 24500, 720, 460], porta: null },
+  // v53: a loja de sal, o pouso e a gruta da água, cavados na parede da fenda (rocha em vez de tábua)
+  { id: 'fendas', nome: 'loja do Tesh', sala: [31200, 23100, 820, 480], porta: null, rocha: true },
+  { id: 'pouso', nome: 'Pouso das Fendas', sala: [37600, 20800, 760, 420], porta: null, rocha: true },
+  { id: 'gruta', nome: 'Gruta da água', sala: [37300, 22300, 1300, 800], porta: null, rocha: true },
 ];
 const SALAS_E_CASAS = [...SALAS, ...CASAS.map(c => c.sala)];
 export const casaEm = (x, y) => CASAS.find(({ sala: [a, b, w, h] }) => x >= a - 40 && x <= a + w + 40 && y >= b - 60 && y <= b + h + 60) || null;
@@ -106,6 +127,7 @@ const TRILHAS_R = [
   FERRO.slice(3),                                                                                  // da vila à estação, pelos trilhos
   [[21700, 14250], [21100, 15700], [20200, 17200], [19300, 18300]],                               // v49: do oásis ao Posto da Guilda
   [[18800, 18900], [18300, 20600], [17700, 22300], [17200, 23300]],                               // v49: da Guilda ao Cemitério de Naves
+  TRILHA_SAL,                                                                                      // v53: da estação à Vila das Fendas (sempre por último)
 ];
 // Minério, pensado para não sobrar: poucos veios, cada um com carga pequena que volta devagar (por dia de jogo).
 // O ferro fica longe das lojas ou perto de perigo; o cobre, raro, só onde o Rastejante caça ou no canto mais longe;
@@ -349,6 +371,7 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   pecasDeDentro(cen, IMG);
   pecasNovas(cen, IMG);
   preparaPecas(cen, IMG);
+  pecasDoSal(cen, IMG);
   const coisas = [];
   function poe(nome, x, y, extra = {}) {
     const p = cen.pecas[nome];
@@ -539,6 +562,7 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
       poe('lampiao', x + 30, y + 60, { luz: true }); poe('lampiao', x + w - 30, y + 60, { luz: true });
       continue;
     }
+    if (C.rocha) { dentroDaRocha(C, poe, coisas); continue; }
     poe(bar_ ? 'balcao_bar' : 'balcao', bar_ ? x + 330 : mx, y + 170, { caixas: [[bar_ ? -320 : -210, -40, bar_ ? 640 : 420, 44]] });
     const est = { armas: 'estante_armas', utilidades: 'estante_util', roupas: 'estante_roupa', bar: 'estante_bar' }[C.id];
     poe(est, bar_ ? x + 200 : mx - 180, y + 8, { caixas: [[-110, -20, 220, 26]] }); poe(est, bar_ ? x + 460 : mx + 180, y + 8, { caixas: [[-110, -20, 220, 26]] });
@@ -601,7 +625,7 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   poe('pedra_grande', 33900, 23900); poe('pedra_grande', 34950, 24350);
   const cofre = poe('cofre', 35980, 23960, { usa: 'cofre', alcance: 130, caixas: [[-56, -30, 112, 34]] });
   // o deserto entre os lugares ficou maior: mais pedra, arbusto e sal para ele não ficar vazio (com o mapa de verdade)
-  const LUG = Object.values(LUGAR), TR = TRILHAS_E(), CC = [...estica(CID[0] + 1, CID[1] + 1), ...estica(CID[2] - 1, CID[3] - 1)];
+  const LUG = Object.values(LUGAR).filter(l => l !== LUGAR.fendas && l !== LUGAR.raspagem), TR = TRILHAS_E().filter(t => t !== TRILHA_SAL), CC = [...estica(CID[0] + 1, CID[1] + 1), ...estica(CID[2] - 1, CID[3] - 1)];
   const longe2 = (x, y, d) => coisas.every(c => Math.abs(c.x - x) > d + 200 || Math.abs(c.y - y) > d + 200 || Math.hypot(c.x - x, c.y - y) > d + (c.raio || 40)) &&
     LUG.every(l => Math.hypot(l.x - x, l.y - y) > 900) && !(x > CC[0] - 100 && x < CC[2] + 100 && y > CC[1] - 100 && y < CC[3] + 100) && !dentroTunel(x, y, 300) && !pertoFerro(x, y, 160) &&
     TR.every(t => t.every(([tx, ty]) => Math.hypot(tx - x, ty - y) > 160));
@@ -617,9 +641,10 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   const montesNaves = [[16650, 23620], [18250, 24120], [16350, 25120], [18650, 25420], [15800, 24750], [17200, 24250]].map(([x, y]) => {
     const m = poe('sucata', x, y, { usa: 'sucata', alcance: 105, n: MONTES.length, vazioDia: -1, brilho: sorte() * 3, boa: true }); MONTES.push(m); return m; });
   for (const S of SALINAS.slice(1)) for (let k = 0; k < 12; k++) { const a = sorte() * 6.28, d = 80 + sorte() * S.rx * 0.6; poe('sal', S.x + Math.cos(a) * d, S.y + Math.sin(a) * d * 0.5, { chao: true }); }
+  const branco = montaBranco(coisas, poe, veios);   // v53
   const chao = criaChao(coisas.filter(c => c.nome === 'sal'), AREIA, SAL);
   const mapa = chao.mapa, mapaSub = chao.mapaSub;
-  return { coisas, MONTES, lampioes: coisas.filter(c => c.nome === 'lampiao'), fogueira, caixaF, chao, mapa, mapaSub, veios, jaula, bar, barracas, mesas, fogueiraCidade, fogoVila, fogoTunel, boca, jaulasT, cofre, minhaCasa, placaCasa, estabulo, pocoGuilda, fogoGuilda, naves, montesNaves };
+  return { coisas, MONTES, lampioes: coisas.filter(c => c.nome === 'lampiao'), fogueira, caixaF, chao, mapa, mapaSub, veios, jaula, bar, barracas, mesas, fogueiraCidade, fogoVila, fogoTunel, boca, jaulasT, cofre, minhaCasa, placaCasa, estabulo, pocoGuilda, fogoGuilda, naves, montesNaves, ...branco };
 }
 
 // ---------- o chão em pedaços: cada pedaço de 512×512 é pintado pixel a pixel só quando a câmera chega perto ----------
@@ -662,6 +687,7 @@ function pintaFerro(g, x0, y0) {   // dormentes de madeira e dois trilhos, com p
 }
 function pintaCasas(g) {   // parede de reboco com viga, rodapé, chão de tábua e a porta aberta embaixo
   for (const C of CASAS) {
+    if (C.rocha) { pintaRocha(g, C); continue; }
     const [x, y, w, h] = C.sala, bar = C.id === 'bar', X = x - 40, W = w + 80, Y = y - 170, Hh = h + 230;
     g.fillStyle = '#0c0806'; g.fillRect(X - 14, Y - 14, W + 28, Hh + 28);
     g.fillStyle = bar ? '#5a3c28' : '#8a6a4c'; g.fillRect(X, Y, W, 170);                     // a parede
@@ -731,6 +757,23 @@ function criaChao(sais, AREIA, SAL) {
   // o tom da duna num ponto (sem os detalhes): serve para o pedaço e para o mapa de papel
   const duna = (x, y) => ruido(g1, x, y * 1.7, 340) * 0.75 + ruido(g2, x, y * 1.5, 110) * 0.25;
   const salina = (x, y) => { let k = -1; for (const S of SALINAS) { const sx = (x - S.x) / S.rx, sy = (y - S.y) / S.ry, ds = Math.sqrt(sx * sx + sy * sy); if (ds < 1.15) k = Math.max(k, 1 - ds + (ruido(g2, x, y, 40) - 0.5) * 0.7); } return k; };
+  // v53: placas de sal de seis lados, como as de verdade: cada uma com borda alta (clara em cima, com sombra embaixo)
+  const BR = [[214, 208, 198], [232, 227, 218], [240, 236, 228], [250, 248, 242], [186, 180, 174], [150, 140, 128], [206, 194, 174]];
+  const PX = 92, PY = 58, ponto = (i, j) => [(i + 0.5 + (j & 1) * 0.5 + (hash(i, j * 3 + 1) - 0.5) * 0.62) * PX, (j + 0.5 + (hash(i * 5 + 2, j) - 0.5) * 0.62) * PY];
+  function placas(bv, x0, y) {
+    const cj = Math.floor(y / PY), pts = [];
+    for (let j = cj - 1; j <= cj + 1; j++) for (let i = Math.floor(x0 / PX) - 2; i <= Math.floor((x0 + CH) / PX) + 1; i++) { const [a, b] = ponto(i, j); pts.push(a, (b - y) * 1.55, (hash(i + 9, j + 4) * 3 | 0)); }
+    for (let k = 0; k < bv.length; k++) {
+      const x = x0 + k * 2; let d1 = 1e9, d2 = 1e9, q = 0, qy = 0, q2y = 0;
+      for (let n = 0; n < pts.length; n += 3) {
+        const dx = pts[n] - x; if (dx > 130 || dx < -130) continue;
+        const dd = dx * dx + pts[n + 1] * pts[n + 1];
+        if (dd < d1) { d2 = d1; q2y = qy; d1 = dd; q = pts[n + 2]; qy = pts[n + 1]; } else if (dd < d2) { d2 = dd; q2y = pts[n + 1]; }
+      }
+      const b = Math.sqrt(d2) - Math.sqrt(d1);
+      bv[k] = b < 3 ? 3 : b < 6.5 ? (q2y < qy ? 0 : 2) : b < 9 && q2y < qy ? 4 * (hash(x, y) < 0.35) || q % 2 + 1 : hash(x, y) < 0.03 ? 0 : q ? 1 : 2;
+    }
+  }
   // um trabalho de pintura: começa com as contas do pedaço; as linhas de pixel são pintadas aos poucos
   function comeca(ci, cj) {
     const x0 = ci * CH, y0 = cj * CH, c = document.createElement('canvas'); c.width = CH; c.height = CH;
@@ -746,13 +789,17 @@ function criaChao(sais, AREIA, SAL) {
     const B = TUNEL.box, tun = x0 < B[2] && x0 + CH > B[0] && y0 < B[3] && y0 + CH > B[1];
     const oas = x0 < OASIS.x + 700 && x0 + CH > OASIS.x - 700 && y0 < OASIS.y + 500 && y0 + CH > OASIS.y - 500;
     const fer = FERRO.some((p, i) => i && x0 < Math.max(p[0], FERRO[i - 1][0]) + 60 && x0 + CH > Math.min(p[0], FERRO[i - 1][0]) - 60 && y0 < Math.max(p[1], FERRO[i - 1][1]) + 60 && y0 + CH > Math.min(p[1], FERRO[i - 1][1]) - 60);
-    return { ci, cj, x0, y0, c, g, im, d: im.data, segs: tun ? [] : segs, TG, tw, dt, temSal, tun, oas, fer, py: 0 };
+    // v53: a planície branca. bv guarda o desenho das placas de sal (de dois em dois pixels, uma linha sim, outra não)
+    const P = BRANCO, ex = Math.max(x0, Math.min(x0 + CH, P.x)), ey = Math.max(y0, Math.min(y0 + CH, P.y));
+    const bra = noBranco(ex, ey, 1.1), fen = x0 < FENDA.x1 + 200 && x0 + CH > FENDA.x0 - 500 && y0 < 8960 && y0 + CH > 8040;
+    return { ci, cj, x0, y0, c, g, im, d: im.data, segs: tun ? [] : segs, TG, tw, dt, temSal, tun, oas, fer, bra, bv: bra ? new Uint8Array(CH / 2) : null, fen, py: 0 };
   }
   function linha(J) {
-    const { x0, y0, d, segs, TG, tw, dt, temSal } = J, py = J.py++, y = y0 + py;
+    const { x0, y0, d, segs, TG, tw, dt, temSal, bra, bv } = J, py = J.py++, y = y0 + py;
+    if (bra && !(py & 1)) placas(bv, x0, y);
     for (let px = 0; px < CH; px++) {
       const x = x0 + px, du = duna(x, y);
-      let tom = du < 0.33 ? 2 : du < 0.6 ? 3 : 4;
+      let tom = du < 0.33 ? 2 : du < 0.6 ? 3 : 4, corTrilha = false;
       const onda = Math.sin(x * 0.035 + y * 0.1 + du * 18);   // marcas finas de vento
       if (onda > 0.985) tom = Math.max(1, tom - 1);
       else if (onda > 0.955 && onda < 0.97) tom = Math.min(5, tom + 1);
@@ -761,7 +808,7 @@ function criaChao(sais, AREIA, SAL) {
       if (segs.length) {
         const fx = px / TG, fy = py / TG, ix = fx | 0, iy = fy | 0, kx = fx - ix, ky = fy - iy, k = iy * tw + ix;
         const tr = (dt[k] * (1 - kx) + dt[k + 1] * kx) * (1 - ky) + (dt[k + tw] * (1 - kx) + dt[k + tw + 1] * kx) * ky;
-        if (tr < 40 + ruido(g2, x, y, 30) * 18) tom = r < 0.06 ? 1 : 2;   // trilha batida
+        if (tr < 40 + ruido(g2, x, y, 30) * 18) { tom = r < 0.06 ? 1 : 2; corTrilha = true; }   // trilha batida
       }
       if (r > 0.9994) tom = 0;                                         // pedrinha escura
       let cor = T[tom];
@@ -772,6 +819,12 @@ function criaChao(sais, AREIA, SAL) {
           const racha = Math.abs(Math.sin(x * 0.043 + n * 7)) < 0.035 || Math.abs(Math.sin(y * 0.071 + x * 0.018 + n * 6)) < 0.04;
           cor = racha ? SAL[1] : k > 0.35 ? (r < 0.5 ? SAL[3] : SAL[2]) : mist(T[tom], SAL[2], 0.55);
         }
+      }
+      if (bra) {   // v53: o sal cobre tudo, menos a trilha, que fica só encardida
+        const ex = (x - BRANCO.x) / BRANCO.rx, ey = (y - BRANCO.y) / BRANCO.ry, k = 1 - Math.sqrt(ex * ex + ey * ey) + (du - 0.5) * 0.16 + (ruido(g2, x, y, 40) - 0.5) * 0.05;
+        if (k > 0.05) { const pisado = tom <= 2 && segs.length && corTrilha; cor = pisado ? BR[6] : r > 0.9994 ? BR[5] : BR[bv[px >> 1]]; }
+        else if (k > 0) cor = r < k * 16 ? BR[1] : mist(T[tom], SAL[2], 0.45);
+        else if (k > -0.05 && r < (k + 0.05) * 3) cor = SAL[2];
       }
       const i = (py * CH + px) * 4;
       d[i] = cor[0]; d[i + 1] = cor[1]; d[i + 2] = cor[2]; d[i + 3] = 255;
@@ -796,6 +849,7 @@ function criaChao(sais, AREIA, SAL) {
     if (J.oas) pintaOasis(g, x0, y0);
     if (J.fer) pintaFerro(g, x0, y0);
     if (J.tun) pintaTunel(g, x0, y0);
+    if (J.fen) pintaFenda(g, x0, y0);
     J.im = J.d = null;
     return J.c;
   }
@@ -823,11 +877,13 @@ function criaChao(sais, AREIA, SAL) {
       const x = (i + 0.5) * kx, y = (j + 0.5) * ky, du = duna(x, y);
       let cor = T[du < 0.33 ? 2 : du < 0.6 ? 3 : 4];
       if (salina(x, y) > 0.2) cor = SAL[2];
+      { const ex = (x - BRANCO.x) / BRANCO.rx, ey = (y - BRANCO.y) / BRANCO.ry, k = 1 - Math.sqrt(ex * ex + ey * ey) + (du - 0.5) * 0.16; if (k > 0.03) cor = BR[k < 0.07 ? 0 : hash(i, j) < 0.2 ? 0 : 1]; }
       const p = (j * PW + i) * 4; d[p] = cor[0]; d[p + 1] = cor[1]; d[p + 2] = cor[2]; d[p + 3] = 255;
     }
     mg.putImageData(im, 0, 0);
     mg.strokeStyle = `rgb(${T[1].join(',')})`; mg.lineWidth = 3;
     for (const q of SEG) { mg.beginPath(); mg.moveTo(q.ax / kx, q.ay / ky); mg.lineTo(q.bx / kx, q.by / ky); mg.stroke(); }
+    mg.strokeStyle = '#6e5a4a'; mg.lineWidth = 6; mg.beginPath(); mg.moveTo(FENDA.x0 / kx, 8560 / ky); mg.lineTo(FENDA.x1 / kx, 8560 / ky); mg.stroke();   // v53: a fenda
     mg.strokeStyle = '#4a3a2e'; mg.lineWidth = 2; mg.setLineDash([3, 2]);   // o trilho do trem
     mg.beginPath(); FERRO.forEach(([x, y], i) => i ? mg.lineTo(x / kx, y / ky) : mg.moveTo(x / kx, y / ky)); mg.stroke(); mg.setLineDash([]);
     mg.fillStyle = '#4a8a98'; mg.beginPath(); mg.ellipse(OASIS.x / kx, OASIS.y / ky, OASIS.rx / kx * 1.4, OASIS.ry / ky * 1.4, 0, 0, 6.283); mg.fill();
@@ -870,6 +926,186 @@ function criaChao(sais, AREIA, SAL) {
     pronto: (x, y) => cache.has(Math.floor(y / CH) * NX + Math.floor(x / CH)),
     urgentes: () => pedaco.urgentes || 0,
   };
+}
+
+// ---------- v53: o Sal Branco ----------
+function pecasDoSal(cen, IMG) {
+  const tela = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; };
+  const R = (g, cor, x, y, w, h) => { g.fillStyle = cor; g.fillRect(x, y, w, h); };
+  const peca = (nome, w, h, pe, desenho, raio = 0) => { if (cen.pecas[nome]) return; const [c, g] = tela(w, h); desenho(g); IMG[nome] = c; cen.pecas[nome] = { tam: [w, h], pe, raio }; };
+  // um bloco de sal: contorno, corpo, lado da sombra e lascas; feito por fileiras de 4 em 4 pixels
+  const bloco = (g, cx, base, alt, larg, sem) => {
+    for (let y = 0; y < alt; y += 4) {
+      const t = y / alt, w = Math.round(larg(t) * (0.92 + hash(y, sem) * 0.16) / 4) * 4, x = Math.round((cx - w / 2 + (hash(sem, y) - 0.5) * 6) / 4) * 4, yy = base - y - 4;
+      R(g, '#8e8478', x - 4, yy, w + 8, 4); R(g, '#e6e0d4', x, yy, w, 4); R(g, '#b4aa9e', x + Math.round(w * 0.62 / 4) * 4, yy, w - Math.round(w * 0.62 / 4) * 4, 4); R(g, '#fbf9f2', x + 4, yy, Math.max(4, Math.round(w * 0.2 / 4) * 4), 4);
+      if (hash(y + 3, sem) < 0.3) R(g, '#c8beb0', x + Math.round(hash(sem + 7, y) * w * 0.7 / 4) * 4, yy, 12, 4);
+    }
+    R(g, '#8e8478', cx - larg(1) / 2, base - alt - 4, larg(1), 4);
+  };
+  peca('pilar_sal', 96, 220, [48, 206], g => { R(g, '#a89e90', 8, 198, 80, 12); bloco(g, 48, 206, 192, t => 64 - 44 * t + 10 * Math.sin(t * 9), 3); }, 30);
+  peca('pilar_sal2', 150, 170, [72, 156], g => { R(g, '#a89e90', 8, 148, 132, 12); bloco(g, 98, 152, 88, t => 62 - 40 * t, 11); bloco(g, 50, 156, 140, t => 66 - 46 * t + 6 * Math.sin(t * 12), 5); }, 44);
+  peca('monte_sal', 120, 76, [60, 66], g => { R(g, '#b0a698', 6, 60, 108, 10); bloco(g, 60, 66, 52, t => 100 * (1 - t) + 8, 21); }, 34);
+  peca('marco', 40, 132, [18, 126], g => {   // estaca com pano vermelho: marca o caminho no branco
+    R(g, '#c8beb0', 6, 120, 26, 8); R(g, '#2a1a0e', 14, 6, 10, 118); R(g, '#7a5434', 16, 8, 5, 114); R(g, '#9a6e44', 16, 8, 2, 114);
+    R(g, '#6a1e16', 20, 12, 18, 30); R(g, '#b03a28', 20, 12, 16, 24); R(g, '#d25a3a', 20, 12, 16, 5); R(g, '#b03a28', 28, 36, 6, 10); R(g, '#8a2a1e', 12, 14, 12, 6);
+  });
+  peca('jarro', 92, 116, [46, 108], g => {   // o jarrão de todos, com concha de cabo comprido e desenho de gotas
+    R(g, 'rgba(40,24,14,.3)', 10, 100, 74, 10);
+    for (let y = 0; y < 92; y += 4) { const t = y / 92, w = Math.round((t < 0.12 ? 34 : 30 + 44 * Math.sin(Math.min(1, (t - 0.06) * 1.05) * 2.7)) / 4) * 4, x = 46 - w / 2; R(g, '#3e2012', x - 4, 14 + y, w + 8, 4); R(g, '#b0683e', x, 14 + y, w, 4); R(g, '#d08a58', x + 4, 14 + y, Math.max(4, w * 0.22 | 0), 4); R(g, '#8a4a2a', x + (w * 0.72 | 0), 14 + y, w - (w * 0.72 | 0), 4); }
+    R(g, '#3e2012', 26, 8, 40, 8); R(g, '#2a4e5a', 30, 10, 32, 5);
+    for (let i = 0; i < 5; i++) { R(g, '#e8dcc0', 22 + i * 11, 48, 4, 4); R(g, '#e8dcc0', 20 + i * 11, 52, 8, 6); }
+    R(g, '#6e4a2a', 60, 0, 4, 16); R(g, '#8a6038', 60, 0, 2, 16);
+  }, 30);
+  peca('estante_sal', 240, 200, [120, 196], g => {   // blocos de sal de três cores, saquinhos e conchas, em prateleira de pedra
+    R(g, '#4a4038', 0, 0, 240, 196); R(g, '#6a5e52', 6, 6, 228, 186); for (const y of [60, 120, 180]) { R(g, '#3a322a', 8, y, 224, 10); R(g, '#a0927e', 8, y, 224, 5); }
+    const cs = ['#f0ece2', '#e0a898', '#b8c4cc'];
+    for (let i = 0; i < 6; i++) { R(g, '#8e8478', 16 + i * 35, 28, 28, 32); R(g, cs[i % 3], 18 + i * 35, 30, 24, 30); R(g, '#ffffff', 18 + i * 35, 30, 24, 4); }
+    for (let i = 0; i < 5; i++) { R(g, '#7a5a34', 20 + i * 42, 88, 30, 32); R(g, '#c8a46a', 22 + i * 42, 90, 26, 28); R(g, '#a63c2c', 26 + i * 42, 86, 18, 5); }
+    for (let i = 0; i < 4; i++) { R(g, '#b0683e', 22 + i * 52, 146, 36, 34); R(g, '#d08a58', 24 + i * 52, 148, 8, 30); R(g, '#3e2012', 26 + i * 52, 142, 28, 5); }
+  });
+  peca('esteira_sal', 210, 110, [105, 104], g => {   // cama baixa: bloco de sal com pele e manta por cima
+    R(g, '#8e8478', 0, 26, 210, 84); R(g, '#e6e0d4', 4, 30, 202, 62); R(g, '#b4aa9e', 4, 92, 202, 14); R(g, '#a08460', 10, 34, 190, 54); R(g, '#c4a67c', 10, 34, 190, 6);
+    for (let i = 0; i < 6; i++) R(g, i % 2 ? '#2e6a74' : '#c8b894', 70 + i * 21, 34, 21, 54); R(g, '#f0ece2', 16, 40, 44, 40); R(g, '#c8beb0', 16, 74, 44, 6);
+  });
+  peca('bomba', 170, 190, [80, 180], g => {   // a bomba das Correntes: caldeira, roda e o cano que some no chão
+    R(g, 'rgba(60,40,30,.3)', 6, 168, 160, 16);
+    R(g, '#241c18', 20, 60, 74, 116); R(g, '#5a4c44', 24, 64, 66, 108); R(g, '#7a6a5e', 28, 64, 14, 108); R(g, '#3a302a', 76, 64, 14, 108);
+    for (const y of [76, 112, 152]) { R(g, '#241c18', 22, y, 70, 6); for (let x = 28; x < 88; x += 12) R(g, '#a89888', x, y + 1, 4, 3); }
+    R(g, '#241c18', 46, 14, 20, 48); R(g, '#5a4c44', 50, 16, 10, 46); R(g, '#8a4a2a', 48, 30, 14, 5);
+    g.fillStyle = '#241c18'; g.beginPath(); g.arc(126, 112, 38, 0, 6.283); g.fill(); g.strokeStyle = '#8a4a2a'; g.lineWidth = 8; g.beginPath(); g.arc(126, 112, 30, 0, 6.283); g.stroke();
+    g.lineWidth = 5; g.strokeStyle = '#a8603a'; for (let i = 0; i < 3; i++) { const a = i * 1.047 + 0.3; g.beginPath(); g.moveTo(126 - Math.cos(a) * 28, 112 - Math.sin(a) * 28); g.lineTo(126 + Math.cos(a) * 28, 112 + Math.sin(a) * 28); g.stroke(); }
+    R(g, '#c8a46a', 122, 108, 8, 8); R(g, '#241c18', 0, 140, 26, 16); R(g, '#7a6a5e', 0, 143, 26, 7); R(g, '#241c18', 0, 140, 14, 40); R(g, '#5a4c44', 3, 146, 8, 34);
+  });
+  peca('estalagmite', 60, 90, [30, 82], g => bloco(g, 30, 82, 74, t => 40 - 34 * t, 31), 18);
+}
+function montaBranco(coisas, poe, veios) {
+  const F = LUGAR.fendas, W = LUGAR.raspagem;
+  // nada de pedra escura nem de mato no sal, nem dentro da fenda
+  for (let i = coisas.length - 1; i >= 0; i--) { const c = coisas[i]; if (['pedra_pequena', 'arbusto', 'pedra_grande', 'sal'].includes(c.nome) && (c.nome === 'sal' ? naFenda(c.x, c.y, 120) : noBranco(c.x, c.y, 0.97))) coisas.splice(i, 1); }
+  for (const c of coisas) if (c.usa === 'sucata' && naFenda(c.x, c.y, 200)) c.y -= 900;
+  // a parede norte, a beira sul e a ponta leste, em pedaços pequenos para a colisão acompanhar a curva
+  const rocha = (x, y, w, h) => coisas.push({ tipo: 'peca', nome: 'rocha', x, y, oculto: true, caixas: [[-w / 2, -h / 2, w, h]] });
+  for (let x = FENDA.x0 + 40; x < FENDA.x1; x += 80) { rocha(x, fendaN(x) - FENDA.alto / 2, 82, FENDA.alto - 6); rocha(x, fendaS(x) + 24, 82, 30); }
+  for (let y = 8300; y < 8900; y += 80) rocha(FENDA.x1 + 40, y, 90, 84);
+  // portas que abrem, escadas de corda, o jarrão e lampiões
+  for (const p of PORTAS_FENDA) if (p.id) {
+    const y = fendaN(p.x) + 14; coisas.push({ tipo: 'ponto', x: p.x, y, usa: 'entrar', casa: p.id, alcance: 105 }); CASAS.find(c => c.id === p.id).porta = { x: p.x, y };
+  }
+  for (const c of CORDAS) {
+    const dentro = c.sul ? [c.x, fendaS(c.x) - 14] : [c.x, fendaN(c.x) + 16], fora = c.sul ? [c.x, fendaS(c.x) + 66] : [c.x, fendaN(c.x) - FENDA.alto - 18];
+    coisas.push({ tipo: 'ponto', x: dentro[0], y: dentro[1], usa: 'corda', sobe: true, para: fora, alcance: 80 }, { tipo: 'ponto', x: fora[0], y: fora[1], usa: 'corda', sobe: false, para: dentro, alcance: 80 });
+  }
+  const jarro = poe('jarro', 36410, 8640, { usa: 'jarro', alcance: 105 });
+  const fogoFendas = poe('fogueira', 35800, 8680, { fogo: true });
+  poe('lampiao', 36500, 8690, { luz: true });
+  for (const x of [35130, 35460, 35800, 36110, 36420, 36720, 37020, 37330]) poe('lampiao', x, fendaN(x) + 16, { luz: true });
+  poe('monte_sal', 35020, 8480); poe('monte_sal', 37360, 8560); poe('caixote', 35480, fendaN(35480) + 30); poe('barril', 35770, fendaN(35770) + 26); poe('barril', 36680, fendaS(36680) - 30); poe('caixote', 35330, fendaS(35330) - 26);
+  // a Raspagem: tendas, montes de sal raspado e a bomba que puxa a água de baixo da planície
+  poe('tenda', W.x - 260, W.y - 90); poe('tenda', W.x + 300, W.y - 150);
+  const fogoRaspagem = poe('fogueira', W.x - 40, W.y + 70, { fogo: true });
+  const bomba = poe('bomba', W.x + 60, W.y - 190, { usa: 'bomba', alcance: 130, caixas: [[-60, -50, 140, 54]] });
+  for (const [dx, dy] of [[-420, 120], [-330, 190], [380, 80], [470, 20], [200, 230], [-120, -330]]) poe('monte_sal', W.x + dx, W.y + dy);
+  poe('caixote', W.x - 140, W.y - 160); poe('barril', W.x - 90, W.y - 200); poe('barril', W.x + 170, W.y - 160); poe('jaula', W.x + 520, W.y - 160, { caixas: [[-54, -40, 108, 46]] });
+  for (const [dx, dy] of [[-180, 60], [220, -60]]) poe('lampiao', W.x + dx, W.y + dy, { luz: true });
+  // o caminho marcado com estacas de pano vermelho, desde a beira do sal
+  let anda = 0;
+  for (let i = 1; i < TRILHA_SAL.length; i++) {
+    const [ax, ay] = TRILHA_SAL[i - 1], [bx, by] = TRILHA_SAL[i], L = Math.hypot(bx - ax, by - ay);
+    for (; anda < L; anda += 420) { const x = ax + (bx - ax) * anda / L, y = ay + (by - ay) * anda / L, l = (Math.round(x) & 1) ? 1 : -1; if (noBranco(x, y, 1.02) && x < 34800) poe('marco', x - (by - ay) / L * 78 * l, y + (bx - ax) / L * 78 * l); }
+    anda -= L;
+  }
+  // pilares, montes, crostas e lajes de sal: longe um do outro, da vila, da Raspagem e do caminho
+  const livre = (x, y, d) => noBranco(x, y, 0.93) && x < MW - 300 && !naFenda(x, y, 260) && Math.hypot(x - W.x, y - W.y) > 760 && !TRILHA_SAL.some((p, i) => i && distSeg(x, y, TRILHA_SAL[i - 1], p) < 170) &&
+    coisas.every(c => Math.abs(c.x - x) > d || Math.abs(c.y - y) > d);
+  let sem = 0;
+  const solta = (n, d, faz) => { for (let i = 0, t = 0; i < n && t < 900; t++) { sem++; const x = Math.round(BRANCO.x + (hash(sem, 71) * 2 - 1) * BRANCO.rx), y = Math.round(BRANCO.y + (hash(83, sem) * 2 - 1) * BRANCO.ry); if (livre(x, y, d)) { faz(x, y, i); i++; } } };
+  solta(34, 420, (x, y, i) => poe(i % 3 ? 'pilar_sal' : 'pilar_sal2', x, y));
+  solta(26, 300, (x, y) => poe('monte_sal', x, y));
+  solta(18, 500, (x, y) => veios.push(poe(MINERIO.sal.img, x, y, { usa: 'veio', min: 'sal', n: veios.length, carga: MINERIO.sal.carga, alcance: 110 })));   // no fim da lista: o save guarda pela ordem
+  solta(4, 900, (x, y) => poe('esqueleto', x, y, { chao: true }));
+  void F;
+  return { jarro, bomba, fogoFendas, fogoRaspagem };
+}
+// a parede da rocha branca da fenda, com as camadas de sal; serve para fora e para dentro
+const CAMADAS = ['#d8cec0', '#c4b6a4', '#b09c88', '#a48e7c', '#8e7a6a', '#7c6a5e'];
+function pintaFenda(g, x0, y0) {
+  const N = FENDA.alto, dim = (x, a, b) => x > x0 - a && x < x0 + CH + b;
+  g.save(); g.translate(-x0, -y0);
+  for (let x = Math.max(FENDA.x0 - 260, x0 - 4) & ~3; x < Math.min(FENDA.x1 + 60, x0 + CH); x += 4) {
+    const ent = x < FENDA.x0 ? (x - FENDA.x0 + 260) / 260 : 1;   // a rampa da ponta oeste: a parede vai crescendo
+    const n = fendaN(x), s = fendaS(x), alt = Math.round(N * ent / 4) * 4;
+    if (x >= FENDA.x1) { g.fillStyle = '#7c6a5e'; g.fillRect(x, n - alt, 4, s - n + alt + 30); g.fillStyle = '#b09c88'; g.fillRect(x, n - alt, 4, 10); continue; }
+    for (let k = 0; k < 6; k++) { const a = Math.round(alt * k / 6), b = Math.round(alt * (k + 1) / 6), on = Math.round((hash(x >> 4, k) - 0.5) * 10 * ent); g.fillStyle = CAMADAS[k]; g.fillRect(x, n - alt + a + (k ? on : 0), 4, b - a + 10); }
+    if (hash(x, 17) < 0.35) { const h = hash(x, 5); g.fillStyle = h < 0.5 ? 'rgba(60,40,30,.28)' : 'rgba(255,250,240,.3)'; g.fillRect(x, Math.round(n - alt + 12 + h * alt * 0.7), 4, 10 + Math.round(hash(5, x) * 34)); }
+    g.fillStyle = '#fbf9f2'; g.fillRect(x, n - alt - 4, 4, 6); g.fillStyle = 'rgba(70,48,38,.45)'; g.fillRect(x, n - alt + 2, 4, 5);   // a beira de cima
+    const ch = Math.min(1, ent * 1.4);   // o chão da fenda: poeira de sal pisada
+    g.fillStyle = ch < 1 ? `rgba(196,182,162,${ch})` : '#c4b6a2'; g.fillRect(x, n, 4, s - n);
+    if (ent === 1) { g.fillStyle = 'rgba(70,50,40,.34)'; g.fillRect(x, n, 4, 22); g.fillStyle = 'rgba(70,50,40,.16)'; g.fillRect(x, n + 22, 4, 26); }
+    g.fillStyle = '#6a584c'; g.fillRect(x, s, 4, Math.round(22 * ent)); g.fillStyle = '#4e4038'; g.fillRect(x, s, 4, Math.round(6 * ent)); g.fillStyle = '#fbf9f2'; g.fillRect(x, s + Math.round(22 * ent), 4, 6);   // a beira sul (só o topo)
+  }
+  for (let k = 0; k < 900; k++) {   // pedrinhas, manchas e pegadas no chão
+    const x = Math.round(FENDA.x0 + hash(k, 41) * (FENDA.x1 - FENDA.x0)); if (!dim(x, 20, 20)) continue;
+    const y = Math.round(fendaN(x) + 30 + hash(43, k) * (fendaS(x) - fendaN(x) - 44)); g.fillStyle = ['#b0a08a', '#d8ccb8', '#a8967e'][k % 3]; g.fillRect(x, y, 4 + (k % 4) * 4, 3);
+  }
+  const PANO = ['#a63c2c', '#2e6a74', '#c8943c', '#6a4a7a', '#3a6a8a'];
+  for (const p of PORTAS_FENDA) {
+    if (!dim(p.x, 160, 160)) continue;
+    const y = fendaN(p.x) + 2, id = p.id, w = p.id === 'gruta' ? 104 : 72, h = p.id === 'gruta' ? 150 : 132;
+    g.fillStyle = '#6a584c'; g.fillRect(p.x - w / 2 - 12, y - h - 10, w + 24, h + 10); g.fillStyle = '#e6e0d4'; g.fillRect(p.x - w / 2 - 10, y - h - 8, w + 20, 6); g.fillRect(p.x - w / 2 - 10, y - h - 8, 6, h + 8);
+    g.fillStyle = '#1a120e'; g.fillRect(p.x - w / 2, y - h, w, h); g.fillStyle = id ? 'rgba(255,190,110,.35)' : 'rgba(255,190,110,.12)'; g.fillRect(p.x - w / 2 + 8, y - h + 26, w - 16, h - 26);
+    g.fillStyle = PANO[p.cor];   // o pano da porta: fechado em casa de morador, puxado de lado onde se entra
+    if (!id) { g.fillRect(p.x - w / 2 + 2, y - h, w - 4, h - 12); g.fillStyle = 'rgba(0,0,0,.22)'; for (let q = 8; q < w; q += 16) g.fillRect(p.x - w / 2 + q, y - h, 5, h - 12); g.fillStyle = '#e8dcc0'; g.fillRect(p.x - w / 2 + 2, y - 34, w - 4, 5); }
+    else { g.fillRect(p.x - w / 2, y - h, w, 16); g.fillRect(p.x - w / 2, y - h, 16, h - 26); g.fillStyle = '#e8dcc0'; for (let q = 4; q < w; q += 14) g.fillRect(p.x - w / 2 + q, y - h + 16, 6, 6); }
+    for (const l of [-1, 1]) if (p.id !== 'gruta') { g.fillStyle = '#6a584c'; g.fillRect(p.x + l * 74 - 15, y - 118, 30, 34); g.fillStyle = '#2a1c14'; g.fillRect(p.x + l * 74 - 12, y - 114, 24, 28); g.fillStyle = 'rgba(255,190,110,.4)'; g.fillRect(p.x + l * 74 - 8, y - 104, 16, 18); }
+    if (id === 'fendas') { g.fillStyle = '#5a3a22'; g.fillRect(p.x - 34, y - h - 44, 68, 30); g.fillStyle = '#a07448'; g.fillRect(p.x - 31, y - h - 41, 62, 24); g.fillStyle = '#fbf9f2'; g.fillRect(p.x - 12, y - h - 37, 24, 16); g.fillStyle = '#b4aa9e'; g.fillRect(p.x + 4, y - h - 37, 8, 16); }
+    if (id === 'pouso') { g.fillStyle = '#5a3a22'; g.fillRect(p.x - 34, y - h - 44, 68, 30); g.fillStyle = '#a07448'; g.fillRect(p.x - 31, y - h - 41, 62, 24); g.fillStyle = '#2e3a5a'; g.fillRect(p.x - 22, y - h - 30, 44, 8); g.fillStyle = '#e8dcc0'; g.fillRect(p.x - 22, y - h - 36, 12, 7); }
+    if (id === 'gruta') { g.fillStyle = '#4a8a98'; for (const [dx, dy] of [[-20, 0], [0, -8], [20, 0]]) { g.fillRect(p.x + dx - 2, y - h - 40 + dy, 4, 6); g.fillRect(p.x + dx - 5, y - h - 34 + dy, 10, 12); } }
+  }
+  for (const c of CORDAS) {   // escadas de corda
+    if (!dim(c.x, 60, 60)) continue;
+    const a = c.sul ? fendaS(c.x) - 26 : fendaN(c.x) - N - 8, b = c.sul ? fendaS(c.x) + 44 : fendaN(c.x) + 8;
+    g.fillStyle = '#5a4026'; g.fillRect(c.x - 20, a, 5, b - a); g.fillRect(c.x + 15, a, 5, b - a); g.fillStyle = '#c8a46a'; g.fillRect(c.x - 19, a, 2, b - a); g.fillRect(c.x + 16, a, 2, b - a);
+    for (let y = a + 8; y < b - 4; y += 16) { g.fillStyle = '#4a2e18'; g.fillRect(c.x - 18, y, 36, 6); g.fillStyle = '#a87a4a'; g.fillRect(c.x - 18, y, 36, 3); }
+    g.fillStyle = '#3a2414'; for (const l of [-20, 14]) g.fillRect(c.x + l, c.sul ? b - 6 : a - 6, 8, 12);
+  }
+  // varais de pano entre a parede e a beira, com bandeirinhas
+  for (const [vx, k] of [[35480, 0], [36740, 2]]) if (dim(vx, 260, 260)) for (let i = 0; i < 9; i++) { const x = vx - 160 + i * 40, y = fendaN(x) - 176 + Math.round(18 * Math.sin(i / 8 * 3.14)); g.fillStyle = '#5a4026'; g.fillRect(x - 20, y - 2, 40, 2); g.fillStyle = PANO[(i + k) % 5]; g.fillRect(x - 8, y, 16, 14); g.fillRect(x - 5, y + 14, 10, 6); }
+  g.restore();
+}
+function pintaRocha(g, C) {   // por dentro da rocha branca: paredes em camadas, chão de sal batido, porta com luz
+  const [x, y, w, h] = C.sala, gruta = C.id === 'gruta', X = x - 40, W = w + 80, Y = y - 170, Hh = h + 230;
+  g.fillStyle = '#0c0806'; g.fillRect(X - 14, Y - 14, W + 28, Hh + 28);
+  const P = gruta ? ['#5a5a62', '#6a6a70', '#5e6066', '#52545c', '#484a52', '#3e4048'] : ['#8a7a6a', '#a4927e', '#b4a28c', '#a08c78', '#8e7a68', '#7a685a'];
+  for (let vx = X; vx < X + W; vx += 8) for (let k = 0; k < 6; k++) { g.fillStyle = P[k]; g.fillRect(vx, Y + k * 28 + (k ? Math.round((hash(vx >> 4, k + 60) - 0.5) * 12) : 0), 8, 40); }
+  g.fillStyle = gruta ? '#6a6e74' : '#b4a48e'; g.fillRect(X, y, W, h + 60);
+  for (let i = 0; i < (gruta ? 900 : 380); i++) { g.fillStyle = gruta ? ['#60646a', '#767a80', '#565a60'][i % 3] : ['#a69680', '#c4b6a0', '#9c8a74'][i % 3]; g.fillRect(X + 4 + Math.round(hash(i, x) * (W - 40)), y + 4 + Math.round(hash(y, i) * (h + 44)), 8 + (i % 5) * 6, 4); }
+  g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(X, y - 4, W, 26);
+  if (gruta) {   // o poço da nascente, com a luz azul da água
+    const px = x + w / 2 + 120, py = y + 300, el = (k, cor) => { g.fillStyle = cor; g.beginPath(); g.ellipse(px, py, 300 * k, 130 * k, 0, 0, 6.283); g.fill(); };
+    el(1.12, '#e6e0d4'); el(1.05, '#a89e90'); el(1, '#1e4a5a'); el(0.8, '#266070'); el(0.5, '#1a4252');
+    g.fillStyle = '#7ab8c4'; for (let k = 0; k < 16; k++) g.fillRect(Math.round(px + (hash(k, 23) - 0.5) * 420), Math.round(py + (hash(29, k) - 0.5) * 150), 12 + (k % 4) * 8, 2);
+    for (let k = 0; k < 26; k++) { const vx = X + 20 + Math.round(hash(k, 31) * (W - 60)), c = 24 + Math.round(hash(37, k) * 66); for (let q = 0; q < c; q += 4) { const l = Math.max(4, Math.round((1 - q / c) * 18 / 4) * 4); g.fillStyle = '#d8d2c6'; g.fillRect(vx - l / 2, Y + q, l, 4); g.fillStyle = '#8e8a88'; g.fillRect(vx, Y + q, l / 2, 4); } }
+  }
+  g.fillStyle = '#2a201a'; g.fillRect(X - 14, y + h + 60, W + 28, 14);
+  const px = x + w / 2; g.fillStyle = '#f0e4c8'; g.fillRect(px - 50, y + h + 54, 100, 22); g.fillStyle = '#fffaf0'; g.fillRect(px - 42, y + h + 58, 84, 14);
+  if (!gruta) { g.fillStyle = '#2e5a64'; g.fillRect(px - 60, y + h + 20, 120, 34); g.fillStyle = '#3e7a84'; g.fillRect(px - 56, y + h + 24, 112, 26); }
+}
+function dentroDaRocha(C, poe, coisas) {
+  const [x, y, w, h] = C.sala, mx = x + w / 2;
+  poe('lampiao', x + 30, y + 60, { luz: true }); poe('lampiao', x + w - 30, y + 60, { luz: true });
+  if (C.id === 'fendas') {
+    poe('balcao', mx, y + 170, { caixas: [[-210, -40, 420, 44]] });
+    for (const d of [-180, 180]) poe('estante_sal', mx + d, y + 8, { caixas: [[-110, -20, 220, 26]] });
+    poe('monte_sal', x + 70, y + h - 50); poe('caixote', x + w - 60, y + h - 40); poe('barril', x + w - 110, y + h - 30);
+  } else if (C.id === 'pouso') {
+    [x + 130, x + 380, x + 630].forEach((cx, i) => poe('esteira_sal', cx, y + 120, { caixas: [[-105, -74, 210, 76]], ...(i === 1 ? { usa: 'pousoCama', alcance: 160 } : {}) }));
+    poe('tapete', mx, y + 330, { chao: true }); poe('jarro', x + 50, y + h - 30); poe('mesa_casa', x + w - 90, y + h - 50, { caixas: [[-65, -40, 130, 44]] });
+  } else {
+    const px = mx + 120, py = y + 300;
+    for (const [dx, dy, bw, bh] of [[0, 0, 540, 150], [0, 0, 420, 200], [0, 0, 260, 236]]) coisas.push({ tipo: 'peca', nome: 'rocha', x: px + dx, y: py + dy, oculto: true, caixas: [[-bw / 2, -bh / 2, bw, bh]] });
+    coisas.push({ tipo: 'ponto', x: px - 60, y: py + 150, usa: 'nascente', alcance: 230 });
+    for (const [dx, dy] of [[-560, -120], [-500, 260], [520, 200], [560, -40], [-300, -250], [440, -240]]) poe('estalagmite', px - 120 + dx, py + dy + 60);
+  }
 }
 
 export function empurra(p, coisas, gente, R = 16) {

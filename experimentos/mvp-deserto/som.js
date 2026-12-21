@@ -85,6 +85,7 @@ function graos({ n = 6, janela = 0.05, f = 2500, var_ = 0.4, vol = 0.05, quando 
 
 // ---------- efeitos ----------
 export const som = {
+  bomba(v = 1) { onda({ f: 62, f2: 38, dur: 0.28, vol: 0.22 * v, tipo: 'triangle' }); sopro({ dur: 0.4, f: 900, f2: 300, q: 0.8, vol: 0.05 * v, quando: 0.3 }); },   // v53: a bomba das Correntes
   // passo: areia range em grãos e o calcanhar bate surdo; no sal, estala seco
   passo: (correndo = false, sal = false, perto = 1) => {
     const v = (correndo ? 1.4 : 1) * perto;
@@ -238,16 +239,16 @@ export function musica(modo, ligada = true) { MUS.alvo = modo; MUS.ligada = liga
 export const estadoMusica = () => MUS.modo;
 function novaFrase(modo) {
   // uma frase: anda por graus vizinhos, às vezes salta, e termina descansando no ré ou no lá
-  const n = modo === 'noite' ? 3 + (Math.random() * 3 | 0) : 5 + (Math.random() * 6 | 0), f = [];
+  const lento = ['noite', 'menu', 'sal'].includes(modo), n = modo === 'noite' || modo === 'sal' ? 3 + (Math.random() * 3 | 0) : 5 + (Math.random() * 6 | 0), f = [];
   let g = MUS.grau || (Math.random() < 0.5 ? 0 : 4);
   for (let i = 0; i < n; i++) {
     const r = Math.random();
     g += r < 0.35 ? 1 : r < 0.7 ? -1 : r < 0.82 ? 2 : r < 0.9 ? -2 : 0;
     g = Math.max(-3, Math.min(9, g));
-    const dur = modo === 'noite' || modo === 'menu' ? [2, 3, 4][Math.random() * 3 | 0] : [0.5, 0.5, 1, 1, 1.5, 2][Math.random() * 6 | 0];
+    const dur = lento ? [2, 3, 4][Math.random() * 3 | 0] : [0.5, 0.5, 1, 1, 1.5, 2][Math.random() * 6 | 0];
     f.push([g, dur]);
   }
-  const fim = Math.random() < 0.6 ? 0 : 4; f.push([fim, modo === 'noite' || modo === 'menu' ? 4 : 3]);
+  const fim = Math.random() < 0.6 ? 0 : 4; f.push([fim, lento ? 4 : 3]);
   MUS.grau = fim;
   return f;
 }
@@ -258,12 +259,12 @@ function agenda() {
     if (quer === 'luta' || quer === 'chefe' || MUS.modo === 'silencio' || agora > MUS.proxFrase) {
       const veio = MUS.modo; MUS.modo = quer; MUS.frase = []; MUS.proxBatida = agora + 0.1;
       MUS.pausaAte = (veio === 'luta' || veio === 'chefe') ? agora + rnd(6, 12) : agora + rnd(1, 4);
-      MUS.bpm = { dia: 76, noite: 58, luta: 112, chefe: 124, menu: 66, silencio: 70 }[quer];
+      MUS.bpm = { dia: 76, noite: 58, luta: 112, chefe: 124, menu: 66, sal: 50, silencio: 70 }[quer];
     }
   }
   const m = MUS.modo, batida = 60 / MUS.bpm;
   // bordão: forte à noite e no menu, presente na luta, leve de dia
-  const bv = { dia: 0.05, noite: 0.09, luta: 0.08, chefe: 0.11, menu: 0.08, silencio: 0 }[m] || 0;
+  const bv = { dia: 0.05, noite: 0.09, luta: 0.08, chefe: 0.11, menu: 0.08, sal: 0.035, silencio: 0 }[m] || 0;
   bordao.gain.setTargetAtTime(bv, agora, 1.5);
   if (m === 'silencio') return;
   // percussão na luta, com o alaúde batendo um ostinato
@@ -284,7 +285,8 @@ function agenda() {
   let t = 0;
   for (const [g, d] of frase) {
     const dur = d * batida;
-    if (m === 'noite' || m === 'menu') ney(nota(g, 62), t, dur * 0.95, 0.55);
+    if (m === 'sal') { ney(nota(g, 74), t, dur * 0.95, 0.4); if (Math.random() < 0.4) metal({ f: hz(74 + [0, 7, 12][Math.random() * 3 | 0]), dur: 3, vol: 0.02, brilho: 0.3, quando: t, dest: busMus }); }   // v53: no branco, flauta alta e um sininho de sal
+    else if (m === 'noite' || m === 'menu') ney(nota(g, 62), t, dur * 0.95, 0.55);
     else { tocaOud(nota(g, 62), t, rnd(0.6, 0.95)); if (d >= 1.5 && Math.random() < 0.5) tocaOud(nota(g - 7, 62), t + 0.02, 0.4); }   // a nota longa ganha a oitava de baixo
     t += dur;
   }
@@ -293,6 +295,15 @@ function agenda() {
 }
 
 // ---------- ambiente: vento com rajadas, assobio, fogo estalando, bichos da noite ----------
+// v53: a água das Fendas. Calada, só pinga; solta, canta: notas de vidro que respondem umas às outras
+let proxGota = 0;
+export function agua(t, perto, canta) {
+  if (!AC || perto < 0.03 || t < proxGota) return;
+  proxGota = t + (canta ? rnd(0.25, 0.9) : rnd(2.5, 6));
+  const pan = rnd(-0.5, 0.5), f = canta ? hz([62, 67, 69, 74, 76, 81][Math.random() * 6 | 0]) * 2 : rnd(700, 1100);
+  onda({ f: f * 0.8, f2: f, dur: 0.05, vol: 0.05 * perto, dest: busAmb, pan });
+  onda({ f, dur: canta ? rnd(0.8, 1.8) : 0.25, vol: (canta ? 0.035 : 0.03) * perto, quando: 0.03, dest: busAmb, pan });
+}
 let ventoG, assobio, assobioF, fogoG;
 function montaAmbiente() {
   const src = AC.createBufferSource(); src.buffer = marrom; src.loop = true;

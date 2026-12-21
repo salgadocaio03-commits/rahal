@@ -652,6 +652,8 @@ CORES = {
              'camisa': '#5c7084', 'camisa_clara': '#8298aa', 'calca': '#584638', 'faixa': '#8a5c78', 'corda': '#b89c68', 'manto': '#5e4a56', 'manto_claro': '#7e6672', 'cobre': '#b86a3a', 'cobre_claro': '#dc9258', 'bebida': '#5e2c14'},
 }
 
+MANCHAS_DE = {'kesh': {'pele': (0.30, [(0.0, 'escamas'), (0.43, 'pele')])}, 'bento': {'avental': (0.07, [(0.0, 'couro'), (0.38, 'avental')])}}
+
 
 # ---------- jeito de cada um ficar e andar (por cima das poses do fazer_sprite) ----------
 def dobra_pernas(J, k):
@@ -812,10 +814,7 @@ def main():
     F.COR.update(CORES[nome])
     F.refaz_paleta()
     F.MANCHAS.clear()
-    if nome == 'kesh':
-        F.MANCHAS['pele'] = (0.30, [(0.0, 'escamas'), (0.43, 'pele')])
-    if nome == 'bento':
-        F.MANCHAS['avental'] = (0.07, [(0.0, 'couro'), (0.38, 'avental')])
+    F.MANCHAS.update(MANCHAS_DE.get(nome, {}))
     J = {}
     faz(J)
     pose0 = F.pose

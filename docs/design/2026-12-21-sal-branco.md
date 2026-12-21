@@ -1,4 +1,4 @@
-# Sal Branco (plano, ESPERANDO A APROVAÇÃO DO CAIO)
+# Sal Branco (plano APROVADO pelo Caio em 21/12/2026, construído na v53)
 
 **Para quê:** dar um motivo para atravessar o deserto carregado. Um lugar novo, bonito e perigoso, onde o sal sobra, e
 preços que mudam de um lugar para outro, para a viagem valer a pena.
@@ -13,7 +13,8 @@ preços que mudam de um lugar para outro, para a viagem valer a pena.
    Final; ferro barato na Ferrugem; água barata no Oásis e cara na planície. A loja diz em palavras: "aqui sobra",
    "aqui falta". Comprar e vender na mesma loja nunca dá lucro.
 4. **O preço mexe:** vender muito da mesma coisa num lugar baixa o preço ali; ele volta em uns 3 dias.
-5. **Uma missão:** a água das Fendas parou de cantar. Descer, descobrir por quê e escolher um lado.
+5. **A água calada (não é missão):** a água das Fendas parou de cantar, porque a bomba da Raspagem puxa tudo. Quem quiser
+   descobre e fecha o registro. Sem aviso, sem lista, sem nada trancado: o Caio quer o jogo sandbox, com missões só sutis.
 
 ## Como construir (caminhos pensados)
 - **Usar o leste vazio do mapa de hoje (recomendado):** nada muda de lugar e os saves continuam valendo.
@@ -27,5 +28,5 @@ mexidos e a confiança das Fendas, com conversão dos antigos.
 Caravanas com escolta e os 7 grupos de fama (é o "Estradas"), a Cidade Branca, a Torre e os três começos.
 
 ## Decisão do Caio
-Como os Filhos do Sal tratam um humano que chega. Sugestão: ele entra, mas a loja e a cama ficam fechadas até ganhar
+Ficou a sugestão (o plano foi aprovado como estava). Como os Filhos do Sal tratam um humano que chega. Sugestão: ele entra, mas a loja e a cama ficam fechadas até ganhar
 confiança (soltar os Escamados presos nos túneis ou levar água). Alternativa: aberto para todos desde o começo.

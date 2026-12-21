@@ -2,9 +2,9 @@
 // As pinturas vêm do Muse (arte/mundo/<nome>.jpg, listadas em arte/mundo/lista.json). Enquanto uma não chega,
 // a página usa um recorte da pintura do menu (com um tom de cor), para nunca ficar vazia.
 
-const FUNDO = 'arte/menu/fundo_menu.jpg?v=52';
+const FUNDO = 'arte/menu/fundo_menu.jpg?v=53';
 let LISTA = [];
-try { LISTA = await fetch('arte/mundo/lista.json?v=52').then(r => r.json()); } catch (e) { LISTA = []; }
+try { LISTA = await fetch('arte/mundo/lista.json?v=53').then(r => r.json()); } catch (e) { LISTA = []; }
 
 // cada página: título, texto, a pintura pedida ao Muse e o recorte da pintura do menu que fica no lugar
 // (x, y, largura, em 0 a 1, e um filtro de cor). "quando": como a página aparece (início, lugar visto ou conversa).
@@ -69,6 +69,10 @@ export const PAGINAS = [
     texto: ['O fim dos trilhos: um galpão de estação, vagões tombados na areia e uma boca de túnel com a placa do Reino, Linha 4.', 'O último trem parou aqui com o cofre do Reino dentro. Depois, os túneis viraram toca das Correntes.'] },
   { id: 'tuneis', titulo: 'Os túneis das Correntes', img: 'mundo_14_mina_de_sal', simbolo: 'simbolo_correntes', rostos: ['correntes'], recorte: [0.0, 0.35, 0.5, 'saturate(.4) brightness(.6)'], quando: 'lugar', lugar: 'tuneis',
     texto: ['Debaixo da Estação Velha, o Reino cavou salas de laje e corredores com trilho. Agora as Correntes guardam ali quem pegam, em jaulas, antes de vender para as minas.', 'O Capataz manda no fundo, no pátio, com um apito pendurado no pescoço. Quando apita, sai mais gente do escuro.'] },
+  { id: 'fendas', titulo: 'O Sal Branco e as Fendas', img: 'mundo_19_filhos_do_sal', simbolo: 'simbolo_filhos_do_sal', recorte: [0.1, 0.5, 0.5, 'brightness(1.15) saturate(.7)'], quando: 'lugar', lugar: 'fendas',
+    texto: ['No leste, o fundo mais fundo do mar secou por último. Ficou uma planície branca, lisa e rachada, onde o sol bate duas vezes: uma de cima, outra do chão.', 'Os Filhos do Sal moram numa rachadura dela, em casas cavadas na parede. Lá embaixo é fresco. A água da gruta é velha, e o povo diz que ela canta.'] },
+  { id: 'raspagem', titulo: 'A Raspagem', img: 'mundo_14_mina_de_sal', simbolo: 'simbolo_correntes', rostos: ['correntes'], recorte: [0.4, 0.4, 0.5, 'brightness(1.1) saturate(.5)'], quando: 'lugar', lugar: 'raspagem',
+    texto: ['Um acampamento das Correntes no meio do branco. Raspam o sal da planície e lavam com água puxada do fundo, por uma bomba que não para nem de noite.', 'Quem escuta o chão perto dali diz que ele soa oco.'] },
   { id: 'calango', titulo: 'Calangos', img: 'bicho_calango', recorte: [0.3, 0.6, 0.4, 'saturate(.8)'], quando: 'conversa',
     texto: ['Lagartos rápidos que correm em rajadas pelas dunas. Fogem de quem chega correndo; agachado, dá para chegar perto.', 'Carne pouca, mas assada na brasa, com sal, vale mais que pão.'] },
 ];
@@ -76,13 +80,13 @@ export const PAGINA = Object.fromEntries(PAGINAS.map(p => [p.id, p]));
 
 // a imagem de uma página: a pintura do Muse, se já chegou; o retrato do jogador; ou o recorte da pintura do menu
 export function imagemDe(p, raca = 'humano') {
-  if (p.retrato) return { url: `arte/retratos/jogador_${raca}.jpg?v=52`, inteira: true };
-  if (p.img && LISTA.includes(p.img)) return { url: `arte/mundo/${p.img}.jpg?v=52`, inteira: true, contem: p.img.startsWith('simbolo_') };
+  if (p.retrato) return { url: `arte/retratos/jogador_${raca}.jpg?v=53`, inteira: true };
+  if (p.img && LISTA.includes(p.img)) return { url: `arte/mundo/${p.img}.jpg?v=53`, inteira: true, contem: p.img.startsWith('simbolo_') };
   return { url: FUNDO, recorte: p.recorte };
 }
-export const urlRetrato = nome => `arte/retratos/${nome}.jpg?v=52`;
-export const urlSimbolo = nome => (LISTA.includes(nome) ? `arte/mundo/${nome}.jpg?v=52` : null);
-export const urlVideo = nome => `arte/video/${nome}.webm?v=52`;
+export const urlRetrato = nome => `arte/retratos/${nome}.jpg?v=53`;
+export const urlSimbolo = nome => (LISTA.includes(nome) ? `arte/mundo/${nome}.jpg?v=53` : null);
+export const urlVideo = nome => `arte/video/${nome}.webm?v=53`;
 // estilo CSS de um quadro com a imagem (o recorte vira tamanho e posição do fundo)
 export function estiloImagem(im) {
   if (im.inteira) return `background-image:url('${im.url}');background-size:${im.contem ? 'contain' : 'cover'};background-repeat:no-repeat;background-position:center`;
