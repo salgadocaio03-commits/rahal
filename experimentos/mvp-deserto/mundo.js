@@ -62,6 +62,13 @@ Object.assign(LUGAR, {
   estacao: { x: 28600, y: 12000, nome: 'Estação Velha' },
   tuneis: { x: 31600, y: 21400, nome: 'Túneis da Estação' },
 });
+// v49 (Carga e máquinas): o Posto da Guilda das Caravanas, ao sul do oásis, e o Cemitério de Naves, no fundo do mar seco
+Object.assign(LUGAR, {
+  guilda: { x: 19000, y: 18600, nome: 'Posto da Guilda' },
+  naves: { x: 17000, y: 24200, nome: 'Cemitério de Naves' },
+});
+// as naves tombadas do cemitério: onde ficam e para que lado deitaram (o raio é para não pôr nada em cima)
+export const NAVES = [[16300, 23500], [17900, 24000], [16700, 25000], [18300, 25300], [15500, 24600]];
 export const MURALHA = { x0: 6760, x1: 10040, y0: 3300, y1: 5520, portal: 7900 };   // a muralha do Ponto Final (o portal fica no lado de cima)
 export const TUNEL = { box: [30400, 20400, 39600, 27600], boca: { x: 28950, y: 12230 }, chega: { x: 31300, y: 21420 } };
 // onde os pés podem pisar lá embaixo: salas e corredores (cada corredor entra um pouco nas salas que liga)
@@ -97,6 +104,8 @@ const TRILHAS_R = [
   [[16300, 7520], [17400, 7300], [18800, 7250], [20500, 7700], [22500, 8300], [23900, 8600]],   // do portal à vila
   [[24000, 8900], [23200, 10500], [22400, 12300], [21950, 13700]],                                // da vila ao oásis
   FERRO.slice(3),                                                                                  // da vila à estação, pelos trilhos
+  [[21700, 14250], [21100, 15700], [20200, 17200], [19300, 18300]],                               // v49: do oásis ao Posto da Guilda
+  [[18800, 18900], [18300, 20600], [17700, 22300], [17200, 23300]],                               // v49: da Guilda ao Cemitério de Naves
 ];
 // Minério, pensado para não sobrar: poucos veios, cada um com carga pequena que volta devagar (por dia de jogo).
 // O ferro fica longe das lojas ou perto de perigo; o cobre, raro, só onde o Rastejante caça ou no canto mais longe;
@@ -541,7 +550,7 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   }
   // ---------- v42: a Vila do Trilho, o oásis, a Estação Velha e os túneis (já no mapa de verdade) ----------
   const fora = c => ['pedra_pequena', 'arbusto', 'sal', 'pedra_grande'].includes(c.nome) && (dentroTunel(c.x, c.y, 300) || pertoFerro(c.x, c.y, 160) ||
-    ['vila', 'oasis', 'estacao'].some(k => Math.hypot(c.x - LUGAR[k].x, c.y - LUGAR[k].y) < 900));
+    ['vila', 'oasis', 'estacao', 'guilda'].some(k => Math.hypot(c.x - LUGAR[k].x, c.y - LUGAR[k].y) < 900) || Math.hypot(c.x - LUGAR.naves.x, c.y - LUGAR.naves.y) < 1900);
   for (let i = coisas.length - 1; i >= 0; i--) if (fora(coisas[i])) coisas.splice(i, 1);
   const casa = (tipo, x, y) => poe(tipo, x, y, { caixas: [PEGADA2[tipo]] });
   const V = LUGAR.vila;   // a vila: a estaçãozinha do trilho, casas de barro em volta do poço
@@ -567,6 +576,22 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   for (const [x, y] of [[E.x + 160, E.y + 60], [E.x - 400, E.y - 120]]) poe('lampiao', x, y, { luz: true });
   poe('caixote', E.x + 520, E.y - 120); poe('barril', E.x + 560, E.y - 60);
   [[E.x - 700, E.y], [E.x + 700, E.y - 100], [E.x + 100, E.y + 700]].forEach(([x, y]) => MONTES.push(poe('sucata', x, y, { usa: 'sucata', alcance: 105, n: MONTES.length, vazioDia: -1, brilho: sorte() * 3 })));
+  // v49: o Posto da Guilda das Caravanas: armazém, estábulo com cocho, a bandeira, o poço e a tenda da guarda
+  const GU = LUGAR.guilda;
+  casa('galpao', GU.x - 250, GU.y - 460);
+  const estabulo = poe('estabulo', GU.x + 520, GU.y - 120, { caixas: [[-282, -150, 30, 50], [252, -150, 30, 50], [-282, -10, 30, 20], [252, -10, 30, 20]] });
+  poe('bandeira_guilda', GU.x - 40, GU.y - 120); poe('bandeira_guilda', GU.x + 860, GU.y + 190);
+  const pocoGuilda = poe('poco', GU.x - 500, GU.y + 150, { usa: 'poco', alcance: 120 });
+  poe('tenda', GU.x + 30, GU.y + 420, { caixas: [[-120, -40, 240, 50]] });
+  const fogoGuilda = poe('fogueira', GU.x - 120, GU.y + 230, { fogo: true });
+  for (const [x, y] of [[GU.x + 200, GU.y - 60], [GU.x - 380, GU.y - 60], [GU.x + 900, GU.y - 300]]) poe('lampiao', x, y, { luz: true });
+  for (const [x, y, t] of [[GU.x + 40, GU.y - 300, 'caixote'], [GU.x + 90, GU.y - 270, 'caixote'], [GU.x - 520, GU.y - 280, 'barril'], [GU.x - 470, GU.y - 250, 'barril'], [GU.x + 280, GU.y + 300, 'caixote']]) poe(t, x, y);
+  // v49: o Cemitério de Naves: cascos de navio de antes da Secagem meio enterrados, âncoras, mastros e ossada de ferro
+  const NV = LUGAR.naves;
+  const naves = NAVES.map(([x, y], i) => poe('nave', x, y, { usa: 'nave', n: i, alcance: 190, caixas: [[-260, -70, 520, 96]] }));
+  for (const [x, y] of [[15900, 23300], [17300, 23500], [18900, 24600], [16000, 25700], [17500, 25900]]) poe('ancora', x, y);
+  for (const [x, y] of [[16800, 23200], [18700, 23800], [15200, 25300], [17200, 24700]]) poe('mastro', x, y);
+  for (const [x, y] of [[NV.x - 900, NV.y - 300], [NV.x + 700, NV.y + 400], [NV.x - 400, NV.y + 1300], [NV.x + 1500, NV.y - 200]]) poe('pedra_grande', x, y);
   // os túneis: escada de volta, o salão das Correntes com duas jaulas, a descida, o pátio do Capataz e o cofre
   poe('escada', 31130, 21064, { usa: 'subir', alcance: 130, ordem: 21000 });
   for (const [x, y] of [[31800, 21064], [33620, 20866], [35100, 20866], [34240, 22600], [33420, 23366], [35360, 23366], [36200, 23866]]) poe('lampiao', x, y, { luz: true });
@@ -588,10 +613,13 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   for (const [x, y] of [[9000, 13000], [17000, 19000], [26000, 15000], [5000, 21000], [21000, 25000], [36000, 6000], [12500, 3500], [30000, 9000]])
     if (longe2(x, y, 60)) MONTES.push(poe('sucata', x, y, { usa: 'sucata', alcance: 105, n: MONTES.length, vazioDia: -1, brilho: sorte() * 3 }));
     else MONTES.push(poe('sucata', x + 400, y + 300, { usa: 'sucata', alcance: 105, n: MONTES.length, vazioDia: -1, brilho: sorte() * 3 }));
+  // v49 (no fim da lista: o save guarda os montes pela ordem): sucata boa nos porões do Cemitério de Naves
+  const montesNaves = [[16650, 23620], [18250, 24120], [16350, 25120], [18650, 25420], [15800, 24750], [17200, 24250]].map(([x, y]) => {
+    const m = poe('sucata', x, y, { usa: 'sucata', alcance: 105, n: MONTES.length, vazioDia: -1, brilho: sorte() * 3, boa: true }); MONTES.push(m); return m; });
   for (const S of SALINAS.slice(1)) for (let k = 0; k < 12; k++) { const a = sorte() * 6.28, d = 80 + sorte() * S.rx * 0.6; poe('sal', S.x + Math.cos(a) * d, S.y + Math.sin(a) * d * 0.5, { chao: true }); }
   const chao = criaChao(coisas.filter(c => c.nome === 'sal'), AREIA, SAL);
   const mapa = chao.mapa, mapaSub = chao.mapaSub;
-  return { coisas, MONTES, lampioes: coisas.filter(c => c.nome === 'lampiao'), fogueira, caixaF, chao, mapa, mapaSub, veios, jaula, bar, barracas, mesas, fogueiraCidade, fogoVila, fogoTunel, boca, jaulasT, cofre, minhaCasa, placaCasa };
+  return { coisas, MONTES, lampioes: coisas.filter(c => c.nome === 'lampiao'), fogueira, caixaF, chao, mapa, mapaSub, veios, jaula, bar, barracas, mesas, fogueiraCidade, fogoVila, fogoTunel, boca, jaulasT, cofre, minhaCasa, placaCasa, estabulo, pocoGuilda, fogoGuilda, naves, montesNaves };
 }
 
 // ---------- o chão em pedaços: cada pedaço de 512×512 é pintado pixel a pixel só quando a câmera chega perto ----------

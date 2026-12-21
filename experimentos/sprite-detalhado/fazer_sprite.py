@@ -380,6 +380,9 @@ def montar():
     if 'escamas' in COR:   # a raça escamada: cabeça de lagarto, crista e cauda
         escamado(J, cab, pelve)
         return J
+    if 'chapa' in COR:   # os Cascos: autômatos de Sefar, cabeça de metal com viseira acesa
+        casco(J, cab, tr, pelve)
+        return J
     bola('cranio', 13, (0, 0, 0), 'pele', cab, esc=(1, 0.95, 1.08), seg=28)
     bola('queixo', 8.5, (0, -4.6, -8.2), 'pele', cab, esc=(1.15, 1.0, 0.85))
     # rosto delicado: tudo rente à pele, sem nada saltado
@@ -432,6 +435,37 @@ def escamado(J, cab, pelve):
             bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=1.2, radius2=0.1, depth=3.4)
             _fim(bpy.context.active_object, 'cauda_esp_%d%d' % (k, m), 'crista', junta, (0, raio * 0.85, comp * (0.3 + m * 0.4)), (r(-90), 0, 0), liso=False)
         junta = vazio('cauda_j%d' % k, (0, 0, comp), junta, (r(curva), 0, 0))
+
+
+def casco(J, cab, tr, pelve):
+    """Os Cascos: autômatos que o Reino de Sefar fez para tripular as naves. Cabeça de chapa com uma viseira
+    acesa, grade na boca, parafusos dos lados, e o corpo com placas no peito, nos ombros e rebites."""
+    r = math.radians
+    GRUPO[0] = None
+    caixa('cranio', (22, 23, 22), (0, 1, 1.5), 'pele', cab, 6)
+    caixa('testa', (23, 6, 7), (0, -9.5, 7), 'chapa', cab, 2)
+    caixa('rosto', (19, 3, 15), (0, -11.2, -3), 'chapa', cab, 2)
+    caixa('viseira', (15, 1.6, 3.4), (0, -12.9, 1.8), 'olho_casco', cab, 0.5)
+    caixa('grade', (10, 1.4, 5), (0, -12.7, -6.8), 'olho', cab, 0.5)
+    for i in range(3):
+        caixa('grade_%d' % i, (10.4, 1.6, 0.8), (0, -13.1, -8.6 + i * 1.8), 'chapa', cab, 0.2)
+    for s in (-1, 1):
+        tubo('parafuso_%d' % s, 3.6, 3.6, 3, (12.2 * s, 0, -1), 'chapa', cab, rot=(0, r(90), 0), lados=8)
+        bola('parafuso_cabeca_%d' % s, 1.6, (13.9 * s, 0, -1), 'olho', cab)
+        bola('rebite_testa_%d' % s, 1.1, (7.5 * s, -12.6, 7.2), 'chapa', cab)
+    tubo('antena', 0.8, 0.6, 9, (5, 3, 12), 'chapa', cab, rot=(r(-12), r(10), 0), lados=6)
+    bola('antena_ponta', 1.4, (5.8, 2, 21), 'olho_casco', cab)
+    # corpo: placas presas por cima da pele de metal (ficam no corpo sem roupa; a roupa cobre)
+    caixa('peitoral', (22, 3, 16), (0, -7.4, 34), 'chapa', tr, 2.5)
+    caixa('ventre', (16, 3, 12), (0, -7.0, 18), 'chapa', tr, 2.5)
+    for k in range(3):
+        caixa('costela_%d' % k, (18, 2, 1.4), (0, -8.2, 27.5 - k * 3.5), 'olho', tr, 0.3)
+    for s in (-1, 1):
+        bola('rebite_peito_%d' % s, 1.2, (9 * s, -9.2, 40), 'pele', tr)
+        bola('ombreira_%d' % s, 7.6, (16.5 * s, 0, 41), 'chapa', tr, esc=(1, 1, 0.75))
+        caixa('placa_coxa_%d' % s, (6, 12, 14), (9 * s, -4.6, -12), 'chapa', pelve, 1.6)
+    tubo('pescoco_anel', 6.2, 6.2, 2, (0, 0.5, 57), 'chapa', tr, lados=12)
+    tubo('pescoco_anel2', 5.8, 5.8, 2, (0, 0.5, 53), 'chapa', tr, lados=12)
 
 
 def montar_armas(J):
@@ -1135,6 +1169,10 @@ def main():
             refaz_paleta()
     if 'escamas' in COR:   # pele de escamas miúdas
         MANCHAS['pele'] = (0.28, [(0.0, 'escamas'), (0.46, 'pele')])
+    if 'chapa' in COR:   # Casco: a pele é metal gasto, com manchas de ferrugem
+        MANCHAS['pele'] = (0.22, [(0.0, 'ferrugem_casco'), (0.3, 'pele')])
+        METAL.update({'chapa', 'pele'})
+        SEM_TONS.add('olho_casco')
     saida = next((a[8:] for a in sys.argv if a.startswith('--saida=')), os.path.join(AQUI, 'folha'))
     bpy.ops.wm.read_factory_settings(use_empty=True)
     J = montar()

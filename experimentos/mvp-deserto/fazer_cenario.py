@@ -790,6 +790,87 @@ def esteira(raiz):
     caixa('travesseiro', (24, 12, 7), (0, -26, 5), 'pano', raiz, 3)
 
 
+# ---------- v49: o Cemitério de Naves e o Posto da Guilda ----------
+@peca('nave', 420, 300, 210, 214, 0, 1.6)
+def nave(raiz0):
+    """Casco de uma nave de Sefar meio enterrado, tombado de lado: chapas rebitadas, o rombo do porão com as costelas
+    à mostra (onde os Cascos dormiam), vigias redondas e o mastro quebrado."""
+    raiz = vazio('nave_giro', (0, 0, 0), raiz0, (r(-12), 0, r(-8)))
+    bola('casco_n', 1, (0, 0, 14), 'chapa', raiz, esc=(150, 46, 42), seg=32)
+    bola('convés', 1, (0, 6, 50), 'madeira_escura', raiz, esc=(128, 30, 6), seg=24)
+    for k in range(7):   # as juntas das chapas
+        x = -96 + k * 32
+        rr = 44 * math.sqrt(max(0.05, 1 - (x / 150) ** 2))
+        anel('junta_n%d' % k, rr, 1.1, (x, 0, 14), 'ferrugem', raiz, rot=(0, r(90), 0))
+    for k, x in enumerate((-90, -50, 70, 105)):
+        tubo('vigia_n%d' % k, 4.4, 4.4, 2, (x, -40, 26), 'metal', raiz, rot=(r(90), 0, 0), lados=12)
+        tubo('vidro_n%d' % k, 3.2, 3.2, 2.6, (x, -40.4, 26), 'vidro', raiz, rot=(r(90), 0, 0), lados=12)
+    bola('rombo', 1, (12, -38, 20), 'brasa', raiz, esc=(30, 10, 22))
+    for a in range(5):   # costelas na frente do rombo
+        caixa('costela_n%d' % a, (3, 4, 44), (-12 + a * 12, -45, 20), 'ferrugem', raiz, 1, rot=(0, r(-8 + a * 4), 0))
+    caixa('quilha', (290, 6, 8), (0, 0, -22), 'ferrugem', raiz, 2)
+    tubo('mastro_n', 3.6, 2.6, 100, (-30, 6, 150), 'madeira_escura', raiz, rot=(r(18), 0, 0), lados=10)
+    caixa('verga', (4, 60, 3), (-30, -6, 130), 'madeira_escura', raiz, 0.6, rot=(r(18), 0, r(10)))
+    caixa('vela_rasgada', (2, 44, 30), (-31, -8, 110), 'pano', raiz, 1, rot=(r(22), 0, 0), dobra=1.6)
+    for x, y, rx, ry, h in ((-130, 30, 70, 50, 26), (0, 40, 110, 50, 22), (140, 30, 80, 50, 24), (20, -50, 160, 30, 12)):
+        monte_areia(raiz0, x, y, rx, ry, h)
+
+
+@peca('ancora', 160, 170, 80, 132, 18, 1.5)
+def ancora(raiz0):
+    """Âncora enorme de uma nave, cravada na areia e torta."""
+    raiz = vazio('ancora_giro', (0, 0, 0), raiz0, (r(-8), r(-16), r(20)))
+    tubo('haste', 4, 4, 74, (0, 0, 72), 'ferrugem', raiz, lados=10)
+    anel('argola', 9, 2.2, (0, 0, 80), 'ferrugem', raiz, rot=(r(90), 0, 0))
+    caixa('cepo', (44, 5, 5), (0, 0, 62), 'madeira_escura', raiz, 1)
+    caixa('braco_a', (50, 6, 6), (0, 0, 4), 'ferrugem', raiz, 2)
+    for s in (-1, 1):
+        caixa('ponta_a%d' % s, (6, 6, 20), (25 * s, 0, 12), 'ferrugem', raiz, 2, rot=(0, r(-20 * s), 0))
+        bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=7, radius2=0, depth=12)
+        fs._fim(bpy.context.active_object, 'unha%d' % s, 'ferrugem', raiz, (28 * s, 0, 24), (0, r(-20 * s), 0), liso=False)
+    monte_areia(raiz0, 0, 0, 40, 26, 12)
+
+
+@peca('mastro', 120, 260, 60, 226, 10, 1.6)
+def mastro(raiz0):
+    """Mastro quebrado saindo da areia, com uma verga torta e um farrapo de vela."""
+    raiz = vazio('mastro_giro', (0, 0, 0), raiz0, (r(-10), r(8), 0))
+    tubo('mastro', 4.4, 3.2, 120, (0, 0, 118), 'madeira_escura', raiz, lados=10)
+    caixa('verga_m', (64, 4, 4), (0, 0, 98), 'madeira_escura', raiz, 0.8, rot=(0, r(12), 0))
+    caixa('farrapo', (40, 1.4, 34), (4, 2, 78), 'pano', raiz, 1, rot=(0, r(10), r(6)), dobra=2.0)
+    monte_areia(raiz0, 0, 0, 26, 18, 8)
+
+
+@peca('estabulo', 360, 260, 180, 196, 0, 1.6)
+def estabulo(raiz):
+    """O estábulo da Guilda: cerca de madeira, telhado de lona sobre postes, cocho de comida e bebedouro."""
+    for x in (-100, 100):
+        for y in (-50, 50):
+            tubo('poste_e%d_%d' % (x, y), 2.8, 2.8, 70, (x, y, 70), 'madeira_escura', raiz, lados=8)
+    caixa('toldo_e', (214, 114, 3), (0, 0, 72), 'lona_tenda', raiz, 1, rot=(r(-8), 0, 0), dobra=1.2)
+    for y in (-60, 60):   # cerca dos lados
+        for z in (12, 26):
+            caixa('cerca_x%d_%d' % (y, z), (220, 2.4, 3), (0, y, z), 'madeira', raiz, 0.5)
+    for z in (12, 26):
+        caixa('cerca_y%d' % z, (2.4, 120, 3), (110, 0, z), 'madeira', raiz, 0.5)
+    caixa('cocho', (60, 14, 10), (-40, 40, 5), 'madeira', raiz, 1)
+    caixa('feno', (54, 10, 4), (-40, 40, 11), 'galho', raiz, 1.4, dobra=0.8)
+    caixa('bebedouro', (50, 16, 9), (50, 40, 4.5), 'madeira_escura', raiz, 1)
+    caixa('agua_beb', (44, 11, 1), (50, 40, 8.5), 'agua', raiz, 0.3)
+    caixa('fardo_e1', (22, 16, 14), (80, -30, 7), 'pano', raiz, 2, dobra=0.6)
+    caixa('fardo_e2', (20, 14, 12), (60, -36, 6), 'lona_tenda', raiz, 2, dobra=0.6)
+    monte_areia(raiz, 0, 0, 120, 70, 4)
+
+
+@peca('bandeira_guilda', 90, 230, 45, 200, 8, 1.6)
+def bandeira_guilda(raiz):
+    """O mastro com a flâmula da Guilda das Caravanas (azul com a faixa clara)."""
+    tubo('haste_g', 1.8, 1.6, 120, (0, 0, 120), 'madeira_escura', raiz, lados=8)
+    caixa('flamula', (46, 2, 26), (23, 0, 104), 'pano_azul', raiz, 0.6, dobra=0.8)
+    caixa('faixa_g', (46, 2.4, 5), (23, 0, 104), 'toldo2', raiz, 0.3)
+    monte_areia(raiz, 0, 0, 14, 10, 4)
+
+
 def de_uma(nome):
     f, fw, fh, ox, oy, raio, esc = PECAS[nome]
     bpy.ops.wm.read_factory_settings(use_empty=True)

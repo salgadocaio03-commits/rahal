@@ -274,7 +274,7 @@ function abaTreino() {
     <section><h5>Habilidades</h5>${l.filter(t => t.tipo === 'hab').map(linha).join('')}</section></div>`;
 }
 function abaPersonagem() {
-  const ctx = PN.ctx, corpo = ctx.corpo, eu = ctx.eu, a = arma(corpo), kg = pesoTotal(corpo), max = cargaMax(corpo);
+  const ctx = PN.ctx, corpo = ctx.corpo, eu = ctx.eu, a = arma(corpo), kg = pesoTotal(corpo), max = cargaMax(corpo), r = ctx.raca ? ctx.raca() : null;
   // concorda com a parte: cabeça machucada, tronco machucado, pernas machucadas
   const fer = eu.ferida || {};
   const estado = eu.vida > 0.9 ? (Math.max(fer.cabeca || 0, fer.tronco || 0, fer.pernas || 0) > 0.15 ? 'Machucado' : 'Inteiro') : eu.vida > 0.6 ? 'Arranhado' : eu.vida > 0.3 ? 'Ferido' : 'Muito ferido';
@@ -304,10 +304,12 @@ function abaPersonagem() {
       <div class="eqSlot dinheiro2"><span>Cunhas</span><b class="moeda"><img src="${ICONE.cunha.url}">${corpo.cunhas}</b></div></div>
     <div class="fichas">
       <section><h5>Necessidades</h5>
-        <p><span>Fome</span>${barra(eu.need.fome, corDe(eu.need.fome))}<small>${palavra(eu.need.fome, ['Satisfeito', 'Com fome', 'Faminto'])}</small></p>
+        ${r && r.maquina ? `<p><span>Óleo</span>${barra(eu.need.fome, corDe(eu.need.fome))}<small>${palavra(eu.need.fome, ['Lubrificado', 'Rangendo', 'Seco de óleo'])}</small></p>
+        <p><span>Calor</span>${barra(eu.need.sede, corDe(eu.need.sede))}<small>${palavra(eu.need.sede, ['Frio por dentro', 'Esquentando', 'Fervendo'])}</small></p>
+        <p><span>Descanso</span>${barra(eu.need.sono, corDe(eu.need.sono))}<small>${palavra(eu.need.sono, ['Descansado', 'Lento', 'Desligando'])}</small></p>` : `<p><span>Fome</span>${barra(eu.need.fome, corDe(eu.need.fome))}<small>${palavra(eu.need.fome, ['Satisfeito', 'Com fome', 'Faminto'])}</small></p>
         <p><span>Sede</span>${barra(eu.need.sede, corDe(eu.need.sede))}<small>${palavra(eu.need.sede, ['Sem sede', 'Com sede', 'Seco'])}</small></p>
-        <p><span>Sono</span>${barra(eu.need.sono, corDe(eu.need.sono))}<small>${palavra(eu.need.sono, ['Descansado', 'Cansado', 'Caindo de sono'])}</small></p>
-        ${ctx.clima ? (C => `<p><span>Sol</span>${barra(C.queima, corDe(C.queima))}<small>${C.queima > 0.5 ? 'Queimado' : C.sol > 0.45 ? 'Pele exposta' : C.sol > 0 ? 'Protegido' : 'Sem sol'}</small></p>
+        <p><span>Sono</span>${barra(eu.need.sono, corDe(eu.need.sono))}<small>${palavra(eu.need.sono, ['Descansado', 'Cansado', 'Caindo de sono'])}</small></p>`}
+        ${ctx.clima && !(r && r.maquina) ? (C => `<p><span>Sol</span>${barra(C.queima, corDe(C.queima))}<small>${C.queima > 0.5 ? 'Queimado' : C.sol > 0.45 ? 'Pele exposta' : C.sol > 0 ? 'Protegido' : 'Sem sol'}</small></p>
         <p><span>Frio</span>${barra(C.frio, corDe(C.frio))}<small>${C.frio > 0.6 ? 'Gelado' : C.frio > 0.25 ? 'Com frio' : C.fogo || C.dentro ? 'Aquecido' : 'Bem'}</small></p>
         <p><span>Pés</span><small>${C.descalco ? (C.chao ? 'Descalço, areia quente' : 'Descalço') : 'Calçado'}</small></p>`)(ctx.clima()) : ''}
         <p><span>Carga</span>${barra(kg / max, kg > max ? '#d8583e' : kg > max * 0.75 ? '#e2b33a' : '#8ab45e')}<small>${kg.toFixed(1)} de ${max} kg</small></p></section>
@@ -416,4 +418,4 @@ export function novaLoja(nome, ids, especial = false, ilegal = false, chave = ''
   return { nome, grade: g, cunhas: CAIXA[nome] || 150, ilegal, chave };
 }
 // quanto cada vendedor tem em caixa por dia (para comprar o que você vende)
-const CAIXA = { 'Ônibus do Posto 7': 90, 'Barraca da Cisterna': 60, 'Bar A Última Gota': 70, 'Forja do Bento': 260, 'Utilidades do Seu Lauro': 150, 'Panos da Dona Íris': 200, 'Mesa da Lua': 320, 'Despensa da Velha Joana': 60, 'Armaria da Ferrugem': 380 };
+const CAIXA = { 'Ônibus do Posto 7': 90, 'Barraca da Cisterna': 60, 'Bar A Última Gota': 70, 'Forja do Bento': 260, 'Utilidades do Seu Lauro': 150, 'Panos da Dona Íris': 200, 'Mesa da Lua': 320, 'Despensa da Velha Joana': 60, 'Armaria da Ferrugem': 380, 'Armazém da Guilda': 220 };

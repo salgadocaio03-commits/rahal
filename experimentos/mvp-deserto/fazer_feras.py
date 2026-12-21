@@ -35,6 +35,9 @@ fs.COR.update({
     'couraca': '#6e5e50', 'couraca_escura': '#4a3e36', 'placa': '#8e7c62', 'placa_escura': '#5e5040', 'chifre': '#d8ccb0', 'boca_fera': '#5a2a24',
     'coleira': '#a63c2c',
     'raposa': '#d8b47a', 'raposa_escura': '#a87a48', 'raposa_barriga': '#f0e0c0', 'orelha_dentro': '#e8b8a0',
+    'corcunda': '#b89a72', 'corcunda_escura': '#8a6e4c', 'corcunda_barriga': '#d8c4a0',
+    'garapa': '#7a8a5a', 'garapa_escura': '#4e5a38', 'garapa_barriga': '#c8b890',
+    'fardo': '#8a6a42', 'fardo_escuro': '#5e4428', 'fardo_corda': '#c8b088', 'manta': '#a8442e',
     'fucador': '#6a5442', 'fucador_escuro': '#3e3028', 'fucador_crina': '#2a2018', 'presa': '#e8dcc0',
 })
 fs.MANCHAS.update({
@@ -42,6 +45,8 @@ fs.MANCHAS.update({
     'hiena_pelo': (0.22, [(0.0, 'hiena_mancha'), (0.4, 'hiena'), (0.75, 'hiena')]),
     'raposa_pelo': (0.18, [(0.0, 'raposa_escura'), (0.38, 'raposa'), (0.75, 'raposa')]),
     'fucador_pelo': (0.2, [(0.0, 'fucador_escuro'), (0.42, 'fucador'), (0.8, 'fucador')]),
+    'corcunda_pelo': (0.2, [(0.0, 'corcunda_escura'), (0.42, 'corcunda'), (0.8, 'corcunda')]),
+    'garapa_pele': (0.13, [(0.0, 'garapa_escura'), (0.45, 'garapa')]),
     'couraca_pele': (0.12, [(0.0, 'couraca_escura'), (0.45, 'couraca')]),
 })
 fs.refaz_paleta()
@@ -58,6 +63,11 @@ BICHOS = {
                    orelha='grande', cauda='peluda', pata=3.4, extra=None),
     'fucador': dict(quadro=(190, 150, 95, 118), comp=58, alt_f=40, alt_t=34, larg=21, pele='fucador_pelo', barriga='fucador_escuro', cabeca=14, focinho=13,
                     orelha='redonda', cauda='curta', pata=5.4, extra='presas'),
+    # bichos de carga: só carregam (ninguém monta)
+    'corcunda': dict(quadro=(260, 260, 130, 206), comp=74, alt_f=92, alt_t=86, larg=22, pele='corcunda_pelo', barriga='corcunda_barriga', cabeca=11, focinho=12,
+                     orelha='redonda', cauda='curta', pata=5.6, extra='corcova', pesc=2.6, orelha_cor='corcunda_escura'),
+    'garapa': dict(quadro=(220, 170, 110, 126), comp=70, alt_f=30, alt_t=30, larg=20, pele='garapa_pele', barriga='garapa_barriga', cabeca=8.5, focinho=15,
+                   orelha=None, cauda='lagarto', pata=5.2, extra='carga', pesc=0.7),
     'couraca': dict(quadro=(340, 280, 170, 222), comp=128, alt_f=96, alt_t=88, larg=42, pele='couraca_pele', barriga='couraca_escura', cabeca=26, focinho=22,
                     orelha=None, cauda='porrete', pata=12, extra='placas'),
 }
@@ -78,8 +88,9 @@ def montar(nome):
     bola('ventre', W * 0.8, (0, 0, -W * 0.35), bar, corpo, esc=(0.9, 1.6, 0.6))
     # pescoço e cabeça
     pesc = J['pescoco'] = vazio('pescoco', (0, -L * 0.42, (hf - alt) + W * 0.4), corpo, (r(35), 0, 0))
-    tubo('pesc', W * 0.62, W * 0.75, W * 1.3, (0, 0, W * 1.25), pele, pesc, lados=14)
-    cab = J['cabeca'] = vazio('cabeca', (0, 0, W * 1.25), pesc, (r(-35), 0, 0))
+    PL = P.get('pesc', 1.0)
+    tubo('pesc', W * 0.62 * (0.7 if PL > 2 else 1), W * 0.75, W * 1.3 * PL, (0, 0, W * 1.25 * PL), pele, pesc, lados=14)
+    cab = J['cabeca'] = vazio('cabeca', (0, 0, W * 1.25 * PL), pesc, (r(-35), 0, 0))
     C, F = P['cabeca'], P['focinho']
     bola('cranio', C, (0, 0, C * 0.2), pele, cab, esc=(0.9, 1.05, 0.85))
     bola('focinho', F * 0.62, (0, -C * 0.95, -C * 0.05), pele, cab, esc=(0.8, 1.5, 0.75))
@@ -90,7 +101,7 @@ def montar(nome):
     for s in (-1, 1):
         bola('olho%d' % s, C * 0.17, (C * 0.48 * s, -C * 0.62, C * 0.42), 'olho_fera', cab)
         bola('pupila%d' % s, C * 0.08, (C * 0.52 * s, -C * 0.74, C * 0.44), 'focinho_preto', cab)
-        if nome != 'couraca':
+        if nome not in ('couraca', 'corcunda', 'garapa'):
             for k in range(2):
                 bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=F * 0.06, radius2=0, depth=F * 0.35)
                 fs._fim(bpy.context.active_object, 'dente%d%d' % (s, k), 'chifre', cab, (F * 0.22 * s, -C * 0.95 - F * 0.55 - k * F * 0.25, -C * 0.32), (r(180), 0, 0), liso=False)
@@ -109,7 +120,7 @@ def montar(nome):
             fs._fim(o, 'orelha_in%d' % s, 'orelha_dentro', cab, (C * 0.6 * s, C * 0.02, C * 1.25), (r(-10), r(24 * s), 0), liso=False)
             o.scale = (1, 0.3, 1)
         elif P['orelha'] == 'redonda':
-            bola('orelha%d' % s, C * 0.42, (C * 0.62 * s, C * 0.2, C * 0.85), 'hiena_mancha', cab, esc=(0.8, 0.35, 1))
+            bola('orelha%d' % s, C * 0.42, (C * 0.62 * s, C * 0.2, C * 0.85), P.get('orelha_cor', 'hiena_mancha'), cab, esc=(0.8, 0.35, 1))
     # chifres da Couraça: dois grandes curvos para a frente e um no focinho
     if nome == 'couraca':
         for s in (-1, 1):
@@ -138,15 +149,29 @@ def montar(nome):
             tubo('presa%d' % s, 1.0, 2.2, 9, (0, 0, 0), 'presa', j, rot=(r(180), 0, 0), lados=8)
         for k in range(8):
             caixa('crina%d' % k, (3, 6, 9 - abs(k - 3) * 0.9), (0, -L * 0.48 + k * L * 0.11, W * 0.95 + (3 - abs(k - 3)) * 0.5), 'fucador_crina', corpo, 1, rot=(r(-25), 0, 0))
+    if P['extra'] in ('corcova', 'carga'):   # bicho de carga: fardos nos dois lados, amarrados por cima
+        if P['extra'] == 'corcova':   # duas corcovas de couro grosso
+            for k, y in enumerate((-L * 0.16, L * 0.18)):
+                bola('corcova%d' % k, W * 0.8, (0, y, W * 1.05), pele, corpo, esc=(0.85, 1.05, 1.15))
+        bola('manta', W * 1.0, (0, 0, W * 0.55), 'manta', corpo, esc=(1.08, 1.5, 0.5))
+        for s in (-1, 1):
+            caixa('fardo%d' % s, (W * 0.55, L * 0.42, W * 0.95), (s * W * 1.08, 0, W * 0.05), 'fardo', corpo, 3)
+            caixa('fardo_tampa%d' % s, (W * 0.6, L * 0.44, W * 0.2), (s * W * 1.1, 0, W * 0.5), 'fardo_escuro', corpo, 1.5)
+            for k in (-1, 1):
+                caixa('corda%d%d' % (s, k), (W * 0.62, 1.4, W * 1.05), (s * W * 1.1, k * L * 0.12, W * 0.05), 'fardo_corda', corpo, 0.4)
+            bola('cabaca%d' % s, W * 0.24, (s * W * 1.05, -L * 0.24, -W * 0.25), 'corcunda_escura' if nome == 'corcunda' else 'fardo_escuro', corpo)
+        caixa('rolo_carga', (W * 0.5, L * 0.38, W * 0.5), (0, 0, W * 1.0 if nome == 'garapa' else W * 1.25), 'fardo_corda', corpo, 2)
+        anel('cabresto', W * 0.45 if nome == 'corcunda' else W * 0.55, 1.2, (0, 0, W * 1.1 * P.get('pesc', 1)), 'fardo_escuro', pesc)
     if P['extra'] == 'coleira':
         anel('coleira', W * 0.7, 1.5, (0, 0, W * 0.25), 'coleira', pesc)
         bola('plaquinha', 1.6, (0, -W * 0.72, W * 0.1), 'metal', pesc)
     # cauda
     J['cauda'] = []
-    seg = vazio('cauda0', (0, L * 0.45, (ht - alt) + W * 0.5), corpo, (r(-60 if P['cauda'] != 'enrolada' else -25), 0, 0))
+    seg = vazio('cauda0', (0, L * 0.45, (ht - alt) + W * 0.5), corpo, (r(-60 if P['cauda'] not in ('enrolada', 'lagarto') else -25 if P['cauda'] == 'enrolada' else -100), 0, 0))
     forma = {'enrolada': [(8, 3, 35), (7, 2.6, 40), (6, 2.2, 40), (5, 1.8, 30)], 'curta': [(8, 3.2, 12), (7, 2.8, 10), (6, 3.4, 5)],
              'porrete': [(26, 11, 8), (24, 9, 8), (20, 7, 8), (12, 11, 0)],
-             'peluda': [(7, 3.2, 12), (7, 4.2, 10), (7, 4.6, 8), (6, 3.6, 6)]}[P['cauda']]
+             'peluda': [(7, 3.2, 12), (7, 4.2, 10), (7, 4.6, 8), (6, 3.6, 6)],
+             'lagarto': [(18, 8, 14), (17, 6.4, 10), (16, 4.6, 8), (14, 3.0, 6), (10, 1.8, 4)]}[P['cauda']]
     for k, (comp, raio, curva) in enumerate(forma):
         J['cauda'].append(seg)
         mat = 'raposa_barriga' if P['cauda'] == 'peluda' and k == len(forma) - 1 else 'placa_escura' if P['cauda'] == 'porrete' and k == len(forma) - 1 else ('hiena_crina' if P['cauda'] == 'curta' and k == len(forma) - 1 else pele)
@@ -160,7 +185,7 @@ def montar(nome):
     pt = P['pata']
     for nome_p, (sx, sy) in (('fe', (-1, -1)), ('fd', (1, -1)), ('te', (-1, 1)), ('td', (1, 1))):
         h = hf if sy < 0 else ht
-        top = vazio('perna_' + nome_p, (sx * W * 0.62, sy * L * 0.34, (h - alt) * 0.5), corpo)
+        top = vazio('perna_' + nome_p, (sx * W * (0.95 if P['cauda'] == 'lagarto' else 0.62), sy * L * 0.34, (h - alt) * 0.5), corpo)
         coxa_c, canela_c = h * 0.5, h * 0.5
         tubo('coxa_' + nome_p, pt * 1.45, pt * 1.05, coxa_c + 2, (0, 0, 0), pele, top, lados=10)
         joe = vazio('joelho_' + nome_p, (0, 0, -coxa_c), top)

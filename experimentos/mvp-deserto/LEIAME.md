@@ -8,6 +8,11 @@ Não faz parte do jogo. Um pedaço jogável do mundo do Rahal com a arte feita n
 com `#dev` no fim do endereço, aparecem as áreas de colisão).
 
 ## O que tem
+- **Carga e máquinas (v50):** Posto da Guilda com a Odete (forragem, óleo, kit de reparo) e dois bichos de carga para
+  comprar, a Corcunda e a Garapa: só carregam (ninguém monta), seguem você, comem, bebem, se machucam e abrem como um
+  baú. Cemitério de Naves com porões para revirar uma vez por dia e Cascos selvagens que guardam as naves. A raça
+  Casco: vive de óleo em vez de comida, esquenta no sol em vez de ter sede, não sangra e se conserta com peças.
+- **Lojas:** o que você compra até acabar some por uns dias, e o estoque muda um pouco todo dia.
 - **Arte do Muse, lote 2:** 21 cenas do mundo e 4 bichos nas páginas do diário (24 páginas ao todo) e nos quadros da
   abertura; 25 retratos nas conversas (o quadrinho do rosto), nas páginas do diário e nos cartazes (o Brasa, a Couraça);
   6 símbolos de facção nas páginas e na fama da aba do personagem. Páginas novas: Os de Baixo, o Dízimo, a Cisterna, o

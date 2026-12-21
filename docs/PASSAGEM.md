@@ -115,6 +115,35 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
   Final (`MURALHA` em `mundo.js`, coordenadas da planta, passadas por `estica`) é um traço com o vão do portal; os
   medalhões são todos desenhados antes dos nomes, e um nome sem lado livre vai para o lado que cobre menos.
   O teste `fecha_tudo` espera o jogo fechar antes de apertar Esc de novo (no site, um Esc a mais abria a Pausa).
+- **Correções de 21/12/2026 (pedidos do Caio, carimbo `?v=49`):**
+  - **Loja que acaba:** comprar a última unidade de um item marca `G.esgotou['loja:id'] = G.dia` (gancho `esgotou` do
+    `ctxPainel`, chamado por `acabou` em `painel.js`). `abasteceLojas` não traz esse item por 3 a 5 dias. Salvo no save.
+  - **Estoque que muda:** `abasteceLojas` sorteia todo dia o que cada loja tem (85% de chance para pilhas, 70% para o
+    resto) e `novaLoja` sorteia quanto. `abasteceLojas(true)` traz tudo (menos o esgotado), para os testes.
+  - **Chinelo:** `sandalias` tem `sola: true`; `trocasDaRoupa` usa a camada `sandalia`, que `folhaDoJogador` tira das
+    botas com `soDaSola` (só a sola e uma tira; o pé fica à mostra).
+- **v50, "Carga e máquinas" (aprovada, da proposta `docs/design/2026-12-20-expansao-proposta.md`):**
+  - **Posto da Guilda** (`LUGAR.guilda`, entre o oásis e o Cemitério, com trilhas): galpão, estábulo, bandeiras, poço,
+    fogueira. A **Odete da Guilda** (`odete`, `falaGuilda`) tem o Armazém (`LOJAS.guilda`: forragem, óleo, kit de reparo,
+    o básico) e vende os bichos de carga.
+  - **Corcunda e Garapa** (`CARGA`, `CARGAS`, no **fim** de `FERAS`): só carregam, ninguém monta. Compra por
+    `compraCarga`; conversa `falaCarga` (abrir a carga como baú, fica/vem, forragem, água, enfaixar, ver como está).
+    Fome, sede (bebem sozinhos perto de água, `AGUAS`) e ferimento (`passoCargas`); carga pesada deixa lento
+    (`cargaRitmo`). Caídos levantam depois (não morrem). Bandido que te derruba pode levar o item mais caro da carga.
+    Save: `d.cargas` (dono, modo, posição, fome, sede, ferido, a grade).
+  - **Cemitério de Naves** (`LUGAR.naves`, `NAVES` em `mundo.js`): cinco naves para revirar uma vez por dia
+    (`revistaNave`, `G.naveVista`), montes de sucata boa (`boa: true`, dão mais e às vezes óleo). A nave 1 tem um braço de
+    Casco e a nave 3 uma perna (uma vez só, `G.q.pecasNave`).
+  - **Raça Casco** (`RACAS.casco`, `maquina: true`, `ehMaquina`): não come nem bebe; a fome vira **óleo** e a sede vira
+    **calor** (sobe no sol forte, desce na sombra e de noite). Não sangra (faísca e óleo), não sara sozinho: conserta com
+    kit de reparo, na bancada da casa ou com a Odete. Mais forte e carrega mais, mas mais lento e cansa mais ao rolar.
+    Braço e perna de Casco (`pecaCasco`) melhoram força e passo. Império desconfia (-0.3), Ferrugem gosta (+0.15).
+    No painel: Óleo, Calor e Descanso. No HUD, os mostradores de óleo e calor.
+  - **Cascos selvagens** (no **fim** de `BANDIDOS`, `grupo: 'cascos'`, `folha: 'casco'`): guardam as naves, lentos e
+    duros; não fogem, não dormem, não mexem na fama; desmontados dão sucata, chapa, óleo e às vezes uma peça. Derrubado
+    por eles, você acorda no mesmo lugar (`ev.por === 'casco'`).
+  - Arte nova: `arte/casco` e `arte/casco_nu` (paleta `cores_casco.json`), `arte/corcunda`, `arte/garapa`
+    (`fazer_feras.py`), e as peças `nave`, `ancora`, `mastro`, `estabulo`, `bandeira_guilda` (`fazer_cenario.py`).
 - **v48, Lote 5 "o deserto vivo" (aprovado pelo Caio em 20/12/2026, os quatro grupos):**
   - **Tempestade de areia** (`tempestadeDoDia`, chance de 1 em 3 por dia a partir do 2º, `G.tormenta`; `forcaTormenta`,
     `passoTormenta`, `desenhaTormenta`): aviso antes, vista curta, mais sede e passo mais lento no vento, inimigos enxergam
