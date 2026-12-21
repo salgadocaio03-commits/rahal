@@ -1,10 +1,10 @@
-# Passagem: onde paramos (20/12/2026)
+# Passagem: onde paramos (21/12/2026)
 
 Leia isto e o `CLAUDE.md` antes de tudo. O trabalho atual é todo no **mini jogo** `experimentos/mvp-deserto/`,
 publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site sai do branch `main`).
 
 ## Estado
-- Versão no ar: carimbo `?v=48` (v48, Lote 5, abaixo, save continua 8 com campos novos opcionais). Save na versão 8 (v46: lugares espalhados, `MIGRA[7]`). Antes, versão 7 (`SAVE_V` em `experimentos/mvp-deserto/salvar.js`, com `MIGRA`;
+- Versão no ar: carimbo `?v=50` (v50, Carga e máquinas, abaixo, save continua 8 com campos novos opcionais). Save na versão 8 (v46: lugares espalhados, `MIGRA[7]`). Antes, versão 7 (`SAVE_V` em `experimentos/mvp-deserto/salvar.js`, com `MIGRA`;
   a v7 trouxe `treino`, os atributos e habilidades).
 - Última entrega (19/12/2026, pedidos do Caio):
   - Sem vídeos: menu, abertura, sono e diário só com imagens com zoom lento. Título com **Carregar jogo**.
@@ -115,7 +115,7 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
   Final (`MURALHA` em `mundo.js`, coordenadas da planta, passadas por `estica`) é um traço com o vão do portal; os
   medalhões são todos desenhados antes dos nomes, e um nome sem lado livre vai para o lado que cobre menos.
   O teste `fecha_tudo` espera o jogo fechar antes de apertar Esc de novo (no site, um Esc a mais abria a Pausa).
-- **Correções de 21/12/2026 (pedidos do Caio, carimbo `?v=49`):**
+- **Correções de 21/12/2026 (pedidos do Caio, carimbo `?v=49`; a v50 saiu com `?v=50`):**
   - **Loja que acaba:** comprar a última unidade de um item marca `G.esgotou['loja:id'] = G.dia` (gancho `esgotou` do
     `ctxPainel`, chamado por `acabou` em `painel.js`). `abasteceLojas` não traz esse item por 3 a 5 dias. Salvo no save.
   - **Estoque que muda:** `abasteceLojas` sorteia todo dia o que cada loja tem (85% de chance para pilhas, 70% para o
