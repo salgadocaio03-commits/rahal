@@ -32,6 +32,9 @@ const IMG = {}, FOLHA = {}, ARMA_IMG = {};
 // o jogador em camadas: o corpo sem roupa e cada peça à parte (atlas feito no Blender com --camadas)
 const NU_ARQ = { andarilho: '../sprite-detalhado/nu/andarilho', escamado: 'arte/escamado_nu', casco: 'arte/casco_nu' }, NU = {};
 // v52: as roupas de cada forma (colete, jaqueta, peitoral, túnica, sobretudo, caneleiras) num atlas à parte; no Casco também o corpo, o trapo e a calça, com a placa da coxa presa na perna
+let FOLHA_EU = null;
+const CACHE_FOLHA = {};
+const NU_R = {};   // os atlas das roupas novas (chegam depois da abertura)
 const NU_ROUPAS = { andarilho: '../sprite-detalhado/nu/andarilho_roupas', escamado: 'arte/escamado_roupas', casco: 'arte/casco_roupas' };   // o jogador em camadas: corpo sem roupa e as peças por cima
 // passada: quanto o pé apoiado anda na tela a cada quadro (medido no Blender, por direção). A animação avança pela
 // distância andada, então o pé fica parado no chão em vez de escorregar.
@@ -77,7 +80,7 @@ await Promise.all([
     if (n !== 'casco') await vem;   // v49: o Casco em camadas chega depois; até lá ele usa a folha vestida
   }),
   ...Object.entries(NU_ROUPAS).map(async ([n, cam]) => {   // chega depois; até lá a roupa nova sai como camisa
-    Promise.all([fetch(cam + '.json?v=51').then(r => r.json()), carrega(cam + '.png?v=51')]).then(([info, img]) => { NU_R[n] = { img, info }; FOLHA_EU = null; for (const k in CACHE_FOLHA) delete CACHE_FOLHA[k]; }).catch(() => {});
+    Promise.all([fetch(cam + '.json?v=51').then(r => r.json()), carrega(cam + '.png?v=51')]).then(([info, img]) => { NU_R[n] = { img, info }; FOLHA_EU = null; for (const k in CACHE_FOLHA) delete CACHE_FOLHA[k]; }).catch(e => { if (n !== 'casco') console.warn('roupas', n, e); });
   }),
   ...Object.entries(ARMAS_INFO).map(async ([n, inf]) => {
     const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=51');
@@ -113,7 +116,6 @@ function rampa(hex, mul = 1) {
     return rgbDe(hh, Math.min(1, s * ks), Math.min(1, v * kv)).map(x => Math.round(x * 255));
   });
 }
-const CACHE_FOLHA = {};
 function folhaComRoupa(nome, trocas) {   // trocas: { material: [cor base, multiplicador] }
   const chave = nome + JSON.stringify(trocas);
   if (CACHE_FOLHA[chave]) return CACHE_FOLHA[chave];
@@ -169,8 +171,6 @@ function soDaSola(at, ax, ay, w, h) {
   return c;
 }
 // monta a folha inteira do jogador a partir do atlas: troca as cores das peças e desenha as camadas na ordem
-let FOLHA_EU = null;
-const NU_R = {};
 // a camada de uma peça: no atlas das roupas novas, ou no do corpo; sem a forma nova, o tronco sai como camisa
 function ondeCamada(nome, cam) {
   const R = NU_R[nome], N = NU[nome];
