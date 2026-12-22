@@ -174,7 +174,7 @@ with sync_playwright() as p:
     livre = e("(()=>{for(let y=1800;y<5200;y+=60){const ok=__mvp.M.coisas.every(c=>c.chao||c.x<19800||c.x>21200||Math.abs(c.y-y)>120); if(ok) return y;} return 1800})()")
     e(f"__mvp.eu.x = 20000; __mvp.eu.y = {livre}; __mvp.eu.vx = __mvp.eu.vy = 0")
     pg.keyboard.down('KeyD'); esp(900); pg.keyboard.up('KeyD'); esp(400)   # aquece (a primeira vez que desenha os passos)
-    e(f"__mvp.eu.x = 20000; __mvp.eu.y = {livre}; __mvp.eu.vx = __mvp.eu.vy = 0")
+    e(f"__mvp.eu.x = 20000; __mvp.eu.y = {livre}; __mvp.eu.vx = __mvp.eu.vy = 0; __mvp.eu.ferida.pernas = 0; __mvp.eu.vida = 1")   # um bandido pode ter acertado a perna antes: mancando, o passo muda
     e("window.__s=[];(function f(){__s.push([__mvp.eu.x,__mvp.eu.y,__mvp.eu.ph,__mvp.eu.dir,__mvp.eu.anda,__mvp.eu.correndo]); if(__s.length<150) requestAnimationFrame(f)})()")
     pg.keyboard.down('KeyD'); esp(2600); pg.keyboard.up('KeyD'); esp(300)
     # cada quadro do passo avança o corpo o tanto que o pé apoiado anda nele (o pé não escorrega)
