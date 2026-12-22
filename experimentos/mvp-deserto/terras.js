@@ -96,7 +96,7 @@ export function montaTerras({ cen, IMG, MONTES, veios, MINERIO, W0, H0, noBranco
   roda(N.arca, [['portao_arca', 0, 0, { usa: 'portao', qual: 'arca', alcance: 200 }], ...[-3, -2, -1, 1, 2, 3].map(k => ['muro_branco', k * 470 + Math.sign(k) * 60, 0]), ['lampiao', -300, 110, { luz: true }], ['lampiao', 300, 110, { luz: true }]]);
   PEDAGIOS.forEach((P, i) => {   // a beira da estrada conta antes de alguém falar: bandeira, barricada, carroça que não pagou
     const s = i % 2 ? 1 : -1, em = (d, dy) => [P.x + P.nx * d * s, P.y + P.ny * d * s * 0.8 + dy];
-    p('bandeira_bando', ...em(190, -60)); p('barricada', ...em(330, 70), { caixas: [[-92, -26, 176, 40]] }); p('carroca', ...em(-360, 40)); p('ossada', ...em(-230, 210));
+    p('bandeira_bando', ...em(190, -60), { trecho: i, de: 'bando' }); p('bandeira_ferrugem', ...em(190, -60), { trecho: i, de: 'ferrugem', oculto: true }); p('barricada', ...em(330, 70), { caixas: [[-92, -26, 176, 40]] }); p('carroca', ...em(-360, 40)); p('ossada', ...em(-230, 210));
   });
   // as duas cidades fechadas: muralha em volta e os telhados aparecendo por cima. Por enquanto o portão não abre.
   const cerca = (L, muro, lado, larg, alto, passo, dentro) => {

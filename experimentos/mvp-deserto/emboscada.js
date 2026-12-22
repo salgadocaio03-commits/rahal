@@ -19,13 +19,15 @@ export function criaEmboscada(C) {
   const bando = bandidos.filter(b => b.grupo === 'pedagio'), chefe = bando[0], covil = bandidos.filter(b => b.grupo === 'covil'), cascalho = covil[0];
   const E = () => G.emb;
   // t: um por ponto { f: força 0 a 1, livre: dia em que voltam }; pago: até que dia o nó na corda vale; covil: dia em que o covil se refaz
-  const nova = () => ({ t: PEDAGIOS.map((_, i) => ({ f: [0.7, 0.45, 0.9, 0.6][i % 4], livre: 0 })), pago: 0, covil: 0, negou: 0 });
+  const nova = () => ({ t: PEDAGIOS.map((_, i) => ({ f: [0.7, 0.45, 0.9, 0.6][i % 4], livre: 0, dono: 'bando', ate: 0 })), pago: 0, covil: 0, negou: 0 });
   let onde = -1, est = 'some', relogio = 0, saida = 0;
 
   const guarda = b => Object.assign(b, { caido: true, oculto: true, revistado: true, irritado: false, morreuT: null, ia: 'caido', alvoLuta: null, chamado: false });
   function comeca(d) {
     const n = nova(); G.emb = d ? { ...n, ...JSON.parse(JSON.stringify(d)) } : n;
     if (!Array.isArray(G.emb.t) || G.emb.t.length !== PEDAGIOS.length) G.emb.t = n.t;
+    for (const t of G.emb.t) { t.dono = t.dono || 'bando'; t.ate = t.ate || 0; }
+    bandeiras(true);
     onde = -1; est = 'some'; for (const b of bando) guarda(b);
     if (E().covil > G.dia) for (const b of covil) guarda(b);
     else for (const b of covil) if (!d || b.oculto) C.ergue(b, b.casa0.x, b.casa0.y);
@@ -35,9 +37,18 @@ export function criaEmboscada(C) {
   const deles = b => b.grupo === 'pedagio' ? !b.irritado : b.grupo === 'covil' && G.rep.bandidos >= 0.15 && !b.irritado;   // quem não ataca você agora
   const tira = b => b.grupo === 'pedagio' || b.grupo === 'covil';   // quem não levanta sozinho no dia seguinte: a conta do dia decide
 
+  // a bandeira na beira diz de quem é o trecho (some quando ele está sem dono)
+  function bandeiras(tudo = false) { for (const c of C.pecas()) if (c.trecho !== undefined && (tudo || Math.hypot(c.x - eu.x, c.y - eu.y) > 1500)) { const t = E().t[c.trecho]; c.oculto = t.dono !== c.de || t.dono === 'bando' && t.livre > G.dia; } }
   // ---------- por dia ----------
   function dia() {
     const vivo = E().covil <= G.dia;
+    // o trecho muda de mão: a Ferrugem ocupa o que ficou vazio (ou toma de um bando fraco), segura uns dias e vai embora. Nunca à sua vista.
+    E().t.forEach((t, i) => {
+      if (Math.hypot(PEDAGIOS[i].x - eu.x, PEDAGIOS[i].y - eu.y) < 2600) return;
+      if (t.dono === 'ferrugem') { if (G.dia >= t.ate) { t.dono = 'bando'; t.livre = Math.max(t.livre, G.dia + 1 + (R() * 3 | 0)); t.f = 0.35; } }
+      else if (R() < (t.livre > G.dia ? 0.2 : t.f < 0.35 ? 0.06 : 0) && E().t.filter(o => o.dono === 'ferrugem').length < 2) { t.dono = 'ferrugem'; t.ate = G.dia + 7 + (R() * 7 | 0); }
+    });
+    bandeiras();
     for (const t of E().t) if (vivo && t.livre <= G.dia) t.f = Math.max(0.2, Math.min(1, t.f + entre(-0.16, 0.18)));
     if (!vivo) return;
     if (dist(eu, COVIL) > PERTO) for (const b of covil) if (b.caido || b.oculto) C.ergue(b, b.casa0.x, b.casa0.y);
@@ -93,7 +104,7 @@ export function criaEmboscada(C) {
     if (eu.sub) { if (onde >= 0) desmonta(); return; }
     if (onde < 0) {
       if (E().covil > G.dia) return;   // sem covil não há quem cobre
-      const i = PEDAGIOS.findIndex((p, k) => E().t[k].livre <= G.dia && Math.hypot(p.x - eu.x, p.y - eu.y) < PERTO);
+      const i = PEDAGIOS.findIndex((p, k) => E().t[k].dono === 'bando' && E().t[k].livre <= G.dia && Math.hypot(p.x - eu.x, p.y - eu.y) < PERTO);
       if (i >= 0 && Math.hypot(PEDAGIOS[i].x - eu.x, PEDAGIOS[i].y - eu.y) > 900) monta(i);   // nunca aparecem do nada na sua frente
       return;
     }
@@ -140,15 +151,17 @@ export function criaEmboscada(C) {
     const L = ROTA[eu.y > 13000 ? 1 : 0], fim = L[L.length - 1][2], t = C.agoraMin(), volta = 9000, base = Math.floor(fim / volta);
     let m = null, md = 1e9;
     for (let k = 0; k <= base; k++) { const f = (t * 40 + k * 3100) % (2 * volta), s = Math.min(fim, k * volta + (f < volta ? f : 2 * volta - f)), p = lugar(L, s), d = Math.hypot(p.x - eu.x, p.y - eu.y); if (d < md) { md = d; m = s; } }
+    const tr = PEDAGIOS.find((q, k) => E().t[k].dono === 'ferrugem' && Math.hypot(q.x - eu.x, q.y - eu.y) < 3600);   // trecho tomado pela Ferrugem: a dupla fica ali
     patrulha.forEach((gd, i) => {
-      const p = lugar(L, Math.max(0, m - i * 85)); gd.oculto = md > 3600; gd.posto = { x: p.x + 20, y: p.y + (i ? 36 : -30), ang: 0 }; gd.ritmo = 2;
+      const p = tr ? { x: tr.x + tr.nx * (i ? -90 : 90), y: tr.y + tr.ny * (i ? -90 : 90) } : lugar(L, Math.max(0, m - i * 85)); gd.oculto = !tr && md > 3600; gd.posto = { x: p.x + 20, y: p.y + (i ? 36 : -30), ang: 0 }; gd.ritmo = 2;
       if (Math.hypot(gd.x - eu.x, gd.y - eu.y) > 2200 && Math.hypot(gd.posto.x - gd.x, gd.posto.y - gd.y) > 200) { gd.x = gd.posto.x; gd.y = gd.posto.y; }
     });
   }
   function passo(dt) { passoBando(dt); passoPatrulha(); }
   function boato() {   // o que se fala da estrada, sem mandar ninguém para lá
     if (E().covil > G.dia) return ['Faz dias que ninguém cobra nada na estrada do sul.', 'Alguém entrou no covil do Cascalho e saiu andando. Dizem.'];
-    const i = E().t.findIndex(t => t.f > 0.8 && t.livre <= G.dia);
+    if (E().t.some(t => t.dono === 'ferrugem') && R() < 0.6) return ['A Ferrugem fincou bandeira num pedaço da estrada do sul.', 'Não cobram nada. Só olham a sua mochila com muita calma.'];
+    const i = E().t.findIndex(t => t.dono === 'bando' && t.f > 0.8 && t.livre <= G.dia);
     return i >= 0 ? ['A estrada do sul tem dono. Quem paga leva um cordão vermelho no pulso.', 'E quem não paga volta sem mochila. Mas de noite eles enxergam pouco.'] : null;
   }
   return { comeca, passo, dia, caiu, deles, tira, bateu, boato, patrulha, bando, covil, est: () => est, onde: () => onde };

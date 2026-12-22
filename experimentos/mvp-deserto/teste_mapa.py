@@ -62,6 +62,11 @@ with sync_playwright() as p:
             pg.keyboard.press('e'); pg.wait_for_timeout(200)
         op = e('__mvp.G.menu ? __mvp.G.menu.opcoes.map(o => o.txt) : []'); pg.keyboard.press('Enter'); pg.wait_for_timeout(700)
         ok(len(op) >= 3 and e('__mvp.eu.corpo.cunhas') < 60, f'o bando cobra e deixa passar quem paga {op}')
+        r = e("""async () => { const m = __mvp, E = m.G.emb, B = i => m.M.terras.todas.filter(c => c.trecho === i && !c.oculto).map(c => c.nome).join(); m.EMB.comeca(); ir(3000, 3000); const T = m.G.emb.t; T[1].livre = 999; let dono = 0, volta = 0, d0 = m.G.dia;
+          for (let d = 0; d < 80 && !volta; d++) { m.G.dia++; m.EMB.dia(); if (!dono && T[1].dono === 'ferrugem') { dono = m.G.dia - d0; window.BF = B(1); } else if (dono && T[1].dono === 'bando') volta = m.G.dia - d0; }
+          const maximo = Math.max(...T.map(t => t.f)); T[1].dono = 'ferrugem'; T[1].ate = 9999; m.EMB.dia(); ir(P[1].x + 60, P[1].y + 60); await new Promise(r => setTimeout(r, 1500));
+          return { dono, volta, bandeira: BF, maximo, guardas: m.EMB.patrulha.filter(g => !g.oculto && Math.hypot(g.x - m.eu.x, g.y - m.eu.y) < 400).length, cobra: m.EMB.onde() }; }"""); foto('trecho')
+        ok(r['dono'] and r['volta'] and r['bandeira'] == 'bandeira_ferrugem' and r['maximo'] <= 1 and r['guardas'] == 2 and r['cobra'] != 1, f'o trecho de estrada troca de dono e de bandeira {r}')
     if tem('feras'):
         r = e("""async () => { const m = __mvp, out = {}, F = {}; for (const f of m.FERAS) if (!F[f.fera]) F[f.fera] = f;
           for (const n in F) { if (!m.ARTE.BICHOS[n]) continue; const f = F[n]; ir(f.x, f.y + 260); m.eu.furtivo = 999; for (let i = 0; i < 30 && !m.ARTE.estado().some(([a, p]) => a === n && p); i++) await new Promise(r => setTimeout(r, 100)); out[n] = m.ARTE.estado().some(([a, p]) => a === n && p); } return out; }""")
