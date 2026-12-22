@@ -4840,14 +4840,17 @@ function desenhoDe(p, q, linha) {
 function desenhaExtras(cx, corpo, q, linha, x, y, naMao, A = null, anc2 = null) {
   if (!EXTRA.img || q === 'caido' || q.startsWith('rola')) return;
   const anc = EXTRA.info.ancoras[EXTRA.info.linhas[linha]], ref = anc.parado, cur = anc2 || anc[q] || ref;
-  const poe = (nome, a) => {
+  const poe = (nome, a, mx = 0, my = 0) => {
     const c = EXTRA.col[nome];
     if (c === undefined) return;
     const d = NITIDA.extras ? 2 : 1, dx = Math.round((cur[a][0] - ref[a][0]) * d) / d, dy = Math.round((cur[a][1] - ref[a][1]) * d) / d;
-    poePeca(cx, 'extras', nome, linha, x + dx, y + dy);
+    poePeca(cx, 'extras', nome, linha, x + dx + mx, y + dy + my);
   };
   const costas = naMao ? corpo.eq.arma2 : corpo.eq.arma1;
-  if (costas) poe('costas_' + costas.id, 'cos');
+  if (costas) {   // as armas foram desenhadas por cima da mochila: sem ela, encostam no corpo
+    const junto = corpo.eq.mochila ? 0 : costas.id === 'arco' ? 17 : 9, an = linha * Math.PI / 4;
+    poe('costas_' + costas.id, 'cos', Math.round(Math.sin(an) * junto), Math.round(Math.cos(an) * junto * 0.5));
+  }
   const tr = corpo.eq.tronco && ITENS[corpo.eq.tronco.id];
   if (tr && tr.capa) poe(tr.capa, 'cos');
   if (corpo.eq.cabeca && (!A || corpo === eu.corpo)) poe(corpo.eq.cabeca.id, 'cab');
