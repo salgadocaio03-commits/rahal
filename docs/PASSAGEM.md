@@ -21,7 +21,7 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
   (14 folhas prontas, 9 na fila, uns 22 por modelar) ainda fora do jogo; o Cobrador precisa ser desenhado de novo (a fila parou no meio).
 - **Próxima: o mapa maior, APROVADO em 100000×68000 (6 vezes, 22/12/2026).** Plano em `docs/design/2026-12-22-mapa-maior.md`. Começa quando
   os personagens novos estiverem testados. Já medido numa cópia: abre em ~3 s e cada passo leva ~4 ms com 7530 objetos.
-- **Propostas esperando a resposta dele (22/12/2026):** `docs/design/2026-12-22-animais.md` (refazer os 8 e criar novos),
+- **APROVADAS em 22/12/2026 (animais: mostrar 4 amostras antes; base só depois do dinheiro):** `docs/design/2026-12-22-animais.md` (refazer os 8 e criar novos),
   `2026-12-22-rotas-e-riquezas.md` (entra com o mapa) e `2026-12-22-dinheiro-e-base.md` (preços, gastos, dívida; a base depois).
 - **Depois das Estradas:** Cânions Vermelhos (se ele aceitar separar), A Arca e
   A Torre, uma de cada vez, cada uma testada antes de publicar.

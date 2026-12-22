@@ -1,4 +1,4 @@
-# Dinheiro, comércio e base (PROPOSTA, esperando a resposta do Caio)
+# Dinheiro, comércio e base (APROVADA pelo Caio em 22/12/2026)
 
 **Pedido do Caio (22/12/2026):** dar mais funções ao dinheiro e melhorar comércio e custos, mesmo que o começo fique mais difícil e mais
 caro; e propor construção e base, não necessariamente para agora.

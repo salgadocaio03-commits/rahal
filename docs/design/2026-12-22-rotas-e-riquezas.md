@@ -1,4 +1,4 @@
-# Rotas perigosas e riquezas (PROPOSTA; entra junto com o mapa maior)
+# Rotas perigosas e riquezas (APROVADA em 22/12/2026; entra junto com o mapa maior)
 
 **Pedido do Caio (22/12/2026):** mais perigo no deserto. Rotas visadas por bandidos, para a pessoa escolher entre brigar, dar uma volta
 maior ou ir por onde tem bicho; e lugares com riquezas, minério e coisas boas de vender em outro lugar. Desenho: `amostras/rotas_e_riquezas.png`.
