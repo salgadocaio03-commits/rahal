@@ -428,7 +428,8 @@ export function novaLoja(nome, ids, especial = false, ilegal = false, chave = ''
   for (const id of ids) guarda(g, id, ITENS[id].max ? Math.min(ITENS[id].max, 3 + (Math.random() * 8 | 0)) : 1);
   if (especial) {   // uma ou duas peças melhores por dia, mais caras
     const armas = ids.filter(id => ITENS[id].tipo === 'arma');
-    for (let k = 0; k < 2; k++) { const it = sorteia(armas[Math.random() * armas.length | 0], 2); if (it.rar) guardaIt(g, it); }
+    // tem dia que não chega arma nenhuma: aí não há peça melhor para sortear
+    if (armas.length) for (let k = 0; k < 2; k++) { const it = sorteia(armas[Math.random() * armas.length | 0], 2); if (it.rar) guardaIt(g, it); }
   }
   return { nome, grade: g, cunhas: CAIXA[nome] || 150, ilegal, chave };
 }

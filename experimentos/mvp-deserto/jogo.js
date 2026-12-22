@@ -5,7 +5,7 @@
 // zoom em níveis inteiros, dia e noite, fome, sede e sono, bandidos, moradores, tarefas e saves.
 // Controle de Xbox, teclado e mouse. Nenhum número na tela durante o jogo (só nos menus e no fps, F3).
 import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=54';
-import { ligaSom, som as somBase, ambiente, musica, lado, estadoMusica, agua as somAgua } from './som.js?v=54';
+import { volumes, ligaSom, som as somBase, ambiente, musica, lado, estadoMusica, agua as somAgua } from './som.js?v=54';
 import { MW, MH, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO, estica, K, TUNEL, dentroTunel, CASAS, casaEm, MURALHA, noBranco, naFenda, fendaN, fendaS, BRANCO } from './mundo.js?v=54';
 import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, ICONE_P, novoCorpo, novoPreso, trocaMochila, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, frioDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt, fioDe, LUGAR_DA_LOJA, fatorDe } from './itens.js?v=54';
 import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=54';
@@ -533,6 +533,11 @@ const naTela = c => c.x > cam.x - 200 && c.x < cam.x + VW + 200 && c.y > cam.y -
 for (let i = 0; i < 50; i++) G.areiaVento.push({ x: R() * 2000, y: R() * 1200, v: entre(90, 190), c: entre(6, 16) });
 const OPC = Object.assign({ calor: true, tremor: true, vibrar: true, fps: false, musica: true, sombras: true, minimapa: true }, JSON.parse(localStorage.getItem('rahal-mvp-opcoes') || '{}'));
 const guardaOpc = () => localStorage.setItem('rahal-mvp-opcoes', JSON.stringify(OPC));
+// volume em degraus com nome (sem número na tela); música desligada continua sendo OPC.musica = false, como já era guardado
+const NIVEL = [['desligado', 0], ['baixo', 0.3], ['médio', 0.6], ['alto', 1]];
+const nivelDe = v => (NIVEL[v] ? v : 3);
+const poeVolumes = () => { const s = NIVEL[nivelDe(OPC.volSons)][1]; volumes({ musica: 0.8 * NIVEL[nivelDe(OPC.volMusica) || 3][1], efeitos: s, ambiente: s }); };
+poeVolumes();
 $('fps').classList.toggle('on', OPC.fps);
 
 // o estoque muda um pouco a cada dia: nem tudo aparece sempre, e o que você levou por último demora uns dias para voltar
@@ -3734,13 +3739,19 @@ function abreOpcoes(sel = 0, volta = () => abrePausa(6)) {
     if (G.modo === 'inicio') musica('menu', OPC.musica);
     abreOpcoes(G.menu.sel, volta);
   } });
+  const volume = (nome, le, poe, desc) => ({ txt: nome, info: NIVEL[le()][0], desc, manter: true, f: () => {
+    poe((le() + 3) % 4); guardaOpc(); poeVolumes();
+    if (G.modo === 'inicio') musica('menu', OPC.musica);
+    abreOpcoes(G.menu.sel, volta);
+  } });
   abreMenu({ titulo: 'Opções', sel, pausa: true, opcoes: [
     liga('calor', 'Ar tremendo de calor', 'Perto do meio-dia, o longe ondula. Desligue se incomodar.'),
     liga('tremor', 'Tela tremendo', 'A tela treme quando você leva um golpe ou quando o chão estremece.'),
     liga('vibrar', 'Vibração do controle', 'O controle vibra nos golpes e no tremor da areia.'),
     liga('sombras', 'Sombras do sol', 'Cada coisa deita uma sombra que gira com o sol: comprida de manhã e de tarde, curta ao meio-dia. Desligue se o jogo pesar.'),
     liga('minimapa', 'Minimapa', 'Um mapa redondo no canto de baixo à esquerda, com o que você já viu, os lugares e a seta de para onde está olhando.'),
-    liga('musica', 'Música', 'Alaúde, flauta e tambor, compostos na hora. O vento e os passos continuam.'),
+    volume('Música', () => (OPC.musica ? nivelDe(OPC.volMusica) || 3 : 0), v => { OPC.musica = v > 0; if (v) OPC.volMusica = v; }, 'Alaúde, flauta e tambor, compostos na hora. Alto, médio, baixo ou desligado.'),
+    volume('Sons', () => nivelDe(OPC.volSons), v => { OPC.volSons = v; }, 'Golpes, passos, vento, bichos e fogueira. Alto, médio, baixo ou desligado.'),
     liga('fps', 'Contador de fps', 'Mostra no canto quantos quadros por segundo o jogo está desenhando.'),
     { txt: 'Voltar', f: volta },
   ], aoVoltar: volta });

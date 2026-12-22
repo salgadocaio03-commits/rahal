@@ -1204,8 +1204,18 @@ function dentroDaRocha(C, poe, coisas) {
   }
 }
 
+// o que está em volta de cada um: a lista curta só é refeita quando a pessoa anda um pouco, quando algo novo aparece no mapa ou de vez em quando
+const EM_VOLTA = new WeakMap();
+function emVolta(p, coisas) {
+  let v = EM_VOLTA.get(p);
+  if (!v || v.de !== coisas || v.n !== coisas.length || ++v.usos > 40 || Math.abs(p.x - v.x) > 90 || Math.abs(p.y - v.y) > 90) {
+    v = { de: coisas, n: coisas.length, usos: 0, x: p.x, y: p.y, l: coisas.filter(c => !c.chao && c.tipo === 'peca' && Math.abs(c.x - p.x) <= 420 && Math.abs(c.y - p.y) <= 320) };
+    EM_VOLTA.set(p, v);
+  }
+  return v.l;
+}
 export function empurra(p, coisas, gente, R = 16) {
-  for (const c of coisas) {
+  for (const c of emVolta(p, coisas)) {
     if (c.chao || c.tipo !== 'peca' || Math.abs(c.x - p.x) > 320 || Math.abs(c.y - p.y) > 220) continue;
     if (c.caixas) {
       for (const [bx, by, bw, bh] of c.caixas) {

@@ -179,6 +179,10 @@ with sync_playwright() as p:
     ok('não compra' in fala_ate_menu(), 'odiado pela Guilda: a Odete não vende'); fecha()
     e("__mvp.G.rep.guilda = 0")
 
+    # dia sem arma nenhuma na loja de armas: o jogo não pode quebrar ao amanhecer
+    r = e("""() => { const m = __mvp, v = {}; let n = 0; for (const k in m.LOJAS) { v[k] = m.LOJAS[k].vende; m.LOJAS[k].vende = v[k].filter(i => m.ITENS[i].tipo !== 'arma'); }
+      try { for (let i = 0; i < 20; i++) { m.abasteceLojas(); n++; } } catch (x) { n = String(x); } for (const k in v) m.LOJAS[k].vende = v[k]; m.abasteceLojas(true); return n; }""")
+    ok(r == 20, f'loja de armas sem nenhuma arma no dia não quebra o jogo {r}')
     # a bolsa espalhada se arruma sozinha antes de dizer que não cabe (revisão geral)
     r = e("""() => { const m = __mvp, it = id => m.novoItem(id), g = { ...m.eu.corpo.grade, gw: 4, gh: 2 };
       g.l = [{ it: it('pao'), x: 1, y: 0 }, { it: it('trapos'), x: 2, y: 1 }]; const a = m.guarda(g, 'ferramentas', 1);

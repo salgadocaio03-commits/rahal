@@ -342,7 +342,7 @@ with sync_playwright() as p:
     ok(e("__mvp.bandidos.filter(b=>!b.sub&&!b.oculto&&!b.cacado&&b.grupo!=='patrulha'&&b.grupo!=='escolta').every(b=>b.caido)"), 'dá para derrubar os quatro bandidos, o Brasa também')
     ok(e("__mvp.bandidos[3].furia"), 'na metade da vida o Brasa se enfurece (maça em fogo)')
     ok(e("__mvp.G.lendas.brasaViva") == None, 'a lendária do Brasa ainda não saiu')
-    e("__mvp.bandidos.slice(0,3).forEach((b,i)=>{b.x=__mvp.bandidos[3].casa.x+700+i*80; b.y=__mvp.bandidos[3].casa.y+300}); __mvp.bandidos[3].x=__mvp.bandidos[3].casa.x; __mvp.bandidos[3].y=__mvp.bandidos[3].casa.y")   # os outros caídos longe, para revistar só o Brasa
+    e("__mvp.bandidos.slice(0,3).forEach((b,i)=>{b.x=__mvp.bandidos[3].casa.x+700+i*80; b.y=__mvp.bandidos[3].casa.y+300}); __mvp.bandidos.forEach((b,i)=>{ if(i>4 && b.caido && Math.hypot(b.x-__mvp.bandidos[3].casa.x, b.y-__mvp.bandidos[3].casa.y)<900) b.y+=1500; }); __mvp.bandidos[3].x=__mvp.bandidos[3].casa.x; __mvp.bandidos[3].y=__mvp.bandidos[3].casa.y")   # os outros caídos longe, para revistar só o Brasa
     bb = e("[__mvp.bandidos[3].x, __mvp.bandidos[3].y]")
     vai(bb[0] + 20, bb[1] + 50); e("__mvp.G.parada = 0; __mvp.G.lento = 0"); esp(300)
     ok(dica().startswith('Revistar'), 'perto do caído aparece "Revistar"')
