@@ -11,7 +11,7 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
 - **Sal Branco (v53): publicado em 21/12/2026, com o sim do Caio.** Plano em
   `docs/design/2026-12-21-sal-branco.md`, teste em `teste_sal.py`.
 - **Regra nova do Caio:** o jogo é sandbox; missões só sutis, nunca definindo o jogo.
-- **No ar: carimbo `?v=56`.** Na v53: Teste completo com FALHAS: 0 no computador e no site.
+- **No ar: carimbo `?v=57`.** Na v53: Teste completo com FALHAS: 0 no computador e no site.
 - **Estradas (v54, save v10): no ar.** Plano em
   `docs/design/2026-12-22-estradas.md`. Código em `estradas.js`, teste em `teste_estradas.py`.
 - **Revisão geral (22/12/2026, pedido do Caio: tudo pronto antes de avançar).** No ar (v54) desde 22/12/2026. Feito: menus com altura fixa, Treino cabendo na tela, nomes
@@ -21,7 +21,7 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
   (14 folhas prontas, 9 na fila, uns 22 por modelar) ainda fora do jogo; o Cobrador precisa ser desenhado de novo (a fila parou no meio).
 - **v55 no ar (22/12/2026, com o sim do Caio):** personagens únicos, protagonistas, 8 animais refeitos, o mundo que muda.
 - **O mapa maior (v56, save v12): no ar desde 22/12/2026, com o sim do Caio.** Plano em `docs/design/2026-12-22-mapa-maior.md`.
-- **O dinheiro (v57, save v13): construído; publicar só com o sim do Caio.** Plano em `2026-12-22-dinheiro-e-base.md`, código em
+- **O dinheiro (v57, save v13): no ar desde 22/12/2026, com o sim do Caio.** Plano em `2026-12-22-dinheiro-e-base.md`, código em
   `dinheiro.js`, teste em `teste_dinheiro.py`. Ficou de fora: escolta paga da Guilda, passe da Arca (o portão ainda não abre) e a
   base, que é só proposta. Depois: base e a parte grande das regiões (Cinzas, Arca, Torre, Verde), uma por entrega.
 - **Três análises pedidas pelo Caio em 22/12/2026, ESPERANDO A ESCOLHA DELE** (nada disso está no jogo), em `docs/analise/`:
