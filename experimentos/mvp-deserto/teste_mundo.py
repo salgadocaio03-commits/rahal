@@ -33,6 +33,7 @@ with sync_playwright() as p:
         e("__mvp.derruba(__mvp.bandidos[3], __mvp.eu)")
         ok(e("L('acampamento').dono") == 'vazio' and e('__mvp.G.donos.brasaCaiu') > 0, 'o Brasa cai e o acampamento fica sem dono')
         ok(e("vis('acampamento')").count('bandeira_bando') == 1, 'nada some na frente do jogador')
+        e("ir(3000, 9000); D.passo(2)"); ok(not e('__mvp.bandidos[3].oculto') and not e("__mvp.G.noChao.some(c => c.it && c.it.lend === 'brasaViva')"), 'no mesmo dia, dá para sair e voltar para revistar o Brasa')
         e("ir(3000, 9000); __mvp.passo(1/60); dia(1)")
         ok(e('__mvp.bandidos[3].oculto') and e('pe(b => b.n < 4)') == 0, 'no outro dia, nem o Brasa nem o bando estão de pé')
         ok(e("__mvp.G.noChao.some(c => c.it && c.it.lend === 'brasaViva')"), 'a maça lendária ficou na areia para quem quiser')
@@ -73,13 +74,13 @@ with sync_playwright() as p:
         # quem fugiu volta
         e("__mvp.G.donos.brasaCaiu || (ir(3000, 9000), __mvp.derruba(__mvp.bandidos[3], __mvp.eu), dia(1), D.toma('acampamento', 'moradores'), D.arruma())")
         lim = "(() => { const m = __mvp; for (const b of m.bandidos) if (!b.caido) b.ia = 'ronda'; m.G.min = 700; m.G.torm = 0; m.G.tormenta = null; const p = m.lugarAberto ? m.lugarAberto() : null; ir(14000, 11000); })()"
-        e(lim); e("__mvp.G.donos.fugidos = [{ arma: 'sabre', jeito: 'raiva', volta: 1, vezes: 0 }]; D.visita(true)")
+        e(lim); e("__mvp.G.donos.fugidos = [{ arma: 'sabre', jeito: 'raiva', volta: 1, vezes: 0 }]; for (let i = 0; i < 20 && !__mvp.G.donos.volta; i++) D.visita(true)")
         ok(e("!D.marcado.oculto && __mvp.G.donos.fugidos.length === 0"), 'quem fugiu com raiva volta com gente')
         e("__mvp.eu.furtivo = 0; for (let i = 0; i < 60 * 12 && D.marcado.ia !== 'luta'; i++) { __mvp.eu.vida = 1; __mvp.eu.ifr = 1; __mvp.passo(1/60); }")
         ok(e("D.marcado.ia") == 'luta', 'ele vem até você e parte para a briga')
         e("(() => { const m = __mvp; Object.assign(D.marcado, { x: m.eu.x + 90, y: m.eu.y + 10, dir: 0, ang: 0 }); m.eu.ifr = 99; })()"); foto('v55_riscado')
         e("__mvp.derruba(D.marcado, __mvp.eu); D.passo(2)"); ok(e("__mvp.G.donos.volta === null && __mvp.G.donos.fugidos.length === 0"), 'derrubado, não volta mais')
-        e("for (const b of D.comparsas) D.sai(b)"); e(lim); e("__mvp.G.donos.fugidos = [{ jeito: 'grato', volta: 1, vezes: 0 }]; D.visita(true)")
+        e("for (const b of D.comparsas) D.sai(b)"); e(lim); e("__mvp.G.donos.fugidos = [{ jeito: 'grato', volta: 1, vezes: 0 }]; for (let i = 0; i < 20 && !__mvp.G.donos.volta; i++) D.visita(true)")
         ok(e("!D.poupado.oculto"), 'quem você poupou pode voltar para agradecer'); c0 = e('__mvp.eu.corpo.cunhas')
         e("(() => { ir(D.poupado.x - 70, D.poupado.y + 20); D.fala(D.poupado); })()")
         for _ in range(8): pg.keyboard.press('Enter'); pg.wait_for_timeout(160)

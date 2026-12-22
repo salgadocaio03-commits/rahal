@@ -59,6 +59,7 @@ export function criaDonos(C) {
     // o Riscado só existe durante a visita dele: ao carregar, ela recomeça outra hora
     if (G.donos.volta) { if (!G.donos.volta.deu) G.donos.fugidos.unshift({ ...G.donos.volta, volta: G.dia + 1 }); G.donos.volta = null; }
     for (const b of [marcado, ...comparsas]) sai(b);
+    for (const b of bandidos) b.caiuDia = 0;
     arruma(true);
   }
 
@@ -95,7 +96,7 @@ export function criaDonos(C) {
       if (!minha(b) || b === marcado || comparsas.includes(b) || b.ia === 'luta') continue;
       const k = b.n < 4 || b === herdeiro ? 'acampamento' : b.papel === 'piquete' ? 'encruzilhada' : 'tuneis';
       if (!vale(k)) continue;
-      if (fica(b)) { if (!b.oculto) sai(b); }
+      if (fica(b)) { if (!b.oculto && !(b.caido && (b === brasa ? D().brasaCaiu : b.caiuDia) === G.dia)) sai(b); }   // quem caiu hoje ainda está lá: dá para voltar e revistar
       else if (b.oculto) {   // chegou gente nova
         if (b === herdeiro) { vesteHerdeiro(); poe(b, A.x + 10, A.y - 10); }
         else if (b.papel === 'piquete') poe(b, E.x + (piquete.indexOf(b) ? 170 : -170), E.y + 90);
@@ -157,7 +158,7 @@ export function criaDonos(C) {
 
   // ---------- o que acontece na hora ----------
   function caiu(o, por) {
-    o.fugiu = 0;
+    o.fugiu = 0; o.caiuDia = G.dia;
     if (o === brasa) { D().brasaCaiu = G.dia; toma('acampamento', 'vazio'); for (const b of doBrasa) if (!b.caido) { b.ia = 'foge'; b.fugiu = G.dia; b.casa = { x: b.casa.x + 900, y: b.casa.y + 500 }; } }
     else if (o === herdeiro && L('acampamento').dono === 'bando') toma('acampamento', 'vazio');
     else if (o.papel === 'piquete' && piquete.every(b => b.caido)) toma('encruzilhada', 'vazio');

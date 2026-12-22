@@ -380,6 +380,8 @@ with sync_playwright() as p:
     fecha_tudo()
 
     # ---------- raridade, efeitos, pelas costas, lendária escondida ----------
+    # v55: o Brasa caiu de vez. Para os testes de luta daqui em diante, o bando dele volta ao acampamento (o mundo que muda fica em teste_mundo.py)
+    e("(()=>{const D=__mvp.G.donos; D.l.acampamento.dono='brasa'; D.brasaCaiu=0; __mvp.bandidos.slice(0,4).forEach(b=>{b.oculto=false; b.casa=b.casa0||b.casa;});})()")
     it = e("(()=>{const it=__mvp.novoItem('sabre',1,{rar:2,ef:'gelo'}); return [__mvp.nomeIt(it)]})()")[0]
     ok(it == 'Sabre gelado', 'arma rara com efeito ganha nome próprio (%s)' % it)
     raros = e("(()=>{let n=0; for(let i=0;i<400;i++){ if(__mvp.sorteia('espada',1).rar) n++ } return n})()")
