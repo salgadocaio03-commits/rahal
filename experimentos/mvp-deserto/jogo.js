@@ -4925,7 +4925,7 @@ function desenhaExtras(cx, corpo, q, linha, x, y, naMao, A = null, anc2 = null) 
   };
   const costas = naMao ? corpo.eq.arma2 : corpo.eq.arma1;
   if (costas) {   // as armas foram desenhadas por cima da mochila: sem ela, encostam no corpo
-    const junto = corpo.eq.mochila ? 0 : costas.id === 'arco' ? 17 : 9, an = linha * Math.PI / 4;
+    const junto = corpo.eq.mochila && (!A || corpo === eu.corpo) ? 0 : costas.id === 'arco' ? 17 : 9, an = linha * Math.PI / 4;
     poe('costas_' + costas.id, 'cos', Math.round(Math.sin(an) * junto), Math.round(Math.cos(an) * junto * 0.5));
   }
   const tr = corpo.eq.tronco && ITENS[corpo.eq.tronco.id];
