@@ -11,6 +11,7 @@ import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, ICONE_P, novoCorpo, novoPres
 import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=55';
 import { criaEstradas, LUTADORES } from './estradas.js?v=55';
 import { criaDonos, LUTA_DONOS } from './donos.js?v=55';
+import * as ARTE from './arte.js?v=55';
 import * as SAVE from './salvar.js?v=55';
 import { PAGINAS, PAGINA, imagemDe, estiloImagem, ABERTURA, urlRetrato, urlSimbolo } from './historia.js?v=55';
 // as letras precisam estar prontas antes de desenhar texto no canvas (balões e mapa)
@@ -321,7 +322,9 @@ const zoomMax = () => Math.max(1, Math.min(4, Math.floor(Math.min(innerWidth / 4
 function ajusta() {
   TELA.esc = clamp(TELA.zoom, 1, zoomMax());
   VW = Math.floor(innerWidth / TELA.esc); VH = Math.floor(innerHeight / TELA.esc);
-  cv.width = VW; cv.height = VH;
+  // cada pixel do mundo vira DENS pixels da tela: o cenário fica igual, e a gente com o dobro dos pixels aparece inteira
+  TELA.dens = TELA.esc === 3 ? 3 : TELA.esc > 1 ? 2 : 1;
+  cv.width = VW * TELA.dens; cv.height = VH * TELA.dens; g.setTransform(TELA.dens, 0, 0, TELA.dens, 0, 0);
   cv.style.width = VW * TELA.esc + 'px'; cv.style.height = VH * TELA.esc + 'px';
   $('palco').style.width = innerWidth + 'px'; $('palco').style.height = innerHeight + 'px';
   noite.width = Math.ceil(VW / 4); noite.height = Math.ceil(VH / 4);
@@ -429,6 +432,8 @@ const cidadaos = [
   cid('oru', 'Filho do Sal', 'escamado', 36900, 8640, { fendas: true, rotina: [[36900, 8640], [36600, 8720], [37150, 8600], [36450, 8570]], prox: 0, espera: 12, roupa: { camisa: ['#3a6a8a', 1], pele: ['#8a7e5e', 1], escamas: ['#6a6046', 1] } }),
   ...[estica(7900 - 170, 3380), estica(7900 + 170, 3380)].map(([x, y], i) => cid('guardaPF', 'Guarda do Ponto Final', 'andarilho', x, y, { n: i, roupa: { camisa: ['#3e5a6e', 1], camo1: ['#3a3e40', 1], camo2: ['#464a4c', 1], camo3: ['#2c3032', 1], camo4: ['#383c3e', 1], cabelo: ['#1e1612', 1] }, corpo: (() => { const c = chapeu('capacete'); c.eq.arma1 = novoItem('espada'); return c; })(), guarda: true, vidaMax: 2.4, equilMax: 1.6, equil: 1.6 })),
 ];
+for (const c of cidadaos) if (ARTE.COM_ARTE.has(c.id)) c.arte = c.id;
+zuleica.arte = 'zuleica'; celeste.arte = 'celeste'; armeiro.arte = 'ruco';
 const cidadao = id => cidadaos.find(c => c.id === id);
 // v45: lojas e bar por dentro. Quem atende fica atrás do balcão; no bar, a Tonha, a Lua e os mercenários ficam lá dentro,
 // e os fregueses de sempre continuam nas mesas de fora.
@@ -2075,6 +2080,7 @@ cidadaos.push(...viajantes); gente.push(...viajantes);
 // v49: a Odete, do armazém da Guilda das Caravanas (vende os bichos de carga e o que uma caravana precisa)
 const odete = cid('odete', 'Odete da Guilda', 'zuleica', LUGAR.guilda.x + 160, LUGAR.guilda.y - 170, { alcance: 150, loja: 'guilda',
   roupa: { camisa: ['#2e4a6e', 1], cabelo: ['#2a1a12', 1], camo1: ['#5a4a36', 1], camo2: ['#685642', 1], camo3: ['#463a2a', 1], camo4: ['#544634', 1] }, corpo: chapeu('chapeu') });
+odete.arte = 'odete'; joca.arte = 'joca';
 cidadaos.push(odete); gente.push(odete);
 // v54: as Estradas (as três caravanas da Guilda, os destroços e as patrulhas) moram em estradas.js
 const EST = criaEstradas({ G, eu, bandidos, cidadaos, gente, dist, som, aviso, balao, mudaFama, abreFala, escolhas, R, entre, chapeu, cid, fera, sorteia, anda, move, angDe, dirDe, naTela, agoraMin: () => G.dia * 1440 + G.min, agoraDia, trilhaAte, largaChao, dormir, raca, boato: () => boato(),
@@ -4859,9 +4865,9 @@ function solAgora() {
   const ph = Math.PI * (h - 6) / 12, e = Math.sin(ph), L = clamp(0.42 / Math.max(e, 0.12), 0.35, 2.6);
   return { sx: -Math.cos(ph) * L, sy: -0.3 * L, a: 0.34 * clamp((e - 0.04) * 5, 0, 1) };
 }
-function sombraLonga(S, img, sx, sy, w, h, x, y, ox, oy, f = 1) {   // f encurta: casa vista de cima tem telhado, não só altura
+function sombraLonga(S, img, sx, sy, w, h, x, y, ox, oy, f = 1, d = 1) {   // f encurta: casa vista de cima tem telhado, não só altura
   g.save(); g.globalAlpha = S.a; g.translate(Math.round(x), Math.round(y)); g.transform(1, 0, -S.sx * f, -S.sy * f, 0, 0);
-  g.drawImage(silhueta(img, sx, sy, w, h), -ox, -oy); g.restore();
+  g.drawImage(silhueta(img, sx, sy, w, h), -ox, -oy, w / d, h / d); g.restore();
 }
 // a largura do pé de uma peça (só o que encosta no chão), para a sombra de contato não passar do tamanho dela
 const PE_PECA = new WeakMap();
@@ -4894,9 +4900,9 @@ function gradesDaJaula(j = M.jaula) {   // posições medidas na imagem da jaula
   }
 }
 // o que vai na cabeça e a arma guardada nas costas: um desenho por direção, que acompanha a cabeça e o tronco
-function desenhaExtras(cx, corpo, q, linha, x, y, naMao) {
+function desenhaExtras(cx, corpo, q, linha, x, y, naMao, A = null) {
   if (!EXTRA.img || q === 'caido' || q.startsWith('rola')) return;
-  const anc = EXTRA.info.ancoras[EXTRA.info.linhas[linha]], ref = anc.parado, cur = anc[q] || ref;
+  const anc = EXTRA.info.ancoras[EXTRA.info.linhas[linha]], ref = anc.parado, cur = A ? ARTE.ancora(A, q, linha) : anc[q] || ref;
   const poe = (nome, a) => {
     const c = EXTRA.col[nome];
     if (c === undefined) return;
@@ -4907,7 +4913,15 @@ function desenhaExtras(cx, corpo, q, linha, x, y, naMao) {
   if (costas) poe('costas_' + costas.id, 'cos');
   const tr = corpo.eq.tronco && ITENS[corpo.eq.tronco.id];
   if (tr && tr.capa) poe(tr.capa, 'cos');
-  if (corpo.eq.cabeca) poe(corpo.eq.cabeca.id, 'cab');
+  if (corpo.eq.cabeca && !A) poe(corpo.eq.cabeca.id, 'cab');
+}
+// a folha própria de quem tem uma (null: usa a comum da raça)
+const arteDe = p => p.arte && OPC.arteNova !== false ? ARTE.pede(p.arte, performance.now() / 1000) : null;
+let ARTE_T = 0;
+function preparaArte() {   // uma vez por segundo: chama as folhas de quem está chegando perto e solta as que ficaram para trás
+  const t = performance.now() / 1000; if (t - ARTE_T < 1) return; ARTE_T = t;
+  for (const p of gente) if (p.arte && !p.oculto && !!p.sub === !!eu.sub && Math.abs(p.x - eu.x) < 1700 && Math.abs(p.y - eu.y) < 1300) ARTE.pede(p.arte, t);
+  ARTE.solta(t);
 }
 function desenhaPessoa(p) {
   if (p.oculto) return;
@@ -4915,12 +4929,13 @@ function desenhaPessoa(p) {
     const F = FOLHA[p.folha], qd0 = quadroComRoupa(p.folha, p.roupa || (p.corpo ? trocasDaRoupa(p.corpo, p === eu) : {}), F.col.caido, 0);
     g.save(); g.translate(Math.round(eu.x), Math.round(eu.y) - 118 + (eu.anda ? Math.round(Math.sin(eu.ph * Math.PI / 2)) : 0));
     g.rotate((eu.dir >= 4 ? -1 : 1) * Math.PI / 2); g.scale(0.8, 0.8);   // atravessado nos ombros, cabeça para trás
-    g.drawImage(qd0.img, qd0.x, qd0.y, F.fw, F.fh, -81, -107, F.fw, F.fh);
+    const A = arteDe(p), k = A && ARTE.quadro(A, 'caido', 0);
+    if (k) ARTE.desenha(g, A, k, F.ox - 81, F.oy - 107); else g.drawImage(qd0.img, qd0.x, qd0.y, F.fw, F.fh, -81, -107, F.fw, F.fh);
     g.restore();
     return;
   }
   const F = FOLHA[p.folha], q = quadroDe(p), col = F.col[q] ?? 0;
-  const linha = p.caido ? 0 : p.dir, roupa = p.roupa || (p.corpo ? trocasDaRoupa(p.corpo, p === eu) : {}), { img, x: qx, y: qy } = quadroComRoupa(p.folha, roupa, col, linha);
+  const linha = p.caido ? 0 : p.dir, roupa = p.roupa || (p.corpo ? trocasDaRoupa(p.corpo, p === eu) : {}), A0 = arteDe(p), kA = A0 && ARTE.quadro(A0, q, linha), A = kA ? A0 : null, { img, x: qx, y: qy } = A ? {} : quadroComRoupa(p.folha, roupa, col, linha);
   sombra(p.x, p.y - 1, p.caido ? 40 : 22, 7);
   if (p.estado === 'rola' && p.ifr > 0) {
     p.ecos = p.ecos || [];
@@ -4935,7 +4950,10 @@ function desenhaPessoa(p) {
   // parado, respira: o tronco sobe um pixel devagar e as pernas ficam no chão
   const respira = q === 'parado' && p.estado === 'livre' && !p.caido && Math.sin(G.t * 2.1 + p.x * 0.013) > 0.35 ? 1 : 0;
   const afunda = p.anda && p.manca ? p.manca : 0;
-  if (afunda) {   // mancando: as pernas no lugar, o tronco desce um pouco
+  if (A) {
+    if (TELA.dens === 1) { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; }   // no zoom mais longe ela encolhe: média dos pixels, sem chuvisco
+    ARTE.desenha(g, A, kA, x, y, afunda || -respira); g.imageSmoothingEnabled = false;
+  } else if (afunda) {   // mancando: as pernas no lugar, o tronco desce um pouco
     const cint = F.oy - 74;
     g.drawImage(img, qx, qy + cint, F.fw, F.fh - cint, x - F.ox, y - F.oy + cint, F.fw, F.fh - cint);
     g.drawImage(img, qx, qy, F.fw, cint + afunda, x - F.ox, y - F.oy + afunda, F.fw, cint + afunda);
@@ -4945,9 +4963,10 @@ function desenhaPessoa(p) {
     g.drawImage(img, qx, qy, F.fw, cint, x - F.ox, y - F.oy - 1, F.fw, cint);
   } else g.drawImage(img, qx, qy, F.fw, F.fh, x - F.ox, y - F.oy, F.fw, F.fh);
   const id = p.estado === 'minera' ? 'picareta' : p.corpo && armaId(p.corpo), AI = id && ARMA_IMG[id], naMao = AI && AI.col[q] !== undefined && !p.caido;
-  if (naMao) g.drawImage(AI.img, AI.col[q] * AI.fw, linha * AI.fh, AI.fw, AI.fh, x - AI.ox, y - AI.oy + afunda, AI.fw, AI.fh);
-  if (p.corpo) desenhaExtras(g, p.corpo, q, linha, x, y - respira + afunda, naMao);
-  if (p.cicatriz && !p.caido) riscoNoRosto(p, q, linha, x, y - respira + afunda, F);
+  const mao = A ? ARTE.ancora(A, q, linha).mao : [0, 0];
+  if (naMao) g.drawImage(AI.img, AI.col[q] * AI.fw, linha * AI.fh, AI.fw, AI.fh, x - AI.ox + mao[0], y - AI.oy + afunda + mao[1], AI.fw, AI.fh);
+  if (p.corpo) desenhaExtras(g, p.corpo, q, linha, x, y - respira + afunda, naMao, A);
+  if (!A && p.cicatriz && !p.caido) riscoNoRosto(p, q, linha, x, y - respira + afunda, F);
   g.globalAlpha = 1; g.filter = 'none';
   if (p.viu > 0) {
     const yy = Math.round(p.y) - 190 - Math.round(Math.sin(G.t * 20) * 2);
@@ -5004,6 +5023,7 @@ function desenhaChao(ox, oy) {
   }
 }
 function desenha() {
+  preparaArte();
   if (G.modo === 'inicio') {   // no título, a câmera passeia devagar pelo deserto
     const t = performance.now() / 1000;
     cam.x = clamp(LUGAR.poco.x + 600 + Math.sin(t * 0.021) * 900 - VW / 2, 0, MW - VW); cam.y = clamp(LUGAR.poco.y + Math.sin(t * 0.013 + 1) * 700 - VH / 2, 0, MH - VH);
@@ -5038,6 +5058,8 @@ function desenha() {
     for (const c of M.coisas) if (c.tipo === 'peca' && !c.chao && !c.oculto && visivel(c) && c.img) sombraLonga(S, c.img, 0, 0, c.img.width, c.img.height, c.x, c.y, c.ox, c.oy, Math.min(1, 220 / Math.max(1, c.oy)));
     for (const p of gente) if (!p.oculto && !p.carregado && visivel(p)) {
       const F = FOLHA[p.folha], q = quadroDe(p), col = F.col[q] ?? 0, linha = p.caido ? 0 : p.dir;
+      const A = arteDe(p), k = A && ARTE.quadro(A, q, linha);
+      if (k) { sombraLonga(S, A.img, k[0], k[1], k[2], k[3], p.x, p.y, (A.ox - k[4]) / A.d, (A.oy - k[5]) / A.d, 1, A.d); continue; }
       sombraLonga(S, F.img, col * F.fw, linha * F.fh, F.fw, F.fh, p.x, p.y, F.ox, F.oy);
     }
   }
@@ -5412,5 +5434,5 @@ function laco(agora) {
 novoJogo();
 telaInicio();
 requestAnimationFrame(laco);
-window.__mvp = { QUADROS, CACHE_FOLHA, comecaFala: abreFala, armaNoCorpo, EST, DON, boato, amanhecer, derruba, levanta, gente, novoContrato, fechaFala, fechaMenu, mudaZoom, passo, patrulhaF, amistoso, protegido, passaTempo, falaCidadao, falaViajante, recebe, dadosSave, confia, confiado, falaFendas, falaJarro, usaNascente, paraBomba, dormePouso, usaCorda, fatorDe, noBranco, naFenda, BRANCO, abasteceLojas, LOJAS, NU_R, ondeCamada, falaCarga, CARGAS, CARGA, compraCarga, falaGuilda, revistaNave, consertaCasco, odete, RACAS, LUAS, brilhoLua, duasCheias, noiteBrava, luar, passoMiragem, tocas, trilhaAte, trilhasDoDia, cenaDeBriga, VIAGEM, viajantes, comecaViagem, fimDaViagem, forcaTormenta, tempestadeDoDia, abrigado, areiaMexe, semeiaAchados, abreAchado, poeAchado, lugarAberto, ACH, abreOrdens, ordensDe, daOrdem, mochilaDoJoca, arrumaJoca, TATICAS, merc, passoAmigo, pesoAlvo, armaPraTatica, deixaCarcaca, idadeC, cheira, carcacaPerto, FERA, agoraDia, assalta, passoCao, estadoCao, caoRitmo, estica, MURALHA, MW, MH, NU, clima, trocasDaRoupa, folhaComRoupa, BAR, CASAS, casaEm, ondeNoMapa, entraCasa, saiCasa, dentroTunel, aprende, comecaAbertura, ABERTURA, MIGRA: SAVE.MIGRA, FERAS, CAO, ferasBravas, voltamFeras, aplicaSave, acendeFogueira, passoFogueiras, cen, cidadaos, falaCidadao, boato, eu, G, M, bandidos, zuleica, celeste, armeiro, guardas, cam, LUGAR, SAVE, dadosSave, passaTempo, usaItem, abreLoja, abrePausa, pertoDe, escuridao,
+window.__mvp = { QUADROS, CACHE_FOLHA, comecaFala: abreFala, armaNoCorpo, EST, DON, ARTE, OPC, TELA, boato, amanhecer, derruba, levanta, gente, novoContrato, fechaFala, fechaMenu, mudaZoom, passo, patrulhaF, amistoso, protegido, passaTempo, falaCidadao, falaViajante, recebe, dadosSave, confia, confiado, falaFendas, falaJarro, usaNascente, paraBomba, dormePouso, usaCorda, fatorDe, noBranco, naFenda, BRANCO, abasteceLojas, LOJAS, NU_R, ondeCamada, falaCarga, CARGAS, CARGA, compraCarga, falaGuilda, revistaNave, consertaCasco, odete, RACAS, LUAS, brilhoLua, duasCheias, noiteBrava, luar, passoMiragem, tocas, trilhaAte, trilhasDoDia, cenaDeBriga, VIAGEM, viajantes, comecaViagem, fimDaViagem, forcaTormenta, tempestadeDoDia, abrigado, areiaMexe, semeiaAchados, abreAchado, poeAchado, lugarAberto, ACH, abreOrdens, ordensDe, daOrdem, mochilaDoJoca, arrumaJoca, TATICAS, merc, passoAmigo, pesoAlvo, armaPraTatica, deixaCarcaca, idadeC, cheira, carcacaPerto, FERA, agoraDia, assalta, passoCao, estadoCao, caoRitmo, estica, MURALHA, MW, MH, NU, clima, trocasDaRoupa, folhaComRoupa, BAR, CASAS, casaEm, ondeNoMapa, entraCasa, saiCasa, dentroTunel, aprende, comecaAbertura, ABERTURA, MIGRA: SAVE.MIGRA, FERAS, CAO, ferasBravas, voltamFeras, aplicaSave, acendeFogueira, passoFogueiras, cen, cidadaos, falaCidadao, boato, eu, G, M, bandidos, zuleica, celeste, armeiro, guardas, cam, LUGAR, SAVE, dadosSave, passaTempo, usaItem, abreLoja, abrePausa, pertoDe, escuridao,
   comecaEvento, amanhecer, OPC, TELA, mudaZoom, PN, abrePainel: aba => abrePainel(ctxPainel, aba), ITENS, guarda, tem, conta, novoItem, quadroDe, comecaGolpe, sorteia, nomeIt, novaLendaria, guardaIt, EXTRA, PASSADA, PASSO_Q, MINERIO, oficina, joca, mudaFama, fama, machuca, guardas, abreLoja, renovaMural, textoContrato, CALANGOS, estadoMusica, QUADRO, TUNEL, temCasa, bancada, armasGastas, gastaFio, trocaArma, revistaCobrador, cidadao, derruba };
