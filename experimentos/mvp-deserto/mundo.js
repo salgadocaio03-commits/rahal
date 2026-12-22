@@ -3,8 +3,8 @@
 // o mapa é grande e quase vazio: a região do começo fica no canto noroeste, e o resto é deserto de verdade
 // O mapa foi desenhado menor e depois esticado: cada lugar (com tudo o que tem em volta) fica igual por dentro, mas a
 // distância entre os lugares dobra. As posições escritas aqui são da planta antiga; estica() leva para o mapa de verdade.
-import { REGIOES } from './regioes.js?v=57';
-import { LUGARES_NOVOS, ESTRADAS_NOVAS, LAGO, montaTerras, tingePecas, pertoDaEstrada } from './terras.js?v=57';
+import { REGIOES } from './regioes.js?v=58';
+import { LUGARES_NOVOS, ESTRADAS_NOVAS, LAGO, montaTerras, tingePecas, pertoDaEstrada } from './terras.js?v=58';
 export const K = 2;
 // v56: o mapa ficou seis vezes maior. O de antes (VW0 × VH0) é o canto noroeste, no mesmo lugar; o resto é terra nova
 export const VW0 = 20000 * K, VH0 = 14000 * K;
@@ -610,16 +610,17 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
       poe('bancada', x + w - 130, y + 120, { caixas: [[-110, -50, 220, 54]], usa: 'bancadaCasa', alcance: 150 });
       poe('mesa_casa', x + w - 110, y + h - 80, { caixas: [[-65, -40, 130, 44]] });
       poe('barril', x + 40, y + h - 40); poe('caixote', x + 90, y + h - 20);
-      poe('lampiao', x + 30, y + 60, { luz: true }); poe('lampiao', x + w - 30, y + 60, { luz: true });
+      luzDeParede(coisas, x + 34, y); luzDeParede(coisas, x + w - 34, y);
       continue;
     }
     if (C.rocha) { dentroDaRocha(C, poe, coisas); continue; }
     poe(bar_ ? 'balcao_bar' : 'balcao', bar_ ? x + 330 : mx, y + 170, { caixas: [[bar_ ? -320 : -210, -40, bar_ ? 640 : 420, 44]] });
+    velaNaMesa(coisas, bar_ ? x + 560 : mx - 150, y + 170, 72, 320); velaNaMesa(coisas, bar_ ? x + 110 : mx + 150, y + 170, 72, 320);
     const est = { armas: 'estante_armas', utilidades: 'estante_util', roupas: 'estante_roupa', bar: 'estante_bar' }[C.id];
     poe(est, bar_ ? x + 200 : mx - 180, y + 8, { caixas: [[-110, -20, 220, 26]] }); poe(est, bar_ ? x + 460 : mx + 180, y + 8, { caixas: [[-110, -20, 220, 26]] });
-    poe('lampiao', x + 30, y + 60, { luz: true }); poe('lampiao', x + w - 30, y + 60, { luz: true });
+    luzDeParede(coisas, x + 34, y); luzDeParede(coisas, x + w - 34, y);
     if (bar_) {
-      for (const [dx, dy] of [[w - 150, 150], [w - 170, 430], [180, 420], [480, 470]]) poe('mesa_bar', x + dx, y + dy);
+      for (const [dx, dy] of [[w - 150, 150], [w - 170, 430], [180, 420], [480, 470]]) { poe('mesa_bar', x + dx, y + dy); velaNaMesa(coisas, x + dx + 2, y + dy); }
       poe('barril', x + w - 40, y + 200); poe('barril', x + w - 40, y + 250); poe('caixote', x + 40, y + 560);
     } else poe(C.id === 'armas' ? 'barril' : 'caixote', x + 40, y + h - 40);
   }
@@ -1269,9 +1270,20 @@ function pintaRocha(g, C) {   // por dentro da rocha branca: paredes em camadas,
   const px = x + w / 2; g.fillStyle = '#f0e4c8'; g.fillRect(px - 50, y + h + 54, 100, 22); g.fillStyle = '#fffaf0'; g.fillRect(px - 42, y + h + 58, 84, 14);
   if (!gruta) { g.fillStyle = '#2e5a64'; g.fillRect(px - 60, y + h + 20, 120, 34); g.fillStyle = '#3e7a84'; g.fillRect(px - 56, y + h + 24, 112, 26); }
 }
+// v58: dentro de casa a luz vem de lampiões presos na parede e de velas nas mesas, não de postes de rua
+let LUMI = null, VELA = null;
+function pinta(w, h, l) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); for (const [cor, ...r] of l) { g.fillStyle = cor; g.fillRect(...r); } return c; }
+function luzDeParede(coisas, x, y) {
+  LUMI = LUMI || pinta(24, 38, [['#1c130b', 9, 0, 6, 12], ['#6e4e2e', 10, 1, 4, 10], ['#1c130b', 4, 8, 16, 4], ['#4a4640', 5, 9, 14, 2], ['#1c130b', 5, 12, 14, 22], ['#8a8478', 6, 12, 12, 3], ['#ffe9a8', 7, 15, 10, 13], ['#fff6d8', 9, 17, 5, 9], ['#8a8478', 6, 28, 12, 4], ['#4a4640', 6, 31, 12, 2], ['#4a4640', 11, 15, 1, 13]]);
+  coisas.push({ tipo: 'peca', nome: 'lampiao', img: LUMI, x, y, ox: 12, oy: 82, luz: true, dl: [0, -61], raioLuz: 420 });
+}
+function velaNaMesa(coisas, x, y, alto = 54, raioLuz = 250) {
+  VELA = VELA || pinta(10, 14, [['#1c130b', 1, 3, 8, 11], ['#e8dcc0', 3, 4, 4, 7], ['#b8a888', 6, 4, 1, 7], ['#6e4e2e', 2, 11, 6, 2]]);
+  coisas.push({ tipo: 'peca', nome: 'lampiao', img: VELA, x, y: y + 1, ox: 5, oy: alto + 12, luz: true, dl: [0, -alto - 10], raioLuz });
+}
 function dentroDaRocha(C, poe, coisas) {
   const [x, y, w, h] = C.sala, mx = x + w / 2;
-  poe('lampiao', x + 30, y + 60, { luz: true }); poe('lampiao', x + w - 30, y + 60, { luz: true });
+  luzDeParede(coisas, x + 34, y); luzDeParede(coisas, x + w - 34, y);
   if (C.id === 'fendas') {
     poe('balcao', mx, y + 170, { caixas: [[-210, -40, 420, 44]] });
     for (const d of [-180, 180]) poe('estante_sal', mx + d, y + 8, { caixas: [[-110, -20, 220, 26]] });

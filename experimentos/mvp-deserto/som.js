@@ -17,7 +17,9 @@ export function ligaSom() {
   const comp = AC.createDynamicsCompressor();
   comp.threshold.value = -16; comp.ratio.value = 3.5; comp.attack.value = 0.003; comp.release.value = 0.25;
   mestre = AC.createGain(); mestre.gain.value = 0.85;
-  mestre.connect(comp).connect(AC.destination);
+  abafaF = AC.createBiquadFilter(); abafaF.type = 'lowpass'; abafaF.frequency.value = 20000; abafaF.Q.value = 0.4;
+  mestre.connect(abafaF).connect(comp).connect(AC.destination);
+  busCor = AC.createGain(); busCor.gain.value = 0.85 * VOL.efeitos; busCor.connect(comp);   // o coração não passa pelo abafado
   // reverberação curta e seca (deserto aberto: quase nada volta), um pouco mais presente na música
   const rev = AC.createConvolver(), n = AC.sampleRate * 1.8, ir = AC.createBuffer(2, n, AC.sampleRate);
   for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2) * (i < 600 ? 0 : 1); }
@@ -40,12 +42,16 @@ export function ligaSom() {
   setInterval(agenda, 90);
 }
 // v56: nos Cânions o som volta da parede
+let abafaF = null, abafaV = 0, busCor = null;
+// v58: com pouca vida o mundo fica longe: k de 0 (inteiro) a 1 (quase apagando)
+export function abafa(k) { k = Math.round(k * 20) / 20; if (AC && abafaF && k !== abafaV) { abafaV = k; abafaF.frequency.setTargetAtTime(k ? 5200 * Math.pow(0.13, k) : 20000, AC.currentTime, 0.5); } }
+export const estadoSom = () => ({ abafa: abafaV, eco: ecoV, lugar: lugarV, musica: MUS.alvo });   // só para os testes
 let ecoG = null, ecoV = 0;
 export function ecoa(v) { if (AC && ecoG && v !== ecoV) { ecoV = v; ecoG.gain.setTargetAtTime(0.12 + 0.5 * v, AC.currentTime, 0.8); } }
 export function volumes(v) { Object.assign(VOL, v); aplicaVolumes(); }
 function aplicaVolumes() {
   if (!AC) return;
-  busEf.gain.value = VOL.efeitos; busMus.gain.value = 0.55 * VOL.musica; busAmb.gain.value = VOL.ambiente;
+  busEf.gain.value = VOL.efeitos; busMus.gain.value = 0.55 * VOL.musica; busAmb.gain.value = VOL.ambiente; if (busCor) busCor.gain.value = 0.85 * VOL.efeitos;
 }
 
 // ---------- peças básicas ----------
@@ -89,10 +95,15 @@ function graos({ n = 6, janela = 0.05, f = 2500, var_ = 0.4, vol = 0.05, quando 
 // ---------- efeitos ----------
 export const som = {
   bomba(v = 1) { onda({ f: 62, f2: 38, dur: 0.28, vol: 0.22 * v, tipo: 'triangle' }); sopro({ dur: 0.4, f: 900, f2: 300, q: 0.8, vol: 0.05 * v, quando: 0.3 }); },   // v53: a bomba das Correntes
-  // passo: areia range em grãos e o calcanhar bate surdo; no sal, estala seco
-  passo: (correndo = false, sal = false, perto = 1) => {
-    const v = (correndo ? 1.4 : 1) * perto;
-    if (sal) { graos({ n: 9, janela: 0.05, f: 4800, vol: 0.06 * v }); sopro({ dur: 0.04, f: 3000, tipo: 'highpass', vol: 0.03 * v }); return; }
+  // passo: cada chão tem o seu. Areia range em grãos e o calcanhar bate surdo; no sal, estala seco; tábua soa oca; pedra é
+  // seca e curta; no mato as folhas chiam; na cinza quase não há som
+  passo: (correndo = false, chao = 'areia', perto = 1) => {
+    const v = (correndo ? 1.4 : 1) * perto; if (chao === true) chao = 'sal'; else if (!chao) chao = 'areia';
+    if (chao === 'sal') { graos({ n: 9, janela: 0.05, f: 4800, vol: 0.06 * v }); sopro({ dur: 0.04, f: 3000, tipo: 'highpass', vol: 0.03 * v }); return; }
+    if (chao === 'tabua') { onda({ f: rnd(118, 142), f2: 78, dur: 0.11, vol: 0.16 * v, tipo: 'triangle' }); sopro({ dur: 0.03, f: rnd(700, 950), q: 3, vol: 0.09 * v }); if (Math.random() < 0.12) rangido(0.012 * v, busEf); return; }
+    if (chao === 'pedra') { sopro({ dur: 0.022, f: rnd(1700, 2300), q: 1.6, vol: 0.13 * v }); onda({ f: 170, f2: 95, dur: 0.05, vol: 0.09 * v }); if (Math.random() < 0.35) graos({ n: 3, janela: 0.05, f: 1600, vol: 0.03 * v, quando: 0.02 }); return; }
+    if (chao === 'mato') { sopro({ dur: 0.13, f: rnd(3200, 4200), f2: 2400, q: 0.9, vol: 0.05 * v, ataque: 0.03 }); graos({ n: 4, janela: 0.09, f: 3000, vol: 0.025 * v }); sopro({ dur: 0.06, f: 220, tipo: 'lowpass', vol: 0.11 * v, grave: true }); return; }
+    if (chao === 'cinza') { sopro({ dur: 0.12, f: 420, f2: 260, tipo: 'lowpass', vol: 0.13 * v, ataque: 0.012, grave: true }); sopro({ dur: 0.1, f: 1300, q: 0.7, vol: 0.012 * v, ataque: 0.03 }); return; }
     graos({ n: correndo ? 8 : 5, janela: correndo ? 0.06 : 0.045, f: rnd(1800, 2600), vol: 0.045 * v });
     sopro({ dur: 0.07, f: 260, tipo: 'lowpass', vol: 0.14 * v, grave: true });
     if (correndo) sopro({ dur: 0.12, f: 900, f2: 500, vol: 0.03 * v, quando: 0.02 });
@@ -147,7 +158,25 @@ export const som = {
   come: () => { for (let i = 0; i < 4; i++) graos({ n: 5, janela: 0.05, f: 1400, vol: 0.06, quando: i * 0.16 }); },
   enfaixa: () => { for (let i = 0; i < 3; i++) sopro({ dur: 0.18, f: 2600, f2: 1800, q: 1.5, vol: 0.06, ataque: 0.04, quando: i * 0.22 }); },
   // fala: um murmúrio de sílaba, não um bipe
-  fala: () => sopro({ dur: 0.05, f: rnd(500, 1100), q: 5, vol: 0.05 }),
+  // v58: cada pessoa murmura no seu tom (voz = vozDe(nome)): a garganta dá a nota e a boca, a vogal
+  fala: (voz = VOZ_PADRAO) => {
+    const f = voz.tom * rnd(0.93, 1.09), d = voz.dur * rnd(0.85, 1.15);
+    if (voz.lata) { onda({ f: f * 1.5, f2: f * 1.3, dur: d, vol: 0.028, tipo: 'square', corte: 1500 }); sopro({ dur: d, f: 2600, q: 7, vol: 0.03 }); return; }
+    onda({ f, f2: f * rnd(0.86, 1.06), dur: d, vol: 0.05 * (voz.forca || 1), tipo: 'sawtooth', corte: 420 + voz.tom * 2.6, ataque: 0.012 });
+    sopro({ dur: d * 0.8, f: rnd(500, 900) + voz.tom * 1.4, q: 5, vol: 0.022 + 0.05 * voz.ar, ataque: 0.01 });
+  },
+  porta: () => { onda({ f: 105, f2: 62, dur: 0.12, vol: 0.13, tipo: 'triangle' }); sopro({ dur: 0.04, f: 900, q: 2, vol: 0.06 }); sopro({ dur: 0.16, f: 520, f2: 760, q: 8, vol: 0.05, ataque: 0.05 }); },
+  // v58: o corpo fala no lugar das caixas de texto
+  coracao: (k = 1) => { onda({ f: 58, f2: 40, dur: 0.16, vol: 0.5 * k, dest: busCor }); onda({ f: 50, f2: 36, dur: 0.2, vol: 0.36 * k, quando: 0.2, dest: busCor }); },
+  barriga: () => { for (let i = 0; i < 3; i++) onda({ f: rnd(70, 95), f2: rnd(110, 150), dur: rnd(0.22, 0.4), vol: 0.13, tipo: 'sawtooth', corte: 330, ataque: 0.08, quando: i * 0.27 }); },
+  tosse: () => { for (let i = 0; i < 2; i++) { sopro({ dur: 0.13, f: 900, f2: 500, q: 0.9, vol: 0.17, quando: i * 0.26 }); onda({ f: 170, f2: 110, dur: 0.09, vol: 0.08, tipo: 'sawtooth', corte: 700, quando: i * 0.26 }); } },
+  boceja: () => { onda({ f: 190, f2: 105, dur: 1.1, vol: 0.05, tipo: 'sawtooth', corte: 620, ataque: 0.35 }); sopro({ dur: 1.2, f: 700, f2: 380, q: 1.1, vol: 0.06, ataque: 0.4 }); },
+  treme: () => { for (let i = 0; i < 6; i++) sopro({ dur: 0.05, f: rnd(1300, 1800), q: 2.5, vol: 0.045, quando: i * 0.075 }); },
+  chia: () => sopro({ dur: 0.35, f: 5200, f2: 3000, q: 1.2, vol: 0.05, ataque: 0.02 }),   // pele no sol, chapa quente
+  range: () => { rangido(0.03, busEf); setTimeout(() => AC && rangido(0.022, busEf), 260); },
+  sino: () => { for (let i = 0; i < 3; i++) metal({ f: 520, dur: 2.2, vol: 0.09, brilho: 0.4, quando: i * 0.9 }); },
+  lapis: () => { for (let i = 0; i < 4; i++) sopro({ dur: rnd(0.07, 0.13), f: rnd(3000, 3800), f2: 2500, q: 2.2, vol: 0.05, ataque: 0.02, quando: i * 0.12 }); },
+  sussurro: () => { for (let i = 0; i < 5; i++) sopro({ dur: 0.07, f: rnd(1400, 2400), q: 4, vol: 0.025, quando: i * 0.09 }); },
   menu: () => { sopro({ dur: 0.012, f: 1900, q: 3, vol: 0.06 }); onda({ f: 950, dur: 0.03, vol: 0.02 }); },
   moeda: () => { for (let i = 0; i < 3; i++) metal({ f: rnd(2400, 3600), dur: 0.18, vol: 0.025, brilho: 0.3, quando: i * rnd(0.04, 0.07) }); },
   nao: () => { tocaOud(50, 0, 0.6, busEf, 0.12); },
@@ -177,6 +206,23 @@ export const som = {
   pisada: () => { onda({ f: 50, f2: 30, dur: 0.25, vol: 0.45 }); sopro({ dur: 0.2, f: 300, tipo: 'lowpass', vol: 0.25, grave: true }); },
   forja: () => { for (let i = 0; i < 3; i++) metal({ f: 1050, dur: 0.7, vol: 0.12, quando: i * 0.34 }); sopro({ dur: 0.9, f: 3500, tipo: 'highpass', vol: 0.05, ataque: 0.2, quando: 1.1 }); },
 };
+
+// v58: a voz de cada um sai do nome (sempre a mesma), com ajuste à mão para quem mais fala. a cada = uma sílaba a cada tantas letras
+const VOZ_PADRAO = { tom: 150, dur: 0.06, ar: 0.5, cada: 3 };
+const VOZES = {
+  'Mestre Ruço': { tom: 84, dur: 0.1, ar: 0.35, cada: 4, forca: 1.3 }, 'Zuleica': { tom: 232, dur: 0.042, ar: 0.4, cada: 2 }, 'Zuleica, lá de dentro': { tom: 232, dur: 0.042, ar: 0.7, cada: 2 },
+  'Dona Celeste': { tom: 188, dur: 0.08, ar: 0.6, cada: 4 }, 'Tonha': { tom: 158, dur: 0.07, ar: 0.3, cada: 3, forca: 1.2 }, 'Ferreiro Bento': { tom: 92, dur: 0.09, ar: 0.3, cada: 4, forca: 1.2 },
+  'Velho Anselmo': { tom: 122, dur: 0.1, ar: 0.95, cada: 4 }, 'Lua, a atravessadora': { tom: 176, dur: 0.075, ar: 1, cada: 3, forca: 0.6 }, 'Joca': { tom: 168, dur: 0.05, ar: 0.4, cada: 2 },
+  'Velha Joana': { tom: 196, dur: 0.09, ar: 0.9, cada: 4 }, 'Dona Íris': { tom: 214, dur: 0.06, ar: 0.5, cada: 3 }, 'Seu Lauro': { tom: 134, dur: 0.055, ar: 0.6, cada: 3 },
+  'O Capataz': { tom: 70, dur: 0.11, ar: 0.4, cada: 4, forca: 1.5 }, 'O Cobrador do Dízimo': { tom: 112, dur: 0.05, ar: 0.2, cada: 3 },
+};
+export function vozDe(nome, folha = '') {
+  const chave = nome + '|' + folha; if (VOZES[chave]) return VOZES[chave];
+  if (VOZES[nome]) return VOZES[nome];
+  let h = 7; for (const c of nome) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const a = (h % 97) / 96, b = (h >> 7) % 61 / 60, ela = !/^(Guarda|Sentinela|Cobra)/.test(nome) && /^(Dona|Velha|Irmã|Filha|Moradora|Mestra)|a( |,|$)/.test(nome.split(/[ ,]/).slice(0, 2).join(' ').trim());
+  return (VOZES[chave] = { tom: (ela ? 165 : 92) + a * 70, dur: 0.045 + b * 0.05, ar: folha === 'escamado' ? 1.2 : 0.3 + 0.5 * a, cada: 2 + Math.round(b * 2), lata: folha === 'casco' });
+}
 
 // ---------- instrumentos da música ----------
 const hz = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -339,16 +385,46 @@ function urubu() {
   }
 }
 // chapa solta rangendo no vento (perto da Ferrugem)
-function rangido(vol) {
+function rangido(vol, dest = busAmb) {
   const t = AC.currentTime, o = AC.createOscillator(), b = AC.createBiquadFilter(), g = AC.createGain();
   o.type = 'square'; const f = rnd(90, 140); o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * rnd(1.3, 1.7), t + 0.9);
   b.type = 'bandpass'; b.frequency.value = 900; b.Q.value = 6;
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.0);
-  o.connect(b).connect(g).connect(busAmb); o.start(t); o.stop(t + 1.05);
+  o.connect(b).connect(g).connect(dest); o.start(t); o.stop(t + 1.05);
 }
 let rajada = 0, proxGrilo = 0, proxUrubu = 40, proxRangido = 10;
-export function ambiente(t, vVento, vFogo, noite = 0, ferrugem = 0) {
+// v58: o som de cada lugar. Poucos sons soltos, em lados variados e com pausas longas: de olhos fechados dá para saber onde está.
+// [intervalo mínimo, máximo, o som (v = o quanto está perto; n = noite)]
+const la = () => ({ dest: busAmb, pan: rnd(-0.8, 0.8) });
+const ave = (f, n, v) => { const p = la(); for (let i = 0; i < n; i++) onda({ f: f * rnd(0.95, 1.1), f2: f * rnd(1.15, 1.4), dur: 0.07, vol: 0.016 * v, quando: i * 0.12, ...p }); };
+const vozes = (n, v) => { const p = la(), tom = rnd(95, 210); for (let i = 0; i < n; i++) onda({ f: tom * rnd(0.88, 1.15), f2: tom * rnd(0.85, 1.05), dur: rnd(0.06, 0.13), vol: 0.02 * v, tipo: 'sawtooth', corte: 520, ataque: 0.02, quando: i * rnd(0.13, 0.17), ...p }); };
+const LUGARES = {
+  bar: [[0.7, 2.2, v => vozes(3 + Math.random() * 5 | 0, v)], [4, 11, v => metal({ f: rnd(2300, 3100), dur: 0.22, vol: 0.016 * v, brilho: 0.3, ...la() })], [14, 34, v => { const p = la(); for (let i = 0; i < 5; i++) onda({ f: rnd(180, 250), f2: rnd(140, 180), dur: 0.09, vol: 0.026 * v, tipo: 'sawtooth', corte: 800, quando: i * 0.14, ...p }); }], [9, 22, v => onda({ f: 130, f2: 85, dur: 0.09, vol: 0.05 * v, tipo: 'triangle', ...la() })]],
+  forja: [[3.5, 9, v => { const n = 2 + Math.random() * 3 | 0, p = { dest: busAmb, pan: rnd(-0.2, 0.2) }; for (let i = 0; i < n; i++) metal({ f: rnd(980, 1080), dur: 0.5, vol: 0.05 * v, brilho: 0.7, quando: i * 0.42, ...p }); }], [12, 26, v => sopro({ dur: 1.4, f: 3600, tipo: 'highpass', vol: 0.02 * v, ataque: 0.05, ...la() })]],
+  casa: [[14, 40, v => rangido(0.007 * v)], [20, 50, v => onda({ f: 120, f2: 80, dur: 0.07, vol: 0.03 * v, tipo: 'triangle', ...la() })]],
+  cidade: [[2.5, 8, (v, n) => n < 0.6 && vozes(2 + Math.random() * 4 | 0, v * 0.6)], [16, 45, (v, n) => n < 0.6 && metal({ f: rnd(700, 1000), dur: 0.3, vol: 0.012 * v, ...la() })], [30, 80, (v, n) => { const p = la(); for (let i = 0; i < 2 + Math.random() * 2; i++) onda({ f: 400, f2: 260, dur: 0.09, vol: 0.018 * v, tipo: 'sawtooth', corte: 900, quando: i * 0.24, ...p }); }], [12, 30, (v, n) => n < 0.3 && ave(1900, 3, v)]],
+  oasis: [[0.8, 2.6, v => { const f = rnd(500, 900); onda({ f, f2: f * 1.5, dur: 0.07, vol: 0.022 * v, ...la() }); }], [5, 14, (v, n) => n > 0.5 ? onda({ f: 190, f2: 150, dur: 0.22, vol: 0.03 * v, tipo: 'square', corte: 700, ...la() }) : ave(2500, 4, v)], [7, 18, v => sopro({ dur: 1.6, f: 3400, q: 0.6, vol: 0.014 * v, ataque: 0.7, ...la() })]],
+  verde: [[0.35, 1.3, (v, n) => { const p = la(), f = rnd(3600, 6200); for (let i = 0; i < 5; i++) onda({ f, dur: 0.03, vol: 0.009 * v * (0.6 + 0.6 * n), quando: i * 0.045, ...p }); }], [3, 9, (v, n) => n < 0.5 ? ave(rnd(1500, 2700), 2 + Math.random() * 4 | 0, v) : onda({ f: 170, f2: 130, dur: 0.3, vol: 0.035 * v, tipo: 'square', corte: 600, ...la() })], [6, 16, v => sopro({ dur: 1.8, f: 3000, q: 0.5, vol: 0.018 * v, ataque: 0.8, ...la() })]],
+  canions: [[18, 45, v => graos({ n: 5, janela: 0.5, f: 1500, vol: 0.03 * v, ...la() })], [14, 34, v => sopro({ dur: 2.6, f: 320, f2: 520, q: 9, vol: 0.05 * v, ataque: 1.2, ...la() })]],
+  cinzas: [[5, 14, v => graos({ n: 2, janela: 0.1, f: 2400, vol: 0.02 * v, ...la() })], [20, 50, v => onda({ f: 48, f2: 34, dur: 2.4, vol: 0.09 * v, ataque: 0.9, ...la() })]],
+  baia: [[14, 36, v => { const p = la(); onda({ f: 92, f2: 74, dur: 1.5, vol: 0.035 * v, tipo: 'sawtooth', corte: 420, ataque: 0.4, ...p }); }], [22, 55, v => metal({ f: rnd(300, 420), dur: 1.6, vol: 0.012 * v, brilho: 0.2, ...la() })]],
+  tempestade: [[9, 24, v => sopro({ dur: 2.8, f: 90, tipo: 'lowpass', vol: 0.4 * v, ataque: 0.5, grave: true, ...la() })]],
+  dunas: [[45, 100, v => onda({ f: 74, f2: 68, dur: 4, vol: 0.04 * v, ataque: 1.6, ...la() })]],   // quase silêncio: só a duna que canta, de muito em muito tempo
+  sal: [[8, 22, v => graos({ n: 3, janela: 0.3, f: 5200, vol: 0.016 * v, ...la() })]],
+  tunel: [[3, 9, v => { const f = rnd(700, 1100), p = la(); onda({ f, f2: f * 0.8, dur: 0.2, vol: 0.03 * v, ...p }); }], [16, 40, v => graos({ n: 5, janela: 0.3, f: 1300, vol: 0.03 * v, ...la() })], [24, 60, v => metal({ f: rnd(240, 330), dur: 1.4, vol: 0.02 * v, brilho: 0.2, ...la() })]],
+};
+export const LUGARES_COM_SOM = Object.keys(LUGARES);
+const FECHADO = { bar: 1, forja: 1, casa: 1, tunel: 1, gruta: 1 }, SEM_GRILO = { ...FECHADO, dunas: 1, sal: 1, cinzas: 1, tempestade: 1 };
+let lugarV = '', proxLugar = [];
+function somDoLugar(t, lugar, v, noite) {
+  const L = LUGARES[lugar];
+  if (lugar !== lugarV) { lugarV = lugar; proxLugar = L ? L.map(([a, b]) => t + rnd(0.2, Math.min(4, b))) : []; }
+  if (L && v > 0.03) L.forEach(([a, b, toca], i) => { if (t > proxLugar[i]) { proxLugar[i] = t + rnd(a, b); toca(v, noite); } });
+}
+export function ambiente(t, vVento, vFogo, noite = 0, ferrugem = 0, lugar = '', perto = 1) {
   if (!AC) return;
+  somDoLugar(t, lugar, perto, noite);
+  if (lugar === 'dunas') vVento *= 0.55; else if (FECHADO[lugar] && perto > 0.8) vVento *= 0.35;
   rajada = Math.max(0, Math.min(1, rajada * 0.995 + (Math.random() - 0.5) * 0.02 + (Math.random() < 0.002 ? 0.6 : 0)));
   const v = vVento * (0.6 + 0.4 * Math.sin(t * 0.23) + rajada);
   ventoG.gain.setTargetAtTime(v * 2.2, AC.currentTime, 0.4);
@@ -356,9 +432,9 @@ export function ambiente(t, vVento, vFogo, noite = 0, ferrugem = 0) {
   assobioF.frequency.setTargetAtTime(700 + 600 * Math.sin(t * 0.17) + rajada * 400, AC.currentTime, 0.8);
   fogoG.gain.setTargetAtTime(vFogo * 0.4, AC.currentTime, 0.3);
   if (vFogo > 0.01 && Math.random() < vFogo * 3) graos({ n: 2, janela: 0.02, f: rnd(1500, 4000), vol: vFogo * 1.6, dest: busAmb });   // estalos
-  if (noite < 0.3 && t > proxUrubu) { proxUrubu = t + rnd(45, 110); urubu(); }
+  if (noite < 0.3 && !SEM_GRILO[lugar] && lugar !== 'verde' && t > proxUrubu) { proxUrubu = t + rnd(45, 110); urubu(); }
   if (ferrugem > 0.05 && t > proxRangido) { proxRangido = t + rnd(6, 16); rangido(0.02 * ferrugem * (0.5 + rajada)); }
-  if (noite > 0.5 && t > proxGrilo) {   // grilos do deserto: pulsos rápidos e agudos, de longe
+  if (noite > 0.5 && !SEM_GRILO[lugar] && t > proxGrilo) {   // grilos do deserto: pulsos rápidos e agudos, de longe
     proxGrilo = t + rnd(0.6, 3);
     const f = rnd(4200, 5200), pan = rnd(-0.8, 0.8);
     for (let i = 0; i < 3 + (Math.random() * 4 | 0); i++) onda({ f, dur: 0.025, vol: 0.012 * noite, quando: i * 0.05, dest: busAmb, pan });
