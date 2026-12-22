@@ -4093,14 +4093,16 @@ function forcaTormenta() {
   return clamp(Math.min(k / 0.22, (1 - k) / 0.22, 1), 0, 1);
 }
 // abrigado: num túnel, dentro de casa ou com algo grande entre você e o vento (que vem do oeste)
-const ABRIGA = ['pedra_grande', 'onibus', 'cisterna', 'casa_barro', 'casa_chapa', 'casa_cupula', 'casa_sobrado', 'galpao', 'muro_barro', 'bar_frente', 'bar_fundo', 'caixa_dagua', 'ossada', 'tenda', 'portal'];
+const ABRIGA = ['pedra_grande', 'onibus', 'cisterna', 'casa_barro', 'casa_chapa', 'casa_cupula', 'casa_sobrado', 'galpao', 'muro_barro', 'bar_frente', 'bar_fundo', 'caixa_dagua', 'ossada', 'tenda', 'portal',
+  'paredao', 'paredao2', 'agulha', 'casa_rocha', 'casa_queimada', 'maquina_parada', 'carroca', 'nave', 'barco', 'ferro_velho', 'predio_engolido', 'muro_forte', 'muro_branco', 'portao_forte', 'portao_arca', 'pedra_rubra', 'pedra_vento', 'arvore', 'arvore2'];
 let abrigoT = -1, abrigoV = false;
 function abrigado() {
   if (eu.sub) return true;
   if (G.t - abrigoT < 0.3 && G.t >= abrigoT) return abrigoV;
   abrigoT = G.t;
   abrigoV = M.coisas.some(c => c.tipo === 'peca' && !c.oculto && !c.chao && (ABRIGA.includes(c.nome) || c.nome && c.nome.startsWith('barraca_')) &&
-    c.x < eu.x + 20 && eu.x - c.x < (c.raio || 60) + 170 && Math.abs(eu.y - c.y) < Math.max(70, (c.raio || 60) * 0.7));
+    (c.caixas ? c.caixas.some(([a, b, w, h]) => c.x + a < eu.x && eu.x - (c.x + a + w) < 230 && eu.y > c.y + b - 50 && eu.y < c.y + b + h + 50)   // peça larga: vale o lado dela
+      : c.x < eu.x + 20 && eu.x - c.x < (c.raio || 60) + 170 && Math.abs(eu.y - c.y) < Math.max(70, (c.raio || 60) * 0.7)));
   return abrigoV;
 }
 // v56: A Tempestade nunca para. Na beira é poeira; perto da Torre não se dá um passo adiante (por enquanto).
@@ -4210,11 +4212,12 @@ function semeiaAchados() {
   for (let i = 0; i < 16; i++) poeAchado('cofre', lugarAberto());
 }
 // todo dia: o deserto repõe um achado ou outro, longe de você
+const ondeAcha = () => !eu.sub && R() < 0.5 && lugarAberto(eu, 1800, 6500) || lugarAberto();   // metade no caminho de quem viaja, fora da vista
 function repoeAchados() {
   if (!G.achados) semeiaAchados();
   const n = t => G.achados.filter(a => a.tipo === t).length;
-  for (const t of ['mochila', 'garrafa']) for (let i = 0; i < 3; i++) if (n(t) < 17 && R() < 0.5) poeAchado(t, lugarAberto());
-  for (let i = 0; i < 2; i++) if (n('cofre') < 12 && R() < 0.3) poeAchado('cofre', lugarAberto());
+  for (const t of ['mochila', 'garrafa']) for (let i = 0; i < 3; i++) if (n(t) < 24 && R() < 0.5) poeAchado(t, ondeAcha());
+  for (let i = 0; i < 2; i++) if (n('cofre') < 16 && R() < 0.3) poeAchado('cofre', ondeAcha());
 }
 // depois da tempestade: a areia mexeu. Descobre uma ossada ou um casco perto de você, e às vezes cobre um achado velho
 function areiaMexe() {
@@ -5461,5 +5464,5 @@ function laco(agora) {
 novoJogo();
 telaInicio();
 requestAnimationFrame(laco);
-window.__mvp = { pausaTeste: false, desenha, moveBicho: move, comecaMordida, passoMordida, quadroFera, QUADROS, comecaFala: abreFala, armaNoCorpo, EST, DON, ARTE, HEROI, NITIDA, OPC, TELA, boato, amanhecer, derruba, levanta, gente, novoContrato, fechaFala, fechaMenu, mudaZoom, passo, patrulhaF, amistoso, protegido, passaTempo, falaCidadao, falaViajante, recebe, dadosSave, confia, confiado, falaFendas, falaJarro, usaNascente, paraBomba, dormePouso, usaCorda, fatorDe, noBranco, naFenda, BRANCO, abasteceLojas, LOJAS, vesteEu, desenhoDe, desenhaExtras, caraDe, falaCarga, CARGAS, CARGA, compraCarga, falaGuilda, revistaNave, consertaCasco, odete, RACAS, LUAS, brilhoLua, duasCheias, noiteBrava, luar, passoMiragem, tocas, trilhaAte, trilhasDoDia, cenaDeBriga, VIAGEM, viajantes, comecaViagem, fimDaViagem, forcaTormenta, tempestadeDoDia, abrigado, areiaMexe, semeiaAchados, abreAchado, poeAchado, lugarAberto, ACH, abreOrdens, ordensDe, daOrdem, mochilaDoJoca, arrumaJoca, TATICAS, merc, passoAmigo, pesoAlvo, armaPraTatica, deixaCarcaca, idadeC, cheira, carcacaPerto, FERA, agoraDia, assalta, passoCao, estadoCao, caoRitmo, estica, MURALHA, MW, MH, clima, trocasDaRoupa, BAR, CASAS, casaEm, ondeNoMapa, entraCasa, saiCasa, dentroTunel, aprende, comecaAbertura, ABERTURA, MIGRA: SAVE.MIGRA, FERAS, CAO, ferasBravas, voltamFeras, aplicaSave, acendeFogueira, passoFogueiras, cen, cidadaos, falaCidadao, boato, eu, G, M, bandidos, zuleica, celeste, armeiro, guardas, cam, LUGAR, SAVE, dadosSave, passaTempo, usaItem, abreLoja, abrePausa, pertoDe, escuridao,
+window.__mvp = { repoeAchados, pausaTeste: false, desenha, moveBicho: move, comecaMordida, passoMordida, quadroFera, QUADROS, comecaFala: abreFala, armaNoCorpo, EST, DON, ARTE, HEROI, NITIDA, OPC, TELA, boato, amanhecer, derruba, levanta, gente, novoContrato, fechaFala, fechaMenu, mudaZoom, passo, patrulhaF, amistoso, protegido, passaTempo, falaCidadao, falaViajante, recebe, dadosSave, confia, confiado, falaFendas, falaJarro, usaNascente, paraBomba, dormePouso, usaCorda, fatorDe, noBranco, naFenda, BRANCO, abasteceLojas, LOJAS, vesteEu, desenhoDe, desenhaExtras, caraDe, falaCarga, CARGAS, CARGA, compraCarga, falaGuilda, revistaNave, consertaCasco, odete, RACAS, LUAS, brilhoLua, duasCheias, noiteBrava, luar, passoMiragem, tocas, trilhaAte, trilhasDoDia, cenaDeBriga, VIAGEM, viajantes, comecaViagem, fimDaViagem, forcaTormenta, tempestadeDoDia, abrigado, areiaMexe, semeiaAchados, abreAchado, poeAchado, lugarAberto, ACH, abreOrdens, ordensDe, daOrdem, mochilaDoJoca, arrumaJoca, TATICAS, merc, passoAmigo, pesoAlvo, armaPraTatica, deixaCarcaca, idadeC, cheira, carcacaPerto, FERA, agoraDia, assalta, passoCao, estadoCao, caoRitmo, estica, MURALHA, MW, MH, clima, trocasDaRoupa, BAR, CASAS, casaEm, ondeNoMapa, entraCasa, saiCasa, dentroTunel, aprende, comecaAbertura, ABERTURA, MIGRA: SAVE.MIGRA, FERAS, CAO, ferasBravas, voltamFeras, aplicaSave, acendeFogueira, passoFogueiras, cen, cidadaos, falaCidadao, boato, eu, G, M, bandidos, zuleica, celeste, armeiro, guardas, cam, LUGAR, SAVE, dadosSave, passaTempo, usaItem, abreLoja, abrePausa, pertoDe, escuridao,
   EMB, CAN, comecaEvento, amanhecer, OPC, TELA, mudaZoom, PN, abrePainel: aba => abrePainel(ctxPainel, aba), ITENS, guarda, tem, conta, novoItem, quadroDe, comecaGolpe, sorteia, nomeIt, novaLendaria, guardaIt, EXTRA, PASSADA, PASSO_Q, MINERIO, oficina, joca, mudaFama, fama, machuca, guardas, abreLoja, renovaMural, textoContrato, CALANGOS, estadoMusica, QUADRO, TUNEL, temCasa, bancada, armasGastas, gastaFio, trocaArma, revistaCobrador, cidadao, derruba };

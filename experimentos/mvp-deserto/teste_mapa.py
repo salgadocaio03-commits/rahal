@@ -1,5 +1,5 @@
 """O mapa maior (v56): estradas livres, lugares, gente nova, Cânions, pedágio, bichos novos e save antigo.
-Uso: python3 teste_mapa.py [porta] [estradas|gente|canions|bandos|feras|save]  (sem a parte, roda todas). Fotos em fotos/mapa_*.png."""
+Uso: python3 teste_mapa.py [porta] [estradas|gente|canions|bandos|encarar|viagem|abrigo|feras|save]  (sem a parte, roda todas). Fotos em fotos/mapa_*.png."""
 import sys
 from playwright.sync_api import sync_playwright
 PORTA = sys.argv[1] if len(sys.argv) > 1 else '8000'; PARTE = sys.argv[2] if len(sys.argv) > 2 else ''
@@ -67,6 +67,32 @@ with sync_playwright() as p:
           const maximo = Math.max(...T.map(t => t.f)); T[1].dono = 'ferrugem'; T[1].ate = 9999; m.EMB.dia(); ir(P[1].x + 60, P[1].y + 60); await new Promise(r => setTimeout(r, 1500));
           return { dono, volta, bandeira: BF, maximo, guardas: m.EMB.patrulha.filter(g => !g.oculto && Math.hypot(g.x - m.eu.x, g.y - m.eu.y) < 400).length, cobra: m.EMB.onde() }; }"""); foto('trecho')
         ok(r['dono'] and r['volta'] and r['bandeira'] == 'bandeira_ferrugem' and r['maximo'] <= 1 and r['guardas'] == 2 and r['cobra'] != 1, f'o trecho de estrada troca de dono e de bandeira {r}')
+    if tem('encarar'):
+        V = e("[...document.scripts].map(s => s.src).join().match(/v=\\d+/)[0]")
+        def ate_menu():
+            e("async v => { window.P = (await import('./terras.js?' + v)).PEDAGIOS; const m = __mvp; m.EMB.comeca(); m.eu.corpo.cunhas = 60; ir(P[0].x, P[0].y - 1500); }", V); pg.wait_for_timeout(500)
+            e("ir(P[0].x, P[0].y - 380); __mvp.eu.corpo.cunhas = 60; __mvp.eu.ifr = 99")
+            for _ in range(60):
+                if e('!!__mvp.G.menu'): return True
+                if e('!!__mvp.G.fala'): pg.keyboard.press('e')
+                pg.wait_for_timeout(180)
+            return False
+        a = ate_menu(); pg.keyboard.press('ArrowDown'); pg.wait_for_timeout(120); pg.keyboard.press('Enter'); pg.wait_for_timeout(500); r1 = e("[__mvp.EMB.est(), __mvp.eu.corpo.cunhas]")
+        e("ir(P[0].x, P[0].y - 1300)"); pg.wait_for_timeout(1500); r2 = e("[__mvp.EMB.est(), __mvp.EMB.bando.some(b => b.irritado)]")
+        ok(a and r1 == ['volta', 60] and not r2[1], f'dar meia-volta: eles deixam ir, sem cobrar {r1} {r2}')
+        a = ate_menu(); [(pg.keyboard.press('ArrowDown'), pg.wait_for_timeout(120)) for _ in range(2)]; pg.keyboard.press('Enter'); pg.wait_for_timeout(1500); r = e("[__mvp.EMB.est(), __mvp.EMB.bando.filter(b => !b.oculto && b.irritado).length]"); foto('encarar')
+        ok(a and r[0] == 'briga' and r[1] >= 3, f'encarar sozinho e sem arma vira briga {r}')
+        e("() => { for (const b of __mvp.EMB.bando) if (!b.oculto) __mvp.derruba ? __mvp.derruba(b, __mvp.eu) : (b.caido = true, b.vida = 0); }"); pg.wait_for_timeout(1500)
+        ok(e("__mvp.EMB.est()") in ('caiu', 'some') and e("__mvp.G.emb.t[0].livre > __mvp.G.dia"), 'derrubar o bando deixa a estrada livre por uns dias')
+    if tem('viagem'):
+        n = e("async () => { const V = [...document.scripts].map(s => s.src).join().match(/v=\\d+/)[0], T = await import('./terras.js?' + V); window.PTS = []; for (const r of T.ESTRADAS_NOVAS) for (let i = 1, l = 0; i < r.pts.length; i++) { const [a, b] = r.pts[i - 1], [c, d] = r.pts[i]; l += Math.hypot(c - a, d - b); if (l > 4200) { l = 0; PTS.push([c, d]); } } return PTS.length; }")
+        r = e("""async () => { const m = __mvp, out = []; let maxF = 0; m.eu.furtivo = 999; for (const [x, y] of PTS) { ir(x, y); m.eu.ifr = 99; const t = performance.now(); let q = 0; while (performance.now() - t < 330) { await new Promise(requestAnimationFrame); q++; } maxF = Math.max(maxF, m.ARTE.estado().length); out.push([q * 3, Math.round(x), Math.round(y), isFinite(m.eu.x) && Math.hypot(m.eu.x - x, m.eu.y - y) < 200]); } return { out, maxF }; }""")
+        f = sorted(q[0] for q in r['out']); ok(all(q[3] for q in r['out']) and r['maxF'] <= 45, f"viagem pelas estradas novas: {n} paradas sem travar, folhas abertas no máximo {r['maxF']}"); print('     quadros por segundo: pior', f[:4], 'meio', f[len(f) // 2], min(r['out'])[:3])
+    if tem('abrigo'):
+        r = e("""async () => { const m = __mvp, out = {}; for (const n of ['paredao', 'agulha', 'maquina_parada', 'carroca', 'casa_rocha', 'predio_engolido', 'arvore']) { const c = m.M.terras.todas.find(q => q.nome === n && !q.oculto); if (!c) { out[n] = 'não tem'; continue; } const k = c.caixas && c.caixas[0], q = k ? { x: c.x + k[0] + k[2] + 60, y: c.y + k[1] + k[3] / 2 } : { x: c.x + (c.raio || 60) + 90, y: c.y }; ir(q.x, q.y); await new Promise(r => setTimeout(r, 420)); out[n] = m.abrigado(); }
+          return out; }"""); ok(all(v is True for v in r.values()), f'o cenário novo abriga da tempestade {r}')
+        r = e("""() => { const m = __mvp; ir(57000, 21000); m.G.achados.length = 0; for (let i = 0; i < 12; i++) { m.G.dia++; m.repoeAchados(); } const d = m.G.achados.map(a => Math.hypot(a.x - m.eu.x, a.y - m.eu.y)); return [d.length, d.filter(q => q < 6600).length, Math.round(Math.min(...d))]; }""")
+        ok(r[1] >= 4 and r[2] > 900, f'os achados aparecem no caminho de quem viaja, nunca à vista {r}')
     if tem('feras'):
         r = e("""async () => { const m = __mvp, out = {}, F = {}; for (const f of m.FERAS) if (!F[f.fera]) F[f.fera] = f;
           for (const n in F) { if (!m.ARTE.BICHOS[n]) continue; const f = F[n]; ir(f.x, f.y + 260); m.eu.furtivo = 999; for (let i = 0; i < 30 && !m.ARTE.estado().some(([a, p]) => a === n && p); i++) await new Promise(r => setTimeout(r, 100)); out[n] = m.ARTE.estado().some(([a, p]) => a === n && p); } return out; }""")

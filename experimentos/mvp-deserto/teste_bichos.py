@@ -38,7 +38,7 @@ with sync_playwright() as p:
     prontos = {n: v for n, v in e('__mvp.ARTE.estado()') if n in nomes}
     ok(all(prontos.get(n) for n in e('Object.keys(F)')), f'todos aparecem com o desenho novo {prontos}')
     r = e("""() => { const m = __mvp, out = {}; for (const n in F) { const f = F[n], N = m.ARTE.BICHOS[n]; out[n] = [];
-        for (const [v, k] of [[60, 0], [200, 1]]) { f.ph = 0; f.estado = 'livre'; f.dir = 2; f.vx = v; f.vy = 0; const xa = f.x, ya = f.y; f.y += 700; const x0 = f.x; f.bloqT = 0;   // num lugar vazio, para não esbarrar no vizinho
+        for (const [v, k] of [[60, 0], [200, 1]]) { f.ph = 0; f.estado = 'livre'; f.dir = 2; f.vx = v; f.vy = 0; const xa = f.x, ya = f.y; f.y = PALCO[1] - 190 + 7 * 330; const x0 = f.x; f.bloqT = 0;   // num lugar vazio, para não esbarrar no vizinho
           for (let i = 0; i < 40; i++) { f.dir = 2; f.vx = v; f.vy = 0; m.moveBicho(f, 1 / 60); }
           out[n].push(+((f.x - x0) / f.ph / N[k]).toFixed(2)); f.x = xa; f.y = ya; f.vx = 0; } } return out; }""")
     ok(all(abs(a - 1) < 0.06 for v in r.values() for a in v), f'o pé anda na mesma medida do corpo {r}')

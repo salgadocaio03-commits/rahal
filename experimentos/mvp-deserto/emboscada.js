@@ -87,7 +87,7 @@ export function criaEmboscada(C) {
         eu.corpo.cunhas -= n; som.moeda(); E().pago = G.dia + 3; E().negou = 0; est = 'pago';
         abreFala(chefe.nome, ['Ele amarra um cordão vermelho no seu pulso e abre caminho.', 'Mostra o nó se alguém perguntar.']);
       } },
-      { txt: 'Dar meia-volta', f: () => { est = 'volta'; relogio = 14; saida = dist(eu, PEDAGIOS[onde]); balao(chefe, 'Isso. Pela sombra.', 2.5, 0); } },
+      { txt: 'Dar meia-volta', f: () => { est = 'volta'; relogio = 14; saida = Math.hypot(PEDAGIOS[onde].x - eu.x, PEDAGIOS[onde].y - eu.y); balao(chefe, 'Isso. Pela sombra.', 2.5, 0); } },
       { txt: 'Encarar', info: a >= 2 ? 'Você não está só, e eles contam cabeças.' : null, f: () => {
         const forca = a + (C.armado() ? 1 : 0) + (eu.vida > 0.8 ? 0.5 : 0);
         if (forca >= dePe().length * 0.75) { est = 'pago'; E().pago = Math.max(E().pago, G.dia); abreFala(chefe.nome, ['...', 'Hoje não vale o sangue. Passa. E não conta por aí.']); }

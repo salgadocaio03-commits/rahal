@@ -7,7 +7,7 @@ def ok(c, t):
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/opt/pw-browsers/chromium'); g = b.new_page(viewport={'width': 1280, 'height': 720}); erros = []
     g.on('console', lambda m: m.type == 'error' and erros.append(m.text[:300])); g.on('pageerror', lambda x: erros.append(str(x)[:300]))
-    g.goto('http://localhost:8000/experimentos/mvp-deserto/'); g.wait_for_function('window.__mvp')
+    g.goto(__import__('os').environ.get('URL', 'http://localhost:8000/experimentos/mvp-deserto/')); g.wait_for_function('window.__mvp')
     e = g.evaluate
     for _ in range(14):
         if e('__mvp.G.modo') == 'jogo': break
