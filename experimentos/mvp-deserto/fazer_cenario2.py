@@ -15,7 +15,7 @@ import fazer_cenario as C
 fs, r = C.fs, C.r
 caixa, bola, anel, rocha, peca = C.caixa, C.bola, C.anel, C.rocha, C.peca
 bpy = C.bpy
-from mathutils import noise  # noqa: E402  (vem junto com o Blender)
+from mathutils import Vector, noise  # noqa: E402  (vem junto com o Blender)
 
 
 def tubo(nome, rb, rt, comp, loc, mat, pai, rot=(0, 0, 0), lados=16):
@@ -31,7 +31,7 @@ fs.COR.update({
     'carvao': '#3a3230', 'cinza': '#8a807a', 'cinza_clara': '#a89c92', 'escoria': '#544a48',
     'vento': '#a08478', 'vento_escuro': '#7a6260', 'vidro_raio': '#8ac0b8', 'vidro_raio2': '#c4e4d8',
     'coral': '#c8b094', 'coral_rosa': '#b88a78', 'casco': '#6a4e3a', 'casco_claro': '#8a6a4c',
-    'mata': '#4e7a3c', 'mata_escura': '#345a2e', 'mata_clara': '#7aa04c', 'casca': '#6e5a44', 'casca_escura': '#4e3e30',
+    'mata': '#4e7a3c', 'mata_escura': '#345a2e', 'mata_clara': '#7aa04c', 'mata_funda': '#223c26', 'casca': '#6e5a44', 'casca_escura': '#4e3e30',
     'musgo': '#6a8a4a', 'ruina': '#a8a08c', 'ruina_escura': '#827a68', 'flor': '#c86a7a',
     'marmore': '#e8e2d2', 'marmore_sombra': '#c4baa4', 'ouro': '#c89a3c', 'portao': '#4a3e38',
     'cacto': '#6a8a54', 'cacto_claro': '#8aa868',
@@ -112,6 +112,47 @@ def malha(nome, raiz, v, f, m, loc=(0, 0, 0), rot=(0, 0, 0)):
     for p, n in zip(me.polygons, m):
         p.material_index = nomes.index(n)
     return o
+
+
+def folhagem(nome, raiz, copas, n, tam, sem=1, tons=('mata_clara', 'mata', 'mata_escura', 'mata_funda'), miolo=True):
+    """Copa de folhas de verdade: cada tufo (x, y, z, raio, achata) vira muitas folhas viradas para fora, claras em cima e escuras embaixo."""
+    rnd = random.Random(sem)
+    v, f, m = [], [], []
+    for x, y, z, R, ac in copas:
+        if miolo:
+            bola('%s_m%d' % (nome, len(f)), R * 0.8, (x, y, z), tons[3], raiz, esc=(1, 1, ac))
+        for _ in range(int(n * (R / 40) ** 1.6)):
+            u, a = rnd.uniform(-0.75, 1), rnd.uniform(0, 6.283)
+            q = math.sqrt(1 - u * u)
+            d = Vector((math.cos(a) * q, math.sin(a) * q, u))
+            if d.y > 0.55:   # as costas da copa não aparecem
+                continue
+            p = Vector((x, y, z)) + Vector((d.x, d.y, d.z * ac)) * R * rnd.uniform(0.82, 1.1)
+            cai = Vector((rnd.uniform(-0.6, 0.6), rnd.uniform(-0.3, 0.3), -0.75))   # a ponta da folha pende
+            comp = (cai - d * cai.dot(d)); comp = comp.normalized() if comp.length > 0.05 else Vector((1, 0, 0))
+            lado = d.cross(comp).normalized(); t = tam * rnd.uniform(0.7, 1.25)
+            k = len(v)
+            v += [p - comp * t * 0.5 + d * t * 0.1, p + lado * t * 0.34 + d * t * 0.22, p + comp * t * 0.75, p - lado * t * 0.34 + d * t * 0.22]
+            f.append((k, k + 1, k + 2, k + 3))
+            luz = d.z * 0.62 - d.x * 0.34 - d.y * 0.12 + rnd.uniform(-0.3, 0.3)
+            m.append(tons[0] if luz > 0.52 else tons[1] if luz > 0.08 else tons[2] if luz > -0.35 else tons[3])
+    malha(nome, raiz, [tuple(p) for p in v], f, m)
+
+
+def curvo(nome, raiz, pts, raios, mats, lados=9):
+    """Um tubo que segue os pontos: osso curvo, galho, raiz."""
+    v, f, m = [], [], []
+    for i, p in enumerate(pts):
+        a, b = Vector(pts[max(0, i - 1)]), Vector(pts[min(len(pts) - 1, i + 1)])
+        d = (b - a).normalized(); u = d.cross(Vector((0, 1, 0.01))).normalized(); w = d.cross(u)
+        for k in range(lados):
+            g = k / lados * 6.283
+            v.append(tuple(Vector(p) + (u * math.cos(g) + w * math.sin(g)) * raios[i]))
+    for i in range(len(pts) - 1):
+        for k in range(lados):
+            q = (k + 1) % lados
+            f.append((i * lados + k, i * lados + q, (i + 1) * lados + q, (i + 1) * lados + k)); m.append(mats[(i * 7 + k * 3) % len(mats)] if (i * 5 + k) % 11 == 0 else mats[0])
+    malha(nome, raiz, v, f, m)
 
 
 def ruina(nome, raiz, p, q, alturas, esp, mat, topo, sujo):
@@ -509,17 +550,23 @@ def portao_forte(raiz):
 # ---------- O Verde ----------
 @peca('arvore', 380, 440, 190, 392, 22)
 def arvore(raiz):
-    _galhos(raiz, 19, 210, 'casca', 7, ('mata', 'mata_escura', 'mata', 'mata_clara'))
-    bola('copa', 66, (0, 0, 268), 'mata', raiz, esc=(1.3, 1.1, 0.8))
+    _galhos(raiz, 18, 205, 'casca', 7)
+    folhagem('copa', raiz, [(0, 14, 292, 74, 0.72), (-84, 0, 246, 54, 0.7), (82, -4, 238, 56, 0.7), (-34, -40, 238, 50, 0.66), (40, -44, 250, 48, 0.66), (0, -30, 300, 46, 0.6), (-108, -14, 206, 30, 0.7), (112, -10, 198, 32, 0.7)], 330, 15, 4)
     for i in range(5):
         a = i * 1.26 + 0.4
-        tubo('raiz%d' % i, 8, 2, 50, (math.cos(a) * 20, math.sin(a) * 16, 6), 'casca_escura', raiz, rot=(0, r(68), a), lados=7)
+        curvo('raiz%d' % i, raiz, [(math.cos(a) * k * 15, math.sin(a) * k * 11, 22 - k * 7) for k in range(1, 4)], [8, 5, 1.6], ('casca_escura', 'casca'), 7)
 
 
 @peca('arvore2', 300, 360, 150, 318, 18)
-def arvore2(raiz):
-    _galhos(raiz, 15, 150, 'casca_escura', 15, ('mata_escura', 'mata', 'mata_clara'))
-    bola('copa', 50, (6, 0, 200), 'mata_escura', raiz, esc=(1.2, 1.1, 0.9))
+def arvore2(raiz):   # torta, com cipó pendurado
+    curvo('tronco', raiz, [(-22, 0, 0), (-16, 0, 40), (0, 0, 84), (6, 0, 130), (-4, 0, 172)], [15, 12, 10, 8, 6], ('casca_escura', 'casca'))
+    curvo('g1', raiz, [(4, 0, 110), (34, -6, 138), (62, -8, 176)], [6, 5, 3], ('casca_escura', 'casca'), 7)
+    curvo('g2', raiz, [(2, 0, 96), (-34, 2, 130), (-58, 0, 168)], [6, 4, 3], ('casca_escura', 'casca'), 7)
+    folhagem('copa', raiz, [(-6, 8, 226, 56, 0.62), (62, -4, 196, 44, 0.62), (-62, 0, 190, 42, 0.62), (16, -34, 196, 38, 0.6)], 330, 13, 9, ('mata', 'mata', 'mata_escura', 'mata_funda'))
+    rnd = random.Random(6)
+    for i in range(9):
+        x, z, c = -88 + i * 22, rnd.uniform(158, 178), rnd.uniform(26, 66)
+        curvo('cipo%d' % i, raiz, [(x, -28, z), (x + 2, -30, z - c * 0.5), (x - 1, -29, z - c)], [1.5, 1.3, 1], ('mata_escura', 'mata_clara'), 5)
 
 
 def _tufo(raiz, n, sem, h0, h1, esp, mats):
@@ -538,11 +585,10 @@ def capim_alto(raiz):
 
 @peca('moita', 170, 130, 85, 98, 0)
 def moita(raiz):
+    folhagem('m', raiz, [(-34, 0, 20, 24, 0.85), (0, 6, 30, 30, 0.85), (34, 0, 20, 25, 0.85), (12, -16, 14, 20, 0.8), (-16, -16, 14, 20, 0.8)], 420, 11, 5)
     rnd = random.Random(5)
-    for i in range(11):
-        bola('m%d' % i, rnd.uniform(15, 24), (rnd.uniform(-38, 38), rnd.uniform(-18, 16), rnd.uniform(10, 30)), ('mata', 'mata_escura', 'mata_clara')[i % 3], raiz, esc=(1.1, 1, 0.85))
-    for i in range(6):
-        bola('fl%d' % i, 3.6, (rnd.uniform(-36, 36), -30, rnd.uniform(18, 40)), 'flor', raiz)
+    for i in range(8):
+        bola('fl%d' % i, 3.2, (rnd.uniform(-44, 44), -30 + rnd.uniform(-6, 6), rnd.uniform(14, 44)), 'flor', raiz)
 
 
 @peca('coluna_hera', 170, 300, 85, 262, 26)
@@ -551,9 +597,11 @@ def coluna_hera(raiz):
     tubo('fuste', 20, 18, 180, (0, 0, 108), 'ruina_m', raiz, lados=14)
     caixa('cap', (46, 46, 14), (3, 0, 202), 'ruina', raiz, 2, rot=(0, r(5), r(12)))
     rnd = random.Random(8)
+    copas = []
     for i in range(30):
-        t = i / 30; a = 3.5 + math.sin(t * 9) * 1.2
-        bola('h%d' % i, rnd.uniform(5, 9), (math.cos(a) * 20, math.sin(a) * 20, 20 + t * 168), 'mata' if i % 3 else 'mata_clara', raiz, esc=(1, 1, 0.8))
+        t = i / 30; a = 3.5 + 0.9 + math.sin(t * 9) * 1.2
+        copas.append((math.cos(a) * 19, math.sin(a) * 19, 20 + t * 168, rnd.uniform(7, 11), 0.8))
+    folhagem('hera', raiz, copas, 260, 8, 3)
 
 
 @peca('predio_engolido', 480, 520, 240, 420, 0)
@@ -566,25 +614,31 @@ def predio_engolido(raiz):
         for k in range(3):
             caixa('j%d_%d' % (i, k), (34, 2, 44), (-94 + i * 62, -P / 2 - 1, 62 + k * 80), 'porta_escura', raiz, 0.5)
     rnd = random.Random(4)
-    for i in range(46):
-        x = rnd.uniform(-130, 130); z = rnd.uniform(10, 1) if i % 3 == 0 else H - rnd.random() ** 2 * 230
-        bola('h%d' % i, rnd.uniform(12, 26), (x, -P / 2 - rnd.uniform(0, 8), z), ('mata', 'mata_escura', 'mata_clara')[i % 3], raiz, esc=(1.2, 0.6, 0.9))
-    for i in range(9):
-        bola('t%d' % i, rnd.uniform(28, 44), (rnd.uniform(-110, 120), rnd.uniform(-40, 40), H + 14), 'mata' if i % 2 else 'mata_escura', raiz, esc=(1.2, 1, 0.7))
+    copas = [(rnd.uniform(-112, 122), rnd.uniform(-50, 40), H + 10, rnd.uniform(30, 44), 0.62) for _ in range(9)]   # a mata em cima
+    for x0, comp in ((-122, 250), (-96, 120), (-30, 90), (34, 150), (72, 60), (104, 236), (126, 180)):   # e o que escorre pela parede
+        for k in range(int(comp / 17)):
+            copas.append((x0 + math.sin(k * 0.8 + x0) * 9, -P / 2 - 2, H - 4 - k * 17, max(9, 22 - k * 1.0), 0.8))
+    copas += [(-128 + i * 28, -P / 2 - 8, 8, rnd.uniform(14, 22), 0.7) for i in range(10)]
+    folhagem('mata', raiz, copas, 250, 12, 7)
 
 
 # ---------- Mar de Dunas ----------
 @peca('costela', 560, 420, 280, 320, 0)
 def costela(raiz):
-    """O Osso do Mundo: costelas de um bicho que não existe mais, mais altas que uma casa."""
-    for i in range(6):
-        x, alt = -200 + i * 80, 250 - abs(i - 2.4) * 34
-        for s in (-1, 1):
-            for k in range(9):
-                a = r(8 + k * 17)
-                tubo('c%d_%d_%d' % (i, s, k), 13 - k * 0.9, 12 - k * 0.9, alt * 0.2, (x + k * 2, s * math.cos(a) * -70, math.sin(a) * alt * 0.94), 'osso', raiz, rot=(s * (r(90) - a) * 1.0, 0, 0), lados=9)
-    for i in range(13):
-        rocha('v%d' % i, 17, (-230 + i * 38, 0, 236 - abs(i - 5.6) * 15), 'osso', raiz, (1.1, 1, 0.9), 4, i)
+    """O Osso do Mundo: a caixa de um bicho que não existe mais, de barriga para cima, com as costelas mais altas que uma casa."""
+    for i, (y, W, H, q) in enumerate(((120, 176, 250, (1, 1)), (40, 204, 270, (1, 0.62)), (-40, 200, 246, (0.8, 1)), (-116, 168, 200, (1, 0.45)))):
+        for s, corta in zip((-1, 1), q):
+            n = 13
+            pts, rs = [], []
+            for k in range(n):
+                a = r(-8 + 86 * k / (n - 1) * corta)
+                pts.append((s * W * math.cos(a) ** 0.72, y + math.sin(a) * 22, H * math.sin(a) - 6)); rs.append(17 * (1 - 0.72 * (k / (n - 1)) * corta ** 0.4) + 1)
+            curvo('c%d%d' % (i, s), raiz, pts, rs, ('osso',), 10)
+            C.monte_areia(raiz, s * W, y, 34, 22, 9)
+    for i in range(9):   # a espinha, meio enterrada
+        y = 150 - i * 36
+        rocha('v%d' % i, 17, (math.sin(i) * 4, y, 6), 'osso', raiz, (1.3, 0.8, 0.9), 4, i)
+        curvo('p%d' % i, raiz, [(-30, y, 6), (0, y, 16), (30, y, 6)], [3, 7, 3], ('osso',), 7)
 
 
 @peca('carroca', 300, 210, 150, 158, 0)
