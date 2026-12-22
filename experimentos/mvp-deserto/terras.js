@@ -190,5 +190,11 @@ export function montaTerras({ cen, IMG, MONTES, veios, MINERIO, W0, H0, noBranco
     for (const q of agora) if (!vivas.has(q)) for (const c of quadras.get(q)) coisas.push(c);
     vivas = agora; return true;
   }
-  return { fechadas: fim, todas: l, perto, lampioes: l.filter(c => c.nome === 'lampiao') };
+  // tem alguma peça ou muralha aqui? (vale para qualquer canto, não só para o que está montado perto)
+  function barra(x, y) {
+    const i = Math.floor(x / LADO), j = Math.floor(y / LADO);
+    for (let b = j - 1; b <= j + 1; b++) for (let a = i - 1; a <= i + 1; a++) for (const c of quadras.get(a + ',' + b) || []) if (!c.chao && Math.hypot(c.x - x, c.y - y) < (c.raio || 30) + (c.caixas ? 260 : 90)) return true;
+    return fim.some(([a, b, c, e]) => x > a - 200 && x < c + 200 && y > b - 200 && y < e + 200);
+  }
+  return { fechadas: fim, todas: l, barra, perto, lampioes: l.filter(c => c.nome === 'lampiao') };
 }

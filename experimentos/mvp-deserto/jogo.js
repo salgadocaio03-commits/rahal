@@ -1432,12 +1432,21 @@ function espalhaCalangos() {
   CALANGOS.length = 0;
   let t = 0;
   while (CALANGOS.length < 14 && t++ < 2000) {
-    const x = entre(150, MW - 150), y = entre(260, MH - 100);
+    const x = entre(150, VW0 - 150), y = entre(260, VH0 - 100);
     if (Object.values(LUGAR).some(l => Math.hypot(l.x - x, l.y - y) < 420) || dentroTunel(x, y, 120) || M.coisas.some(c => c.raio && Math.hypot(c.x - x, c.y - y) < c.raio + 40)) continue;
     CALANGOS.push({ x, y, casa: { x, y }, ang: R() * 6.28, dir: 0, vx: 0, vy: 0, ph: 0, vivo: true, t: R() * 3, corre: 0, susto: 0 });
   }
+  for (let i = 0; i < 10; i++) CALANGOS.push({ x: -900, y: -900, casa: { x: -900, y: -900 }, solto: true, ang: 0, dir: 0, vx: 0, vy: 0, ph: 0, vivo: true, t: R() * 3, corre: 0, susto: 0 });
+}
+// v56: o mapa é grande demais para encher de calango. Dez deles moram onde você estiver.
+let calT = 0;
+function mudaCalangos(dt) {
+  if ((calT -= dt) > 0 || eu.sub) return; calT = 1.5;
+  const c = CALANGOS.find(c => c.solto && c.vivo && dist(c, eu) > 3000); if (!c) return;
+  const p = lugarAberto(eu, 1000, 2400); if (p && !naTela(p)) Object.assign(c, { x: p.x, y: p.y, casa: { x: p.x, y: p.y }, vx: 0, vy: 0, corre: 0 });
 }
 function passoCalangos(dt) {
+  mudaCalangos(dt);
   for (const c of CALANGOS) {
     if (!c.vivo) continue;
     const d = Math.hypot(eu.x - c.x, (eu.y - c.y) * 1.4);
@@ -3594,7 +3603,9 @@ function desenhaMapaEm(c, zoom = 1) {
   for (const [, l] of lugares) { const x = l.x * k - cx, y = l.y * k - cy; ocupados.push([x - r - 2, y - r - 2, 2 * r + 4, 2 * r + 4]); }
   const naTela = lugares.filter(([, l]) => { const x = l.x * k - cx, y = l.y * k - cy; const m = r + 9; return x > m && y > m && x < W - m && y < H - m; });   // medalhão cortado pela moldura não entra
   for (const [id, l] of naTela) iconeMapa(mg, id, l.x * k - cx, l.y * k - cy, r);   // primeiro todos os medalhões, depois os nomes: um medalhão nunca cobre um nome
-  for (const [, l] of naTela) rotuloLivre(mg, l.nome, l.x * k - cx, l.y * k - cy, r, 11 + Math.min(zoom, 4), ocupados);
+  // de longe, quem não tem lugar para o nome fica só com o medalhão: o nome aparece ao chegar mais perto. As cidades vêm antes.
+  const ORDEM = ['cidade', 'onibus', 'vila', 'mosteiro', 'arca', 'forte', 'torre', 'vilapedra', 'fendas'], peso = id => (ORDEM.indexOf(id) + 1) || 99;
+  for (const [id, l] of naTela.sort((a, b) => peso(a[0]) - peso(b[0]))) rotuloLivre(mg, l.nome, l.x * k - cx, l.y * k - cy, r, 11 + Math.min(zoom, 4), ocupados, zoom < 2 && peso(id) > 2);
   if (zoom >= 4) for (const co of M.coisas) {   // perto: as lojas, o bar e a casa do Ponto Final
     const nome = MAPA_CIDADE[co.nome]; if (!nome || !visto(co.x, co.y)) continue;
     const x = co.x * k - cx, y = co.y * k - cy; if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue;
@@ -4178,10 +4189,12 @@ function lugarAberto(perto = null, min = 0, max = 0) {
   for (let i = 0; i < 60; i++) {
     let x, y;
     if (perto) { const a = R() * 6.283, d = entre(min, max); x = perto.x + Math.cos(a) * d; y = perto.y + Math.sin(a) * d * 0.7; }
+    else if (R() < 0.3) { x = entre(1200, VW0 - 1200); y = entre(1200, VH0 - 1200); }   // o deserto do começo tem mais coisa por passo do que o resto
     else { x = entre(1200, MW - 1200); y = entre(1200, MH - 1200); }
     if (x < 600 || y < 600 || x > MW - 600 || y > MH - 600 || dentroTunel(x, y, 400)) continue;
     if (Object.values(LUGAR).some(l => Math.hypot(l.x - x, l.y - y) < 900)) continue;
     if (M.coisas.some(c => c.tipo === 'peca' && !c.chao && Math.hypot(c.x - x, c.y - y) < (c.raio || 30) + 90)) continue;
+    if (M.terras.barra(x, y)) continue;
     return { x: Math.round(x), y: Math.round(y) };
   }
   return null;
@@ -4190,16 +4203,16 @@ let achadoN = 0;
 function poeAchado(tipo, p) { if (!p) return null; const a = { id: ++achadoN, tipo, x: p.x, y: p.y, dia: G.dia }; G.achados.push(a); return a; }
 function semeiaAchados() {
   G.achados = [];
-  for (let i = 0; i < 6; i++) poeAchado('mochila', lugarAberto());
-  for (let i = 0; i < 6; i++) poeAchado('garrafa', lugarAberto());
-  for (let i = 0; i < 5; i++) poeAchado('cofre', lugarAberto());
+  for (let i = 0; i < 20; i++) poeAchado('mochila', lugarAberto());
+  for (let i = 0; i < 20; i++) poeAchado('garrafa', lugarAberto());
+  for (let i = 0; i < 16; i++) poeAchado('cofre', lugarAberto());
 }
 // todo dia: o deserto repõe um achado ou outro, longe de você
 function repoeAchados() {
   if (!G.achados) semeiaAchados();
   const n = t => G.achados.filter(a => a.tipo === t).length;
-  for (const t of ['mochila', 'garrafa']) if (n(t) < 5 && R() < 0.5) poeAchado(t, lugarAberto());
-  if (n('cofre') < 3 && R() < 0.2) poeAchado('cofre', lugarAberto());
+  for (const t of ['mochila', 'garrafa']) for (let i = 0; i < 3; i++) if (n(t) < 17 && R() < 0.5) poeAchado(t, lugarAberto());
+  for (let i = 0; i < 2; i++) if (n('cofre') < 12 && R() < 0.3) poeAchado('cofre', lugarAberto());
 }
 // depois da tempestade: a areia mexeu. Descobre uma ossada ou um casco perto de você, e às vezes cobre um achado velho
 function areiaMexe() {
@@ -4706,7 +4719,7 @@ function clima() {
   const frio = dentro || fogo ? 0 : clamp(noite * (1 - frioDe(eu.corpo) / 0.55) * (2 - raca().folNoite) * (branco ? 1.4 : fenda ? 0.6 : 1), 0, 1);
   const chao = !dentro && !eu.corpo.eq.pes && h >= 11 && h < 15.5;
   // v49: o Casco não tem pele nem sente frio; a chapa esquenta no sol forte (um manto ou chapéu fazem sombra nela)
-  if (raca().maquina) return { sol: 0, frio: 0, chao: false, dentro, fogo, branco, ferve: forte * (fenda ? 0.3 : 1) * clamp((branco ? 1.25 : 1) - solDe(eu.corpo) * 0.9, 0.3, 1) };
+  if (raca().maquina) return { sol: 0, frio: 0, chao: false, dentro, fogo, branco, reg: id, sombraR, ferve: forte * sombraR * (fenda ? 0.3 : 1) * clamp((branco ? 1.25 : 1) - solDe(eu.corpo) * 0.9, 0.3, 1) };
   return { sol, frio, chao: chao && !fenda && id !== 'verde' && id !== 'canions', dentro, fogo, branco, reg: id, sombraR };
 }
 function passoClima(C, dt) {
