@@ -2,9 +2,9 @@
 // As pinturas vêm do Muse (arte/mundo/<nome>.jpg, listadas em arte/mundo/lista.json). Enquanto uma não chega,
 // a página usa um recorte da pintura do menu (com um tom de cor), para nunca ficar vazia.
 
-const FUNDO = 'arte/menu/fundo_menu.jpg?v=55';
+const FUNDO = 'arte/menu/fundo_menu.jpg?v=56';
 let LISTA = [];
-try { LISTA = await fetch('arte/mundo/lista.json?v=55').then(r => r.json()); } catch (e) { LISTA = []; }
+try { LISTA = await fetch('arte/mundo/lista.json?v=56').then(r => r.json()); } catch (e) { LISTA = []; }
 
 // cada página: título, texto, a pintura pedida ao Muse e o recorte da pintura do menu que fica no lugar
 // (x, y, largura, em 0 a 1, e um filtro de cor). "quando": como a página aparece (início, lugar visto ou conversa).
@@ -80,13 +80,13 @@ export const PAGINA = Object.fromEntries(PAGINAS.map(p => [p.id, p]));
 
 // a imagem de uma página: a pintura do Muse, se já chegou; o retrato do jogador; ou o recorte da pintura do menu
 export function imagemDe(p, raca = 'humano') {
-  if (p.retrato) return { url: `arte/retratos/jogador_${raca}.jpg?v=55`, inteira: true };
-  if (p.img && LISTA.includes(p.img)) return { url: `arte/mundo/${p.img}.jpg?v=55`, inteira: true, contem: p.img.startsWith('simbolo_') };
+  if (p.retrato) return { url: `arte/retratos/jogador_${raca}.jpg?v=56`, inteira: true };
+  if (p.img && LISTA.includes(p.img)) return { url: `arte/mundo/${p.img}.jpg?v=56`, inteira: true, contem: p.img.startsWith('simbolo_') };
   return { url: FUNDO, recorte: p.recorte };
 }
-export const urlRetrato = nome => `arte/retratos/${nome}.jpg?v=55`;
-export const urlSimbolo = nome => (LISTA.includes(nome) ? `arte/mundo/${nome}.jpg?v=55` : null);
-export const urlVideo = nome => `arte/video/${nome}.webm?v=55`;
+export const urlRetrato = nome => `arte/retratos/${nome}.jpg?v=56`;
+export const urlSimbolo = nome => (LISTA.includes(nome) ? `arte/mundo/${nome}.jpg?v=56` : null);
+export const urlVideo = nome => `arte/video/${nome}.webm?v=56`;
 // estilo CSS de um quadro com a imagem (o recorte vira tamanho e posição do fundo)
 export function estiloImagem(im) {
   if (im.inteira) return `background-image:url('${im.url}');background-size:${im.contem ? 'contain' : 'cover'};background-repeat:no-repeat;background-position:center`;

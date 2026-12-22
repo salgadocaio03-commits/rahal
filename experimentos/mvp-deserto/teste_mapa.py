@@ -1,5 +1,5 @@
 """O mapa maior (v56): estradas livres, lugares, gente nova, Cânions, pedágio, bichos novos e save antigo.
-Uso: python3 teste_mapa.py [porta] [estradas|gente|canions|bandos|encarar|viagem|abrigo|riquezas|feras|save]  (sem a parte, roda todas). Fotos em fotos/mapa_*.png."""
+Uso: python3 teste_mapa.py [porta] [estradas|gente|canions|bandos|encarar|esconde|viagem|abrigo|riquezas|feras|save]  (sem a parte, roda todas). Fotos em fotos/mapa_*.png."""
 import sys
 from playwright.sync_api import sync_playwright
 PORTA = sys.argv[1] if len(sys.argv) > 1 else '8000'; PARTE = sys.argv[2] if len(sys.argv) > 2 else ''
@@ -84,6 +84,16 @@ with sync_playwright() as p:
         ok(a and r[0] == 'briga' and r[1] >= 3, f'encarar sozinho e sem arma vira briga {r}')
         e("() => { for (const b of __mvp.EMB.bando) if (!b.oculto) __mvp.derruba ? __mvp.derruba(b, __mvp.eu) : (b.caido = true, b.vida = 0); }"); pg.wait_for_timeout(1500)
         ok(e("__mvp.EMB.est()") in ('caiu', 'some') and e("__mvp.G.emb.t[0].livre > __mvp.G.dia"), 'derrubar o bando deixa a estrada livre por uns dias')
+    if tem('esconde'):   # passar pelo pedágio sem falar com ninguém: de noite, agachado e fora da estrada
+        V = e("[...document.scripts].map(s => s.src).join().match(/v=\\d+/)[0]")
+        def passa(minuto, agacha, longe):
+            e("async v => { window.P = (await import('./terras.js?' + v)).PEDAGIOS[0]; const m = __mvp; m.G.emb.t[0].livre = 0; m.G.emb.t[0].pago = 0; m.G.emb.pago = 0; ir(P.x, P.y - 6000); }", V); pg.wait_for_timeout(500)
+            return e("""async ([minuto, agacha, longe]) => { const m = __mvp, tx = -P.ny, ty = P.nx, bx = P.x + P.nx * longe, by = P.y + P.ny * longe, viu = new Set(); m.G.min = minuto; m.G.evento = null;
+              for (let s = -1150; s < 1000; s += 5) { if (s > -700 && s % 20 === 0) viu.add(m.EMB.est()); m.G.min = minuto; Object.assign(m.eu, { x: bx + tx * s, y: by + ty * s, agachado: agacha, correndo: false, vida: 1 }); if (m.G.fala || m.G.menu) return [...viu, 'fala']; await new Promise(r => requestAnimationFrame(r)); }
+              return [...viu]; }""", [minuto, agacha, longe])
+        n = passa(60, True, 330); d = passa(700, False, 330)
+        ok(n and set(n) <= {'espera', 'some'} and 'espera' in n, f'de noite, agachado e longe da corda, dá para passar sem ninguém ver {n}')
+        ok('chama' in d or 'fala' in d, f'de dia e em pé, no mesmo caminho, eles veem {d}')
     if tem('viagem'):
         n = e("async () => { const V = [...document.scripts].map(s => s.src).join().match(/v=\\d+/)[0], T = await import('./terras.js?' + V); window.PTS = []; for (const r of T.ESTRADAS_NOVAS) for (let i = 1, l = 0; i < r.pts.length; i++) { const [a, b] = r.pts[i - 1], [c, d] = r.pts[i]; l += Math.hypot(c - a, d - b); if (l > 4200) { l = 0; PTS.push([c, d]); } } return PTS.length; }")
         r = e("""async () => { const m = __mvp, out = []; let maxF = 0; m.eu.furtivo = 999; for (const [x, y] of PTS) { ir(x, y); m.eu.ifr = 99; const t = performance.now(); let q = 0; while (performance.now() - t < 330) { await new Promise(requestAnimationFrame); q++; } maxF = Math.max(maxF, m.ARTE.estado().length); out.push([q * 3, Math.round(x), Math.round(y), isFinite(m.eu.x) && Math.hypot(m.eu.x - x, m.eu.y - y) < 200]); } return { out, maxF }; }""")

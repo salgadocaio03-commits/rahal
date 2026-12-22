@@ -3,8 +3,8 @@
 // o mapa é grande e quase vazio: a região do começo fica no canto noroeste, e o resto é deserto de verdade
 // O mapa foi desenhado menor e depois esticado: cada lugar (com tudo o que tem em volta) fica igual por dentro, mas a
 // distância entre os lugares dobra. As posições escritas aqui são da planta antiga; estica() leva para o mapa de verdade.
-import { REGIOES } from './regioes.js?v=55';
-import { LUGARES_NOVOS, ESTRADAS_NOVAS, LAGO, montaTerras, tingePecas, pertoDaEstrada } from './terras.js?v=55';
+import { REGIOES } from './regioes.js?v=56';
+import { LUGARES_NOVOS, ESTRADAS_NOVAS, LAGO, montaTerras, tingePecas, pertoDaEstrada } from './terras.js?v=56';
 export const K = 2;
 // v56: o mapa ficou seis vezes maior. O de antes (VW0 × VH0) é o canto noroeste, no mesmo lugar; o resto é terra nova
 export const VW0 = 20000 * K, VH0 = 14000 * K;
