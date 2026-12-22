@@ -30,6 +30,9 @@ export function fechaPainel() {
 let stickAntes = [0, 0];
 export function painelPasso(dt) {
   if (PN.espera > 0) { PN.espera -= dt; return; }
+  if (PN.vidaVista === undefined || Math.abs(PN.vidaVista - PN.ctx.eu.vida) > 0.04) {   // apanhou (ou sarou) com o painel aberto: o estado na tela acompanha
+    const caiu = PN.vidaVista !== undefined; PN.vidaVista = PN.ctx.eu.vida; if (caiu && (PN.aba === 'personagem' || PN.aba === 'inventario')) desenha();
+  }
   if (AP.fecha()) { if (PN.mao && !E.apertou.has('Escape') && !E.pad.aperta.has(1) && false) devolveMao(); else fechaPainel(); return; }
   if (AP.abaAnt() || AP.abaProx()) {
     const i = ABAS.findIndex(a => a[0] === PN.aba), n = ABAS.length;

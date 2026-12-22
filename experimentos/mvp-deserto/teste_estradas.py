@@ -140,7 +140,7 @@ with sync_playwright() as p:
     e("__mvp.G.min = 10 * 60; (c => { c.est = 'anda'; c.s = 5000; c.acampa = null; c.g = 2; c.f = 3 })(__mvp.G.estradas.car[2])")
     e(f"({perto})(2)"); e("__mvp.EST.ataca(__mvp.EST.CARA[2])")
     ok(e("__mvp.EST.ladroes.every(b => !b.oculto && !b.caido)"), 'assaltantes aparecem na estrada')
-    e("__mvp.eu.y += 500; __mvp.eu.ifr = 999; __mvp.eu.vida = 1; __mvp.EST.ladroes.forEach(b => { b.vidaMax = 30 })"); [corre(1) for _ in range(10) if not e("__mvp.EST.CARA[2].esc.some(b => b.alvoLuta)")]; mirou = e("__mvp.EST.CARA[2].esc.some(b => b.alvoLuta)"); esp(200); foto('ataque')
+    e("const m = __mvp.EST.CARA[2].mestre, l = __mvp.EST.ladroes[0], d = Math.hypot(m.x - l.x, m.y - l.y); __mvp.eu.x = m.x + (m.x - l.x) / d * 420; __mvp.eu.y = m.y + (m.y - l.y) / d * 420; __mvp.eu.ifr = 999; __mvp.eu.vida = 1; __mvp.EST.ladroes.forEach(b => { b.vidaMax = 30 })"); [corre(1) for _ in range(10) if not e("__mvp.EST.CARA[2].esc.some(b => b.alvoLuta)")]; mirou = e("__mvp.EST.CARA[2].esc.some(b => b.alvoLuta)"); esp(200); foto('ataque')
     ok(mirou or e("__mvp.EST.ladroes.some(b => b.caido)"), 'a escolta defende a caravana')
     ok(e("__mvp.EST.CARA[2].esc.every(b => !b.irritado)"), 'e não se vira contra você')
     ok(e("__mvp.EST.ladroes.some(b => !b.caido)"), 'a briga dura')
