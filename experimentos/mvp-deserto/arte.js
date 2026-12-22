@@ -44,7 +44,7 @@ export function parte(nome, g, agora) {
 export function solta(agora) {   // esquece quem ficou para trás
   for (const [, a] of FOLHAS) if (a.partes) for (const g in a.partes) { const p = a.partes[g]; if (p && g && (p.img || p.falhou) && Math.abs(agora - p.vista) > ESPERA) a.partes[g] = null; }
   if (FOLHAS.size <= MAX) return;
-  const velhas = [...FOLHAS].filter(([, a]) => (a.pronta || a.falhou) && Math.abs(agora - a.vista) > ESPERA).sort((x, y) => x[1].vista - y[1].vista);
+  const velhas = [...FOLHAS].filter(([, a]) => (a.pronta || a.falhou) && Math.abs(agora - a.vista) > (FOLHAS.size > MAX * 1.5 ? 4 : ESPERA)).sort((x, y) => x[1].vista - y[1].vista);
   for (const [n] of velhas.slice(0, FOLHAS.size - MAX)) FOLHAS.delete(n);
 }
 // quem só anda e conversa não tem todos os quadros: correr usa o passo, e o susto usa o parado
