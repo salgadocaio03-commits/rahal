@@ -31,7 +31,7 @@ with sync_playwright() as p:
         ok(not r['ruim'] and not r['sem'], f"as {r['n']} estradas novas estão livres e todo lugar tem chão em volta {r['ruim'][:4]} {r['sem']}")
     if tem('gente'):
         for q in ('jandira', 'tibo', 'irani', 'abade', 'novica', 'zinco'):
-            e("q => { const c = __mvp.gente.find(g => g.id === q); ir(c.x, c.y + 70); __mvp.eu.corpo.cunhas = 40; if (q === 'abade') { __mvp.eu.vida = .4; __mvp.eu.sangra = .1; } }", q); pg.wait_for_timeout(1200); foto(q)
+            e("q => { const c = __mvp.gente.find(g => g.id === q); c.alvo = null; c.espera = 30; ir(c.x, c.y + 70); __mvp.eu.corpo.cunhas = 40; if (q === 'abade') { __mvp.eu.vida = .4; __mvp.eu.sangra = .1; } }", q); pg.wait_for_timeout(1200); foto(q)
             pg.keyboard.press('e'); pg.wait_for_timeout(250); quem = e('__mvp.G.fala && __mvp.G.fala.quem')
             for _ in range(10):
                 if e('!!__mvp.G.menu'): break

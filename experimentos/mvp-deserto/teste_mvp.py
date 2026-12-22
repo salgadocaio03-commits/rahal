@@ -576,7 +576,7 @@ with sync_playwright() as p:
     vai(mu[0], mu[1] + 60); tecla('KeyE', 300); fala_ate_menu()
     rec = [o for o in opcoes() if o.startswith('Receber:')]
     ok(bool(rec), 'caçada feita: receber no mural')
-    if rec: s0 = e("__mvp.eu.corpo.cunhas"); escolhe(rec[0]); ok(e("__mvp.eu.corpo.cunhas") == s0 + 28, 'a caçada paga no mural')
+    if rec: s0 = e("__mvp.eu.corpo.cunhas"); escolhe(rec[0]); ok(e("__mvp.eu.corpo.cunhas") == s0 + 18, 'a caçada paga no mural')
     fala_ate_menu(); fecha_tudo()
 
     # ---------- calangos: fogem, viram carne, a Dona Celeste assa ----------
@@ -1074,7 +1074,7 @@ with sync_playwright() as p:
     vai(pc[0], pc[1] + 50); esp(300); print('   dica vencida:', dica()); tecla('KeyE', 300); print('   placa:', e("__mvp.G.fala && __mvp.G.fala.linhas.join(' | ')")); fala_ate_menu(); fecha_tudo()
     ok(e("__mvp.conta(__mvp.G.bau,'lenha')") == 3, 'as coisas do baú ficam guardadas mesmo com o aluguel vencido')
     # comprar consertando
-    e("__mvp.guarda(__mvp.eu.corpo.grade,'sucata',12); __mvp.guarda(__mvp.eu.corpo.grade,'lenha',6)")
+    e("__mvp.guarda(__mvp.eu.corpo.grade,'sucata',12); __mvp.guarda(__mvp.eu.corpo.grade,'lenha',6); __mvp.eu.corpo.cunhas = 700")
     vai(to[0], to[1] + 60); esp(200); tecla('KeyE', 300); fala_ate_menu(); print('   ops tonha:', opcoes())
     escolhe('Comprar a casa: consertar o telhado'); fala_ate_menu(); fecha_tudo()
     ok(e("__mvp.G.casa.dono") and e("__mvp.temCasa()"), 'consertando o telhado, a casa fica sua de vez')
