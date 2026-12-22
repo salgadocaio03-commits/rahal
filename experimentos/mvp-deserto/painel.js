@@ -257,7 +257,10 @@ export function desenha() {
   else c.innerHTML = PN.ctx.controlesHTML();
   $('painelRodape').textContent = rodape();
   if (PN.aba === 'personagem') PN.ctx.desenhaRetrato($('retrato'), PN.dir);
-  if (PN.aba === 'mapa') PN.ctx.desenhaMapa($('mapaPainel'), PN.zoomMapa);
+  if (PN.aba === 'mapa') {   // o papel toma o painel inteiro: a largura do desenho acompanha a forma da tela
+    const cv = $('mapaPainel'); if (cv.clientHeight > 50) { cv.height = 518; cv.width = Math.round(518 * cv.clientWidth / cv.clientHeight); }
+    PN.ctx.desenhaMapa(cv, PN.zoomMapa);
+  }
   if (PN.aba === 'inventario') ligaMouseInventario();
   void corpo;
 }

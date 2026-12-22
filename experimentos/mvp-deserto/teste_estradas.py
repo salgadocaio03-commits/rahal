@@ -122,7 +122,7 @@ with sync_playwright() as p:
     ok(e("!__mvp.G.lojas.fendas.grade.l.some(x => x.it.id === 'moringa')"), 'e a loja não repõe enquanto falta')
     ok(e("__mvp.EST.precoEstrada('fendas','moringa')") > 1, 'e quem tiver para vender ganha mais')
     ok('não chegou' in e("__mvp.EST.boatoEstrada().join(' ')"), 'o bar comenta')
-    e("__mvp.G.estradas.car.forEach(c => { c.calmo = 1e12 }); __mvp.passaTempo(1440 * 3 + 60)")   # sem assalto sorteado no meio
+    e("for (let i = 0; i < 24; i++) { __mvp.G.estradas.car.forEach(c => { c.calmo = 1e12 }); __mvp.passaTempo(183) }")   # sem assalto sorteado no meio (a volta zera o sossego, por isso a cada passo)
     ok(e("!__mvp.EST.falta('fendas','moringa')") and e("__mvp.G.estradas.car[1].est") != 'perdida', 'dias depois, a caravana volta e a falta acaba')
 
     # ---------- noite: acampam ----------
@@ -140,10 +140,11 @@ with sync_playwright() as p:
     e("__mvp.G.min = 10 * 60; (c => { c.est = 'anda'; c.s = 5000; c.acampa = null; c.g = 2; c.f = 3 })(__mvp.G.estradas.car[2])")
     e(f"({perto})(2)"); e("__mvp.EST.ataca(__mvp.EST.CARA[2])")
     ok(e("__mvp.EST.ladroes.every(b => !b.oculto && !b.caido)"), 'assaltantes aparecem na estrada')
-    e("__mvp.eu.y += 500; __mvp.eu.vida = 1; __mvp.EST.ladroes.forEach(b => { b.vidaMax = 30 })"); [corre(1) for _ in range(10) if not e("__mvp.EST.CARA[2].esc.some(b => b.alvoLuta)")]; esp(200); foto('ataque')
-    ok(e("__mvp.EST.CARA[2].esc.some(b => b.alvoLuta) || __mvp.EST.ladroes.some(b => b.caido)"), 'a escolta defende a caravana')
+    e("__mvp.eu.y += 500; __mvp.eu.ifr = 999; __mvp.eu.vida = 1; __mvp.EST.ladroes.forEach(b => { b.vidaMax = 30 })"); [corre(1) for _ in range(10) if not e("__mvp.EST.CARA[2].esc.some(b => b.alvoLuta)")]; mirou = e("__mvp.EST.CARA[2].esc.some(b => b.alvoLuta)"); esp(200); foto('ataque')
+    ok(mirou or e("__mvp.EST.ladroes.some(b => b.caido)"), 'a escolta defende a caravana')
     ok(e("__mvp.EST.CARA[2].esc.every(b => !b.irritado)"), 'e não se vira contra você')
     ok(e("__mvp.EST.ladroes.some(b => !b.caido)"), 'a briga dura')
+    e("__mvp.eu.ifr = 0")
     g0 = e("__mvp.G.rep.guilda")
     e("for (const b of __mvp.EST.ladroes) if (!b.caido) { b.vida = 0.01; __mvp.derruba(b, __mvp.eu) }"); corre(1)
     ok(e("__mvp.G.estradas.car[2].est") == 'anda' and e("__mvp.G.rep.guilda") > g0, 'ajudou: a Guilda agradece e a caravana segue')

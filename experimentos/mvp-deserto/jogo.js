@@ -3531,6 +3531,7 @@ function rotuloLivre(mg, txt, x, y, r, tam, ocupados, opcional = false) {
   const tenta = [[x, y - r - 6], [x, y + r + tam + 4], [x + r + 4 + w / 2, y + tam / 2 - 1], [x - r - 4 - w / 2, y + tam / 2 - 1], [x + r + 2 + w / 2, y - r - 2], [x - r - 2 - w / 2, y - r - 2], [x + r + 2 + w / 2, y + r + tam + 2], [x - r - 2 - w / 2, y + r + tam + 2]];
   for (const [tx, ty] of tenta) {
     const q = [tx - w / 2, ty - tam, w, h];
+    if (q[0] < 14 || q[1] < 14 || q[0] + w > mg.canvas.width - 14 || q[1] + h > mg.canvas.height - 14) continue;   // nome cortado pela moldura não serve
     if (!ocupados.some(o => q[0] < o[0] + o[2] && o[0] < q[0] + q[2] && q[1] < o[1] + o[3] && o[1] < q[1] + q[3])) { ocupados.push(q); rotuloMapa(mg, txt, tx, ty, tam); return; }
   }
   if (opcional) return;   // sem lugar livre: um nome menor some, em vez de cobrir outro
@@ -3538,6 +3539,7 @@ function rotuloLivre(mg, txt, x, y, r, tam, ocupados, opcional = false) {
   const cobre = q => ocupados.reduce((s, o) => s + Math.max(0, Math.min(q[0] + q[2], o[0] + o[2]) - Math.max(q[0], o[0])) * Math.max(0, Math.min(q[1] + q[3], o[1] + o[3]) - Math.max(q[1], o[1])), 0);
   let melhor = tenta[0], menos = Infinity;
   for (const t of tenta) { const c = cobre([t[0] - w / 2, t[1] - tam, w, h]); if (c < menos) { menos = c; melhor = t; } }
+  melhor = [clamp(melhor[0], 14 + w / 2, mg.canvas.width - 14 - w / 2), clamp(melhor[1], 14 + tam, mg.canvas.height - 18)];
   ocupados.push([melhor[0] - w / 2, melhor[1] - tam, w, h]); rotuloMapa(mg, txt, melhor[0], melhor[1], tam);
 }
 function rotuloMapa(mg, txt, x, y, tam) {
@@ -3594,7 +3596,7 @@ function desenhaMapaEm(c, zoom = 1) {
   const r = 7 + Math.min(zoom, 4) * 1.2, ocupados = [];
   const lugares = Object.entries(LUGAR).filter(([id, l]) => visto(l.x, l.y) && !(id === 'tuneis' && !subMapa));
   for (const [, l] of lugares) { const x = l.x * k - cx, y = l.y * k - cy; ocupados.push([x - r - 2, y - r - 2, 2 * r + 4, 2 * r + 4]); }
-  const naTela = lugares.filter(([, l]) => { const x = l.x * k - cx, y = l.y * k - cy; return x > -40 && y > -40 && x < W + 40 && y < H + 40; });
+  const naTela = lugares.filter(([, l]) => { const x = l.x * k - cx, y = l.y * k - cy; const m = r + 9; return x > m && y > m && x < W - m && y < H - m; });   // medalhão cortado pela moldura não entra
   for (const [id, l] of naTela) iconeMapa(mg, id, l.x * k - cx, l.y * k - cy, r);   // primeiro todos os medalhões, depois os nomes: um medalhão nunca cobre um nome
   for (const [, l] of naTela) rotuloLivre(mg, l.nome, l.x * k - cx, l.y * k - cy, r, 11 + Math.min(zoom, 4), ocupados);
   if (zoom >= 4) for (const co of M.coisas) {   // perto: as lojas, o bar e a casa do Ponto Final
@@ -5347,13 +5349,19 @@ function minimapa(s) {
 }
 
 // ---------- laço com passo fixo de 1/60 s ----------
+const ERROS = new Set();
 let antes = 0, sobra = 0, quadros = 0, tFps = 0;
 function laco(agora) {
   const dt = antes ? Math.min(0.1, (agora - antes) / 1000) : 0; antes = agora;
   sobra += G.lento > 0 ? dt * 0.3 : dt; G.lento = Math.max(0, G.lento - dt); G.flash = Math.max(0, G.flash - dt);
-  while (sobra >= 1 / 60) { passo(1 / 60); limpa(); sobra -= 1 / 60; }
-  desenha();
-  M.chao.prepara(cam.x + VW / 2 + eu.vx * 1.5, cam.y + VH / 2 + eu.vy * 1.5);   // pinta o chão adiante, aos poucos
+  try {
+    while (sobra >= 1 / 60) { sobra -= 1 / 60; passo(1 / 60); limpa(); }
+    desenha();
+    M.chao.prepara(cam.x + VW / 2 + eu.vx * 1.5, cam.y + VH / 2 + eu.vy * 1.5);   // pinta o chão adiante, aos poucos
+  } catch (erro) {   // um erro num quadro não congela o jogo: fica no console (os testes acusam) e o próximo quadro segue
+    const txt = String(erro && erro.stack || erro); sobra = 0;
+    if (!ERROS.has(txt)) { ERROS.add(txt); console.error('quadro com erro:', txt); }
+  }
   quadros++; tFps += dt;
   if (tFps >= 0.5) { $('fps').textContent = Math.round(quadros / tFps) + ' fps'; quadros = 0; tFps = 0; }
   requestAnimationFrame(laco);

@@ -251,6 +251,11 @@
   .fichas .famaS { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 22px; align-content: start; }
   .fichas .famaS h5 { grid-column: 1 / -1; }
   .fichas .famaL span { flex: 1 1 auto; }
+  /* telas grandes (1920x1080): os menus crescem junto, para a letra não ficar miúda */
+  @media (min-width: 1700px) and (min-height: 880px) {
+    #painelCaixa { zoom: 1.22; height: min(77vh, 900px); width: 1240px; }
+    #menuCaixa { zoom: 1.22; max-height: 72vh; }
+  }
 </style>
 </head>
 <body>

@@ -17,7 +17,8 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
   `docs/design/2026-12-22-estradas.md`. Código em `estradas.js`, teste em `teste_estradas.py`.
 - **Revisão geral (22/12/2026, pedido do Caio: tudo pronto antes de avançar).** Feito: menus com altura fixa, Treino cabendo na tela, nomes
   inteiros, lista do Mundo que acompanha o controle, 15 ícones refeitos no Blender, mochila que se arruma antes de recusar, estrada longe
-  do acampamento, sem aviso de "nova tarefa". Pendente: retrato do Casco ainda em pixel (os outros são pintura), personagens novos
+  do acampamento, sem aviso de "nova tarefa". Também: volume de música e sons, menus maiores em 1920x1080, mapa no
+  painel inteiro, a loja de armas sem arma no dia (dava erro ao amanhecer) e o laço que não congela mais quando algo dá erro. Pendente: retrato do Casco ainda em pixel (os outros são pintura), personagens novos
   (14 folhas prontas, 9 na fila, uns 22 por modelar) ainda fora do jogo; o Cobrador precisa ser desenhado de novo (a fila parou no meio).
 - **Próxima: aumentar o mapa.** Pedido do Caio em 22/12/2026. O mapa tem 40000×28000 desde a v42; o Sal Branco não
   mudou o tamanho, ocupou área vazia (uns 7,5%). Mostrar o plano antes. Cuidar do save (`visto`, posições), do minimapa e do mapa de papel.
