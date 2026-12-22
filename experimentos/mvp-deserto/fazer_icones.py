@@ -580,10 +580,20 @@ def sucata(raiz):
     caixa('lata', (6, 6, 7), (5, -3, 3.5), 'lata', raiz, 1)
 
 
+@item('fardo')
+def fardo(raiz):   # v54: o fardo da Guilda: lona azul, corda cruzada e o selo de chumbo
+    caixa('lona', (26, 20, 17), (0, 0, 8.5), 'pano_azul', raiz, 3.5)
+    for x in (-7, 7):
+        caixa('corda%d' % x, (1.8, 21, 18), (x, 0, 8.5), 'pano', raiz, 0.6)
+    caixa('cordaL', (27, 21, 1.8), (0, 0, 9.5), 'pano', raiz, 0.6)
+    tubo('selo', 4, 4, 1.6, (0, -11.4, 9.5), 'arma_metal', raiz, rot=(r(90), 0, 0), lados=12)
+    caixa('etiqueta', (5, 0.8, 6), (9, -10.8, 4), 'pano', raiz, 0.2, rot=(0, r(12), 0))
+
+
 # ---------- câmera, encaixe e saída ----------
 ELEV_ICONE = 66        # coisas deitadas: quase de cima
 EM_PE = {'placaCouraca', 'turbante', 'capuz', 'botas', 'botasCano', 'chapeu', 'capacete', 'bolsos', 'mochLona', 'mochCouro', 'cantil', 'lampiao', 'cerveja', 'moringa',
-         'ferramentas', 'tamaras', 'sopa', 'boloTamara', 'ferro', 'cobre', 'sal', 'pederneira'}   # em pé: mais de lado
+         'ferramentas', 'tamaras', 'sopa', 'boloTamara', 'ferro', 'cobre', 'sal', 'pederneira', 'fardo'}   # em pé: mais de lado
 ROUPAS = {'jaqueta', 'tunica', 'bata', 'sobretudo', 'manto', 'colete', 'placas', 'brigantina', 'calca', 'grevas', 'bombacha', 'calcaAzul'}   # a gola para cima
 ARMAS = {'faca', 'espada', 'sabre', 'lanca', 'porrete', 'maca', 'picareta', 'flecha'}   # a ponta para cima
 

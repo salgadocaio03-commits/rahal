@@ -44,6 +44,7 @@ export const ITENS = {
   // contrabando: só quem vive fora da lei compra e vende (a Lua e a Armaria da Ferrugem). O Cobrador do Império toma o que achar.
   erva: { nome: 'Erva-de-sal', tipo: 'contrabando', ilegal: true, w: 1, h: 1, kg: 0.1, val: 18, max: 8, desc: 'Folha seca que se masca para esquecer a sede. A Arca proíbe: diz que ela amolece o povo.' },
   polvora: { nome: 'Pólvora em saco', tipo: 'contrabando', ilegal: true, w: 1, h: 1, kg: 0.6, val: 26, max: 5, desc: 'Pó preto que cheira a ovo podre. Só o Império pode ter. A Ferrugem paga bem por ela.' },
+  fardo: { nome: 'Fardo da Guilda', tipo: 'contrabando', ilegal: true, w: 2, h: 2, kg: 9, val: 58, desc: 'Lona azul, corda cruzada e um selo de chumbo com a roda da Guilda. Só compra quem não pergunta de onde veio.' },
   ferroArca: { nome: 'Lingote da Arca', tipo: 'contrabando', ilegal: true, w: 1, h: 2, kg: 2.2, val: 40, max: 3, desc: 'Ferro bom, com o selo da Arca batido em cima. Roubado de alguma caravana. Ninguém honesto toca nisso.' },
   // v49: carga e máquinas
   forragem: { nome: 'Forragem', tipo: 'forragem', w: 1, h: 2, kg: 0.8, val: 2, max: 6, desc: 'Feno de capim-do-sal e palma picada. Comida de bicho de carga.' },
@@ -292,6 +293,7 @@ const DESENHOS = {
   tamaras: ['................', '.......e........', '......e.e.......', '.....vv.vv......', '....vVvvVvv.....', '....vvvvvvv.....', '...vVv.vVvv.....', '...vvv.vvvv.....', '....vv..vv......', '..dddddddddd....', '..dpppppppppd...', '...dddddddd.....'],
   tala: ['................', '...dd.....dd....', '...dD.....dD....', '...dDppppPdD....', '...dDpPPpPdD....', '...dD.....dD....', '...dDppppPdD....', '...dDpPPpPdD....', '...dD.....dD....', '...dd.....dd....'],
   erva: ['................', '.......Z........', '......ZzZ.......', '..Z..ZzZzZ..Z...', '..ZZ.ZzzzZ.ZZ...', '...ZZzZzZzZZ....', '....ZzzzzzZ.....', '.....ZzZzZ......', '......dzd.......', '.......d........'],
+  fardo: ['................', '..kkkkkkkkkk....', '.kaaabaabaaak...', '.kaaabaabaaak...', '.kbbbbbbbbbbk...', '.kaaabmmbaaak...', '.kaaabmmbaaak...', '.kbbbbbbbbbbk...', '.kaaabaabaaak...', '..kkkkkkkkkk....'],
   polvora: ['................', '......kk........', '.....kpPk.......', '......kk........', '....kpPPpk......', '...kpPPPPPk.....', '...kpPtPtPk.....', '...kpPPtPPk.....', '...kppPPppk.....', '....kkkkkk......'],
   ferroArca: ['................', '...kkkkkkkk.....', '..kMMMMMMMMk....', '..kmMMyyMMmk....', '..kmMyMMyMmk....', '..kmMMyyMMmk....', '..kmmmmmmmmk....', '...kkkkkkkk.....'],
   forragem: ['................', '.....Z.Z.Z......', '....ZbZbZbZ.....', '....bZbZbZb.....', '...kdddddddk....', '...kbBbBbBbk....', '...kdddddddk....', '...kbBbBbBbk....', '...kdddddddk....', '....kkkkkkk.....'],
@@ -359,10 +361,10 @@ for (const [id, base] of Object.entries(PARECE)) {
 // Os pequenos continuam em ICONE_P (o contador de cunhas na tela usa).
 export const ICONE_P = { ...ICONE };
 try {
-  const info = await fetch('arte/icones.json?v=53').then(r => r.json());
+  const info = await fetch('arte/icones.json?v=54').then(r => r.json());
   await Promise.all(Object.keys(info).map(id => new Promise(ok => {
     const i = new Image();
     i.onload = () => { i.url = i.src; i.novo = true; ICONE[id] = i; ok(); };
-    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=53';
+    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=54';
   })));
 } catch (e) { /* sem os ícones novos, ficam os desenhos */ }

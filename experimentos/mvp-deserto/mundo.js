@@ -86,6 +86,7 @@ export const CORDAS = [{ x: 36860, sul: false }, { x: 36080, sul: true }];
 const TRILHA_SAL = [[28700, 12050], [30300, 11300], [32000, 9900], [33500, 8900], [34500, 8640], [35000, 8620]];
 // as naves tombadas do cemitério: onde ficam e para que lado deitaram (o raio é para não pôr nada em cima)
 export const NAVES = [[16300, 23500], [17900, 24000], [16700, 25000], [18300, 25300], [15500, 24600]];
+const MURALHA_R = [...estica(6761, 3301), ...estica(10039, 5519)];
 export const MURALHA = { x0: 6760, x1: 10040, y0: 3300, y1: 5520, portal: 7900 };   // a muralha do Ponto Final (o portal fica no lado de cima)
 export const TUNEL = { box: [30400, 20400, 39600, 27600], boca: { x: 28950, y: 12230 }, chega: { x: 31300, y: 21420 } };
 // onde os pés podem pisar lá embaixo: salas e corredores (cada corredor entra um pouco nas salas que liga)
@@ -183,6 +184,39 @@ function curva(t, k) {
   return pts;
 }
 export const TRILHAS = [...TRILHAS0.map((t, k) => k < 6 ? curva(t, k) : t.map(est)), ...TRILHAS_R];
+
+// ---------- v54 (Estradas): as três rotas das caravanas, por cima das trilhas ----------
+// Cada rota é uma linha só, de ponta a ponta. paradas: [lugar, índice do ponto onde a caravana para].
+const vira = t => t.slice().reverse();
+const junta = (...ts) => ts.flat();
+const NO_POSTO = [[7080, 2790]], NO_PORTAL = [[15990, 7350]], NA_VILA = [[23930, 8800]];
+// a estrada das caravanas dá a volta no acampamento dos bandidos (a trilha velha passa no meio dele)
+const VOLTA = 1650;
+function contorna(pts) {
+  const A = LUGAR.acampamento, r = [];
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, ay] = pts[i - 1], [bx, by] = pts[i], n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / 260));
+    for (let j = 0; j < n; j++) r.push([ax + (bx - ax) * j / n, ay + (by - ay) * j / n]);
+  }
+  r.push(pts[pts.length - 1]);
+  return r.map(([x, y]) => { const dx = x - A.x, dy = y - A.y, d = Math.hypot(dx, dy) || 1, k = d < VOLTA ? VOLTA / d : 1; return [Math.round(A.x + dx * k), Math.round(A.y + dy * k)]; });
+}
+export const ROTAS = [
+  { id: 'oeste', pts: junta([[10900, 1720]], vira(TRILHAS[4].slice(1, 6)), NO_POSTO, contorna(TRILHAS[5].slice(1, -1)), NO_PORTAL) },
+  { id: 'sal', pts: junta(NO_PORTAL, TRILHAS_R[0].slice(1, -1), NA_VILA, [[24250, 9010], [24950, 9010]], TRILHAS_R[2].slice(1, 3), [[28000, 12330], [28800, 12470]], TRILHA_SAL.slice(1, 4), [[34300, 8650]]) },
+  { id: 'sul', pts: junta([[19260, 18380]], vira(TRILHAS_R[3].slice(0, 3)), [[22250, 13750]], vira(TRILHAS_R[1].slice(1, 3)), NA_VILA, vira(TRILHAS_R[0].slice(1, -1)), NO_PORTAL) },
+];
+const PARADA_EM = { ferrugem: [10900, 1720], posto: NO_POSTO[0], pontofinal: NO_PORTAL[0], vila: NA_VILA[0], fendas: [34300, 8650], guilda: [19260, 18380] };
+for (const r of ROTAS) {   // o comprimento acumulado de cada ponto e a que distância fica cada parada
+  r.L = [0]; for (let i = 1; i < r.pts.length; i++) r.L.push(r.L[i - 1] + Math.hypot(r.pts[i][0] - r.pts[i - 1][0], r.pts[i][1] - r.pts[i - 1][1]));
+  r.paradas = Object.entries(PARADA_EM).map(([k, [x, y]]) => [k, r.pts.findIndex(p => p[0] === x && p[1] === y)]).filter(([, i]) => i >= 0).map(([k, i]) => ({ lugar: k, s: r.L[i] })).sort((a, b) => a.s - b.s);
+}
+export function pontoDaRota(r, s) {   // onde fica a distância s na rota, e para que lado ela vai ali
+  const n = r.L.length; s = Math.max(0, Math.min(r.L[n - 1], s));
+  let i = 1; while (i < n - 1 && r.L[i] < s) i++;
+  const [ax, ay] = r.pts[i - 1], [bx, by] = r.pts[i], d = r.L[i] - r.L[i - 1] || 1, k = (s - r.L[i - 1]) / d;
+  return { x: ax + (bx - ax) * k, y: ay + (by - ay) * k, ux: (bx - ax) / d, uy: (by - ay) / d };
+}
 
 let semente = 20261217;
 export const sorte = () => ((semente = (semente * 16807) % 2147483647) / 2147483647);
@@ -642,9 +676,29 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
     const m = poe('sucata', x, y, { usa: 'sucata', alcance: 105, n: MONTES.length, vazioDia: -1, brilho: sorte() * 3, boa: true }); MONTES.push(m); return m; });
   for (const S of SALINAS.slice(1)) for (let k = 0; k < 12; k++) { const a = sorte() * 6.28, d = 80 + sorte() * S.rx * 0.6; poe('sal', S.x + Math.cos(a) * d, S.y + Math.sin(a) * d * 0.5, { chao: true }); }
   const branco = montaBranco(coisas, poe, veios);   // v53
+  montaEstradas(coisas, poe);   // v54
   const chao = criaChao(coisas.filter(c => c.nome === 'sal'), AREIA, SAL);
   const mapa = chao.mapa, mapaSub = chao.mapaSub;
   return { coisas, MONTES, lampioes: coisas.filter(c => c.nome === 'lampiao'), fogueira, caixaF, chao, mapa, mapaSub, veios, jaula, bar, barracas, mesas, fogueiraCidade, fogoVila, fogoTunel, boca, jaulasT, cofre, minhaCasa, placaCasa, estabulo, pocoGuilda, fogoGuilda, naves, montesNaves, ...branco };
+}
+
+// v54: a beira da estrada: estacas com o pano azul da Guilda e ossada de bicho de carga que não chegou.
+// Não usa sorte(): o resto do mapa continua no lugar de sempre.
+function montaEstradas(coisas, poe) {
+  const livre = (x, y, d) => coisas.every(c => c.tipo !== 'peca' || Math.abs(c.x - x) > 420 || Math.abs(c.y - y) > 320 || (c.caixas ? c.caixas.every(([a, b, w, h]) => x < c.x + a - d || x > c.x + a + w + d || y < c.y + b - d || y > c.y + b + h + d) : Math.hypot(c.x - x, c.y - y) > (c.raio || 20) + d)) &&
+    !(x > MURALHA_R[0] && x < MURALHA_R[2] && y > MURALHA_R[1] && y < MURALHA_R[3]) && !naFenda(x, y, 60) && Object.values(LUGAR).every(l => Math.hypot(l.x - x, l.y - y) > 520);
+  const feitas = [];
+  for (const r of ROTAS) {
+    const fim = r.L[r.L.length - 1];
+    for (let s = 500, k = 0; s < fim - 300; s += 880, k++) {
+      const p = pontoDaRota(r, s), l = k % 2 ? 1 : -1, x = Math.round(p.x - p.uy * 84 * l), y = Math.round(p.y + p.ux * 84 * l);
+      if (feitas.some(([a, b]) => Math.hypot(a - x, b - y) < 500)) continue;   // as rotas dividem um pedaço da estrada
+      feitas.push([x, y]);
+      if (!noBranco(x, y, 1.02) && livre(x, y, 40)) poe('estaca_guilda', x, y);
+      const o = pontoDaRota(r, s + 380), ox = Math.round(o.x + o.uy * (120 + hash(k, 5) * 90) * l), oy = Math.round(o.y - o.ux * (120 + hash(k, 5) * 90) * l);
+      if (hash(k * 7 + 3, Math.round(r.L[1])) < 0.4 && livre(ox, oy, 60)) poe('ossos_bicho', ox, oy, { chao: true });
+    }
+  }
 }
 
 // ---------- o chão em pedaços: cada pedaço de 512×512 é pintado pixel a pixel só quando a câmera chega perto ----------
@@ -754,6 +808,24 @@ function criaChao(sais, AREIA, SAL) {
   const T = [mist(AREIA[1], AREIA[2], 0.35), mist(AREIA[1], AREIA[2], 0.72), mist(AREIA[1], AREIA[2], 0.86), AREIA[2], mist(AREIA[2], AREIA[3], 0.4), mist(AREIA[2], AREIA[3], 0.7)];
   const SEG = [];   // trechos das trilhas, com a caixa de cada um (para achar só os que passam perto de um pedaço)
   for (const Tr of TRILHAS) for (let i = 0; i < Tr.length - 1; i++) { const [ax, ay] = Tr[i], [bx, by] = Tr[i + 1]; SEG.push({ ax, ay, bx, by, x0: Math.min(ax, bx) - 140, x1: Math.max(ax, bx) + 140, y0: Math.min(ay, by) - 140, y1: Math.max(ay, by) + 140 }); }
+  const ESEG = [];   // v54: os trechos com marca de roda
+  for (const r of ROTAS) for (let i = 1; i < r.pts.length; i++) { const [ax, ay] = r.pts[i - 1], [bx, by] = r.pts[i]; if (!ESEG.some(q => q.ax === bx && q.ay === by && q.bx === ax && q.by === ay)) ESEG.push({ ax, ay, bx, by }); }
+  // duas valas rasas, com falhas onde o vento cobriu; no sal, riscos cinzentos
+  function pintaRodas(g, x0, y0) {
+    for (const q of ESEG) {
+      if (Math.max(q.ax, q.bx) < x0 - 40 || Math.min(q.ax, q.bx) > x0 + CH + 40 || Math.max(q.ay, q.by) < y0 - 40 || Math.min(q.ay, q.by) > y0 + CH + 40) continue;
+      const L = Math.hypot(q.bx - q.ax, q.by - q.ay), ux = (q.bx - q.ax) / L, uy = (q.by - q.ay) / L, n = Math.floor(L / 3);
+      for (const l of [-1, 1]) for (let k = 0; k < n; k++) {
+        if (ruido(g1, q.ax + k * 3, q.ay + l * 900, 90) > 0.68 || hash(k, l * 7 + 11) < 0.06) continue;
+        const w = Math.sin(k * 0.021 + q.ax) * 7 + Math.sin(k * 0.006) * 9, x = Math.round(q.ax + ux * k * 3 - uy * (17 * l + w)), y = Math.round(q.ay + uy * k * 3 + ux * (13 * l + w * 0.7));
+        if (x < x0 - 4 || x > x0 + CH + 1 || y < y0 - 4 || y > y0 + CH + 1) continue;
+        const b = noBranco(x, y, 0.97);
+        g.fillStyle = b ? '#b4ada2' : COR_RODA[0]; g.fillRect(x - x0, y - y0, 4, 3);
+        g.fillStyle = b ? '#f6f3ea' : COR_RODA[1]; g.fillRect(x - x0, y - y0 + 3, 4, 1);
+      }
+    }
+  }
+  const COR_RODA = [`rgb(${mist(AREIA[1], AREIA[2], 0.12).join(',')})`, `rgb(${mist(AREIA[2], AREIA[3], 0.5).join(',')})`];
   // o tom da duna num ponto (sem os detalhes): serve para o pedaço e para o mapa de papel
   const duna = (x, y) => ruido(g1, x, y * 1.7, 340) * 0.75 + ruido(g2, x, y * 1.5, 110) * 0.25;
   const salina = (x, y) => { let k = -1; for (const S of SALINAS) { const sx = (x - S.x) / S.rx, sy = (y - S.y) / S.ry, ds = Math.sqrt(sx * sx + sy * sy); if (ds < 1.15) k = Math.max(k, 1 - ds + (ruido(g2, x, y, 40) - 0.5) * 0.7); } return k; };
@@ -838,6 +910,7 @@ function criaChao(sais, AREIA, SAL) {
       const n = Math.hypot(q.bx - q.ax, q.by - q.ay) / 26;
       for (let k = 0; k < n; k++) { const t = k / n, x = Math.round(q.ax + (q.bx - q.ax) * t), y = Math.round(q.ay + (q.by - q.ay) * t + (k % 2 ? 7 : -7)); if (x > x0 - 8 && x < x0 + CH && y > y0 - 8 && y < y0 + CH) g.fillRect(x - x0, y - y0, 5, 3); }
     }
+    if (!J.tun) pintaRodas(g, x0, y0);
     g.fillStyle = `rgb(${SAL[1].join(',')})`;                       // crostas de sal em volta das pedras de sal
     for (const sl of sais) {
       if (sl.x < x0 - 80 || sl.x > x0 + CH + 80 || sl.y < y0 - 50 || sl.y > y0 + CH + 50) continue;
@@ -949,6 +1022,29 @@ function pecasDoSal(cen, IMG) {
     R(g, '#c8beb0', 6, 120, 26, 8); R(g, '#2a1a0e', 14, 6, 10, 118); R(g, '#7a5434', 16, 8, 5, 114); R(g, '#9a6e44', 16, 8, 2, 114);
     R(g, '#6a1e16', 20, 12, 18, 30); R(g, '#b03a28', 20, 12, 16, 24); R(g, '#d25a3a', 20, 12, 16, 5); R(g, '#b03a28', 28, 36, 6, 10); R(g, '#8a2a1e', 12, 14, 12, 6);
   });
+  peca('estaca_guilda', 44, 118, [16, 112], g => {   // v54: a estaca da estrada, com o pano azul e a roda da Guilda
+    R(g, 'rgba(40,24,14,.28)', 6, 106, 26, 8); R(g, '#2a1a0e', 11, 4, 10, 106); R(g, '#7a5434', 13, 6, 6, 102); R(g, '#9a6e44', 13, 6, 2, 102);
+    R(g, '#16243a', 18, 10, 24, 28); R(g, '#2e4a6e', 18, 12, 22, 22); R(g, '#466a94', 18, 12, 22, 4); R(g, '#2e4a6e', 30, 34, 8, 8); R(g, '#16243a', 24, 34, 4, 4);
+    R(g, '#d8b45a', 24, 18, 10, 2); R(g, '#d8b45a', 24, 28, 10, 2); R(g, '#d8b45a', 22, 20, 2, 8); R(g, '#d8b45a', 34, 20, 2, 8); R(g, '#d8b45a', 28, 20, 2, 8); R(g, '#d8b45a', 24, 23, 10, 2);
+    R(g, '#c8b088', 10, 40, 12, 4); R(g, '#8a7452', 10, 44, 12, 2);
+  });
+  peca('ossos_bicho', 150, 60, [75, 40], g => {   // v54: a ossada de um bicho de carga, meio coberta
+    const o = '#e4d8bc', s = '#a4926e', e = '#3a2a1e';
+    for (const [x, y, w, h] of [[34, 32, 84, 2], [20, 34, 112, 3], [12, 37, 126, 5], [18, 42, 114, 3], [32, 45, 82, 2]]) R(g, 'rgba(60,36,18,.22)', x, y, w, h);
+    R(g, s, 34, 24, 72, 6); R(g, o, 34, 22, 72, 5);
+    for (let i = 0; i < 7; i++) { const h = 20 - Math.abs(i - 3) * 2; R(g, s, 44 + i * 9, 24 - h, 4, h + 14); R(g, o, 43 + i * 9, 22 - h, 4, h + 12); R(g, o, 45 + i * 9, 20 - h, 4, 3); }
+    R(g, s, 108, 14, 28, 18); R(g, o, 106, 12, 26, 16); R(g, o, 130, 18, 14, 9); R(g, e, 112, 16, 5, 5); R(g, e, 136, 21, 3, 3); R(g, s, 118, 28, 22, 4);
+    R(g, o, 20, 26, 16, 4); R(g, o, 14, 30, 8, 4); R(g, s, 24, 40, 26, 4); R(g, o, 24, 38, 26, 3); R(g, o, 86, 40, 22, 3); R(g, s, 86, 43, 22, 2);
+    R(g, '#6a4a2e', 58, 36, 22, 5); R(g, '#4a3220', 58, 41, 22, 2);
+  });
+  peca('destroco', 190, 96, [95, 80], g => {   // v54: caixa quebrada, lona azul rasgada e corda: o que sobrou de uma caravana
+    for (const [x, y, w, h] of [[22, 71, 142, 3], [12, 74, 164, 6], [18, 80, 150, 3], [34, 83, 112, 2]]) R(g, 'rgba(40,24,14,.28)', x, y, w, h);
+    const cx = (x, y, w, h) => { R(g, '#2a1a0e', x - 2, y - 2, w + 4, h + 4); R(g, '#7a5634', x, y, w, h); for (let i = 0; i < w; i += 10) { R(g, '#5a3c22', x + i, y, 2, h); R(g, '#9a7048', x + i + 2, y, 2, h); } R(g, '#4a3020', x, y + 6, w, 4); };
+    cx(18, 34, 50, 42); R(g, '#1e120a', 24, 30, 36, 14); R(g, '#8a6440', 16, 24, 8, 16); R(g, '#8a6440', 58, 20, 6, 18);
+    R(g, '#16243a', 72, 48, 78, 28); R(g, '#2e4a6e', 74, 50, 74, 22); R(g, '#466a94', 78, 50, 40, 5); R(g, '#3a5a82', 96, 58, 46, 5); R(g, '#20344e', 84, 66, 58, 5); R(g, '#2e4a6e', 146, 60, 20, 10); R(g, '#16243a', 110, 72, 12, 8);
+    R(g, '#d8b45a', 104, 55, 10, 2); R(g, '#d8b45a', 102, 57, 2, 7); R(g, '#d8b45a', 114, 57, 2, 7); R(g, '#d8b45a', 104, 64, 10, 2);
+    R(g, '#c8b088', 140, 78, 34, 3); R(g, '#c8b088', 170, 74, 4, 6); R(g, '#8a7452', 140, 81, 30, 2); R(g, '#7a5634', 156, 44, 26, 5); R(g, '#5a3c22', 156, 49, 26, 2); R(g, '#7a5634', 6, 78, 24, 4);
+  }, 40);
   peca('jarro', 92, 116, [46, 108], g => {   // o jarrão de todos, com concha de cabo comprido e desenho de gotas
     R(g, 'rgba(40,24,14,.3)', 10, 100, 74, 10);
     for (let y = 0; y < 92; y += 4) { const t = y / 92, w = Math.round((t < 0.12 ? 34 : 30 + 44 * Math.sin(Math.min(1, (t - 0.06) * 1.05) * 2.7)) / 4) * 4, x = 46 - w / 2; R(g, '#3e2012', x - 4, 14 + y, w + 8, 4); R(g, '#b0683e', x, 14 + y, w, 4); R(g, '#d08a58', x + 4, 14 + y, Math.max(4, w * 0.22 | 0), 4); R(g, '#8a4a2a', x + (w * 0.72 | 0), 14 + y, w - (w * 0.72 | 0), 4); }

@@ -2,8 +2,8 @@
 // a carga e a defesa), Inventário (mochila em grade no estilo Kenshi, com o equipamento ao lado e, na loja, a grade do
 // vendedor para comprar e vender arrastando), Mapa (com zoom), Diário e Controles.
 // Funciona no controle (cursor), no teclado e no mouse (clicar pega e solta, botão direito usa).
-import { E, AP } from './entrada.js?v=53';
-import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia, fioDe, rearruma, fatorDe } from './itens.js?v=53';
+import { E, AP } from './entrada.js?v=54';
+import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia, fioDe, rearruma, fatorDe } from './itens.js?v=54';
 
 const $ = id => document.getElementById(id);
 const ABAS = [['personagem', 'Personagem'], ['inventario', 'Inventário'], ['treino', 'Treino'], ['mapa', 'Mapa'], ['diario', 'Diário'], ['mundo', 'Mundo'], ['controles', 'Controles']];
@@ -121,7 +121,7 @@ function pegaSolta() {
 }
 // o preço da loja muda com a fama: quem é conhecido paga menos e vende melhor
 // v53: e com o lugar (aqui sobra, aqui falta). Quem vende muito do mesmo no mesmo lugar vê o preço de venda cair.
-const fator = it => (PN.loja && !PN.loja.bau && PN.loja.chave ? fatorDe(PN.loja.chave, it.id) : 1);
+const fator = it => (PN.loja && !PN.loja.bau && PN.loja.chave ? fatorDe(PN.loja.chave, it.id) * (PN.loja.estrada ? PN.loja.estrada(it.id) : 1) : 1);
 const cheio = it => (PN.loja && PN.loja.nivel ? PN.loja.nivel(it.id) : 0);
 const compra = it => Math.max(ITENS[it.id].val > 0 ? 1 : 0, Math.ceil(precoIt(it) * fator(it) * ((PN.loja && PN.loja.mul) || 1)));
 const venda = it => Math.min(compra(it), Math.max(ITENS[it.id].val > 0 ? 1 : 0, Math.floor(precoVendaIt(it) * fator(it) * (1 - 0.5 * cheio(it)) * ((PN.loja && PN.loja.mulV) || 1))));   // nunca mais que o preço de compra: ninguém lucra indo e voltando no mesmo balcão
@@ -325,7 +325,7 @@ function abaPersonagem() {
         <p class="armaL"><b style="color:${corpo.eq.arma1 ? corIt(corpo.eq.arma1) : 'inherit'}">${a.nome}</b>${a.rar ? ' <small>(' + RARIDADE[a.rar].nome + ')</small>' : ''}<br><small>Dano ${pontos(a.dano)} · ${golpes[a.classe]}</small></p>
         <p class="subtit">Proteção da roupa (não é ferimento)</p>
         ${[['cabeca', 'Cabeça'], ['tronco', 'Tronco'], ['pernas', 'Pernas'], ['pes', 'Pés']].map(([k, n]) => `<p><span>${n}</span>${barra(defesa(corpo, k) / 0.35, '#8cb4d8')}<small>${defesa(corpo, k) ? pct(defesa(corpo, k)) : 'nenhuma'}</small></p>`).join('')}</section>
-      <section><h5>Fama</h5>
+      <section class="famaS"><h5>Fama</h5>
         ${fama.map(([n, p], i) => `<p class="famaL">${ctx.famaSimbolos && ctx.famaSimbolos()[i] ? `<img class="famaSimbolo" src="${ctx.famaSimbolos()[i]}" alt="">` : ''}<span>${n}</span><small>${p}</small>${repv[i] !== undefined ? famaBarra(repv[i]) : ''}</p>`).join('')}
         ${ctx.companheiro && ctx.companheiro() ? `<p><span>Companheiro</span><small>${ctx.companheiro()}</small></p>` : ''}</section>
     </div></div>`;

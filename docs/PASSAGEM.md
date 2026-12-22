@@ -13,7 +13,10 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
   `docs/design/2026-12-21-sal-branco.md`, teste em `teste_sal.py`.
 - **Regra nova do Caio:** o jogo é sandbox; missões só sutis, nunca definindo o jogo.
 - **No ar: carimbo `?v=53`** (v53, Sal Branco, save v9). Teste completo com FALHAS: 0 no computador e no site.
-- **Próxima: Estradas.** Plano em `docs/design/2026-12-22-estradas.md`, ESPERANDO o sim do Caio.
+- **Estradas (v54, save v10): construída e testada no ramo, esperando o sim do Caio para publicar.** Plano em
+  `docs/design/2026-12-22-estradas.md`. Código em `estradas.js`, teste em `teste_estradas.py`.
+- **Próxima: aumentar o mapa.** Pedido do Caio em 22/12/2026. O mapa tem 40000×28000 desde a v42; o Sal Branco não
+  mudou o tamanho, ocupou área vazia (uns 7,5%). Mostrar o plano antes. Cuidar do save (`visto`, posições), do minimapa e do mapa de papel.
 - **Depois das Estradas:** Cânions Vermelhos (se ele aceitar separar), A Arca e
   A Torre, uma de cada vez, cada uma testada antes de publicar.
 - **Ideia nova do Caio, plano mostrado e ESPERANDO A RESPOSTA DELE ("Três começos"):**
