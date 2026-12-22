@@ -204,9 +204,9 @@ with sync_playwright() as p:
     ok(e("__mvp.PN.aberto && __mvp.PN.aba") == 'mapa', 'RT no zoom mais longe abre o mapa')
     px = e("""(()=>{const B=__mvp.TUNEL.box, U=__mvp.MURALHA, cor=(im,x,y)=>{const c=im.getContext('2d').getImageData(Math.floor(x*im.width/__mvp.MW),Math.floor(y*im.height/__mvp.MH),1,1).data; return c[0]+c[1]+c[2]};
       const [mx,my]=__mvp.estica(U.x0,(U.y0+U.y1)/2), tx=(B[0]+B[2])/2, ty=(B[1]+B[3])/2;
-      const s=__mvp.M.mapaSub, d=s.getContext('2d').getImageData(0,0,s.width,s.height).data, tons=new Set(); for(let i=0;i<d.length;i+=4*97) if(d[i+3]) tons.add(d[i]+d[i+1]+d[i+2]);
-      return [B[1]>__mvp.MH, tons.size, cor(__mvp.M.mapa,mx,my), cor(__mvp.M.mapa,mx+600,my)]})()""")
-    ok(px[0] and px[1] > 5 and px[2] < px[3] - 60, f'no mapa os túneis só aparecem lá embaixo e a muralha do Ponto Final é desenhada {px}')
+      const s=__mvp.M.mapaSub, d=s.getContext('2d').getImageData(0,0,s.width,s.height).data, soma=[0,0]; for(let i=0;i<d.length;i+=4*97) if(d[i+3]) soma[d[i]+d[i+1]+d[i+2]>250?1:0]++;
+      return [B[1]>__mvp.MH, Math.round(100*soma[1]/(soma[0]+soma[1])), cor(__mvp.M.mapa,mx,my), cor(__mvp.M.mapa,mx+600,my)]})()""")
+    ok(px[0] and 3 < px[1] < 60 and px[2] < px[3] - 60, f'no mapa os túneis só aparecem lá embaixo e a muralha do Ponto Final é desenhada {px}')
     pg.screenshot(path=os.path.join(FOTOS, 'mapa.png'))
     botao(1); tecla('KeyX', 200)
     ok(e("__mvp.TELA.esc") == z0 and not e("__mvp.PN.aberto"), 'B fecha o mapa e o zoom volta')
