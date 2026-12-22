@@ -15,7 +15,7 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
 - **No ar: carimbo `?v=53`** (v53, Sal Branco, save v9). Teste completo com FALHAS: 0 no computador e no site.
 - **Estradas (v54, save v10): construída e testada no ramo, esperando o sim do Caio para publicar.** Plano em
   `docs/design/2026-12-22-estradas.md`. Código em `estradas.js`, teste em `teste_estradas.py`.
-- **Revisão geral (22/12/2026, pedido do Caio: tudo pronto antes de avançar).** Feito: menus com altura fixa, Treino cabendo na tela, nomes
+- **Revisão geral (22/12/2026, pedido do Caio: tudo pronto antes de avançar).** No ar (v54) desde 22/12/2026. Feito: menus com altura fixa, Treino cabendo na tela, nomes
   inteiros, lista do Mundo que acompanha o controle, 15 ícones refeitos no Blender, mochila que se arruma antes de recusar, estrada longe
   do acampamento, sem aviso de "nova tarefa". Também: volume de música e sons, menus maiores em 1920x1080, mapa no
   painel inteiro, a loja de armas sem arma no dia (dava erro ao amanhecer) e o laço que não congela mais quando algo dá erro. Pendente: retrato do Casco ainda em pixel (os outros são pintura), personagens novos
