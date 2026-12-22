@@ -3,6 +3,7 @@
 // o mapa é grande e quase vazio: a região do começo fica no canto noroeste, e o resto é deserto de verdade
 // O mapa foi desenhado menor e depois esticado: cada lugar (com tudo o que tem em volta) fica igual por dentro, mas a
 // distância entre os lugares dobra. As posições escritas aqui são da planta antiga; estica() leva para o mapa de verdade.
+import { REGIOES } from './regioes.js?v=55';
 export const K = 2;
 // v56: o mapa ficou seis vezes maior. O de antes (VW0 × VH0) é o canto noroeste, no mesmo lugar; o resto é terra nova
 export const VW0 = 20000 * K, VH0 = 14000 * K;
@@ -78,7 +79,11 @@ Object.assign(LUGAR, {
   raspagem: { x: 33400, y: 5200, nome: 'A Raspagem' },
 });
 export const BRANCO = { x: 35200, y: 9000, rx: 4300, ry: 6200 };
-export const noBranco = (x, y, k = 1) => ((x - BRANCO.x) / (BRANCO.rx * k)) ** 2 + ((y - BRANCO.y) / (BRANCO.ry * k)) ** 2 < 1;
+const BRANCO2 = { x: 46500, y: 10200, rx: 9000, ry: 8000 };   // v56: o sal continua para o leste, mais fundo e mais vazio
+const noOval = (P, x, y, k) => ((x - P.x) / (P.rx * k)) ** 2 + ((y - P.y) / (P.ry * k)) ** 2 < 1;
+const noBranco0 = (x, y, k = 1) => noOval(BRANCO, x, y, k);   // só a parte da v53 (as peças de lá são sorteadas com ela)
+export const noBranco = (x, y, k = 1) => noOval(BRANCO, x, y, k) || noOval(BRANCO2, x, y, k);
+const fundoBranco = (x, y) => Math.max(...[BRANCO, BRANCO2].map(P => 1 - Math.hypot((x - P.x) / P.rx, (y - P.y) / P.ry)));
 export const FENDA = { x0: 34900, x1: 37560, alto: 236 };   // alto: a altura da parede de rocha do lado norte
 // o pé da parede norte e a beira sul do chão da fenda, em cada x (a ponta leste vai fechando)
 export const fendaN = x => 8390 + Math.round(26 * Math.sin(x * 0.0052) + 13 * Math.sin(x * 0.017) + Math.max(0, x - 37200) * 0.22);
@@ -734,7 +739,7 @@ function montaEstradas(coisas, poe) {
       const p = pontoDaRota(r, s), l = k % 2 ? 1 : -1, x = Math.round(p.x - p.uy * 84 * l), y = Math.round(p.y + p.ux * 84 * l);
       if (feitas.some(([a, b]) => Math.hypot(a - x, b - y) < 500)) continue;   // as rotas dividem um pedaço da estrada
       feitas.push([x, y]);
-      if (!noBranco(x, y, 1.02) && livre(x, y, 40)) poe('estaca_guilda', x, y);
+      if (!noBranco0(x, y, 1.02) && livre(x, y, 40)) poe('estaca_guilda', x, y);
       const o = pontoDaRota(r, s + 380), ox = Math.round(o.x + o.uy * (120 + hash(k, 5) * 90) * l), oy = Math.round(o.y - o.ux * (120 + hash(k, 5) * 90) * l);
       if (hash(k * 7 + 3, Math.round(r.L[1])) < 0.4 && livre(ox, oy, 60)) poe('ossos_bicho', ox, oy, { chao: true });
     }
@@ -886,6 +891,25 @@ function criaChao(sais, AREIA, SAL) {
       bv[k] = b < 3 ? 3 : b < 6.5 ? (q2y < qy ? 0 : 2) : b < 9 && q2y < qy ? 4 * (hash(x, y) < 0.35) || q % 2 + 1 : hash(x, y) < 0.03 ? 0 : q ? 1 : 2;
     }
   }
+  // v56: o desenho do chão de cada região, em cima dos tons da duna
+  function tomDaRegiao(id, x, y, tom, du, r, trilha, placa) {
+    if (trilha) return r < 0.06 ? 0 : 1;
+    if (id === 'canions') {   // camadas de rocha deitadas, com degraus
+      const c = (y + ruido(g1, x, y, 260) * 190) % 96;
+      return c < 3 ? 0 : c < 7 ? 1 : c > 90 ? 5 : r < 0.02 ? 1 : c < 44 ? tom : Math.min(5, tom + 1);
+    }
+    if (id === 'cinzas') return du > 0.66 && r < 0.09 ? 1 : r > 0.997 ? 0 : r < 0.05 ? Math.min(5, tom + 1) : tom;   // cinza fofa, com carvão nas partes altas
+    if (id === 'baia') return placa === 3 ? 1 : placa === 0 ? 2 : r > 0.9985 ? 0 : placa === 2 ? 4 : tom === 4 ? 4 : 3;   // lama seca rachada
+    if (id === 'verde') {   // capim: tufos curtos, mais fechados nas baixadas
+      const h = hash(x >> 1, (y + (x >> 1) * 5) >> 3), f = ruido(g2, x, y, 90);
+      return h < 0.16 ? (f < 0.45 ? 1 : 2) : h > 0.9 ? 5 : f < 0.3 ? 2 : tom;
+    }
+    if (id === 'dunas') {   // ondas grandes, com a crista clara e a sombra atrás dela
+      const o = (y * 0.0042 + ruido(g1, x, y, 520) * 2.2 + x * 0.0006) % 1;
+      return o < 0.02 ? 5 : o < 0.09 ? 1 : o < 0.2 ? 2 : o > 0.9 ? 5 : tom;
+    }
+    return r > 0.9988 ? 5 : r < 0.1 ? Math.max(0, tom - 1) : (y + ruido(g1, x, y, 90) * 60) % 34 < 2 ? 5 : tom;   // a tempestade: areia riscada de vento, com caco de vidro
+  }
   // um trabalho de pintura: começa com as contas do pedaço; as linhas de pixel são pintadas aos poucos
   function comeca(ci, cj) {
     const x0 = ci * CH, y0 = cj * CH, c = document.createElement('canvas'); c.width = CH; c.height = CH;
@@ -902,13 +926,14 @@ function criaChao(sais, AREIA, SAL) {
     const oas = x0 < OASIS.x + 700 && x0 + CH > OASIS.x - 700 && y0 < OASIS.y + 500 && y0 + CH > OASIS.y - 500;
     const fer = FERRO.some((p, i) => i && x0 < Math.max(p[0], FERRO[i - 1][0]) + 60 && x0 + CH > Math.min(p[0], FERRO[i - 1][0]) - 60 && y0 < Math.max(p[1], FERRO[i - 1][1]) + 60 && y0 + CH > Math.min(p[1], FERRO[i - 1][1]) - 60);
     // v53: a planície branca. bv guarda o desenho das placas de sal (de dois em dois pixels, uma linha sim, outra não)
-    const P = BRANCO, ex = Math.max(x0, Math.min(x0 + CH, P.x)), ey = Math.max(y0, Math.min(y0 + CH, P.y));
-    const bra = noBranco(ex, ey, 1.1), fen = x0 < FENDA.x1 + 200 && x0 + CH > FENDA.x0 - 500 && y0 < 8960 && y0 + CH > 8040;
-    return { ci, cj, x0, y0, c, g, im, d: im.data, segs: tun ? [] : segs, TG, tw, dt, temSal, tun, oas, fer, bra, bv: bra ? new Uint8Array(CH / 2) : null, fen, py: 0 };
+    const perto = P => noOval(P, Math.max(x0, Math.min(x0 + CH, P.x)), Math.max(y0, Math.min(y0 + CH, P.y)), 1.1);
+    const reg = y0 < MH ? REGIOES.filter(perto) : [], baia = reg.some(r => r.id === 'baia');
+    const bra = perto(BRANCO) || perto(BRANCO2), fen = x0 < FENDA.x1 + 200 && x0 + CH > FENDA.x0 - 500 && y0 < 8960 && y0 + CH > 8040;
+    return { ci, cj, x0, y0, c, g, im, d: im.data, segs: tun ? [] : segs, TG, tw, dt, temSal, tun, oas, fer, bra, reg, bv: bra || baia ? new Uint8Array(CH / 2) : null, fen, py: 0 };
   }
   function linha(J) {
-    const { x0, y0, d, segs, TG, tw, dt, temSal, bra, bv } = J, py = J.py++, y = y0 + py;
-    if (bra && !(py & 1)) placas(bv, x0, y);
+    const { x0, y0, d, segs, TG, tw, dt, temSal, bra, bv, reg } = J, py = J.py++, y = y0 + py;
+    if (bv && !(py & 1)) placas(bv, x0, y);
     for (let px = 0; px < CH; px++) {
       const x = x0 + px, du = duna(x, y);
       let tom = du < 0.33 ? 2 : du < 0.6 ? 3 : 4, corTrilha = false;
@@ -932,8 +957,13 @@ function criaChao(sais, AREIA, SAL) {
           cor = racha ? SAL[1] : k > 0.35 ? (r < 0.5 ? SAL[3] : SAL[2]) : mist(T[tom], SAL[2], 0.55);
         }
       }
+      for (const Q of reg) {   // v56: cada região tem o seu chão, com a beira se desfazendo na areia
+        const ex = (x - Q.x) / Q.rx, ey = (y - Q.y) / Q.ry, k = 1 - Math.sqrt(ex * ex + ey * ey) + (du - 0.5) * 0.12 + (ruido(g2, x, y, 700) - 0.5) * 0.1;
+        if (k <= 0 || (k < 0.05 && r > k * 20)) continue;
+        cor = Q.t[tomDaRegiao(Q.id, x, y, tom, du, r, corTrilha, bv && bv[px >> 1])];
+      }
       if (bra) {   // v53: o sal cobre tudo, menos a trilha, que fica só encardida
-        const ex = (x - BRANCO.x) / BRANCO.rx, ey = (y - BRANCO.y) / BRANCO.ry, k = 1 - Math.sqrt(ex * ex + ey * ey) + (du - 0.5) * 0.16 + (ruido(g2, x, y, 40) - 0.5) * 0.05;
+        const k = fundoBranco(x, y) + (du - 0.5) * 0.16 + (ruido(g2, x, y, 40) - 0.5) * 0.05;
         if (k > 0.05) { const pisado = tom <= 2 && segs.length && corTrilha; cor = pisado ? BR[6] : r > 0.9994 ? BR[5] : BR[bv[px >> 1]]; }
         else if (k > 0) cor = r < k * 16 ? BR[1] : mist(T[tom], SAL[2], 0.45);
         else if (k > -0.05 && r < (k + 0.05) * 3) cor = SAL[2];
@@ -990,7 +1020,8 @@ function criaChao(sais, AREIA, SAL) {
       const x = (i + 0.5) * kx, y = (j + 0.5) * ky, du = duna(x, y);
       let cor = T[du < 0.33 ? 2 : du < 0.6 ? 3 : 4];
       if (salina(x, y) > 0.2) cor = SAL[2];
-      { const ex = (x - BRANCO.x) / BRANCO.rx, ey = (y - BRANCO.y) / BRANCO.ry, k = 1 - Math.sqrt(ex * ex + ey * ey) + (du - 0.5) * 0.16; if (k > 0.03) cor = BR[k < 0.07 ? 0 : hash(i, j) < 0.2 ? 0 : 1]; }
+      for (const Q of REGIOES) { const ex = (x - Q.x) / Q.rx, ey = (y - Q.y) / Q.ry; if (ex * ex + ey * ey < 1.3 && 1 - Math.sqrt(ex * ex + ey * ey) + (du - 0.5) * 0.12 + (ruido(g2, x, y, 700) - 0.5) * 0.1 > 0) cor = Q.t[du < 0.33 ? 2 : du < 0.6 ? 3 : 4]; }
+      { const k = fundoBranco(x, y) + (du - 0.5) * 0.16; if (k > 0.03) cor = BR[k < 0.07 ? 0 : hash(i, j) < 0.2 ? 0 : 1]; }
       const p = (j * PW + i) * 4; d[p] = cor[0]; d[p + 1] = cor[1]; d[p + 2] = cor[2]; d[p + 3] = 255;
     }
     mg.putImageData(im, 0, 0);
@@ -1116,7 +1147,7 @@ function pecasDoSal(cen, IMG) {
 function montaBranco(coisas, poe, veios) {
   const F = LUGAR.fendas, W = LUGAR.raspagem;
   // nada de pedra escura nem de mato no sal, nem dentro da fenda
-  for (let i = coisas.length - 1; i >= 0; i--) { const c = coisas[i]; if (['pedra_pequena', 'arbusto', 'pedra_grande', 'sal'].includes(c.nome) && (c.nome === 'sal' ? naFenda(c.x, c.y, 120) : noBranco(c.x, c.y, 0.97))) coisas.splice(i, 1); }
+  for (let i = coisas.length - 1; i >= 0; i--) { const c = coisas[i]; if (['pedra_pequena', 'arbusto', 'pedra_grande', 'sal'].includes(c.nome) && (c.nome === 'sal' ? naFenda(c.x, c.y, 120) : noBranco0(c.x, c.y, 0.97))) coisas.splice(i, 1); }
   for (const c of coisas) if (c.usa === 'sucata' && naFenda(c.x, c.y, 200)) c.y -= 900;
   // a parede norte, a beira sul e a ponta leste, em pedaços pequenos para a colisão acompanhar a curva
   const rocha = (x, y, w, h) => coisas.push({ tipo: 'peca', nome: 'rocha', x, y, oculto: true, caixas: [[-w / 2, -h / 2, w, h]] });
@@ -1146,11 +1177,11 @@ function montaBranco(coisas, poe, veios) {
   let anda = 0;
   for (let i = 1; i < TRILHA_SAL.length; i++) {
     const [ax, ay] = TRILHA_SAL[i - 1], [bx, by] = TRILHA_SAL[i], L = Math.hypot(bx - ax, by - ay);
-    for (; anda < L; anda += 420) { const x = ax + (bx - ax) * anda / L, y = ay + (by - ay) * anda / L, l = (Math.round(x) & 1) ? 1 : -1; if (noBranco(x, y, 1.02) && x < 34800) poe('marco', x - (by - ay) / L * 78 * l, y + (bx - ax) / L * 78 * l); }
+    for (; anda < L; anda += 420) { const x = ax + (bx - ax) * anda / L, y = ay + (by - ay) * anda / L, l = (Math.round(x) & 1) ? 1 : -1; if (noBranco0(x, y, 1.02) && x < 34800) poe('marco', x - (by - ay) / L * 78 * l, y + (bx - ax) / L * 78 * l); }
     anda -= L;
   }
   // pilares, montes, crostas e lajes de sal: longe um do outro, da vila, da Raspagem e do caminho
-  const livre = (x, y, d) => noBranco(x, y, 0.93) && x < VW0 - 300 && !naFenda(x, y, 260) && Math.hypot(x - W.x, y - W.y) > 760 && !TRILHA_SAL.some((p, i) => i && distSeg(x, y, TRILHA_SAL[i - 1], p) < 170) &&
+  const livre = (x, y, d) => noBranco0(x, y, 0.93) && x < VW0 - 300 && !naFenda(x, y, 260) && Math.hypot(x - W.x, y - W.y) > 760 && !TRILHA_SAL.some((p, i) => i && distSeg(x, y, TRILHA_SAL[i - 1], p) < 170) &&
     coisas.every(c => Math.abs(c.x - x) > d || Math.abs(c.y - y) > d);
   let sem = 0;
   const solta = (n, d, faz) => { for (let i = 0, t = 0; i < n && t < 900; t++) { sem++; const x = Math.round(BRANCO.x + (hash(sem, 71) * 2 - 1) * BRANCO.rx), y = Math.round(BRANCO.y + (hash(83, sem) * 2 - 1) * BRANCO.ry); if (livre(x, y, d)) { faz(x, y, i); i++; } } };
