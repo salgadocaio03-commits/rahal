@@ -1548,7 +1548,7 @@ function espalhaCalangos() {
   let t = 0;
   while (CALANGOS.length < 14 && t++ < 2000) {
     const x = entre(150, MW - 150), y = entre(260, MH - 100);
-    if (Object.values(LUGAR).some(l => Math.hypot(l.x - x, l.y - y) < 420) || M.coisas.some(c => c.raio && Math.hypot(c.x - x, c.y - y) < c.raio + 40)) continue;
+    if (Object.values(LUGAR).some(l => Math.hypot(l.x - x, l.y - y) < 420) || dentroTunel(x, y, 120) || M.coisas.some(c => c.raio && Math.hypot(c.x - x, c.y - y) < c.raio + 40)) continue;
     CALANGOS.push({ x, y, casa: { x, y }, ang: R() * 6.28, dir: 0, vx: 0, vy: 0, ph: 0, vivo: true, t: R() * 3, corre: 0, susto: 0 });
   }
 }
