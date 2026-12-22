@@ -5,10 +5,11 @@ const PASTA = 'arte/heroi/', V = '?v=55', MAX = 180;
 const RACA = {};      // raça -> { info, col }
 const CAMADA = {};    // 'andarilho_base' -> { img, quadros } (ou { falta: true } enquanto não chega)
 const QUADROS = new Map();
+let PEDIDA = '';      // a roupa que o corpo está usando agora (pode ainda não ter chegado)
 let ULTIMO = null;    // a última roupa que apareceu inteira: fica no corpo enquanto a peça nova não chega
 const px = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
 
-export const estado = () => ({ camadas: Object.keys(CAMADA).filter(k => CAMADA[k].img), quadros: QUADROS.size });
+export const estado = () => ({ camadas: Object.keys(CAMADA).filter(k => CAMADA[k].img), quadros: QUADROS.size, chegou: !!ULTIMO && ULTIMO.chave === PEDIDA });
 function pedeRaca(raca) {
   const R = RACA[raca] || (RACA[raca] = {});
   if (!R.info && !R.indo) {
@@ -29,8 +30,8 @@ function pedeCamada(raca, cam) {
 // devolve a roupa pronta para desenhar: a pedida, se as folhas já chegaram; senão a última que estava no corpo (ou null)
 export function veste(v) {
   const R = pedeRaca(v.raca), prontas = v.camadas.map(c => pedeCamada(v.raca, c));
+  const chave = PEDIDA = v.raca + '|' + v.camadas.join() + '|' + JSON.stringify(v.cores);
   if (R && prontas.every(Boolean)) {
-    const chave = v.raca + '|' + v.camadas.join() + '|' + JSON.stringify(v.cores);
     if (!ULTIMO || ULTIMO.chave !== chave) {
       ULTIMO = { ...v, chave, R, mapa: null };
       for (const k of Object.keys(CAMADA)) if (CAMADA[k].img && !v.camadas.some(c => v.raca + '_' + c === k)) delete CAMADA[k];   // o que você tirou sai da memória

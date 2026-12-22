@@ -78,15 +78,15 @@ with sync_playwright() as p:
         n = e("""() => { const m = __mvp, b = m.bandidos.find(b => b.nome === 'Dente-de-Ferro'); const antes = b.arte; b.nome = 'Zé Faísca'; m.caraDe(b); const d = b.arte; b.nome = 'Dente-de-Ferro'; m.caraDe(b); return [antes, d, b.arte]; }""")
         ok(n == ['dente', 'ze_faisca', 'dente'], f'quando o procurado muda, a cara muda junto {n}')
     if parte('heroi'):
-        LOOKS = [{}, {'tronco': 'bata', 'pes': 'sandalias'}, {'tronco': 'colete', 'pernas': 'calca', 'pes': 'botas'}, {'tronco': 'jaqueta', 'pernas': 'grevas', 'pes': 'botasCano', 'cabeca': 'chapeu', 'mochila': 'couro'}, {'tronco': 'placas', 'pernas': 'grevas', 'pes': 'botas', 'cabeca': 'capacete'}, {'tronco': 'tunica', 'pernas': 'calca', 'pes': 'sandalias', 'cabeca': 'turbante', 'mochila': 'bolsos'}, {'tronco': 'sobretudo', 'pernas': 'calca', 'pes': 'botasCano', 'cabeca': 'capuz', 'mochila': 'grande'}]
+        LOOKS = [{}, {'tronco': 'bata', 'pes': 'sandalias'}, {'tronco': 'colete', 'pernas': 'calca', 'pes': 'botas'}, {'tronco': 'jaqueta', 'pernas': 'grevas', 'pes': 'botasCano', 'cabeca': 'chapeu', 'mochila': 'mochCouro'}, {'tronco': 'placas', 'pernas': 'grevas', 'pes': 'botas', 'cabeca': 'capacete'}, {'tronco': 'tunica', 'pernas': 'calca', 'pes': 'sandalias', 'cabeca': 'turbante', 'mochila': 'bolsos'}, {'tronco': 'sobretudo', 'pernas': 'calca', 'pes': 'botasCano', 'cabeca': 'capuz', 'mochila': 'mochLona'}]
         ids = set(e('Object.keys(__mvp.ITENS)')); print('     peças que não existem:', {v for l in LOOKS for v in l.values()} - ids)
         P = ['baixo', 'direita', 'cima']; Q = [('parado', 0), ('passo3', 2), ('parado', 4), ('golpe2', 1), ('corre3', 6), ('rola2', 2), ('agachado', 0), ('caido', 0)]
-        for rc in RACAS:
+        for rc in (sys.argv[3:] or RACAS):
             m = Image.new('RGB', (170 * len(Q), 200 * len(LOOKS)), (214, 170, 112)); lentos = []
             for li, L in enumerate(LOOKS):
                 L = {k: v for k, v in L.items() if v in ids}
                 r = e("""async ([rc, L]) => { const m = __mvp, q = m.eu.corpo.eq; calmo(); m.eu.folha = rc; m.eu.raca = rc; for (const s of ['tronco', 'pernas', 'pes', 'cabeca', 'mochila']) q[s] = L[s] ? m.novoItem(L[s]) : null; q.pernas = q.pernas || m.novoItem('tanga');
-                  const t0 = performance.now(); for (let i = 0; i < 160; i++) { const u = m.vesteEu(); if (u && u.raca === rc && u.camadas.every(c => m.HEROI.estado().camadas.includes(rc + '_' + c)) && m.vesteEu() === u) return [u.camadas, performance.now() - t0]; await new Promise(r => setTimeout(r, 40)); } return null; }""", [rc, L])
+                  const t0 = performance.now(); for (let i = 0; i < 160; i++) { const u = m.vesteEu(); if (u && u.raca === rc && m.HEROI.estado().chegou) return [u.camadas, performance.now() - t0]; await new Promise(r => setTimeout(r, 40)); } return null; }""", [rc, L])
                 if not r: ok(False, f'{rc}: a roupa {L} não chegou'); continue
                 lentos.append(r[1])
                 for qi, (q, d) in enumerate(Q):
