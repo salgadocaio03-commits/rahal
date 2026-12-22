@@ -14,6 +14,7 @@ import { armaDe as armaDoItem, ITENS, LOJAS, ICONE, ICONE_P, novoCorpo, novoPres
 import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=55';
 import { criaEstradas, LUTADORES } from './estradas.js?v=55';
 import { criaDonos, LUTA_DONOS } from './donos.js?v=55';
+import { criaPovo, PROSA_POVO } from './povo.js?v=55';
 import { criaEmboscada, LUTA_ESTRADA } from './emboscada.js?v=55';
 import * as ARTE from './arte.js?v=55';
 import * as HEROI from './heroi.js?v=55';
@@ -477,7 +478,7 @@ const PROCURADOS = [
   { nome: 'Rato do Sal', arma: 'arco', ...pos(1000, 3000), roupa: { tronco: 'colete', cabeca: 'lenco', pernas: 'calca' }, onde: 'atira em quem corta sal, perto da salina, de arco', paga: 60 },
 ];
 const procAtual = () => PROCURADOS[G.presos] || null;
-const CARA_DE = { Brasa: 'brasa', 'O Capataz': 'capataz', 'Dente-de-Ferro': 'dente', 'Zé Faísca': 'ze_faisca', 'Rato do Sal': 'rato', 'Cão Velho': 'cao_velho', 'Mão-Torta': 'mao_torta', 'Viúva do Sal': 'viuva', 'Gordo Ilário': 'ilario',
+const CARA_DE = { 'Cobra-Estrada': 'cobra_estrada', Cascalho: 'cascalho', Brasa: 'brasa', 'O Capataz': 'capataz', 'Dente-de-Ferro': 'dente', 'Zé Faísca': 'ze_faisca', 'Rato do Sal': 'rato', 'Cão Velho': 'cao_velho', 'Mão-Torta': 'mao_torta', 'Viúva do Sal': 'viuva', 'Gordo Ilário': 'ilario',
   'Escolta da Guilda': 'escolta', Raspador: 'raspador', 'Casco selvagem': 'selvagem', 'O Riscado': 'riscado', 'Tição': 'ticao', Fagulha: 'fagulha', Borralho: 'borralho', Cinza: 'cinza', 'Carvão': 'carvao' };
 function caraDe(b) { b.arte = CARA_DE[b.nome] || b.arte0; }   // o nome muda quando o procurado ou o herdeiro é outro
 function vestePronto(b) {   // veste o procurado da vez e põe no lugar dele
@@ -1996,6 +1997,9 @@ const odete = cid('odete', 'Odete da Guilda', 'zuleica', LUGAR.guilda.x + 160, L
   roupa: { camisa: ['#2e4a6e', 1], cabelo: ['#2a1a12', 1], camo1: ['#5a4a36', 1], camo2: ['#685642', 1], camo3: ['#463a2a', 1], camo4: ['#544634', 1] }, corpo: chapeu('chapeu') });
 odete.arte = 'odete'; joca.arte = 'joca';
 cidadaos.push(odete); gente.push(odete);
+// v56: a Vila na Pedra, o Mosteiro e Os de Baixo (povo.js)
+const POVO = criaPovo({ G, eu, dist, R, entre, cid, abreFala, escolhas, som, balao, aviso, prosa, abreLoja: q => abreLoja(q), dormir: s => dormir(s), passaHoras: h => passaTempo(h * 60), hora, naTela, anda, move, tira, conta, torre: () => venta() });
+cidadaos.push(...POVO.l); gente.push(...POVO.l);
 // v54: as Estradas (as três caravanas da Guilda, os destroços e as patrulhas) moram em estradas.js
 const EST = criaEstradas({ G, eu, bandidos, cidadaos, gente, dist, som, aviso, balao, mudaFama, abreFala, escolhas, R, entre, chapeu, cid, fera, sorteia, anda, move, angDe, dirDe, naTela, agoraMin: () => G.dia * 1440 + G.min, agoraDia, trilhaAte, largaChao, dormir, raca, boato: () => boato(),
   patrulhaF, acampamento: LUGAR.acampamento, armado: () => { const a = armaDe(eu); return !!(a && eu.corpo.eq.arma1); }, amigosDeBriga: () => amigos().filter(a => !a.carga && dist(a, eu) < 700).reduce((n, a) => n + (a === CAO ? 0.5 : 1), 0) });
@@ -2451,6 +2455,7 @@ function catou(c) {
 
 // ---------- conversas com escolhas e tarefas ----------
 const PROSA = {
+  ...PROSA_POVO,
   odete: [
     ['A Guilda leva sal pro norte e traz sucata pro sul. Paga bem, mas cobra caro de quem perde carga.'],
     ['A Corcunda aguenta peso que é uma beleza. Lenta, mas não para. A Garapa é lagarto: ligeira, e passa dois dias sem água.'],
@@ -2489,7 +2494,7 @@ const PROSA = {
   ],
 };
 // ---------- conversas do Ponto Final ----------
-const DICA = { odete: 'a Odete da Guilda', ravi: 'o Ravi', brita: 'a Brita', pequi: 'o Pequi', cobrador: 'o Cobrador do Dízimo', lua: 'a Lua', joana: 'a Velha Joana', tobias: 'o Tobias', sesh: 'o Sesh', varo: 'o Varo', passante: 'o morador', kesh: 'o Kesh', ishka: 'a Ishka', tonha: 'a Tonha', anselmo: 'o Velho Anselmo', vela: 'a Irmã Vela', dimas: 'o Dimas', mirela: 'a Mirela', bento: 'o Ferreiro Bento', lauro: 'o Seu Lauro', iris: 'a Dona Íris', guardaPF: 'o guarda' };
+const DICA = { jandira: 'a Jandira', tibo: 'o Mestre Tibo', irani: 'a Irani', abade: 'o Abade Severo', novica: 'a Noviça Lúmen', zinco: 'o Zinco', odete: 'a Odete da Guilda', ravi: 'o Ravi', brita: 'a Brita', pequi: 'o Pequi', cobrador: 'o Cobrador do Dízimo', lua: 'a Lua', joana: 'a Velha Joana', tobias: 'o Tobias', sesh: 'o Sesh', varo: 'o Varo', passante: 'o morador', kesh: 'o Kesh', ishka: 'a Ishka', tonha: 'a Tonha', anselmo: 'o Velho Anselmo', vela: 'a Irmã Vela', dimas: 'o Dimas', mirela: 'a Mirela', bento: 'o Ferreiro Bento', lauro: 'o Seu Lauro', iris: 'a Dona Íris', guardaPF: 'o guarda' };
 Object.assign(DICA, { tesh: 'o Tesh', osha: 'a Osha', rukh: 'o Rukh', sira: 'a Sira', nila: 'a moradora', oru: 'o morador', caravana: 'o mestre da caravana', caravaneiro: 'o caravaneiro', mascate: 'o mascate', peregrino: 'o peregrino' });
 Object.assign(PROSA, {
   tonha: [
@@ -2620,6 +2625,7 @@ function falaCidadao(c) {
   if (c.viajante) return falaViajante(c);
   if (c.fendas) return falaFendas(c);
   if (c.terra) return DON.fala(c);
+  if (c.povo) return POVO.fala(c);
   if (id === 'cobrador') return falaCobrador(c);
   if (id === 'lua') return falaLua(c);
   if (c.preso) return G.q.capataz >= 2 ? abreJaulas() : abreFala(c.nome, [eu.raca === 'escamado' ? 'Um Filho do Sal solto? Então ainda tem jeito...' : 'Humano? Você não é das Correntes...', 'O Capataz tem a chave das jaulas no cinto. Ele fica lá embaixo, no pátio, depois da descida.']);
@@ -4759,7 +4765,7 @@ function passo(dt) {
   passoFlechas(dt);
   passoMoradores(dt);
   for (const gd of todosGuardas()) passoGuarda(gd, dt);
-  passoPassantes(dt); passoViajantes(dt); passoFendas(dt); EST.passo(dt); DON.passo(dt); EMB.passo(dt); DON.fumaca(dt);
+  passoPassantes(dt); passoViajantes(dt); passoFendas(dt); POVO.passo(dt); EST.passo(dt); DON.passo(dt); EMB.passo(dt); DON.fumaca(dt);
   passoFogueiras();
   if (!(eu.sub && casaEm(eu.x, eu.y)) && !(G.torm > 0.6 && !eu.sub)) (eu.sub ? descobreSub(G.vistoSub, eu.x, eu.y) : descobre(G.visto, eu.x, eu.y));
   if ((G.loreT = (G.loreT || 0) - dt) < 0) { G.loreT = 1; vePaginas(); }

@@ -168,17 +168,21 @@ export const LOJAS = {
   joana: { nome: 'Despensa da Velha Joana', vende: ['tamaras', 'pao', 'moringa', 'sopa', 'trapos', 'tala', 'lenha', 'flecha', 'lenco'] },
   guilda: { nome: 'Armazém da Guilda', vende: ['forragem', 'oleo', 'kitReparo', 'cantil', 'trapos', 'tala', 'pao', 'carne', 'lampiao', 'mochLona', 'mochCouro', 'mapaRabisco'] },
   fendas: { nome: 'Sal do Tesh', vende: ['sal', 'oculos', 'turbante', 'lenco', 'tunica', 'moringa', 'tamaras', 'erva', 'picareta', 'lampiao', 'tala'] },
+  jandira: { nome: 'Trocas da Jandira', vende: ['tunica', 'manto', 'chapeu', 'sandalias', 'moringa', 'carne', 'erva', 'tala', 'lenha', 'lampiao', 'picareta', 'cobre'] },
+  zinco: { nome: 'O que caiu do muro', vende: ['pao', 'boloTamara', 'cantil', 'sobretudo', 'botasCano', 'oculos', 'faca', 'sabre', 'erva', 'polvora', 'ferroArca'], ilegal: true },
   ferrugem: { nome: 'Armaria da Ferrugem', vende: ['picareta', 'espada', 'sabre', 'lanca', 'maca', 'arco', 'flecha', 'colete', 'placas', 'calca', 'grevas', 'botas', 'capacete', 'mochCouro', 'polvora', 'ferroArca', 'mapaGarimpo'], especial: true, ilegal: true },
 };
 // v53: cada lugar dá valor a uma coisa. 1 é o preço de sempre; menos de 1, aqui sobra; mais de 1, aqui falta.
 // Vale para comprar e para vender. As quatro lojas do Ponto Final dividem o mesmo mercado.
-export const LUGAR_DA_LOJA = { bento: 'pontofinal', lauro: 'pontofinal', iris: 'pontofinal', tonha: 'pontofinal', zuleica: 'posto', celeste: 'cisterna', joana: 'vila', guilda: 'guilda', ferrugem: 'ferrugem', fendas: 'fendas' };
+export const LUGAR_DA_LOJA = { bento: 'pontofinal', lauro: 'pontofinal', iris: 'pontofinal', tonha: 'pontofinal', zuleica: 'posto', celeste: 'cisterna', joana: 'vila', guilda: 'guilda', ferrugem: 'ferrugem', fendas: 'fendas', jandira: 'vilapedra', zinco: 'debaixo' };
 export const PRECO_LUGAR = {
   pontofinal: { salRosa: 1.8, pluma: 1.7, ovoMae: 1.2, ferroCeu: 1.5, vidroRaio: 1.3, sal: 2, cobre: 1.4, couro: 1.4, moringa: 1.3 },
   posto: { sal: 1.4, sucata: 1.4, lenha: 1.4 },
   cisterna: { moringa: 0.5, sal: 1.5, lenha: 1.5 },
   vila: { sal: 1.6, pao: 1.4, carne: 1.4, lenha: 0.8 },
   guilda: { ovoMae: 1.6, bronze: 1.3, vidroRaio: 1.2, oleo: 0.7, cobre: 1.4, chapaCasco: 1.4 },
+  vilapedra: { cobre: 0.6, moringa: 1.6, sal: 1.7, pao: 1.6, oleo: 1.3, couro: 0.7, tamaras: 1.4 },
+  debaixo: { salRosa: 1.6, pluma: 1.5, ovoMae: 1.4, enxofre: 1.5, moringa: 1.8, carne: 1.7, sucata: 1.3, cobre: 1.3, vidroRaio: 1.2 },
   ferrugem: { enxofre: 1.8, bronze: 1.7, ferro: 0.6, cobre: 0.7, pao: 1.5, carne: 1.5, oleo: 1.4, sucata: 0.8 },
   fendas: { salRosa: 0.6, bronze: 1.4, sal: 0.5, erva: 0.7, lenha: 3, pao: 1.8, carne: 1.8, carneBichoAssada: 1.5, carneAssada: 1.5, moringa: 1.8, cantil: 1.8, ferro: 1.8, couro: 1.6, trapos: 1.5 },
 };
