@@ -13,7 +13,8 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
   `docs/design/2026-12-21-sal-branco.md`, teste em `teste_sal.py`.
 - **Regra nova do Caio:** o jogo é sandbox; missões só sutis, nunca definindo o jogo.
 - **No ar: carimbo `?v=53`** (v53, Sal Branco, save v9). Teste completo com FALHAS: 0 no computador e no site.
-- **Depois do Sal Branco:** Estradas, A Arca e
+- **Próxima: Estradas.** Plano em `docs/design/2026-12-22-estradas.md`, ESPERANDO o sim do Caio.
+- **Depois das Estradas:** Cânions Vermelhos (se ele aceitar separar), A Arca e
   A Torre, uma de cada vez, cada uma testada antes de publicar.
 - **Ideia nova do Caio, plano mostrado e ESPERANDO A RESPOSTA DELE ("Três começos"):**
   - Cada raça com começo e história própria. Humano: como hoje, fugido das Correntes perto do Poço/Posto 7 (era
