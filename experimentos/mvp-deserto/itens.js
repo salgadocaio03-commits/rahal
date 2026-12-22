@@ -5,42 +5,42 @@
 // classe da arma: lamina (combo de cortes + golpe forte por cima), lanca (estocadas longas), clava (pancadas pesadas), arco
 export const ITENS = {
   // armas
-  faca: { nome: 'Faca', tipo: 'arma', classe: 'lamina', w: 1, h: 2, kg: 0.4, val: 4, dano: 0.10, vel: 1.3, alc: 74, arco: 0.35, fol: 0.08, eq: 0.10,
+  faca: { nome: 'Faca', tipo: 'arma', classe: 'lamina', w: 1, h: 2, kg: 0.4, val: 10, dano: 0.10, vel: 1.3, alc: 74, arco: 0.35, fol: 0.08, eq: 0.10,
     desc: 'Curta e rapidíssima. Faz sangrar.' },
-  espada: { nome: 'Espada', tipo: 'arma', classe: 'lamina', w: 1, h: 4, kg: 1.6, val: 18, dano: 0.17, vel: 1.0, alc: 100, arco: 0.3, fol: 0.12, eq: 0.16,
+  espada: { nome: 'Espada', tipo: 'arma', classe: 'lamina', w: 1, h: 4, kg: 1.6, val: 70, dano: 0.17, vel: 1.0, alc: 100, arco: 0.3, fol: 0.12, eq: 0.16,
     desc: 'Reta e equilibrada. Combo de cortes e um golpe forte por cima.' },
-  sabre: { nome: 'Sabre', tipo: 'arma', classe: 'lamina', w: 1, h: 4, kg: 1.3, val: 22, dano: 0.15, vel: 1.12, alc: 96, arco: 0.05, fol: 0.11, eq: 0.14,
+  sabre: { nome: 'Sabre', tipo: 'arma', classe: 'lamina', w: 1, h: 4, kg: 1.3, val: 85, dano: 0.15, vel: 1.12, alc: 96, arco: 0.05, fol: 0.11, eq: 0.14,
     desc: 'Lâmina curva: o corte pega um arco mais largo.' },
-  lanca: { nome: 'Lança', tipo: 'arma', classe: 'lanca', w: 1, h: 6, kg: 2.2, val: 16, dano: 0.17, vel: 0.95, alc: 150, arco: 0.8, fol: 0.12, eq: 0.15,
+  lanca: { nome: 'Lança', tipo: 'arma', classe: 'lanca', w: 1, h: 6, kg: 2.2, val: 60, dano: 0.17, vel: 0.95, alc: 150, arco: 0.8, fol: 0.12, eq: 0.15,
     desc: 'Alcança longe. Estoca reto: ruim para quem está do lado.' },
-  porrete: { nome: 'Porrete cravejado', tipo: 'arma', classe: 'clava', w: 1, h: 3, kg: 2.0, val: 6, dano: 0.21, vel: 0.85, alc: 84, arco: 0.25, fol: 0.15, eq: 0.3,
+  porrete: { nome: 'Porrete cravejado', tipo: 'arma', classe: 'clava', w: 1, h: 3, kg: 2.0, val: 16, dano: 0.21, vel: 0.85, alc: 84, arco: 0.25, fol: 0.15, eq: 0.3,
     desc: 'Pesado. Quebra a guarda e tira o equilíbrio.' },
-  maca: { nome: 'Maça de ferro', tipo: 'arma', classe: 'clava', w: 2, h: 3, kg: 3.6, val: 28, dano: 0.29, vel: 0.72, alc: 88, arco: 0.25, fol: 0.2, eq: 0.42,
+  maca: { nome: 'Maça de ferro', tipo: 'arma', classe: 'clava', w: 2, h: 3, kg: 3.6, val: 110, dano: 0.29, vel: 0.72, alc: 88, arco: 0.25, fol: 0.2, eq: 0.42,
     desc: 'Muito lenta. Quando acerta, derruba quase todo mundo.' },
-  arco: { nome: 'Arco curto', tipo: 'arma', classe: 'arco', w: 2, h: 4, kg: 1.0, val: 20, dano: 0.2, vel: 1, alc: 720, fol: 0.08, eq: 0.08,
+  arco: { nome: 'Arco curto', tipo: 'arma', classe: 'arco', w: 2, h: 4, kg: 1.0, val: 80, dano: 0.2, vel: 1, alc: 720, fol: 0.08, eq: 0.08,
     desc: 'Segure o golpe para puxar a corda e solte para atirar. Precisa de flechas.' },
-  picareta: { nome: 'Picareta', tipo: 'arma', classe: 'clava', ferramenta: true, w: 1, h: 3, kg: 3.0, val: 22, dano: 0.12, vel: 0.8, alc: 80, arco: 0.25, fol: 0.15, eq: 0.2,
+  picareta: { nome: 'Picareta', tipo: 'arma', classe: 'clava', ferramenta: true, w: 1, h: 3, kg: 3.0, val: 36, dano: 0.12, vel: 0.8, alc: 80, arco: 0.25, fol: 0.15, eq: 0.2,
     desc: 'Para tirar minério da pedra. Basta estar na mochila. Na mão, é uma arma ruim e pesada.' },
   flecha: { nome: 'Flechas', tipo: 'municao', w: 1, h: 2, kg: 0.04, val: 0.5, max: 20, desc: 'Ponta de chapa, pena de urubu. Dá para recolher depois.' },
   // roupas: def = quanto do golpe segura naquela parte; cor = como fica no desenho
-  lenco: { nome: 'Lenço de cabeça', tipo: 'roupa', slot: 'cabeca', w: 1, h: 1, kg: 0.1, val: 3, frio: 0.05, def: 0.03, sol: 0.25, desc: 'Enrolado na cabeça, protege do sol: a sede sobe mais devagar.' },
-  chapeu: { nome: 'Chapéu de aba', tipo: 'roupa', slot: 'cabeca', w: 2, h: 2, kg: 0.3, val: 6, frio: 0.03, def: 0.04, sol: 0.4, desc: 'Sombra boa. A sede sobe bem mais devagar no sol.' },
-  capacete: { nome: 'Capacete de sucata', tipo: 'roupa', slot: 'cabeca', w: 2, h: 2, kg: 1.8, val: 16, frio: 0.05, def: 0.3, sol: -0.1, desc: 'Uma panela velha com borda rebitada. Segura pancada na cabeça, mas esquenta.' },
-  turbante: { nome: 'Turbante de viagem', tipo: 'roupa', slot: 'cabeca', w: 2, h: 1, kg: 0.3, val: 14, frio: 0.12, def: 0.05, sol: 0.5, desc: 'Muitas voltas de pano claro com uma faixa azul. O melhor contra o sol do meio-dia.' },
-  capuz: { nome: 'Capuz de peregrino', tipo: 'roupa', slot: 'cabeca', w: 2, h: 2, kg: 0.4, val: 12, frio: 0.22, def: 0.04, sol: 0.35, desc: 'Roxo, como o dos Peregrinos da Torre. Cai até os ombros.' },
-  oculos: { nome: 'Óculos de areia', tipo: 'roupa', slot: 'cabeca', w: 2, h: 1, kg: 0.2, val: 16, frio: 0, def: 0.03, sol: 0.1, desc: 'Lentes grossas numa tira de couro. A areia do vento não entra nos olhos.' },
-  colete: { nome: 'Colete de couro', tipo: 'roupa', slot: 'tronco', forma: 'colete', w: 2, h: 2, kg: 2.0, val: 14, frio: 0.25, sol: 0.1, def: 0.16, cor: '#7a5032', desc: 'Couro grosso. Segura corte e pancada leve.' },
-  jaqueta: { nome: 'Jaqueta de lona', tipo: 'roupa', slot: 'tronco', forma: 'jaqueta', w: 2, h: 2, kg: 1.2, val: 9, frio: 0.3, def: 0.1, cor: '#5c6a58', sol: 0.1, desc: 'Leve e fresca. Protege pouco.' },
-  placas: { nome: 'Peitoral de chapas', tipo: 'roupa', slot: 'tronco', forma: 'placas', w: 2, h: 3, kg: 6.0, val: 34, frio: 0.12, sol: -0.15, def: 0.32, cor: '#8a8c88', lento: 0.06, desc: 'Chapas de ferro velho rebitadas. Pesado e quente.' },
-  calca: { nome: 'Calça de couro', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 1.6, val: 10, frio: 0.2, def: 0.12, cor: '#6a4a30', desc: 'Grossa nas coxas.' },
-  grevas: { nome: 'Caneleiras de ferro', tipo: 'roupa', slot: 'pernas', forma: 'grevas', w: 2, h: 2, kg: 3.2, val: 20, frio: 0.08, def: 0.22, cor: '#7c7e7a', lento: 0.03, desc: 'Chapa nas canelas. Barulhentas.' },
-  botas: { nome: 'Botas reforçadas', tipo: 'roupa', slot: 'pes', w: 2, h: 2, kg: 1.4, val: 8, frio: 0.1, def: 0.08, cor: '#3a2618', desc: 'Sola grossa: correr cansa um pouco menos.' },
+  lenco: { nome: 'Lenço de cabeça', tipo: 'roupa', slot: 'cabeca', w: 1, h: 1, kg: 0.1, val: 4, frio: 0.05, def: 0.03, sol: 0.25, desc: 'Enrolado na cabeça, protege do sol: a sede sobe mais devagar.' },
+  chapeu: { nome: 'Chapéu de aba', tipo: 'roupa', slot: 'cabeca', w: 2, h: 2, kg: 0.3, val: 9, frio: 0.03, def: 0.04, sol: 0.4, desc: 'Sombra boa. A sede sobe bem mais devagar no sol.' },
+  capacete: { nome: 'Capacete de sucata', tipo: 'roupa', slot: 'cabeca', w: 2, h: 2, kg: 1.8, val: 60, frio: 0.05, def: 0.3, sol: -0.1, desc: 'Uma panela velha com borda rebitada. Segura pancada na cabeça, mas esquenta.' },
+  turbante: { nome: 'Turbante de viagem', tipo: 'roupa', slot: 'cabeca', w: 2, h: 1, kg: 0.3, val: 30, frio: 0.12, def: 0.05, sol: 0.5, desc: 'Muitas voltas de pano claro com uma faixa azul. O melhor contra o sol do meio-dia.' },
+  capuz: { nome: 'Capuz de peregrino', tipo: 'roupa', slot: 'cabeca', w: 2, h: 2, kg: 0.4, val: 26, frio: 0.22, def: 0.04, sol: 0.35, desc: 'Roxo, como o dos Peregrinos da Torre. Cai até os ombros.' },
+  oculos: { nome: 'Óculos de areia', tipo: 'roupa', slot: 'cabeca', w: 2, h: 1, kg: 0.2, val: 40, frio: 0, def: 0.03, sol: 0.1, desc: 'Lentes grossas numa tira de couro. A areia do vento não entra nos olhos.' },
+  colete: { nome: 'Colete de couro', tipo: 'roupa', slot: 'tronco', forma: 'colete', w: 2, h: 2, kg: 2.0, val: 45, frio: 0.25, sol: 0.1, def: 0.16, cor: '#7a5032', desc: 'Couro grosso. Segura corte e pancada leve.' },
+  jaqueta: { nome: 'Jaqueta de lona', tipo: 'roupa', slot: 'tronco', forma: 'jaqueta', w: 2, h: 2, kg: 1.2, val: 20, frio: 0.3, def: 0.1, cor: '#5c6a58', sol: 0.1, desc: 'Leve e fresca. Protege pouco.' },
+  placas: { nome: 'Peitoral de chapas', tipo: 'roupa', slot: 'tronco', forma: 'placas', w: 2, h: 3, kg: 6.0, val: 160, frio: 0.12, sol: -0.15, def: 0.32, cor: '#8a8c88', lento: 0.06, desc: 'Chapas de ferro velho rebitadas. Pesado e quente.' },
+  calca: { nome: 'Calça de couro', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 1.6, val: 20, frio: 0.2, def: 0.12, cor: '#6a4a30', desc: 'Grossa nas coxas.' },
+  grevas: { nome: 'Caneleiras de ferro', tipo: 'roupa', slot: 'pernas', forma: 'grevas', w: 2, h: 2, kg: 3.2, val: 75, frio: 0.08, def: 0.22, cor: '#7c7e7a', lento: 0.03, desc: 'Chapa nas canelas. Barulhentas.' },
+  botas: { nome: 'Botas reforçadas', tipo: 'roupa', slot: 'pes', w: 2, h: 2, kg: 1.4, val: 18, frio: 0.1, def: 0.08, cor: '#3a2618', desc: 'Sola grossa: correr cansa um pouco menos.' },
   // roupas do Ponto Final (Dona Íris): mais bonitas, algumas boas no sol, outras na briga
-  tunica: { nome: 'Túnica de linho', tipo: 'roupa', slot: 'tronco', forma: 'tunica', w: 2, h: 2, kg: 0.6, val: 12, frio: 0.15, def: 0.04, cor: '#d6cbb0', sol: 0.3, desc: 'Clara e larga: o sol escorrega nela. Protege pouco de lâmina.' },
-  bata: { nome: 'Bata bordada', tipo: 'roupa', slot: 'tronco', w: 2, h: 2, kg: 0.7, val: 20, frio: 0.15, def: 0.05, cor: '#a63c2c', sol: 0.15, desc: 'Vermelha, com bordado de fio de sal nas mangas. Roupa de festa no Ponto Final.' },
-  manto: { nome: 'Manto de peregrino', tipo: 'roupa', slot: 'tronco', w: 2, h: 3, kg: 1.1, val: 24, frio: 0.3, def: 0.07, cor: '#5c405e', sol: 0.35, capa: 'capa', desc: 'Roxo desbotado, igual ao dos Peregrinos da Torre. Fresco e comprido.' },
-  sobretudo: { nome: 'Sobretudo de viajante', tipo: 'roupa', slot: 'tronco', forma: 'sobretudo', w: 2, h: 3, kg: 2.4, val: 32, frio: 0.5, def: 0.15, cor: '#46566a', sol: 0.05, desc: 'Lona dupla, azul de fábrica velha. Aguenta vento de areia e um corte ou outro.' },
-  brigantina: { nome: 'Brigantina de rebites', tipo: 'roupa', slot: 'tronco', forma: 'colete', w: 2, h: 3, kg: 4.4, val: 46, frio: 0.25, sol: 0.1, def: 0.27, cor: '#6e3426', lento: 0.03, desc: 'Couro vermelho por fora, placas rebitadas por dentro. Quase tão boa quanto as chapas, bem mais leve.' },
+  tunica: { nome: 'Túnica de linho', tipo: 'roupa', slot: 'tronco', forma: 'tunica', w: 2, h: 2, kg: 0.6, val: 24, frio: 0.15, def: 0.04, cor: '#d6cbb0', sol: 0.3, desc: 'Clara e larga: o sol escorrega nela. Protege pouco de lâmina.' },
+  bata: { nome: 'Bata bordada', tipo: 'roupa', slot: 'tronco', w: 2, h: 2, kg: 0.7, val: 48, frio: 0.15, def: 0.05, cor: '#a63c2c', sol: 0.15, desc: 'Vermelha, com bordado de fio de sal nas mangas. Roupa de festa no Ponto Final.' },
+  manto: { nome: 'Manto de peregrino', tipo: 'roupa', slot: 'tronco', w: 2, h: 3, kg: 1.1, val: 62, frio: 0.3, def: 0.07, cor: '#5c405e', sol: 0.35, capa: 'capa', desc: 'Roxo desbotado, igual ao dos Peregrinos da Torre. Fresco e comprido.' },
+  sobretudo: { nome: 'Sobretudo de viajante', tipo: 'roupa', slot: 'tronco', forma: 'sobretudo', w: 2, h: 3, kg: 2.4, val: 95, frio: 0.5, def: 0.15, cor: '#46566a', sol: 0.05, desc: 'Lona dupla, azul de fábrica velha. Aguenta vento de areia e um corte ou outro.' },
+  brigantina: { nome: 'Brigantina de rebites', tipo: 'roupa', slot: 'tronco', forma: 'colete', w: 2, h: 3, kg: 4.4, val: 215, frio: 0.25, sol: 0.1, def: 0.27, cor: '#6e3426', lento: 0.03, desc: 'Couro vermelho por fora, placas rebitadas por dentro. Quase tão boa quanto as chapas, bem mais leve.' },
   // contrabando: só quem vive fora da lei compra e vende (a Lua e a Armaria da Ferrugem). O Cobrador do Império toma o que achar.
   erva: { nome: 'Erva-de-sal', tipo: 'contrabando', ilegal: true, w: 1, h: 1, kg: 0.1, val: 18, max: 8, desc: 'Folha seca que se masca para esquecer a sede. A Arca proíbe: diz que ela amolece o povo.' },
   polvora: { nome: 'Pólvora em saco', tipo: 'contrabando', ilegal: true, w: 1, h: 1, kg: 0.6, val: 26, max: 5, desc: 'Pó preto que cheira a ovo podre. Só o Império pode ter. A Ferrugem paga bem por ela.' },
@@ -49,21 +49,21 @@ export const ITENS = {
   // v49: carga e máquinas
   forragem: { nome: 'Forragem', tipo: 'forragem', w: 1, h: 2, kg: 0.8, val: 2, max: 6, desc: 'Feno de capim-do-sal e palma picada. Comida de bicho de carga.' },
   oleo: { nome: 'Lata de óleo', tipo: 'oleo', w: 1, h: 1, kg: 0.5, val: 6, max: 5, desc: 'Óleo grosso de máquina. Para um Casco, é o que a comida é para os outros: solta as juntas.' },
-  kitReparo: { nome: 'Kit de reparo', tipo: 'reparo', w: 2, h: 1, kg: 1.2, val: 14, max: 3, desc: 'Rebites, arame, chapa fina e uma chave torta. Conserta o corpo de um Casco (gasta também um pedaço de sucata).' },
-  bracoCasco: { nome: 'Braço de Casco', tipo: 'pecaCasco', parte: 'braco', w: 2, h: 3, kg: 6.0, val: 60, desc: 'Um braço inteiro, de pistão e chapa, arrancado de um porão. Um Casco instala no lugar do dele e bate mais forte.' },
-  pernaCasco: { nome: 'Perna de Casco', tipo: 'pecaCasco', parte: 'perna', w: 2, h: 3, kg: 7.0, val: 60, desc: 'Uma perna de mola dura. Um Casco instala no lugar da dele e anda mais ligeiro.' },
+  kitReparo: { nome: 'Kit de reparo', tipo: 'reparo', w: 2, h: 1, kg: 1.2, val: 22, max: 3, desc: 'Rebites, arame, chapa fina e uma chave torta. Conserta o corpo de um Casco (gasta também um pedaço de sucata).' },
+  bracoCasco: { nome: 'Braço de Casco', tipo: 'pecaCasco', parte: 'braco', w: 2, h: 3, kg: 6.0, val: 110, desc: 'Um braço inteiro, de pistão e chapa, arrancado de um porão. Um Casco instala no lugar do dele e bate mais forte.' },
+  pernaCasco: { nome: 'Perna de Casco', tipo: 'pecaCasco', parte: 'perna', w: 2, h: 3, kg: 7.0, val: 110, desc: 'Uma perna de mola dura. Um Casco instala no lugar da dele e anda mais ligeiro.' },
   chapaCasco: { nome: 'Chapa de Casco', tipo: 'material', w: 2, h: 2, kg: 2.5, val: 22, max: 4, desc: 'Chapa rebitada e grossa, tirada de um Casco selvagem. O Bento e a Ferrugem pagam bem.' },
   tanga: { nome: 'Trapo de pano', tipo: 'roupa', slot: 'pernas', w: 1, h: 1, kg: 0.2, val: 0, frio: 0.03, def: 0, cor: '#8a7656', curta: true, desc: 'Um pano de saco amarrado na cintura. Foi o que sobrou da prisão.' },
-  bombacha: { nome: 'Bombacha de linho', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 0.5, val: 8, frio: 0.12, def: 0.04, cor: '#c8b894', desc: 'Larga e fresca. Corre-se bem com ela.' },
-  calcaAzul: { nome: 'Calça de lona azul', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 1.0, val: 12, frio: 0.2, def: 0.08, cor: '#3c4c66', desc: 'Lona grossa, tingida de azul. Rara por aqui.' },
-  sandalias: { nome: 'Sandálias de couro', tipo: 'roupa', slot: 'pes', sola: true, w: 2, h: 1, kg: 0.3, val: 4, frio: 0.02, def: 0.02, cor: '#9a6a3e', desc: 'Leves. Areia quente entra pelos lados.' },
-  botasCano: { nome: 'Botas de cano alto', tipo: 'roupa', slot: 'pes', w: 2, h: 2, kg: 1.8, val: 18, frio: 0.15, def: 0.12, cor: '#5c2c1c', desc: 'Couro tingido até o joelho. Bonitas e duras.' },
+  bombacha: { nome: 'Bombacha de linho', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 0.5, val: 18, frio: 0.12, def: 0.04, cor: '#c8b894', desc: 'Larga e fresca. Corre-se bem com ela.' },
+  calcaAzul: { nome: 'Calça de lona azul', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 1.0, val: 26, frio: 0.2, def: 0.08, cor: '#3c4c66', desc: 'Lona grossa, tingida de azul. Rara por aqui.' },
+  sandalias: { nome: 'Sandálias de couro', tipo: 'roupa', slot: 'pes', sola: true, w: 2, h: 1, kg: 0.3, val: 6, frio: 0.02, def: 0.02, cor: '#9a6a3e', desc: 'Leves. Areia quente entra pelos lados.' },
+  botasCano: { nome: 'Botas de cano alto', tipo: 'roupa', slot: 'pes', w: 2, h: 2, kg: 1.8, val: 50, frio: 0.15, def: 0.12, cor: '#5c2c1c', desc: 'Couro tingido até o joelho. Bonitas e duras.' },
   // mochilas: grade e quanto peso aguenta
   bolsos: { nome: 'Mochila velha', tipo: 'mochila', slot: 'mochila', w: 2, h: 2, kg: 0.5, val: 1, gw: 6, gh: 4, carga: 14, desc: 'Remendada. Cabe pouca coisa.' },
-  mochLona: { nome: 'Mochila de lona', tipo: 'mochila', slot: 'mochila', w: 2, h: 3, kg: 1.0, val: 15, gw: 8, gh: 5, carga: 22, desc: 'Mais espaço e alças largas.' },
-  mochCouro: { nome: 'Mochila de couro', tipo: 'mochila', slot: 'mochila', w: 3, h: 3, kg: 1.6, val: 32, gw: 10, gh: 6, carga: 32, desc: 'Grande e firme. Dá para levar uma loja nas costas.' },
+  mochLona: { nome: 'Mochila de lona', tipo: 'mochila', slot: 'mochila', w: 2, h: 3, kg: 1.0, val: 42, gw: 8, gh: 5, carga: 22, desc: 'Mais espaço e alças largas.' },
+  mochCouro: { nome: 'Mochila de couro', tipo: 'mochila', slot: 'mochila', w: 3, h: 3, kg: 1.6, val: 140, gw: 10, gh: 6, carga: 32, desc: 'Grande e firme. Dá para levar uma loja nas costas.' },
   // comida, água, cura, luz
-  cantil: { nome: 'Cantil', tipo: 'agua', w: 1, h: 2, kg: 0.6, val: 5, desc: 'Leva quatro goles. Enche no poço e na torneira da cisterna.' },
+  cantil: { nome: 'Cantil', tipo: 'agua', w: 1, h: 2, kg: 0.6, val: 8, desc: 'Leva quatro goles. Enche no poço e na torneira da cisterna.' },
   pao: { nome: 'Pão', tipo: 'comida', w: 1, h: 1, kg: 0.3, val: 2, max: 5, fome: 0.38, desc: 'Pão duro de farinha de cacto. Mata bem a fome.' },
   carne: { nome: 'Carne seca', tipo: 'comida', w: 1, h: 1, kg: 0.3, val: 3, max: 5, fome: 0.55, sede: 0.08, desc: 'Salgada. Mata muita fome, mas dá um pouco de sede.' },
   carneCrua: { nome: 'Carne crua de calango', tipo: 'comida', cru: true, w: 1, h: 1, kg: 0.25, val: 1, max: 6, fome: 0.12, sede: 0.05, desc: 'Mole e cheirando a areia. Crua, pode virar a barriga. Assada, é outra coisa.' },
@@ -73,11 +73,11 @@ export const ITENS = {
   placaCouraca: { nome: 'Placa de Couraça', tipo: 'material', w: 2, h: 2, kg: 4.0, val: 45, desc: 'Um pedaço da carapaça da Couraça, com o espinho ainda preso. Vale uma fortuna para quem sabe trabalhar.' },
   carneAssada: { nome: 'Calango assado', tipo: 'comida', w: 1, h: 1, kg: 0.2, val: 4, max: 6, fome: 0.42, desc: 'Assado na brasa, com sal. Mata bem a fome.' },
   tamaras: { nome: 'Tâmaras', tipo: 'comida', w: 1, h: 1, kg: 0.2, val: 1, max: 8, fome: 0.2, sede: -0.08, desc: 'Doces e molhadas.' },
-  mapaRabisco: { nome: 'Mapa rabiscado', tipo: 'mapa', w: 2, h: 2, kg: 0.1, val: 14, desc: 'Um pedaço de lona com um lugar marcado a carvão. Leia para ver no seu mapa o lugar mais perto que você ainda não achou.' },
-  mapaGarimpo: { nome: 'Mapa de garimpeiro', tipo: 'mapa', w: 2, h: 2, kg: 0.1, val: 18, desc: 'Cruzes de tinta onde a pedra dá ferro, cobre e sal. Leia para marcar no seu mapa os veios mais perto que você ainda não viu.' },
-  tala: { nome: 'Tala', tipo: 'tala', w: 1, h: 2, kg: 0.4, val: 6, max: 3, desc: 'Duas ripas e um pano. Segura a perna ou o braço machucado: sara bem mais rápido.' },
+  mapaRabisco: { nome: 'Mapa rabiscado', tipo: 'mapa', w: 2, h: 2, kg: 0.1, val: 30, desc: 'Um pedaço de lona com um lugar marcado a carvão. Leia para ver no seu mapa o lugar mais perto que você ainda não achou.' },
+  mapaGarimpo: { nome: 'Mapa de garimpeiro', tipo: 'mapa', w: 2, h: 2, kg: 0.1, val: 45, desc: 'Cruzes de tinta onde a pedra dá ferro, cobre e sal. Leia para marcar no seu mapa os veios mais perto que você ainda não viu.' },
+  tala: { nome: 'Tala', tipo: 'tala', w: 1, h: 2, kg: 0.4, val: 8, max: 3, desc: 'Duas ripas e um pano. Segura a perna ou o braço machucado: sara bem mais rápido.' },
   trapos: { nome: 'Trapos', tipo: 'cura', w: 1, h: 1, kg: 0.1, val: 2, max: 6, desc: 'Para enfaixar um corte e parar o sangue.' },
-  lampiao: { nome: 'Lampião de mão', tipo: 'luz', w: 1, h: 2, kg: 0.8, val: 7, desc: 'Ilumina em volta à noite. Mas quem está no escuro te vê de longe.' },
+  lampiao: { nome: 'Lampião de mão', tipo: 'luz', w: 1, h: 2, kg: 0.8, val: 14, desc: 'Ilumina em volta à noite. Mas quem está no escuro te vê de longe.' },
   // comida do bar A Última Gota
   cerveja: { nome: 'Cerveja de cacto', tipo: 'comida', w: 1, h: 1, kg: 0.5, val: 3, max: 4, fome: 0.05, sede: -0.4, desc: 'Amarga e morna. Mata a sede e solta a língua.' },
   moringa: { nome: 'Moringa de água fresca', tipo: 'comida', w: 1, h: 2, kg: 0.9, val: 2, max: 2, fome: 0, sede: -0.7, desc: 'Barro molhado por fora, água fria por dentro.' },
@@ -86,7 +86,7 @@ export const ITENS = {
   boloTamara: { nome: 'Bolo de tâmara', tipo: 'comida', w: 1, h: 1, kg: 0.2, val: 3, max: 5, fome: 0.3, desc: 'Doce, pesado e um pouco seco. A Tonha jura que é receita da avó.' },
   // construção: o começo de montar o próprio canto
   lenha: { nome: 'Lenha', tipo: 'material', w: 1, h: 2, kg: 0.8, val: 1, max: 8, desc: 'Galho seco de arbusto e tábua velha. Três montam uma fogueira.' },
-  pederneira: { nome: 'Pederneira', tipo: 'ferramenta', w: 1, h: 1, kg: 0.2, val: 6, desc: 'Pedra e aço para tirar faísca. Com ela e lenha, dá para acender fogueira em qualquer lugar.' },
+  pederneira: { nome: 'Pederneira', tipo: 'ferramenta', w: 1, h: 1, kg: 0.2, val: 8, desc: 'Pedra e aço para tirar faísca. Com ela e lenha, dá para acender fogueira em qualquer lugar.' },
   // minério: pesa, empilha, e só vale alguma coisa para quem sabe trabalhar o ferro
   ferro: { nome: 'Minério de ferro', tipo: 'minerio', w: 1, h: 1, kg: 2.5, val: 5, max: 8, desc: 'Pedra pesada e cor de ferrugem. O Mestre Ruço usa para refinar armas.' },
   cobre: { nome: 'Minério de cobre', tipo: 'minerio', w: 1, h: 1, kg: 2.0, val: 13, max: 8, desc: 'Pedra verde com pontos alaranjados. Raro. Faz uma arma boa virar rara.' },
@@ -130,9 +130,9 @@ export const LENDARIAS = {
   brasaViva: { base: 'maca', nome: 'Brasa Viva', ef: 'fogo', desc: 'A maça do Brasa, com carvão aceso preso nos cravos. Ainda está quente.' },
   elo: { base: 'porrete', nome: 'Elo Partido', ef: 'raio', desc: 'O porrete do Capataz, enrolado na corrente que ele usava nos presos. Cada pancada dá um tranco que trava o corpo.' },
   // as três do ferro do céu, que só o Bento sabe bater
-  meiaNoite: { base: 'sabre', nome: 'Meia-Noite', ef: 'gelo', forja: 3, cunhas: 90, desc: 'Sabre de ferro do céu. O Bento jura que ele nunca esquentou, nem dentro da forja.' },
-  queda: { base: 'espada', nome: 'Queda', ef: 'raio', forja: 3, cunhas: 90, desc: 'Espada de ferro do céu, preta de ponta a ponta. Quando acerta, estala como o dia em que caiu.' },
-  cisco: { base: 'faca', nome: 'Cisco', ef: 'sangue', forja: 2, cunhas: 60, desc: 'Faca feita do resto do ferro do céu. Tão fina que o corte só dói depois.' },
+  meiaNoite: { base: 'sabre', nome: 'Meia-Noite', ef: 'gelo', forja: 3, cunhas: 240, desc: 'Sabre de ferro do céu. O Bento jura que ele nunca esquentou, nem dentro da forja.' },
+  queda: { base: 'espada', nome: 'Queda', ef: 'raio', forja: 3, cunhas: 240, desc: 'Espada de ferro do céu, preta de ponta a ponta. Quando acerta, estala como o dia em que caiu.' },
+  cisco: { base: 'faca', nome: 'Cisco', ef: 'sangue', forja: 2, cunhas: 160, desc: 'Faca feita do resto do ferro do céu. Tão fina que o corte só dói depois.' },
   presa: { base: 'lanca', nome: 'Presa da Ossada', ef: 'veneno', desc: 'Um dente da ossada amarrado numa haste. O veneno do bicho de antes nunca secou.' },
 };
 export const novaLendaria = k => novoItem(LENDARIAS[k].base, 1, { rar: 3, ef: LENDARIAS[k].ef, lend: k });
@@ -153,7 +153,10 @@ export function nomeIt(it) {
 export const corIt = it => RARIDADE[(it && it.rar) || 0].cor;
 export const descIt = it => (it.lend ? LENDARIAS[it.lend].desc : ITENS[it.id].desc) + (it.ef ? ' ' + EFEITOS[it.ef].desc : '');
 export const precoIt = it => Math.ceil(ITENS[it.id].val * RARIDADE[it.rar || 0].val);
-export const precoVendaIt = it => Math.max(ITENS[it.id].val > 0 ? 1 : 0, Math.floor(precoIt(it) * 0.5 * (1 - 0.5 * (it.gasto || 0))));
+// v57: a loja paga a metade pelo que se cata e cava, e um terço pelo resto. O que já foi usado (arma, roupa, mochila) vale menos ainda: ela tem de lavar, afiar e achar comprador.
+const USADO = new Set(['arma', 'roupa', 'mochila']);
+export const parteDaLoja = id => (USADO.has(ITENS[id].tipo) ? 0.2 : ['material', 'minerio', 'contrabando'].includes(ITENS[id].tipo) ? 0.5 : 0.34);
+export const precoVendaIt = it => Math.max(ITENS[it.id].val > 0 ? 1 : 0, Math.floor(precoIt(it) * parteDaLoja(it.id) * (1 - 0.5 * (it.gasto || 0))));
 // v44: o fio da arma em palavras (gasto vai de 0, nova, a 1, cega)
 export const fioDe = it => { const g = it.gasto || 0; return g < 0.15 ? 'afiada' : g < 0.4 ? 'com fio bom' : g < 0.75 ? 'com o fio gasto' : 'cega'; };
 // para o save: item comum vira só o nome; com raridade, vira um objeto
@@ -163,7 +166,7 @@ export const desIt = x => (typeof x === 'string' ? novoItem(x) : novoItem(x.id, 
 export const SLOTS = ['arma1', 'arma2', 'cabeca', 'tronco', 'pernas', 'pes', 'mochila'];
 export const SLOT_NOME = { arma1: 'Mão', arma2: 'Segunda arma', cabeca: 'Cabeça', tronco: 'Tronco', pernas: 'Pernas', pes: 'Pés', mochila: 'Mochila' };
 
-// lojas: o que cada um vende (o preço é o val do item; vender rende a metade)
+// lojas: o que cada um vende (o preço é o val do item; vender rende um terço, ou um quinto se é coisa usada)
 export const LOJAS = {
   zuleica: { nome: 'Ônibus do Posto 7', vende: ['pao', 'trapos', 'cantil', 'lampiao', 'flecha', 'lenco', 'jaqueta', 'mochLona', 'faca', 'mapaRabisco'] },
   celeste: { nome: 'Barraca da Cisterna', vende: ['tamaras', 'pao', 'carne', 'trapos', 'tala', 'chapeu'] },
@@ -195,7 +198,7 @@ export const PRECO_LUGAR = {
 };
 export const fatorDe = (loja, id) => ((PRECO_LUGAR[LUGAR_DA_LOJA[loja]] || {})[id] || 1);
 export const preco = id => Math.ceil(ITENS[id].val * (ITENS[id].max ? 1 : 1));
-export const precoVenda = id => Math.max(ITENS[id].val > 0 ? 1 : 0, Math.floor(ITENS[id].val * 0.5));
+export const precoVenda = id => Math.max(ITENS[id].val > 0 ? 1 : 0, Math.floor(ITENS[id].val * parteDaLoja(id)));
 
 // ---------- grade ----------
 let proxId = 1;
@@ -278,11 +281,13 @@ export const cargaMax = c => 10 + (c.eq.mochila ? ITENS[c.eq.mochila.id].carga :
 export const arma = c => (c.eq.arma1 ? armaDe(c.eq.arma1) : { nome: 'Mãos', classe: 'lamina', dano: 0.06, vel: 1.25, alc: 62, arco: 0.4, fol: 0.07, eq: 0.06 });
 // a arma com a raridade: mais dano e o efeito
 export function armaDe(it) {
+  if (ITENS[it.id].tipo !== 'arma') return { ...ITENS[it.id], nome: nomeIt(it), rar: it.rar || 0 };
   const d = ITENS[it.id], r = RARIDADE[it.rar || 0];
   return { ...d, nome: nomeIt(it), dano: d.dano * r.mul * (1 - 0.35 * (it.gasto || 0)), ef: it.ef || null, rar: it.rar || 0 };
 }
 export const armaId = c => (c.eq.arma1 ? c.eq.arma1.id : null);
-export const defesa = (c, parte) => { const it = c.eq[parte]; return it ? ITENS[it.id].def || 0 : 0; };
+export const defesa = (c, parte) => { const it = c.eq[parte]; return it ? (ITENS[it.id].def || 0) * (1 - 0.45 * (it.gasto || 0)) : 0; };
+export const costuraDe = it => { const g = it.gasto || 0; return g < 0.1 ? 'inteira' : g < 0.4 ? 'com uns rasgos' : g < 0.7 ? 'gasta' : 'em farrapos'; };
 export const solDe = c => ['cabeca', 'tronco'].reduce((s, k) => s + (c.eq[k] ? ITENS[c.eq[k].id].sol || 0 : 0), 0);
 // o quanto a roupa esquenta à noite (somando as quatro partes)
 export const frioDe = c => ['cabeca', 'tronco', 'pernas', 'pes'].reduce((s, k) => s + (c.eq[k] ? ITENS[c.eq[k].id].frio || 0 : 0), 0);
@@ -397,10 +402,10 @@ for (const [id, base] of Object.entries(PARECE)) {
 // Os pequenos continuam em ICONE_P (o contador de cunhas na tela usa).
 export const ICONE_P = { ...ICONE };
 try {
-  const info = await fetch('arte/icones.json?v=56').then(r => r.json());
+  const info = await fetch('arte/icones.json?v=57').then(r => r.json());
   await Promise.all(Object.keys(info).map(id => new Promise(ok => {
     const i = new Image();
     i.onload = () => { i.url = i.src; i.novo = true; ICONE[id] = i; ok(); };
-    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=56';
+    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=57';
   })));
 } catch (e) { /* sem os ícones novos, ficam os desenhos */ }

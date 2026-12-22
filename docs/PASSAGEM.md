@@ -11,7 +11,7 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
 - **Sal Branco (v53): publicado em 21/12/2026, com o sim do Caio.** Plano em
   `docs/design/2026-12-21-sal-branco.md`, teste em `teste_sal.py`.
 - **Regra nova do Caio:** o jogo é sandbox; missões só sutis, nunca definindo o jogo.
-- **No ar: carimbo `?v=55`.** Na v53: Teste completo com FALHAS: 0 no computador e no site.
+- **No ar: carimbo `?v=56`.** Na v53: Teste completo com FALHAS: 0 no computador e no site.
 - **Estradas (v54, save v10): no ar.** Plano em
   `docs/design/2026-12-22-estradas.md`. Código em `estradas.js`, teste em `teste_estradas.py`.
 - **Revisão geral (22/12/2026, pedido do Caio: tudo pronto antes de avançar).** No ar (v54) desde 22/12/2026. Feito: menus com altura fixa, Treino cabendo na tela, nomes
@@ -20,9 +20,13 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
   painel inteiro, a loja de armas sem arma no dia (dava erro ao amanhecer) e o laço que não congela mais quando algo dá erro. Pendente: retrato do Casco refeito com o robô novo, ainda em pixel (os outros são pintura), personagens novos
   (14 folhas prontas, 9 na fila, uns 22 por modelar) ainda fora do jogo; o Cobrador precisa ser desenhado de novo (a fila parou no meio).
 - **v55 no ar (22/12/2026, com o sim do Caio):** personagens únicos, protagonistas, 8 animais refeitos, o mundo que muda.
-- **O mapa maior (v56, save v12): construído e em testes no ramo `mapa-maior`; publicar só com o sim do Caio.** Plano em
-  `docs/design/2026-12-22-mapa-maior.md`; onde está cada coisa, na linha do mini jogo no `CLAUDE.md`. Depois dele: dinheiro
-  (`2026-12-22-dinheiro-e-base.md`), e a parte grande das regiões (Cinzas, Arca, Torre, Verde), uma por entrega.
+- **O mapa maior (v56, save v12): no ar desde 22/12/2026, com o sim do Caio.** Plano em `docs/design/2026-12-22-mapa-maior.md`.
+- **O dinheiro (v57, save v13): construído; publicar só com o sim do Caio.** Plano em `2026-12-22-dinheiro-e-base.md`, código em
+  `dinheiro.js`, teste em `teste_dinheiro.py`. Ficou de fora: escolta paga da Guilda, passe da Arca (o portão ainda não abre) e a
+  base, que é só proposta. Depois: base e a parte grande das regiões (Cinzas, Arca, Torre, Verde), uma por entrega.
+- **Três análises pedidas pelo Caio em 22/12/2026, ESPERANDO A ESCOLHA DELE** (nada disso está no jogo), em `docs/analise/`:
+  `2026-12-22-imersao.md` (12 melhorias), `2026-12-22-lore-e-historia.md` (a verdade da Torre, 5 perguntas) e
+  `2026-12-22-avaliacoes-do-kenshi.md` (o que os jogadores mais elogiam; só trechos, a Steam não abriu daqui).
 - **APROVADAS em 22/12/2026 (animais: estilo aprovado, os 25 modelados, os 8 de hoje ligados no jogo; base só depois do dinheiro):** `docs/design/2026-12-22-animais.md` (refazer os 8 e criar novos),
   `2026-12-22-rotas-e-riquezas.md` (entra com o mapa) e `2026-12-22-dinheiro-e-base.md` (preços, gastos, dívida; a base depois).
 - **Depois das Estradas:** Cânions Vermelhos (se ele aceitar separar), A Arca e

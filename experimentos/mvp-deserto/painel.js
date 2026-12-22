@@ -2,8 +2,8 @@
 // a carga e a defesa), Inventário (mochila em grade no estilo Kenshi, com o equipamento ao lado e, na loja, a grade do
 // vendedor para comprar e vender arrastando), Mapa (com zoom), Diário e Controles.
 // Funciona no controle (cursor), no teclado e no mouse (clicar pega e solta, botão direito usa).
-import { E, AP } from './entrada.js?v=56';
-import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia, fioDe, rearruma, fatorDe } from './itens.js?v=56';
+import { E, AP } from './entrada.js?v=57';
+import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia, fioDe, costuraDe, rearruma, fatorDe } from './itens.js?v=57';
 
 const $ = id => document.getElementById(id);
 const ABAS = [['personagem', 'Personagem'], ['inventario', 'Inventário'], ['treino', 'Treino'], ['mapa', 'Mapa'], ['diario', 'Diário'], ['mundo', 'Mundo'], ['controles', 'Controles']];
@@ -394,7 +394,7 @@ function abaInventario() {
     if (d.tipo === 'arma') linhas.push(`Dano <b>${pontos(d.dano)}</b> · ${d.vel >= 1.1 ? 'rápida' : d.vel < 0.85 ? 'lenta' : 'normal'} · alcance ${d.alc > 300 ? 'longo' : d.alc > 120 ? 'grande' : d.alc > 90 ? 'médio' : 'curto'}`);
     if (d.tipo === 'arma' && d.classe !== 'arco') linhas.push('Lâmina ' + fioDe(foco));
     if (d.ilegal) linhas.push('Contrabando: só a Lua e a Ferrugem compram. O Cobrador da Arca toma.');
-    if (d.def) linhas.push('Defesa ' + pct(d.def) + (d.lento ? ' · pesa nos movimentos' : ''));
+    if (d.def) linhas.push('Defesa ' + pct(d.def * (1 - 0.45 * (foco.gasto || 0))) + ' · ' + costuraDe(foco) + (d.lento ? ' · pesa nos movimentos' : ''));
     if (d.sol > 0) linhas.push(d.sol >= 0.3 ? 'Protege bem do sol' : 'Protege um pouco do sol');
     if (d.sol < 0) linhas.push('Esquenta no sol');
     if (d.frio) linhas.push(d.frio >= 0.25 ? 'Esquenta bem à noite' : 'Esquenta um pouco à noite');

@@ -4,8 +4,8 @@
 // Também moram aqui os destroços, os assaltantes e as patrulhas (a da Ferrugem e a das Correntes).
 // Nada disto é tarefa: não tem aviso, marca no mapa nem lista. Quem quiser, conversa com o mestre.
 // O jogo passa o que este arquivo precisa por C (contexto).
-import { ROTAS, pontoDaRota } from './mundo.js?v=56';
-import { ITENS, guarda, novoItem, tem, conta, tira } from './itens.js?v=56';
+import { ROTAS, pontoDaRota } from './mundo.js?v=57';
+import { ITENS, guarda, novoItem, tem, conta, tira } from './itens.js?v=57';
 
 const VEL = 58, VE = 2300, DIA = 1440;   // passo da caravana; a que distância ela vira gente; minutos num dia
 // o que cada rota entrega em cada parada: [loja, itens]
@@ -93,6 +93,7 @@ export function criaEstradas(C) {
   const precoEstrada = (loja, id) => falta(loja, id) ? 1.4 : barato(loja, id) ? 0.8 : 1;
   function entrega(c, lugar, t) {
     const e = est(c); if (e.f <= 0) return;
+    C.aoEntregar((ENTREGA[c.rota.id][lugar] || []).map(x => x[0]));
     for (const [loja, ids] of ENTREGA[c.rota.id][lugar] || []) {
       const l = G.lojas[loja];
       for (const id of ids) {
@@ -104,7 +105,7 @@ export function criaEstradas(C) {
     }
   }
   function perde(c, t, x, y, culpa) {   // a caravana não chega: falta nas lojas que esperavam, destroços na estrada
-    const e = est(c), P = c.rota.paradas.filter(p => e.dir > 0 ? p.s > e.s : p.s < e.s);
+    const e = est(c), P = c.rota.paradas.filter(p => e.dir > 0 ? p.s > e.s : p.s < e.s); C.aoPerder(c.q.id);
     for (const p of P) for (const [loja, ids] of ENTREGA[c.rota.id][p.lugar] || []) for (const id of ids) {
       const k = loja + ':' + id; E().falta[k] = t + DIA * 3; delete E().barato[k];
       const l = G.lojas[loja]; if (l && l.grade.l.some(o => o.it.id !== id)) l.grade.l = l.grade.l.filter(o => o.it.id !== id);
@@ -150,7 +151,7 @@ export function criaEstradas(C) {
   }
   function chega(c, parada, t) {
     const e = est(c), ponta = !proxima({ ...c }) || parada === c.rota.paradas[0] || parada === c.rota.paradas[c.rota.paradas.length - 1];
-    e.s = parada.s; entrega(c, parada.lugar, t);
+    e.s = parada.s; entrega(c, parada.lugar, t); if (ponta && e.f > 0) C.aoChegar(c.q.id);
     if (e.com) paga(c, parada);
     Object.assign(e, { est: 'parada', ate: t + (ponta ? 200 : 100), g: 2, f: 3 });
     if (c.visivel) for (const [i, b] of c.esc.entries()) if (b.oculto || b.caido) { if (!C.naTela(b)) { const l = lugarNaFila(c, i, true); ergue(b, l.x, l.y); b.inimigo = false; } }
@@ -171,7 +172,7 @@ export function criaEstradas(C) {
   function ataca(c) {
     const e = est(c), p = pontoDaRota(c.rota, e.s + e.dir * 520), l = R() < 0.5 ? 1 : -1;
     e.est = 'atacada'; e.semG = 0; e.briga = 0; e.ajudou = 0;
-    ladroes.forEach((b, i) => { ergue(b, p.x - p.uy * l * (260 + i * 60), p.y + p.ux * l * (200 + i * 50)); b.casa = { x: c.mestre.x, y: c.mestre.y }; b.alvo = { x: c.mestre.x + (i - 1) * 60, y: c.mestre.y + 30 }; b.espera = 99; b.assalta = c.k; b.corpo.eq.arma1 = C.sorteia(['espada', 'porrete', 'arco'][i], 1); });
+    ladroes.forEach((b, i) => { ergue(b, p.x - p.uy * l * (260 + i * 60), p.y + p.ux * l * (200 + i * 50)); b.casa = { x: c.mestre.x, y: c.mestre.y }; b.alvo = { x: c.mestre.x + (i - 1) * 60, y: c.mestre.y + 30 }; b.espera = 99; b.assalta = c.k; b.cobra = false; b.nome = 'bandido'; b.inimigo = true; b.corpo.eq.arma1 = C.sorteia(['espada', 'porrete', 'arco'][i], 1); });
     balao(c.mestre, 'Bandidos! Fecha a roda!', 3, 0); som.alerta();
   }
   function vaza(b, c) {   // foge para longe da caravana e some fora da tela
@@ -284,7 +285,7 @@ export function criaEstradas(C) {
     const t = C.agoraMin();
     for (const c of CARA) passoCaravana(c, dt);
     passoPatrulhas(t); passoDestrocos(t);
-    if (!E().car.some(e => e.est === 'atacada')) for (const b of ladroes) if (!b.oculto && !b.caido && b.ia !== 'luta' && !C.naTela(b) && dist(b, eu) > 900) sai(b);
+    if (!E().car.some(e => e.est === 'atacada')) for (const b of ladroes) if (!b.cobra && !b.oculto && !b.caido && b.ia !== 'luta' && !C.naTela(b) && dist(b, eu) > 900) sai(b);
     if (E().conta && t > E().conta) { const k = E().tam || 0.35; E().conta = 0; E().tam = 0; mudaFama('guilda', -k); mudaFama('moradores', -k * 0.35); }
   }
   // o tempo pulou (dormiu, desmaiou): todo mundo que não está com você segue viagem

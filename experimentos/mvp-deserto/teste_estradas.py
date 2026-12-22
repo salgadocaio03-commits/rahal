@@ -240,7 +240,7 @@ with sync_playwright() as p:
     ok(e("__mvp.G.rep.peregrinos") > 0.1 and e("__mvp.eu.corpo.agua") == 2, 'dividir água com o peregrino vale fama')
 
     # ---------- save ----------
-    ok(e("__mvp.SAVE.SAVE_V") == 12, "save na versão 12")
+    ok(e("__mvp.SAVE.SAVE_V") == 13, "save na versão 13")
     ok(e("(d => d.v === 10 && d.rep.guilda === 0 && d.rep.peregrinos === 0)(__mvp.SAVE.MIGRA[9]({ v: 9, eu: {}, rep: { ferrugem: 0.2 }, fendas: { conf: 0.4 } }))"), 'save antigo ganha os grupos novos')
     e("""() => { const G = __mvp.G; G.rep.guilda = 0.33; G.rep.fendas = 0.4; G.estradas.car[0].s = 7777; G.estradas.car[0].est = 'anda'; const d = JSON.parse(JSON.stringify(__mvp.dadosSave())); G.rep.guilda = 0; G.estradas.car[0].s = 1; __mvp.aplicaSave(d); window.volta = [G.rep.guilda, G.fendas.conf, G.estradas.car[0].s]; }""")
     ok(e("window.volta") == [0.33, 0.4, 7777], 'salvar e carregar guarda a caravana e a fama')

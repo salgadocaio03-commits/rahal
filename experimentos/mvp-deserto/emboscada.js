@@ -4,7 +4,7 @@
 // O bando prefere cobrar: dá para pagar, voltar, passar escondido ou brigar. Uma equipe só, que aparece no ponto de estrada
 // de que você chega perto; cada ponto tem a força dele, que muda um pouco por dia e nunca por causa do jogador.
 // Nada disso é avisado: a bandeira, a barricada e a carroça queimada ficam na beira da estrada (terras.js, PEDAGIOS).
-import { LUGARES_NOVOS, ESTRADAS_NOVAS, PEDAGIOS } from './terras.js?v=56';
+import { LUGARES_NOVOS, ESTRADAS_NOVAS, PEDAGIOS } from './terras.js?v=57';
 
 const COVIL = LUGARES_NOVOS.covil;
 export const LUTA_ESTRADA = [
@@ -76,7 +76,7 @@ export function criaEmboscada(C) {
   // quanto eles pedem: um tanto pela passagem e um dízimo do que se vê (o saco de cunhas, a mochila cheia, bicho de carga)
   function preco() {
     const c = eu.corpo, vol = C.valorDaCarga();
-    return Math.max(6, Math.min(90, Math.round(6 + c.cunhas * 0.12 + vol * 0.05)));
+    return Math.max(6, Math.min(90, Math.round(6 + c.cunhas * 0.12 + vol * 0.02)));
   }
   function conversa() {
     const n = preco(), a = C.amigosDeBriga(), noite = C.escuro();

@@ -120,7 +120,7 @@ with sync_playwright() as p:
                 pg.keyboard.press('e'); pg.wait_for_timeout(200)
             return e('__mvp.G.menu ? __mvp.G.menu.opcoes.map(o => o.txt) : []')
         def escolhe(t): e("t => { const o = __mvp.G.menu.opcoes.find(o => o.txt.startsWith(t)); __mvp.fechaMenu(); o.f(); }", t); pg.wait_for_timeout(250); return ate_op()
-        a = bento(); e("() => { const m = __mvp; m.guarda(m.eu.corpo.grade, 'ferroCeu', 3); m.eu.corpo.cunhas = 100; }"); b2 = bento(); c = escolhe('Mostrar o ferro'); escolhe('Um sabre'); d = e("[__mvp.conta(__mvp.eu.corpo.grade, 'ferroCeu'), __mvp.eu.corpo.cunhas, __mvp.G.lendas.obra && __mvp.G.lendas.obra.k]")
+        a = bento(); e("() => { const m = __mvp; m.guarda(m.eu.corpo.grade, 'ferroCeu', 3); m.eu.corpo.cunhas = 250; }"); b2 = bento(); c = escolhe('Mostrar o ferro'); escolhe('Um sabre'); d = e("[__mvp.conta(__mvp.eu.corpo.grade, 'ferroCeu'), __mvp.eu.corpo.cunhas, __mvp.G.lendas.obra && __mvp.G.lendas.obra.k]")
         ok(not any('céu' in x for x in a) and any('céu' in x for x in b2) and len(c) == 4 and d == [0, 10, 'meiaNoite'], f'o Bento só fala do ferro do céu para quem tem um {c} {d}')
         f = bento(); e("() => { const m = __mvp; m.aplicaSave(JSON.parse(JSON.stringify(m.dadosSave()))); m.G.dia += 2; }"); h = bento(); escolhe('Buscar'); r = e("() => { const m = __mvp, l = [...m.eu.corpo.grade.l.map(x => x.it), m.eu.corpo.eq.arma1, m.eu.corpo.eq.arma2].filter(x => x && x.lend === 'meiaNoite'); return [l.length, l[0] && m.nomeIt(l[0]), m.G.lendas.meiaNoite, !m.G.lendas.obra]; }")
         ok('Perguntar da arma preta' in f and 'Buscar a arma preta' in h and r == [1, 'Meia-Noite', 1, True], f'dois dias depois a arma está pronta, uma só de cada {r}')

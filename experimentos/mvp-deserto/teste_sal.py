@@ -142,7 +142,7 @@ with sync_playwright() as p:
     ok(ganhos[0] > ganhos[-1] >= 1, f'vender muito sal no mesmo lugar baixa o preço ({ganhos})')
     e("__mvp.amanhecer(__mvp.G.dia); __mvp.amanhecer(__mvp.G.dia)"); ok(e("__mvp.G.mercado.pontofinal.sal || 0") < n1, 'e em uns dias ele volta')
     ruim = e("""(()=>{const m=__mvp,r=[]; for(const k of ['zuleica','celeste','joana','guilda','ferrugem','fendas','lauro','bento','iris','tonha']) for (const fama of [-0.4,1]) for (const id of m.LOJAS[k].vende){
-      const v=m.ITENS[id].val,f=m.fatorDe(k,id),c=Math.max(1,Math.ceil(v*f*(1-0.15*fama)*0.88)),s=Math.min(c,Math.floor(Math.max(1,Math.floor(v*.5))*f*(1+.15*fama)*1.12)); if(s>c) r.push(k+id)} return r})()""")
+      const v=m.ITENS[id].val,f=m.fatorDe(k,id),c=Math.max(1,Math.ceil(v*f*(1-0.15*fama)*0.88)),s=Math.min(c,Math.floor(m.precoVendaIt(m.novoItem(id))*f*(1+.25*fama)*1.18)); if(s>c) r.push(k+id)} return r})()""")
     ok(not ruim, 'comprar e vender no mesmo balcão nunca dá lucro')
 
     # ---------- a água calada ----------

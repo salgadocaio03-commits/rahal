@@ -1,6 +1,6 @@
 // Rahal, mini MVP: v56, quem mora nas terras novas: a Vila na Pedra, o Mosteiro dos Peregrinos e Os de Baixo.
 // Ninguém aqui dá tarefa. Eles falam do lugar; o que a pessoa faz com isso é com ela.
-import { LUGARES_NOVOS as N } from './terras.js?v=56';
+import { LUGARES_NOVOS as N } from './terras.js?v=57';
 
 export const PROSA_POVO = {
   jandira: [
@@ -55,9 +55,9 @@ export function criaPovo(C) {
     const corpo = eu.corpo, volta = () => fala(c), n = G.conversa[c.id] || 0, prosa = { txt: 'Conversar', f: () => C.prosa(c.id, c.nome, volta) };
     if (c.id === 'jandira') return abreFala(c.nome, n ? [['Entra na sombra. O preço é o mesmo, mas a conversa melhora.'], ['Ainda inteiro. O cânion gostou de você.']][G.dia % 2] : ['Gente de fora! Cuidado com a cabeça, a porta é baixa. Todas são.', 'Jandira. Troco de tudo, menos ovo.'], () => escolhas(c.nome, [
       { txt: 'Negociar', f: () => C.abreLoja('jandira') },
-      { txt: 'Dormir na casa fresca (três cunhas)', off: corpo.cunhas < 3, porque: 'Faltam cunhas.', f: () => {
+      { txt: 'Dormir na casa fresca (quatro cunhas)', off: corpo.cunhas < 4, porque: 'Faltam cunhas.', f: () => {
         if (eu.need.sono < 0.3) return C.aviso('Você não está com sono.', 2);
-        corpo.cunhas -= 3; som.moeda(); C.dormir(true);
+        corpo.cunhas -= 4; som.moeda(); C.dormir(true);
       } }, prosa, tchau]));
     if (c.id === 'abade') { const mal = eu.sangra > 0.02 || eu.vida < 0.9 || Object.values(eu.ferida).some(v => v > 0.1), r = C.torre(); return abreFala(c.nome, n ? [r ? 'O vento está alto. Fique do lado de dentro do sino.' : 'O rádio falou de madrugada. Chegue. Escute.'] : ['Aqui ninguém pergunta quem você é. Só se quer ouvir.', 'O Mosteiro cura de graça. Sempre curou.'], () => escolhas(c.nome, [
       { txt: 'Pedir que cuidem dos seus ferimentos', off: !mal, porque: 'Você não está machucado.', f: () => {

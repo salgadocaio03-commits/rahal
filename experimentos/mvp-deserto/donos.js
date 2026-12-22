@@ -4,8 +4,8 @@
 // e para ouvir (bar, guardas, caravanas). Regra: nada muda debaixo do nariz do jogador, só longe da vista dele.
 // Posto 7, Cisterna, Ponto Final, Posto da Ferrugem e as vilas nunca trocam de mão.
 // O jogo passa o que este arquivo precisa por C (contexto). A conta roda uma vez por dia, no amanhecer.
-import { LUGAR, TUNEL, ENCRUZILHADA } from './mundo.js?v=56';
-import { guarda } from './itens.js?v=56';
+import { LUGAR, TUNEL, ENCRUZILHADA } from './mundo.js?v=57';
+import { guarda } from './itens.js?v=57';
 
 // quem entra no fim da lista de quem luta: o herdeiro do bando, o piquete da encruzilhada e quem volta com a cicatriz
 export const LUTA_DONOS = [
@@ -272,5 +272,5 @@ export function criaDonos(C) {
     for (const f of [C.M.fogueira, C.M.donos.fogo]) if (f.fogo !== false && Math.abs(f.x - eu.x) < 1500 && Math.abs(f.y - eu.y) < 1300 && R() < dt * 13)
       G.poeira.push({ x: f.x + entre(-6, 6), y: f.y - 60, vx: entre(8, 22), vy: entre(-95, -70), t: 0, v: entre(4, 6), tam: 4 + (R() * 5 | 0), c: [148, 132, 118] });
   }
-  return { comeca, dia, passo, pula, fica, sai, caiu, fugiu, escapou, visita, fala, falaGuarda, boato, conte, mapa, extra, temBandido, luzes, fumaca, toma, arruma, peso, escolhe, civis, guardas, poupado, marcado, comparsas, herdeiro, piquete, HERDEIROS, longe };
+  return { podeVir, comeca, dia, passo, pula, fica, sai, caiu, fugiu, escapou, visita, fala, falaGuarda, boato, conte, mapa, extra, temBandido, luzes, fumaca, toma, arruma, peso, escolhe, civis, guardas, poupado, marcado, comparsas, herdeiro, piquete, HERDEIROS, longe };
 }
