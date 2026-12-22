@@ -343,6 +343,7 @@ def pose_hiena(J, q):
 # ---------- 2. Couraça: pangolim + rinoceronte ----------
 def couraca(J):
     raiz = J['raiz'] = vazio('couraca', (0, 0, 0))
+    raiz.scale = (1.3, 1.3, 1.3)          # o lombo passa da cabeça de uma pessoa
     A = J['alt'] = 66
     c = J['corpo'] = vazio('corpo', (0, 0, A), raiz)
     tr = Pele([(0, -66, -3, 14, 16), (0, -56, 0, 25, 27), (0, -36, 5, 33, 34), (0, -8, 9, 37, 37), (0, 20, 8, 37, 36), (0, 44, 2, 32, 31), (0, 60, -6, 23, 22), (0, 70, -11, 13, 13)])
@@ -775,7 +776,7 @@ BICHOS = {   # como faz, a pose, quadro (largura, altura, pé x, pé y), colunas
     'hiena': (hiena, pose_hiena, (170, 150, 85, 110), ANDA + LUTA,
               {'pelo': '#b39263', 'pelo_claro': '#d6bd8c', 'pelo_escuro': '#6b4f36', 'malha': '#4c3424', 'crina': '#2f2320', 'crina2': '#5a4030', 'focinho': '#54402f',
                'orelha': '#c9927a', 'pata': '#4e3a2c', 'sal': '#eee7da'}, {}),
-    'couraca': (couraca, pose_couraca, (380, 330, 190, 220), ANDA + LUTA + ['cauda1', 'cauda2'],
+    'couraca': (couraca, pose_couraca, (500, 430, 250, 286), ANDA + LUTA + ['cauda1', 'cauda2'],
                 {'vao': '#3a2a22', 'couro': '#6f5a4e', 'couro2': '#4f3f38', 'couro_claro': '#94796a', 'escama': '#8a6c46', 'escama2': '#7a5d3d', 'escama3': '#997b50', 'chifre': '#d9ccaa'}, {}),
     'quebraossos': (quebraossos, pose_quebraossos, (260, 240, 130, 172), ['parado'] + ANDA[1:9] + ['voa%d' % i for i in range(1, 9)] + LUTA,
                     {'peito': '#d1752f', 'peito2': '#eba65c', 'cabeca_c': '#f0dcb4', 'asa': '#3c3a44', 'asa2': '#565564', 'asa3': '#74727e', 'bico': '#8d8a84', 'bico2': '#5e5a58',
