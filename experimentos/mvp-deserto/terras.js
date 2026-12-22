@@ -38,6 +38,11 @@ function onda(pts, sem) {   // a reta vira caminho de gente: curvas largas, sem 
   return r;
 }
 export const ESTRADAS_NOVAS = RETAS.map((e, i) => ({ ...e, pts: onda(e.pts, i + 1) }));
+// onde o bando cobra passagem: um lugar no meio de cada pedaço das estradas do sul, longe das paradas com água
+export const PEDAGIOS = [[1, 0.17], [1, 0.36], [1, 0.62], [1, 0.8], [2, 0.55]].map(([e, k]) => {
+  const l = ESTRADAS_NOVAS[e].pts, i = Math.floor(k * (l.length - 1)), [ax, ay] = l[Math.max(0, i - 1)], [bx, by] = l[i + 1], d = Math.hypot(bx - ax, by - ay);
+  return { x: l[i][0], y: l[i][1], nx: -(by - ay) / d, ny: (bx - ax) / d };
+});
 export const PARADAS = [[33000, 1500], [48000, 2600], [60000, 5200], [22500, 25500], [24500, 34500], [29500, 44500], [45500, 42500], [57500, 20500], [68000, 30000], [78500, 21500], [5000, 24000], [7000, 36000], [20000, 54500], [63000, 45500], [72500, 52500]];
 
 let sm = 5626;
@@ -89,6 +94,10 @@ export function montaTerras({ cen, IMG, MONTES, veios, MINERIO, W0, H0, noBranco
   // ---------- os lugares ----------
   const N = LUGARES_NOVOS, roda = (L, itens) => itens.forEach(([nome, dx, dy, ex]) => anota(p(nome, L.x + dx, L.y + dy, ex)));
   roda(N.arca, [['portao_arca', 0, 0, { usa: 'portao', qual: 'arca', alcance: 200 }], ...[-3, -2, -1, 1, 2, 3].map(k => ['muro_branco', k * 470 + Math.sign(k) * 60, 0]), ['lampiao', -300, 110, { luz: true }], ['lampiao', 300, 110, { luz: true }]]);
+  PEDAGIOS.forEach((P, i) => {   // a beira da estrada conta antes de alguém falar: bandeira, barricada, carroça que não pagou
+    const s = i % 2 ? 1 : -1, em = (d, dy) => [P.x + P.nx * d * s, P.y + P.ny * d * s * 0.8 + dy];
+    p('bandeira_bando', ...em(190, -60)); p('barricada', ...em(330, 70), { caixas: [[-92, -26, 176, 40]] }); p('carroca', ...em(-360, 40)); p('ossada', ...em(-230, 210));
+  });
   // as duas cidades fechadas: muralha em volta e os telhados aparecendo por cima. Por enquanto o portão não abre.
   const cerca = (L, muro, lado, larg, alto, passo, dentro) => {
     for (let x = -larg + passo / 2; x <= larg; x += passo) p(muro, L.x + x, L.y - alto);
