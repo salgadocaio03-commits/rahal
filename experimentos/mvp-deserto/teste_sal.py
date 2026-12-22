@@ -151,7 +151,7 @@ with sync_playwright() as p:
     ok('registro' in dica(), f'perto da bomba ({dica()})'); pg.screenshot(path=os.path.join(FOTOS, 'raspagem.png'))
     tecla('KeyE', 400); ok(e("!!__mvp.G.fendas.canta && __mvp.M.bomba.parada"), 'fechar o registro solta a água'); esp(300)
     ok('registro' not in dica(), 'a bomba parada não pede mais nada')
-    vai(37950, 22790, 12, 1); esp(500); ok('canta' in dica() or 'cantil' in dica(), f'a nascente ({dica()})')
+    vai(37950, 72790, 12, 1); esp(500); ok('canta' in dica() or 'cantil' in dica(), f'a nascente ({dica()})')
     e("__mvp.guarda(__mvp.eu.corpo.grade,'cantil',1); __mvp.eu.corpo.agua=0; __mvp.eu.need.sede=0.8"); tecla('KeyE', 300); ok(e("__mvp.eu.need.sede") < 0.05 and e("__mvp.eu.corpo.agua") == 4, 'bebe e enche o cantil na gruta')
     pg.screenshot(path=os.path.join(FOTOS, 'gruta.png'))
     e("__mvp.falaFendas(__mvp.cidadao('osha'))"); ok('Escuta' in fala_ate_menu(), 'a Osha nota'); fecha()
@@ -164,7 +164,7 @@ with sync_playwright() as p:
 
     # ---------- o guia ----------
     e("__mvp.eu.corpo.cunhas=30"); vai(35110, 8700, 9); e("__mvp.falaFendas(__mvp.cidadao('rukh'))"); fala_ate_menu(); escolhe('Pedir que risque'); fala_ate_menu()
-    ok(e("(()=>{const m=__mvp; return m.G.visto[Math.floor(12500/200)*200+Math.floor(35200/200)]})()") == 1, 'o Rukh risca a planície no mapa')
+    ok(e("(()=>{const m=__mvp; return m.G.visto[Math.floor(12500/200)*500+Math.floor(35200/200)]})()") == 1, 'o Rukh risca a planície no mapa')
     e("__mvp.falaFendas(__mvp.cidadao('rukh'))"); fala_ate_menu(); escolhe('Atravessar'); esp(3600)
     ok(e("Math.hypot(__mvp.eu.x-__mvp.LUGAR.estacao.x,__mvp.eu.y-__mvp.LUGAR.estacao.y)") < 900 and e("__mvp.eu.corpo.cunhas") == 14, 'e leva você até a Estação Velha')
 
