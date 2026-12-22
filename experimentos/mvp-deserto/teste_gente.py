@@ -27,12 +27,14 @@ with sync_playwright() as p:
             try:
                 i = json.load(open(c + '.json')); im = Image.open(c + '.png'); return i, im.size
             except Exception as x: return None, str(x)[:80]
+        def le_png(c): return Image.open(c).size if os.path.exists(c) else (0, 0)
         ruins, faltam, fora, mb = [], [], [], {}
         for n in com:
             i, t = le('arte/gente/' + n)
             if not i: faltam.append(n); continue
             mb[n] = t[0] * t[1] * 4 / 1e6
-            if any(q[0] + q[2] > t[0] or q[1] + q[3] > t[1] for q in i['quadros'].values()): fora.append(n)
+            gs = i.get('grupos') or [''] * len(i['colunas']); tam = {g: t if not g else le_png(f'arte/gente/{n}_{g}.png') for g in set(gs)}   # quem luta tem a folha repartida
+            if any(q[0] + q[2] > tam[gs[int(k.split(',')[1])]][0] or q[1] + q[3] > tam[gs[int(k.split(',')[1])]][1] for k, q in i['quadros'].items()): fora.append(n)
             if not {'parado', 'passo1', 'passo8', 'caido'} <= set(i['colunas']) or any(f'{l},{c}' not in i['quadros'] for l in range(8) for c, q in enumerate(i['colunas']) if q != 'caido'): ruins.append(n)
         ok(not faltam, f'os {len(com)} personagens têm a folha pronta {faltam}'); ok(not ruins, f'cada folha tem os quadros nas oito direções {ruins}'); ok(not fora, f'nenhum recorte sai da folha {fora}')
         luta = e("[...new Set(__mvp.bandidos.filter(b => !b.fera).map(b => b.arte))]")

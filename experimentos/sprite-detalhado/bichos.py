@@ -578,7 +578,9 @@ def pose_quebraossos(J, q):
     elif q == 'caido':
         c.location, c.rotation_euler = (0, 0, 9), (r(8), r(158), 0)
         pe.rotation_euler = (r(30), 0, r(30))
-        asas(-14, 6, 4, 10)
+        asas(-14, 6, 4)
+        for s in (-1, 1):                                 # asas caídas, meio fechadas
+            J['aberta%d' % s].rotation_euler.z, J['ante%d' % s].rotation_euler.z, J['maoa%d' % s].rotation_euler.z = r(s * 62), r(-s * 34), r(s * 26)
         for P in J['pernas'].values():
             for o, a in zip(P['nos'], (20, 40, 20)):
                 o.rotation_euler.x = r(a)

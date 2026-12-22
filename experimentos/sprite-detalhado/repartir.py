@@ -12,6 +12,10 @@ from PIL import Image
 
 
 def grupo(c):
+    if c.startswith('voa'):
+        return 'voa'
+    if c.startswith(('cauda', 'sob')):
+        return 'golpe'
     if c.startswith('corre') or c in ('dano', 'bloqueio'):
         return 'corre'
     if c.startswith(('golpe', 'corteb', 'forte')):
@@ -26,6 +30,13 @@ def reparte(saida):
     info = json.load(open(saida + '.json'))
     if 'grupos' in info or len(info['colunas']) <= 12:
         return False
+    if '/bichos/' in saida:                               # bicho pequeno cabe inteiro; os dois gigantes têm três direções espelhadas
+        faltam = {l for l in range(8)} - {int(k.split(',')[0]) for k in info['quadros']}
+        if faltam:
+            info['espelho'] = {str(l): 8 - l for l in sorted(faltam)}
+        if np.prod(Image.open(saida + '.png').size) * 4e-6 < 14:
+            json.dump(info, open(saida + '.json', 'w'), separators=(',', ':'))
+            return False
     im = np.array(Image.open(saida + '.png').convert('RGBA'))
     gs = [grupo(c) for c in info['colunas']]
     novos = {}

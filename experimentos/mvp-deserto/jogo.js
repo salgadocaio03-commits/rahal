@@ -970,7 +970,10 @@ function move(f, dt) {
     // perna machucada: sai rápido de cima dela e se apoia mais tempo na boa (manca do lado certo)
     const lado = f === eu && eu.ferida && eu.ferida.pernas > 0.4 && !f.correndo ? (eu.ferida.lado === 'd' ? 'pd' : 'pe') : null;
     let falta = dt * Math.hypot(f.vx, f.vy);
-    if (f.fera) { const p = PASSADA[f.dir] || { passo: 14, corre: 22 }; f.ph += falta / (f.correndo ? p.corre : p.passo); falta = 0; }   // bicho: passo por igual
+    if (f.fera) {   // bicho: passo por igual, no tamanho da perna de cada um
+      const a = f.dir * Math.PI / 4, N = arteDe(f) && ARTE.BICHOS[f.arte], p = PASSADA[f.dir] || { passo: 14, corre: 22 };
+      f.ph += falta / (N ? N[f.correndo ? 1 : 0] * Math.hypot(Math.sin(a), 0.5 * Math.cos(a)) : f.correndo ? p.corre : p.passo); falta = 0;
+    }
     for (let n = 0; n < 4 && falta > 0; n++) {
       const i = Math.floor(f.ph) % 8, fr = f.ph - Math.floor(f.ph);
       const d = T[pre][i] * (lado ? (T[pre + 'Apoio'][i] === lado ? 1.9 : 0.62) : 1), resta = (1 - fr) * d;
@@ -1456,8 +1459,10 @@ function matouCalango(c, ux, uy) {
   if (!G.avisou.calango) { G.avisou.calango = 1; aviso('Carne de calango. Crua vira a barriga; a Dona Celeste assa, e a fogueira do acampamento também.', 4); }
 }
 function desenhaCalango(c) {
-  const F = FOLHA.calango, q = c.corre > 0 ? 'corre' + (1 + Math.floor(c.ph) % 4) : 'parado';
+  const F = FOLHA.calango, q = c.corre > 0 ? 'corre' + (1 + Math.floor(c.ph) % 4) : 'parado', A = ARTE.pede('calango', performance.now() / 1000);
   sombra(c.x, c.y + 1, 14, 4);
+  const k = A && ARTE.quadro(A, c.corre > 0 ? 'corre' + (1 + Math.floor(c.ph * 2) % 8) : 'parado', c.dir);
+  if (k) { ARTE.desenha(g, A, k, Math.round(c.x), Math.round(c.y)); return; }
   g.drawImage(F.img, F.col[q] * F.fw, c.dir * F.fh, F.fw, F.fh, Math.round(c.x) - F.ox, Math.round(c.y) - F.oy, F.fw, F.fh);
 }
 
@@ -1500,7 +1505,8 @@ const FERA = {
   hiena: { nome: 'Hiena-do-sal', vida: 0.85, eq: 1.0, anda: 70, corre: 255, vista: 270, vistaNoite: 430, territorio: 900, carniceiro: true,
     morde: { dano: 0.095, alc: 76, prep: 0.3, bote: 0.2, rec: 0.55, salto: 420, eq: 0.12, cd: [0.9, 1.7] }, cai: [['carneBicho', 1], ['couro', 1]] },
   couraca: { nome: 'Couraça', vida: 4.5, eq: 3.4, anda: 52, corre: 120, vista: 400, vistaNoite: 400, territorio: 760, placas: true, grande: true,
-    morde: { dano: 0.26, alc: 120, prep: 0.75, bote: 0.85, rec: 1.3, salto: 560, eq: 0.9, cd: [1.6, 2.6], investe: true, classe: 'clava', kg: 6 }, cai: [['carneBicho', 4], ['placaCouraca', 1]] },
+    morde: { dano: 0.26, alc: 120, prep: 0.75, bote: 0.85, rec: 1.3, salto: 560, eq: 0.9, cd: [1.6, 2.6], investe: true, classe: 'clava', kg: 6,
+      cauda: { dano: 0.18, alc: 190, prep: 0.55, bote: 0.25, rec: 0.9 } }, cai: [['carneBicho', 4], ['placaCouraca', 1]] },
   // v46: a raposa-do-sal (pequena, foge de gente, vive de carniça) e o fuçador (porco-da-areia de presas: na dele, mas investe se provocado)
   raposa: { nome: 'Raposa-do-sal', vida: 0.35, eq: 0.5, anda: 75, corre: 300, vista: 300, vistaNoite: 220, territorio: 1400, foge: true, carniceiro: true,
     morde: { dano: 0.05, alc: 60, prep: 0.2, bote: 0.15, rec: 0.4, salto: 360, eq: 0.08, cd: [0.8, 1.4] }, cai: [['carneBicho', 1]] },
@@ -1512,7 +1518,7 @@ const FERA = {
 const corpoDeBicho = () => { const c = novoCorpo(); c.eq.arma1 = null; c.eq.mochila = null; c.grade.l = []; return c; };
 const fera = (tipo, x, y, extra = {}) => {
   const T = FERA[tipo];
-  return lutador(T.nome, tipo, x, y, { fera: tipo, raioP: T.grande ? 72 : 20, inimigo: tipo !== 'cao', vidaMax: T.vida, equil: T.eq, equilMax: T.eq, corpo: corpoDeBicho(),
+  return lutador(T.nome, tipo, x, y, { fera: tipo, ...(tipo in ARTE.BICHOS ? { arte: tipo } : {}), raioP: T.grande ? 72 : 20, inimigo: tipo !== 'cao', vidaMax: T.vida, equil: T.eq, equilMax: T.eq, corpo: corpoDeBicho(),
     casa: { x, y }, ia: 'ronda', cd: 1, espera: R() * 4, recua: 0, ...extra });
 };
 const BANDOS = [[6600, 1800], [5600, 4300], [11000, 6300], [3000, 3700], [11800, 3600]].map(([x, y]) => estica(x, y));
@@ -1629,8 +1635,9 @@ const ferasBravas = () => FERAS.filter(f => f.inimigo && !f.caido && !f.oculto);
 function quadroFera(p) {
   if (p.caido) return 'caido';
   if (p.estado === 'dano' || p.estado === 'atordoado') return 'dano';
+  if (p.estado === 'morde' && p.acao && p.acao.cauda) return p.acao.t < p.acao.prep ? (p.acao.cauda < 0 ? 'cauda2' : 'cauda1') : p.acao.t < p.acao.prep + p.acao.bote ? (p.acao.cauda < 0 ? 'cauda1' : 'cauda2') : 'parado';
   if (p.estado === 'morde' && p.acao) return p.acao.t < p.acao.prep ? 'golpe1' : p.acao.t < p.acao.prep + p.acao.bote ? 'golpe2' : 'parado';
-  if (p.anda) return (p.correndo ? 'corre' : 'passo') + (1 + Math.floor(p.ph / 2) % 4);
+  if (p.anda) return (p.correndo ? 'corre' : 'passo') + (1 + (arteDe(p) ? Math.floor(p.ph) % 8 : Math.floor(p.ph / 2) % 4));
   return 'parado';
 }
 function armaDeFera(f) {
@@ -1639,6 +1646,11 @@ function armaDeFera(f) {
 }
 function comecaMordida(f, alvo) {
   const m = FERA[f.fera].morde;
+  const da = difAng(f.ang, angDe(alvo.x - f.x, alvo.y - f.y));
+  if (m.cauda && Math.abs(da) > 1.9 && dist(f, alvo) < m.cauda.alc + 20) {   // quem vai por trás leva a rabada: ela não vira, varre
+    f.estado = 'morde'; f.acao = { t: 0, prep: m.cauda.prep, bote: m.cauda.bote, rec: m.cauda.rec, bateu: new Set(), alvo, cauda: da > 0 ? 1 : -1 };
+    f.cd = entre(m.cd[0], m.cd[1]); if (naTela(f)) som.em(f.x).rosna(true); return;
+  }
   f.estado = 'morde'; f.ang = angDe(alvo.x - f.x, alvo.y - f.y); f.dir = dirDe(f.ang);
   f.acao = { t: 0, prep: m.prep, bote: m.bote, rec: m.rec, bateu: new Set(), alvo };
   f.cd = entre(m.cd[0], m.cd[1]);
@@ -1647,6 +1659,22 @@ function comecaMordida(f, alvo) {
 function passoMordida(f, dt) {
   const a = f.acao, m = FERA[f.fera].morde, T = FERA[f.fera];
   a.t += dt;
+  if (a.cauda) {
+    f.vx *= Math.pow(0.002, dt); f.vy *= Math.pow(0.002, dt);
+    if (a.t > a.prep && a.t < a.prep + a.bote) {
+      const fx = Math.sin(f.ang), fy = Math.cos(f.ang), C = m.cauda;
+      if (naTela(f) && R() < dt * 60) G.poeira.push({ x: f.x - fx * 110 + entre(-60, 60), y: f.y - fy * 60 + entre(-20, 20), vx: entre(-120, 120), vy: entre(-50, -10), t: 0, v: 0.6, tam: 3, c: AREIA[3] });
+      for (const o of [eu, ...amigos(), ...guardasNaLuta()]) {
+        if (o.caido || o.oculto || a.bateu.has(o)) continue;
+        const dx = o.x - f.x, dy = (o.y - f.y) * 1.6, d = Math.hypot(dx, dy);
+        if (d > C.alc || d < 0.01 || (dx * fx + dy * fy) / d > -0.1) continue;   // só pega quem está atrás
+        a.bateu.add(o); som.em(f.x).pisada();
+        recebe(o, f, C.dano, true, armaDeFera(f), dx / d, dy / d);
+        if (!o.caido && o.estado !== 'rola') { o.equil = -1; o.vx += dx / d * 380; o.vy += dy / d * 240; }
+      }
+    } else if (a.t >= a.prep + a.bote + a.rec) { f.estado = 'livre'; f.acao = null; }
+    return;
+  }
   if (a.t < a.prep) {   // prepara: encara o alvo e para (é a hora de rolar ou bloquear)
     if (a.alvo && !a.alvo.caido) { const al = angDe(a.alvo.x - f.x, a.alvo.y - f.y); f.ang += clamp(difAng(f.ang, al), -(T.grande ? 2 : 6) * dt, (T.grande ? 2 : 6) * dt); f.dir = dirDe(f.ang); }
     f.vx *= Math.pow(0.002, dt); f.vy *= Math.pow(0.002, dt);
@@ -1797,7 +1825,7 @@ const cheira = c => { const i = idadeC(c); return i > 0.5 && i < 3.5 && !c.sub; 
 function deixaCarcaca(o, t0 = agoraDia()) {
   if (!G.carcacas) G.carcacas = [];
   const roupa = o.roupa || (o.corpo && !o.fera ? trocasDaRoupa(o.corpo) : {});
-  G.carcacas.push({ x: Math.round(o.x), y: Math.round(o.y), folha: o.folha, roupa, t0, comido: 0, sub: !!o.sub, fera: o.fera || null, ...(o.arte && !o.fera ? { arte: o.arte } : {}) });
+  G.carcacas.push({ x: Math.round(o.x), y: Math.round(o.y), folha: o.folha, roupa, t0, comido: 0, sub: !!o.sub, fera: o.fera || null, ...(o.arte ? { arte: o.arte } : {}) });
   if (G.carcacas.length > 40) G.carcacas.shift();
 }
 function carcacaPerto(f) {   // o faro do carniceiro: olha de tempos em tempos
@@ -1815,14 +1843,15 @@ function carcacaPerto(f) {   // o faro do carniceiro: olha de tempos em tempos
 function passoCarcacas() { if (G.carcacas && G.carcacas.length) G.carcacas = G.carcacas.filter(c => idadeC(c) < 7); }
 const CACHE_PODRE = {};
 function quadroPodre(c, fase) {   // o quadro "caído" da folha, já tingido para a fase (feito uma vez por roupa e fase)
-  const A = c.arte ? ARTE.pede(c.arte, performance.now() / 1000) : null, kA = A && ARTE.quadro(A, 'caido', 0), d = kA ? A.d : 1;
-  const F = FOLHA[c.folha], chave = (kA ? c.arte : c.folha + JSON.stringify(c.roupa)) + fase;
+  const nomeA = c.arte || (c.fera in ARTE.BICHOS ? c.fera : null), A = nomeA ? ARTE.pede(nomeA, performance.now() / 1000) : null, kA = A && ARTE.quadro(A, 'caido', 0), d = kA ? A.d : 1;
+  const F = kA && c.fera ? { ...FOLHA[c.folha], fw: A.info.quadro[0], fh: A.info.quadro[1], ox: A.ox / d, oy: A.oy / d } : FOLHA[c.folha], chave = (kA ? nomeA : c.folha + JSON.stringify(c.roupa)) + fase;
   if (CACHE_PODRE[chave]) return CACHE_PODRE[chave];
   const cv = document.createElement('canvas'); cv.width = F.fw * d; cv.height = F.fh * d;
   const gg = cv.getContext('2d');
   gg.filter = ['none', 'sepia(.4) hue-rotate(35deg) saturate(.75) brightness(.82)', 'sepia(.6) saturate(.45) brightness(.55)'][fase];
   if (kA) gg.drawImage(kA.img || A.img, kA[0], kA[1], kA[2], kA[3], F.ox * d + kA[4] - A.ox, F.oy * d + kA[5] - A.oy, kA[2], kA[3]);
   else { const q = quadroComRoupa(c.folha, c.roupa || {}, F.col.caido, 0); gg.drawImage(q.img, q.x, q.y, F.fw, F.fh, 0, 0, F.fw, F.fh); }
+  cv.F = F;
   return (CACHE_PODRE[chave] = cv);
 }
 const CAIXA_CAIDO = {};
@@ -1840,7 +1869,7 @@ function desenhaCarcaca(c) {
   if (i < 4) {
     sombra(x, y - 1, grande ? 70 : 36, 6);
     g.globalAlpha = i < 2 ? 1 : 1 - (i - 2) / 2 * 0.8;
-    g.drawImage(quadroPodre(c, i < 1 ? 0 : i < 2 ? 1 : 2), x - F.ox, y - F.oy, F.fw, F.fh);
+    const cv = quadroPodre(c, i < 1 ? 0 : i < 2 ? 1 : 2), P = cv.F; g.drawImage(cv, x - P.ox, y - P.oy, P.fw, P.fh);
     g.globalAlpha = 1;
   }
   if (i > 1.6) {   // a ossada, do tamanho do corpo que estava ali
@@ -4753,8 +4782,9 @@ function solAgora() {
   const ph = Math.PI * (h - 6) / 12, e = Math.sin(ph), L = clamp(0.42 / Math.max(e, 0.12), 0.35, 2.6);
   return { sx: -Math.cos(ph) * L, sy: -0.3 * L, a: 0.34 * clamp((e - 0.04) * 5, 0, 1) };
 }
-function sombraLonga(S, img, sx, sy, w, h, x, y, ox, oy, f = 1, d = 1) {   // f encurta: casa vista de cima tem telhado, não só altura
+function sombraLonga(S, img, sx, sy, w, h, x, y, ox, oy, f = 1, d = 1, vira = false) {   // f encurta: casa vista de cima tem telhado, não só altura
   g.save(); g.globalAlpha = S.a; g.translate(Math.round(x), Math.round(y)); g.transform(1, 0, -S.sx * f, -S.sy * f, 0, 0);
+  if (vira) g.scale(-1, 1);
   g.drawImage(silhueta(img, sx, sy, w, h), -ox, -oy, w / d, h / d); g.restore();
 }
 // a largura do pé de uma peça (só o que encosta no chão), para a sombra de contato não passar do tamanho dela
@@ -4823,7 +4853,7 @@ function desenhaExtras(cx, corpo, q, linha, x, y, naMao, A = null, anc2 = null) 
 // a folha própria de quem tem uma (null: usa a comum da raça)
 const arteDe = p => p.arte ? ARTE.pede(p.arte, performance.now() / 1000) : null;
 let ARTE_T = 0;
-const grupoDeLuta = p => { const g = (armaDe(p).classe && GOLPES[armaDe(p).classe] || {}).forte, q = g ? g.q[0] : 'golpe1'; return ['corre', q.startsWith('estoca') ? 'estoca' : q.startsWith('pancada') ? 'pancada' : armaDe(p).classe === 'arco' ? 'arco' : 'golpe']; };
+const grupoDeLuta = p => { if (p.fera || !p.corpo) return ['corre', 'golpe']; const g = (armaDe(p).classe && GOLPES[armaDe(p).classe] || {}).forte, q = g ? g.q[0] : 'golpe1'; return ['corre', q.startsWith('estoca') ? 'estoca' : q.startsWith('pancada') ? 'pancada' : armaDe(p).classe === 'arco' ? 'arco' : 'golpe']; };
 function preparaArte() {   // uma vez por segundo: chama as folhas de quem está chegando perto e solta as que ficaram para trás
   const t = performance.now() / 1000; if (t - ARTE_T < 1) return; ARTE_T = t;
   for (const b of bandidos) caraDe(b);
@@ -4879,18 +4909,19 @@ function desenhaPessoa(p) {
   if (p.corpo) desenhaExtras(g, p.corpo, q, linha, x, y - respira + afunda, naMao, A, D && D.anc);
   if (!A && p.cicatriz && !p.caido) riscoNoRosto(p, q, linha, x, y - respira + afunda, F);
   g.globalAlpha = 1; g.filter = 'none';
+  const topo = p.fera && A ? (A.oy - kA[5]) / A.d + 14 : 178;   // bicho: na altura dele
   if (p.viu > 0) {
-    const yy = Math.round(p.y) - 190 - Math.round(Math.sin(G.t * 20) * 2);
+    const yy = Math.round(p.y) - topo - 12 - Math.round(Math.sin(G.t * 20) * 2);
     g.fillStyle = '#1c130b'; g.fillRect(x - 4, yy - 2, 8, 22); g.fillStyle = '#ffd860'; g.fillRect(x - 2, yy, 4, 12); g.fillRect(x - 2, yy + 14, 4, 4);
   }
   if (p.inimigo && !p.caido && (p.vida < 1 || eu.trava === p)) {   // barra de vida (sem número) de quem você enfrenta
-    const w = p.chefe ? 70 : 48, yy = Math.round(p.y) - 178;
+    const w = p.chefe ? 70 : 48, yy = Math.round(p.y) - Math.round(topo);
     g.fillStyle = 'rgba(20,12,8,.8)'; g.fillRect(x - w / 2 - 1, yy - 1, w + 2, 6);
     g.fillStyle = '#b8402e'; g.fillRect(x - w / 2, yy, Math.round(w * clamp(p.vida, 0, 1)), 4);
     if (p.aberto > 0) { g.fillStyle = '#ffd860'; g.fillRect(x - w / 2, yy + 5, w, 1); }
   }
   if (eu.trava === p) {   // losango de mira
-    const yy = Math.round(p.y) - 100, s = 6 + Math.round(Math.sin(G.t * 6));
+    const yy = Math.round(p.y) - (p.fera && A ? Math.round(topo * 0.5) : 100), s = 6 + Math.round(Math.sin(G.t * 6));
     g.fillStyle = '#fff2cc';
     for (let i = -s; i <= s; i++) { const w = s - Math.abs(i); g.fillRect(x - w, yy + i, w * 2 + 1, 1); }
     g.fillStyle = '#b8402e';
@@ -4970,7 +5001,7 @@ function desenha() {
     for (const p of gente) if (!p.oculto && !p.carregado && visivel(p)) {
       const F = FOLHA[p.folha], q = quadroDe(p), col = F.col[q] ?? 0, linha = p.caido ? 0 : p.dir;
       const D = desenhoDe(p, q, linha), A = D && D.A, k = D && D.k;
-      if (k) { sombraLonga(S, k.img || A.img, k[0], k[1], k[2], k[3], p.x, p.y, (A.ox - k[4]) / A.d, (A.oy - k[5]) / A.d, 1, A.d); continue; }
+      if (k) { sombraLonga(S, k.img || A.img, k[0], k[1], k[2], k[3], p.x, p.y, (A.ox - k[4]) / A.d, (A.oy - k[5]) / A.d, 1, A.d, k.vira); continue; }
       sombraLonga(S, F.img, col * F.fw, linha * F.fh, F.fw, F.fh, p.x, p.y, F.ox, F.oy);
     }
   }
