@@ -2297,7 +2297,7 @@ function textoDica(c) {
     case 'cidadao': return 'Falar com ' + (DICA[c.id] || c.nome);
     case 'porta': return 'Bater na porta do ônibus';
     case 'revistar': return c.ref.boss === 'capataz' ? 'Revistar o Capataz' : c.ref.chefe ? 'Revistar o Brasa' : c.ref.procurado || c.ref.cacado ? 'Revistar ' + c.ref.nome : c.ref.grupo === 'escolta' ? 'Revistar a escolta' : c.ref.grupo === 'correntes' || c.ref.grupo === 'patrulha' ? 'Revistar o homem das Correntes' : c.ref.grupo === 'raspagem' ? 'Revistar o raspador' : c.ref.grupo === 'cascos' ? 'Desmontar o Casco' : 'Revistar o bandido';
-    case 'lago': return encher ? 'Beber e encher o cantil no oásis' : 'Beber água do oásis';
+    case 'lago': return encher ? 'Beber e encher o cantil no ' + (c.fundo ? 'lago' : 'oásis') : 'Beber água do ' + (c.fundo ? 'lago' : 'oásis');
     case 'tamareira': return 'Colher tâmaras';
     case 'esqueleto': return 'Revistar o esqueleto';
     case 'tunel': return 'Descer para os túneis';
@@ -4094,7 +4094,7 @@ function forcaTormenta() {
 }
 // abrigado: num túnel, dentro de casa ou com algo grande entre você e o vento (que vem do oeste)
 const ABRIGA = ['pedra_grande', 'onibus', 'cisterna', 'casa_barro', 'casa_chapa', 'casa_cupula', 'casa_sobrado', 'galpao', 'muro_barro', 'bar_frente', 'bar_fundo', 'caixa_dagua', 'ossada', 'tenda', 'portal',
-  'paredao', 'paredao2', 'agulha', 'casa_rocha', 'casa_queimada', 'maquina_parada', 'carroca', 'nave', 'barco', 'ferro_velho', 'predio_engolido', 'muro_forte', 'muro_branco', 'portao_forte', 'portao_arca', 'pedra_rubra', 'pedra_vento', 'arvore', 'arvore2'];
+  'paredao', 'paredao2', 'agulha', 'casa_rocha', 'casa_queimada', 'maquina_parada', 'carroca', 'nave', 'barco', 'ferro_velho', 'ferro_velho2', 'farol', 'almirante', 'boca_mina', 'predio_engolido', 'muro_forte', 'muro_branco', 'portao_forte', 'portao_arca', 'pedra_rubra', 'pedra_vento', 'arvore', 'arvore2'];
 let abrigoT = -1, abrigoV = false;
 function abrigado() {
   if (eu.sub) return true;

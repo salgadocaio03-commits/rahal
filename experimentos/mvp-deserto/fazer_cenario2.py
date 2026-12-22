@@ -655,6 +655,169 @@ def carroca(raiz):
     C.monte_areia(raiz, 20, 26, 110, 40, 16)
 
 
+# ---------- peças únicas: cada lugar com a sua ----------
+@peca('farol', 760, 400, 380, 290, 0)
+def farol(raiz):
+    """O Farol Tombado: o toco ainda de pé, a torre listrada caída em dois pedaços e a lanterna de vidro quebrada na ponta."""
+    rnd = random.Random(12)
+    C.monte_areia(raiz, 40, 0, 330, 74, 14)
+    # o toco, com a quebra irregular e os degraus aparecendo
+    N, v, f, m = 26, [], [], []
+    alt = [96 + 30 * math.sin(i * 1.9) + rnd.uniform(-16, 16) for i in range(N)]
+    for i in range(N):
+        a = i / N * 6.283
+        for q, z in ((58, 0), (52, 50), (47, alt[i]), (36, alt[i] - 3), (34, 26)):
+            v.append((-262 + math.cos(a) * q, 10 + math.sin(a) * q * 0.96, z))
+    for i in range(N):
+        k = (i + 1) % N
+        for j, mt in enumerate(('marmore', 'telha', 'ruina', 'carvao')):
+            f.append((i * 5 + j, k * 5 + j, k * 5 + j + 1, i * 5 + j + 1)); m.append(mt)
+    malha('toco', raiz, v, f, m)
+    for i in range(5):
+        caixa('deg%d' % i, (30, 14, 6), (-262 + math.cos(i * 0.6 + 1) * 24, 10 + math.sin(i * 0.6 + 1) * 24, 34 + i * 13), 'ruina_escura', raiz, 0.6, rot=(0, 0, i * 0.6 + 1))
+    tubo('porta', 15, 15, 5, (-262, -47, 30), 'porta_escura', raiz, rot=(r(90), 0, 0), lados=16)
+    # os dois pedaços da torre, listrados, meio enterrados
+    for q, (x0, y0, comp, r0, r1, giro) in enumerate(((-92, -6, 168, 45, 40, -5), (104, 14, 178, 39, 32, 7))):
+        e = fs.vazio('torre%d' % q, (x0, y0, 26), raiz, (0, r(90 + 2 * (1 - 2 * q)), r(giro)))
+        n = 5
+        for i in range(n):
+            t0, t1 = i / n, (i + 1) / n
+            tubo('faixa%d_%d' % (q, i), r0 + (r1 - r0) * t0, r0 + (r1 - r0) * t1, comp / n, (0, 0, -comp / 2 + comp * (t0 + t1) / 2), ('marmore', 'telha')[i % 2], e, lados=24)
+        tubo('oco%d' % q, r0 * 0.8, r0 * 0.8, 3, (0, 0, -comp / 2 - 1), 'carvao', e, lados=20)
+        for i in range(9):
+            a = i / 9 * 6.283
+            rocha('q%d_%d' % (q, i), rnd.uniform(7, 12), (math.cos(a) * r0 * 0.9, math.sin(a) * r0 * 0.9, -comp / 2 + rnd.uniform(-6, 5)), 'ruina', e, (1, 1, 1.2), 3, i)
+        for i in (0.3, 0.72):
+            caixa('jan%d_%d' % (q, int(i * 10)), (6, 14, 20), (-r0 * 0.62, -r0 * 0.66, -comp / 2 + comp * i), 'porta_escura', e, 1, rot=(0, 0, r(45)))
+    # a lanterna: varanda, vidro quebrado, a lente e a cúpula
+    e = fs.vazio('lanterna', (214, 32, 30), raiz, (0, r(96), r(12)))
+    anel('varanda', 44, 5, (0, 0, 0), 'ferrugem', e); tubo('piso', 44, 44, 6, (0, 0, 0), 'escoria', e, lados=24)
+    for i in range(10):
+        a = i / 10 * 6.283
+        tubo('grade%d' % i, 1.8, 1.8, 18, (math.cos(a) * 43, math.sin(a) * 43, -10), 'ferrugem', e, lados=5)
+        tubo('caix%d' % i, 2.4, 2.4, 46, (math.cos(a) * 28, math.sin(a) * 28, 26), 'metal', e, lados=5)
+        if i not in (2, 5, 6):
+            caixa('vid%d' % i, (2, 15, 40), (math.cos(a + 0.31) * 26.5, math.sin(a + 0.31) * 26.5, 26), 'vidro_raio' if i % 2 else 'vidro_raio2', e, 0.4, rot=(0, 0, a + 0.31))
+    bola('lente', 15, (0, 0, 26), 'ouro', e, esc=(1, 1, 1.2))
+    bola('cupula', 32, (0, 0, 50), 'telha', e, esc=(1, 1, 0.7)); tubo('ponta', 3, 1, 26, (0, 0, 82), 'metal', e, lados=6)
+    for i in range(22):
+        rocha('ent%d' % i, rnd.uniform(4, 13), (rnd.uniform(-210, 270), rnd.uniform(-66, -40), 2), ('ruina', 'marmore', 'telha', 'ruina_escura')[i % 4], raiz, (1.2, 1, 0.7), 3, i)
+    for i in range(7):
+        caixa('caco%d' % i, (rnd.uniform(7, 15), rnd.uniform(5, 9), 1.5), (rnd.uniform(210, 300), rnd.uniform(-62, -20), 2), 'vidro_raio2', raiz, 0.3, rot=(0, r(rnd.uniform(-12, 12)), rnd.random() * 3))
+
+
+@peca('boca_mina', 520, 460, 260, 350, 0)
+def boca_mina(raiz):
+    """A Mina Funda: o poço de tábua descendo no sal, o cavalete com a roda e o vagonete parado no trilho."""
+    rnd = random.Random(3)
+    bola('sal0', 1, (0, 6, -3), 'marmore', raiz, esc=(178, 96, 15)); bola('sal1', 1, (118, 40, 2), 'marmore_sombra', raiz, esc=(74, 44, 46)); bola('sal2', 1, (-136, 44, 0), 'marmore', raiz, esc=(66, 40, 38))
+    caixa('buraco', (124, 72, 3), (0, 0, 15), 'carvao', raiz, 0.5)
+    for y, z in ((-40, 17), (40, 17)):
+        caixa('b%d' % y, (150, 12, 14), (0, y, z), 'madeira_escura', raiz, 1.2)
+    for x in (-68, 68):
+        caixa('l%d' % x, (12, 84, 14), (x, 0, 17), 'madeira', raiz, 1.2)
+    for k in range(3):
+        caixa('desce%d' % k, (108 - k * 6, 5, 6), (0, 30 - k * 7, 17 - k * 2), ('madeira', 'madeira_escura')[k % 2], raiz, 0.6)
+    for x in (-60, 60):   # o cavalete
+        for y, i in ((-36, 9), (36, -9)):
+            tubo('per%d%d' % (x, y), 7, 6, 214, (x * 0.83, y * 0.55, 116), 'madeira', raiz, rot=(r(-i), r(-6 if x > 0 else 6), 0), lados=8)
+        tubo('tra%d' % x, 4, 4, 58, (x * 0.88, 0, 84), 'madeira_escura', raiz, rot=(r(90), 0, 0), lados=7)
+    for z, w in ((84, 112), (152, 96)):
+        for y in (-22 + (z - 84) * 0.12, 22 - (z - 84) * 0.12):
+            tubo('tv%d%d' % (z, y), 4.4, 4.4, w, (0, y, z), 'madeira_escura', raiz, rot=(0, r(90), 0), lados=7)
+    tubo('eixo', 6, 6, 118, (0, 0, 220), 'madeira_escura', raiz, rot=(0, r(90), 0), lados=9)
+    anel('roda', 34, 5, (0, -8, 222), 'ferrugem', raiz, rot=(r(90), 0, 0))
+    for k in range(4):
+        tubo('ra%d' % k, 2.4, 2.4, 64, (0, -8, 222), 'escoria', raiz, rot=(0, r(k * 45), 0), lados=6)
+    tubo('corda', 2, 2, 176, (33, -8, 134), 'galho', raiz, lados=5)
+    tubo('balde', 13, 16, 24, (33, -8, 42), 'ferrugem', raiz, lados=14); anel('alca', 13, 1.6, (33, -8, 54), 'escoria', raiz, rot=(r(90), 0, 0))
+    for s in (-9, 9):   # o trilho, com o vagonete cheio de sal rosa
+        tubo('tr%d' % s, 2.4, 2.4, 150, (-150, -58 + s * 1.2, 5), 'metal', raiz, rot=(0, r(90), r(4)), lados=6)
+    for k in range(7):
+        caixa('dor%d' % k, (8, 38, 4), (-218 + k * 23, -61 + k * 1.4, 2), 'madeira_escura', raiz, 0.6, rot=(0, 0, r(4)))
+    caixa('vag', (58, 34, 26), (-166, -59, 28), 'chapa', raiz, 2); caixa('vag2', (62, 38, 5), (-166, -59, 42), 'ferrugem', raiz, 1)
+    for x in (-184, -148):
+        tubo('rv%d' % x, 8, 8, 5, (x, -78, 11), 'escoria', raiz, rot=(r(90), 0, 0), lados=14)
+    for k in range(9):
+        rocha('sr%d' % k, rnd.uniform(6, 10), (-186 + k * 5, -59 + rnd.uniform(-9, 9), 46), ('coral_rosa', 'flor')[k % 3 == 0], raiz, (1, 1, 0.8), 3, k)
+    for k in range(16):
+        rocha('ps%d' % k, rnd.uniform(4, 11), (rnd.uniform(-130, 190), rnd.uniform(-84, -56), 4), ('marmore', 'marmore_sombra', 'coral_rosa')[k % 3], raiz, (1.2, 1, 0.8), 3, k)
+
+
+@peca('almirante', 940, 620, 470, 470, 0)
+def almirante(raiz):
+    """O Almirante: navio de guerra inteiro, de lado na lama seca, com a ponte torta, a chaminé e o rombo no costado."""
+    rnd = random.Random(9)
+    C.monte_areia(raiz, -10, 0, 420, 100, 18)
+    e = fs.vazio('casco', (0, 14, 26), raiz, (r(13), r(-3.5), r(-3)))
+    NX, NZ, L = 60, 10, 372
+    def ponto(i, k, lado):
+        u = i / NX * 2 - 1; t = k / NZ
+        proa = max(0.0, u); larg = 78 * max(0.0, 1 - abs(u) ** (2.6 if u > 0 else 5)) ** 0.7
+        larg *= 0.42 + 0.58 * t ** 0.55
+        z = t * (104 + 30 * proa ** 2.2 + 8 * max(0, -u) ** 2)
+        return (u * L + 34 * proa ** 3 * t, lado * larg, z)
+    for lado in (-1, 1):
+        v, f, m = [], [], []
+        for i in range(NX + 1):
+            v += [ponto(i, k, lado) for k in range(NZ + 1)]
+        for i in range(NX):
+            for k in range(NZ):
+                if lado < 0 and ((i - 21) / 4.6) ** 2 + ((k - 3.6) / 2.7) ** 2 < 1 + 0.35 * math.sin(i * 2.1 + k):
+                    continue   # o rombo
+                a = i * (NZ + 1) + k; f.append((a, a + NZ + 1, a + NZ + 2, a + 1) if lado < 0 else (a, a + 1, a + NZ + 2, a + NZ + 1))
+                p = (i // 6 * 7 + k // 3 * 5) % 9
+                m.append('escoria' if k == NZ - 1 else 'telha' if k < 3 and p % 2 else 'ferrugem' if k < 3 or p == 4 else 'chapa' if p in (1, 6) else 'vento_escuro')
+        malha('costado%d' % lado, e, v, f, m)
+    for i in range(16, 28, 2):   # as cavernas do casco, aparecendo no rombo
+        tubo('cav%d' % i, 4, 4, 92, ((i / NX * 2 - 1) * L, -40, 46), 'ferrugem', e, rot=(r(-16), 0, 0), lados=6)
+    caixa('porao', (170, 60, 90), (-112, 6, 44), 'carvao', e, 1)
+    v = []; f = []; m = []
+    for i in range(NX + 1):
+        x, y, z = ponto(i, NZ, 1); v += [(x, -abs(y) * 0.97, z - 5), (x, abs(y) * 0.97, z - 5)]
+    for i in range(NX):
+        a = i * 2; f.append((a, a + 2, a + 3, a + 1)); m.append(('madeira', 'madeira_escura', 'casco_claro')[(i * 5) % 3])
+    malha('conves', e, v, f, m)
+    for x in range(-330, 300, 34):
+        i = (x / L + 1) / 2 * NX; q = ponto(i, NZ, -1); tubo('gr%d' % x, 1.8, 1.8, 20, (q[0], q[1] + 3, q[2] + 8), 'metal', e, lados=5)
+    # a ponte, a chaminé, o canhão e o mastro
+    caixa('p1', (150, 92, 44), (-50, 6, 122), 'chapa', e, 2, dobra=1.5); caixa('p2', (96, 74, 38), (-28, 6, 162), 'marmore_sombra', e, 2, dobra=1); caixa('p2t', (108, 84, 6), (-28, 6, 184), 'ferrugem', e, 1)
+    for k in range(5):
+        caixa('vj%d' % k, (12, 2, 13), (-66 + k * 19, -32, 166), 'porta_escura', e, 0.4)
+    for k in range(5):
+        tubo('vg%d' % k, 6.5, 6.5, 3, (-108 + k * 28, -41, 124), 'porta_escura', e, rot=(r(90), 0, 0), lados=12); anel('vga%d' % k, 7, 1.5, (-108 + k * 28, -41.5, 124), 'metal', e, rot=(r(90), 0, 0))
+    tubo('cham', 25, 22, 112, (-150, 8, 158), 'ferrugem', e, rot=(0, r(-13), 0), lados=20); anel('chf', 24, 4, (-161, 8, 206), 'escoria', e, rot=(0, r(-13), 0)); tubo('chb', 24, 24, 20, (-153, 8, 172), 'ouro', e, rot=(0, r(-13), 0), lados=20)
+    tubo('torreta', 34, 28, 28, (118, 4, 122), 'escoria', e, lados=18)
+    for s in (-8, 8):
+        tubo('cano%d' % s, 5, 4, 112, (174, 4 + s, 118), 'metal', e, rot=(0, r(98), 0), lados=10)
+    tubo('mastro', 5, 3, 150, (22, 6, 226), 'madeira_escura', e, rot=(0, r(12), 0), lados=8); tubo('verga', 3, 3, 74, (32, 4, 262), 'madeira_escura', e, rot=(0, r(80), 0), lados=6)
+    d = fs.vazio('helice', (-392, -34, 34), raiz, (r(6), r(80), 0))
+    tubo('cubo', 9, 9, 20, (0, 0, 0), 'ouro', d, lados=12)
+    for k in range(4):
+        caixa('pa%d' % k, (44, 20, 4), (math.cos(k * 1.571 + 0.4) * 26, math.sin(k * 1.571 + 0.4) * 26, 0), 'ouro', d, 3, rot=(r(24), 0, k * 1.571 + 0.4))
+    curvo('corrente', raiz, [(344, -44, 118), (352, -66, 70), (340, -84, 24), (316, -100, 4)], [3.4, 3.4, 3.4, 3.4], ('escoria', 'metal'), 6)
+    for i in range(20):
+        rocha('l%d' % i, rnd.uniform(5, 14), (rnd.uniform(-330, 340), rnd.uniform(-108, -78), 1), ('ferrugem', 'vento', 'escoria')[i % 3], raiz, (1.4, 1, 0.5), 3, i)
+    for x, w in ((-250, 90), (30, 130), (240, 84)):
+        C.monte_areia(raiz, x, -72, w, 26, 26)
+
+
+@peca('ferro_velho2', 380, 360, 190, 296, 0)
+def ferro_velho2(raiz):
+    """Carcaças amassadas, empilhadas umas nas outras, com um pneu por cima."""
+    rnd = random.Random(21)
+    for i, (x, y, z, w, c, g, i2) in enumerate(((-52, 10, 26, 148, 'chapa', 6, 2), (70, 4, 24, 124, 'telha', -9, -3), (4, 12, 74, 152, 'vento_escuro', -4, 4), (-14, 10, 121, 134, 'ferrugem', 10, -5), (10, 8, 164, 112, 'chapa', -12, 7))):
+        e = fs.vazio('carro%d' % i, (x, y, z), raiz, (0, r(i2), r(g)))
+        caixa('corpo', (w, 64, 25), (0, 0, -7), c, e, 5, dobra=3); caixa('cab', (w * 0.5, 56, 19), (-w * 0.05, 0, 12), c, e, 5, dobra=3)
+        caixa('vid', (w * 0.4, 3, 10), (-w * 0.05, -28, 12), 'porta_escura', e, 1); caixa('fr', (4, 50, 9), (w / 2, 0, -4), 'metal', e, 1)
+        for s in (-1, 1):
+            tubo('rd%d' % s, 12, 12, 7, (s * w * 0.31, -32, -16), 'carvao', e, rot=(r(90), 0, 0), lados=16); tubo('ca%d' % s, 5, 5, 9, (s * w * 0.31, -33, -16), 'metal', e, rot=(r(90), 0, 0), lados=10)
+        caixa('fer', (w * 0.24, 2, 12), (w * 0.24, -32.5, -5), 'ferrugem', e, 0.5)
+    anel('pneu', 18, 7.5, (34, 0, 190), 'carvao', raiz, rot=(r(14), r(8), 0)); anel('pneu2', 18, 7.5, (-128, -36, 9), 'carvao', raiz, rot=(r(4), 0, 0)); anel('pneu3', 18, 7.5, (-124, -34, 23), 'carvao', raiz, rot=(r(-6), r(7), 0))
+    for i in range(12):
+        caixa('ch%d' % i, (rnd.uniform(18, 46), 3, rnd.uniform(10, 24)), (rnd.uniform(-120, 140), rnd.uniform(-58, -40), rnd.uniform(3, 12)), ('ferrugem', 'metal', 'escoria', 'chapa')[i % 4], raiz, 0.6, rot=(r(rnd.uniform(-80, 80)), r(rnd.uniform(-20, 20)), rnd.random() * 3))
+
+
 def main():   # várias ao mesmo tempo: cada processo relê a lista antes de gravar
     pedidas = [a for a in sys.argv[1:] if not a.startswith('-')] or [n for n in C.PECAS if n not in VELHAS]
     arq = os.path.join(C.ARTE, 'cenario.json')
