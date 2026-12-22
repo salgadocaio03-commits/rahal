@@ -1,8 +1,8 @@
-# Mapa maior (PROPOSTA, esperando a resposta do Caio)
+# Mapa maior (APROVADA)
 
 **Segunda proposta (22/12/2026), desenho: `amostras/mapa_maior_proposta2.png`. Nada foi construído.**
 O Caio aprovou a ideia, as regiões e a ordem, mas pediu **maior ainda**: mais deserto entre as regiões e regiões maiores. "Com o
-tempo vamos melhorando as regiões e como elas interagem." Falta o sim dele neste tamanho. A primeira (60000×40000) está em
+tempo vamos melhorando as regiões e como elas interagem." **Ele aprovou este tamanho em 22/12/2026: construir.** A primeira (60000×40000) está em
 `amostras/mapa_maior_proposta.png`.
 
 **Por quê:** o Caio pediu o mapa maior para a próxima atualização (22/12/2026), já com dono por região. Tudo sandbox: nenhuma
