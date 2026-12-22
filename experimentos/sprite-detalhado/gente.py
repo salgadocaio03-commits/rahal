@@ -91,6 +91,7 @@ def fio(nome, pontos, raio, mat, pai):
         p.co = (*q, 1)
     sp.use_endpoint_u, sp.order_u = True, 3
     o = bpy.data.objects.new(nome, cu)
+    o['g'] = F.GRUPO[0] or ''
     bpy.context.scene.collection.objects.link(o)
     o.data.materials.append(F.material(mat))
     o.parent = pai
@@ -789,6 +790,62 @@ def adensa(quadro):
     rd.resolution_x, rd.resolution_y = F.FW * F.SS, F.FH * F.SS
 
 
+def funde(malhas, chave=lambda o: None):
+    """Junta as peças que se mexem juntas (mesmo osso, mesma camada, mesma cor): com menos objetos na cena, cada quadro
+    sai bem mais depressa e o desenho é o mesmo."""
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    # quem tem movimento próprio ou carrega outra peça fica como está
+    soltas = [o for o in malhas if o.animation_data or o.children]
+    malhas = [o for o in malhas if o not in soltas]
+    lotes = {}
+    for o in malhas:
+        lotes.setdefault((o.parent.name, o.data.materials[0].name, chave(o)), []).append(o)
+    novas = []
+    for i, ((pai, mat, _), objs) in enumerate(lotes.items()):
+        bm = bmesh.new()
+        for o in objs:
+            me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), depsgraph=dg)
+            me.transform(o.matrix_parent_inverse @ o.matrix_basis)
+            if o.matrix_basis.determinant() < 0:
+                me.flip_normals()
+            bm.from_mesh(me)
+            bpy.data.meshes.remove(me)
+        me = bpy.data.meshes.new('lote%d' % i)
+        bm.to_mesh(me)
+        bm.free()
+        n = bpy.data.objects.new(objs[0].name.split('.')[0] + '_l', me)
+        me.materials.clear()
+        me.materials.append(bpy.data.materials[mat])
+        n['g'], n['cobre'] = objs[0].get('g', ''), ','.join((chave(objs[0]) or ('', ()))[1] or ())
+        n.parent = bpy.data.objects[pai]
+        bpy.context.scene.collection.objects.link(n)
+        novas.append(n)
+    for o in malhas:
+        bpy.data.objects.remove(o)
+    print('peças:', len(malhas), '->', len(novas), flush=True)
+    return novas + soltas
+
+
+def guarda(pecas, saida, colunas):
+    larg, x, y, alto, pos = 4096 if len(pecas) > 40 else 2048, 0, 0, 0, {}
+    for k, (fx, fy, im) in sorted(pecas.items(), key=lambda t: -t[1][2].shape[0]):
+        h, w = im.shape[:2]
+        if x + w > larg:
+            x, y, alto = 0, y + alto + 1, 0
+        pos[k] = [x, y, w, h, fx, fy]
+        x, alto = x + w + 1, max(alto, h)
+    atlas = np.zeros((y + alto, larg, 4), np.uint8)
+    for k, (ax, ay, w, h, _, _) in pos.items():
+        atlas[ay:ay + h, ax:ax + w] = pecas[k][2]
+    os.makedirs(os.path.dirname(os.path.abspath(saida)), exist_ok=True)
+    Image.fromarray(atlas).save(saida + '.png', optimize=True)
+    info = {'quadros': pos, 'colunas': colunas, 'linhas': [d[0] for d in F.DIRS], 'pes': [F.OX, F.OY], 'dens': D}
+    with open(saida + '.json', 'w') as f:
+        json.dump(info, f, separators=(',', ':'))
+    print('salvo:', saida, atlas.shape, flush=True)
+
+
 def main():
     global D
     nome = sys.argv[1]
@@ -799,7 +856,7 @@ def main():
     pede = op('colunas').split(',') if op('colunas') else (['parado', 'passo3'] if previa else cols)
     dirs = [d for d in F.DIRS if not op('so') or d[0] in op('so').split(',')]
     D = int(op('dens', D))
-    F.AMOSTRAS[0] = int(op('amostras', 40))
+    F.AMOSTRAS[0], F.SS = int(op('amostras', 16)), int(op('ss', 2))
     # a mão do andarilho em cada quadro (as armas do jogo foram desenhadas para ela)
     limpa()
     J0 = F.montar()
@@ -836,13 +893,17 @@ def main():
         for q in cols:
             m, m0 = anc[d][q]['mao'], ref[d][q]['mao']
             anc[d][q]['mao'] = [round(m[0] - m0[0]), round(m[1] - m0[1])]
+    funde([o for o in bpy.data.objects if o.type in ('MESH', 'CURVE') and o.data.materials and not o.hide_render])
     tmp = tempfile.mkdtemp(prefix='rahal_gente_')
     pecas = {}
     for dnome, ang in dirs:
         li = [d[0] for d in F.DIRS].index(dnome)
         for q in pede:
+            if q == 'caido' and li:
+                continue      # deitado só tem um desenho
             posiciona(J, q, ang)
             b = os.path.join(tmp, '%s_%s' % (dnome, q))
+            F.recorte([o for o in bpy.data.objects if o.type in ('MESH', 'CURVE') and not o.hide_render])
             for qual in ('luz', 'cor', 'prof'):
                 F.render('%s_%s.png' % (b, qual), qual)
             im = F.pixelizar(b + '_luz.png', b + '_cor.png', b + '_prof.png')

@@ -1074,8 +1074,28 @@ def cena():
 AMOSTRAS = [next((int(a[11:]) for a in sys.argv if a.startswith('--amostras=')), 0)]
 
 
+def recorte(malhas):
+    """Só o pedaço do quadro onde a peça está é calculado (o resto já sai vazio): bem mais rápido nas camadas."""
+    from bpy_extras.object_utils import world_to_camera_view
+    sc = bpy.context.scene
+    bpy.context.view_layer.update()
+    p = [world_to_camera_view(sc, sc.camera, o.matrix_world @ Vector(c)) for o in malhas for c in o.bound_box]
+    m = 8
+    rd = sc.render
+    rd.use_border, rd.use_crop_to_border = True, False
+    if not p:
+        rd.border_min_x = rd.border_min_y = 0
+        rd.border_max_x = rd.border_max_y = 0.02
+        return
+    rd.border_min_x, rd.border_max_x = max(0, min(q.x for q in p) - m / FW), min(1, max(q.x for q in p) + m / FW)
+    rd.border_min_y, rd.border_max_y = max(0, min(q.y for q in p) - m / FH), min(1, max(q.y for q in p) + m / FH)
+
+
 def render(caminho, qual, so_armas=False):
     sc = bpy.context.scene
+    sc.render.use_persistent_data = True
+    sc.render.threads_mode, sc.render.threads = 'FIXED', int(os.environ.get('LINHAS', '1'))   # um núcleo por programa: quatro ao mesmo tempo rendem o triplo de um só
+    sc.render.image_settings.compression = 0
     modo(qual, so_armas)
     sc.cycles.samples = (AMOSTRAS[0] or 64) if qual == 'luz' else 1
     sc.render.filepath = caminho
@@ -1128,22 +1148,48 @@ def de_srgb(a):
 
 
 def pixelizar(arq_luz, arq_cor, arq_prof=None):
+    global FW, FH
     luz, cha = ler(arq_luz), ler(arq_cor)
-    prof = ler(arq_prof) if arq_prof else np.zeros_like(cha)
+    prof = ler(arq_prof) if arq_prof else None
+    # só o pedaço que tem desenho é calculado (múltiplo de SS, com folga para o contorno)
+    ys, xs = np.nonzero(cha[..., 3] > 127)
+    if not len(xs):
+        return np.zeros((FH, FW, 4), np.uint8)
+    y0, y1 = max(0, ys.min() // SS - 2), min(FH, ys.max() // SS + 3)
+    x0, x1 = max(0, xs.min() // SS - 2), min(FW, xs.max() // SS + 3)
+    corta = lambda a: a[y0 * SS:y1 * SS, x0 * SS:x1 * SS]
+    inteiro = (FW, FH)
+    try:
+        FW, FH = int(x1 - x0), int(y1 - y0)
+        miolo = _pixeliza(corta(luz), corta(cha), corta(prof) if prof is not None else np.zeros_like(corta(cha)))
+    finally:
+        FW, FH = inteiro
+    out = np.zeros((FH, FW, 4), np.uint8)
+    out[y0:y1, x0:x1] = miolo
+    if any(b[..., 3].any() for b in (out[0], out[-1], out[:, 0], out[:, -1])):
+        print('AVISO: o personagem encosta na borda do quadro', arq_luz, file=sys.stderr)
+    return out
+
+
+def _pixeliza(luz, cha, prof):
     alfa = cha[..., 3] > 127
-    dist = np.abs(cha[..., None, :3] - BASES[None, None]).sum(-1)
-    ident = dist.argmin(-1)
+    rgb = cha[..., :3].astype(np.int64)
+    cods, inv = np.unique((rgb[..., 0] << 16) | (rgb[..., 1] << 8) | rgb[..., 2], return_inverse=True)
+    unicas = np.stack([cods >> 16, (cods >> 8) & 255, cods & 255], -1).astype(float)
+    ident = np.abs(unicas[:, None] - BASES[None]).sum(-1).argmin(-1)[inv].reshape(alfa.shape)
     lum = lambda a: a[..., 0] * .3 + a[..., 1] * .59 + a[..., 2] * .11
     razao = lum(luz) / np.maximum(lum(cha), 1)
     tom = np.digitize(razao, LIMIARES)
     z = de_srgb(prof[..., 0]) * 300                 # profundidade em unidades (pixels)
-    K = len(NOMES)
     bloco = lambda a: a.reshape(FH, SS, FW, SS, *a.shape[2:]).swapaxes(1, 2).reshape(FH, FW, SS * SS, *a.shape[2:])
     a_b, id_b, tom_b, z_b = bloco(alfa), bloco(ident), bloco(tom), bloco(z)
-    cont = (np.eye(K, dtype=np.int32)[id_b] * a_b[..., None]).sum(2)
-    k = cont.argmax(-1)
+
+    def maioria(v, vale):      # o valor que mais aparece em cada pixel final (empate: o menor)
+        conta = ((v[..., None, :] == v[..., :, None]) & vale[..., None, :]).sum(-1) * vale
+        return np.where(conta == conta.max(-1, keepdims=True), v, 10 ** 6).min(-1) * (conta.max(-1) > 0)
+    k = maioria(id_b, a_b)
     certo = a_b & (id_b == k[..., None])
-    t = (np.eye(len(TONS), dtype=np.int32)[tom_b] * certo[..., None]).sum(2).argmax(-1)
+    t = maioria(tom_b, certo)
     zz = np.where(certo, z_b, 1e9).min(-1)
     cheio = a_b.sum(-1) >= 4
     # linhas internas: um pixel fica mais escuro quando o vizinho está bem mais perto da câmera
@@ -1175,8 +1221,6 @@ def pixelizar(arq_luz, arq_cor, arq_prof=None):
         cor = (PALETA[vk, 0].astype(float) * k_esc).astype(np.uint8)
         out[novo, :3] = cor[novo]
         out[novo, 3] = 255
-    if cheio[0].any() or cheio[-1].any() or cheio[:, 0].any() or cheio[:, -1].any():
-        print('AVISO: o personagem encosta na borda do quadro', arq_luz, file=sys.stderr)
     return out
 
 
