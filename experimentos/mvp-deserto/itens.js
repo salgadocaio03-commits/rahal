@@ -198,12 +198,19 @@ export function lugarLivre(gr, it) {
   return null;
 }
 // guarda: primeiro empilha no que já tem, depois procura lugar. Devolve quanto NÃO coube.
+// quando o item não acha lugar, tenta arrumar a grade: se arrumada ele cabe, fica arrumada; se não, volta tudo como estava
+function abreLugar(gr, it) {
+  const giros = gr.l.map(e => e.it.gira), g2 = { ...gr, l: [{ it }, ...gr.l] };
+  if (rearruma(g2).length) { gr.l.forEach((e, i) => { e.it.gira = giros[i]; }); return false; }
+  for (const e of gr.l) { const n = g2.l.find(o => o.it === e.it); e.x = n.x; e.y = n.y; }
+  const n = g2.l.find(o => o.it === it); gr.l.push({ it, x: n.x, y: n.y }); return true;
+}
 export function guarda(gr, id, q = 1) {
   const max = ITENS[id].max || 1;
   for (const e of gr.l) if (e.it.id === id && e.it.q < max && q > 0) { const n = Math.min(q, max - e.it.q); e.it.q += n; q -= n; }
   while (q > 0) {
     const it = novoItem(id, Math.min(q, max)), p = lugarLivre(gr, it);
-    if (!p) return q;
+    if (!p) { if (!abreLugar(gr, it)) return q; q -= it.q; continue; }
     gr.l.push({ it, x: p[0], y: p[1] }); q -= it.q;
   }
   return 0;
@@ -212,7 +219,7 @@ export function guarda(gr, id, q = 1) {
 export function guardaIt(gr, it) {
   if (ITENS[it.id].max && !it.rar) return guarda(gr, it.id, it.q);
   const p = lugarLivre(gr, it);
-  if (!p) return it.q;
+  if (!p) return abreLugar(gr, it) ? 0 : it.q;
   gr.l.push({ it, x: p[0], y: p[1] });
   return 0;
 }

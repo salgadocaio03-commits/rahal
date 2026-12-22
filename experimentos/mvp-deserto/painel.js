@@ -249,7 +249,9 @@ export function desenha() {
   else if (PN.aba === 'mapa') c.innerHTML = '<canvas id="mapaPainel" width="760" height="518"></canvas>';
   else if (PN.aba === 'diario') c.innerHTML = PN.ctx.diarioHTML();
   else if (PN.aba === 'mundo') {
+    const rol = c.querySelector('.mundoLista'), topo = rol ? rol.scrollTop : 0;
     c.innerHTML = PN.ctx.mundoHTML(PN.mundoSel);
+    { const l = c.querySelector('.mundoLista'), s = l && l.querySelector('.sel'); if (l) l.scrollTop = topo; if (s) s.scrollIntoView({ block: 'nearest' }); }   // no controle, a lista acompanha a escolha
     c.querySelectorAll('.mundoLista li[data-i]').forEach(li => (li.onclick = () => { PN.mundoSel = +li.dataset.i; desenha(); }));
   }
   else c.innerHTML = PN.ctx.controlesHTML();
@@ -279,7 +281,7 @@ function abaTreino() {
     ${r ? `<div class="trRaca">${ctx.retrato ? `<img src="${ctx.retrato()}" alt="">` : ''}<p><b>${r.nome}</b>${r.desc}</p></div>` : ''}
     <p class="trIntro">Nada aqui se compra. Tudo sobe fazendo: carregar peso deixa você mais forte, apanhar deixa mais resistente, e cada arma melhora com o uso. Sobe rápido no começo e devagar depois, até o nível 30.</p>
     <section><h5>Atributos</h5>${l.filter(t => t.tipo === 'atr').map(linha).join('')}</section>
-    <section><h5>Habilidades</h5>${l.filter(t => t.tipo === 'hab').map(linha).join('')}</section></div>`;
+    <section class="trHab"><h5>Habilidades</h5>${l.filter(t => t.tipo === 'hab').map(linha).join('')}</section></div>`;
 }
 function abaPersonagem() {
   const ctx = PN.ctx, corpo = ctx.corpo, eu = ctx.eu, a = arma(corpo), kg = pesoTotal(corpo), max = cargaMax(corpo), r = ctx.raca ? ctx.raca() : null;

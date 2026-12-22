@@ -49,6 +49,10 @@ fs.COR.update({
     'cerveja': '#c8902e', 'espuma': '#efe6d0', 'barro_jarro': '#a8683e', 'sopa': '#8a5a2e', 'cuia': '#b89a5a',
     'bolo': '#b07a44', 'vidro_lamp': '#f2e6b8', 'chama': '#ffd860', 'pedra_isca': '#4a4644', 'engrenagem': '#8e8e86',
     'hiena_c': '#a8946a', 'hiena_m': '#5a4630', 'placa_c': '#8e7c62', 'chifre_c': '#d8ccb0',
+    # revisão geral: os 15 que ainda usavam o desenho antigo
+    'folha': '#6e8a5a', 'folha_clara': '#a3b684', 'pergaminho': '#bfa36c', 'carvao': '#2e2822', 'tinta_x': '#a8382a', 'latao': '#c89a48', 'latao_esc': '#8a6228',
+    'bronze': '#a8764a', 'bronze_esc': '#6e4a30', 'capim': '#c2a858', 'capim_claro': '#e0ca80', 'lingote': '#868c92', 'lingote_esc': '#5c6268', 'saco': '#a08a60', 'po': '#38342f',
+    'casco_chapa': '#b0aa9c', 'casco_esc': '#6a665e', 'mola': '#4e4c48', 'oleo_lata': '#3e6a5e', 'oleo_faixa': '#d8b45a', 'oleo_po': '#1e1a18', 'trapo_p': '#8a7656', 'lenco_p': '#9a3a2e', 'lenco_m': '#5c1f1a',
     'linha_bordado': '#e8dcc0', 'botao': '#d8c8a0', 'rebite': '#5a5450',
 })
 for id_, d in ITENS.items():
@@ -590,10 +594,156 @@ def fardo(raiz):   # v54: o fardo da Guilda: lona azul, corda cruzada e o selo d
     caixa('etiqueta', (5, 0.8, 6), (9, -10.8, 4), 'pano', raiz, 0.2, rot=(0, r(12), 0))
 
 
+# ---------- revisão geral: contrabando, mapas, peças de Casco e o que faltava ----------
+@item('bracoCasco', 'pernaCasco')
+def peca_casco(raiz, id_):
+    perna = id_ == 'pernaCasco'
+    bola('junta', 6, (0, 17, 5), 'casco_esc', raiz)
+    caixa('cima', (12 if perna else 10, 16, 9), (0, 7, 5), 'casco_chapa', raiz, 2)
+    tubo('pistao', 2, 2, 14, (0, -12, 5), 'mola', raiz, rot=(r(90), 0, 0), lados=10)
+    for k in range(4):
+        tubo('anel%d' % k, 3.6, 3.6, 1.4, (0, -2.4 - k * 2.6, 5), 'casco_esc', raiz, rot=(r(90), 0, 0), lados=12)
+    caixa('baixo', (10, 13, 8), (0, -17, 5), 'casco_chapa', raiz, 1.8)
+    for x in (-3.4, 3.4):
+        bola('reb%d' % x, 1, (x, 11, 9.8), 'rebite', raiz)
+        bola('rebb%d' % x, 1, (x, -14, 9.2), 'rebite', raiz)
+    if perna:
+        caixa('pe', (15, 8, 6), (2.5, -26, 4), 'casco_esc', raiz, 1.6)
+    else:
+        for x in (-4, 0, 4):
+            caixa('dedo%d' % x, (2.8, 8, 4), (x, -26, 4.4), 'casco_esc', raiz, 0.8)
+
+
+@item('chapaCasco')
+def chapa_casco(raiz):
+    caixa('chapa', (24, 22, 3), (0, 0, 2), 'casco_chapa', raiz, 1.2)
+    caixa('dobra', (24, 5, 4), (0, 9, 4), 'casco_esc', raiz, 1)
+    caixa('amassado', (9, 6, 1), (3, -3, 3.6), 'casco_esc', raiz, 0.4, rot=(0, 0, r(24)))
+    for x in (-9.5, 9.5):
+        for y in (-8.5, 0, 9):
+            bola('r%d%d' % (x, y), 1.3, (x, y, 5.8 if y > 5 else 3.8), 'rebite', raiz)
+
+
+@item('kitReparo')
+def kit(raiz):
+    caixa('rolo', (30, 13, 3), (0, 0, 1.5), 'couro', raiz, 1.4)
+    tubo('chave', 1.4, 1.4, 14, (-8, -6, 4), 'arma_metal', raiz, rot=(r(90), 0, r(8)), lados=8)
+    anel('boca', 2.8, 1.1, (-9, 8, 4), 'arma_metal', raiz)
+    anel('arame', 4.2, 0.9, (1.5, 0, 4), 'cobre_moeda', raiz)
+    anel('arame2', 3, 0.8, (1.5, 0, 5), 'cobre_moeda', raiz)
+    caixa('chapinha', (7, 8, 1.2), (10, 0, 3.8), 'casco_chapa', raiz, 0.3, rot=(0, 0, r(-10)))
+    for y in (-2.4, 2.4):
+        bola('rb%d' % y, 0.9, (10, y, 4.8), 'rebite', raiz)
+
+
+@item('oleo')
+def oleo(raiz):
+    tubo('lata', 6.5, 6.5, 15, (0, 0, 15), 'oleo_lata', raiz, lados=18)
+    tubo('faixa', 6.8, 6.8, 5, (0, 0, 10), 'oleo_faixa', raiz, lados=18)
+    tubo('tampa', 6.9, 6.9, 1, (0, 0, 15.8), 'arma_metal', raiz, lados=18)
+    tubo('bico', 0.8, 2, 7, (4, 0, 22), 'arma_metal', raiz, rot=(0, r(18), 0), lados=10)
+    bola('gota', 1.5, (-1.5, -6.6, 7.4), 'oleo_po', raiz)
+
+
+@item('erva')
+def erva(raiz):
+    for k in range(7):
+        a = r(-66 + k * 22)
+        bola('f%d' % k, 1, (math.sin(a) * 7, 2 + math.cos(a) * 7, 2 + (k % 2)), 'folha_clara' if k % 2 else 'folha', raiz, (2.1, 6.2, 0.8), rot=(0, 0, -a))
+    tubo('cabo', 1.2, 1.6, 9, (0, -9, 2), 'folha', raiz, rot=(r(90), 0, 0), lados=8)
+    caixa('laco', (5.4, 2.4, 3.6), (0, -3, 2.2), 'pano', raiz, 0.6)
+
+
+@item('mapaRabisco', 'mapaGarimpo')
+def mapa(raiz, id_):
+    rab = id_ == 'mapaRabisco'
+    caixa('folha', (28, 22, 0.8), (0, 0, 1), 'pergaminho', raiz, 0.5, dobra=0.3)
+    tubo('rolo', 2, 2, 28, (14, 11.5, 2), 'pergaminho', raiz, rot=(0, r(90), 0), lados=12)
+    if rab:
+        for k, (x, y, w, a) in enumerate([(-8, 4, 8, 20), (-2, 1, 7, -35), (3, -3, 6, 15)]):
+            caixa('t%d' % k, (w, 1.1, 0.5), (x, y, 1.7), 'carvao', raiz, 0.1, rot=(0, 0, r(a)))
+        for a in (45, -45):
+            caixa('x%d' % a, (7, 1.6, 0.6), (8.5, -4.5, 1.8), 'carvao', raiz, 0.1, rot=(0, 0, r(a)))
+    else:
+        for k, (x, y, c) in enumerate([(-8, 4, 'tinta_x'), (1, -4, 'folha'), (8, 3, 'carvao'), (-6, -5, 'tinta_x')]):
+            for a in (45, -45):
+                caixa('x%d%d' % (k, a), (5, 1.4, 0.6), (x, y, 1.8), c, raiz, 0.1, rot=(0, 0, r(a)))
+
+
+@item('chaveEstacao')
+def chave(raiz):
+    anel('argola', 4.4, 1.5, (0, 8, 2), 'latao', raiz)
+    caixa('ancora', (5.4, 1.4, 1.4), (0, 8, 2), 'latao_esc', raiz, 0.3)
+    tubo('haste', 1.5, 1.5, 17, (0, -13.5, 2), 'latao', raiz, rot=(r(90), 0, 0), lados=10)
+    tubo('colar', 2.3, 2.3, 2, (0, 2, 2), 'latao_esc', raiz, rot=(r(90), 0, 0), lados=10)
+    for y, w in ((-12, 6), (-8.4, 4.4)):
+        caixa('dente%d' % w, (w, 2.2, 2), (w / 2, y, 2), 'latao', raiz, 0.3)
+
+
+@item('meiaAncora')
+def meia_ancora(raiz):
+    anel('olho', 3.6, 1.6, (0, 16, 3), 'bronze', raiz)
+    caixa('haste', (4, 28, 4), (0, -1, 3), 'bronze', raiz, 0.8)
+    caixa('cepo', (10, 3.2, 3.6), (4, 9, 3), 'bronze_esc', raiz, 0.8)
+    for k in range(5):
+        a = r(-90 + k * 18)
+        caixa('br%d' % k, (4.6, 4, 4), (math.cos(a) * 11, -4 + math.sin(a) * 11, 3), 'bronze', raiz, 0.8, rot=(0, 0, a + r(90)))
+    tubo('ponta', 3.6, 0.2, 7, (11, 2, 3), 'bronze', raiz, rot=(r(-90), 0, 0), lados=6)
+    caixa('quebra', (2, 7, 4.4), (-2, -13, 3), 'bronze_esc', raiz, 0.2, rot=(0, 0, r(14)))
+
+
+@item('forragem')
+def forragem(raiz):
+    caixa('fardo', (15, 25, 11), (0, 0, 5.5), 'capim', raiz, 2.6)
+    for k in range(18):
+        x, y = (k * 7 % 13) - 6, (k * 11 % 25) - 12
+        caixa('p%d' % k, (0.9, 7, 0.9), (x, y, 11.2), 'capim_claro' if k % 3 else 'folha', raiz, 0.1, rot=(0, 0, r((k * 37) % 70 - 35)))
+    for y in (-6, 6):
+        caixa('corda%d' % y, (15.8, 1.6, 12), (0, y, 5.8), 'couro', raiz, 0.5)
+
+
+@item('ferroArca')
+def lingote(raiz):
+    caixa('barra', (14, 29, 5), (0, 0, 2.5), 'lingote_esc', raiz, 1)
+    caixa('topo', (10.5, 25, 5), (0, 0, 5), 'lingote', raiz, 1)
+    tubo('selo', 4, 4, 1, (0, 2, 8.2), 'lingote_esc', raiz, lados=18)
+    caixa('nave', (4.6, 1.4, 1), (0, 1, 8.6), 'linha_bordado', raiz, 0.2)
+    caixa('mastro', (1.2, 4, 1), (0, 3, 8.6), 'linha_bordado', raiz, 0.2)
+
+
+@item('polvora')
+def polvora(raiz):
+    bola('saco', 8, (0, 0, 7), 'saco', raiz, (1, 0.9, 0.95))
+    tubo('gola', 4.6, 3, 4, (0, 0, 17), 'saco', raiz, lados=14)
+    anel('corda', 3.2, 0.9, (0, 0, 13.4), 'couro', raiz)
+    bola('po', 3.8, (0, 0, 17), 'po', raiz, (1, 1, 0.5))
+    bola('mancha', 3, (1, -6.6, 6.6), 'po', raiz, (1, 0.35, 1))
+    bola('monte', 3, (8, -5, 1), 'po', raiz, (1, 0.8, 0.5))
+
+
+@item('tanga')
+def tanga(raiz):
+    caixa('cos', (18, 4, 5), (0, 0, 13), 'trapo_p', raiz, 1.6, dobra=0.4)
+    caixa('frente', (11, 2.4, 13), (0, -1.6, 6.5), 'trapo_p', raiz, 1, dobra=0.6)
+    caixa('barra', (6, 1.6, 6), (-6.6, -0.6, 8.6), 'saco', raiz, 0.8, dobra=0.5)
+    caixa('barra2', (6, 1.6, 5), (6.6, -0.6, 9), 'saco', raiz, 0.8, dobra=0.5)
+    bola('no', 2.4, (7, -2.4, 13), 'saco', raiz)
+
+
+@item('prova')
+def prova(raiz):
+    caixa('lenco', (17, 15, 2), (0, 0, 1), 'lenco_p', raiz, 1, rot=(0, 0, r(14)), dobra=0.6)
+    caixa('dobra', (12, 7, 2), (-1.5, 2.5, 2.6), 'lenco_p', raiz, 1, rot=(0, 0, r(-12)), dobra=0.5)
+    for k, (x, y) in enumerate([(4, -4), (-5, -4.4), (0, -5)]):
+        bola('m%d' % k, 1.5 + (k == 0), (x, y, 2.4), 'lenco_m', raiz, (1.2, 1, 0.3))
+    for k, (x, y) in enumerate([(-4, 3), (1, 4.4), (3, 1)]):
+        bola('b%d' % k, 0.8, (x, y, 3.8), 'linha_bordado', raiz)
+
+
 # ---------- câmera, encaixe e saída ----------
 ELEV_ICONE = 66        # coisas deitadas: quase de cima
 EM_PE = {'placaCouraca', 'turbante', 'capuz', 'botas', 'botasCano', 'chapeu', 'capacete', 'bolsos', 'mochLona', 'mochCouro', 'cantil', 'lampiao', 'cerveja', 'moringa',
-         'ferramentas', 'tamaras', 'sopa', 'boloTamara', 'ferro', 'cobre', 'sal', 'pederneira', 'fardo'}   # em pé: mais de lado
+         'ferramentas', 'tamaras', 'sopa', 'boloTamara', 'ferro', 'cobre', 'sal', 'pederneira', 'fardo', 'oleo', 'polvora', 'tanga'}   # em pé: mais de lado
 ROUPAS = {'jaqueta', 'tunica', 'bata', 'sobretudo', 'manto', 'colete', 'placas', 'brigantina', 'calca', 'grevas', 'bombacha', 'calcaAzul'}   # a gola para cima
 ARMAS = {'faca', 'espada', 'sabre', 'lanca', 'porrete', 'maca', 'picareta', 'flecha'}   # a ponta para cima
 

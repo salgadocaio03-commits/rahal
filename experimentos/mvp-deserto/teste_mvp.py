@@ -357,6 +357,8 @@ with sync_playwright() as p:
     e("__mvp.eu.corpo.grade.l = __mvp.eu.corpo.grade.l.filter(x=>__antes.includes(x) || x.it.lend==='brasaViva' || x.it.id==='cunha')")   # o saque sorteado pode encher a mochila pequena: fica só a lendária e as cunhas
     cx = e("[__mvp.M.caixaF.x, __mvp.M.caixaF.y]")
     vai(cx[0], cx[1] + 40); tecla('KeyE', 300)
+    if not e("__mvp.tem(__mvp.eu.corpo,'ferramentas')"):
+        print('   diag caixa:', dica(), e("document.getElementById('aviso').textContent"), e("[__mvp.eu.caido, __mvp.eu.estado, !!__mvp.G.evento, __mvp.eu.corpo.grade.w, __mvp.eu.corpo.grade.h, __mvp.eu.corpo.grade.l.map(o=>o.it.id+'@'+o.x+','+o.y).join(' ')]"))
     ok(e("__mvp.tem(__mvp.eu.corpo,'ferramentas')"), 'pegar a caixa de ferramentas no acampamento')
     e("__mvp.G.min = 12*60")
     vai(e("__mvp.zuleica.x"), e("__mvp.zuleica.y") + 70)

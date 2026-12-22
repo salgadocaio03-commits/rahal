@@ -242,5 +242,65 @@
  "fardo": [
   40,
   40
+ ],
+ "kitReparo": [
+  40,
+  20
+ ],
+ "erva": [
+  20,
+  20
+ ],
+ "bracoCasco": [
+  40,
+  60
+ ],
+ "pernaCasco": [
+  40,
+  60
+ ],
+ "chapaCasco": [
+  40,
+  40
+ ],
+ "oleo": [
+  20,
+  20
+ ],
+ "mapaRabisco": [
+  40,
+  40
+ ],
+ "mapaGarimpo": [
+  40,
+  40
+ ],
+ "chaveEstacao": [
+  20,
+  20
+ ],
+ "meiaAncora": [
+  20,
+  40
+ ],
+ "forragem": [
+  20,
+  40
+ ],
+ "ferroArca": [
+  20,
+  40
+ ],
+ "polvora": [
+  20,
+  20
+ ],
+ "tanga": [
+  20,
+  20
+ ],
+ "prova": [
+  20,
+  20
  ]
 }

@@ -3222,7 +3222,8 @@ function prosa(quem, nome, volta) {
   aprende(LORE_CONVERSA[quem]);
   abreFala(nome, l[i], volta);
 }
-function novaTarefa(nome) { aviso('Nova tarefa: ' + nome + '. Está no Diário, no menu do personagem.', 4); }
+// missões sutis (regra do Caio): nada de "nova tarefa" na tela. Quem quiser lembrar da conversa, acha no Diário.
+function novaTarefa() { aviso('Anotado no diário.', 2.2); }
 // fama com cada grupo (de -1 a 1): muda preço, conversa e o que deixam você fazer. Só aparece em palavras.
 const FAMA = [[-0.5, 'Odiado'], [-0.15, 'Malvisto'], [0.15, 'Desconhecido'], [0.45, 'Conhecido'], [0.75, 'Respeitado'], [9, 'Amigo da casa']];
 const palavraFama = v => FAMA.find(([lim]) => v < lim)[1];
@@ -3241,7 +3242,6 @@ function mudaFama(grupo, d) {
 }
 const FAMA_TAREFA = { 'Os Escamados das Correntes': ['moradores', 0.1], 'Procura-se: Dente-de-Ferro': ['moradores', 0.05], 'Procura-se: Zé Faísca': ['moradores', 0.05], 'Procura-se: Rato do Sal': ['moradores', 0.05], 'O cantil da Zuleica': ['moradores', 0.1], 'A caixa de ferramentas': ['moradores', 0.15], 'A engrenagem da Dona Celeste': ['moradores', 0.15], 'O Brasa': ['ferrugem', 0.2], 'O preso do acampamento': ['moradores', 0.1] };
 function tarefaFeita(nome) {
-  aviso('Tarefa cumprida: ' + nome + '.', 4);
   if (FAMA_TAREFA[nome]) setTimeout(() => mudaFama(...FAMA_TAREFA[nome]), 4300);
   if (G.q.cantil === 2 && G.q.ferr === 2 && G.q.eng === 2 && G.q.chefe === 3) setTimeout(() => aviso('Todo mundo entre o Posto Sete e a Ferrugem já sabe o seu nome.', 4.5), 4200);
 }
@@ -3842,7 +3842,7 @@ function escolheRaca() {
     aoMarcar: i => document.querySelectorAll('.racaEscolha figure').forEach(f => f.classList.toggle('sel', +f.dataset.i === i)), opcoes: [
     ...Object.entries(RACAS).map(([k, r]) => ({ txt: r.nome, info: r.desc, f: () => {
       novoJogo(k); $('inicio').classList.remove('on');
-      comecaAbertura(() => { G.modo = 'jogo'; aviso('Fale com a Zuleica, no ônibus do Posto Sete, a nordeste do poço.', 5); });
+      comecaAbertura(() => { G.modo = 'jogo'; aviso('A nordeste do poço, um ônibus parado brilha no sol.', 5); });
     } })),
     { txt: 'Voltar', f: telaInicio },
   ] });
@@ -5326,8 +5326,9 @@ function minimapa(s) {
   for (const l of Object.values(LUGAR)) { const d = Math.hypot(l.x - EU.x, l.y - EU.y); if (d < pd && G.visto[Math.floor(l.y / CEL) * GW + Math.floor(l.x / CEL)]) { pd = d; perto = l; } }
   if (perto) {
     g.font = '600 10px "Cinzel", serif'; const tw = Math.ceil(g.measureText(perto.nome).width) + 12;
-    moldura(Math.round(ox - tw / 2), oy + R - 4, tw, 14);
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#f0e0b8'; g.fillText(perto.nome, ox, oy + R + 3.5); g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+    const nx = Math.max(ox, Math.ceil(tw / 2) + 3);   // nome comprido não sai pela borda
+    moldura(Math.round(nx - tw / 2), oy + R - 4, tw, 14);
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#f0e0b8'; g.fillText(perto.nome, nx, oy + R + 3.5); g.textBaseline = 'alphabetic'; g.textAlign = 'left';
   }
   // o norte, numa plaquinha em cima do anel
   medalha(ox, oy - R - 2, 7);

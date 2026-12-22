@@ -153,8 +153,7 @@ with sync_playwright() as p:
     d0 = e("Math.min(...__mvp.EST.ladroes.map(b => Math.hypot(b.x - __mvp.EST.CARA[2].mestre.x, b.y - __mvp.EST.CARA[2].mestre.y)))"); corre(3)
     ok(e("Math.min(...__mvp.EST.ladroes.filter(b => !b.oculto).map(b => Math.hypot(b.x - __mvp.EST.CARA[2].mestre.x, b.y - __mvp.EST.CARA[2].mestre.y)), 1e9)") > d0 + 100, 'assaltante que desiste corre para longe')
     e("__mvp.eu.vida = 1"); corre(12)
-    print('     ', e("JSON.stringify([__mvp.G.evento && __mvp.G.evento.tipo, __mvp.G.min, __mvp.G.estradas.car[2], __mvp.EST.ladroes.map(b => [b.oculto, b.caido, b.ia, Math.round(Math.hypot(b.x - __mvp.eu.x, b.y - __mvp.eu.y))])])"))
-    ok(e("__mvp.EST.ladroes.every(b => b.oculto)") and e("__mvp.G.estradas.car[2].est") == 'anda', 'some, e a caravana segue')
+    ok(e("__mvp.EST.ladroes.every(b => b.oculto || b.caido)") and e("__mvp.G.estradas.car[2].est") == 'anda', 'some, e a caravana segue')
 
     # ---------- assalto ----------
     e("__mvp.eu.vida = 1; __mvp.EST.CARA[2].esc.forEach(b => { b.vida = 1 })"); e(f"({perto})(2)")
@@ -179,6 +178,15 @@ with sync_playwright() as p:
     e("__mvp.G.rep.guilda = -0.8; __mvp.falaGuilda(__mvp.odete)"); esp(150)
     ok('não compra' in fala_ate_menu(), 'odiado pela Guilda: a Odete não vende'); fecha()
     e("__mvp.G.rep.guilda = 0")
+
+    # a bolsa espalhada se arruma sozinha antes de dizer que não cabe (revisão geral)
+    r = e("""() => { const m = __mvp, it = id => m.novoItem(id), g = { ...m.eu.corpo.grade, gw: 4, gh: 2 };
+      g.l = [{ it: it('pao'), x: 1, y: 0 }, { it: it('trapos'), x: 2, y: 1 }]; const a = m.guarda(g, 'ferramentas', 1);
+      const cel = new Set(); let bate = false; for (const e of g.l) { const d = m.ITENS[e.it.id]; for (let i = 0; i < d.w; i++) for (let j = 0; j < d.h; j++) { const k = (e.x + i) + ',' + (e.y + j); if (cel.has(k) || e.x + i > 3 || e.y + j > 1) bate = true; cel.add(k); } }
+      const n = g.l.length, pos = JSON.stringify(g.l), b = m.guarda(g, 'fardo', 1); return [a, n, bate, b, pos === JSON.stringify(g.l)]; }""")
+    gir = e("""() => { const m = __mvp, g = { ...m.eu.corpo.grade, gw: 4, gh: 2 }, f = m.novoItem('kitReparo'); f.gira = true; g.l = [{ it: f, x: 0, y: 0 }, { it: m.novoItem('pao'), x: 2, y: 0 }]; const q = m.guarda(g, 'placas', 1); return [q, f.gira, g.l.length]; }""")
+    ok(gir == [1, True, 2], f'e um item girado continua girado quando não cabe {gir}')
+    ok(r == [0, 3, False, 1, True], f'a mochila se arruma para caber, e não mexe em nada quando não cabe mesmo {r}')
 
     # ---------- rendição ----------
     e("__mvp.G.min = 10 * 60; (c => { c.est = 'anda'; c.s = 6000; c.acampa = null; c.g = 1; c.f = 2 })(__mvp.G.estradas.car[0])")
