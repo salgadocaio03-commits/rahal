@@ -101,6 +101,38 @@ def falesia(nome, raiz, larg, prof, alt, sem, x0=0, y0=0, afina=0.16, tons=('rub
     return o
 
 
+def malha(nome, raiz, v, f, m, loc=(0, 0, 0), rot=(0, 0, 0)):
+    """Uma malha solta, com uma cor por face."""
+    me = bpy.data.meshes.new(nome); me.from_pydata(v, [], f)
+    o = bpy.data.objects.new(nome, me); bpy.context.collection.objects.link(o)
+    nomes = list(dict.fromkeys(m))
+    fs._fim(o, nome, nomes[0], raiz, loc, rot, liso=False)
+    for n in nomes[1:]:
+        me.materials.append(fs.material(n))
+    for p, n in zip(me.polygons, m):
+        p.material_index = nomes.index(n)
+    return o
+
+
+def ruina(nome, raiz, p, q, alturas, esp, mat, topo, sujo):
+    """Parede quebrada de p até q: o alto segue a lista de alturas, e a fuligem sobe do chão."""
+    n = len(alturas) - 1
+    d = math.hypot(q[0] - p[0], q[1] - p[1])
+    nx, ny = -(q[1] - p[1]) / d * esp / 2, (q[0] - p[0]) / d * esp / 2
+    v, f, m = [], [], []
+    for i, h in enumerate(alturas):
+        x, y = p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n
+        for s in (1, -1):
+            v += [(x + nx * s, y + ny * s, z) for z in (0, h * (0.34 + 0.12 * math.sin(i * 2.3)), h)]
+    for i in range(n):
+        a, b = i * 6, i * 6 + 6
+        for k, c in ((0, sujo), (1, mat)):
+            f += [(a + k, b + k, b + k + 1, a + k + 1), (a + 3 + k, a + 4 + k, b + 4 + k, b + 3 + k)]; m += [c, c]
+        f.append((a + 2, b + 2, b + 5, a + 5)); m.append(topo)
+    f += [(0, 1, 4, 3), (1, 2, 5, 4), (n * 6, n * 6 + 3, n * 6 + 4, n * 6 + 1), (n * 6 + 1, n * 6 + 4, n * 6 + 5, n * 6 + 2)]; m += [mat] * 4
+    return malha(nome, raiz, v, f, m)
+
+
 @peca('paredao', 640, 560, 320, 430, 0)
 def paredao(raiz):
     falesia('g', raiz, 440, 150, 262, 3, topo=0.1)
@@ -184,18 +216,26 @@ def casa_rocha(raiz):
 
 
 @peca('ninho', 420, 280, 210, 190, 0)
-def ninho(raiz):
+def ninho(raiz, ovos=True):
     """O ninho da Mãe-dos-Cânions: roda de galhos e ossos com três ovos do tamanho de uma pessoa sentada."""
     rnd = random.Random(12)
     for i in range(70):
         a = rnd.uniform(0, 6.283); d = rnd.uniform(118, 150)
         tubo('g%d' % i, 3.4, 2.2, rnd.uniform(60, 104), (math.cos(a) * d, math.sin(a) * d * 0.72, rnd.uniform(4, 28)),
              'osso' if i % 9 == 0 else ('galho', 'casca_escura', 'madeira_escura')[i % 3], raiz, rot=(r(90 + rnd.uniform(-14, 14)), 0, a + rnd.uniform(-0.35, 0.35)), lados=6)
-    for i, (x, y) in enumerate(((-42, 6), (36, 24), (14, -34))):
+    for i, (x, y) in enumerate(((-42, 6), (36, 24), (14, -34)) if ovos else ()):
         bola('ovo%d' % i, 26, (x, y, 26), 'coral', raiz, esc=(1, 1, 1.28))
         for k in range(9):
             a = rnd.uniform(3.4, 6.0)
             bola('pt%d_%d' % (i, k), rnd.uniform(2.4, 4.6), (x + math.cos(a) * 25, y + math.sin(a) * 25, 26 + rnd.uniform(-14, 18)), 'rubra_escura', raiz)
+
+
+@peca('ninho_vazio', 420, 280, 210, 190, 0)
+def ninho_vazio(raiz):
+    ninho(raiz, False)
+    rnd = random.Random(4)
+    for i in range(9):      # casca quebrada e palha amassada
+        bola('cs%d' % i, rnd.uniform(5, 10), (rnd.uniform(-50, 50), rnd.uniform(-34, 34), 3), 'coral', raiz, esc=(1.3, 1, 0.35))
 
 
 # ---------- As Cinzas ----------
@@ -249,14 +289,23 @@ def chamine(raiz):
 
 @peca('casa_queimada', 360, 300, 180, 230, 0)
 def casa_queimada(raiz):
-    L, P = 220, 140
-    caixa('fundo', (L, 12, 104), (0, P / 2, 52), 'escoria', raiz, 3, dobra=2)
-    for s, h in ((-1, 84), (1, 46)):
-        caixa('lado%d' % s, (12, P, h), (s * L / 2, 0, h / 2), 'cinza', raiz, 3, dobra=2)
-    caixa('f1', (70, 12, 62), (-76, -P / 2, 31), 'cinza', raiz, 3, dobra=2)
-    caixa('f2', (56, 12, 34), (82, -P / 2, 17), 'escoria', raiz, 3, dobra=2)
-    for i in range(6):
-        tubo('viga%d' % i, 5, 4, 140, (-80 + i * 32, -4, 34 + (i % 3) * 14), 'carvao', raiz, rot=(r(62 + i * 5), 0, r(-14 + i * 7)), lados=7)
+    """Casa que pegou fogo: paredes de adobe quebradas, fuligem, o telhado caído para dentro."""
+    rnd = random.Random(12)
+    a, b, g = 'cinza_clara', 'marmore_sombra', 'escoria'
+    ruina('fundo', raiz, (-116, 66), (116, 66), [118, 122, 108, 112, 84, 70, 76, 52, 58, 40, 30], 16, a, b, g)
+    ruina('esq', raiz, (-116, -66), (-116, 66), [58, 66, 60, 84, 96, 112, 118], 16, a, b, g)
+    ruina('dir', raiz, (116, -66), (116, 66), [20, 26, 44, 36, 48, 34, 30], 16, a, b, g)
+    ruina('fr1', raiz, (-116, -66), (-34, -66), [58, 64, 50, 56, 34, 18], 16, a, b, g)
+    ruina('fr2', raiz, (28, -66), (116, -66), [26, 38, 30, 34, 20], 16, a, b, g)
+    caixa('janela', (34, 20, 30), (-56, 66, 74), 'carvao', raiz, 1)
+    caixa('chao', (214, 116, 3), (0, 0, 1.5), 'carvao', raiz, 1)
+    for i in range(6):      # vigas: uma ponta na parede do fundo, a outra no chão
+        x = -92 + i * 35
+        tubo('viga%d' % i, 6, 4.6, 128 - (i % 3) * 14, (x + 4, 12 - (i % 2) * 12, 44 - i * 4), 'carvao' if i % 3 else 'escoria', raiz, rot=(r(-46 - i * 5), r(rnd.uniform(-16, 16)), 0), lados=7)
+    for i in range(16):
+        rocha('ent%d' % i, rnd.uniform(6, 14), (rnd.uniform(-100, 100), rnd.uniform(-52, 40), 6), rnd.choice((a, g, 'carvao', b)), raiz, (1.3, 1, 0.7), 5, i)
+    for i in range(7):      # o que caiu para fora
+        rocha('fora%d' % i, rnd.uniform(5, 11), (rnd.uniform(-130, 140), rnd.uniform(-98, -78), 4), rnd.choice((a, b, g)), raiz, (1.3, 1, 0.7), 5, 40 + i)
 
 
 # ---------- A Tempestade ----------
@@ -292,33 +341,87 @@ def para_raio(raiz):
     rocha('b', 22, (0, -4, 5), 'vento_escuro', raiz, (1.4, 1, 0.6), 4, 3)
 
 
-@peca('maquina_parada', 420, 380, 210, 290, 0)
+@peca('maquina_parada', 480, 390, 215, 300, 0)
 def maquina_parada(raiz):
-    """Máquina de antes da Secagem, meio enterrada: tambor, engrenagem e um braço que parou no ar."""
-    tubo('tambor', 74, 74, 190, (0, 20, 62), 'chapa', raiz, rot=(0, r(90), 0), lados=22)
-    for x in (-70, 0, 70):
-        anel('cinta%d' % x, 75, 5, (x, 20, 62), 'metal', raiz, rot=(0, r(90), 0))
-    anel('eng', 52, 10, (-104, -4, 66), 'ferrugem', raiz, rot=(r(86), 0, r(70)))
-    caixa('braco', (22, 22, 190), (96, 0, 170), 'ferrugem', raiz, 2, rot=(0, r(28), 0))
-    caixa('garra', (70, 26, 18), (142, 0, 262), 'metal', raiz, 2, rot=(0, r(28), 0))
-    caixa('cabine', (70, 60, 60), (-30, 10, 160), 'lata', raiz, 3)
-    caixa('vidro', (46, 2, 30), (-30, -21, 166), 'vidro', raiz, 0.5)
-    C.monte_areia(raiz, 0, -40, 170, 44, 20)
+    """Máquina de antes da Secagem, meio enterrada: caldeira torta, a roda dentada solta na frente e o guindaste parado no ar."""
+    e = fs.vazio('cald', (-26, 34, 46), raiz, (0, r(7), r(-16)))
+    tubo('tambor', 60, 60, 176, (0, 0, 0), 'chapa', e, rot=(0, r(90), 0), lados=26)
+    for s in (-1, 1):
+        bola('tampa%d' % s, 59, (88 * s, 0, 0), 'ferrugem', e, (0.42, 1, 1))
+        for k in range(14):
+            q = k / 14 * 6.283
+            bola('reb%d_%d' % (s, k), 3, (80 * s, math.cos(q) * 61, math.sin(q) * 61), 'metal', e)
+    for x in (-46, 2, 50):
+        anel('cinta%d' % x, 61, 4, (x, 0, 0), 'escoria', e, rot=(0, r(90), 0))
+    tubo('boca', 17, 17, 40, (-34, -6, 70), 'escoria', e, lados=16)
+    anel('boca_a', 17, 4, (-34, -6, 90), 'ferrugem', e)
+    tubo('cano1', 8, 8, 62, (34, -10, 82), 'ferrugem', e, lados=12)
+    tubo('cano2', 8, 8, 66, (66, -10, 111), 'ferrugem', e, rot=(0, r(90), 0), lados=12)
+    bola('cotov', 10, (34, -10, 111), 'escoria', e)
+    tubo('rasgo', 24, 20, 8, (-40, -58, 8), 'carvao', e, rot=(r(84), 0, 0), lados=7)
+    d = fs.vazio('roda', (-112, -56, 34), raiz, (r(68), 0, r(24)))      # a roda dentada, encostada
+    anel('aro', 54, 9, (0, 0, 0), 'ferrugem', d)
+    tubo('cubo', 13, 13, 20, (0, 0, 0), 'escoria', d, lados=14)
+    for k in range(6):
+        caixa('raio%d' % k, (92, 7, 7), (0, 0, 0), 'ferrugem', d, 1, rot=(0, 0, r(k * 30))) if k < 3 else None
+    for k in range(16):
+        q = k / 16 * 6.283
+        caixa('dente%d' % k, (15, 11, 13), (math.cos(q) * 66, math.sin(q) * 66, 0), 'chapa', d, 1, rot=(0, 0, q))
+    g = fs.vazio('lanca', (84, 20, 0), raiz, (r(-4), r(24), 0))         # o guindaste de treliça
+    for x, y in ((-13, -13), (13, -13), (13, 13), (-13, 13)):
+        tubo('perna%d%d' % (x, y), 4, 3.4, 236, (x, y, 118), 'ferrugem', g, lados=6)
+    for k in range(7):
+        s = 1 if k % 2 else -1
+        for y in (-13, 13):
+            tubo('tr%d%d' % (k, y), 2.6, 2.6, 42, (0, y, 20 + k * 32), 'escoria', g, rot=(0, r(40 * s), 0), lados=5)
+    tubo('polia', 20, 20, 14, (4, 0, 242), 'chapa', g, rot=(r(90), 0, 0), lados=18)
+    topo = (84 + 252 * math.sin(r(24)) + 8, 20, 252 * math.cos(r(24)))
+    tubo('cabo', 1.8, 1.8, 104, (topo[0] + 10, topo[1] - 8, topo[2] - 62), 'carvao', raiz, lados=6)
+    anel('gancho', 10, 3.4, (topo[0] + 10, topo[1] - 8, topo[2] - 122), 'escoria', raiz, rot=(r(90), 0, 0))
+    C.monte_areia(raiz, 20, -30, 150, 40, 22)
 
 
 # ---------- Baía Seca ----------
 @peca('barco', 380, 260, 190, 180, 0)
 def barco(raiz):
-    """Barco de pesca deitado de lado na lama."""
-    for i in range(13):
-        x = -120 + i * 20
-        b = 46 * math.sqrt(max(0.02, 1 - (x / 134) ** 2))
-        for k in range(5):
-            a = r(-70 + k * 32)
-            caixa('t%d_%d' % (i, k), (21, 4, b * 0.62), (x, math.cos(a) * b * 0.8, 36 - math.sin(a) * b * 0.8), 'casco' if (i + k) % 3 else 'casco_claro', raiz, 0.8, rot=(-a + r(90), 0, 0))
-    tubo('mastro', 5, 3.5, 170, (0, -34, 66), 'madeira', raiz, rot=(r(58), 0, r(12)), lados=8)
-    caixa('pano', (70, 2, 54), (10, -92, 40), 'pano', raiz, 0.6, rot=(r(48), 0, r(10)), dobra=1)
-    C.monte_areia(raiz, -40, 20, 120, 50, 14)
+    """Barco de pesca tombado na lama seca: dá para ver o fundo, as costelas e os buracos onde faltam tábuas."""
+    rnd = random.Random(5)
+    b = fs.vazio('b', (0, 10, 44), raiz, (r(38), r(-5), r(8)))
+    NX, NA, L = 26, 12, 156
+    def ponto(i, k, e=1.0):
+        u = i / NX * 2 - 1
+        larg = 56 * max(0.0, 1 - abs(u) ** 2.6) ** 0.62 + 1.5
+        fundo = 48 * max(0.0, 1 - abs(u) ** 5) ** 0.5 + 5
+        a = math.pi * k / NA
+        borda = 14 * abs(u) ** 2.4 + (10 * max(0, u) ** 3)       # a proa sobe
+        return (u * L * (1 - 0.0 * k), -math.cos(a) * larg * e, borda - math.sin(a) ** 0.8 * fundo * e)
+    furo = {(9, 2), (10, 2), (11, 2), (16, 3), (17, 3), (5, 9), (6, 9), (18, 9), (19, 9), (20, 9), (12, 10), (13, 10)}
+    for nome, e, tons in (('fora', 1.0, ('casco', 'casco_claro')), ('dentro', 0.93, ('casca_escura', 'casco'))):
+        v, f, m = [], [], []
+        for i in range(NX + 1):
+            v += [ponto(i, k, e) for k in range(NA + 1)]
+        for i in range(NX):
+            for k in range(NA):
+                if (i, k) in furo:
+                    continue
+                q = i * (NA + 1) + k
+                f.append((q, q + 1, q + NA + 2, q + NA + 1)); m.append(tons[(k + (i + k * 5) // 9) % 2])
+        malha(nome, b, v, f, m)
+    for k in (0, NA):       # a borda
+        for i in range(NX):
+            p, q = ponto(i, k), ponto(i + 1, k)
+            d = math.dist(p, q)
+            caixa('bd%d_%d' % (k, i), (d + 2, 8, 6), tuple((p[j] + q[j]) / 2 for j in range(3)), 'casco_claro', b, 0.8, rot=(0, -math.atan2(q[2] - p[2], q[0] - p[0]), math.atan2(q[1] - p[1], q[0] - p[0])))
+    for i in range(3, NX - 1, 3):      # as costelas por dentro
+        for k in range(NA):
+            p, q = ponto(i, k, 0.9), ponto(i, k + 1, 0.9)
+            tubo('co%d_%d' % (i, k), 3, 3, math.dist(p, q) + 2, tuple((p[j] + q[j]) / 2 for j in range(3)), 'casca', b, rot=(math.atan2(-(q[1] - p[1]), q[2] - p[2]), 0, 0), lados=6)
+    for u, w in ((-70, 100), (24, 108)):     # os bancos
+        caixa('banco%d' % u, (20, w * 0.92, 5), (u, 0, -8), 'casco_claro', b, 1)
+    tubo('mastro', 6, 5, 66, (-22, 0, 4), 'casca', b, rot=(0, r(6), 0), lados=9)
+    for i in range(4):
+        caixa('tabua%d' % i, (rnd.uniform(40, 66), 10, 4), (-90 + i * 62, -78 - (i % 2) * 14, 3), 'casco_claro' if i % 2 else 'casco', raiz, 0.8, rot=(0, 0, r(rnd.uniform(-26, 26))))
+    C.monte_areia(raiz, 10, 22, 150, 34, 10)
 
 
 @peca('coral', 170, 150, 85, 118, 26)
