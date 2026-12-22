@@ -1,0 +1,163 @@
+// Rahal, mini teste: as terras novas do mapa maior (v56). Lugares, estradas, paradas com água e o que cada região espalha.
+// Tudo aqui é sorteado por conta própria (rnd), sem mexer no sorteio do mapa antigo: o que já existia fica onde estava.
+// As peças ficam guardadas em quadras de 2500; só as que estão em volta do jogador entram na lista viva do jogo.
+import { REGIOES, naRegiao } from './regioes.js?v=55';
+
+export const LUGARES_NOVOS = {
+  forte: { x: 79500, y: 10500, nome: 'Forte da Ferrugem' }, ferrovelho: { x: 69500, y: 13800, nome: 'Ferro-velho' },
+  forja: { x: 88500, y: 6500, nome: 'Forja dos Trilhos' }, queimada: { x: 87500, y: 16500, nome: 'Vila Queimada' },
+  farol: { x: 49500, y: 8600, nome: 'Farol Tombado' }, minafunda: { x: 48500, y: 15200, nome: 'Mina Funda' },
+  ninho: { x: 52500, y: 28800, nome: 'Ninho da Mãe-dos-Cânions' }, passagem: { x: 44500, y: 33000, nome: 'A Passagem' },
+  vilapedra: { x: 56500, y: 34000, nome: 'Vila na Pedra' }, covil: { x: 47500, y: 37800, nome: 'Covil do bando' },
+  arca: { x: 36500, y: 55000, nome: 'A Arca' }, debaixo: { x: 34000, y: 53200, nome: 'Os de Baixo' },
+  porto: { x: 46000, y: 60200, nome: 'Porto Seco' }, almirante: { x: 28000, y: 60500, nome: 'Almirante encalhado' },
+  torre: { x: 87500, y: 38000, nome: 'A Torre' }, mosteiro: { x: 76000, y: 36000, nome: 'Mosteiro dos Peregrinos' },
+  maquinas: { x: 83500, y: 45000, nome: 'Máquinas paradas' },
+  engolida: { x: 9500, y: 49500, nome: 'Cidade engolida' }, lago: { x: 5500, y: 44500, nome: 'Lago fundo' }, trepadeira: { x: 12500, y: 55500, nome: 'Trepadeira' },
+  perdida: { x: 62500, y: 60500, nome: 'Caravana perdida' }, abandonado: { x: 80500, y: 57000, nome: 'Posto abandonado' }, osso: { x: 91500, y: 63000, nome: 'Osso do Mundo' },
+};
+export const LAGO = { x: 5500, y: 44500, rx: 900, ry: 480 };
+// para que serve cada estrada: patrulha (vigiada), bandos, bichos, calma (mais longa) e sol (sem sombra nenhuma)
+const RETAS = [
+  { tipo: 'patrulha', pts: [[11200, 1600], [22000, 2100], [33000, 1500], [48000, 2600], [60000, 5200], [70000, 8800], [79300, 10900]] },
+  { tipo: 'bandos', pts: [[19000, 18600], [22500, 25500], [24500, 34500], [29500, 44500], [36500, 53800]] },
+  { tipo: 'bandos', pts: [[28800, 12600], [32000, 19500], [33800, 25600]] },
+  { tipo: 'bichos', pts: [[19000, 18600], [31000, 24500], [44500, 33000], [45500, 42500], [38500, 53500]] },
+  { tipo: 'bichos', pts: [[44500, 33000], [50500, 33600], [56500, 34300]] },
+  { tipo: 'calma', pts: [[19000, 18600], [11500, 30000], [17800, 43500], [20000, 54500], [35500, 55500]] },
+  { tipo: 'calma', pts: [[4000, 11500], [5000, 24000], [7000, 36000], [9300, 48500]] },
+  { tipo: 'sol', pts: [[36800, 9300], [45500, 13000], [57500, 20500], [68000, 30000], [75800, 36200]] },
+  { tipo: 'patrulha', pts: [[79800, 11500], [78500, 21500], [76300, 35200]] },
+];
+function onda(pts, sem) {   // a reta vira caminho de gente: curvas largas, sem sair do rumo
+  const r = [pts[0]];
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, ay] = pts[i - 1], [bx, by] = pts[i], L = Math.hypot(bx - ax, by - ay), n = Math.max(2, Math.round(L / 700)), nx = -(by - ay) / L, ny = (bx - ax) / L;
+    for (let k = 1; k <= n; k++) { const u = k / n, b = Math.sin(u * Math.PI) * (Math.sin(u * 9 + sem + i * 2.3) * 0.6 + Math.sin(sem * 3 + i)) * Math.min(520, L * 0.045); r.push([Math.round(ax + (bx - ax) * u + nx * b), Math.round(ay + (by - ay) * u + ny * b)]); }
+  }
+  return r;
+}
+export const ESTRADAS_NOVAS = RETAS.map((e, i) => ({ ...e, pts: onda(e.pts, i + 1) }));
+export const PARADAS = [[33000, 1500], [48000, 2600], [60000, 5200], [22500, 25500], [24500, 34500], [29500, 44500], [45500, 42500], [57500, 20500], [68000, 30000], [78500, 21500], [5000, 24000], [7000, 36000], [20000, 54500], [63000, 45500], [72500, 52500]];
+
+let sm = 5626;
+const rnd = () => ((sm = (sm * 48271) % 2147483647) / 2147483647), ent = (a, b) => a + rnd() * (b - a);
+const TRECHOS = [];
+for (const e of ESTRADAS_NOVAS) for (let i = 1; i < e.pts.length; i++) TRECHOS.push([...e.pts[i - 1], ...e.pts[i]]);
+export function pertoDaEstrada(x, y, d) {
+  return TRECHOS.some(([ax, ay, bx, by]) => {
+    if (x < Math.min(ax, bx) - d || x > Math.max(ax, bx) + d || y < Math.min(ay, by) - d || y > Math.max(ay, by) + d) return false;
+    const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - ax - dx * t, y - ay - dy * t) < d;
+  });
+}
+// o que barra o passo em cada peça grande (o resto usa o raio dela)
+const CX = {
+  paredao: [[-262, -70, 470, 124]], paredao2: [[-152, -64, 310, 122]], arco_pedra: [[-196, -44, 106, 86], [90, -46, 112, 92]], casa_rocha: [[-164, -52, 328, 124]],
+  ferro_velho: [[-104, -46, 210, 88]], casa_queimada: [[-116, 58, 232, 24], [-118, -70, 22, 140], [96, -70, 22, 140], [-112, -82, 72, 24]],
+  maquina_parada: [[-116, -50, 240, 110]], barco: [[-128, -46, 256, 74]], cais: [[-150, -44, 18, 90], [-56, -44, 20, 90], [38, -44, 20, 90], [130, -44, 20, 90]],
+  muro_branco: [[-272, -44, 544, 84]], portao_arca: [[-262, -58, 524, 112]], muro_forte: [[-242, -44, 484, 100]], portao_forte: [[-222, -48, 444, 96]],
+  predio_engolido: [[-134, -78, 268, 154]], carroca: [[-84, -34, 172, 66]], costela: [], ninho: [[-150, 30, 300, 74], [-158, -70, 50, 150], [108, -70, 50, 150]],
+};
+const SEM_BARRAR = ['capim_alto', 'moita'];
+
+export function montaTerras({ cen, IMG, MONTES, veios, MINERIO, W0, H0, noBranco }) {
+  const l = [];
+  const p = (nome, x, y, extra = {}) => {
+    const q = cen.pecas[nome]; if (!q) return null;
+    const c = { tipo: 'peca', nome, x: Math.round(x), y: Math.round(y), img: IMG[nome], ox: q.pe[0], oy: q.pe[1], raio: q.raio, ...(CX[nome] ? { caixas: CX[nome] } : {}), ...(SEM_BARRAR.includes(nome) ? { raio: 0 } : {}), ...extra };
+    l.push(c); return c;
+  };
+  const LV = Object.values(LUGARES_NOVOS), novo = (x, y) => x > W0 - 200 || y > H0 - 200;
+  const livre = (x, y, d) => x > 200 && y > 320 && x < 99800 && y < 67900 && !pertoDaEstrada(x, y, d + 90) && LV.every(L => Math.hypot(L.x - x, (L.y - y) * 1.2) > 900) && PARADAS.every(([a, b]) => Math.hypot(a - x, b - y) > 420);
+  const quad = new Map(), Q = 400;   // para não pôr uma peça em cima da outra
+  const cabe = (x, y, d) => { const i = Math.floor(x / Q), j = Math.floor(y / Q); for (let b = j - 1; b <= j + 1; b++) for (let a = i - 1; a <= i + 1; a++) for (const c of quad.get(a + ',' + b) || []) if (Math.hypot(c.x - x, (c.y - y) * 1.4) < d) return false; return true; };
+  const anota = c => { if (!c) return; const k = Math.floor(c.x / Q) + ',' + Math.floor(c.y / Q); (quad.get(k) || quad.set(k, []).get(k)).push(c); };
+  const sucata = (x, y, boa) => { const c = p('sucata', x, y, { usa: 'sucata', alcance: 105, n: MONTES.length, vazioDia: -1, brilho: rnd() * 3, ...(boa ? { boa: true } : {}) }); MONTES.push(c); return c; };
+  const veio = (min, x, y) => { const c = p(MINERIO[min].img, x, y, { usa: 'veio', min, n: veios.length, carga: MINERIO[min].carga, alcance: 110 }); veios.push(c); return c; };
+
+  // ---------- os lugares ----------
+  const N = LUGARES_NOVOS, roda = (L, itens) => itens.forEach(([nome, dx, dy, ex]) => anota(p(nome, L.x + dx, L.y + dy, ex)));
+  roda(N.arca, [['portao_arca', 0, 0, { usa: 'portao', qual: 'arca', alcance: 200 }], ...[-3, -2, -1, 1, 2, 3].map(k => ['muro_branco', k * 470 + Math.sign(k) * 60, 0]), ['lampiao', -300, 110, { luz: true }], ['lampiao', 300, 110, { luz: true }]]);
+  roda(N.debaixo, [['tenda', -300, 60], ['tenda', 240, -40], ['barco', -20, -200], ['varal', 60, 180, { caixas: [[-76, -6, 12, 12], [64, -6, 12, 12]] }], ['caixote', -160, 200], ['barril', 330, 170], ['lampiao', 0, 40, { luz: true }]]);
+  roda(N.porto, [['cais', -260, -120], ['cais', 200, -160], ['barco', 40, 160], ['ancora', -420, 200], ['casa_chapa', 640, -200, { caixas: [[-210, -146, 420, 280]] }], ['caixote', -90, 30], ['barril', -40, 60]]);
+  roda(N.almirante, [['nave', 0, 0, { caixas: [[-260, -70, 520, 96]] }], ['mastro', 330, 120], ['ancora', -430, 160], ['barco', 520, -240]]);
+  roda(N.forte, [['portao_forte', 0, 0, { usa: 'portao', qual: 'forte', alcance: 200 }], ...[-3, -2, -1, 1, 2, 3].map(k => ['muro_forte', k * 486 + Math.sign(k) * 10, 0]), ['bandeira_ferrugem', -330, 130], ['bandeira_ferrugem', 330, 130], ['lampiao', -190, 130, { luz: true }], ['lampiao', 190, 130, { luz: true }]]);
+  roda(N.ferrovelho, [[-420, -200], [60, -260], [480, -80], [-200, 180], [300, 260], [-620, 90]].map(([x, y]) => ['ferro_velho', x, y]));
+  roda(N.forja, [['chamine', -260, -120], ['chamine', 260, -150], ['galpao', 0, 60, { caixas: [[-250, -150, 500, 290]] }], ['escoria', -480, 160], ['escoria', 470, 200], ['ferro_velho', 640, -60]]);
+  roda(N.queimada, [[-420, -120], [40, -240], [460, -60], [-180, 220], [330, 280]].map(([x, y]) => ['casa_queimada', x, y]).concat([['arvore_queimada', 170, 40], ['arvore_queimada', -640, 160], ['poco', 60, 100, { usa: 'poco', alcance: 120, seco: true }]]));
+  roda(N.farol, [['pilar_sal', -300, -60], ['nave', 40, 0, { caixas: [[-260, -70, 520, 96]] }], ['pilar_sal2', 420, 90], ['mastro', -160, 180]]);
+  roda(N.minafunda, [['barricada', -300, 120, { caixas: [[-92, -26, 176, 40]] }], ['monte_sal', 260, 60], ['monte_sal', -120, -160], ['caixote', 120, 160], ['lampiao', -60, 120, { luz: true }]]);
+  roda(N.ninho, [['ninho', 0, 0], ['paredao', -420, -260], ['paredao2', 60, -360], ['paredao', 480, -240], ['ossada', -340, 190, { chao: true }], ['ossos_bicho', 260, 220, { chao: true }], ['ossos_bicho', -60, 260, { chao: true }]]);
+  roda(N.passagem, [['arco_pedra', 0, 0], ['agulha', -470, -120], ['agulha', 470, 160]]);
+  roda(N.vilapedra, [['casa_rocha', -430, -240], ['casa_rocha', 20, -300], ['casa_rocha', 470, -230], ['poco', 40, 60, { usa: 'poco', alcance: 120 }], ['tenda', -470, 160], ['varal', 330, 120, { caixas: [[-76, -6, 12, 12], [64, -6, 12, 12]] }], ['lampiao', -160, 0, { luz: true }], ['lampiao', 230, -20, { luz: true }], ['barril', 130, -110], ['caixote', -250, -60], ['cacto', 620, 40]]);
+  roda(N.covil, [['tenda', -330, -90], ['tenda', 290, -120], ['tenda', 40, -260], ['bandeira_bando', -120, -110], ['barricada', -480, 160, { caixas: [[-92, -26, 176, 40]] }], ['barricada', 420, 190, { caixas: [[-92, -26, 176, 40]] }], ['jaula', 210, 90, { caixas: [[-54, -40, 108, 46]] }], ['caixote', -200, 60], ['barril', -160, 90], ['lampiao', 0, 40, { luz: true }]]);
+  roda(N.mosteiro, [['casa_cupula', 0, -120, { caixas: [[-200, -150, 400, 280]] }], ['ruina_sino', -480, 60, { caixas: [[-94, -20, 40, 34], [54, -20, 40, 34]] }], ['poco', 340, 150, { usa: 'poco', alcance: 120 }], ['pedra_vento', 560, -160], ['lampiao', -210, 160, { luz: true }], ['lampiao', 210, 160, { luz: true }]]);
+  roda(N.maquinas, [['maquina_parada', -330, -80], ['maquina_parada', 380, 40], ['ferro_velho', 20, -260], ['para_raio', 40, 180], ['para_raio', -640, 60]]);
+  roda(N.torre, [['para_raio', -500, 100], ['para_raio', 480, 60], ['para_raio', -200, 300], ['para_raio', 240, 320], ['vidro_raio', -330, 180], ['vidro_raio', 330, 220], ['vidro_raio', 20, 240], ['maquina_parada', 0, -220]]);
+  roda(N.engolida, [[-560, -260], [-20, -340], [520, -240], [-320, 220], [360, 260]].map(([x, y]) => ['predio_engolido', x, y]).concat([[-120, -20], [150, -30], [-130, 330], [110, 400], [660, 90]].map(([x, y]) => ['coluna_hera', x, y])));
+  roda(N.trepadeira, [['coluna_hera', -190, 0], ['coluna_hera', 190, 0], ['ruina_escada', 0, -90, { caixas: [[-122, -14, 238, 28]] }], ['arvore', -380, -120], ['arvore', 400, -90], ['moita', -70, 120], ['moita', 120, 150]]);
+  for (let i = 0; i < 46; i++) { const a = i / 46 * 6.283, k = ent(1.08, 1.4); anota(p(['capim_alto', 'moita', 'capim_alto', 'arvore2'][i % 4], LAGO.x + Math.cos(a) * LAGO.rx * k, LAGO.y + Math.sin(a) * LAGO.ry * k * (Math.sin(a) > 0 ? 1.15 : 1))); }
+  roda(N.perdida, [[-420, -60], [-60, -200], [330, -40], [60, 190]].map(([x, y]) => ['carroca', x, y]).concat([['ossos_bicho', -230, 110, { chao: true }], ['ossos_bicho', 210, 90, { chao: true }], ['ossos_bicho', 480, 160, { chao: true }], ['caixote', -130, 30], ['bandeira_guilda', 110, 20]]));
+  roda(N.abandonado, [['casa_chapa', -60, -120, { caixas: [[-210, -146, 420, 280]] }], ['poco', 330, 90, { usa: 'poco', alcance: 120, seco: true }], ['barril', 220, -20], ['caixa_dagua', -430, -60], ['carroca', 200, 270]]);
+  roda(N.osso, [['costela', 0, 0], ['costela', 470, 90], ['ossada', -470, 120, { chao: true }]]);
+  // as riquezas: longe de tudo, cada uma com o seu perigo por perto
+  for (const [m, x, y, n] of [['ferro', 82000, 15500, 7], ['sal', 47000, 14400, 6], ['cobre', 53500, 37600, 7], ['ferro', 76000, 61500, 4], ['cobre', 86500, 43500, 4]])
+    for (let i = 0; i < n; i++) { const a = i * 2.4, d = 120 + i * 95, vx = x + Math.cos(a) * d, vy = y + Math.sin(a) * d * 0.7; anota(veio(m, vx, vy)); }
+  for (const [x, y, n] of [[38500, 60500, 4], [69500, 13900, 6], [83500, 45100, 3], [62500, 60600, 3], [9500, 49700, 3], [28000, 60700, 3]])
+    for (let i = 0; i < n; i++) { const a = i * 2.1 + 0.7, d = 230 + i * 70; anota(sucata(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.7, true)); }
+  // as paradas de estrada: água e uma sombra
+  PARADAS.forEach(([x, y], i) => { const s = i % 2 ? 1 : -1;
+    anota(p('poco', x + 190 * s, y - 170, { usa: 'poco', alcance: 120 })); anota(p('tenda', x - 160 * s, y - 230)); anota(p('lampiao', x + 60 * s, y - 150, { luz: true })); anota(p(i % 3 ? 'barril' : 'caixote', x - 20 * s, y - 210)); });
+
+  // ---------- os Cânions: cristas de paredão com corredores entre elas ----------
+  const C = REGIOES[1];
+  for (let j = 0, y = C.y - C.ry; y < C.y + C.ry; y += 1050, j++) for (let x = C.x - C.rx + ent(0, 300), falha = 0; x < C.x + C.rx; x += 430) {
+    if (falha > 0) { falha--; continue; }
+    if (rnd() < 0.17) { falha = 1 + (rnd() < 0.4 ? 1 : 0); continue; }   // o vão por onde se passa de um corredor ao outro
+    const yy = y + Math.sin(x * 0.0011 + j * 1.7) * 230 + Math.sin(x * 0.0031 + j) * 90;
+    if (!naRegiao('canions', x, yy, 0.93) || !livre(x, yy, 280)) continue;
+    anota(p(rnd() < 0.62 ? 'paredao' : 'paredao2', x, yy));
+  }
+  // ---------- o que cada região espalha ----------
+  const solta = (R, tab, n) => { const tot = tab.reduce((s, t) => s + t[1], 0);
+    for (let i = 0, t = 0; i < n && t < n * 6; t++) {
+      const a = rnd() * 6.283, d = Math.sqrt(rnd()) * 0.97, x = R.x + Math.cos(a) * R.rx * d, y = R.y + Math.sin(a) * R.ry * d;
+      let v = rnd() * tot, k = 0; while ((v -= tab[k][1]) > 0) k++;
+      const [nome, , esp, ex] = tab[k]; if (!livre(x, y, 60) || !cabe(x, y, esp)) continue;
+      anota(p(nome, x, y, ex ? { ...ex } : {})); i++;
+    } };
+  const galho = { usa: 'galho', alcance: 95, galhoDia: -1 }, chao = { chao: true };
+  const [cinzas, canions, tempestade, baia, verde, dunas] = REGIOES;
+  solta(cinzas, [['arvore_queimada', 5, 260], ['escoria', 4, 260], ['ferro_velho', 1.2, 700], ['casa_queimada', 0.5, 1100], ['chamine', 0.3, 900], ['pedra_pequena', 2, 160], ['ossos_bicho', 0.6, 300, chao]], 520);
+  solta(canions, [['pedra_rubra', 5, 240], ['agulha', 1.4, 420], ['cacto', 4, 200], ['arbusto', 3, 160, galho], ['arco_pedra', 0.25, 1300], ['ossos_bicho', 0.6, 300, chao]], 380);
+  solta(tempestade, [['pedra_vento', 5, 300], ['vidro_raio', 2, 340], ['para_raio', 0.6, 900], ['pedra_pequena', 2, 160], ['maquina_parada', 0.25, 1500]], 380);
+  solta(baia, [['coral', 5, 240], ['barco', 1.4, 620], ['ancora', 0.7, 500], ['mastro', 0.7, 500], ['cais', 0.4, 1100], ['sal', 2, 200, chao], ['arbusto', 2, 180, galho], ['ossos_bicho', 1, 300, chao]], 480);
+  solta(verde, [['arvore', 5, 250], ['arvore2', 5, 210], ['capim_alto', 9, 110], ['moita', 6, 120], ['coluna_hera', 0.8, 420], ['predio_engolido', 0.3, 1400]], 900);
+  solta(dunas, [['pedra_pequena', 2, 300], ['ossos_bicho', 2, 400, chao], ['arbusto', 1, 300, galho], ['pedra_vento', 0.7, 700]], 130);
+  solta({ x: 48500, y: 10200, rx: 7000, ry: 7600 }, [['pilar_sal', 3, 300], ['pilar_sal2', 3, 300], ['monte_sal', 4, 260], ['sal', 3, 200, chao]], 260);
+  // o deserto aberto entre uma região e outra
+  const TAB = [['pedra_pequena', 4, 200], ['arbusto', 6, 180, galho], ['pedra_grande', 2, 320], ['cacto', 1, 300], ['ossos_bicho', 0.5, 400, chao], ['palmeira', 0.15, 900]], tot = TAB.reduce((s, t) => s + t[1], 0);
+  for (let i = 0, t = 0; i < 1500 && t < 9000; t++) {
+    const x = ent(300, 99700), y = ent(400, 67800);
+    if (!novo(x, y) || REGIOES.some(R => naRegiao(R.id, x, y, 1)) || noBranco(x, y, 1) || !livre(x, y, 60)) continue;
+    let v = rnd() * tot, k = 0; while ((v -= TAB[k][1]) > 0) k++;
+    const [nome, , esp, ex] = TAB[k]; if (!cabe(x, y, esp)) continue;
+    anota(p(nome, x, y, ex ? { ...ex } : {})); i++;
+  }
+  // montes de sucata comuns, soltos nas regiões de gente
+  for (const R of [cinzas, baia, tempestade, canions]) for (let i = 0, t = 0; i < 6 && t < 200; t++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * 0.9, x = R.x + Math.cos(a) * R.rx * d, y = R.y + Math.sin(a) * R.ry * d; if (livre(x, y, 80) && cabe(x, y, 260)) { anota(sucata(x, y)); i++; } }
+
+  // ---------- as quadras: o jogo só enxerga o que está em volta ----------
+  const LADO = 2500, quadras = new Map();
+  for (const c of l) { c.quadra = Math.floor(c.x / LADO) + ',' + Math.floor(c.y / LADO); (quadras.get(c.quadra) || quadras.set(c.quadra, []).get(c.quadra)).push(c); }
+  let onde = '', vivas = new Set();
+  function perto(x, y, coisas) {
+    const i = Math.floor(x / LADO), j = Math.floor(y / LADO), k = i + ',' + j; if (k === onde) return false;
+    onde = k; const agora = new Set();
+    for (let b = j - 1; b <= j + 1; b++) for (let a = i - 1; a <= i + 1; a++) if (quadras.has(a + ',' + b)) agora.add(a + ',' + b);
+    if ([...vivas].some(q => !agora.has(q))) { const fica = coisas.filter(c => !c.quadra || agora.has(c.quadra)); coisas.length = 0; for (const c of fica) coisas.push(c); }
+    for (const q of agora) if (!vivas.has(q)) for (const c of quadras.get(q)) coisas.push(c);
+    vivas = agora; return true;
+  }
+  return { todas: l, perto, lampioes: l.filter(c => c.nome === 'lampiao') };
+}

@@ -3431,7 +3431,9 @@ function desenhaRetrato(c, dir) {
 // tipo de cada lugar: a cor do medalhão e o desenho dentro
 const MAPA_TIPO = { poco: ['agua', 'poco'], cisterna: ['agua', 'gota'], oasis: ['agua', 'palma'], onibus: ['gente', 'onibus'], cidade: ['gente', 'muralha'],
   vila: ['gente', 'casa'], acampamento: ['perigo', 'caveira'], ossada: ['perigo', 'ossos'], tuneis: ['perigo', 'arco'], ferrugem: ['gente', 'torre'],
-  pedreira: ['trabalho', 'picareta'], salina: ['trabalho', 'cristal'], estacao: ['trabalho', 'roda'], guilda: ['gente', 'roda'], naves: ['perigo', 'ossos'], fendas: ['gente', 'casa'], raspagem: ['perigo', 'picareta'] };
+  pedreira: ['trabalho', 'picareta'], salina: ['trabalho', 'cristal'], estacao: ['trabalho', 'roda'], guilda: ['gente', 'roda'], naves: ['perigo', 'ossos'], fendas: ['gente', 'casa'], raspagem: ['perigo', 'picareta'],
+  forte: ['gente', 'muralha'], ferrovelho: ['trabalho', 'roda'], forja: ['trabalho', 'roda'], queimada: ['perigo', 'ossos'], farol: ['trabalho', 'torre'], minafunda: ['perigo', 'picareta'], ninho: ['perigo', 'caveira'], passagem: ['trabalho', 'arco'], covil: ['perigo', 'caveira'],
+  arca: ['gente', 'muralha'], almirante: ['perigo', 'ossos'], torre: ['perigo', 'torre'], mosteiro: ['gente', 'arco'], maquinas: ['trabalho', 'roda'], engolida: ['perigo', 'muralha'], lago: ['agua', 'gota'], trepadeira: ['agua', 'palma'], perdida: ['perigo', 'ossos'], abandonado: ['trabalho', 'casa'], osso: ['perigo', 'ossos'] };
 const MAPA_COR = { agua: '#2e6a86', gente: '#7a4a26', perigo: '#8e2c20', trabalho: '#5a5648' };
 let PERGAMINHO = null, NEVOA = null;
 function pergaminho() {   // a textura do papel, feita uma vez
@@ -4760,6 +4762,7 @@ function efeitos(dt) {
   if (eu.trava) { cx = eu.x * 0.65 + eu.trava.x * 0.35; cy = (eu.y - 40) * 0.65 + (eu.trava.y - 40) * 0.35; }
   cx -= VW / 2; cy -= VH / 2;
   cam.x += (cx - cam.x) * Math.min(1, dt * 5); cam.y += (cy - cam.y) * Math.min(1, dt * 5);
+  if (!eu.sub) M.terras.perto(eu.x, eu.y, M.coisas);
   if (eu.sub) { const B = TUNEL.box; cam.x = clamp(cam.x, B[0], B[2] - VW); cam.y = clamp(cam.y, B[1], B[3] - VH); }
   else { cam.x = clamp(cam.x, 0, Math.max(0, MW - VW)); cam.y = clamp(cam.y, 0, Math.max(0, MH - VH)); }
 }
