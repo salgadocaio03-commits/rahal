@@ -99,7 +99,7 @@ with sync_playwright() as p:
     # ---------- o boneco em camadas (heroi.js): só aparece o que está vestido ----------
     def veste(pecas):   # veste e espera as folhas dessas peças chegarem; devolve as camadas que estão no corpo
         e("(p=>{const q=__mvp.eu.corpo.eq; for (const s in p) q[s]=p[s]?__mvp.novoItem(p[s]):null; q.pernas=q.pernas||__mvp.novoItem('tanga')})(%s)" % json.dumps(pecas))
-        antes = None
+        antes = None; esp(500)
         for _ in range(60):
             esp(100); u = e("(()=>{const u=__mvp.vesteEu(); return u&&{c:u.camadas, prontas:u.camadas.every(k=>__mvp.HEROI.estado().camadas.includes(u.raca+'_'+k))}})()")
             if u and u['prontas'] and u['c'] == antes: break
@@ -334,15 +334,15 @@ with sync_playwright() as p:
     # derrubar todos (o jogador fica sempre de pé para o teste não perder)
     luta = False
     for i in range(320):   # v53: são cinco a mais (a Raspagem); a patrulha e a escolta da v54 lutam em teste_estradas.py
-        e("(()=>{const m=__mvp; const b=m.bandidos.filter(b=>!b.sub&&!b.oculto&&!b.cacado&&!['patrulha','escolta','pedagio','covil'].includes(b.grupo)).find(b=>!b.caido); if(!b) return; m.eu.vida=1; m.eu.st={}; m.eu.sangra=0; m.eu.fol=1; m.eu.ifr=0.4; m.eu.caido=false; m.eu.estado='livre'; m.eu.acao=null; m.G.min=12*60;"
+        e("(()=>{const m=__mvp; const b=m.bandidos.filter(b=>!b.sub&&!b.oculto&&!b.cacado&&!['patrulha','escolta','pedagio','covil','quartel'].includes(b.grupo)).find(b=>!b.caido); if(!b) return; m.eu.vida=1; m.eu.st={}; m.eu.sangra=0; m.eu.fol=1; m.eu.ifr=0.4; m.eu.caido=false; m.eu.estado='livre'; m.eu.acao=null; m.G.min=12*60;"
           " m.eu.ifr=0; m.eu.x=b.x-70; m.eu.y=b.y+2; m.eu.vx=m.eu.vy=0; m.eu.ang=Math.atan2(70,0); m.eu.trava=b; b.blTempo=0;})()")
         tecla('KeyK' if i % 4 == 0 else 'KeyJ', 320)
         if i == 8:
             luta = e("__mvp.bandidos.some(b=>b.vida<1)")
-        if e("__mvp.bandidos.filter(b=>!b.sub&&!b.oculto&&!b.cacado&&!['patrulha','escolta','pedagio','covil'].includes(b.grupo)).every(b=>b.caido)"):
+        if e("__mvp.bandidos.filter(b=>!b.sub&&!b.oculto&&!b.cacado&&!['patrulha','escolta','pedagio','covil','quartel'].includes(b.grupo)).every(b=>b.caido)"):
             break
     ok(luta, 'os golpes ferem os bandidos')
-    ok(e("__mvp.bandidos.filter(b=>!b.sub&&!b.oculto&&!b.cacado&&!['patrulha','escolta','pedagio','covil'].includes(b.grupo)).every(b=>b.caido)"), 'dá para derrubar os quatro bandidos, o Brasa também')
+    ok(e("__mvp.bandidos.filter(b=>!b.sub&&!b.oculto&&!b.cacado&&!['patrulha','escolta','pedagio','covil','quartel'].includes(b.grupo)).every(b=>b.caido)"), 'dá para derrubar os quatro bandidos, o Brasa também')
     ok(e("__mvp.bandidos[3].furia"), 'na metade da vida o Brasa se enfurece (maça em fogo)')
     ok(e("__mvp.G.lendas.brasaViva") == None, 'a lendária do Brasa ainda não saiu')
     e("__mvp.bandidos.slice(0,3).forEach((b,i)=>{b.x=__mvp.bandidos[3].casa.x+700+i*80; b.y=__mvp.bandidos[3].casa.y+300}); __mvp.bandidos.forEach((b,i)=>{ if(i>4 && b.caido && Math.hypot(b.x-__mvp.bandidos[3].casa.x, b.y-__mvp.bandidos[3].casa.y)<900) b.y+=1500; }); __mvp.bandidos[3].x=__mvp.bandidos[3].casa.x; __mvp.bandidos[3].y=__mvp.bandidos[3].casa.y")   # os outros caídos longe, para revistar só o Brasa
@@ -588,7 +588,9 @@ with sync_playwright() as p:
     ok(e("Math.hypot(__mvp.CALANGOS[0].x-%f, __mvp.CALANGOS[0].y-%f)" % (c0[0], c0[1])) > 40, 'correndo perto, o calango dispara para longe')
     pg.screenshot(path=os.path.join(FOTOS, 'calango.png'))
     e("(()=>{const m=__mvp,c=m.CALANGOS[1]; c.corre=0; c.susto=9; c.t=9; m.eu.x=c.x-60; m.eu.y=c.y; m.eu.vx=m.eu.vy=0; m.eu.estado='livre'; m.eu.acao=null; m.eu.trava=null; m.eu.ang=Math.PI/2; m.eu.corpo.eq.arma1=m.novoItem('espada'); m.comecaGolpe(m.eu,'leve',0)})()")
-    esp(600)
+    for _ in range(20):
+        esp(200)
+        if not e("__mvp.CALANGOS[1].vivo"): break
     ok(not e("__mvp.CALANGOS[1].vivo") and e("__mvp.G.noChao.some(c=>c.id==='carneCrua')"), 'um golpe pega o calango e sobra a carne no chão')
     e("__mvp.eu.corpo.grade.l = __mvp.eu.corpo.grade.l.filter(x=>x.it.id==='cantil'); __mvp.guarda(__mvp.eu.corpo.grade,'carneCrua',2); __mvp.eu.corpo.cunhas += 5")
     vai(e("__mvp.celeste.x"), e("__mvp.celeste.y") + 45)
