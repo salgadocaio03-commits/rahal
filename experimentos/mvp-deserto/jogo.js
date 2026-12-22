@@ -12,6 +12,7 @@ import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, nov
 import { criaEstradas, LUTADORES } from './estradas.js?v=55';
 import { criaDonos, LUTA_DONOS } from './donos.js?v=55';
 import * as ARTE from './arte.js?v=55';
+import * as HEROI from './heroi.js?v=55';
 import * as SAVE from './salvar.js?v=55';
 import { PAGINAS, PAGINA, imagemDe, estiloImagem, ABERTURA, urlRetrato, urlSimbolo } from './historia.js?v=55';
 // as letras precisam estar prontas antes de desenhar texto no canvas (balões e mapa)
@@ -32,13 +33,8 @@ const cen = await fetch('arte/cenario.json?v=55').then(r => r.json());
 const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=55').then(r => r.json());
 const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=55').then(r => r.json());
 const IMG = {}, FOLHA = {}, ARMA_IMG = {};
-// o jogador em camadas: o corpo sem roupa e cada peça à parte (atlas feito no Blender com --camadas)
-const NU_ARQ = { andarilho: '../sprite-detalhado/nu/andarilho', escamado: 'arte/escamado_nu', casco: 'arte/casco_nu' }, NU = {};
-// v52: as roupas de cada forma (colete, jaqueta, peitoral, túnica, sobretudo, caneleiras) num atlas à parte; no Casco também o corpo, o trapo e a calça, com a placa da coxa presa na perna
-let FOLHA_EU = null;
-const CACHE_FOLHA = {};
-const NU_R = {};   // os atlas das roupas novas (chegam depois da abertura)
-const NU_ROUPAS = { andarilho: '../sprite-detalhado/nu/andarilho_roupas', escamado: 'arte/escamado_roupas', casco: 'arte/casco_roupas' };   // o jogador em camadas: corpo sem roupa e as peças por cima
+// o protagonista é montado em camadas (heroi.js): as raças que têm as folhas próprias
+const RACAS_HEROI = ['andarilho', 'escamado', 'casco'];
 // passada: quanto o pé apoiado anda na tela a cada quadro (medido no Blender, por direção). A animação avança pela
 // distância andada, então o pé fica parado no chão em vez de escorregar.
 const PASSADA = (() => {
@@ -78,18 +74,23 @@ await Promise.all([
     FOLHA[n] = { img, info, fw: info.quadro[0], fh: info.quadro[1], ox: info.pes[0], oy: info.pes[1], col: Object.fromEntries(info.colunas.map((c, i) => [c, i])) };
   }),
   carrega('../sprite-detalhado/armas/extras.png?v=55').then(i => (EXTRA.img = i)),
-  ...Object.entries(NU_ARQ).map(async ([n, cam]) => {
-    const vem = Promise.all([fetch(cam + '.json?v=55').then(r => r.json()), carrega(cam + '.png?v=55')]).then(([info, img]) => { NU[n] = { img, info }; });
-    if (n !== 'casco') await vem;   // v49: o Casco em camadas chega depois; até lá ele usa a folha vestida
-  }),
-  ...Object.entries(NU_ROUPAS).map(async ([n, cam]) => {   // chega depois; até lá a roupa nova sai como camisa
-    Promise.all([fetch(cam + '.json?v=55').then(r => r.json()), carrega(cam + '.png?v=55')]).then(([info, img]) => { NU_R[n] = { img, info }; FOLHA_EU = null; for (const k in CACHE_FOLHA) delete CACHE_FOLHA[k]; }).catch(e => { if (n !== 'casco') console.warn('roupas', n, e); });
-  }),
   ...Object.entries(ARMAS_INFO).map(async ([n, inf]) => {
     const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=55');
     ARMA_IMG[n] = { img, fw: inf.quadro[0], fh: inf.quadro[1], ox: inf.pes[0], oy: inf.pes[1], col: Object.fromEntries(inf.colunas.map((c, i) => [c, i])) };
   }),
 ]);
+// as armas, os chapéus e a capa com o dobro dos pixels chegam depois da abertura e tomam o lugar das de cima
+const NITIDA = {};
+for (const n of [...Object.keys(ARMAS_INFO), 'extras'])
+  Promise.all([fetch('arte/armas/' + n + '.json?v=55').then(r => r.json()), carrega('arte/armas/' + n + '.png?v=55')])
+    .then(([i, img]) => { NITIDA[n] = { img, d: i.dens, ox: i.pes[0], oy: i.pes[1], q: i.quadros, col: Object.fromEntries(i.colunas.map((c, k) => [c, k])) }; }).catch(() => {});
+// desenha uma peça (arma na mão ou extra) com os pés de quem usa em (x, y)
+function poePeca(cx, nome, q, linha, x, y) {
+  const N = NITIDA[nome];
+  if (N) { const r = N.q[linha + ',' + N.col[q]]; if (r) cx.drawImage(N.img, r[0], r[1], r[2], r[3], x + (r[4] - N.ox) / N.d, y + (r[5] - N.oy) / N.d, r[2] / N.d, r[3] / N.d); return; }
+  const A = nome === 'extras' ? EXTRA : ARMA_IMG[nome];
+  if (A && A.img && A.col[q] !== undefined) cx.drawImage(A.img, A.col[q] * A.fw, linha * A.fh, A.fw, A.fh, x - A.ox, y - A.oy, A.fw, A.fh);
+}
 const cor = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const AREIA = cen.areia.map(cor), SAL = cen.sal.map(cor);
 $('carregando').textContent = 'Pintando o deserto...';
@@ -111,9 +112,12 @@ function rgbDe(h, s, v) {
   return [[v, t, p], [q, v, p], [p, v, t], [p, q, v], [t, p, v], [v, p, q]][i % 6];
 }
 // a mesma rampa do Blender: sombra puxada para o violeta, luz puxada para o amarelo
-function rampa(hex, mul = 1) {
+// valor, saturação e puxada de matiz de cada tom: os 5 das folhas antigas e os 7 das novas (iguais aos do Blender)
+const TONS5 = [[0.52, 1.18, 0.06], [0.74, 1.10, 0.03], [1, 1, 0], [1.17, 0.88, -0.025], [1.33, 0.72, -0.045]];
+const TONS7 = [[0.40, 1.22, 0.075], [0.56, 1.16, 0.055], [0.76, 1.08, 0.028], [1, 1, 0], [1.12, 0.92, -0.018], [1.24, 0.82, -0.034], [1.40, 0.66, -0.05]];
+function rampa(hex, mul = 1, n = 5) {
   const [r, g, b] = cor(hex).map(v => clamp(v * mul, 0, 255) / 255), [h, s, v] = hsv(r, g, b);
-  return [[0.52, 1.18, 0.06], [0.74, 1.10, 0.03], [1, 1, 0], [1.17, 0.88, -0.025], [1.33, 0.72, -0.045]].map(([kv, ks, kh]) => {
+  return (n === 7 ? TONS7 : TONS5).map(([kv, ks, kh]) => {
     const alvo = kh > 0 ? 0.72 : 0.14, dh = ((alvo - h + 0.5) % 1 + 1) % 1 - 0.5;
     const hh = s > 0.05 ? ((h + dh * Math.abs(kh) * 4) % 1 + 1) % 1 : h;
     return rgbDe(hh, Math.min(1, s * ks), Math.min(1, v * kv)).map(x => Math.round(x * 255));
@@ -124,7 +128,7 @@ function mapaDeCores(pal, trocas) {
   for (const [mat, v] of Object.entries(trocas)) {
     if (!pal[mat] || mat[0] === '_') continue;
     const [base, mul] = v;
-    const velhos = pal[mat].map(cor), novos = base[0] === '=' ? (pal[base.slice(1)] || pal[mat]).map(cor) : rampa(base, mul);
+    const velhos = pal[mat].map(cor), novos = base[0] === '=' ? (pal[base.slice(1)] || pal[mat]).map(cor) : rampa(base, mul, velhos.length);
     velhos.forEach((c, i) => mapa.set(k(c), novos[i]));
     for (const e of [0.62, 0.42]) mapa.set(k(velhos[0].map(v => Math.floor(v * e))), novos[0].map(v => Math.floor(v * e)));
   }
@@ -144,7 +148,6 @@ let RASCUNHO = null;
 function quadroComRoupa(nome, trocas, col, linha) {
   const F = FOLHA[nome], pal = F.info.paleta, x = col * F.fw, y = linha * F.fh;
   if (!pal || !Object.keys(trocas).length) return { img: F.img, x, y };
-  if (trocas._eu || trocas._sem || trocas._curta) return { img: folhaComRoupa(nome, trocas), x, y };
   const roupa = nome + JSON.stringify(trocas), chave = roupa + '|' + col + ',' + linha;
   let q = QUADROS.get(chave);
   if (q) { QUADROS.delete(chave); QUADROS.set(chave, q); return q; }   // volta para o fim da fila: foi usado agora
@@ -162,155 +165,13 @@ function quadroComRoupa(nome, trocas, col, linha) {
   q = { img: c, x: 0, y: 0 }; QUADROS.set(chave, q);
   return q;
 }
-function folhaComRoupa(nome, trocas) {   // trocas: { material: [cor base, multiplicador] }
-  const chave = nome + JSON.stringify(trocas);
-  if (CACHE_FOLHA[chave]) return CACHE_FOLHA[chave];
-  if (trocas._eu && NU[nome]) return folhaDoJogador(nome, trocas, chave);
-  const F = FOLHA[nome], pal = F.info.paleta;
-  if (!pal || !Object.keys(trocas).length) return F.img;
-  const mapa = mapaDeCores(pal, trocas), k = c => (c[0] << 16) | (c[1] << 8) | c[2];
-  const c = document.createElement('canvas'); c.width = F.img.width; c.height = F.img.height;
-  const gg = c.getContext('2d'); gg.drawImage(F.img, 0, 0);
-  const im = gg.getImageData(0, 0, c.width, c.height), d = im.data;
-  tinge(d, mapa);
-  if ((trocas._sem || trocas._curta) && pal.pele) semMochilaECurta(d, c.width, c.height, F, pal, !!trocas._sem, !!trocas._curta, new Set([...mapa].filter(([v]) => ['camo1', 'camo2', 'camo3', 'camo4'].some(m => pal[m] && pal[m].map(cor).some(c => k(c) === v))).map(([, n]) => k(n))), mapa);
-  gg.putImageData(im, 0, 0);
-  const velhas = Object.keys(CACHE_FOLHA); if (velhas.length >= 2) delete CACHE_FOLHA[velhas[0]];
-  return (CACHE_FOLHA[chave] = c);
-}
-// eu: o jogador é montado em camadas (corpo, trapo ou calça, botas, camisa, mochila), só com o que está vestido
-function trocasDaRoupa(corpo, ehEu = false) {
+// as cores da roupa de quem usa a folha vestida comum
+function trocasDaRoupa(corpo) {
   const t = {}, it = s => corpo.eq[s] && ITENS[corpo.eq[s].id];
-  if (ehEu && !NU[eu.folha]) return trocasPintadas(corpo);   // sem o atlas em camadas: o desenho vestido, pintado por cima
-  const calca = it('pernas') && corpo.eq.pernas.id !== 'tanga';
   if (it('tronco')) t.camisa = [it('tronco').cor, 1];
-  if (calca) { const c = it('pernas').cor; Object.assign(t, { camo1: [c, 1], camo2: [c, 1.12], camo3: [c, 0.8], camo4: [c, 0.92] }); }
+  if (it('pernas') && corpo.eq.pernas.id !== 'tanga') { const c = it('pernas').cor; Object.assign(t, { camo1: [c, 1], camo2: [c, 1.12], camo3: [c, 0.8], camo4: [c, 0.92] }); }
   if (it('pes')) t.bota = [it('pes').cor, 1];
-  if (ehEu) t._eu = ['base', calca ? 'calca' : 'trapo', it('pernas') && it('pernas').forma, it('pes') && (it('pes').sola ? 'sandalia' : 'botas'), it('tronco') && (it('tronco').forma || 'camisa'), corpo.eq.mochila && 'mochila'].filter(Boolean).join(',');
   return t;
-}
-// sandália: da camada da bota fica só a sola e uma tira por cima do pé (o pé descalço do corpo aparece no resto)
-function soDaSola(at, ax, ay, w, h) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d'); g.drawImage(at, ax, ay, w, h, 0, 0, w, h);
-  const im = g.getImageData(0, 0, w, h), d = im.data, fica = new Uint8Array(w * h), baixo = new Int16Array(w).fill(-1);
-  for (let x = 0; x < w; x++) for (let y = h - 1; y >= 0; y--) if (d[(y * w + x) * 4 + 3]) { baixo[x] = y; break; }
-  for (let x = 0; x < w; x++) {
-    if (baixo[x] < 0) continue;
-    let chao = baixo[x];   // o pé mais baixo por perto: a borda do cano da bota, mais alta, não conta como sola
-    for (let k = Math.max(0, x - 6); k <= Math.min(w - 1, x + 6); k++) chao = Math.max(chao, baixo[k]);
-    if (baixo[x] < chao - 2) continue;
-    for (let y = baixo[x], k = 0; y >= 0 && d[(y * w + x) * 4 + 3]; y--, k++) if (k <= 1 || k === 4 || k === 5) fica[y * w + x] = 1;   // a sola e a tira
-  }
-  for (let i = 0; i < w * h; i++) if (!fica[i]) d[i * 4 + 3] = 0;
-  g.putImageData(im, 0, 0);
-  return c;
-}
-// monta a folha inteira do jogador a partir do atlas: troca as cores das peças e desenha as camadas na ordem
-// a camada de uma peça: no atlas das roupas novas, ou no do corpo; sem a forma nova, o tronco sai como camisa
-function ondeCamada(nome, cam) {
-  const R = NU_R[nome], N = NU[nome];
-  if (R && R.info.camadas[cam]) return [R, cam];
-  if (N.info.camadas[cam]) return [N, cam];
-  return ['colete', 'jaqueta', 'placas', 'tunica', 'sobretudo'].includes(cam) ? [N, 'camisa'] : [null, cam];
-}
-function folhaDoJogador(nome, trocas, chave) {
-  if (FOLHA_EU && FOLHA_EU.chave === chave) return FOLHA_EU.c;
-  const N = NU[nome], F = FOLHA[nome];
-  const pal = N.info.paleta, mapa = new Map(), k = c => (c[0] << 16) | (c[1] << 8) | c[2];
-  for (const [mat, v] of Object.entries(trocas)) {
-    if (!pal[mat] || mat[0] === '_') continue;
-    const velhos = pal[mat].map(cor), novos = rampa(v[0], v[1]);
-    velhos.forEach((c, i) => mapa.set(k(c), novos[i]));
-    for (const e of [0.62, 0.42]) mapa.set(k(velhos[0].map(x => Math.floor(x * e))), novos[0].map(x => Math.floor(x * e)));
-  }
-  const pinta = A => {   // o atlas com as cores da roupa vestida
-    const at = document.createElement('canvas'); at.width = A.img.width; at.height = A.img.height;
-    const ag = at.getContext('2d'); ag.drawImage(A.img, 0, 0);
-    if (mapa.size) {
-      const im = ag.getImageData(0, 0, at.width, at.height), d = im.data;
-      for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const n = mapa.get((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]); if (n) { d[i] = n[0]; d[i + 1] = n[1]; d[i + 2] = n[2]; } }
-      ag.putImageData(im, 0, 0);
-    }
-    return at;
-  };
-  const pintados = new Map(), atDe = A => pintados.get(A) || (pintados.set(A, pinta(A)), pintados.get(A));
-  const c = (FOLHA_EU && FOLHA_EU.c) || document.createElement('canvas');
-  c.width = F.img.width; c.height = F.img.height;
-  const cg = c.getContext('2d'); cg.clearRect(0, 0, c.width, c.height);
-  const fw = N.info.quadro[0], fh = N.info.quadro[1], dx0 = F.ox - N.info.pes[0], dy0 = F.oy - N.info.pes[1];
-  for (const cam of trocas._eu.split(',')) {
-    const [A, cn] = ondeCamada(nome, cam === 'sandalia' ? 'botas' : cam); if (!A) continue;
-    const rs = A.info.camadas[cn] || {}, at = atDe(A);
-    for (const [lc, [ax, ay, w, h, fx, fy]] of Object.entries(rs)) {
-      const [li, ci] = lc.split(',').map(Number);
-      if (cam === 'sandalia') { cg.drawImage(soDaSola(at, ax, ay, w, h), ci * F.fw + fx + dx0, li * F.fh + fy + dy0); continue; }
-      cg.drawImage(at, ax, ay, w, h, ci * F.fw + fx + dx0, li * F.fh + fy + dy0, w, h);
-    }
-  }
-  FOLHA_EU = { chave, c };
-  return c;
-}
-
-// reserva: pinta a pele por cima da folha vestida (sem camisa, descalço, sem mochila)
-function trocasPintadas(corpo) {
-  const t = {}, it = s => corpo.eq[s] && ITENS[corpo.eq[s].id];
-  if (it('tronco')) t.camisa = [it('tronco').cor, 1]; else t.camisa = ['=pele', 1];
-  if (it('pernas')) { const c = it('pernas').cor; Object.assign(t, { camo1: [c, 1], camo2: [c, 1.12], camo3: [c, 0.8], camo4: [c, 0.92] }); if (it('pernas').curta) t._curta = 1; }
-  else { const c = '#8a7656'; Object.assign(t, { camo1: [c, 1], camo2: [c, 1.12], camo3: [c, 0.8], camo4: [c, 0.92], _curta: 1 }); }
-  if (it('pes')) t.bota = [it('pes').cor, 1]; else Object.assign(t, { bota: ['=pele', 1], sola: ['=pele', 1], cadarco: ['=pele', 1] });
-  if (!corpo.eq.mochila) t._sem = 1;
-  return t;
-}
-// tira a mochila desenhada nas costas (o que fica por cima do corpo vira pele; o que sobra para fora some)
-// e encurta a calça em trapo (abaixo do joelho vira perna)
-function semMochilaECurta(d, W, H, F, pal, sem, curta, calcaNova, mapa) {
-  const k = c => (c[0] << 16) | (c[1] << 8) | c[2], ton = m => (pal[m] || []).map(cor);
-  const MOCH = ['mochila', 'lona', 'rolo', 'cantil', 'tampa'], ALCA = ['couro', 'metal'];
-  const varia = c => [c, ...[0.62, 0.42].map(e => c.map(v => Math.floor(v * e)))];
-  const mochila = new Set(), alca = new Set(), corpo = new Set();
-  for (const m of Object.keys(pal)) for (const c0 of ton(m)) for (const c of varia(c0)) {
-    const n = mapa.get(k(c)), kk = n ? k(n) : k(c);
-    if (MOCH.includes(m)) mochila.add(kk); else { corpo.add(kk); if (ALCA.includes(m)) alca.add(kk); }
-  }
-  const pele = ton('pele'), joelho = F.oy - 44, cintura = F.oy - 74, px = i => (d[i] << 16) | (d[i + 1] << 8) | d[i + 2];
-  const tira = new Uint8Array(W * H), fila = [];   // 1: era mochila e sumiu
-  if (sem) for (let y = 0; y < H; y++) {
-    const fy = y % F.fh, ehMoch = kk => mochila.has(kk) || (fy < cintura && alca.has(kk));
-    for (let x0 = 0; x0 < W; x0 += F.fw) {
-      let l = -1, r = -1, tem = false;   // o corpo nesta linha (sem contorno nem mochila)
-      for (let x = x0, i = (y * W + x0) * 4; x < x0 + F.fw; x++, i += 4) {
-        if (!d[i + 3]) continue;
-        const kk = px(i);
-        if (ehMoch(kk)) tem = true; else if (corpo.has(kk)) { if (l < 0) l = x; r = x; }
-      }
-      if (!tem) continue;
-      for (let x = x0, i = (y * W + x0) * 4; x < x0 + F.fw; x++, i += 4) {
-        if (!d[i + 3] || !ehMoch(px(i))) continue;
-        if (x > l && x < r) { const c = x - l < 3 || r - x < 3 ? pele[1] : pele[2]; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; }   // por cima das costas: pele
-        else { d[i + 3] = 0; tira[y * W + x] = 1; fila.push(y * W + x); }
-      }
-    }
-  }
-  // o contorno que era da mochila fica solto no ar: some
-  for (let n = 0; n < fila.length; n++) {
-    const p0 = fila[n], y0 = p0 / W | 0, x0 = p0 % W;
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-      const x = x0 + dx, y = y0 + dy; if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) continue;
-      const q = y * W + x, i = q * 4; if (tira[q] || !d[i + 3] || corpo.has(px(i))) continue;
-      let toca = false;
-      for (let ey = -1; ey <= 1 && !toca; ey++) for (let ex = -1; ex <= 1; ex++) { const j = ((y + ey) * W + x + ex) * 4; if (!tira[(y + ey) * W + x + ex] && d[j + 3] && corpo.has(px(j))) { toca = true; break; } }
-      if (!toca && n < 400000) { d[i + 3] = 0; tira[q] = 1; fila.push(q); }
-    }
-  }
-  if (curta) for (let y = 0; y < H; y++) {
-    const fy = y % F.fh; if (fy < joelho || fy >= F.oy - 8) continue;
-    for (let x = 0; x < W; x++) {
-      const i = (y * W + x) * 4; if (!d[i + 3] || !calcaNova.has(px(i))) continue;
-      const lum = (d[i] + d[i + 1] + d[i + 2]) / 3, c = lum < 60 ? pele[0] : lum < 90 ? pele[1] : pele[2];
-      d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2];
-    }
-  }
 }
 
 // ---------- tela e zoom (níveis inteiros, como no jogo principal) ----------
@@ -432,7 +293,6 @@ const cidadaos = [
   cid('oru', 'Filho do Sal', 'escamado', 36900, 8640, { fendas: true, rotina: [[36900, 8640], [36600, 8720], [37150, 8600], [36450, 8570]], prox: 0, espera: 12, roupa: { camisa: ['#3a6a8a', 1], pele: ['#8a7e5e', 1], escamas: ['#6a6046', 1] } }),
   ...[estica(7900 - 170, 3380), estica(7900 + 170, 3380)].map(([x, y], i) => cid('guardaPF', 'Guarda do Ponto Final', 'andarilho', x, y, { n: i, roupa: { camisa: ['#3e5a6e', 1], camo1: ['#3a3e40', 1], camo2: ['#464a4c', 1], camo3: ['#2c3032', 1], camo4: ['#383c3e', 1], cabelo: ['#1e1612', 1] }, corpo: (() => { const c = chapeu('capacete'); c.eq.arma1 = novoItem('espada'); return c; })(), guarda: true, vidaMax: 2.4, equilMax: 1.6, equil: 1.6 })),
 ];
-for (const c of cidadaos) if (ARTE.COM_ARTE.has(c.id)) c.arte = c.id;
 zuleica.arte = 'zuleica'; celeste.arte = 'celeste'; armeiro.arte = 'ruco';
 const cidadao = id => cidadaos.find(c => c.id === id);
 // v45: lojas e bar por dentro. Quem atende fica atrás do balcão; no bar, a Tonha, a Lua e os mercenários ficam lá dentro,
@@ -612,6 +472,9 @@ const PROCURADOS = [
   { nome: 'Rato do Sal', arma: 'arco', ...pos(1000, 3000), roupa: { tronco: 'colete', cabeca: 'lenco', pernas: 'calca' }, onde: 'atira em quem corta sal, perto da salina, de arco', paga: 60 },
 ];
 const procAtual = () => PROCURADOS[G.presos] || null;
+const CARA_DE = { Brasa: 'brasa', 'O Capataz': 'capataz', 'Dente-de-Ferro': 'dente', 'Zé Faísca': 'ze_faisca', 'Rato do Sal': 'rato', 'Cão Velho': 'cao_velho', 'Mão-Torta': 'mao_torta', 'Viúva do Sal': 'viuva', 'Gordo Ilário': 'ilario',
+  'Escolta da Guilda': 'escolta', Raspador: 'raspador', 'Casco selvagem': 'selvagem', 'O Riscado': 'riscado', 'Tição': 'ticao', Fagulha: 'fagulha', Borralho: 'borralho', Cinza: 'cinza', 'Carvão': 'carvao' };
+function caraDe(b) { b.arte = CARA_DE[b.nome] || b.arte0; }   // o nome muda quando o procurado ou o herdeiro é outro
 function vestePronto(b) {   // veste o procurado da vez e põe no lugar dele
   const P = procAtual(); if (!P) return;
   b.nome = P.nome; b.casa = { x: P.x, y: P.y };
@@ -1933,8 +1796,8 @@ const idadeC = c => agoraDia() - c.t0 + c.comido;
 const cheira = c => { const i = idadeC(c); return i > 0.5 && i < 3.5 && !c.sub; };
 function deixaCarcaca(o, t0 = agoraDia()) {
   if (!G.carcacas) G.carcacas = [];
-  const roupa = o.roupa || (o.corpo && !o.fera ? trocasDaRoupa(o.corpo, false) : {});
-  G.carcacas.push({ x: Math.round(o.x), y: Math.round(o.y), folha: o.folha, roupa, t0, comido: 0, sub: !!o.sub, fera: o.fera || null });
+  const roupa = o.roupa || (o.corpo && !o.fera ? trocasDaRoupa(o.corpo) : {});
+  G.carcacas.push({ x: Math.round(o.x), y: Math.round(o.y), folha: o.folha, roupa, t0, comido: 0, sub: !!o.sub, fera: o.fera || null, ...(o.arte && !o.fera ? { arte: o.arte } : {}) });
   if (G.carcacas.length > 40) G.carcacas.shift();
 }
 function carcacaPerto(f) {   // o faro do carniceiro: olha de tempos em tempos
@@ -1952,12 +1815,14 @@ function carcacaPerto(f) {   // o faro do carniceiro: olha de tempos em tempos
 function passoCarcacas() { if (G.carcacas && G.carcacas.length) G.carcacas = G.carcacas.filter(c => idadeC(c) < 7); }
 const CACHE_PODRE = {};
 function quadroPodre(c, fase) {   // o quadro "caído" da folha, já tingido para a fase (feito uma vez por roupa e fase)
-  const F = FOLHA[c.folha], chave = c.folha + JSON.stringify(c.roupa) + fase;
+  const A = c.arte ? ARTE.pede(c.arte, performance.now() / 1000) : null, kA = A && ARTE.quadro(A, 'caido', 0), d = kA ? A.d : 1;
+  const F = FOLHA[c.folha], chave = (kA ? c.arte : c.folha + JSON.stringify(c.roupa)) + fase;
   if (CACHE_PODRE[chave]) return CACHE_PODRE[chave];
-  const cv = document.createElement('canvas'); cv.width = F.fw; cv.height = F.fh;
+  const cv = document.createElement('canvas'); cv.width = F.fw * d; cv.height = F.fh * d;
   const gg = cv.getContext('2d');
   gg.filter = ['none', 'sepia(.4) hue-rotate(35deg) saturate(.75) brightness(.82)', 'sepia(.6) saturate(.45) brightness(.55)'][fase];
-  { const q = quadroComRoupa(c.folha, c.roupa || {}, F.col.caido, 0); gg.drawImage(q.img, q.x, q.y, F.fw, F.fh, 0, 0, F.fw, F.fh); }
+  if (kA) gg.drawImage(A.img, kA[0], kA[1], kA[2], kA[3], F.ox * d + kA[4] - A.ox, F.oy * d + kA[5] - A.oy, kA[2], kA[3]);
+  else { const q = quadroComRoupa(c.folha, c.roupa || {}, F.col.caido, 0); gg.drawImage(q.img, q.x, q.y, F.fw, F.fh, 0, 0, F.fw, F.fh); }
   return (CACHE_PODRE[chave] = cv);
 }
 const CAIXA_CAIDO = {};
@@ -1975,7 +1840,7 @@ function desenhaCarcaca(c) {
   if (i < 4) {
     sombra(x, y - 1, grande ? 70 : 36, 6);
     g.globalAlpha = i < 2 ? 1 : 1 - (i - 2) / 2 * 0.8;
-    g.drawImage(quadroPodre(c, i < 1 ? 0 : i < 2 ? 1 : 2), x - F.ox, y - F.oy);
+    g.drawImage(quadroPodre(c, i < 1 ? 0 : i < 2 ? 1 : 2), x - F.ox, y - F.oy, F.fw, F.fh);
     g.globalAlpha = 1;
   }
   if (i > 1.6) {   // a ossada, do tamanho do corpo que estava ali
@@ -2088,6 +1953,16 @@ const EST = criaEstradas({ G, eu, bandidos, cidadaos, gente, dist, som, aviso, b
 // v55: o mundo que muda (quem manda em cada lugar, quem volta, quem lembra de você) mora em donos.js
 const DON = criaDonos({ G, eu, M, bandidos, cidadaos, gente, dist, R, entre, som, balao, abreFala, escolhas, cid, npc, chapeu, corpoDeGuarda, ROUPA_FERRUGEM, sorteia, naTela, hora, agoraDia, lugarAberto, largaChao, deixaCarcaca, dormir,
   ergue: EST.ergue, lendaria: novaLendaria, armaDe0: b => BANDIDOS[b.n].arma, jocaPreso: () => joca.preso });
+// todo morador com folha própria usa a dele (os mestres das caravanas têm o nome no lugar da rota)
+{
+  const DE_QUEM = { sobrevivente: 'ferido', mestre_oeste: 'ubaldo', mestre_sal: 'cidalia', mestre_sul: 'quirino', guardaPF: 'guarda_pf', caravana: 'mestre_caravana' };
+  for (const c of gente) { const id = DE_QUEM[c.id] || c.id; if (ARTE.COM_ARTE.has(id)) c.arte = id; }
+  for (const c of gente) if (!c.arte && (c.fardo || c.id === 'caravaneiro')) c.arte = c.folha === 'escamado' ? 'caravaneiro' : c.folha === 'zuleica' ? 'carregadora' : 'carregador';
+  for (const c of gente) if (c.guarda && / da Ferrugem$/.test(c.nome)) c.arte = 'guarda_ferrugem';
+  passantes.forEach((c, i) => { c.arte = ['ferreiro', 'tecela', 'benzedeira', 'aguadeiro', 'oleiro', 'cantora', 'catador', 'anciao'][i]; });   // quem anda na rua: cada um com o ofício dele
+  // quem luta: chefes e procurados têm a cara deles (CARA_DE, pelo nome); o resto do bando reveza três, e as Correntes, duas
+  bandidos.forEach((b, i) => { b.arte0 = b.nome === 'Correntes' ? ['corrente_a', 'corrente_b'][i % 2] : ['bandido1', 'bandido2', 'bandido3'][i % 3]; caraDe(b); });
+}
 function falaGuilda(c) {
   const corpo = eu.corpo, pri = !G.avisou.odeteOi;
   if (G.rep.guilda < -0.5) return abreFala(c.nome, ['A Guilda conta cada fardo, andarilho. E conta quem leva.', 'Aqui você não compra nem corda.'], EST.opcoesGuilda(() => falaGuilda(c)).some(Boolean) ? () => escolhas(c.nome, [...EST.opcoesGuilda(() => falaGuilda(c)), { txt: 'Até mais', f: () => {} }].filter(Boolean)) : undefined);
@@ -3284,6 +3159,15 @@ function tarefaFeita(nome) {
 const RETRATO = { 'Zuleica': 'zuleica', 'Zuleica, lá de dentro': 'zuleica', 'Dona Celeste': 'celeste', 'Mestre Ruço': 'ruco', 'Guarda da Ferrugem': 'guarda_ferrugem',
   'Joca': 'joca', 'Tonha': 'tonha', 'Velho Anselmo': 'anselmo', 'Irmã Vela': 'irma_vela', 'Dimas, o desertor': 'dimas', 'Mirela da caravana': 'mirela',
   'Ferreiro Bento': 'bento', 'Seu Lauro': 'lauro', 'Dona Íris': 'iris', 'Guarda do Ponto Final': 'guarda_pf', 'Kesh': 'kesh', 'Ishka': 'ishka', 'Biscoito': 'biscoito', 'O Cobrador do Dízimo': 'cobrador' };
+// o rosto recortado da folha própria de alguém, de frente, num quadro de t por t pixels (false: a folha ainda não chegou)
+function rostoDaArte(cx, p, t) {
+  const D = p && desenhoDe(p, 'parado', 0); if (!D) return false;
+  const u = 32 * D.A.d, x = Math.round(D.A.ox + (D.anc.cab[0] - 16) * D.A.d) - D.k[4], y = Math.round(D.A.oy + (D.anc.cab[1] - 20) * D.A.d) - D.k[5];
+  cx.imageSmoothingEnabled = t < u; cx.clearRect(0, 0, t, t);
+  const x0 = Math.max(0, x), y0 = Math.max(0, y), w = Math.min(D.k[2], x + u) - x0, h = Math.min(D.k[3], y + u) - y0, e = t / u;
+  cx.drawImage(D.A.img, D.k[0] + x0, D.k[1] + y0, w, h, (x0 - x) * e, (y0 - y) * e, w * e, h * e);
+  return true;
+}
 function rosto(quem) {
   const foto = $('falaFoto');
   if (RETRATO[quem]) { foto.src = urlRetrato(RETRATO[quem]); foto.classList.remove('sem'); $('falaRosto').classList.add('sem'); return; }
@@ -3291,7 +3175,9 @@ function rosto(quem) {
   const c = $('falaRosto'), r = c.getContext('2d');
   const P = { 'Zuleica': ['zuleica'], 'Zuleica, lá de dentro': ['zuleica'], 'Dona Celeste': ['celeste'], 'Mestre Ruço': ['andarilho', armeiro.roupa],
     'Guarda da Ferrugem': ['andarilho', ROUPA_FERRUGEM], 'Joca': ['andarilho', ROUPA_JOCA] }[quem] || (c2 => c2 && [c2.folha, c2.roupa])(cidadaos.find(n => n.nome === quem));
-  c.classList.toggle('sem', !P);
+  const dono = gente.find(p => p.arte && p.nome === quem);
+  c.classList.toggle('sem', !P && !dono);
+  if (dono && rostoDaArte(r, dono, 64)) return;
   if (!P) return;
   const F = FOLHA[P[0]], qd0 = quadroComRoupa(P[0], P[1] || {}, F.col.parado, 0), a = EXTRAS_INFO.ancoras.baixo.parado.cab;
   const cx = F.ox + Math.round(a[0]), cy = F.oy + Math.round(a[1]) + 4;
@@ -3501,14 +3387,16 @@ function diarioHTML() {
 // o boneco no menu: com a roupa, a arma na mão em guarda e girando
 function desenhaRetrato(c, dir) {
   const rg = c.getContext('2d'); rg.imageSmoothingEnabled = false;
-  rg.clearRect(0, 0, c.width, c.height);
-  const F = FOLHA[eu.folha], img = folhaComRoupa(eu.folha, trocasDaRoupa(eu.corpo, true));
-  const id = armaId(eu.corpo), A2 = id && ARMA_IMG[id];
+  if (c.width !== 600) { c.width = 600; c.height = 520; }   // o dobro dos pixels do desenho
+  rg.setTransform(2, 0, 0, 2, 0, 0); rg.imageSmoothingEnabled = false; rg.clearRect(0, 0, 300, 260);
+  const F = FOLHA[eu.folha], id = armaId(eu.corpo), A2 = id && ARMA_IMG[id];
   const q = A2 ? (A2.col.bloqueio !== undefined ? 'bloqueio' : Object.keys(A2.col)[0]) : 'parado', col = F.col[q];
   rg.fillStyle = 'rgba(96,52,30,.3)'; rg.beginPath(); rg.ellipse(150, 222, 34, 9, 0, 0, 6.283); rg.fill();
-  rg.drawImage(img, col * F.fw, dir * F.fh, F.fw, F.fh, 150 - F.ox, 222 - F.oy, F.fw, F.fh);
-  if (A2) rg.drawImage(A2.img, A2.col[q] * A2.fw, dir * A2.fh, A2.fw, A2.fh, 150 - A2.ox, 222 - A2.oy, A2.fw, A2.fh);
-  desenhaExtras(rg, eu.corpo, q, dir, 150, 222, !!A2);
+  const D = desenhoDe(eu, q, dir);
+  if (D) ARTE.desenha(rg, D.A, D.k, 150, 222);
+  else if (!HEROI.vindo(eu.folha)) { const o = quadroComRoupa(eu.folha, trocasDaRoupa(eu.corpo), col, dir); rg.drawImage(o.img, o.x, o.y, F.fw, F.fh, 150 - F.ox, 222 - F.oy, F.fw, F.fh); }
+  if (A2) poePeca(rg, id, q, dir, 150, 222);
+  desenhaExtras(rg, eu.corpo, q, dir, 150, 222, !!A2, D && D.A, D && D.anc);
 }
 // ---------- o mapa (aba Mapa): pergaminho, névoa macia no que não foi visto, ícone em cada lugar achado ----------
 // tipo de cada lugar: a cor do medalhão e o desenho dentro
@@ -3885,7 +3773,7 @@ function escolheRaca() {
   abreMenu({ titulo: 'Quem é você?', aoVoltar: telaInicio, html: `<div class="racaEscolha">${fig}</div>`,
     aoMarcar: i => document.querySelectorAll('.racaEscolha figure').forEach(f => f.classList.toggle('sel', +f.dataset.i === i)), opcoes: [
     ...Object.entries(RACAS).map(([k, r]) => ({ txt: r.nome, info: r.desc, f: () => {
-      novoJogo(k); $('inicio').classList.remove('on');
+      novoJogo(k); vesteEu(); $('inicio').classList.remove('on');
       comecaAbertura(() => { G.modo = 'jogo'; aviso('A nordeste do poço, um ônibus parado brilha no sol.', 5); });
     } })),
     { txt: 'Voltar', f: telaInicio },
@@ -4900,48 +4788,67 @@ function gradesDaJaula(j = M.jaula) {   // posições medidas na imagem da jaula
   }
 }
 // o que vai na cabeça e a arma guardada nas costas: um desenho por direção, que acompanha a cabeça e o tronco
-function desenhaExtras(cx, corpo, q, linha, x, y, naMao, A = null) {
+// o protagonista em camadas (heroi.js): o que está vestido vira a lista de folhas e as trocas de cor
+function vesteEu(corpo = eu.corpo) {
+  if (!RACAS_HEROI.includes(eu.folha)) return null;
+  const id = s => corpo.eq[s] && corpo.eq[s].id, it = s => corpo.eq[s] && ITENS[corpo.eq[s].id], calca = it('pernas') && id('pernas') !== 'tanga';
+  const cores = {}, pe = it('pes');
+  if (it('tronco')) { cores.camisa = [it('tronco').cor, 1]; cores.camisa_clara = [it('tronco').cor, 1.2]; cores.camisa_escura = [it('tronco').cor, 0.74]; }
+  if (calca) { const c = it('pernas').cor; cores.calca = [c, 1]; cores.calca_clara = [c, 1.25]; cores.calca_escura = [c, 0.76]; }
+  if (pe) { cores.bota = [pe.cor, 1]; cores.bota_clara = [pe.cor, 1.28]; cores.bota_escura = [pe.cor, 0.72]; }
+  return HEROI.veste({ raca: eu.folha, cores, camadas: ['base', !(it('cabeca') && EXTRA_CABECA.includes(id('cabeca'))) && 'topo', calca ? 'calca' : 'trapo',
+    pe && (pe.sola ? 'sandalia' : id('pes') === 'botasCano' ? 'botasAltas' : 'botas'), it('pernas') && it('pernas').forma, it('tronco') && (it('tronco').forma || 'camisa'), corpo.eq.mochila && 'mochila'].filter(Boolean) });
+}
+const EXTRA_CABECA = ['chapeu', 'lenco', 'capacete', 'turbante', 'capuz'];   // o que vai na cabeça e esconde o cabelo, a crista ou a antena
+// a folha de quem tem desenho próprio: o seu (em camadas) ou o de um morador. { A, k } para ARTE.desenha, ou null
+function desenhoDe(p, q, linha) {
+  if (p === eu) { const u = vesteEu(), A = u && HEROI.quadro(u, q, linha, mapaDeCores); return A ? { A, k: A.k, anc: HEROI.ancora(u, q, linha) } : null; }
+  const A = arteDe(p), k = A && ARTE.quadro(A, q, linha); return k ? { A, k, anc: ARTE.ancora(A, q, linha) } : null;
+}
+function desenhaExtras(cx, corpo, q, linha, x, y, naMao, A = null, anc2 = null) {
   if (!EXTRA.img || q === 'caido' || q.startsWith('rola')) return;
-  const anc = EXTRA.info.ancoras[EXTRA.info.linhas[linha]], ref = anc.parado, cur = A ? ARTE.ancora(A, q, linha) : anc[q] || ref;
+  const anc = EXTRA.info.ancoras[EXTRA.info.linhas[linha]], ref = anc.parado, cur = anc2 || anc[q] || ref;
   const poe = (nome, a) => {
     const c = EXTRA.col[nome];
     if (c === undefined) return;
-    const dx = Math.round(cur[a][0] - ref[a][0]), dy = Math.round(cur[a][1] - ref[a][1]);
-    cx.drawImage(EXTRA.img, c * EXTRA.fw, linha * EXTRA.fh, EXTRA.fw, EXTRA.fh, x - EXTRA.ox + dx, y - EXTRA.oy + dy, EXTRA.fw, EXTRA.fh);
+    const d = NITIDA.extras ? 2 : 1, dx = Math.round((cur[a][0] - ref[a][0]) * d) / d, dy = Math.round((cur[a][1] - ref[a][1]) * d) / d;
+    poePeca(cx, 'extras', nome, linha, x + dx, y + dy);
   };
   const costas = naMao ? corpo.eq.arma2 : corpo.eq.arma1;
   if (costas) poe('costas_' + costas.id, 'cos');
   const tr = corpo.eq.tronco && ITENS[corpo.eq.tronco.id];
   if (tr && tr.capa) poe(tr.capa, 'cos');
-  if (corpo.eq.cabeca && !A) poe(corpo.eq.cabeca.id, 'cab');
+  if (corpo.eq.cabeca && (!A || corpo === eu.corpo)) poe(corpo.eq.cabeca.id, 'cab');
 }
 // a folha própria de quem tem uma (null: usa a comum da raça)
-const arteDe = p => p.arte && OPC.arteNova !== false ? ARTE.pede(p.arte, performance.now() / 1000) : null;
+const arteDe = p => p.arte ? ARTE.pede(p.arte, performance.now() / 1000) : null;
 let ARTE_T = 0;
 function preparaArte() {   // uma vez por segundo: chama as folhas de quem está chegando perto e solta as que ficaram para trás
   const t = performance.now() / 1000; if (t - ARTE_T < 1) return; ARTE_T = t;
+  for (const b of bandidos) caraDe(b);
   for (const p of gente) if (p.arte && !p.oculto && !!p.sub === !!eu.sub && Math.abs(p.x - eu.x) < 1700 && Math.abs(p.y - eu.y) < 1300) ARTE.pede(p.arte, t);
   ARTE.solta(t);
 }
 function desenhaPessoa(p) {
   if (p.oculto) return;
   if (p.carregado) {   // nas costas de quem carrega: deitado de lado, por cima dos ombros
-    const F = FOLHA[p.folha], qd0 = quadroComRoupa(p.folha, p.roupa || (p.corpo ? trocasDaRoupa(p.corpo, p === eu) : {}), F.col.caido, 0);
+    const F = FOLHA[p.folha], qd0 = quadroComRoupa(p.folha, p.roupa || (p.corpo ? trocasDaRoupa(p.corpo) : {}), F.col.caido, 0);
     g.save(); g.translate(Math.round(eu.x), Math.round(eu.y) - 118 + (eu.anda ? Math.round(Math.sin(eu.ph * Math.PI / 2)) : 0));
     g.rotate((eu.dir >= 4 ? -1 : 1) * Math.PI / 2); g.scale(0.8, 0.8);   // atravessado nos ombros, cabeça para trás
-    const A = arteDe(p), k = A && ARTE.quadro(A, 'caido', 0);
-    if (k) ARTE.desenha(g, A, k, F.ox - 81, F.oy - 107); else g.drawImage(qd0.img, qd0.x, qd0.y, F.fw, F.fh, -81, -107, F.fw, F.fh);
+    const D = desenhoDe(p, 'caido', 0);
+    if (D) ARTE.desenha(g, D.A, D.k, F.ox - 81, F.oy - 107); else g.drawImage(qd0.img, qd0.x, qd0.y, F.fw, F.fh, -81, -107, F.fw, F.fh);
     g.restore();
     return;
   }
   const F = FOLHA[p.folha], q = quadroDe(p), col = F.col[q] ?? 0;
-  const linha = p.caido ? 0 : p.dir, roupa = p.roupa || (p.corpo ? trocasDaRoupa(p.corpo, p === eu) : {}), A0 = arteDe(p), kA = A0 && ARTE.quadro(A0, q, linha), A = kA ? A0 : null, { img, x: qx, y: qy } = A ? {} : quadroComRoupa(p.folha, roupa, col, linha);
+  const linha = p.caido ? 0 : p.dir, roupa = p.roupa || (p.corpo ? trocasDaRoupa(p.corpo) : {}), D = desenhoDe(p, q, linha), A = D && D.A, kA = D && D.k, { img, x: qx, y: qy } = A ? {} : quadroComRoupa(p.folha, roupa, col, linha);
   sombra(p.x, p.y - 1, p.caido ? 40 : 22, 7);
+  if (p === eu && !A && HEROI.vindo(p.folha)) return;   // as folhas do protagonista ainda estão chegando (menos de um segundo)
   if (p.estado === 'rola' && p.ifr > 0) {
     p.ecos = p.ecos || [];
     if (!p.ecos.length || Math.hypot(p.ecos[p.ecos.length - 1].x - p.x, p.ecos[p.ecos.length - 1].y - p.y) > 26) p.ecos.push({ x: p.x, y: p.y, q, linha: p.caido ? 0 : p.dir });
     if (p.ecos.length > 3) p.ecos.shift();
-    p.ecos.forEach((e2, i) => { const o = quadroComRoupa(p.folha, roupa, F.col[e2.q] ?? 0, e2.linha); g.globalAlpha = 0.18 + i * 0.1; g.drawImage(o.img, o.x, o.y, F.fw, F.fh, Math.round(e2.x) - F.ox, Math.round(e2.y) - F.oy, F.fw, F.fh); });
+    p.ecos.forEach((e2, i) => { const D2 = A && desenhoDe(p, e2.q, e2.linha); if (D2) { g.globalAlpha = 0.18 + i * 0.1; ARTE.desenha(g, D2.A, D2.k, Math.round(e2.x), Math.round(e2.y)); return; } const o = quadroComRoupa(p.folha, roupa, F.col[e2.q] ?? 0, e2.linha); g.globalAlpha = 0.18 + i * 0.1; g.drawImage(o.img, o.x, o.y, F.fw, F.fh, Math.round(e2.x) - F.ox, Math.round(e2.y) - F.oy, F.fw, F.fh); });
     g.globalAlpha = 0.8;
   } else if (p.ecos) p.ecos = null;
   if ((p.estado === 'dano' || p.estado === 'atordoado') && p.acao && p.acao.t < 0.07) g.filter = 'brightness(2.2)';
@@ -4963,9 +4870,9 @@ function desenhaPessoa(p) {
     g.drawImage(img, qx, qy, F.fw, cint, x - F.ox, y - F.oy - 1, F.fw, cint);
   } else g.drawImage(img, qx, qy, F.fw, F.fh, x - F.ox, y - F.oy, F.fw, F.fh);
   const id = p.estado === 'minera' ? 'picareta' : p.corpo && armaId(p.corpo), AI = id && ARMA_IMG[id], naMao = AI && AI.col[q] !== undefined && !p.caido;
-  const mao = A ? ARTE.ancora(A, q, linha).mao : [0, 0];
-  if (naMao) g.drawImage(AI.img, AI.col[q] * AI.fw, linha * AI.fh, AI.fw, AI.fh, x - AI.ox + mao[0], y - AI.oy + afunda + mao[1], AI.fw, AI.fh);
-  if (p.corpo) desenhaExtras(g, p.corpo, q, linha, x, y - respira + afunda, naMao, A);
+  const mao = D ? D.anc.mao : [0, 0];
+  if (naMao) poePeca(g, id, q, linha, x + mao[0], y + afunda + mao[1]);
+  if (p.corpo) desenhaExtras(g, p.corpo, q, linha, x, y - respira + afunda, naMao, A, D && D.anc);
   if (!A && p.cicatriz && !p.caido) riscoNoRosto(p, q, linha, x, y - respira + afunda, F);
   g.globalAlpha = 1; g.filter = 'none';
   if (p.viu > 0) {
@@ -5058,7 +4965,7 @@ function desenha() {
     for (const c of M.coisas) if (c.tipo === 'peca' && !c.chao && !c.oculto && visivel(c) && c.img) sombraLonga(S, c.img, 0, 0, c.img.width, c.img.height, c.x, c.y, c.ox, c.oy, Math.min(1, 220 / Math.max(1, c.oy)));
     for (const p of gente) if (!p.oculto && !p.carregado && visivel(p)) {
       const F = FOLHA[p.folha], q = quadroDe(p), col = F.col[q] ?? 0, linha = p.caido ? 0 : p.dir;
-      const A = arteDe(p), k = A && ARTE.quadro(A, q, linha);
+      const D = desenhoDe(p, q, linha), A = D && D.A, k = D && D.k;
       if (k) { sombraLonga(S, A.img, k[0], k[1], k[2], k[3], p.x, p.y, (A.ox - k[4]) / A.d, (A.oy - k[5]) / A.d, 1, A.d); continue; }
       sombraLonga(S, F.img, col * F.fw, linha * F.fh, F.fw, F.fh, p.x, p.y, F.ox, F.oy);
     }
@@ -5273,11 +5180,12 @@ const icImg = (img, t = 14) => (x, y) => g.drawImage(img, Math.round(x - t / 2),
 let ICJ = null;
 function iconeJoca() {
   if (ICJ) return ICJ;
+  { const cv2 = document.createElement('canvas'); cv2.width = cv2.height = 32; if (rostoDaArte(cv2.getContext('2d'), joca, 32)) return (ICJ = cv2); }
   const F = FOLHA.andarilho, qd0 = quadroComRoupa('andarilho', ROUPA_JOCA, F.col.parado, 0), a = EXTRAS_INFO.ancoras.baixo.parado.cab;
-  ICJ = document.createElement('canvas'); ICJ.width = ICJ.height = 16;
-  const c = ICJ.getContext('2d'); c.imageSmoothingEnabled = false;
+  const cv2 = document.createElement('canvas'); cv2.width = cv2.height = 16; if (!joca.arte) ICJ = cv2;
+  const c = cv2.getContext('2d'); c.imageSmoothingEnabled = false;
   c.drawImage(qd0.img, qd0.x + F.ox + Math.round(a[0]) - 16, qd0.y + F.oy + Math.round(a[1]) - 14, 32, 32, 0, 0, 16, 16);
-  return ICJ;
+  return cv2;
 }
 function hud() {
   const s = Math.max(1, Math.round(2 / TELA.esc));
@@ -5314,7 +5222,7 @@ function hud() {
   // o companheiro: rostinho e uma barra fina
   if (!joca.preso && (joca.vida < 0.97 || luta || joca.caido)) {
     barra(30, y + 5, 80, 8, joca.caido ? 0.02 : joca.vida, joca.caido && Math.floor(G.t * 2) % 2 ? '#6a5a4a' : '#c87a3a');
-    medalha(21, y + 9, 9); g.save(); g.beginPath(); g.arc(21, y + 9, 7, 0, 6.283); g.clip(); g.drawImage(iconeJoca(), 13, y + 1); g.restore();
+    medalha(21, y + 9, 9); g.save(); g.beginPath(); g.arc(21, y + 9, 7, 0, 6.283); g.clip(); g.drawImage(iconeJoca(), 13, y + 1, 16, 16); g.restore();
     taticaHud(joca, y); y += 24;
   }
   const mc = merc();
@@ -5434,5 +5342,5 @@ function laco(agora) {
 novoJogo();
 telaInicio();
 requestAnimationFrame(laco);
-window.__mvp = { QUADROS, CACHE_FOLHA, comecaFala: abreFala, armaNoCorpo, EST, DON, ARTE, OPC, TELA, boato, amanhecer, derruba, levanta, gente, novoContrato, fechaFala, fechaMenu, mudaZoom, passo, patrulhaF, amistoso, protegido, passaTempo, falaCidadao, falaViajante, recebe, dadosSave, confia, confiado, falaFendas, falaJarro, usaNascente, paraBomba, dormePouso, usaCorda, fatorDe, noBranco, naFenda, BRANCO, abasteceLojas, LOJAS, NU_R, ondeCamada, falaCarga, CARGAS, CARGA, compraCarga, falaGuilda, revistaNave, consertaCasco, odete, RACAS, LUAS, brilhoLua, duasCheias, noiteBrava, luar, passoMiragem, tocas, trilhaAte, trilhasDoDia, cenaDeBriga, VIAGEM, viajantes, comecaViagem, fimDaViagem, forcaTormenta, tempestadeDoDia, abrigado, areiaMexe, semeiaAchados, abreAchado, poeAchado, lugarAberto, ACH, abreOrdens, ordensDe, daOrdem, mochilaDoJoca, arrumaJoca, TATICAS, merc, passoAmigo, pesoAlvo, armaPraTatica, deixaCarcaca, idadeC, cheira, carcacaPerto, FERA, agoraDia, assalta, passoCao, estadoCao, caoRitmo, estica, MURALHA, MW, MH, NU, clima, trocasDaRoupa, folhaComRoupa, BAR, CASAS, casaEm, ondeNoMapa, entraCasa, saiCasa, dentroTunel, aprende, comecaAbertura, ABERTURA, MIGRA: SAVE.MIGRA, FERAS, CAO, ferasBravas, voltamFeras, aplicaSave, acendeFogueira, passoFogueiras, cen, cidadaos, falaCidadao, boato, eu, G, M, bandidos, zuleica, celeste, armeiro, guardas, cam, LUGAR, SAVE, dadosSave, passaTempo, usaItem, abreLoja, abrePausa, pertoDe, escuridao,
+window.__mvp = { QUADROS, comecaFala: abreFala, armaNoCorpo, EST, DON, ARTE, HEROI, NITIDA, OPC, TELA, boato, amanhecer, derruba, levanta, gente, novoContrato, fechaFala, fechaMenu, mudaZoom, passo, patrulhaF, amistoso, protegido, passaTempo, falaCidadao, falaViajante, recebe, dadosSave, confia, confiado, falaFendas, falaJarro, usaNascente, paraBomba, dormePouso, usaCorda, fatorDe, noBranco, naFenda, BRANCO, abasteceLojas, LOJAS, vesteEu, desenhoDe, falaCarga, CARGAS, CARGA, compraCarga, falaGuilda, revistaNave, consertaCasco, odete, RACAS, LUAS, brilhoLua, duasCheias, noiteBrava, luar, passoMiragem, tocas, trilhaAte, trilhasDoDia, cenaDeBriga, VIAGEM, viajantes, comecaViagem, fimDaViagem, forcaTormenta, tempestadeDoDia, abrigado, areiaMexe, semeiaAchados, abreAchado, poeAchado, lugarAberto, ACH, abreOrdens, ordensDe, daOrdem, mochilaDoJoca, arrumaJoca, TATICAS, merc, passoAmigo, pesoAlvo, armaPraTatica, deixaCarcaca, idadeC, cheira, carcacaPerto, FERA, agoraDia, assalta, passoCao, estadoCao, caoRitmo, estica, MURALHA, MW, MH, clima, trocasDaRoupa, BAR, CASAS, casaEm, ondeNoMapa, entraCasa, saiCasa, dentroTunel, aprende, comecaAbertura, ABERTURA, MIGRA: SAVE.MIGRA, FERAS, CAO, ferasBravas, voltamFeras, aplicaSave, acendeFogueira, passoFogueiras, cen, cidadaos, falaCidadao, boato, eu, G, M, bandidos, zuleica, celeste, armeiro, guardas, cam, LUGAR, SAVE, dadosSave, passaTempo, usaItem, abreLoja, abrePausa, pertoDe, escuridao,
   comecaEvento, amanhecer, OPC, TELA, mudaZoom, PN, abrePainel: aba => abrePainel(ctxPainel, aba), ITENS, guarda, tem, conta, novoItem, quadroDe, comecaGolpe, sorteia, nomeIt, novaLendaria, guardaIt, EXTRA, PASSADA, PASSO_Q, MINERIO, oficina, joca, mudaFama, fama, machuca, guardas, abreLoja, renovaMural, textoContrato, CALANGOS, estadoMusica, QUADRO, TUNEL, temCasa, bancada, armasGastas, gastaFio, trocaArma, revistaCobrador, cidadao, derruba };

@@ -3,7 +3,10 @@
 // não existe nela, como um golpe de quem só conversa), quem chama desenha a folha comum da raça.
 const PASTA = 'arte/gente/', V = '?v=55', MAX = 16, ESPERA = 20;   // quantas folhas guardar, e segundos sem ver antes de soltar
 export const COM_ARTE = new Set(['anselmo', 'bento', 'celeste', 'cobrador', 'dimas', 'iris', 'ishka', 'joana', 'joca', 'kesh', 'lauro', 'lua',
-  'mirela', 'odete', 'osha', 'ruco', 'rukh', 'sira', 'tesh', 'tobias', 'tonha', 'vela', 'zuleica']);
+  'mirela', 'odete', 'osha', 'ruco', 'rukh', 'sira', 'tesh', 'tobias', 'tonha', 'vela', 'zuleica',
+  'sesh', 'varo', 'nila', 'oru', 'nair', 'onofre', 'ruk', 'dalva', 'jari', 'ubaldo', 'cidalia', 'quirino', 'poupado',
+  'ravi', 'brita', 'pequi', 'guarda_ferrugem', 'guarda_pf', 'escolta', 'corrente_a', 'corrente_b', 'raspador', 'bandido1', 'bandido2', 'bandido3', 'dente', 'brasa', 'capataz',
+  'cao_velho', 'mao_torta', 'viuva', 'ilario', 'ze_faisca', 'ticao', 'riscado', 'ferreiro', 'tecela', 'benzedeira', 'aguadeiro', 'oleiro', 'cantora', 'catador', 'anciao', 'ferido', 'fagulha', 'borralho', 'cinza', 'carvao', 'rato', 'selvagem', 'mascate', 'peregrino', 'mestre_caravana', 'carregador', 'carregadora', 'caravaneiro']);
 const FOLHAS = new Map();   // nome -> { pronta, img, info..., vista }
 export const estado = () => [...FOLHAS].map(([n, a]) => [n, !!a.pronta]);
 

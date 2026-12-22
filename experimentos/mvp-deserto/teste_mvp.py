@@ -96,27 +96,26 @@ with sync_playwright() as p:
     ok(e("__mvp.G.modo") == 'jogo' and e("__mvp.eu.raca") == 'humano', 'Esc pula a abertura e o jogo de humano começa')
     ok(e("!__mvp.eu.corpo.eq.mochila && !__mvp.eu.corpo.eq.tronco && !__mvp.eu.corpo.eq.pes && __mvp.eu.corpo.eq.pernas && __mvp.eu.corpo.eq.pernas.id") == 'tanga', 'começa como saiu da prisão: trapo nas pernas, descalço, sem camisa e sem mochila')
     pg.screenshot(path=os.path.join(FOTOS, 'preso.png'))
-    # ---------- o boneco em camadas: só aparece o que está vestido ----------
-    tem_nu = e("!!__mvp.NU[__mvp.eu.folha]")
-    if tem_nu: ok(e("__mvp.trocasDaRoupa(__mvp.eu.corpo,true)._eu") == 'base,trapo', 'o prisioneiro é desenhado só com o corpo e o trapo (sem mochila nem botas)')
-    def opaco(cam, li=0):   # quantos pixels a camada tem no quadro parado
-        return e(f"(()=>{{const N=__mvp.NU[__mvp.eu.folha]; const r=N.info.camadas['{cam}']||{{}}; const k=Object.keys(r).find(k=>k.startsWith('{li},')); return k?r[k][2]*r[k][3]:0}})()")
-    if tem_nu: ok(opaco('base') > 0 and opaco('trapo') > 0 and opaco('mochila') > 0 and opaco('botas') > 0, 'o atlas tem o corpo, o trapo, as botas e a mochila')
-    e("(()=>{const c=__mvp.eu.corpo; c.eq.pes=__mvp.novoItem('botas'); c.eq.tronco=__mvp.novoItem('bata'); c.eq.mochila=__mvp.novoItem('bolsos'); })()")
-    if tem_nu: ok(e("__mvp.trocasDaRoupa(__mvp.eu.corpo,true)._eu") == 'base,trapo,botas,camisa,mochila', 'vestido, entram as botas, a camisa e a mochila')
-    # v52: cada roupa com a forma dela (o atlas das roupas chega depois do resto)
-    for _ in range(40):
-        if e("!!__mvp.NU_R[__mvp.eu.folha]"): break
-        esp(250)
+    # ---------- o boneco em camadas (heroi.js): só aparece o que está vestido ----------
+    def veste(pecas):   # veste e espera as folhas dessas peças chegarem; devolve as camadas que estão no corpo
+        e("(p=>{const q=__mvp.eu.corpo.eq; for (const s in p) q[s]=p[s]?__mvp.novoItem(p[s]):null; q.pernas=q.pernas||__mvp.novoItem('tanga')})(%s)" % json.dumps(pecas))
+        antes = None
+        for _ in range(60):
+            esp(100); u = e("(()=>{const u=__mvp.vesteEu(); return u&&{c:u.camadas, prontas:u.camadas.every(k=>__mvp.HEROI.estado().camadas.includes(u.raca+'_'+k))}})()")
+            if u and u['prontas'] and u['c'] == antes: break
+            antes = u and u['c']
+        return antes or []
+    # um chapéu esconde o cabelo alto (camada 'topo'); sem chapéu, ele aparece
+    ok(veste({}) == ['base', 'topo', 'trapo'], 'o prisioneiro é desenhado só com o corpo e o trapo (sem mochila nem botas)')
+    ok(veste({'cabeca': 'chapeu'}) == ['base', 'trapo'], 'de chapéu, o cabelo alto não fura a copa')
+    ok(veste({'cabeca': None, 'pes': 'botas', 'tronco': 'bata', 'mochila': 'bolsos'}) == ['base', 'topo', 'trapo', 'botas', 'camisa', 'mochila'], 'vestido, entram as botas, a camisa e a mochila')
     formas = {'colete': 'colete', 'brigantina': 'colete', 'jaqueta': 'jaqueta', 'placas': 'placas', 'tunica': 'tunica', 'sobretudo': 'sobretudo'}
-    erradas = [i for i, f in formas.items() if not e(f"(()=>{{const c=__mvp.eu.corpo; c.eq.tronco=__mvp.novoItem('{i}'); const t=__mvp.trocasDaRoupa(c,true)._eu.split(','); const [A,cn]=__mvp.ondeCamada(__mvp.eu.folha,'{f}'); return t.includes('{f}') && cn==='{f}' && Object.keys(A.info.camadas['{f}']).length>300}})()")]
+    erradas = [i for i, f in formas.items() if f not in veste({'tronco': i})]
     ok(not erradas, f'cada roupa de tronco tem a forma dela: colete, jaqueta, peitoral, túnica, sobretudo ({erradas})')
-    e("__mvp.eu.corpo.eq.tronco=__mvp.novoItem('jaqueta'); __mvp.eu.corpo.eq.pernas=__mvp.novoItem('grevas')")
-    ok(e("__mvp.trocasDaRoupa(__mvp.eu.corpo,true)._eu").split(',')[1:3] == ['calca', 'grevas'], 'as caneleiras de ferro vão por cima da calça')
+    ok('calca' in veste({'tronco': 'jaqueta', 'pernas': 'grevas'}) and e("__mvp.vesteEu().camadas.indexOf('grevas')") > e("__mvp.vesteEu().camadas.indexOf('calca')"), 'as caneleiras de ferro vão por cima da calça')
     e("__mvp.eu.corpo.eq.pernas=__mvp.novoItem('tanga')")
     esp(300); pg.screenshot(path=os.path.join(FOTOS, 'vestido.png'))
-    e("__mvp.eu.corpo.eq.pes=__mvp.novoItem('sandalias')"); esp(200)
-    if tem_nu: ok(e("__mvp.trocasDaRoupa(__mvp.eu.corpo,true)._eu").split(',')[2] == 'sandalia', 'sandália é desenhada como sandália, não como bota')
+    ok('sandalia' in veste({'pes': 'sandalias'}), 'sandália é desenhada como sandália, não como bota')
     e("(()=>{const c=__mvp.eu.corpo; c.eq.pes=null; c.eq.tronco=null; c.eq.mochila=null})()"); esp(200)
     # ---------- clima: sol, frio e areia quente ----------
     e("__mvp.G.min = 12*60"); esp(200)
