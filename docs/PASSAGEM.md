@@ -4,11 +4,10 @@ Leia isto e o `CLAUDE.md` antes de tudo. O trabalho atual é todo no **mini jogo
 publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site sai do branch `main`).
 
 ## Onde paramos (fim do chat de 21/12/2026)
-- **Personagens únicos (em andamento, fora do jogo ainda):** o Caio pediu que cada personagem seja único e com bem mais
-  pixels. Amostra com Bento, Celeste, Joca e Kesh em `experimentos/sprite-detalhado/gente.py` (o dobro da resolução,
-  `D = 2`; folha recortada com `quadros`; `python3 gente.py bento`). Fotos em `docs/design/amostras/`. **Aprovado.** Outros 11
-  em `gente2.py` (`python3 gente2.py lista`) e mais 8 em `gente3.py` (Tesh, Osha, Rukh, Sira, Joana, Tobias, Lua, Odete). As folhas prontas ficam em `mvp-deserto/arte/gente/`. Falta desenhar os outros
-  (Sesh, Varo, Ravi, Brita, Pequi, guardas, bandidos, chefes, mercenários, passantes) e ligar no jogo.
+- **Personagens únicos (22/12/2026): todos modelados e ligados no jogo; ainda não publicados.** Cada pessoa tem o desenho dela
+  (`gente.py` a `gente6.py`) e os três protagonistas são montados em camadas com mais detalhe (`heroi.py`). Como funciona e como
+  fazer um novo: linha do `experimentos/` no `CLAUDE.md`. Se faltar alguma folha em `arte/gente/` ou `arte/heroi/`, é só rodar o
+  script com o nome; `python3 teste_gente.py 8000 arquivos` diz o que falta. Sem a folha, o jogo usa o desenho antigo da raça.
 - **Sal Branco (v53): publicado em 21/12/2026, com o sim do Caio.** Plano em
   `docs/design/2026-12-21-sal-branco.md`, teste em `teste_sal.py`.
 - **Regra nova do Caio:** o jogo é sandbox; missões só sutis, nunca definindo o jogo.
@@ -294,4 +293,4 @@ Dicas: o teste do fogo da Brasa Viva às vezes falha por tempo; rode de novo ant
 - Aprovado pelo Caio e construído: `donos.js`, `montaDonos` em `mundo.js`, teste em `teste_mundo.py`. Plano em `docs/design/2026-12-22-mundo-que-muda.md`.
 - **Ainda não publicado** (o site está na v54): junto vão as correções da análise cega. Precisa do sim dele.
 - Próximo: plano do mapa maior, já com dono por região.
-- 23 folhas de personagens prontas em `arte/gente/`; faltam uns 22 para modelar e todos para pôr no jogo.
+- Junto vão os personagens próprios (veja no começo deste arquivo).

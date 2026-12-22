@@ -930,6 +930,8 @@ def main():
     with open(saida + '.json', 'w') as f:
         json.dump({'quadro': [F.FW, F.FH], 'pes': [F.OX, F.OY], 'dens': D, 'colunas': cols, 'linhas': [d[0] for d in F.DIRS], 'quadros': pos, 'ancoras': anc}, f)
     print('salvo:', saida, atlas.shape)
+    from repartir import reparte
+    reparte(saida)       # quem luta: um pedaço por tipo de movimento
 
 
 if __name__ == '__main__':
