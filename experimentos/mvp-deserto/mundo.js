@@ -1297,9 +1297,9 @@ function emVolta(p, coisas) {
   }
   return v.l;
 }
-export function empurra(p, coisas, gente, R = 16) {
+export function empurra(p, coisas, gente, R = 16) {   // a Mãe-dos-Cânions passa por cima do próprio ninho
   for (const c of emVolta(p, coisas)) {
-    if (c.chao || c.tipo !== 'peca' || Math.abs(c.x - p.x) > 320 || Math.abs(c.y - p.y) > 220) continue;
+    if (c.chao || c.tipo !== 'peca' || c.nome === 'ninho' && p.fera === 'mae' || Math.abs(c.x - p.x) > 320 || Math.abs(c.y - p.y) > 220) continue;
     if (c.caixas) {
       for (const [bx, by, bw, bh] of c.caixas) {
         const x0 = c.x + bx - R, x1 = c.x + bx + bw + R, y0 = c.y + by - R * 0.6, y1 = c.y + by + bh + R * 0.6;
