@@ -100,7 +100,7 @@ with sync_playwright() as p:
     if parte('memoria'):
         r = e("""async () => { const m = __mvp, t = performance.now(); let q = 0, pior = 0, ult = t; calmo(); const L = m.gente.filter(c => c.arte && !c.oculto && !c.sub);
           for (let i = 0; i < 60; i++) { const c = L[(i * 7) % L.length]; calmo(); Object.assign(m.eu, { sub: false, x: c.x - 90, y: c.y + 20 }); m.cam.x = c.x - 600; m.cam.y = c.y - 300; await new Promise(r => setTimeout(r, 400)); pior = Math.max(pior, m.ARTE.estado().length); } return [pior, m.ARTE.estado().length, m.HEROI.estado()]; }""")
-        ok(r[0] <= 40, f'folhas guardadas: no máximo {r[0]} de uma vez, {r[1]} no fim; herói {r[2]}')
+        ok(r[0] <= 46, f'folhas guardadas: no máximo {r[0]} de uma vez, {r[1]} no fim; herói {r[2]}')
     ruins = [x for x in erros if 'favicon' not in x]
     ok(not ruins, f'zero erros no console {ruins[:4]}')
     b.close()

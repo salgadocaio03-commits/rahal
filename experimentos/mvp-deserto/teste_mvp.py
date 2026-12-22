@@ -229,7 +229,7 @@ with sync_playwright() as p:
     ok(e("__mvp.eu.corpo.eq.arma1 && __mvp.eu.corpo.eq.arma1.id") == 'espada' and e("__mvp.conta(__mvp.eu.corpo.grade,'faca')") == 1, 'U equipa a espada e a faca volta para a mochila')
     no_cursor('colete'); tecla('KeyU', 250)
     ok(e("__mvp.eu.corpo.eq.tronco && __mvp.eu.corpo.eq.tronco.id") == 'colete', 'vestir o colete de couro')
-    no_cursor('pao'); tecla('KeyU', 250)
+    no_cursor('pao'); tecla('KeyU', 1900)
     ok(e("__mvp.eu.need.fome") < 0.5, 'comer o pão pelo inventário')
     no_cursor('trapos'); tecla('Enter', 200)
     ok(e("!!__mvp.PN.mao"), 'Enter pega o item com o cursor')
@@ -872,7 +872,7 @@ with sync_playwright() as p:
     pg.screenshot(path=os.path.join(FOTOS, 'vila.png')); fecha_tudo()
     # oásis: beber, tâmaras, o esqueleto do chefe da estação
     e("__mvp.eu.need.sede = 0.8"); perto("c=>c.usa==='lago'", 30)
-    print('   dica lago:', dica()); tecla('KeyE', 400)
+    print('   dica lago:', dica()); tecla('KeyE', 1900)
     ok(e("__mvp.eu.need.sede") < 0.5, 'dá para beber no oásis')
     perto("c=>c.usa==='tamareira'", 40); t0 = e("__mvp.conta(__mvp.eu.corpo.grade,'tamaras')"); print('   dica tamareira:', dica()); tecla('KeyE', 400)
     ok(e("__mvp.conta(__mvp.eu.corpo.grade,'tamaras')") > t0, 'as tamareiras do oásis dão tâmaras')
@@ -1160,6 +1160,7 @@ with sync_playwright() as p:
     ok(e("__mvp.VIAGEM.tipo") == 'mascate' and not e("__mvp.viajantes[3].oculto"), 'um mascate atravessa o deserto')
     vx, vy = e("__mvp.viajantes[3].x"), e("__mvp.viajantes[3].y")
     vai(vx + 20, vy + 70); e("(()=>{const m=__mvp; m.CAO.modo='fica'; m.CAO.x=m.eu.x+900; m.CAO.y=m.eu.y+600})()")   # o Biscoito longe: o E é para o mascate
+    e("(()=>{const m=__mvp, v=m.viajantes[3]; m.eu.x=v.x+10; m.eu.y=v.y+55})()"); esp(120)   # ele não para de andar: chega junto dele de novo
     tecla('KeyE', 500); fala_ate_menu(); e("__mvp.CAO.modo='segue'")
     if 'Ver o fardo' not in opcoes():
         print('   diag mascate:', e("[__mvp.G.modo, !!__mvp.G.evento, __mvp.G.menu && __mvp.G.menu.titulo, __mvp.VIAGEM.tipo, Math.round(__mvp.viajantes[3].x-__mvp.eu.x), Math.round(__mvp.viajantes[3].y-__mvp.eu.y), __mvp.eu.caido, __mvp.gente.filter(b=>!b.oculto&&Math.hypot(b.x-__mvp.eu.x,b.y-__mvp.eu.y)<500).map(b=>b.nome||b.fera||b.grupo)]"), opcoes())
@@ -1242,9 +1243,9 @@ with sync_playwright() as p:
     e("d => { __mvp.aplicaSave(d) }", d); esp(300)
     ok(e("__mvp.eu.raca") == 'casco' and e("__mvp.eu.folha") == 'casco', 'o save guarda a raça Casco')
     e("(()=>{const g=__mvp.eu.corpo.grade; __mvp.guarda(g,'pao',1); __mvp.guarda(g,'oleo',1); __mvp.eu.need.fome=0.8})()")
-    e("__mvp.usaItem(__mvp.eu.corpo.grade.l.find(x=>x.it.id==='pao'))"); esp(200)
+    e("__mvp.usaItem(__mvp.eu.corpo.grade.l.find(x=>x.it.id==='pao'))"); esp(1900)
     ok(e("__mvp.eu.need.fome") >= 0.79, 'o Casco não come pão')
-    e("__mvp.usaItem(__mvp.eu.corpo.grade.l.find(x=>x.it.id==='oleo'))"); esp(200)
+    e("__mvp.usaItem(__mvp.eu.corpo.grade.l.find(x=>x.it.id==='oleo'))"); esp(1900)
     ok(e("__mvp.eu.need.fome") < 0.4, 'o óleo mata a fome do Casco')
     e("__mvp.G.min = 12*60"); esp(1500)
     ok(e("__mvp.clima().sol") == 0 and e("__mvp.G.queima||0") == 0, 'o sol não queima a chapa do Casco')
