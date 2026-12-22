@@ -792,6 +792,35 @@ def vidro_raio(raiz):   # a raiz de vidro que o raio deixa na areia
     fc.rocha('areia', 6, (0, 0, 2.4), 'raio_e', raiz, (1.3, 1, 0.55), 1.4, 6)
 
 
+@item('madreperola')
+def madreperola(raiz):
+    bola('casco', 1, (0, 0, 3), 'areia_t' if 'areia_t' in fs.COR else 'osso', raiz, (12, 10.5, 4))
+    bola('dentro', 1, (0, -0.6, 5), 'raio_c', raiz, (10.4, 8.8, 3))
+    for k, (x, y, a, b, c) in enumerate([(-3, 2, 5, 2, 'salrosa_c'), (3, -1, 5.4, 1.7, 'raio'), (-1, -5, 4.6, 1.5, 'salrosa'), (5, 4, 3, 1.4, 'ovo_p')]):
+        bola('ir%d' % k, 1, (x, y, 7.4), c, raiz, (a, b, 0.7), rot=(0, 0, r(-22)))
+    bola('perola', 2.5, (-4.4, -2.4, 8.4), 'pluma_c', raiz)
+
+
+@item('madeira')
+def madeira_verde(raiz):
+    for k, (x, z, g) in enumerate([(-4.6, 3, 2), (4.6, 3, -2), (0, 8, 5)]):
+        caixa('t%d' % k, (8.4, 50, 4.6), (x, 0, z), 'madeira' if k != 1 else 'madeira_escura', raiz, 0.7, rot=(0, 0, r(g)))
+        for j in range(3):
+            caixa('v%d%d' % (k, j), (0.7, 40 - j * 7, 0.3), (x - 2.4 + j * 2.4, 1 - j, z + 2.4), 'madeira_escura' if k != 1 else 'madeira', raiz, 0.1, rot=(0, 0, r(g)))
+    for k, (x, y) in enumerate([(3, 22), (6, 19), (-1, 24)]):
+        bola('f%d' % k, 1, (x, y, 11), 'folha_clara' if k % 2 else 'folha', raiz, (2, 4.6, 0.8), rot=(0, 0, r(-30 + k * 35)))
+
+
+@item('remedio')
+def casca_amarga(raiz):
+    for k, (x, y, g) in enumerate([(-4, 0, 14), (3.4, 1, -10), (0, -2, 34)]):
+        tubo('c%d' % k, 3, 2.7, 20, (x, y, 3 + k * 2), 'madeira_escura' if k % 2 else 'madeira', raiz, rot=(r(90), 0, r(g)), lados=12)
+        tubo('o%d' % k, 1.7, 1.7, 20.6, (x, y, 3 + k * 2), 'ovo_p', raiz, rot=(r(90), 0, r(g)), lados=10)
+    anel('fio', 6.4, 0.9, (0, -1, 4.6), 'palha', raiz, rot=(r(90), 0, r(6)))
+    for k, (x, y, g) in enumerate([(7, 7, -40), (-7, 8, 40), (9, 3, -70)]):
+        bola('f%d' % k, 1, (x, y, 6), 'folha_clara' if k % 2 else 'folha', raiz, (2, 4.8, 0.8), rot=(0, 0, r(g)))
+
+
 @item('ferroCeu')
 def ferro_ceu(raiz):
     fc.rocha('m', 10, (0, 0, 7), 'ceu', raiz, (1.2, 1, 0.9), 2.2, 9)

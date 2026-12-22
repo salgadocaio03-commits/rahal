@@ -1,5 +1,5 @@
 """O mapa maior (v56): estradas livres, lugares, gente nova, Cânions, pedágio, bichos novos e save antigo.
-Uso: python3 teste_mapa.py [porta] [estradas|gente|canions|bandos|encarar|viagem|abrigo|feras|save]  (sem a parte, roda todas). Fotos em fotos/mapa_*.png."""
+Uso: python3 teste_mapa.py [porta] [estradas|gente|canions|bandos|encarar|viagem|abrigo|riquezas|feras|save]  (sem a parte, roda todas). Fotos em fotos/mapa_*.png."""
 import sys
 from playwright.sync_api import sync_playwright
 PORTA = sys.argv[1] if len(sys.argv) > 1 else '8000'; PARTE = sys.argv[2] if len(sys.argv) > 2 else ''
@@ -93,6 +93,27 @@ with sync_playwright() as p:
           return out; }"""); ok(all(v is True for v in r.values()), f'o cenário novo abriga da tempestade {r}')
         r = e("""() => { const m = __mvp; ir(57000, 21000); m.G.achados.length = 0; for (let i = 0; i < 12; i++) { m.G.dia++; m.repoeAchados(); } const d = m.G.achados.map(a => Math.hypot(a.x - m.eu.x, a.y - m.eu.y)); return [d.length, d.filter(q => q < 6600).length, Math.round(Math.min(...d))]; }""")
         ok(r[1] >= 4 and r[2] > 900, f'os achados aparecem no caminho de quem viaja, nunca à vista {r}')
+    if tem('riquezas'):
+        for q, dica in (('madeira', 'Cortar madeira'), ('remedio', 'Tirar casca'), ('madreperola', 'Procurar no coral')):
+            r = e("""async q => { const m = __mvp, l = m.M.terras.todas.filter(c => c.oque === q), g = m.eu.corpo.grade; let n = 0; window.ALVO = []; m.eu.furtivo = 999; g.l.length = 0; m.guardaIt(g, m.novoItem('faca'));
+              for (const c of l.slice(0, 14)) { ir(c.x + 6, c.y + 62); m.eu.ang = 0; m.eu.dir = 4; m.eu.fol = 1; await new Promise(r => setTimeout(r, 260)); const d = m.G.dica || m.G.perto; if (!m.interativos) return 'sem interativos'; const alvo = m.interativos().find(k => k === c); if (!alvo) continue; ALVO.push(c); m.usa(c); n++; }
+              return [l.length, n, m.conta(g, q) + m.G.noChao.filter(c => c.id === q).length, ALVO.length && !m.interativos().includes(ALVO[ALVO.length - 1])]; }""", q); ok(r[0] > 40 and r[1] >= 8 and r[2] >= 2 and r[3], f'{q}: dá para colher, e a mesma planta não dá duas vezes no dia {r}')
+        r = e("""() => { const m = __mvp, c = ALVO[ALVO.length - 1], out = [m.interativos().includes(c)]; const d = JSON.parse(JSON.stringify(m.dadosSave())); m.aplicaSave(d); out.push(Object.keys(m.G.colheu).length > 0); m.G.dia += 5; ir(c.x + 6, c.y + 62); out.push(m.interativos().includes(c)); return out; }""")
+        pg.wait_for_timeout(300); r[2] = e("__mvp.interativos().includes(ALVO[ALVO.length - 1])"); ok(r == [False, True, True], f'o que foi colhido fica no save e volta depois de uns dias {r}')
+        r = e("""() => { const m = __mvp, g = m.eu.corpo.grade; g.l.length = 0; m.guarda(g, 'remedio', 2); m.eu.vida = .5; m.eu.sangra = .2; m.eu.ferida.pernas = .6; m.usaItem(g.l[0]); const a = [m.eu.vida, m.eu.sangra, m.eu.ferida.pernas, m.conta(g, 'remedio')]; m.eu.vida = 1; m.eu.sangra = 0; m.eu.ferida = { cabeca: 0, tronco: 0, pernas: 0 }; m.usaItem(g.l[0]); return [...a, m.conta(g, 'remedio')]; }""")
+        ok(r[0] > .68 and r[1] == 0 and r[2] < .3 and r[3] == 1 and r[4] == 1, f'a casca-amarga cura, e não se gasta à toa {r}')
+        def bento():
+            e("() => { const m = __mvp, c = m.cidadao('bento'); m.G.min = 660; ir(c.x, c.y + 60); m.falaCidadao(c); }"); return ate_op()
+        def ate_op():
+            for _ in range(10):
+                if e('!!__mvp.G.menu'): break
+                pg.keyboard.press('e'); pg.wait_for_timeout(200)
+            return e('__mvp.G.menu ? __mvp.G.menu.opcoes.map(o => o.txt) : []')
+        def escolhe(t): e("t => { const o = __mvp.G.menu.opcoes.find(o => o.txt.startsWith(t)); __mvp.fechaMenu(); o.f(); }", t); pg.wait_for_timeout(250); return ate_op()
+        a = bento(); e("() => { const m = __mvp; m.guarda(m.eu.corpo.grade, 'ferroCeu', 3); m.eu.corpo.cunhas = 100; }"); b2 = bento(); c = escolhe('Mostrar o ferro'); escolhe('Um sabre'); d = e("[__mvp.conta(__mvp.eu.corpo.grade, 'ferroCeu'), __mvp.eu.corpo.cunhas, __mvp.G.lendas.obra && __mvp.G.lendas.obra.k]")
+        ok(not any('céu' in x for x in a) and any('céu' in x for x in b2) and len(c) == 4 and d == [0, 10, 'meiaNoite'], f'o Bento só fala do ferro do céu para quem tem um {c} {d}')
+        f = bento(); e("() => { const m = __mvp; m.aplicaSave(JSON.parse(JSON.stringify(m.dadosSave()))); m.G.dia += 2; }"); h = bento(); escolhe('Buscar'); r = e("() => { const m = __mvp, l = [...m.eu.corpo.grade.l.map(x => x.it), m.eu.corpo.eq.arma1, m.eu.corpo.eq.arma2].filter(x => x && x.lend === 'meiaNoite'); return [l.length, l[0] && m.nomeIt(l[0]), m.G.lendas.meiaNoite, !m.G.lendas.obra]; }")
+        ok('Perguntar da arma preta' in f and 'Buscar a arma preta' in h and r == [1, 'Meia-Noite', 1, True], f'dois dias depois a arma está pronta, uma só de cada {r}')
     if tem('feras'):
         r = e("""async () => { const m = __mvp, out = {}, F = {}; for (const f of m.FERAS) if (!F[f.fera]) F[f.fera] = f;
           for (const n in F) { if (!m.ARTE.BICHOS[n]) continue; const f = F[n]; ir(f.x, f.y + 260); m.eu.furtivo = 999; for (let i = 0; i < 30 && !m.ARTE.estado().some(([a, p]) => a === n && p); i++) await new Promise(r => setTimeout(r, 100)); out[n] = m.ARTE.estado().some(([a, p]) => a === n && p); } return out; }""")

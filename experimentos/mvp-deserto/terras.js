@@ -172,8 +172,8 @@ export function montaTerras({ cen, IMG, MONTES, veios, MINERIO, W0, H0, noBranco
   solta(cinzas, [['arvore_queimada', 5, 260], ['escoria', 4, 260], ['ferro_velho', 0.8, 700], ['ferro_velho2', 0.6, 800], ['casa_queimada', 0.5, 1100], ['chamine', 0.3, 900], ['pedra_pequena', 2, 160], ['ossos_bicho', 0.6, 300, chao]], 520);
   solta(canions, [['pedra_rubra', 5, 240], ['agulha', 1.4, 420], ['cacto', 4, 200], ['arbusto', 3, 160, galho], ['arco_pedra', 0.25, 1300], ['ossos_bicho', 0.6, 300, chao]], 380);
   solta(tempestade, [['pedra_vento', 5, 300], ['vidro_raio', 2, 340], ['para_raio', 0.6, 900], ['pedra_pequena', 2, 160], ['maquina_parada', 0.25, 1500]], 380);
-  solta(baia, [['coral', 5, 240], ['barco', 1.4, 620], ['ancora', 0.7, 500], ['mastro', 0.7, 500], ['cais', 0.4, 1100], ['sal', 2, 200, chao], ['arbusto', 2, 180, galho], ['ossos_bicho', 1, 300, chao]], 480);
-  solta(verde, [['arvore', 5, 250], ['arvore2', 5, 210], ['capim_alto', 9, 110], ['moita', 6, 120], ['coluna_hera', 0.8, 420], ['predio_engolido', 0.3, 1400]], 900);
+  solta(baia, [['coral', 5, 240, { usa: 'colhe', oque: 'madreperola', alcance: 115 }], ['barco', 1.4, 620], ['ancora', 0.7, 500], ['mastro', 0.7, 500], ['cais', 0.4, 1100], ['sal', 2, 200, chao], ['arbusto', 2, 180, galho], ['ossos_bicho', 1, 300, chao]], 480);
+  solta(verde, [['arvore', 5, 250], ['arvore2', 5, 210, { usa: 'colhe', oque: 'madeira', alcance: 100 }], ['capim_alto', 9, 110], ['moita', 6, 120, { usa: 'colhe', oque: 'remedio', alcance: 95 }], ['coluna_hera', 0.8, 420], ['predio_engolido', 0.3, 1400]], 900);
   solta(dunas, [['pedra_pequena', 2, 300], ['ossos_bicho', 2, 400, chao], ['arbusto', 1, 300, galho], ['pedra_vento', 0.7, 700]], 130);
   solta({ x: 48500, y: 10200, rx: 7000, ry: 7600 }, [['pilar_sal', 3, 300], ['pilar_sal2', 3, 300], ['monte_sal', 4, 260], ['sal', 3, 200, chao]], 260);
   // o deserto aberto entre uma região e outra
