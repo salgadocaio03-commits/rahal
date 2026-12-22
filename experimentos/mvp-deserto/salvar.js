@@ -1,7 +1,7 @@
 // Rahal, mini teste: saves com número de versão desde o primeiro dia, 3 espaços, exportar e importar como texto.
 // Quando o formato mudar, suba SAVE_V e escreva em MIGRA[v] a conversão da versão v para a v+1.
-import { esticaVelha as estica, migraV46, MUDOU, GW, GH, CEL } from './mundo.js?v=54';
-export const SAVE_V = 10;
+import { esticaVelha as estica, migraV46, MUDOU, GW, GH, CEL } from './mundo.js?v=55';
+export const SAVE_V = 11;
 // v1 -> v2: a mochila virou grade (estilo Kenshi) com equipamento; a faca vai para a mão e o resto para a grade
 const TAM = { cantil: [1, 2], pao: [1, 1], carne: [1, 1], tamaras: [1, 1], trapos: [1, 1], lampiao: [1, 2], ferramentas: [2, 2], engrenagem: [1, 1] };
 export const MIGRA = {
@@ -66,6 +66,13 @@ export const MIGRA = {
   8: d => { d.mercado = d.mercado || {}; d.fendas = d.fendas || { conf: 0 }; d.v = 9; return d; },
   // v9 -> v10 (v54, as Estradas): três grupos novos na fama; a dos Filhos do Sal continua sendo a confiança das Fendas
   9: d => { d.rep = { guilda: 0, peregrinos: 0, ...(d.rep || {}) }; d.v = 10; return d; },
+  // v10 -> v11 (v55, o mundo que muda): cada lugar tem um dono. Quem já tinha derrubado o Brasa começa com o acampamento vazio
+  10: d => {
+    const q = d.q || {}, dia = d.dia || 1, caiu = q.chefe >= 2 || !!((d.bandidos || [])[3] || {}).caido, l = (dono, forca = 0.6, prox = 0) => ({ dono, forca, desde: dia, prox });
+    d.donos = { l: { acampamento: caiu ? l('vazio', 0, dia + 3) : l('brasa', 0.7), encruzilhada: l('vazio', 0, dia + 5), tuneis: q.capataz ? l('vazio', 0, dia + 5) : l('correntes', 0.8), raspagem: (d.fendas || {}).canta ? l('fendas') : l('correntes') },
+      brasaCaiu: caiu ? Math.max(1, dia - 1) : 0, nome: 0, novas: [], fugidos: [], volta: null, cumpriu: 0 };
+    d.v = 11; return d;
+  },
 };
 const CHAVE = n => 'rahal-mvp-espaco' + n;
 

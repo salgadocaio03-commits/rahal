@@ -677,9 +677,45 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   for (const S of SALINAS.slice(1)) for (let k = 0; k < 12; k++) { const a = sorte() * 6.28, d = 80 + sorte() * S.rx * 0.6; poe('sal', S.x + Math.cos(a) * d, S.y + Math.sin(a) * d * 0.5, { chao: true }); }
   const branco = montaBranco(coisas, poe, veios);   // v53
   montaEstradas(coisas, poe);   // v54
+  const donos = montaDonos(coisas, poe);   // v55
   const chao = criaChao(coisas.filter(c => c.nome === 'sal'), AREIA, SAL);
   const mapa = chao.mapa, mapaSub = chao.mapaSub;
-  return { coisas, MONTES, lampioes: coisas.filter(c => c.nome === 'lampiao'), fogueira, caixaF, chao, mapa, mapaSub, veios, jaula, bar, barracas, mesas, fogueiraCidade, fogoVila, fogoTunel, boca, jaulasT, cofre, minhaCasa, placaCasa, estabulo, pocoGuilda, fogoGuilda, naves, montesNaves, ...branco };
+  return { coisas, MONTES, lampioes: coisas.filter(c => c.nome === 'lampiao'), fogueira, caixaF, chao, mapa, mapaSub, veios, jaula, bar, barracas, mesas, fogueiraCidade, fogoVila, fogoTunel, boca, jaulasT, cofre, minhaCasa, placaCasa, donos, estabulo, pocoGuilda, fogoGuilda, naves, montesNaves, ...branco };
+}
+
+// v55: o mundo que muda. As peças de cada dono ficam no lugar desde o começo, escondidas; donos.js mostra só as de quem manda.
+export const ENCRUZILHADA = { x: 10640, y: 3500 };   // entre o acampamento e o Posto da Ferrugem: quem está forte põe um piquete ali
+// as ruínas do vazio: ninguém explica, ninguém comenta, não estão no mapa
+export const RUINAS = [['ruina_porta', 6200, 13400], ['ruina_mao', 24600, 20600], ['ruina_cadeira', 12300, 20700], ['ruina_escada', 25600, 3500], ['ruina_sino', 4300, 18400]];
+function montaDonos(coisas, poe) {
+  const A = LUGAR.acampamento, B = TUNEL.boca, E = ENCRUZILHADA, l = [];
+  // caixas das barricadas e do varal; o resto usa o raio da peça
+  const CX = { barricada: [[-92, -26, 176, 40]], varal: [[-76, -6, 12, 12], [64, -6, 12, 12]] };
+  const p = (lugar, de, nome, x, y, extra = {}) => { const c = poe(nome, Math.round(x), Math.round(y), { ...(CX[nome] ? { caixas: CX[nome] } : {}), ...extra, lugar, de }); l.push(c); return c; };
+  const bando = ['brasa', 'bando'], F = ['ferrugem'], Mo = ['moradores'];
+  p('acampamento', bando, 'bandeira_bando', A.x - 130, A.y - 60);
+  p('acampamento', bando, 'barricada', A.x - 400, A.y - 60);
+  p('acampamento', F, 'bandeira_ferrugem', A.x - 130, A.y - 60); p('acampamento', F, 'barricada', A.x - 400, A.y - 60);
+  p('acampamento', F, 'tenda', A.x + 330, A.y - 150); p('acampamento', F, 'caixote', A.x + 270, A.y + 40); p('acampamento', F, 'caixote', A.x + 305, A.y + 62);
+  p('acampamento', Mo, 'bandeira_moradores', A.x - 130, A.y - 60); p('acampamento', Mo, 'varal', A.x + 230, A.y - 190);
+  p('acampamento', Mo, 'poco', A.x + 330, A.y + 190, { usa: 'poco', alcance: 120 }); p('acampamento', Mo, 'tenda', A.x - 330, A.y - 150);
+  p('tuneis', ['correntes2'], 'barricada', B.x - 230, B.y + 90);
+  p('tuneis', Mo, 'bandeira_moradores', B.x + 190, B.y + 20); p('tuneis', Mo, 'varal', B.x + 330, B.y - 40);
+  const fogo = poe('fogueira', E.x, E.y + 70, { fogo: true }); fogo.lugar = 'encruzilhada'; fogo.de = ['bando', 'ferrugem']; l.push(fogo);
+  p('encruzilhada', ['bando'], 'bandeira_bando', E.x - 90, E.y - 40); p('encruzilhada', F, 'bandeira_ferrugem', E.x - 90, E.y - 40);
+  p('encruzilhada', ['bando', 'ferrugem'], 'barricada', E.x - 270, E.y + 20); p('encruzilhada', ['bando', 'ferrugem'], 'barricada', E.x + 260, E.y + 40);
+  p('raspagem', ['fendas'], 'varal', LUGAR.raspagem.x - 420, LUGAR.raspagem.y - 60);
+  // as ruínas: afasta de lado se já houver pedra ou arbusto no ponto
+  const livre = (x, y, d) => coisas.every(c => c.tipo !== 'peca' || Math.abs(c.x - x) > d + (c.raio || 40) || Math.abs(c.y - y) > d + (c.raio || 40));
+  const CR = { ruina_porta: [[-68, -20, 40, 34], [28, -20, 40, 34]], ruina_mao: [[-62, -26, 124, 44]], ruina_escada: [[-122, -14, 238, 28]], ruina_sino: [[-94, -20, 40, 34], [54, -20, 40, 34], [-40, -18, 80, 28]] };
+  const ruinas = RUINAS.map(([nome, x0, y0], k) => {
+    let x = x0, y = y0;
+    for (let t = 0; t < 80 && !livre(x, y, nome === 'ruina_cadeira' ? 420 : 240); t++) { const a = t * 2.4, d = 90 + t * 22; x = Math.round(x0 + Math.cos(a) * d); y = Math.round(y0 + Math.sin(a) * d * 0.7); }
+    if (nome !== 'ruina_cadeira') poe(nome, x, y, CR[nome] ? { caixas: CR[nome] } : {});
+    else for (let i = 0; i < 9; i++) if (i !== 6) { const a = i / 9 * 6.283 + 0.35; poe(nome, Math.round(x + Math.cos(a) * 250), Math.round(y + Math.sin(a) * 150)); }   // uma roda de cadeiras. Falta uma.
+    return { nome, x, y, k };
+  });
+  return { pecas: l, fogo, ruinas };
 }
 
 // v54: a beira da estrada: estacas com o pano azul da Guilda e ossada de bicho de carga que não chegou.

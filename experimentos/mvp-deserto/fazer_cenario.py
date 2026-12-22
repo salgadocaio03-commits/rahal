@@ -871,6 +871,138 @@ def bandeira_guilda(raiz):
     monte_areia(raiz, 0, 0, 14, 10, 4)
 
 
+# ---------- v55: o mundo que muda (a bandeira de cada dono, a barricada, o varal) e as ruínas do vazio ----------
+@peca('bandeira_bando', 90, 230, 45, 200, 8, 1.6)
+def bandeira_bando(raiz):
+    """O pano do bando: preto, rasgado na ponta, com a queimadura da maça no meio."""
+    tubo('haste_b', 2.2, 1.7, 116, (0, 0, 116), 'galho', raiz, rot=(0, r(3), 0), lados=7)
+    caixa('pano_b1', (30, 2, 28), (17, 0, 98), 'brasa', raiz, 0.6, rot=(0, r(4), 0), dobra=1.2)
+    for k, (z, c) in enumerate(((107, 20), (98, 12), (89, 17))):
+        caixa('tira_b%d' % k, (c, 2, 7), (30 + c / 2, 0, z), 'brasa', raiz, 0.5, rot=(0, r(6 - k * 6), 0), dobra=1.0)
+    bola('queima_b', 6.5, (18, -2, 98), 'toldo', raiz, esc=(1, 0.3, 1))
+    bola('cranio_b', 5, (0, -1, 120), 'osso', raiz, esc=(1, 0.9, 1.1))
+    monte_areia(raiz, 0, 0, 14, 10, 4)
+
+
+@peca('bandeira_ferrugem', 90, 230, 45, 200, 8, 1.6)
+def bandeira_ferrugem(raiz):
+    """O estandarte da Ferrugem: lona cor de ferrugem com a roda de engrenagem."""
+    tubo('haste_f', 2.0, 2.0, 120, (0, 0, 120), 'metal', raiz, lados=8)
+    caixa('travessa', (48, 3, 3), (20, 0, 116), 'metal', raiz, 0.4)
+    caixa('pano_f', (40, 2, 48), (22, 0, 90), 'toldo', raiz, 0.6, dobra=0.7)
+    anel('roda_f', 11, 2.4, (22, -2.4, 92), 'ferro_escuro', raiz, rot=(r(90), 0, 0))
+    for k in range(8):
+        a = k * math.pi / 4
+        caixa('dente%d' % k, (4, 2, 4), (22 + math.cos(a) * 14, -2.6, 92 + math.sin(a) * 14), 'ferro_escuro', raiz, 0.3, rot=(0, -a, 0))
+    monte_areia(raiz, 0, 0, 14, 10, 4)
+
+
+@peca('bandeira_moradores', 90, 230, 45, 200, 8, 1.6)
+def bandeira_moradores(raiz):
+    """O pano de quem mora: retalhos costurados, cada um trouxe o seu."""
+    tubo('haste_m', 2.0, 1.6, 114, (0, 0, 114), 'madeira', raiz, lados=8)
+    cores = ('toldo2', 'tinta_azul', 'toldo_verde', 'pano_roxo', 'pano', 'toldo')
+    for k, c in enumerate(cores):
+        caixa('retalho%d' % k, (15, 2, 14), (9 + (k % 3) * 14, 0, 102 - (k // 3) * 13), c, raiz, 0.4, dobra=0.5)
+    monte_areia(raiz, 0, 0, 14, 10, 4)
+
+
+@peca('barricada', 200, 130, 100, 96, 0, 1.4)
+def barricada(raiz):
+    """Barricada de ferro velho: carcaça de carroça, chapa, estacas apontadas para fora e sacos de areia."""
+    caixa('chapa1', (58, 4, 34), (-34, 4, 17), 'chapa', raiz, 1, rot=(r(-10), 0, r(5)))
+    caixa('chapa2', (50, 4, 28), (18, 6, 14), 'ferrugem', raiz, 1, rot=(r(-14), 0, r(-6)))
+    caixa('tabua1', (72, 4, 8), (28, -2, 28), 'madeira', raiz, 1, rot=(0, r(-7), 0))
+    anel('roda_c', 17, 3, (52, -6, 17), 'madeira_escura', raiz, rot=(r(78), 0, r(12)))
+    for k in range(6):
+        tubo('ponta%d' % k, 2.6, 0.5, 44, (-60 + k * 23, -20, 30), 'galho', raiz, rot=(r(-48), 0, r(k * 7 - 18)), lados=6)
+    for k in range(5):
+        bola('saco%d' % k, 9, (-62 + k * 19, -11, 5), 'lona_tenda' if k % 2 else 'pano', raiz, esc=(1.25, 0.8, 0.6))
+    monte_areia(raiz, 0, 4, 78, 22, 5)
+
+
+@peca('varal', 190, 150, 95, 118, 0, 1.4)
+def varal(raiz):
+    """Varal de roupa: sinal de que alguém mora ali e pretende ficar."""
+    for s in (-1, 1):
+        tubo('pau%d' % s, 2, 1.6, 62, (s * 52, 0, 62), 'madeira_escura', raiz, rot=(0, r(4 * s), 0), lados=7)
+    tubo('corda_v', 0.7, 0.7, 104, (52, 0, 58), 'corda', raiz, rot=(0, r(90), 0), lados=6)
+    for x, w, h, c in ((-36, 18, 26, 'pano'), (-14, 15, 20, 'tinta_azul'), (8, 20, 30, 'toldo2'), (32, 14, 18, 'pano_roxo')):
+        caixa('roupa%d' % x, (w, 1.6, h), (x, 0, 57 - h / 2), c, raiz, 0.5, dobra=0.9)
+    tubo('bacia', 11, 8, 7, (24, -18, 7), 'lata', raiz, lados=14)
+
+
+@peca('ruina_porta', 170, 230, 85, 196, 0, 1.6)
+def ruina_porta(raiz):
+    """Uma porta de pedra em pé no meio do nada, sem parede de lado nenhum. A soleira está gasta de pé."""
+    for s in (-1, 1):
+        caixa('ombreira%d' % s, (16, 18, 84), (s * 30, 0, 42), 'pedra', raiz, 2.5, rot=(0, r(1.5 * s), 0))
+        caixa('base%d' % s, (24, 26, 10), (s * 30, 0, 5), 'pedra_escura', raiz, 2)
+    caixa('verga_p', (88, 20, 15), (0, 0, 91), 'pedra', raiz, 2.5, rot=(0, r(2), 0))
+    caixa('remate', (50, 16, 9), (-4, 0, 103), 'pedra_escura', raiz, 2, rot=(0, r(2), 0))
+    caixa('soleira', (48, 24, 5), (0, -2, 2.5), 'pedra_escura', raiz, 2)
+    caixa('folha', (40, 4, 74), (13, -17, 39), 'madeira_escura', raiz, 1, rot=(0, 0, r(-58)))
+    monte_areia(raiz, -36, 10, 38, 22, 9)
+    monte_areia(raiz, 44, 8, 30, 18, 7)
+
+
+@peca('ruina_mao', 260, 260, 130, 206, 0, 1.6)
+def ruina_mao(raiz):
+    """A mão de uma estátua do tamanho de uma torre, saindo da areia, com a palma para o céu."""
+    bola('palma', 1, (0, 0, 28), 'pedra', raiz, esc=(38, 17, 40))
+    caixa('pulso', (52, 30, 34), (0, 2, 2), 'pedra', raiz, 6)
+    for k, (x, comp, t) in enumerate(((-29, 40, -14), (-10, 52, -4), (10, 47, 5), (28, 18, 15))):
+        tubo('dedo%d' % k, 8.4, 7.4, comp, (x + math.sin(r(t)) * comp, -2, 56 + comp), 'pedra', raiz, rot=(0, r(t), 0), lados=12)
+        bola('junta%d' % k, 9, (x, -2, 58), 'pedra', raiz)
+        if k < 3:
+            bola('ponta%d' % k, 7.6, (x + math.sin(r(t)) * comp, -2, 56 + comp), 'pedra', raiz)
+    tubo('polegar', 9, 7.5, 42, (66, -7, 58), 'pedra', raiz, rot=(0, r(46), 0), lados=12)
+    bola('ponta_pol', 7.8, (66, -7, 58), 'pedra', raiz)
+    rocha('caco1', 9, (-58, -20, 3), 'pedra_escura', raiz, (1.3, 0.9, 0.8), 2, 4)
+    tubo('dedo_caido', 7.6, 7, 30, (-46, -34, 6), 'pedra', raiz, rot=(0, r(90), r(24)), lados=12)
+    monte_areia(raiz, 0, 6, 78, 40, 13)
+
+
+@peca('ruina_cadeira', 90, 120, 45, 96, 12, 1.8)
+def ruina_cadeira(raiz):
+    """Uma cadeira de pedra, igual a todas as outras da roda."""
+    caixa('encosto', (28, 6, 44), (0, 14, 28), 'pedra_escura', raiz, 2, rot=(r(-6), 0, 0))
+    caixa('topo', (32, 8, 6), (0, 16, 51), 'pedra', raiz, 1.5, rot=(r(-6), 0, 0))
+    caixa('assento', (30, 30, 7), (0, -2, 17), 'pedra', raiz, 1.5)
+    for s in (-1, 1):
+        caixa('pe_c%d' % s, (6, 26, 15), (s * 11.5, -3, 7), 'pedra_escura', raiz, 1)
+        caixa('braco_c%d' % s, (5, 27, 5), (s * 14.5, -1, 31), 'pedra', raiz, 1)
+        caixa('coluna%d' % s, (5, 5, 12), (s * 14.5, -12, 25), 'pedra', raiz, 1)
+    monte_areia(raiz, 6, 8, 24, 14, 6)
+
+
+@peca('ruina_escada', 260, 240, 130, 196, 0, 1.6)
+def ruina_escada(raiz):
+    """Uma escada que sobe onze degraus e acaba no ar."""
+    for k in range(11):
+        caixa('degrau%d' % k, (34, 13, 9), (-58 + k * 11.5, 0, 5 + k * 8), 'pedra' if k % 2 else 'pedra_escura', raiz, 1.4)
+        if k > 1:
+            caixa('miolo%d' % k, (12, 11, k * 8), (-52 + k * 11.5, 2, k * 4), 'pedra', raiz, 1)
+    caixa('quebra', (14, 14, 9), (70, -2, 84), 'pedra', raiz, 3, rot=(r(8), r(16), r(12)))
+    rocha('caco_e', 11, (84, -14, 4), 'pedra_escura', raiz, (1.3, 1, 0.8), 3, 6)
+    monte_areia(raiz, -40, 4, 50, 26, 10)
+    monte_areia(raiz, 60, 8, 40, 22, 9)
+
+
+@peca('ruina_sino', 200, 240, 100, 200, 0, 1.6)
+def ruina_sino(raiz):
+    """Um sino de bronze maior que um homem, pendurado baixo entre dois pilares. Falta o badalo."""
+    for s in (-1, 1):
+        caixa('pilar%d' % s, (15, 17, 92), (s * 45, 0, 46), 'pedra', raiz, 3, rot=(0, r(-2 * s), 0))
+        caixa('pe%d' % s, (23, 25, 9), (s * 45, 0, 4.5), 'pedra_escura', raiz, 2)
+    caixa('trave', (112, 11, 11), (0, 0, 97), 'madeira_escura', raiz, 1.5)
+    tubo('sino', 17, 30, 50, (0, 0, 80), 'malaquita', raiz, lados=20)
+    bola('coroa', 17, (0, 0, 78), 'malaquita', raiz, esc=(1, 1, 0.6))
+    anel('boca_s', 30, 3, (0, 0, 31), 'malaquita_clara', raiz)
+    anel('faixa_s', 24, 1.6, (0, 0, 55), 'malaquita_clara', raiz)
+    monte_areia(raiz, 0, 8, 70, 30, 8)
+
+
 def de_uma(nome):
     f, fw, fh, ox, oy, raio, esc = PECAS[nome]
     bpy.ops.wm.read_factory_settings(use_empty=True)

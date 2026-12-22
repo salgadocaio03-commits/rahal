@@ -1,4 +1,4 @@
-# O mundo que muda (proposta, espera a aprovação do Caio)
+# O mundo que muda (aprovado pelo Caio e construído na v55)
 
 **Por quê:** o Caio pediu em 22/12/2026 que o mundo mude de verdade e pareça vivo, como em Kenshi. Hoje o Brasa, derrubado,
 se levanta no amanhecer seguinte (`amanhecer` chama `levanta`), e quase nada em volta muda. Tudo sandbox: nenhuma tarefa, aviso ou seta.

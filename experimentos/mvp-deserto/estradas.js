@@ -4,8 +4,8 @@
 // Também moram aqui os destroços, os assaltantes e as patrulhas (a da Ferrugem e a das Correntes).
 // Nada disto é tarefa: não tem aviso, marca no mapa nem lista. Quem quiser, conversa com o mestre.
 // O jogo passa o que este arquivo precisa por C (contexto).
-import { ROTAS, pontoDaRota } from './mundo.js?v=54';
-import { ITENS, guarda, novoItem, tem, conta, tira } from './itens.js?v=54';
+import { ROTAS, pontoDaRota } from './mundo.js?v=55';
+import { ITENS, guarda, novoItem, tem, conta, tira } from './itens.js?v=55';
 
 const VEL = 58, VE = 2300, DIA = 1440;   // passo da caravana; a que distância ela vira gente; minutos num dia
 // o que cada rota entrega em cada parada: [loja, itens]
@@ -382,5 +382,5 @@ export function criaEstradas(C) {
     if (esc > 0.3) for (const c of CARA) if (c.visivel && !est(c).acampa) for (const p of [c.mestre, c.carr[1]]) if (!p.oculto) l.push({ x: p.x + 14, y: p.y - 90, r: 240, cor: [255, 200, 110], chama: true });
     if (esc > 0.3) for (const gd of C.patrulhaF.slice(0, 1).concat(correntes.slice(0, 1))) if (!gd.caido && !gd.oculto) l.push({ x: gd.x + 14, y: gd.y - 90, r: 240, cor: [255, 190, 100], chama: true });
   }
-  return { comeca, passo, pula, fala, caiu, agrediu, assalto, ataca, rende, perde, chega, avanca, precoEstrada, falta, barato, opcoesGuilda, reviraDestroco, boatoEstrada, interativos, fogos, luzes, est, proxima, CARA, ladroes, correntes, sobrevivente, vivos, aparece, destroco, ROTAS, pontoDaRota };
+  return { comeca, passo, pula, fala, caiu, agrediu, assalto, ataca, rende, perde, chega, avanca, precoEstrada, falta, barato, opcoesGuilda, reviraDestroco, boatoEstrada, interativos, fogos, luzes, est, proxima, CARA, ladroes, correntes, sobrevivente, vivos, aparece, destroco, ergue, ROTAS, pontoDaRota };
 }

@@ -288,6 +288,10 @@ Dicas: o teste do fogo da Brasa Viva às vezes falha por tempo; rode de novo ant
 ## Depois da análise cega (22/12/2026)
 - Relatório de um avaliador que não conhecia o jogo: `docs/analise/2026-12-22-analise-cega.md`. Nota 5,5.
 - Corrigidos: memória que crescia sem parar, tela preta ao cair com algo aberto, sair sem perguntar, espada recusada, ficha atrasada, barra branca.
-- Esperam decisão do Caio: noite mais clara, sede mais lenta, menus que pausam (ele pediu o contrário na v47), salvar sozinho, dicas dos comandos, começo mais gentil.
-- Próximo passo, se ele aprovar: `docs/design/2026-12-22-mundo-que-muda.md`; depois o mapa maior.
+- **O Caio recusou** (22/12/2026) as sugestões de design do avaliador: noite mais clara, sede mais lenta, menus que pausam, salvar sozinho, dicas dos comandos, começo mais gentil. Não fazer nem propor de novo.
+
+## O mundo que muda (v55, save v11), 22/12/2026
+- Aprovado pelo Caio e construído: `donos.js`, `montaDonos` em `mundo.js`, teste em `teste_mundo.py`. Plano em `docs/design/2026-12-22-mundo-que-muda.md`.
+- **Ainda não publicado** (o site está na v54): junto vão as correções da análise cega. Precisa do sim dele.
+- Próximo: plano do mapa maior, já com dono por região.
 - 23 folhas de personagens prontas em `arte/gente/`; faltam uns 22 para modelar e todos para pôr no jogo.
