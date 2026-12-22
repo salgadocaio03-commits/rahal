@@ -7,9 +7,9 @@
 <style>
   @font-face { font-family: 'Pixelify Sans'; font-weight: 500; src: url('../../fonts/pixelify-sans-latin-500-normal.woff2') format('woff2'); }
   @font-face { font-family: 'Pixelify Sans'; font-weight: 700; src: url('../../fonts/pixelify-sans-latin-700-normal.woff2') format('woff2'); }
-  @font-face { font-family: 'Cinzel'; font-weight: 400 900; src: url('../../fonts/cinzel-latin.woff2?v=58') format('woff2'); }
-  @font-face { font-family: 'Alegreya Sans'; font-weight: 400; src: url('../../fonts/alegreya-sans-latin-regular.woff2?v=58') format('woff2'); }
-  @font-face { font-family: 'Alegreya Sans'; font-weight: 500; src: url('../../fonts/alegreya-sans-latin-medium.woff2?v=58') format('woff2'); }
+  @font-face { font-family: 'Cinzel'; font-weight: 400 900; src: url('../../fonts/cinzel-latin.woff2?v=59') format('woff2'); }
+  @font-face { font-family: 'Alegreya Sans'; font-weight: 400; src: url('../../fonts/alegreya-sans-latin-regular.woff2?v=59') format('woff2'); }
+  @font-face { font-family: 'Alegreya Sans'; font-weight: 500; src: url('../../fonts/alegreya-sans-latin-medium.woff2?v=59') format('woff2'); }
   html, body { margin: 0; height: 100%; background: #120d09; overflow: hidden; }
   body { display: flex; align-items: center; justify-content: center; font-family: 'Alegreya Sans', system-ui, sans-serif; font-size: 18px; color: #f0e4c8; }
   #palco { position: relative; }
@@ -186,6 +186,7 @@
   .treino .trRaca p { margin: 0; color: #c8b490; font-size: 16px; }
   .treino .trRaca b { display: block; color: #e2b33a; font-size: 20px; font-weight: 600; }
   #retrato { width: 360px; height: 312px; image-rendering: pixelated; background: radial-gradient(ellipse at 50% 80%, #4a3420, #1e140c); border: 3px solid #4a3420; }
+  #controles { width: 100%; font-size: 18px; } #controles td, #controles th { padding: 3px 18px 3px 0; } #controles tr:nth-child(even) td { background: rgba(110, 78, 46, .13); }
   .ficha { font-size: 19px; border-collapse: collapse; }
   .ficha th { text-align: left; color: #e2b33a; padding: 6px 18px 6px 0; vertical-align: top; font-weight: 500; }
   .ficha td { padding: 6px 0; }
@@ -253,7 +254,8 @@
   .fichas .famaL span { flex: 1 1 auto; }
   /* telas grandes (1920x1080): os menus crescem junto, para a letra não ficar miúda */
   @media (min-width: 1700px) and (min-height: 880px) {
-    #painelCaixa { zoom: 1.22; height: min(77vh, 900px); width: 1240px; }
+    #painelCaixa { zoom: 1.22; height: min(77vh, 900px); width: min(77vw, 1470px); }
+    #painelCaixa:not([data-aba='mapa']) #painelCorpo { zoom: 1.15; }   /* na TV e no monitor grande, as fichas enchem a caixa */
     #menuCaixa { zoom: 1.22; max-height: 72vh; }
   }
   * { scrollbar-color: #6e4e2e #1c130b; scrollbar-width: thin; }
@@ -269,7 +271,7 @@
   <div id="fala" class="caixa"><canvas id="falaRosto" width="64" height="64"></canvas><img id="falaFoto" class="sem" alt=""><b id="falaQuem"></b><span id="falaTexto"></span><span class="seguir"><span id="falaBotao" class="botao">E</span>seguir</span></div>
   <div id="escuro"></div>
   <div id="inicio" class="tela on">
-    <div id="cenaInicio"><img id="cenaFundo" alt="" src="arte/menu/fundo_menu.jpg?v=58"></div>
+    <div id="cenaInicio"><img id="cenaFundo" alt="" src="arte/menu/fundo_menu.jpg?v=59"></div>
     <h1>RAHAL</h1>
     <p class="lema">O mundo acabou devagar. O deserto, não.</p>
     <p class="versao">Mini jogo do Rahal · um jogo do Caio</p>
@@ -292,6 +294,6 @@
   </div>
   <div id="fps"></div>
 </div>
-<script type="module" src="jogo.js?v=58"></script>
+<script type="module" src="jogo.js?v=59"></script>
 </body>
 </html>

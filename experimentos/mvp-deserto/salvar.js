@@ -1,7 +1,7 @@
 // Rahal, mini teste: saves com número de versão desde o primeiro dia, 3 espaços, exportar e importar como texto.
 // Quando o formato mudar, suba SAVE_V e escreva em MIGRA[v] a conversão da versão v para a v+1.
-import { esticaVelha as estica, migraV46, MUDOU, CEL, GW as GWN, GH as GHN, GWS, GHS } from './mundo.js?v=58';
-export const SAVE_V = 13;
+import { esticaVelha as estica, migraV46, MUDOU, CEL, GW as GWN, GH as GHN, GWS, GHS } from './mundo.js?v=59';
+export const SAVE_V = 14;
 const GW = 200, GH = 140;   // o mapa de papel até a v11 (as conversões antigas contam com ele)
 // o que já foi visto, guardado curto: quantas células seguidas cobertas, quantas vistas, quantas cobertas...
 export function encurta(a) { const r = []; let v = 0, n = 0; for (let i = 0; i < a.length; i++) { const b = a[i] ? 1 : 0; if (b === v) n++; else { r.push(n.toString(36)); v = b; n = 1; } } r.push(n.toString(36)); return r.join(','); }
@@ -88,6 +88,7 @@ export const MIGRA = {
   },
   // v12 -> v13 (v57, o dinheiro): caixa das lojas, cofre, banca e dívida começam do zero; cunhas e coisas ficam como estavam
   12: d => { d.din = null; d.v = 13; return d; },
+  13: d => { d.cinz = null; d.v = 14; return d; },   // v59: As Cinzas
 };
 const CHAVE = n => 'rahal-mvp-espaco' + n;
 

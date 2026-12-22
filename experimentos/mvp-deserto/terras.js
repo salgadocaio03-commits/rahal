@@ -1,7 +1,7 @@
 // Rahal, mini teste: as terras novas do mapa maior (v56). Lugares, estradas, paradas com água e o que cada região espalha.
 // Tudo aqui é sorteado por conta própria (rnd), sem mexer no sorteio do mapa antigo: o que já existia fica onde estava.
 // As peças ficam guardadas em quadras de 2500; só as que estão em volta do jogador entram na lista viva do jogo.
-import { REGIOES, naRegiao, regiaoEm } from './regioes.js?v=58';
+import { REGIOES, naRegiao, regiaoEm } from './regioes.js?v=59';
 
 export const LUGARES_NOVOS = {
   forte: { x: 79500, y: 10500, nome: 'Forte da Ferrugem' }, ferrovelho: { x: 69500, y: 13800, nome: 'Ferro-velho' },
@@ -55,12 +55,15 @@ export function pertoDaEstrada(x, y, d) {
     const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - ax - dx * t, y - ay - dy * t) < d;
   });
 }
+// v59: o caminho do comboio de ferro, da Forja ao portão do Forte. Fica fora de TRECHOS de propósito: assim nada muda de lugar no mapa
+export const COMBOIO = [[88500, 7060], [86900, 7900], [84600, 9000], [82500, 10700], [80900, 11150], [79750, 11000], [79500, 10660]];
+const noComboio = (x, y, d) => COMBOIO.some(([bx, by], i) => { if (!i) return false; const [ax, ay] = COMBOIO[i - 1], dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - ax - dx * t, y - ay - dy * t) < d; });
 // o que barra o passo em cada peça grande (o resto usa o raio dela)
 const CX = {
   paredao: [[-262, -70, 470, 124]], paredao2: [[-152, -64, 310, 122]], arco_pedra: [[-196, -44, 106, 86], [90, -46, 112, 92]], casa_rocha: [[-164, -52, 328, 124]],
   ferro_velho: [[-104, -46, 210, 88]], ferro_velho2: [[-128, -40, 250, 74]], casa_queimada: [[-116, 58, 232, 24], [-118, -70, 22, 140], [96, -70, 22, 140], [-112, -82, 72, 24]],
   maquina_parada: [[-116, -50, 240, 110]], barco: [[-128, -46, 256, 74]], cais: [[-150, -44, 18, 90], [-56, -44, 20, 90], [38, -44, 20, 90], [130, -44, 20, 90]],
-  muro_branco: [[-272, -44, 544, 84]], portao_arca: [[-262, -58, 524, 112]], muro_forte: [[-242, -44, 484, 100]], portao_forte: [[-222, -48, 444, 96]],
+  muro_branco: [[-272, -44, 544, 84]], portao_arca: [[-262, -58, 524, 112]], muro_forte: [[-242, -44, 484, 100]], muro_rombo: [[-242, -44, 484, 100]], fornalha: [[-104, -70, 208, 110]], pilha_trilhos: [[-130, -40, 260, 66]], pilha_ferro: [[-66, -36, 132, 56]], bigorna: [[-40, -24, 80, 40]], beliche: [[-72, -110, 144, 116]], cadeira_ferro: [[-90, -60, 180, 70]], vagoneta: [[-72, -34, 144, 62]], canteiro: [[-84, -30, 168, 50]], portao_forte: [[-222, -48, 444, 96]],
   predio_engolido: [[-134, -78, 268, 154]], carroca: [[-84, -34, 172, 66]], costela: [], ninho: [[-150, 30, 300, 74], [-158, -70, 50, 150], [108, -70, 50, 150]],
 };
 const SEM_BARRAR = ['capim_alto', 'moita'];
@@ -114,11 +117,17 @@ export function montaTerras({ cen, IMG, MONTES, veios, MINERIO, W0, H0, noBranco
   const cerca = (L, muro, lado, larg, alto, passo, dentro) => {
     for (let x = -larg + passo / 2; x <= larg; x += passo) p(muro, L.x + x, L.y - alto);
     for (const s of [-1, 1]) for (let y = L.y - alto + 200; y <= L.y + 40; y += 224) p(lado, L.x + s * (larg + 20), y, { caixas: [[-26, -226, 52, 228]] });
-    for (const [nome, dx, dy] of dentro) p(nome, L.x + dx, L.y + dy, { caixas: [[-150, -120, 300, 200]] });
+    for (const [nome, dx, dy, ex] of dentro) p(nome, L.x + dx, L.y + dy, ex || { caixas: [[-150, -120, 300, 200]] });
     fechadas.push([L.x - larg, L.y - alto, L.x + larg, L.y]);
   };
   cerca(N.arca, 'muro_branco', 'muro_lado_branco', 1720, 2300, 470, [['casa_cupula', -900, -420], ['casa_sobrado', -260, -520], ['casa_cupula', 480, -460], ['casa_sobrado', 1150, -430], ['casa_cupula', 100, -1100], ['casa_sobrado', -1100, -1200], ['casa_cupula', 1050, -1250], ['caixa_dagua', -560, -1600]]);
-  cerca(N.forte, 'muro_forte', 'muro_lado_ferro', 1700, 2100, 480, [['galpao', -980, -420], ['chamine', -380, -460], ['galpao', 420, -520], ['chamine', 1150, -430], ['galpao', -500, -1250], ['galpao', 800, -1300]]);
+  cerca(N.forte, 'muro_forte', 'muro_lado_ferro', 1700, 2100, 480, [
+    // v59: agora dá para entrar. O pátio no meio, o quartel no fundo, a fundição de um lado e os depósitos do outro
+    ['galpao', 0, -1580], ['galpao', -1200, -620], ['chamine', -1330, -1180], ['chamine', -1060, -1210], ['fornalha', -1190, -1500, {}], ['bigorna', -930, -1380, {}],
+    ['galpao', 1180, -1350], ['pilha_trilhos', 1130, -880, {}], ['pilha_trilhos', 1210, -760, {}], ['pilha_ferro', 760, -1480, {}], ['pilha_ferro', 880, -1400, {}], ['vagoneta', 660, -640, {}], ['vagoneta', 900, -600, {}],
+    ['bandeira_ferrugem', -250, -1430, {}], ['bandeira_ferrugem', 250, -1430, {}], ['caixote', 1330, -300, {}], ['caixote', 1270, -250, {}], ['barril', 1390, -240, {}], ['tenda', -700, -330, {}],
+    ...[[-420, -560], [420, -560], [-420, -1200], [430, -1200], [1500, -420], [-1500, -300]].map(([a, b]) => ['lampiao', a, b, { luz: true }])]);
+  l.push({ tipo: 'ponto', x: N.forte.x, y: N.forte.y - 1470, usa: 'entrar', casa: 'quartel', alcance: 130 });
   roda(N.debaixo, [['tenda', -300, 60], ['tenda', 240, -40], ['barco', -20, -200], ['varal', 60, 180, { caixas: [[-76, -6, 12, 12], [64, -6, 12, 12]] }], ['caixote', -160, 200], ['barril', 330, 170], ['lampiao', 0, 40, { luz: true }]]);
   roda(N.porto, [['cais', -260, -120], ['cais', 200, -160], ['barco', 40, 160], ['ancora', -420, 200], ['casa_chapa', 640, -200, { caixas: [[-210, -146, 420, 280]] }], ['caixote', -90, 30], ['barril', -40, 60]]);
   roda(N.almirante, [['almirante', 0, 0, { caixas: [[-370, -70, 740, 110]] }], ['ancora', -560, 170], ['barco', 640, -240]]);
@@ -187,6 +196,15 @@ export function montaTerras({ cen, IMG, MONTES, veios, MINERIO, W0, H0, noBranco
   }
   // montes de sucata comuns, soltos nas regiões de gente
   for (const R of [cinzas, baia, tempestade, canions]) for (let i = 0, t = 0; i < 6 && t < 200; t++) { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * 0.9, x = R.x + Math.cos(a) * R.rx * d, y = R.y + Math.sin(a) * R.ry * d; if (livre(x, y, 80) && cabe(x, y, 260)) { anota(sucata(x, y)); i++; } }
+
+  // ---------- v59: as Cinzas ganham gente (depois de tudo espalhado, para não mudar o lugar de nada) ----------
+  { const m = l.find(c => c.nome === 'muro_forte' && Math.abs(c.x - N.forte.x - 3 * 486 - 10) < 3), q = cen.pecas.muro_rombo;
+    if (m && q) Object.assign(m, { nome: 'muro_rombo', img: tinge('muro_rombo', m.x, m.y), ox: q.pe[0], oy: q.pe[1], usa: 'rombo', alcance: 135 });
+    const some = ['arvore_queimada', 'escoria', 'pedra_pequena', 'ferro_velho', 'ferro_velho2', 'casa_queimada', 'chamine', 'ossos_bicho'];
+    for (let i = l.length - 1; i >= 0; i--) if (some.includes(l[i].nome) && Math.hypot(l[i].x - N.forja.x, l[i].y - N.forja.y) > 800 && noComboio(l[i].x, l[i].y, 190)) l.splice(i, 1);
+    for (const [nome, dx, dy] of [['fornalha', -560, 360], ['bigorna', -400, 420], ['pilha_trilhos', 330, 330], ['vagoneta', 40, 330], ['pilha_ferro', 640, 330]]) p(nome, N.forja.x + dx, N.forja.y + dy);
+    for (const [nome, dx, dy, ex] of [['canteiro', -120, 420], ['canteiro', 90, 440], ['canteiro', -20, 520], ['lampiao', -330, 390, { luz: true }]]) p(nome, N.queimada.x + dx, N.queimada.y + dy, ex || {});
+    for (const [nome, dx, dy, ex] of [['tenda', -100, 30], ['caixote', 130, 60], ['lampiao', 170, 130, { luz: true }]]) p(nome, N.ferrovelho.x + dx, N.ferrovelho.y + dy, ex || {}); }
 
   // ---------- as quadras: o jogo só enxerga o que está em volta ----------
   const fim = fechadas.slice();

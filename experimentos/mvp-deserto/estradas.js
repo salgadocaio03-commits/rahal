@@ -4,8 +4,8 @@
 // Também moram aqui os destroços, os assaltantes e as patrulhas (a da Ferrugem e a das Correntes).
 // Nada disto é tarefa: não tem aviso, marca no mapa nem lista. Quem quiser, conversa com o mestre.
 // O jogo passa o que este arquivo precisa por C (contexto).
-import { ROTAS, pontoDaRota } from './mundo.js?v=58';
-import { ITENS, guarda, novoItem, tem, conta, tira } from './itens.js?v=58';
+import { ROTAS, pontoDaRota } from './mundo.js?v=59';
+import { ITENS, guarda, novoItem, tem, conta, tira } from './itens.js?v=59';
 
 const VEL = 58, VE = 2300, DIA = 1440;   // passo da caravana; a que distância ela vira gente; minutos num dia
 // o que cada rota entrega em cada parada: [loja, itens]

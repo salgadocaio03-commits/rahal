@@ -24,7 +24,12 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
 - **O dinheiro (v57, save v13): no ar desde 22/12/2026, com o sim do Caio.** Plano em `2026-12-22-dinheiro-e-base.md`, código em
   `dinheiro.js`, teste em `teste_dinheiro.py`. Ficou de fora: escolta paga da Guilda, passe da Arca (o portão ainda não abre) e a
   base, que é só proposta. Depois: base e a parte grande das regiões (Cinzas, Arca, Torre, Verde), uma por entrega.
-- **Três análises pedidas pelo Caio em 22/12/2026, ESPERANDO A ESCOLHA DELE** (nada disso está no jogo), em `docs/analise/`:
+- **Imersão (v58): pronta em 22/12/2026** (o Caio disse "pode aplicar tudo"). Código em `imersao.js`, teste em `teste_imersao.py`.
+- **As Cinzas (v59, save v14): pronta em 22/12/2026** (o Caio mandou seguir sem perguntar). Plano em `2026-12-22-cinzas.md`, código em
+  `cinzas.js`, teste em `teste_cinzas.py`. **A v58 e a v59 estão só no ramo de trabalho: publicar no site (`main`) espera o sim dele.**
+- **Revisão geral de 22/12/2026:** menus que enchem a tela grande, com letra maior; `teste_conversas.py`; a medida do vazio do mapa
+  (em `2026-12-22-ideias-do-kenshi.md`). Próximas regiões: Arca, Torre, Verde (a Torre espera a resposta sobre a história).
+- **Três análises pedidas pelo Caio em 22/12/2026, a de imersão foi aplicada; as outras duas ESPERAM A ESCOLHA DELE**, em `docs/analise/`:
   `2026-12-22-imersao.md` (12 melhorias), `2026-12-22-lore-e-historia.md` (a verdade da Torre, 5 perguntas) e
   `2026-12-22-avaliacoes-do-kenshi.md` (o que os jogadores mais elogiam; só trechos, a Steam não abriu daqui).
 - **APROVADAS em 22/12/2026 (animais: estilo aprovado, os 25 modelados, os 8 de hoje ligados no jogo; base só depois do dinheiro):** `docs/design/2026-12-22-animais.md` (refazer os 8 e criar novos),

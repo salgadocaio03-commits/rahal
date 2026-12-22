@@ -2,8 +2,8 @@
 // a carga e a defesa), Inventário (mochila em grade no estilo Kenshi, com o equipamento ao lado e, na loja, a grade do
 // vendedor para comprar e vender arrastando), Mapa (com zoom), Diário e Controles.
 // Funciona no controle (cursor), no teclado e no mouse (clicar pega e solta, botão direito usa).
-import { E, AP } from './entrada.js?v=58';
-import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia, fioDe, costuraDe, rearruma, fatorDe } from './itens.js?v=58';
+import { E, AP } from './entrada.js?v=59';
+import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia, fioDe, costuraDe, rearruma, fatorDe } from './itens.js?v=59';
 
 const $ = id => document.getElementById(id);
 const ABAS = [['personagem', 'Personagem'], ['inventario', 'Inventário'], ['treino', 'Treino'], ['mapa', 'Mapa'], ['diario', 'Diário'], ['mundo', 'Mundo'], ['controles', 'Controles']];
@@ -246,6 +246,7 @@ export function desenha() {
     `<span class="dicaAbas">${E.usaPad ? 'LB / RB' : 'Q / E'}</span>`;
   $('painelAbas').querySelectorAll('button').forEach(b => (b.onclick = () => trocaAba(b.dataset.aba)));
   const corpo = PN.ctx.corpo, c = $('painelCorpo');
+  $('painelCaixa').dataset.aba = PN.aba;
   if (PN.aba === 'personagem') c.innerHTML = abaPersonagem();
   else if (PN.aba === 'treino') c.innerHTML = abaTreino();
   else if (PN.aba === 'inventario') c.innerHTML = abaInventario();

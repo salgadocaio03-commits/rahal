@@ -3,8 +3,8 @@
 // o mapa é grande e quase vazio: a região do começo fica no canto noroeste, e o resto é deserto de verdade
 // O mapa foi desenhado menor e depois esticado: cada lugar (com tudo o que tem em volta) fica igual por dentro, mas a
 // distância entre os lugares dobra. As posições escritas aqui são da planta antiga; estica() leva para o mapa de verdade.
-import { REGIOES } from './regioes.js?v=58';
-import { LUGARES_NOVOS, ESTRADAS_NOVAS, LAGO, montaTerras, tingePecas, pertoDaEstrada } from './terras.js?v=58';
+import { REGIOES } from './regioes.js?v=59';
+import { LUGARES_NOVOS, ESTRADAS_NOVAS, COMBOIO, LAGO, montaTerras, tingePecas, pertoDaEstrada } from './terras.js?v=59';
 export const K = 2;
 // v56: o mapa ficou seis vezes maior. O de antes (VW0 × VH0) é o canto noroeste, no mesmo lugar; o resto é terra nova
 export const VW0 = 20000 * K, VH0 = 14000 * K;
@@ -123,6 +123,7 @@ export const CASAS = [
   { id: 'fendas', nome: 'loja do Tesh', sala: [31200, 73100, 820, 480], porta: null, rocha: true },
   { id: 'pouso', nome: 'Pouso das Fendas', sala: [37600, 70800, 760, 420], porta: null, rocha: true },
   { id: 'gruta', nome: 'Gruta da água', sala: [37300, 72300, 1300, 800], porta: null, rocha: true },
+  { id: 'quartel', nome: 'o quartel', sala: [31000, 74400, 1240, 640], porta: { x: LUGARES_NOVOS.forte.x, y: LUGARES_NOVOS.forte.y - 1400 } },   // v59: por dentro do Forte
 ];
 const SALAS_E_CASAS = [...SALAS, ...CASAS.map(c => c.sala)];
 export const casaEm = (x, y) => CASAS.find(({ sala: [a, b, w, h] }) => x >= a - 40 && x <= a + w + 40 && y >= b - 60 && y <= b + h + 60) || null;
@@ -613,6 +614,15 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
       luzDeParede(coisas, x + 34, y); luzDeParede(coisas, x + w - 34, y);
       continue;
     }
+    if (C.id === 'quartel') {   // v59: a Intendência de um lado, os beliches do outro, e no fundo uma cadeira que ninguém ocupa
+      poe('balcao', x + 260, y + 170, { caixas: [[-210, -40, 420, 44]] }); velaNaMesa(coisas, x + 390, y + 170, 72, 320);
+      poe('estante_armas', x + 150, y + 8, { caixas: [[-110, -20, 220, 26]] }); poe('estante_util', x + 390, y + 8, { caixas: [[-110, -20, 220, 26]] });
+      poe('cadeira_ferro', x + 690, y + 150, { usa: 'cadeiraF', alcance: 150 });
+      for (const [dx, dy] of [[930, 140], [1130, 140], [930, 400], [1130, 400]]) poe('beliche', x + dx, y + dy);
+      poe('mesa_bar', x + 300, y + 440); velaNaMesa(coisas, x + 302, y + 440); poe('barril', x + 40, y + h - 30); poe('caixote', x + 90, y + h - 12);
+      luzDeParede(coisas, x + 34, y); luzDeParede(coisas, x + 540, y); luzDeParede(coisas, x + w - 34, y);
+      continue;
+    }
     if (C.rocha) { dentroDaRocha(C, poe, coisas); continue; }
     poe(bar_ ? 'balcao_bar' : 'balcao', bar_ ? x + 330 : mx, y + 170, { caixas: [[bar_ ? -320 : -210, -40, bar_ ? 640 : 420, 44]] });
     velaNaMesa(coisas, bar_ ? x + 560 : mx - 150, y + 170, 72, 320); velaNaMesa(coisas, bar_ ? x + 110 : mx + 150, y + 170, 72, 320);
@@ -864,7 +874,7 @@ function criaChao(sais, AREIA, SAL) {
   const mist = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
   const T = [mist(AREIA[1], AREIA[2], 0.35), mist(AREIA[1], AREIA[2], 0.72), mist(AREIA[1], AREIA[2], 0.86), AREIA[2], mist(AREIA[2], AREIA[3], 0.4), mist(AREIA[2], AREIA[3], 0.7)];
   const SEG = [];   // trechos das trilhas, com a caixa de cada um (para achar só os que passam perto de um pedaço)
-  for (const Tr of [...TRILHAS, ...ESTRADAS_NOVAS.map(e => e.pts)]) for (let i = 0; i < Tr.length - 1; i++) { const [ax, ay] = Tr[i], [bx, by] = Tr[i + 1]; SEG.push({ ax, ay, bx, by, x0: Math.min(ax, bx) - 140, x1: Math.max(ax, bx) + 140, y0: Math.min(ay, by) - 140, y1: Math.max(ay, by) + 140 }); }
+  for (const Tr of [...TRILHAS, ...ESTRADAS_NOVAS.map(e => e.pts), COMBOIO]) for (let i = 0; i < Tr.length - 1; i++) { const [ax, ay] = Tr[i], [bx, by] = Tr[i + 1]; SEG.push({ ax, ay, bx, by, x0: Math.min(ax, bx) - 140, x1: Math.max(ax, bx) + 140, y0: Math.min(ay, by) - 140, y1: Math.max(ay, by) + 140 }); }
   const ESEG = [];   // v54: os trechos com marca de roda
   for (const r of ROTAS) for (let i = 1; i < r.pts.length; i++) { const [ax, ay] = r.pts[i - 1], [bx, by] = r.pts[i]; if (!ESEG.some(q => q.ax === bx && q.ay === by && q.bx === ax && q.by === ay)) ESEG.push({ ax, ay, bx, by }); }
   // duas valas rasas, com falhas onde o vento cobriu; no sal, riscos cinzentos

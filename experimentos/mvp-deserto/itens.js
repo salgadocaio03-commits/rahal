@@ -25,6 +25,7 @@ export const ITENS = {
   // roupas: def = quanto do golpe segura naquela parte; cor = como fica no desenho
   lenco: { nome: 'Lenço de cabeça', tipo: 'roupa', slot: 'cabeca', w: 1, h: 1, kg: 0.1, val: 4, frio: 0.05, def: 0.03, sol: 0.25, desc: 'Enrolado na cabeça, protege do sol: a sede sobe mais devagar.' },
   chapeu: { nome: 'Chapéu de aba', tipo: 'roupa', slot: 'cabeca', w: 2, h: 2, kg: 0.3, val: 9, frio: 0.03, def: 0.04, sol: 0.4, desc: 'Sombra boa. A sede sobe bem mais devagar no sol.' },
+  capaceteF: { nome: 'Capacete da Ferrugem', tipo: 'roupa', slot: 'cabeca', w: 2, h: 2, kg: 2.1, val: 85, frio: 0.05, def: 0.34, sol: -0.1, desc: 'Chapa preta com respiro de cano na frente. De longe, quem usa um desses é todo mundo igual.' },
   capacete: { nome: 'Capacete de sucata', tipo: 'roupa', slot: 'cabeca', w: 2, h: 2, kg: 1.8, val: 60, frio: 0.05, def: 0.3, sol: -0.1, desc: 'Uma panela velha com borda rebitada. Segura pancada na cabeça, mas esquenta.' },
   turbante: { nome: 'Turbante de viagem', tipo: 'roupa', slot: 'cabeca', w: 2, h: 1, kg: 0.3, val: 30, frio: 0.12, def: 0.05, sol: 0.5, desc: 'Muitas voltas de pano claro com uma faixa azul. O melhor contra o sol do meio-dia.' },
   capuz: { nome: 'Capuz de peregrino', tipo: 'roupa', slot: 'cabeca', w: 2, h: 2, kg: 0.4, val: 26, frio: 0.22, def: 0.04, sol: 0.35, desc: 'Roxo, como o dos Peregrinos da Torre. Cai até os ombros.' },
@@ -40,6 +41,7 @@ export const ITENS = {
   bata: { nome: 'Bata bordada', tipo: 'roupa', slot: 'tronco', w: 2, h: 2, kg: 0.7, val: 48, frio: 0.15, def: 0.05, cor: '#a63c2c', sol: 0.15, desc: 'Vermelha, com bordado de fio de sal nas mangas. Roupa de festa no Ponto Final.' },
   manto: { nome: 'Manto de peregrino', tipo: 'roupa', slot: 'tronco', w: 2, h: 3, kg: 1.1, val: 62, frio: 0.3, def: 0.07, cor: '#5c405e', sol: 0.35, capa: 'capa', desc: 'Roxo desbotado, igual ao dos Peregrinos da Torre. Fresco e comprido.' },
   sobretudo: { nome: 'Sobretudo de viajante', tipo: 'roupa', slot: 'tronco', forma: 'sobretudo', w: 2, h: 3, kg: 2.4, val: 95, frio: 0.5, def: 0.15, cor: '#46566a', sol: 0.05, desc: 'Lona dupla, azul de fábrica velha. Aguenta vento de areia e um corte ou outro.' },
+  fardaF: { nome: 'Farda da Ferrugem', tipo: 'roupa', slot: 'tronco', forma: 'placas', w: 2, h: 3, kg: 5.2, val: 150, frio: 0.2, sol: -0.1, def: 0.29, cor: '#8e4a26', lento: 0.05, desc: 'Peitoral cor de ferrugem com um número riscado por cima de outro número. Já foi de mais de uma pessoa.' },
   brigantina: { nome: 'Brigantina de rebites', tipo: 'roupa', slot: 'tronco', forma: 'colete', w: 2, h: 3, kg: 4.4, val: 215, frio: 0.25, sol: 0.1, def: 0.27, cor: '#6e3426', lento: 0.03, desc: 'Couro vermelho por fora, placas rebitadas por dentro. Quase tão boa quanto as chapas, bem mais leve.' },
   // contrabando: só quem vive fora da lei compra e vende (a Lua e a Armaria da Ferrugem). O Cobrador do Império toma o que achar.
   erva: { nome: 'Erva-de-sal', tipo: 'contrabando', ilegal: true, w: 1, h: 1, kg: 0.1, val: 18, max: 8, desc: 'Folha seca que se masca para esquecer a sede. A Arca proíbe: diz que ela amolece o povo.' },
@@ -93,6 +95,7 @@ export const ITENS = {
   // v56: as riquezas das terras novas. Valem mais longe de onde saem.
   salRosa: { nome: 'Sal rosa', tipo: 'minerio', w: 1, h: 1, kg: 1.4, val: 16, max: 6, desc: 'Sal do fundo da planície, cor de rosa. Mesa de rico não aceita outro.' },
   enxofre: { nome: 'Enxofre', tipo: 'minerio', w: 1, h: 1, kg: 1.2, val: 22, max: 6, ilegal: true, desc: 'Pedra amarela que fede a ovo. Vira pólvora, e por isso só a Ferrugem pode ter.' },
+  aco: { nome: 'Barra de aço', tipo: 'minerio', w: 1, h: 2, kg: 3.2, val: 22, max: 4, desc: 'Ferro que apanhou na hora certa. Tem a marca da Forja dos Trilhos.' },
   bronze: { nome: 'Bronze de navio', tipo: 'minerio', w: 1, h: 1, kg: 2.4, val: 20, max: 6, desc: 'Lasca de hélice, ainda verde do mar que não existe mais.' },
   vidroRaio: { nome: 'Vidro de raio', tipo: 'minerio', w: 1, h: 2, kg: 0.8, val: 42, max: 3, desc: 'Onde o raio cai na areia, a areia vira isto. Os Peregrinos dizem que guarda a luz.' },
   ferroCeu: { nome: 'Ferro do céu', tipo: 'minerio', w: 1, h: 1, kg: 4, val: 85, max: 3, desc: 'Preto, pesado e frio até ao meio-dia. Caiu de cima. Um bom ferreiro sonha com isto.' },
@@ -180,12 +183,20 @@ export const LOJAS = {
   fendas: { nome: 'Sal do Tesh', vende: ['sal', 'oculos', 'turbante', 'lenco', 'tunica', 'moringa', 'tamaras', 'erva', 'picareta', 'lampiao', 'tala'] },
   jandira: { nome: 'Trocas da Jandira', vende: ['tunica', 'manto', 'chapeu', 'sandalias', 'moringa', 'carne', 'erva', 'tala', 'lenha', 'lampiao', 'picareta', 'cobre'] },
   zinco: { nome: 'O que caiu do muro', vende: ['pao', 'boloTamara', 'cantil', 'sobretudo', 'botasCano', 'oculos', 'faca', 'sabre', 'erva', 'polvora', 'ferroArca'], ilegal: true },
+  quartel: { nome: 'Intendência do Forte', vende: ['pao', 'carne', 'trapos', 'tala', 'cantil', 'lampiao', 'flecha', 'picareta', 'botas', 'grevas', 'placas', 'mochCouro'] },
+  tenaz: { nome: 'Forja dos Trilhos', vende: ['espada', 'sabre', 'lanca', 'maca', 'faca', 'picareta', 'flecha', 'grevas', 'placas', 'capacete'], especial: true },
+  nilza: { nome: 'O que a cinza dá', vende: ['pao', 'sopa', 'moringa', 'remedio', 'trapos', 'lenco', 'capuz'] },
+  parafuso: { nome: 'Peças do Parafuso', vende: ['oleo', 'kitReparo', 'bracoCasco', 'pernaCasco', 'chapaCasco', 'sucata', 'lampiao', 'pederneira', 'oculos'], ilegal: true },
   ferrugem: { nome: 'Armaria da Ferrugem', vende: ['picareta', 'espada', 'sabre', 'lanca', 'maca', 'arco', 'flecha', 'colete', 'placas', 'calca', 'grevas', 'botas', 'capacete', 'mochCouro', 'polvora', 'ferroArca', 'mapaGarimpo'], especial: true, ilegal: true },
 };
 // v53: cada lugar dá valor a uma coisa. 1 é o preço de sempre; menos de 1, aqui sobra; mais de 1, aqui falta.
 // Vale para comprar e para vender. As quatro lojas do Ponto Final dividem o mesmo mercado.
-export const LUGAR_DA_LOJA = { bento: 'pontofinal', lauro: 'pontofinal', iris: 'pontofinal', tonha: 'pontofinal', zuleica: 'posto', celeste: 'cisterna', joana: 'vila', guilda: 'guilda', ferrugem: 'ferrugem', fendas: 'fendas', jandira: 'vilapedra', zinco: 'debaixo' };
+export const LUGAR_DA_LOJA = { bento: 'pontofinal', lauro: 'pontofinal', iris: 'pontofinal', tonha: 'pontofinal', zuleica: 'posto', celeste: 'cisterna', joana: 'vila', guilda: 'guilda', ferrugem: 'ferrugem', fendas: 'fendas', jandira: 'vilapedra', zinco: 'debaixo', quartel: 'forte', tenaz: 'forja', nilza: 'queimada', parafuso: 'ferrovelho' };
 export const PRECO_LUGAR = {
+  forte: { ferro: 1.8, aco: 1.7, bronze: 1.9, enxofre: 1.9, cobre: 1.3, madeira: 1.6, remedio: 1.7, carne: 1.3, pao: 1.3, couro: 1.5, chapaCasco: 1.5 },
+  forja: { ferro: 1.3, aco: 0.8, bronze: 1.4, sucata: 1.5, madeira: 1.7, espada: 0.85, lanca: 0.85, maca: 0.85, couro: 1.3 },
+  queimada: { sal: 1.6, madeira: 1.5, moringa: 0.8, remedio: 0.9, tamaras: 1.7, carne: 1.4, trapos: 1.3 },
+  ferrovelho: { sucata: 0.8, chapaCasco: 1.3, bracoCasco: 0.85, pernaCasco: 0.85, oleo: 0.8, cobre: 1.4, vidroRaio: 1.5, ferro: 1.2 },
   pontofinal: { salRosa: 1.8, pluma: 1.7, ovoMae: 1.2, ferroCeu: 1.5, vidroRaio: 1.3, madeira: 1.7, remedio: 1.6, madreperola: 1.4, sal: 2, cobre: 1.4, couro: 1.4, moringa: 1.3 },
   posto: { madeira: 1.6, remedio: 1.6, sal: 1.4, sucata: 1.4, lenha: 1.4 },
   cisterna: { madeira: 1.6, remedio: 1.8, moringa: 0.5, sal: 1.5, lenha: 1.5 },
@@ -402,10 +413,13 @@ for (const [id, base] of Object.entries(PARECE)) {
 // Os pequenos continuam em ICONE_P (o contador de cunhas na tela usa).
 export const ICONE_P = { ...ICONE };
 try {
-  const info = await fetch('arte/icones.json?v=58').then(r => r.json());
+  const info = await fetch('arte/icones.json?v=59').then(r => r.json());
   await Promise.all(Object.keys(info).map(id => new Promise(ok => {
     const i = new Image();
     i.onload = () => { i.url = i.src; i.novo = true; ICONE[id] = i; ok(); };
-    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=58';
+    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=59';
   })));
 } catch (e) { /* sem os ícones novos, ficam os desenhos */ }
+// v59: peças da Ferrugem, o mesmo ícone com a cor trocada
+for (const [id, de, f] of [['capaceteF', 'capacete', 'brightness(.62) sepia(.35) saturate(1.3)'], ['fardaF', 'placas', 'sepia(.9) hue-rotate(-22deg) saturate(2.1) brightness(.72)'], ['aco', 'ferroArca', 'saturate(.35) brightness(1.12)']])
+  for (const T of [ICONE, ICONE_P]) { const o = T[de], c = document.createElement('canvas'); c.width = o.width; c.height = o.height; const g = c.getContext('2d'); g.filter = f; g.drawImage(o, 0, 0); c.url = c.toDataURL(); if (o.novo) c.novo = true; T[id] = c; }
