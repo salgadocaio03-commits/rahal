@@ -53,6 +53,9 @@ fs.COR.update({
     'folha': '#6e8a5a', 'folha_clara': '#a3b684', 'pergaminho': '#bfa36c', 'carvao': '#2e2822', 'tinta_x': '#a8382a', 'latao': '#c89a48', 'latao_esc': '#8a6228',
     'bronze': '#a8764a', 'bronze_esc': '#6e4a30', 'capim': '#c2a858', 'capim_claro': '#e0ca80', 'lingote': '#868c92', 'lingote_esc': '#5c6268', 'saco': '#a08a60', 'po': '#38342f',
     'casco_chapa': '#b0aa9c', 'casco_esc': '#6a665e', 'mola': '#4e4c48', 'oleo_lata': '#3e6a5e', 'oleo_faixa': '#d8b45a', 'oleo_po': '#1e1a18', 'trapo_p': '#8a7656', 'lenco_p': '#9a3a2e', 'lenco_m': '#5c1f1a',
+    # v56: as riquezas das terras novas
+    'salrosa': '#e0a09a', 'salrosa_c': '#f4ccc0', 'salrosa_e': '#a8645e', 'enx': '#d8bc3a', 'enx_c': '#f2e47a', 'enx_e': '#8e7420', 'zinabre': '#5a9a84',
+    'raio': '#9ad0d8', 'raio_c': '#e0f6f4', 'raio_e': '#4e8494', 'ceu': '#34343e', 'ceu_c': '#6a6c7c', 'ceu_b': '#c08a5a', 'pluma_c': '#e8dcc4', 'pluma_e': '#8a6a5a', 'ovo_p': '#e2ccaa', 'ovo_m': '#a04a34', 'palha': '#8a6a3e',
     'linha_bordado': '#e8dcc0', 'botao': '#d8c8a0', 'rebite': '#5a5450',
 })
 for id_, d in ITENS.items():
@@ -742,10 +745,110 @@ def prova(raiz):
 
 # ---------- câmera, encaixe e saída ----------
 ELEV_ICONE = 66        # coisas deitadas: quase de cima
-EM_PE = {'placaCouraca', 'turbante', 'capuz', 'botas', 'botasCano', 'chapeu', 'capacete', 'bolsos', 'mochLona', 'mochCouro', 'cantil', 'lampiao', 'cerveja', 'moringa',
+EM_PE = {'ovoMae', 'vidroRaio', 'placaCouraca', 'turbante', 'capuz', 'botas', 'botasCano', 'chapeu', 'capacete', 'bolsos', 'mochLona', 'mochCouro', 'cantil', 'lampiao', 'cerveja', 'moringa',
          'ferramentas', 'tamaras', 'sopa', 'boloTamara', 'ferro', 'cobre', 'sal', 'pederneira', 'fardo', 'oleo', 'polvora', 'tanga'}   # em pé: mais de lado
 ROUPAS = {'jaqueta', 'tunica', 'bata', 'sobretudo', 'manto', 'colete', 'placas', 'brigantina', 'calca', 'grevas', 'bombacha', 'calcaAzul'}   # a gola para cima
 ARMAS = {'faca', 'espada', 'sabre', 'lanca', 'porrete', 'maca', 'picareta', 'flecha'}   # a ponta para cima
+
+# ---------- v56: as riquezas das terras novas ----------
+def _cristal(raiz, nome, r1, comp, pos, mat, inclina, giro, lados=6):
+    bpy.ops.mesh.primitive_cone_add(vertices=lados, radius1=r1, radius2=r1 * 0.12, depth=comp)
+    d = Vector((math.sin(r(inclina)) * math.cos(r(giro)), math.sin(r(inclina)) * math.sin(r(giro)), math.cos(r(inclina))))
+    p = Vector(pos) + d * comp * 0.42
+    fs._fim(bpy.context.active_object, nome, mat, raiz, tuple(p), d.to_track_quat('Z', 'Y').to_euler(), liso=False)
+
+
+@item('salRosa')
+def sal_rosa(raiz):
+    caixa('b1', (13, 11, 9), (-2, 0, 4.5), 'salrosa', raiz, 0.9, rot=(0, 0, r(14)))
+    caixa('b2', (9, 8, 8), (4, 3, 11), 'salrosa_c', raiz, 0.8, rot=(r(8), r(12), r(38)))
+    caixa('b3', (7, 6, 6), (8, -5, 3), 'salrosa', raiz, 0.7, rot=(0, 0, r(-20)))
+    caixa('b4', (4.5, 4, 4), (-8, -8, 2), 'salrosa_c', raiz, 0.5, rot=(0, 0, r(40)))
+    caixa('veio', (13.4, 11.4, 1.4), (-2, 0, 3), 'salrosa_e', raiz, 0.2, rot=(0, 0, r(14)))
+
+
+@item('enxofre')
+def enxofre(raiz):
+    fc.rocha('base', 8, (0, 0, 4), 'enx_e', raiz, (1.3, 1, 0.6), 1.6, 3)
+    for k, (x, y, c, i, g) in enumerate([(0, 0, 13, 4, 0), (-5, 1, 9, 24, 175), (5, 1, 10, 26, 10), (-2, -4, 8, 24, 250), (3, -4, 7, 32, 300), (8, -2, 5, 48, 340)]):
+        _cristal(raiz, 'c%d' % k, 3.2 if k < 3 else 2.4, c, (x, y, 5), 'enx_c' if k % 2 else 'enx', i, g, 5)
+
+
+@item('bronze')
+def bronze_navio(raiz):   # lasca de pá de hélice, quebrada, com zinabre
+    bola('pa', 1, (0, 0, 5), 'bronze', raiz, (12, 7.5, 2), rot=(r(12), r(-20), r(24)))
+    bola('fio', 1, (1, -1.5, 6.4), 'cobre_moeda', raiz, (9, 3.6, 1.3), rot=(r(12), r(-20), r(24)))
+    tubo('cubo', 4.4, 5, 7, (-9, -4, 4), 'bronze_esc', raiz, rot=(r(18), 0, 0), lados=16)
+    tubo('furo', 2, 2, 7.4, (-9, -4.4, 4.4), 'po', raiz, rot=(r(18), 0, 0), lados=12)
+    for k, (x, y, z, t) in enumerate([(3, 2, 7.4, 2.6), (8, 4, 9, 1.8), (-3, 0.6, 6, 1.6), (5, -3, 7.6, 1.3)]):
+        bola('z%d' % k, 1, (x, y, z), 'zinabre', raiz, (t, t * 0.8, 0.8), rot=(0, r(-20), 0))
+
+
+@item('vidroRaio')
+def vidro_raio(raiz):   # a raiz de vidro que o raio deixa na areia
+    for k, (x, c, i, g, t) in enumerate([(0, 34, 3, 0, 3.4), (-1, 19, 34, 180, 2.4), (1, 21, 28, 0, 2.5), (0, 13, 50, 200, 1.7), (1, 12, 54, 340, 1.7)]):
+        _cristal(raiz, 'c%d' % k, t, c, (x, 0, 3 + (k > 2) * 6), 'raio_c' if k in (1, 4) else 'raio', i, g, 6)
+    _cristal(raiz, 'nucleo', 1.5, 26, (0.4, -2.6, 5), 'raio_c', 3, 0, 5)
+    fc.rocha('areia', 6, (0, 0, 2.4), 'raio_e', raiz, (1.3, 1, 0.55), 1.4, 6)
+
+
+@item('madreperola')
+def madreperola(raiz):
+    bola('casco', 1, (0, 0, 3), 'areia_t' if 'areia_t' in fs.COR else 'osso', raiz, (12, 10.5, 4))
+    bola('dentro', 1, (0, -0.6, 5), 'raio_c', raiz, (10.4, 8.8, 3))
+    for k, (x, y, a, b, c) in enumerate([(-3, 2, 5, 2, 'salrosa_c'), (3, -1, 5.4, 1.7, 'raio'), (-1, -5, 4.6, 1.5, 'salrosa'), (5, 4, 3, 1.4, 'ovo_p')]):
+        bola('ir%d' % k, 1, (x, y, 7.4), c, raiz, (a, b, 0.7), rot=(0, 0, r(-22)))
+    bola('perola', 2.5, (-4.4, -2.4, 8.4), 'pluma_c', raiz)
+
+
+@item('madeira')
+def madeira_verde(raiz):
+    for k, (x, z, g) in enumerate([(-4.6, 3, 2), (4.6, 3, -2), (0, 8, 5)]):
+        caixa('t%d' % k, (8.4, 50, 4.6), (x, 0, z), 'madeira' if k != 1 else 'madeira_escura', raiz, 0.7, rot=(0, 0, r(g)))
+        for j in range(3):
+            caixa('v%d%d' % (k, j), (0.7, 40 - j * 7, 0.3), (x - 2.4 + j * 2.4, 1 - j, z + 2.4), 'madeira_escura' if k != 1 else 'madeira', raiz, 0.1, rot=(0, 0, r(g)))
+    for k, (x, y) in enumerate([(3, 22), (6, 19), (-1, 24)]):
+        bola('f%d' % k, 1, (x, y, 11), 'folha_clara' if k % 2 else 'folha', raiz, (2, 4.6, 0.8), rot=(0, 0, r(-30 + k * 35)))
+
+
+@item('remedio')
+def casca_amarga(raiz):
+    for k, (x, y, g) in enumerate([(-4, 0, 14), (3.4, 1, -10), (0, -2, 34)]):
+        tubo('c%d' % k, 3, 2.7, 20, (x, y, 3 + k * 2), 'madeira_escura' if k % 2 else 'madeira', raiz, rot=(r(90), 0, r(g)), lados=12)
+        tubo('o%d' % k, 1.7, 1.7, 20.6, (x, y, 3 + k * 2), 'ovo_p', raiz, rot=(r(90), 0, r(g)), lados=10)
+    anel('fio', 6.4, 0.9, (0, -1, 4.6), 'palha', raiz, rot=(r(90), 0, r(6)))
+    for k, (x, y, g) in enumerate([(7, 7, -40), (-7, 8, 40), (9, 3, -70)]):
+        bola('f%d' % k, 1, (x, y, 6), 'folha_clara' if k % 2 else 'folha', raiz, (2, 4.8, 0.8), rot=(0, 0, r(g)))
+
+
+@item('ferroCeu')
+def ferro_ceu(raiz):
+    fc.rocha('m', 10, (0, 0, 7), 'ceu', raiz, (1.2, 1, 0.9), 2.2, 9)
+    for k, (x, y, z, t) in enumerate([(-4, -8, 9, 2.6), (4, -9, 6, 2), (1, -6, 14, 2.2), (8, -5, 10, 1.7), (-8, -4, 5, 1.6)]):
+        bola('cova%d' % k, 1, (x, y, z), 'ceu_c', raiz, (t, 1.2, t * 0.8))
+    caixa('corte', (6, 0.8, 1), (3, -9.6, 9.6), 'ceu_b', raiz, 0.2, rot=(0, r(-24), 0))
+
+
+@item('pluma')
+def pluma(raiz):
+    for k in range(9):
+        t = k / 8
+        for lado in (-1, 1):
+            L = 6.4 * math.sin(math.pi * (0.18 + t * 0.72)) + 0.8
+            bola('b%d%d' % (k, lado), 1, (lado * L * 0.52 + math.sin(t * 2) * 1.5, -11 + t * 25, 2), 'pluma_e' if k > 6 or (k == 3 and lado > 0) else 'pluma_c', raiz, (L * 0.62, 1.9, 0.6), rot=(0, 0, r(lado * 38)))
+    tubo('raque', 0.5, 0.9, 32, (0.6, -1, 2.8), 'chifre_c', raiz, rot=(r(90), 0, r(-3)), lados=8)
+
+
+@item('ovoMae')
+def ovo_mae(raiz):
+    bola('ovo', 1, (0, 0, 13), 'ovo_p', raiz, (10.4, 10.4, 13.4))
+    for k in range(13):
+        a, z = r(k * 137.5 + 200), 4 + (k * 7.3) % 19
+        q = math.sqrt(max(0.02, 1 - ((z - 13) / 13.4) ** 2)) * 10.2
+        bola('m%d' % k, 1, (math.cos(a) * q, math.sin(a) * q, z), 'ovo_m', raiz, (1.7, 1.7, 1.4))
+    for k in range(9):
+        a = k * 40
+        caixa('g%d' % k, (15, 1.5, 1.5), (math.cos(r(a)) * 9, math.sin(r(a)) * 9, 1.4 + k % 3), 'palha', raiz, 0.3, rot=(0, r(6 * (k % 3 - 1)), r(a + 78)))
 
 
 def encaixa(raiz, fw, fh, folga=2.5):

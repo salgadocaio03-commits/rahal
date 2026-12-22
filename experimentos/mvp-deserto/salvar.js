@@ -1,7 +1,11 @@
 // Rahal, mini teste: saves com número de versão desde o primeiro dia, 3 espaços, exportar e importar como texto.
 // Quando o formato mudar, suba SAVE_V e escreva em MIGRA[v] a conversão da versão v para a v+1.
-import { esticaVelha as estica, migraV46, MUDOU, GW, GH, CEL } from './mundo.js?v=55';
-export const SAVE_V = 11;
+import { esticaVelha as estica, migraV46, MUDOU, CEL, GW as GWN, GH as GHN, GWS, GHS } from './mundo.js?v=56';
+export const SAVE_V = 12;
+const GW = 200, GH = 140;   // o mapa de papel até a v11 (as conversões antigas contam com ele)
+// o que já foi visto, guardado curto: quantas células seguidas cobertas, quantas vistas, quantas cobertas...
+export function encurta(a) { const r = []; let v = 0, n = 0; for (let i = 0; i < a.length; i++) { const b = a[i] ? 1 : 0; if (b === v) n++; else { r.push(n.toString(36)); v = b; n = 1; } } r.push(n.toString(36)); return r.join(','); }
+export function estende(s, tam) { const a = new Uint8Array(tam); let i = 0, v = 0; for (const p of String(s || '').split(',')) { const n = parseInt(p, 36) || 0; if (v) a.fill(1, i, i + n); i += n; v ^= 1; } return a; }
 // v1 -> v2: a mochila virou grade (estilo Kenshi) com equipamento; a faca vai para a mão e o resto para a grade
 const TAM = { cantil: [1, 2], pao: [1, 1], carne: [1, 1], tamaras: [1, 1], trapos: [1, 1], lampiao: [1, 2], ferramentas: [2, 2], engrenagem: [1, 1] };
 export const MIGRA = {
@@ -72,6 +76,15 @@ export const MIGRA = {
     d.donos = { l: { acampamento: caiu ? l('vazio', 0, dia + 3) : l('brasa', 0.7), encruzilhada: l('vazio', 0, dia + 5), tuneis: q.capataz ? l('vazio', 0, dia + 5) : l('correntes', 0.8), raspagem: (d.fendas || {}).canta ? l('fendas') : l('correntes') },
       brasaCaiu: caiu ? Math.max(1, dia - 1) : 0, nome: 0, novas: [], fugidos: [], volta: null, cumpriu: 0 };
     d.v = 11; return d;
+  },
+  // v11 -> v12 (v56, o mapa maior): os túneis desceram para fora do mapa, e quem estava lá desce junto; o mapa de papel cresceu
+  11: d => {
+    const no = (x, y) => x > 30400 && x < 39600 && y > 20400 && y < 27600;
+    const desce = o => { if (!o || typeof o !== 'object') return; if (Number.isFinite(o.x) && Number.isFinite(o.y) && no(o.x, o.y)) o.y += 50000; for (const k in o) if (typeof o[k] === 'object') desce(o[k]); };
+    desce(d);
+    const velho = d.visto || '', novo = new Uint8Array(GWN * GHN), sub = new Uint8Array(GWS * GHS);
+    for (let i = 0; i < velho.length; i++) if (velho[i] === '1') { const x = i % GW, y = Math.floor(i / GW); if (no(x * CEL + 100, y * CEL + 100)) sub[(y - 102) * GWS + x - 152] = 1; else novo[y * GWN + x] = 1; }
+    d.visto = encurta(novo); d.vistoSub = encurta(sub); d.v = 12; return d;
   },
 };
 const CHAVE = n => 'rahal-mvp-espaco' + n;

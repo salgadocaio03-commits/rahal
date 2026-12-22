@@ -4,23 +4,25 @@ Leia isto e o `CLAUDE.md` antes de tudo. O trabalho atual é todo no **mini jogo
 publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site sai do branch `main`).
 
 ## Onde paramos (fim do chat de 21/12/2026)
-- **Personagens únicos (22/12/2026): todos modelados e ligados no jogo; ainda não publicados.** Cada pessoa tem o desenho dela
+- **Personagens únicos (22/12/2026): no ar desde a v55.** Cada pessoa tem o desenho dela
   (`gente.py` a `gente6.py`) e os três protagonistas são montados em camadas com mais detalhe (`heroi.py`). Como funciona e como
   fazer um novo: linha do `experimentos/` no `CLAUDE.md`. Se faltar alguma folha em `arte/gente/` ou `arte/heroi/`, é só rodar o
   script com o nome; `python3 teste_gente.py 8000 arquivos` diz o que falta. Sem a folha, o jogo usa o desenho antigo da raça.
 - **Sal Branco (v53): publicado em 21/12/2026, com o sim do Caio.** Plano em
   `docs/design/2026-12-21-sal-branco.md`, teste em `teste_sal.py`.
 - **Regra nova do Caio:** o jogo é sandbox; missões só sutis, nunca definindo o jogo.
-- **No ar: carimbo `?v=53`** (v53, Sal Branco, save v9). Teste completo com FALHAS: 0 no computador e no site.
-- **Estradas (v54, save v10): construída e testada no ramo, esperando o sim do Caio para publicar.** Plano em
+- **No ar: carimbo `?v=55`.** Na v53: Teste completo com FALHAS: 0 no computador e no site.
+- **Estradas (v54, save v10): no ar.** Plano em
   `docs/design/2026-12-22-estradas.md`. Código em `estradas.js`, teste em `teste_estradas.py`.
 - **Revisão geral (22/12/2026, pedido do Caio: tudo pronto antes de avançar).** No ar (v54) desde 22/12/2026. Feito: menus com altura fixa, Treino cabendo na tela, nomes
   inteiros, lista do Mundo que acompanha o controle, 15 ícones refeitos no Blender, mochila que se arruma antes de recusar, estrada longe
   do acampamento, sem aviso de "nova tarefa". Também: volume de música e sons, menus maiores em 1920x1080, mapa no
   painel inteiro, a loja de armas sem arma no dia (dava erro ao amanhecer) e o laço que não congela mais quando algo dá erro. Pendente: retrato do Casco refeito com o robô novo, ainda em pixel (os outros são pintura), personagens novos
   (14 folhas prontas, 9 na fila, uns 22 por modelar) ainda fora do jogo; o Cobrador precisa ser desenhado de novo (a fila parou no meio).
-- **Próxima: o mapa maior, APROVADO em 100000×68000 (6 vezes, 22/12/2026).** Plano em `docs/design/2026-12-22-mapa-maior.md`. Começa quando
-  os personagens novos estiverem testados. Já medido numa cópia: abre em ~3 s e cada passo leva ~4 ms com 7530 objetos.
+- **v55 no ar (22/12/2026, com o sim do Caio):** personagens únicos, protagonistas, 8 animais refeitos, o mundo que muda.
+- **O mapa maior (v56, save v12): construído e em testes no ramo `mapa-maior`; publicar só com o sim do Caio.** Plano em
+  `docs/design/2026-12-22-mapa-maior.md`; onde está cada coisa, na linha do mini jogo no `CLAUDE.md`. Depois dele: dinheiro
+  (`2026-12-22-dinheiro-e-base.md`), e a parte grande das regiões (Cinzas, Arca, Torre, Verde), uma por entrega.
 - **APROVADAS em 22/12/2026 (animais: estilo aprovado, os 25 modelados, os 8 de hoje ligados no jogo; base só depois do dinheiro):** `docs/design/2026-12-22-animais.md` (refazer os 8 e criar novos),
   `2026-12-22-rotas-e-riquezas.md` (entra com o mapa) e `2026-12-22-dinheiro-e-base.md` (preços, gastos, dívida; a base depois).
 - **Depois das Estradas:** Cânions Vermelhos (se ele aceitar separar), A Arca e

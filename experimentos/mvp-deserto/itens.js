@@ -90,6 +90,17 @@ export const ITENS = {
   // minério: pesa, empilha, e só vale alguma coisa para quem sabe trabalhar o ferro
   ferro: { nome: 'Minério de ferro', tipo: 'minerio', w: 1, h: 1, kg: 2.5, val: 5, max: 8, desc: 'Pedra pesada e cor de ferrugem. O Mestre Ruço usa para refinar armas.' },
   cobre: { nome: 'Minério de cobre', tipo: 'minerio', w: 1, h: 1, kg: 2.0, val: 13, max: 8, desc: 'Pedra verde com pontos alaranjados. Raro. Faz uma arma boa virar rara.' },
+  // v56: as riquezas das terras novas. Valem mais longe de onde saem.
+  salRosa: { nome: 'Sal rosa', tipo: 'minerio', w: 1, h: 1, kg: 1.4, val: 16, max: 6, desc: 'Sal do fundo da planície, cor de rosa. Mesa de rico não aceita outro.' },
+  enxofre: { nome: 'Enxofre', tipo: 'minerio', w: 1, h: 1, kg: 1.2, val: 22, max: 6, ilegal: true, desc: 'Pedra amarela que fede a ovo. Vira pólvora, e por isso só a Ferrugem pode ter.' },
+  bronze: { nome: 'Bronze de navio', tipo: 'minerio', w: 1, h: 1, kg: 2.4, val: 20, max: 6, desc: 'Lasca de hélice, ainda verde do mar que não existe mais.' },
+  vidroRaio: { nome: 'Vidro de raio', tipo: 'minerio', w: 1, h: 2, kg: 0.8, val: 42, max: 3, desc: 'Onde o raio cai na areia, a areia vira isto. Os Peregrinos dizem que guarda a luz.' },
+  ferroCeu: { nome: 'Ferro do céu', tipo: 'minerio', w: 1, h: 1, kg: 4, val: 85, max: 3, desc: 'Preto, pesado e frio até ao meio-dia. Caiu de cima. Um bom ferreiro sonha com isto.' },
+  pluma: { nome: 'Pluma', tipo: 'material', w: 1, h: 1, kg: 0.05, val: 12, max: 12, desc: 'Comprida e inteira. Na cidade, põem no chapéu; no deserto, serve para calar a flecha.' },
+  madreperola: { nome: 'Madrepérola', tipo: 'material', w: 1, h: 1, kg: 0.2, val: 15, max: 6, desc: 'O avesso da concha, com todas as cores do dia dentro. Veio de um mar que ninguém viu.' },
+  madeira: { nome: 'Madeira do Verde', tipo: 'material', w: 1, h: 3, kg: 4, val: 20, max: 2, desc: 'Tábua verde, pesada de água. No deserto, uma porta de madeira é coisa de rico.' },
+  remedio: { nome: 'Casca-amarga', tipo: 'remedio', w: 1, h: 1, kg: 0.1, val: 19, max: 4, desc: 'Casca de uma moita do Verde. Mastigada e posta no machucado, fecha o corte e faz o osso doer menos.' },
+  ovoMae: { nome: 'Ovo da Mãe-dos-Cânions', tipo: 'material', w: 2, h: 2, kg: 5, val: 140, desc: 'Do tamanho de uma cabeça, morno, com casca de couro. Tem quem pague uma fortuna. Tem quem venha buscar.' },
   sal: { nome: 'Bloco de sal', tipo: 'minerio', w: 1, h: 1, kg: 1.5, val: 4, max: 10, desc: 'Sal da salina, cortado em bloco. A Zuleica e a Dona Celeste compram para salgar carne.' },
   cunha: { nome: 'Cunhas', tipo: 'dinheiro', w: 1, h: 1, kg: 0.002, val: 1, max: 500, desc: 'O dinheiro do deserto: cunhas de cobre batido, furadas no meio. Pesam quase nada; dá para guardar no baú.' },
   sucata: { nome: 'Sucata', tipo: 'material', w: 1, h: 1, kg: 0.4, val: 2, max: 20, desc: 'Ferro velho, lata e parafuso. Sozinha vale pouco, mas toda loja compra e o Mestre Ruço usa.' },
@@ -118,6 +129,10 @@ export const EFEITOS = {
 export const LENDARIAS = {
   brasaViva: { base: 'maca', nome: 'Brasa Viva', ef: 'fogo', desc: 'A maça do Brasa, com carvão aceso preso nos cravos. Ainda está quente.' },
   elo: { base: 'porrete', nome: 'Elo Partido', ef: 'raio', desc: 'O porrete do Capataz, enrolado na corrente que ele usava nos presos. Cada pancada dá um tranco que trava o corpo.' },
+  // as três do ferro do céu, que só o Bento sabe bater
+  meiaNoite: { base: 'sabre', nome: 'Meia-Noite', ef: 'gelo', forja: 3, cunhas: 90, desc: 'Sabre de ferro do céu. O Bento jura que ele nunca esquentou, nem dentro da forja.' },
+  queda: { base: 'espada', nome: 'Queda', ef: 'raio', forja: 3, cunhas: 90, desc: 'Espada de ferro do céu, preta de ponta a ponta. Quando acerta, estala como o dia em que caiu.' },
+  cisco: { base: 'faca', nome: 'Cisco', ef: 'sangue', forja: 2, cunhas: 60, desc: 'Faca feita do resto do ferro do céu. Tão fina que o corte só dói depois.' },
   presa: { base: 'lanca', nome: 'Presa da Ossada', ef: 'veneno', desc: 'Um dente da ossada amarrado numa haste. O veneno do bicho de antes nunca secou.' },
 };
 export const novaLendaria = k => novoItem(LENDARIAS[k].base, 1, { rar: 3, ef: LENDARIAS[k].ef, lend: k });
@@ -160,19 +175,23 @@ export const LOJAS = {
   joana: { nome: 'Despensa da Velha Joana', vende: ['tamaras', 'pao', 'moringa', 'sopa', 'trapos', 'tala', 'lenha', 'flecha', 'lenco'] },
   guilda: { nome: 'Armazém da Guilda', vende: ['forragem', 'oleo', 'kitReparo', 'cantil', 'trapos', 'tala', 'pao', 'carne', 'lampiao', 'mochLona', 'mochCouro', 'mapaRabisco'] },
   fendas: { nome: 'Sal do Tesh', vende: ['sal', 'oculos', 'turbante', 'lenco', 'tunica', 'moringa', 'tamaras', 'erva', 'picareta', 'lampiao', 'tala'] },
+  jandira: { nome: 'Trocas da Jandira', vende: ['tunica', 'manto', 'chapeu', 'sandalias', 'moringa', 'carne', 'erva', 'tala', 'lenha', 'lampiao', 'picareta', 'cobre'] },
+  zinco: { nome: 'O que caiu do muro', vende: ['pao', 'boloTamara', 'cantil', 'sobretudo', 'botasCano', 'oculos', 'faca', 'sabre', 'erva', 'polvora', 'ferroArca'], ilegal: true },
   ferrugem: { nome: 'Armaria da Ferrugem', vende: ['picareta', 'espada', 'sabre', 'lanca', 'maca', 'arco', 'flecha', 'colete', 'placas', 'calca', 'grevas', 'botas', 'capacete', 'mochCouro', 'polvora', 'ferroArca', 'mapaGarimpo'], especial: true, ilegal: true },
 };
 // v53: cada lugar dá valor a uma coisa. 1 é o preço de sempre; menos de 1, aqui sobra; mais de 1, aqui falta.
 // Vale para comprar e para vender. As quatro lojas do Ponto Final dividem o mesmo mercado.
-export const LUGAR_DA_LOJA = { bento: 'pontofinal', lauro: 'pontofinal', iris: 'pontofinal', tonha: 'pontofinal', zuleica: 'posto', celeste: 'cisterna', joana: 'vila', guilda: 'guilda', ferrugem: 'ferrugem', fendas: 'fendas' };
+export const LUGAR_DA_LOJA = { bento: 'pontofinal', lauro: 'pontofinal', iris: 'pontofinal', tonha: 'pontofinal', zuleica: 'posto', celeste: 'cisterna', joana: 'vila', guilda: 'guilda', ferrugem: 'ferrugem', fendas: 'fendas', jandira: 'vilapedra', zinco: 'debaixo' };
 export const PRECO_LUGAR = {
-  pontofinal: { sal: 2, cobre: 1.4, couro: 1.4, moringa: 1.3 },
-  posto: { sal: 1.4, sucata: 1.4, lenha: 1.4 },
-  cisterna: { moringa: 0.5, sal: 1.5, lenha: 1.5 },
-  vila: { sal: 1.6, pao: 1.4, carne: 1.4, lenha: 0.8 },
-  guilda: { oleo: 0.7, cobre: 1.4, chapaCasco: 1.4 },
-  ferrugem: { ferro: 0.6, cobre: 0.7, pao: 1.5, carne: 1.5, oleo: 1.4, sucata: 0.8 },
-  fendas: { sal: 0.5, erva: 0.7, lenha: 3, pao: 1.8, carne: 1.8, carneBichoAssada: 1.5, carneAssada: 1.5, moringa: 1.8, cantil: 1.8, ferro: 1.8, couro: 1.6, trapos: 1.5 },
+  pontofinal: { salRosa: 1.8, pluma: 1.7, ovoMae: 1.2, ferroCeu: 1.5, vidroRaio: 1.3, madeira: 1.7, remedio: 1.6, madreperola: 1.4, sal: 2, cobre: 1.4, couro: 1.4, moringa: 1.3 },
+  posto: { madeira: 1.6, remedio: 1.6, sal: 1.4, sucata: 1.4, lenha: 1.4 },
+  cisterna: { madeira: 1.6, remedio: 1.8, moringa: 0.5, sal: 1.5, lenha: 1.5 },
+  vila: { madeira: 1.5, remedio: 1.8, sal: 1.6, pao: 1.4, carne: 1.4, lenha: 0.8 },
+  guilda: { madeira: 1.8, remedio: 1.4, madreperola: 1.2, ovoMae: 1.6, bronze: 1.3, vidroRaio: 1.2, oleo: 0.7, cobre: 1.4, chapaCasco: 1.4 },
+  vilapedra: { madeira: 1.7, remedio: 1.7, cobre: 0.6, moringa: 1.6, sal: 1.7, pao: 1.6, oleo: 1.3, couro: 0.7, tamaras: 1.4 },
+  debaixo: { madreperola: 0.7, remedio: 1.7, madeira: 1.4, salRosa: 1.6, pluma: 1.5, ovoMae: 1.4, enxofre: 1.5, moringa: 1.8, carne: 1.7, sucata: 1.3, cobre: 1.3, vidroRaio: 1.2 },
+  ferrugem: { madreperola: 1.5, madeira: 1.5, remedio: 1.6, enxofre: 1.8, bronze: 1.7, ferro: 0.6, cobre: 0.7, pao: 1.5, carne: 1.5, oleo: 1.4, sucata: 0.8 },
+  fendas: { madreperola: 1.8, madeira: 1.9, remedio: 1.7, salRosa: 0.6, bronze: 1.4, sal: 0.5, erva: 0.7, lenha: 3, pao: 1.8, carne: 1.8, carneBichoAssada: 1.5, carneAssada: 1.5, moringa: 1.8, cantil: 1.8, ferro: 1.8, couro: 1.6, trapos: 1.5 },
 };
 export const fatorDe = (loja, id) => ((PRECO_LUGAR[LUGAR_DA_LOJA[loja]] || {})[id] || 1);
 export const preco = id => Math.ceil(ITENS[id].val * (ITENS[id].max ? 1 : 1));
@@ -324,6 +343,16 @@ const DESENHOS = {
   picareta: ['................', '..MMm.....mmt...', '...mMMmmmmMt....', '.....mMMMMm.....', '......mddm......', '.......d........', '......d.........', '.....d..........', '....d...........', '...d............', '..d.............', '.d..............'],
   ferro: ['................', '................', '.....kkkkk......', '...kkooOokk.....', '..koOOooktOk....', '..kOoktoOOok....', '..koOOoooOok....', '...kkOOtokk.....', '.....kkkk.......'],
   cobre: ['................', '......G.........', '.....gGg..G.....', '...k.gGg.gGgk...', '..kmmgggmgGgmk..', '..kmmOmmmmmOmk..', '..kmmmmmOmmmmk..', '...kkmmmmmmkk...', '.....kkkkkk.....'],
+  salRosa: ['................', '................', '....RRRRRRR.....', '...RwPPPPwPR....', '..RPPPPPPPRr....', '..rRRRRRRRrr....', '..rrrrrrrrrr....', '..rrrrrrrrr.....'],
+  enxofre: ['................', '......y.........', '.....yBy..y.....', '...k.yBy.yByk...', '..kBByyyByyBBk..', '..kbyBBBbBByBk..', '..kbbBBBBBBbbk..', '...kkbbbbbbkk...', '.....kkkkkk.....'],
+  bronze: ['................', '....kkk.........', '...kbBBk..kk....', '..kbBBGBkkBBk...', '..kbBBBBBBBGk...', '...kbbBGBBBk....', '....kkbbBbk.....', '......kkkk......'],
+  vidroRaio: ['.......k........', '......kAk.......', '......kAk..k....', '.....kAAk.kAk...', '.....kaAkkAk....', '....kaAAAAk.....', '....kaaAAk......', '...kaaAAAk......', '...kkkkkkk......'],
+  ferroCeu: ['................', '.....kkkkk......', '....ktttMtk.....', '...kttMttttk....', '..ktttttsttk....', '..kttsttttttk...', '...ktttttMtk....', '....kkkkkkk.....'],
+  pluma: ['...........kk...', '.........kkwk...', '.......kkwPk....', '......kwPwk.....', '.....kPwPk......', '....kwPwk.......', '....kPPk........', '...kwkk.........', '..kk............'],
+  madreperola: ['................', '......kkkk......', '....kkwAPwkk....', '...kwAwPwAPwk...', '..kwPwAwPwAwPk..', '..kAwPwAwPwAwk..', '...kkwAwPwAkk...', '.....kkwPkk.....', '.......kk.......'],
+  madeira: ['................', '...kkkkkkkkkk...', '..kddDddDdddDk..', '..kDddDddDdddk..', '..kkkkkkkkkkkk..', '..kddDdddDddDk..', '..kDdddDdddDdk..', '...kkkkkkkkkk...'],
+  remedio: ['................', '......kkkk......', '....kkdDdDkk....', '...kdDddDddDk...', '...kDdddDdddk...', '....kkdDdDkk....', '..ZZ..kkkk..ZZ..', '...ZzZ....ZzZ...'],
+  ovoMae: ['................', '......kkkk......', '.....kPPPPk.....', '....kPPcPPPk....', '...kPcPPPPcPk...', '...kPPPPcPPPk...', '...kpPPPPPPpk...', '...kppPcPPppk...', '....kppppppk....', '.....kkkkkk.....'],
   sal: ['................', '................', '....PPPPPPP.....', '...PwwwwwwwP....', '..PwwwwwwwPp....', '..pPPPPPPPpp....', '..pppppppppp....', '..ppppppppp.....', '................'],
   capacete: ['................', '.......mm.......', '.....oOOOOo.....', '....oOOOOOOo....', '...oOOOmOOOOo...', '...oOOOOOOOOo...', '...oOOOOOmOOo...', '..mmmmmmmmmmmm..', '..mMMMMMMMMMMm..', '...k........k...'],
   colete: ['...cc....cc.....', '..cCCc..cCCc....', '.cCCCCccCCCCc...', '.cCCCCCCCCCCc...', '.cCCCmCCmCCCc...', '.cCCCCCCCCCCc...', '.cCCCmCCmCCCc...', '.cCCCCCCCCCCc...', '.cccccccccccc...'],
@@ -368,10 +397,10 @@ for (const [id, base] of Object.entries(PARECE)) {
 // Os pequenos continuam em ICONE_P (o contador de cunhas na tela usa).
 export const ICONE_P = { ...ICONE };
 try {
-  const info = await fetch('arte/icones.json?v=55').then(r => r.json());
+  const info = await fetch('arte/icones.json?v=56').then(r => r.json());
   await Promise.all(Object.keys(info).map(id => new Promise(ok => {
     const i = new Image();
     i.onload = () => { i.url = i.src; i.novo = true; ICONE[id] = i; ok(); };
-    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=55';
+    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=56';
   })));
 } catch (e) { /* sem os ícones novos, ficam os desenhos */ }

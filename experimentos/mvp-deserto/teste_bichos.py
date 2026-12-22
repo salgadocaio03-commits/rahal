@@ -34,11 +34,12 @@ with sync_playwright() as p:
     pg.wait_for_timeout(300)
     # todos parados em volta, e depois cada um andando e correndo: a imagem tem de ser a nova e o passo tem de fechar com a distância
     e("""() => { let i = 0; for (const n in F) { Object.assign(F[n], { x: PALCO[0] - 480 + (i % 4) * 320, y: PALCO[1] - 190 + (i >> 2) * 330, dir: 2, ang: Math.PI / 2, casa: { x: PALCO[0], y: PALCO[1] }, inimigo: false, oculto: false, modo: 'fica' }); i++; } __mvp.eu.y += 60; }""")
+    e("() => { for (const n in F) __mvp.ARTE.pede(n, performance.now() / 1000); }")   # os do fundo do palco ficam longe demais para o jogo chamar sozinho
     pg.wait_for_timeout(2500); pg.screenshot(path='fotos/bichos_parados.png')
     prontos = {n: v for n, v in e('__mvp.ARTE.estado()') if n in nomes}
     ok(all(prontos.get(n) for n in e('Object.keys(F)')), f'todos aparecem com o desenho novo {prontos}')
     r = e("""() => { const m = __mvp, out = {}; for (const n in F) { const f = F[n], N = m.ARTE.BICHOS[n]; out[n] = [];
-        for (const [v, k] of [[60, 0], [200, 1]]) { f.ph = 0; f.estado = 'livre'; f.dir = 2; f.vx = v; f.vy = 0; const xa = f.x, ya = f.y; f.y += 700; const x0 = f.x; f.bloqT = 0;   // num lugar vazio, para não esbarrar no vizinho
+        for (const [v, k] of [[60, 0], [200, 1]]) { f.ph = 0; f.estado = 'livre'; f.dir = 2; f.vx = v; f.vy = 0; const xa = f.x, ya = f.y; f.y = PALCO[1] - 190 + 7 * 330; const x0 = f.x; f.bloqT = 0;   // num lugar vazio, para não esbarrar no vizinho
           for (let i = 0; i < 40; i++) { f.dir = 2; f.vx = v; f.vy = 0; m.moveBicho(f, 1 / 60); }
           out[n].push(+((f.x - x0) / f.ph / N[k]).toFixed(2)); f.x = xa; f.y = ya; f.vx = 0; } } return out; }""")
     ok(all(abs(a - 1) < 0.06 for v in r.values() for a in v), f'o pé anda na mesma medida do corpo {r}')

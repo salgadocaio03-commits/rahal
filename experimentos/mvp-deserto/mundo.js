@@ -3,8 +3,14 @@
 // o mapa é grande e quase vazio: a região do começo fica no canto noroeste, e o resto é deserto de verdade
 // O mapa foi desenhado menor e depois esticado: cada lugar (com tudo o que tem em volta) fica igual por dentro, mas a
 // distância entre os lugares dobra. As posições escritas aqui são da planta antiga; estica() leva para o mapa de verdade.
+import { REGIOES } from './regioes.js?v=56';
+import { LUGARES_NOVOS, ESTRADAS_NOVAS, LAGO, montaTerras, tingePecas, pertoDaEstrada } from './terras.js?v=56';
 export const K = 2;
-export const MW = 20000 * K, MH = 14000 * K;
+// v56: o mapa ficou seis vezes maior. O de antes (VW0 × VH0) é o canto noroeste, no mesmo lugar; o resto é terra nova
+export const VW0 = 20000 * K, VH0 = 14000 * K;
+export const MW = 100000, MH = 68000;
+// os túneis e o lado de dentro das casas foram para baixo do mapa, fora dele (só se chega pelas portas e pela boca)
+export const DESCE = 50000;
 const PLANTA = {
   poco: { x: 1400, y: 1500, nome: 'Poço' },
   onibus: { x: 2750, y: 1050, nome: 'Posto 7' },
@@ -60,7 +66,7 @@ Object.assign(LUGAR, {
   vila: { x: 24400, y: 8600, nome: 'Vila do Trilho' },
   oasis: { x: 21800, y: 14000, nome: 'Oásis da Palmeira Torta' },
   estacao: { x: 28600, y: 12000, nome: 'Estação Velha' },
-  tuneis: { x: 31600, y: 21400, nome: 'Túneis da Estação' },
+  tuneis: { x: 31600, y: 21400 + DESCE, nome: 'Túneis da Estação' },
 });
 // v49 (Carga e máquinas): o Posto da Guilda das Caravanas, ao sul do oásis, e o Cemitério de Naves, no fundo do mar seco
 Object.assign(LUGAR, {
@@ -73,8 +79,13 @@ Object.assign(LUGAR, {
   fendas: { x: 36200, y: 8600, nome: 'Vila das Fendas' },
   raspagem: { x: 33400, y: 5200, nome: 'A Raspagem' },
 });
+Object.assign(LUGAR, LUGARES_NOVOS);   // v56: os lugares do mapa maior
 export const BRANCO = { x: 35200, y: 9000, rx: 4300, ry: 6200 };
-export const noBranco = (x, y, k = 1) => ((x - BRANCO.x) / (BRANCO.rx * k)) ** 2 + ((y - BRANCO.y) / (BRANCO.ry * k)) ** 2 < 1;
+const BRANCO2 = { x: 46500, y: 10200, rx: 9000, ry: 8000 };   // v56: o sal continua para o leste, mais fundo e mais vazio
+const noOval = (P, x, y, k) => ((x - P.x) / (P.rx * k)) ** 2 + ((y - P.y) / (P.ry * k)) ** 2 < 1;
+const noBranco0 = (x, y, k = 1) => noOval(BRANCO, x, y, k);   // só a parte da v53 (as peças de lá são sorteadas com ela)
+export const noBranco = (x, y, k = 1) => noOval(BRANCO, x, y, k) || noOval(BRANCO2, x, y, k);
+const fundoBranco = (x, y) => Math.max(...[BRANCO, BRANCO2].map(P => 1 - Math.hypot((x - P.x) / P.rx, (y - P.y) / P.ry)));
 export const FENDA = { x0: 34900, x1: 37560, alto: 236 };   // alto: a altura da parede de rocha do lado norte
 // o pé da parede norte e a beira sul do chão da fenda, em cada x (a ponta leste vai fechando)
 export const fendaN = x => 8390 + Math.round(26 * Math.sin(x * 0.0052) + 13 * Math.sin(x * 0.017) + Math.max(0, x - 37200) * 0.22);
@@ -88,30 +99,30 @@ const TRILHA_SAL = [[28700, 12050], [30300, 11300], [32000, 9900], [33500, 8900]
 export const NAVES = [[16300, 23500], [17900, 24000], [16700, 25000], [18300, 25300], [15500, 24600]];
 const MURALHA_R = [...estica(6761, 3301), ...estica(10039, 5519)];
 export const MURALHA = { x0: 6760, x1: 10040, y0: 3300, y1: 5520, portal: 7900 };   // a muralha do Ponto Final (o portal fica no lado de cima)
-export const TUNEL = { box: [30400, 20400, 39600, 27600], boca: { x: 28950, y: 12230 }, chega: { x: 31300, y: 21420 } };
+export const TUNEL = { box: [30400, 20400 + DESCE, 39600, 27600 + DESCE], boca: { x: 28950, y: 12230 }, chega: { x: 31300, y: 21420 + DESCE } };
 // onde os pés podem pisar lá embaixo: salas e corredores (cada corredor entra um pouco nas salas que liga)
 export const SALAS = [
-  [31020, 21060, 1160, 630],    // a entrada, com a escada
-  [32140, 21300, 1420, 150],    // corredor com trilho
-  [33520, 20860, 1660, 1130],   // o salão das Correntes, com as jaulas
-  [34220, 21950, 220, 1420],    // a descida
-  [33320, 23360, 2160, 1430],   // o pátio do Capataz
-  [35440, 23860, 820, 430],     // a sala do cofre
+  [31020, 71060, 1160, 630],    // a entrada, com a escada
+  [32140, 71300, 1420, 150],    // corredor com trilho
+  [33520, 70860, 1660, 1130],   // o salão das Correntes, com as jaulas
+  [34220, 71950, 220, 1420],    // a descida
+  [33320, 73360, 2160, 1430],   // o pátio do Capataz
+  [35440, 73860, 820, 430],     // a sala do cofre
 ];
 // v45: por dentro das lojas e do bar. Ficam no escuro da rocha dos túneis, embaixo e longe das salas de lá e uma da outra
 // (mais de meia tela de distância, para não aparecer a vizinha), na camada eu.sub.
 // sala = o chão onde se anda; porta = onde fica a porta lá fora (preenchida em montaMundo, no mapa de verdade)
 export const CASAS = [
-  { id: 'armas', nome: 'Forja do Bento', sala: [31500, 25900, 820, 480], porta: null },
-  { id: 'utilidades', nome: 'casa do Seu Lauro', sala: [33600, 25900, 820, 480], porta: null },
-  { id: 'roupas', nome: 'casa da Dona Íris', sala: [35700, 25900, 820, 480], porta: null },
-  { id: 'bar', nome: 'A Última Gota', sala: [37700, 25900, 900, 640], porta: null },
+  { id: 'armas', nome: 'Forja do Bento', sala: [31500, 75900, 820, 480], porta: null },
+  { id: 'utilidades', nome: 'casa do Seu Lauro', sala: [33600, 75900, 820, 480], porta: null },
+  { id: 'roupas', nome: 'casa da Dona Íris', sala: [35700, 75900, 820, 480], porta: null },
+  { id: 'bar', nome: 'A Última Gota', sala: [37700, 75900, 900, 640], porta: null },
   // v47: a sua casa (a da porta azul), por dentro: cama, baú, bancada, mesa e o buraco do telhado
-  { id: 'casa', nome: 'Sua casa', sala: [37000, 24500, 720, 460], porta: null },
+  { id: 'casa', nome: 'Sua casa', sala: [37000, 74500, 720, 460], porta: null },
   // v53: a loja de sal, o pouso e a gruta da água, cavados na parede da fenda (rocha em vez de tábua)
-  { id: 'fendas', nome: 'loja do Tesh', sala: [31200, 23100, 820, 480], porta: null, rocha: true },
-  { id: 'pouso', nome: 'Pouso das Fendas', sala: [37600, 20800, 760, 420], porta: null, rocha: true },
-  { id: 'gruta', nome: 'Gruta da água', sala: [37300, 22300, 1300, 800], porta: null, rocha: true },
+  { id: 'fendas', nome: 'loja do Tesh', sala: [31200, 73100, 820, 480], porta: null, rocha: true },
+  { id: 'pouso', nome: 'Pouso das Fendas', sala: [37600, 70800, 760, 420], porta: null, rocha: true },
+  { id: 'gruta', nome: 'Gruta da água', sala: [37300, 72300, 1300, 800], porta: null, rocha: true },
 ];
 const SALAS_E_CASAS = [...SALAS, ...CASAS.map(c => c.sala)];
 export const casaEm = (x, y) => CASAS.find(({ sala: [a, b, w, h] }) => x >= a - 40 && x <= a + w + 40 && y >= b - 60 && y <= b + h + 60) || null;
@@ -157,6 +168,12 @@ export const MINERIO = {
   ferro: { carga: 4, volta: 1, cada: 2, tempo: 2.6, img: 'veio_ferro', vazio: 'veio_vazio', verbo: 'Minerar ferro' },
   cobre: { carga: 3, volta: 1, cada: 3, tempo: 3.4, img: 'veio_cobre', vazio: 'veio_vazio', verbo: 'Minerar cobre' },
   sal: { carga: 5, volta: 1, cada: 2, tempo: 1.9, img: 'laje_sal', vazio: 'laje_sal', verbo: 'Cortar sal' },
+  // v56: as riquezas das terras novas. Voltam devagar.
+  salRosa: { carga: 3, volta: 1, cada: 4, tempo: 2.4, img: 'laje_rosa', vazio: 'laje_rosa', verbo: 'Cortar sal rosa' },
+  enxofre: { carga: 3, volta: 1, cada: 4, tempo: 2.8, img: 'veio_enxofre', vazio: 'veio_vazio', verbo: 'Raspar enxofre' },
+  bronze: { carga: 3, volta: 1, cada: 5, tempo: 3.2, img: 'veio_bronze', vazio: 'veio_vazio', verbo: 'Arrancar bronze de navio' },
+  vidroRaio: { carga: 2, volta: 1, cada: 4, tempo: 3, img: 'vidro_raio', vazio: 'veio_vazio', verbo: 'Soltar vidro de raio' },
+  ferroCeu: { carga: 2, volta: 1, cada: 9, tempo: 4.2, img: 'veio_ceu', vazio: 'veio_vazio', verbo: 'Quebrar o ferro do céu' },
 };
 const TRILHAS0 = [
   [[1400, 1560], [1800, 1420], [2250, 1240], [2600, 1140], [2780, 1150]],
@@ -547,7 +564,7 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   for (const [x, y] of [[300, 1300], [2050, 980], [3600, 620], [1000, 2650], [4100, 2600], [2950, 1820], [620, 200], [3300, 2700], [4200, 400]])
     if (longe(x, y, 60)) poe('pedra_grande', x, y);
   const EXTRA = { sal: { chao: true }, arbusto: { usa: 'galho', alcance: 95 } };
-  const espalha = (nome, n, d, x0 = 80, y0 = 220, x1 = MW - 80, y1 = MH - 40) => { for (let i = 0, t = 0; i < n && t < 3000; t++) { const x = entre(x0, x1), y = entre(y0, y1); if (longe(x, y, d)) { poe(nome, x, y, { ...(EXTRA[nome] || {}), galhoDia: -1 }); i++; } } };
+  const espalha = (nome, n, d, x0 = 80, y0 = 220, x1 = VW0 - 80, y1 = VH0 - 40) => { for (let i = 0, t = 0; i < n && t < 3000; t++) { const x = entre(x0, x1), y = entre(y0, y1); if (longe(x, y, d)) { poe(nome, x, y, { ...(EXTRA[nome] || {}), galhoDia: -1 }); i++; } } };
   espalha('pedra_pequena', 34, 90); espalha('arbusto', 30, 110); espalha('sal', 18, 80);
   espalha('arbusto', 22, 110, 200, 300, 4600, 3000);   // mais galho seco perto do começo e da estrada
   espalha('arbusto', 12, 110, 5200, 3000, 6600, 6000);
@@ -651,19 +668,19 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   for (const [x, y] of [[16800, 23200], [18700, 23800], [15200, 25300], [17200, 24700]]) poe('mastro', x, y);
   for (const [x, y] of [[NV.x - 900, NV.y - 300], [NV.x + 700, NV.y + 400], [NV.x - 400, NV.y + 1300], [NV.x + 1500, NV.y - 200]]) poe('pedra_grande', x, y);
   // os túneis: escada de volta, o salão das Correntes com duas jaulas, a descida, o pátio do Capataz e o cofre
-  poe('escada', 31130, 21064, { usa: 'subir', alcance: 130, ordem: 21000 });
-  for (const [x, y] of [[31800, 21064], [33620, 20866], [35100, 20866], [34240, 22600], [33420, 23366], [35360, 23366], [36200, 23866]]) poe('lampiao', x, y, { luz: true });
-  const fogoTunel = poe('fogueira', 34300, 21420, { fogo: true });
-  poe('caixote', 33640, 21940); poe('caixote', 33700, 21900); poe('barril', 35120, 21930); poe('barril', 35060, 21960);
-  const jaulasT = [[34800, 21040], [35000, 21520]].map(([x, y], i) => poe('jaula', x, y, { usa: 'jaulaT', n: i, alcance: 115, caixas: [[-54, -40, 108, 46]] }));
-  poe('pedra_grande', 33900, 23900); poe('pedra_grande', 34950, 24350);
-  const cofre = poe('cofre', 35980, 23960, { usa: 'cofre', alcance: 130, caixas: [[-56, -30, 112, 34]] });
+  poe('escada', 31130, 71064, { usa: 'subir', alcance: 130, ordem: 71000 });
+  for (const [x, y] of [[31800, 71064], [33620, 70866], [35100, 70866], [34240, 72600], [33420, 73366], [35360, 73366], [36200, 73866]]) poe('lampiao', x, y, { luz: true });
+  const fogoTunel = poe('fogueira', 34300, 71420, { fogo: true });
+  poe('caixote', 33640, 71940); poe('caixote', 33700, 71900); poe('barril', 35120, 71930); poe('barril', 35060, 71960);
+  const jaulasT = [[34800, 71040], [35000, 71520]].map(([x, y], i) => poe('jaula', x, y, { usa: 'jaulaT', n: i, alcance: 115, caixas: [[-54, -40, 108, 46]] }));
+  poe('pedra_grande', 33900, 73900); poe('pedra_grande', 34950, 74350);
+  const cofre = poe('cofre', 35980, 73960, { usa: 'cofre', alcance: 130, caixas: [[-56, -30, 112, 34]] });
   // o deserto entre os lugares ficou maior: mais pedra, arbusto e sal para ele não ficar vazio (com o mapa de verdade)
   const LUG = Object.values(LUGAR).filter(l => l !== LUGAR.fendas && l !== LUGAR.raspagem), TR = TRILHAS_E().filter(t => t !== TRILHA_SAL), CC = [...estica(CID[0] + 1, CID[1] + 1), ...estica(CID[2] - 1, CID[3] - 1)];
   const longe2 = (x, y, d) => coisas.every(c => Math.abs(c.x - x) > d + 200 || Math.abs(c.y - y) > d + 200 || Math.hypot(c.x - x, c.y - y) > d + (c.raio || 40)) &&
-    LUG.every(l => Math.hypot(l.x - x, l.y - y) > 900) && !(x > CC[0] - 100 && x < CC[2] + 100 && y > CC[1] - 100 && y < CC[3] + 100) && !dentroTunel(x, y, 300) && !pertoFerro(x, y, 160) &&
+    LUG.every(l => Math.hypot(l.x - x, l.y - y) > 900) && !(x > CC[0] - 100 && x < CC[2] + 100 && y > CC[1] - 100 && y < CC[3] + 100) && !(x > 30100 && x < 39900 && y > 20100 && y < 27900) && !pertoFerro(x, y, 160) &&
     TR.every(t => t.every(([tx, ty]) => Math.hypot(tx - x, ty - y) > 160));
-  const espalha2 = (nome, n, d, x0 = 80, y0 = 260, x1 = MW - 80, y1 = MH - 40) => { for (let i = 0, t = 0; i < n && t < 6000; t++) { const x = entre(x0, x1), y = entre(y0, y1); if (longe2(x, y, d)) { poe(nome, x, y, { ...(EXTRA[nome] || {}), galhoDia: -1 }); i++; } } };
+  const espalha2 = (nome, n, d, x0 = 80, y0 = 260, x1 = VW0 - 80, y1 = VH0 - 40) => { for (let i = 0, t = 0; i < n && t < 6000; t++) { const x = entre(x0, x1), y = entre(y0, y1); if (longe2(x, y, d)) { poe(nome, x, y, { ...(EXTRA[nome] || {}), galhoDia: -1 }); i++; } } };
   espalha2('pedra_pequena', 100, 90); espalha2('arbusto', 80, 110); espalha2('sal', 50, 80); espalha2('pedra_grande', 26, 140);
   espalha2('arbusto', 50, 110, 300, 400, 9400, 6200);   // galho seco perto do começo e da estrada
 
@@ -678,9 +695,13 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   const branco = montaBranco(coisas, poe, veios);   // v53
   montaEstradas(coisas, poe);   // v54
   const donos = montaDonos(coisas, poe);   // v55
+  // v56: as terras novas; e o que estava solto em cima de uma estrada nova sai do caminho
+  for (const c of coisas) if (['pedra_pequena', 'arbusto', 'pedra_grande', 'sal'].includes(c.nome) && c.y < MH && pertoDaEstrada(c.x, c.y, 110 + (c.raio || 0))) c.oculto = true;
+  tingePecas(cen, IMG);
+  const terras = montaTerras({ cen, IMG, MONTES, veios, MINERIO, W0: VW0, H0: VH0, noBranco });
   const chao = criaChao(coisas.filter(c => c.nome === 'sal'), AREIA, SAL);
   const mapa = chao.mapa, mapaSub = chao.mapaSub;
-  return { coisas, MONTES, lampioes: coisas.filter(c => c.nome === 'lampiao'), fogueira, caixaF, chao, mapa, mapaSub, veios, jaula, bar, barracas, mesas, fogueiraCidade, fogoVila, fogoTunel, boca, jaulasT, cofre, minhaCasa, placaCasa, donos, estabulo, pocoGuilda, fogoGuilda, naves, montesNaves, ...branco };
+  return { coisas, MONTES, terras, lampioes: coisas.filter(c => c.nome === 'lampiao').concat(terras.lampioes), fogueira, caixaF, chao, mapa, mapaSub, veios, jaula, bar, barracas, mesas, fogueiraCidade, fogoVila, fogoTunel, boca, jaulasT, cofre, minhaCasa, placaCasa, donos, estabulo, pocoGuilda, fogoGuilda, naves, montesNaves, ...branco };
 }
 
 // v55: o mundo que muda. As peças de cada dono ficam no lugar desde o começo, escondidas; donos.js mostra só as de quem manda.
@@ -730,7 +751,7 @@ function montaEstradas(coisas, poe) {
       const p = pontoDaRota(r, s), l = k % 2 ? 1 : -1, x = Math.round(p.x - p.uy * 84 * l), y = Math.round(p.y + p.ux * 84 * l);
       if (feitas.some(([a, b]) => Math.hypot(a - x, b - y) < 500)) continue;   // as rotas dividem um pedaço da estrada
       feitas.push([x, y]);
-      if (!noBranco(x, y, 1.02) && livre(x, y, 40)) poe('estaca_guilda', x, y);
+      if (!noBranco0(x, y, 1.02) && livre(x, y, 40)) poe('estaca_guilda', x, y);
       const o = pontoDaRota(r, s + 380), ox = Math.round(o.x + o.uy * (120 + hash(k, 5) * 90) * l), oy = Math.round(o.y - o.ux * (120 + hash(k, 5) * 90) * l);
       if (hash(k * 7 + 3, Math.round(r.L[1])) < 0.4 && livre(ox, oy, 60)) poe('ossos_bicho', ox, oy, { chao: true });
     }
@@ -741,8 +762,7 @@ function montaEstradas(coisas, poe) {
 const CH = 512;
 const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 // ---------- v42: o chão dos lugares novos, pintado por cima da areia ----------
-function pintaOasis(g, x0, y0) {
-  const O = OASIS;
+function pintaOasis(g, x0, y0, O = OASIS) {
   g.save(); g.translate(-x0, -y0);
   for (let k = 0; k < 700; k++) {   // capim em volta da água
     const a = hash(k, 7) * 6.283, r = 1.05 + hash(k, 11) * 1.1, x = Math.round(O.x + Math.cos(a) * O.rx * r), y = Math.round(O.y + Math.sin(a) * O.ry * r * 1.15);
@@ -830,7 +850,7 @@ function pintaTunel(g, x0, y0) {   // rocha escura, chão de laje, a parede de t
   g.restore();
 }
 function criaChao(sais, AREIA, SAL) {
-  const G = 64, gw = Math.ceil(MW / G) + 2, gh = Math.ceil(MH / G) + 2;
+  const G = 64, gw = Math.ceil(VW0 / G) + 2, gh = Math.ceil(VH0 / G) + 2;   // a grade dá a volta: serve para o mapa todo
   const grade = () => { const a = new Float32Array(gw * gh); for (let i = 0; i < a.length; i++) a[i] = sorte(); return a; };
   const g1 = grade(), g2 = grade();
   const ruido = (a, x, y, esc) => {
@@ -843,7 +863,7 @@ function criaChao(sais, AREIA, SAL) {
   const mist = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
   const T = [mist(AREIA[1], AREIA[2], 0.35), mist(AREIA[1], AREIA[2], 0.72), mist(AREIA[1], AREIA[2], 0.86), AREIA[2], mist(AREIA[2], AREIA[3], 0.4), mist(AREIA[2], AREIA[3], 0.7)];
   const SEG = [];   // trechos das trilhas, com a caixa de cada um (para achar só os que passam perto de um pedaço)
-  for (const Tr of TRILHAS) for (let i = 0; i < Tr.length - 1; i++) { const [ax, ay] = Tr[i], [bx, by] = Tr[i + 1]; SEG.push({ ax, ay, bx, by, x0: Math.min(ax, bx) - 140, x1: Math.max(ax, bx) + 140, y0: Math.min(ay, by) - 140, y1: Math.max(ay, by) + 140 }); }
+  for (const Tr of [...TRILHAS, ...ESTRADAS_NOVAS.map(e => e.pts)]) for (let i = 0; i < Tr.length - 1; i++) { const [ax, ay] = Tr[i], [bx, by] = Tr[i + 1]; SEG.push({ ax, ay, bx, by, x0: Math.min(ax, bx) - 140, x1: Math.max(ax, bx) + 140, y0: Math.min(ay, by) - 140, y1: Math.max(ay, by) + 140 }); }
   const ESEG = [];   // v54: os trechos com marca de roda
   for (const r of ROTAS) for (let i = 1; i < r.pts.length; i++) { const [ax, ay] = r.pts[i - 1], [bx, by] = r.pts[i]; if (!ESEG.some(q => q.ax === bx && q.ay === by && q.bx === ax && q.by === ay)) ESEG.push({ ax, ay, bx, by }); }
   // duas valas rasas, com falhas onde o vento cobriu; no sal, riscos cinzentos
@@ -882,6 +902,25 @@ function criaChao(sais, AREIA, SAL) {
       bv[k] = b < 3 ? 3 : b < 6.5 ? (q2y < qy ? 0 : 2) : b < 9 && q2y < qy ? 4 * (hash(x, y) < 0.35) || q % 2 + 1 : hash(x, y) < 0.03 ? 0 : q ? 1 : 2;
     }
   }
+  // v56: o desenho do chão de cada região, em cima dos tons da duna
+  function tomDaRegiao(id, x, y, tom, du, r, trilha, placa) {
+    if (trilha) return r < 0.06 ? 0 : 1;
+    if (id === 'canions') {   // camadas de rocha deitadas, com degraus
+      const c = (y + ruido(g1, x, y, 260) * 190) % 96;
+      return c < 3 ? 0 : c < 7 ? 1 : c > 90 ? 5 : r < 0.02 ? 1 : c < 44 ? tom : Math.min(5, tom + 1);
+    }
+    if (id === 'cinzas') return du > 0.66 && r < 0.09 ? 1 : r > 0.997 ? 0 : r < 0.05 ? Math.min(5, tom + 1) : tom;   // cinza fofa, com carvão nas partes altas
+    if (id === 'baia') return placa === 3 ? 1 : placa === 0 ? 2 : r > 0.9985 ? 0 : placa === 2 ? 4 : tom === 4 ? 4 : 3;   // lama seca rachada
+    if (id === 'verde') {   // capim: tufos curtos, mais fechados nas baixadas
+      const h = hash(x >> 1, (y + (x >> 1) * 5) >> 3), f = ruido(g2, x, y, 90);
+      return h < 0.16 ? (f < 0.45 ? 1 : 2) : h > 0.9 ? 5 : f < 0.3 ? 2 : tom;
+    }
+    if (id === 'dunas') {   // ondas grandes, com a crista clara e a sombra atrás dela
+      const o = (y * 0.0042 + ruido(g1, x, y, 520) * 2.2 + x * 0.0006) % 1;
+      return o < 0.02 ? 5 : o < 0.09 ? 1 : o < 0.2 ? 2 : o > 0.9 ? 5 : tom;
+    }
+    return r > 0.9988 ? 5 : r < 0.1 ? Math.max(0, tom - 1) : (y + ruido(g1, x, y, 90) * 60) % 34 < 2 ? 5 : tom;   // a tempestade: areia riscada de vento, com caco de vidro
+  }
   // um trabalho de pintura: começa com as contas do pedaço; as linhas de pixel são pintadas aos poucos
   function comeca(ci, cj) {
     const x0 = ci * CH, y0 = cj * CH, c = document.createElement('canvas'); c.width = CH; c.height = CH;
@@ -896,15 +935,17 @@ function criaChao(sais, AREIA, SAL) {
     const temSal = SALINAS.some(S => x0 < S.x + S.rx * 1.2 && x0 + CH > S.x - S.rx * 1.2 && y0 < S.y + S.ry * 1.2 && y0 + CH > S.y - S.ry * 1.2);
     const B = TUNEL.box, tun = x0 < B[2] && x0 + CH > B[0] && y0 < B[3] && y0 + CH > B[1];
     const oas = x0 < OASIS.x + 700 && x0 + CH > OASIS.x - 700 && y0 < OASIS.y + 500 && y0 + CH > OASIS.y - 500;
+    const lag = x0 < LAGO.x + LAGO.rx * 2.2 && x0 + CH > LAGO.x - LAGO.rx * 2.2 && y0 < LAGO.y + LAGO.ry * 2.5 && y0 + CH > LAGO.y - LAGO.ry * 2.5;
     const fer = FERRO.some((p, i) => i && x0 < Math.max(p[0], FERRO[i - 1][0]) + 60 && x0 + CH > Math.min(p[0], FERRO[i - 1][0]) - 60 && y0 < Math.max(p[1], FERRO[i - 1][1]) + 60 && y0 + CH > Math.min(p[1], FERRO[i - 1][1]) - 60);
     // v53: a planície branca. bv guarda o desenho das placas de sal (de dois em dois pixels, uma linha sim, outra não)
-    const P = BRANCO, ex = Math.max(x0, Math.min(x0 + CH, P.x)), ey = Math.max(y0, Math.min(y0 + CH, P.y));
-    const bra = noBranco(ex, ey, 1.1), fen = x0 < FENDA.x1 + 200 && x0 + CH > FENDA.x0 - 500 && y0 < 8960 && y0 + CH > 8040;
-    return { ci, cj, x0, y0, c, g, im, d: im.data, segs: tun ? [] : segs, TG, tw, dt, temSal, tun, oas, fer, bra, bv: bra ? new Uint8Array(CH / 2) : null, fen, py: 0 };
+    const perto = P => noOval(P, Math.max(x0, Math.min(x0 + CH, P.x)), Math.max(y0, Math.min(y0 + CH, P.y)), 1.1);
+    const reg = y0 < MH ? REGIOES.filter(perto) : [], baia = reg.some(r => r.id === 'baia');
+    const bra = perto(BRANCO) || perto(BRANCO2), fen = x0 < FENDA.x1 + 200 && x0 + CH > FENDA.x0 - 500 && y0 < 8960 && y0 + CH > 8040;
+    return { ci, cj, x0, y0, c, g, im, d: im.data, segs: tun ? [] : segs, TG, tw, dt, temSal, tun, oas, lag, fer, bra, reg, bv: bra || baia ? new Uint8Array(CH / 2) : null, fen, py: 0 };
   }
   function linha(J) {
-    const { x0, y0, d, segs, TG, tw, dt, temSal, bra, bv } = J, py = J.py++, y = y0 + py;
-    if (bra && !(py & 1)) placas(bv, x0, y);
+    const { x0, y0, d, segs, TG, tw, dt, temSal, bra, bv, reg } = J, py = J.py++, y = y0 + py;
+    if (bv && !(py & 1)) placas(bv, x0, y);
     for (let px = 0; px < CH; px++) {
       const x = x0 + px, du = duna(x, y);
       let tom = du < 0.33 ? 2 : du < 0.6 ? 3 : 4, corTrilha = false;
@@ -928,8 +969,13 @@ function criaChao(sais, AREIA, SAL) {
           cor = racha ? SAL[1] : k > 0.35 ? (r < 0.5 ? SAL[3] : SAL[2]) : mist(T[tom], SAL[2], 0.55);
         }
       }
+      for (const Q of reg) {   // v56: cada região tem o seu chão, com a beira se desfazendo na areia
+        const ex = (x - Q.x) / Q.rx, ey = (y - Q.y) / Q.ry, k = 1 - Math.sqrt(ex * ex + ey * ey) + (du - 0.5) * 0.12 + (ruido(g2, x, y, 700) - 0.5) * 0.1;
+        if (k <= 0 || (k < 0.05 && r > k * 20)) continue;
+        cor = Q.t[tomDaRegiao(Q.id, x, y, tom, du, r, corTrilha, bv && bv[px >> 1])];
+      }
       if (bra) {   // v53: o sal cobre tudo, menos a trilha, que fica só encardida
-        const ex = (x - BRANCO.x) / BRANCO.rx, ey = (y - BRANCO.y) / BRANCO.ry, k = 1 - Math.sqrt(ex * ex + ey * ey) + (du - 0.5) * 0.16 + (ruido(g2, x, y, 40) - 0.5) * 0.05;
+        const k = fundoBranco(x, y) + (du - 0.5) * 0.16 + (ruido(g2, x, y, 40) - 0.5) * 0.05;
         if (k > 0.05) { const pisado = tom <= 2 && segs.length && corTrilha; cor = pisado ? BR[6] : r > 0.9994 ? BR[5] : BR[bv[px >> 1]]; }
         else if (k > 0) cor = r < k * 16 ? BR[1] : mist(T[tom], SAL[2], 0.45);
         else if (k > -0.05 && r < (k + 0.05) * 3) cor = SAL[2];
@@ -956,6 +1002,7 @@ function criaChao(sais, AREIA, SAL) {
       }
     }
     if (J.oas) pintaOasis(g, x0, y0);
+    if (J.lag) pintaOasis(g, x0, y0, LAGO);
     if (J.fer) pintaFerro(g, x0, y0);
     if (J.tun) pintaTunel(g, x0, y0);
     if (J.fen) pintaFenda(g, x0, y0);
@@ -963,7 +1010,7 @@ function criaChao(sais, AREIA, SAL) {
     return J.c;
   }
   let job = null;
-  const cache = new Map(), NX = Math.ceil(MW / CH), NY = Math.ceil(MH / CH);
+  const cache = new Map(), NX = Math.ceil(MW / CH), NY = Math.ceil(TUNEL.box[3] / CH);   // conta os túneis, que ficam abaixo do mapa
   function guarda(k, c) { cache.set(k, c); if (cache.size > 56) cache.delete(cache.keys().next().value); }
   function pedaco(ci, cj) {   // precisa agora: pinta de uma vez (raro, porque o chão é preparado antes)
     const k = cj * NX + ci;
@@ -977,16 +1024,17 @@ function criaChao(sais, AREIA, SAL) {
     return c;
   }
   // mapa de papel: a duna, as trilhas e a salina numa amostra grossa do mundo inteiro
-  const PW = 1000, PH = 700;   // o mapa tem resolução para o zoom de perto
+  const PW = 2000, PH = 1360, SB = TUNEL.box, SE = 0.1;   // o mapa tem resolução para o zoom de perto
   const mapa = document.createElement('canvas'); mapa.width = PW; mapa.height = PH;
-  const mapaSub = document.createElement('canvas'); mapaSub.width = PW; mapaSub.height = PH;
+  const mapaSub = document.createElement('canvas'); mapaSub.width = (SB[2] - SB[0]) * SE; mapaSub.height = (SB[3] - SB[1]) * SE;
   {
     const mg = mapa.getContext('2d'), im = mg.createImageData(PW, PH), d = im.data, kx = MW / PW, ky = MH / PH;
     for (let j = 0; j < PH; j++) for (let i = 0; i < PW; i++) {
       const x = (i + 0.5) * kx, y = (j + 0.5) * ky, du = duna(x, y);
       let cor = T[du < 0.33 ? 2 : du < 0.6 ? 3 : 4];
       if (salina(x, y) > 0.2) cor = SAL[2];
-      { const ex = (x - BRANCO.x) / BRANCO.rx, ey = (y - BRANCO.y) / BRANCO.ry, k = 1 - Math.sqrt(ex * ex + ey * ey) + (du - 0.5) * 0.16; if (k > 0.03) cor = BR[k < 0.07 ? 0 : hash(i, j) < 0.2 ? 0 : 1]; }
+      for (const Q of REGIOES) { const ex = (x - Q.x) / Q.rx, ey = (y - Q.y) / Q.ry; if (ex * ex + ey * ey < 1.3 && 1 - Math.sqrt(ex * ex + ey * ey) + (du - 0.5) * 0.12 + (ruido(g2, x, y, 700) - 0.5) * 0.1 > 0) cor = Q.t[du < 0.33 ? 2 : du < 0.6 ? 3 : 4]; }
+      { const k = fundoBranco(x, y) + (du - 0.5) * 0.16; if (k > 0.03) cor = BR[k < 0.07 ? 0 : hash(i, j) < 0.2 ? 0 : 1]; }
       const p = (j * PW + i) * 4; d[p] = cor[0]; d[p + 1] = cor[1]; d[p + 2] = cor[2]; d[p + 3] = 255;
     }
     mg.putImageData(im, 0, 0);
@@ -1000,9 +1048,8 @@ function criaChao(sais, AREIA, SAL) {
       mg.strokeStyle = '#3e2e20'; mg.lineWidth = 3; mg.lineJoin = 'miter'; mg.beginPath();
       [[U.portal - P, U.y0], [U.x0, U.y0], [U.x0, U.y1], [U.x1, U.y1], [U.x1, U.y0], [U.portal + P, U.y0]].forEach(([x, y], i) => mg[i ? 'lineTo' : 'moveTo'](...pt(x, y))); mg.stroke(); }
     // embaixo da terra: outra folha, com os túneis por cima da duna (a de cima não mostra nada deles)
-    const sg = mapaSub.getContext('2d'); sg.drawImage(mapa, 0, 0);
-    const B = TUNEL.box; sg.fillStyle = '#3a2e24'; sg.fillRect(B[0] / kx, B[1] / ky, (B[2] - B[0]) / kx, (B[3] - B[1]) / ky);
-    sg.fillStyle = '#a08a6a'; for (const r of SALAS) { const [x, y, w, h] = chaoSala(r); sg.fillRect(x / kx, y / ky, Math.max(2, w / kx), Math.max(2, h / ky)); }
+    const sg = mapaSub.getContext('2d'); sg.fillStyle = '#3a2e24'; sg.fillRect(0, 0, mapaSub.width, mapaSub.height);
+    sg.fillStyle = '#a08a6a'; for (const r of SALAS) { const [x, y, w, h] = chaoSala(r); sg.fillRect((x - SB[0]) * SE, (y - SB[1]) * SE, Math.max(2, w * SE), Math.max(2, h * SE)); }
     for (const g of [mg, sg]) { g.globalCompositeOperation = 'multiply'; g.fillStyle = '#e8d8b0'; g.fillRect(0, 0, PW, PH); g.globalCompositeOperation = 'source-over'; }
   }
   return {
@@ -1113,7 +1160,7 @@ function pecasDoSal(cen, IMG) {
 function montaBranco(coisas, poe, veios) {
   const F = LUGAR.fendas, W = LUGAR.raspagem;
   // nada de pedra escura nem de mato no sal, nem dentro da fenda
-  for (let i = coisas.length - 1; i >= 0; i--) { const c = coisas[i]; if (['pedra_pequena', 'arbusto', 'pedra_grande', 'sal'].includes(c.nome) && (c.nome === 'sal' ? naFenda(c.x, c.y, 120) : noBranco(c.x, c.y, 0.97))) coisas.splice(i, 1); }
+  for (let i = coisas.length - 1; i >= 0; i--) { const c = coisas[i]; if (['pedra_pequena', 'arbusto', 'pedra_grande', 'sal'].includes(c.nome) && (c.nome === 'sal' ? naFenda(c.x, c.y, 120) : noBranco0(c.x, c.y, 0.97))) coisas.splice(i, 1); }
   for (const c of coisas) if (c.usa === 'sucata' && naFenda(c.x, c.y, 200)) c.y -= 900;
   // a parede norte, a beira sul e a ponta leste, em pedaços pequenos para a colisão acompanhar a curva
   const rocha = (x, y, w, h) => coisas.push({ tipo: 'peca', nome: 'rocha', x, y, oculto: true, caixas: [[-w / 2, -h / 2, w, h]] });
@@ -1143,11 +1190,11 @@ function montaBranco(coisas, poe, veios) {
   let anda = 0;
   for (let i = 1; i < TRILHA_SAL.length; i++) {
     const [ax, ay] = TRILHA_SAL[i - 1], [bx, by] = TRILHA_SAL[i], L = Math.hypot(bx - ax, by - ay);
-    for (; anda < L; anda += 420) { const x = ax + (bx - ax) * anda / L, y = ay + (by - ay) * anda / L, l = (Math.round(x) & 1) ? 1 : -1; if (noBranco(x, y, 1.02) && x < 34800) poe('marco', x - (by - ay) / L * 78 * l, y + (bx - ax) / L * 78 * l); }
+    for (; anda < L; anda += 420) { const x = ax + (bx - ax) * anda / L, y = ay + (by - ay) * anda / L, l = (Math.round(x) & 1) ? 1 : -1; if (noBranco0(x, y, 1.02) && x < 34800) poe('marco', x - (by - ay) / L * 78 * l, y + (bx - ax) / L * 78 * l); }
     anda -= L;
   }
   // pilares, montes, crostas e lajes de sal: longe um do outro, da vila, da Raspagem e do caminho
-  const livre = (x, y, d) => noBranco(x, y, 0.93) && x < MW - 300 && !naFenda(x, y, 260) && Math.hypot(x - W.x, y - W.y) > 760 && !TRILHA_SAL.some((p, i) => i && distSeg(x, y, TRILHA_SAL[i - 1], p) < 170) &&
+  const livre = (x, y, d) => noBranco0(x, y, 0.93) && x < VW0 - 300 && !naFenda(x, y, 260) && Math.hypot(x - W.x, y - W.y) > 760 && !TRILHA_SAL.some((p, i) => i && distSeg(x, y, TRILHA_SAL[i - 1], p) < 170) &&
     coisas.every(c => Math.abs(c.x - x) > d || Math.abs(c.y - y) > d);
   let sem = 0;
   const solta = (n, d, faz) => { for (let i = 0, t = 0; i < n && t < 900; t++) { sem++; const x = Math.round(BRANCO.x + (hash(sem, 71) * 2 - 1) * BRANCO.rx), y = Math.round(BRANCO.y + (hash(83, sem) * 2 - 1) * BRANCO.ry); if (livre(x, y, d)) { faz(x, y, i); i++; } } };
@@ -1250,9 +1297,9 @@ function emVolta(p, coisas) {
   }
   return v.l;
 }
-export function empurra(p, coisas, gente, R = 16) {
+export function empurra(p, coisas, gente, R = 16) {   // a Mãe-dos-Cânions passa por cima do próprio ninho
   for (const c of emVolta(p, coisas)) {
-    if (c.chao || c.tipo !== 'peca' || Math.abs(c.x - p.x) > 320 || Math.abs(c.y - p.y) > 220) continue;
+    if (c.chao || c.tipo !== 'peca' || c.nome === 'ninho' && p.fera === 'mae' || Math.abs(c.x - p.x) > 320 || Math.abs(c.y - p.y) > 220) continue;
     if (c.caixas) {
       for (const [bx, by, bw, bh] of c.caixas) {
         const x0 = c.x + bx - R, x1 = c.x + bx + bw + R, y0 = c.y + by - R * 0.6, y1 = c.y + by + bh + R * 0.6;
@@ -1284,6 +1331,7 @@ export function empurra(p, coisas, gente, R = 16) {
     const B = TUNEL.box, m = [p.x - (B[0] - R), B[2] + R - p.x, p.y - (B[1] - R), B[3] + R - p.y], k = m.indexOf(Math.min(...m));
     if (k === 0) p.x = B[0] - R; else if (k === 1) p.x = B[2] + R; else if (k === 2) p.y = B[1] - R; else p.y = B[3] + R;
   }
+  { const dx = (p.x - LAGO.x) / LAGO.rx, dy = (p.y - LAGO.y) / LAGO.ry, d = Math.hypot(dx, dy); if (d < 1 && d > 0.001) { p.x = LAGO.x + dx / d * LAGO.rx; p.y = LAGO.y + dy / d * LAGO.ry; } }   // o lago é fundo
   p.x = Math.max(40, Math.min(MW - 40, p.x)); p.y = Math.max(190, Math.min(MH - 12, p.y));
 }
 
@@ -1295,3 +1343,15 @@ export function descobre(visto, x, y, raio = 520) {
   for (let cy = r0; cy <= r1; cy++) for (let cx = c0; cx <= c1; cx++)
     if (Math.hypot(cx * CEL + CEL / 2 - x, (cy * CEL + CEL / 2 - y) * 1.2) < raio) visto[cy * GW + cx] = 1;
 }
+
+// os túneis têm a sua própria folha: o que já foi visto lá embaixo não se mistura com o deserto de cima
+export const GWS = Math.ceil((TUNEL.box[2] - TUNEL.box[0]) / CEL), GHS = Math.ceil((TUNEL.box[3] - TUNEL.box[1]) / CEL);
+export function descobreSub(visto, x, y, raio = 520) {
+  x -= TUNEL.box[0]; y -= TUNEL.box[1];
+  for (let cy = Math.max(0, Math.floor((y - raio) / CEL)); cy <= Math.min(GHS - 1, Math.floor((y + raio) / CEL)); cy++)
+    for (let cx = Math.max(0, Math.floor((x - raio) / CEL)); cx <= Math.min(GWS - 1, Math.floor((x + raio) / CEL)); cx++)
+      if (Math.hypot(cx * CEL + CEL / 2 - x, (cy * CEL + CEL / 2 - y) * 1.2) < raio) visto[cy * GWS + cx] = 1;
+}
+// a folha que está sendo mostrada: o deserto inteiro ou só os túneis
+export const folhaDoMapa = (M, G, sub) => sub ? { x0: TUNEL.box[0], y0: TUNEL.box[1], w: TUNEL.box[2] - TUNEL.box[0], h: TUNEL.box[3] - TUNEL.box[1], gw: GWS, gh: GHS, visto: G.vistoSub, img: M.mapaSub }
+  : { x0: 0, y0: 0, w: MW, h: MH, gw: GW, gh: GH, visto: G.visto, img: M.mapa };

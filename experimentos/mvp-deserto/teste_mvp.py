@@ -204,8 +204,9 @@ with sync_playwright() as p:
     ok(e("__mvp.PN.aberto && __mvp.PN.aba") == 'mapa', 'RT no zoom mais longe abre o mapa')
     px = e("""(()=>{const B=__mvp.TUNEL.box, U=__mvp.MURALHA, cor=(im,x,y)=>{const c=im.getContext('2d').getImageData(Math.floor(x*im.width/__mvp.MW),Math.floor(y*im.height/__mvp.MH),1,1).data; return c[0]+c[1]+c[2]};
       const [mx,my]=__mvp.estica(U.x0,(U.y0+U.y1)/2), tx=(B[0]+B[2])/2, ty=(B[1]+B[3])/2;
-      return [cor(__mvp.M.mapa,tx,ty), cor(__mvp.M.mapaSub,tx,ty), cor(__mvp.M.mapa,mx,my), cor(__mvp.M.mapa,mx+600,my)]})()""")
-    ok(px[0] - px[1] > 40 and px[2] < px[3] - 60, f'no mapa os túneis só aparecem lá embaixo e a muralha do Ponto Final é desenhada {px}')
+      const s=__mvp.M.mapaSub, d=s.getContext('2d').getImageData(0,0,s.width,s.height).data, soma=[0,0]; for(let i=0;i<d.length;i+=4*97) if(d[i+3]) soma[d[i]+d[i+1]+d[i+2]>250?1:0]++;
+      return [B[1]>__mvp.MH, Math.round(100*soma[1]/(soma[0]+soma[1])), cor(__mvp.M.mapa,mx,my), cor(__mvp.M.mapa,mx+600,my)]})()""")
+    ok(px[0] and 3 < px[1] < 60 and px[2] < px[3] - 60, f'no mapa os túneis só aparecem lá embaixo e a muralha do Ponto Final é desenhada {px}')
     pg.screenshot(path=os.path.join(FOTOS, 'mapa.png'))
     botao(1); tecla('KeyX', 200)
     ok(e("__mvp.TELA.esc") == z0 and not e("__mvp.PN.aberto"), 'B fecha o mapa e o zoom volta')
@@ -333,15 +334,15 @@ with sync_playwright() as p:
     # derrubar todos (o jogador fica sempre de pé para o teste não perder)
     luta = False
     for i in range(320):   # v53: são cinco a mais (a Raspagem); a patrulha e a escolta da v54 lutam em teste_estradas.py
-        e("(()=>{const m=__mvp; const b=m.bandidos.filter(b=>!b.sub&&!b.oculto&&!b.cacado&&b.grupo!=='patrulha'&&b.grupo!=='escolta').find(b=>!b.caido); if(!b) return; m.eu.vida=1; m.eu.st={}; m.eu.sangra=0; m.eu.fol=1; m.eu.ifr=0.4; m.eu.caido=false; m.eu.estado='livre'; m.eu.acao=null; m.G.min=12*60;"
+        e("(()=>{const m=__mvp; const b=m.bandidos.filter(b=>!b.sub&&!b.oculto&&!b.cacado&&!['patrulha','escolta','pedagio','covil'].includes(b.grupo)).find(b=>!b.caido); if(!b) return; m.eu.vida=1; m.eu.st={}; m.eu.sangra=0; m.eu.fol=1; m.eu.ifr=0.4; m.eu.caido=false; m.eu.estado='livre'; m.eu.acao=null; m.G.min=12*60;"
           " m.eu.ifr=0; m.eu.x=b.x-70; m.eu.y=b.y+2; m.eu.vx=m.eu.vy=0; m.eu.ang=Math.atan2(70,0); m.eu.trava=b; b.blTempo=0;})()")
         tecla('KeyK' if i % 4 == 0 else 'KeyJ', 320)
         if i == 8:
             luta = e("__mvp.bandidos.some(b=>b.vida<1)")
-        if e("__mvp.bandidos.filter(b=>!b.sub&&!b.oculto&&!b.cacado&&b.grupo!=='patrulha'&&b.grupo!=='escolta').every(b=>b.caido)"):
+        if e("__mvp.bandidos.filter(b=>!b.sub&&!b.oculto&&!b.cacado&&!['patrulha','escolta','pedagio','covil'].includes(b.grupo)).every(b=>b.caido)"):
             break
     ok(luta, 'os golpes ferem os bandidos')
-    ok(e("__mvp.bandidos.filter(b=>!b.sub&&!b.oculto&&!b.cacado&&b.grupo!=='patrulha'&&b.grupo!=='escolta').every(b=>b.caido)"), 'dá para derrubar os quatro bandidos, o Brasa também')
+    ok(e("__mvp.bandidos.filter(b=>!b.sub&&!b.oculto&&!b.cacado&&!['patrulha','escolta','pedagio','covil'].includes(b.grupo)).every(b=>b.caido)"), 'dá para derrubar os quatro bandidos, o Brasa também')
     ok(e("__mvp.bandidos[3].furia"), 'na metade da vida o Brasa se enfurece (maça em fogo)')
     ok(e("__mvp.G.lendas.brasaViva") == None, 'a lendária do Brasa ainda não saiu')
     e("__mvp.bandidos.slice(0,3).forEach((b,i)=>{b.x=__mvp.bandidos[3].casa.x+700+i*80; b.y=__mvp.bandidos[3].casa.y+300}); __mvp.bandidos.forEach((b,i)=>{ if(i>4 && b.caido && Math.hypot(b.x-__mvp.bandidos[3].casa.x, b.y-__mvp.bandidos[3].casa.y)<900) b.y+=1500; }); __mvp.bandidos[3].x=__mvp.bandidos[3].casa.x; __mvp.bandidos[3].y=__mvp.bandidos[3].casa.y")   # os outros caídos longe, para revistar só o Brasa
@@ -720,7 +721,7 @@ with sync_playwright() as p:
     e("__mvp.eu.corpo.eq.arma1 = __mvp.novaLendaria('presa'); __mvp.guardaIt(__mvp.eu.corpo.grade, __mvp.novoItem('faca',1,{rar:1}))")
     tecla('Escape', 300); escolhe('Salvar'); escolhe('Espaço 1')
     d = e("JSON.parse(localStorage.getItem('rahal-mvp-espaco1'))")
-    ok(d and d['v'] == 11 and 'treino' in d and 'grade' in d['eu']['corpo'] and len(d['visto']) == 28000 and 'cunhas' in d['eu']['corpo'], 'salvar grava a versão 11 (mapa maior, cunhas, treino, lugares espalhados), com a mochila em grade')
+    ok(d and d['v'] == 12 and 'treino' in d and 'grade' in d['eu']['corpo'] and ',' in d['visto'] and 'vistoSub' in d and 'cunhas' in d['eu']['corpo'], 'salvar grava a versão 11 (mapa maior, cunhas, treino, lugares espalhados), com a mochila em grade')
     ok(e("(()=>{const d={v:4,eu:{corpo:{sucata:13}}}; return __mvp.MIGRA[4](d).eu.corpo.cunhas === 13 && d.v === 5})()"), 'save antigo (versão 4) converte a sucata em cunhas')
     ok(e("(()=>{const m=__mvp, d={v:5,eu:{x:1440,y:1650,corpo:{}},visto:'1'.repeat(7000)}; m.MIGRA[5](d); m.MIGRA[6](d); m.MIGRA[7](d); return d.v===8 && Math.hypot(d.eu.x-m.LUGAR.poco.x-40, d.eu.y-m.LUGAR.poco.y-150)<1 && d.visto.length===28000})()"), 'save da versão 5 vai junto com o mapa maior (perto do poço continua perto do poço)')
     xs = e("__mvp.eu.x"); e("__mvp.eu.x += 400; __mvp.eu.corpo.cunhas = 99")
@@ -1160,6 +1161,9 @@ with sync_playwright() as p:
     vx, vy = e("__mvp.viajantes[3].x"), e("__mvp.viajantes[3].y")
     vai(vx + 20, vy + 70); e("(()=>{const m=__mvp; m.CAO.modo='fica'; m.CAO.x=m.eu.x+900; m.CAO.y=m.eu.y+600})()")   # o Biscoito longe: o E é para o mascate
     tecla('KeyE', 500); fala_ate_menu(); e("__mvp.CAO.modo='segue'")
+    if 'Ver o fardo' not in opcoes():
+        print('   diag mascate:', e("[__mvp.G.modo, !!__mvp.G.evento, __mvp.G.menu && __mvp.G.menu.titulo, __mvp.VIAGEM.tipo, Math.round(__mvp.viajantes[3].x-__mvp.eu.x), Math.round(__mvp.viajantes[3].y-__mvp.eu.y), __mvp.eu.caido, __mvp.gente.filter(b=>!b.oculto&&Math.hypot(b.x-__mvp.eu.x,b.y-__mvp.eu.y)<500).map(b=>b.nome||b.fera||b.grupo)]"), opcoes())
+        pg.screenshot(path='prints/diag_mascate.png')
     ok('Ver o fardo' in opcoes(), 'dá para negociar com o mascate')
     if e("!!__mvp.G.menu"): escolhe('Ver o fardo'); esp(400)
     ok(e("__mvp.PN.aberto && __mvp.PN.loja && __mvp.PN.loja.nome") == 'O fardo do mascate', 'o fardo do mascate abre como loja')

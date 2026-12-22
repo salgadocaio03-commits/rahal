@@ -27,7 +27,7 @@ export function ligaSom() {
   envio.connect(rev).connect(revF).connect(mestre);
   busEf = AC.createGain(); busMus = AC.createGain(); busAmb = AC.createGain();
   busEf.connect(mestre); busMus.connect(mestre); busAmb.connect(mestre);
-  const e1 = AC.createGain(); e1.gain.value = 0.12; busEf.connect(e1).connect(envio);
+  const e1 = ecoG = AC.createGain(); e1.gain.value = 0.12; busEf.connect(e1).connect(envio);
   const e2 = AC.createGain(); e2.gain.value = 0.38; busMus.connect(e2).connect(envio);
   aplicaVolumes();
   // ruído branco e ruído "marrom" (grave, para estrondos e vento)
@@ -39,6 +39,9 @@ export function ligaSom() {
   montaAmbiente();
   setInterval(agenda, 90);
 }
+// v56: nos Cânions o som volta da parede
+let ecoG = null, ecoV = 0;
+export function ecoa(v) { if (AC && ecoG && v !== ecoV) { ecoV = v; ecoG.gain.setTargetAtTime(0.12 + 0.5 * v, AC.currentTime, 0.8); } }
 export function volumes(v) { Object.assign(VOL, v); aplicaVolumes(); }
 function aplicaVolumes() {
   if (!AC) return;
@@ -164,6 +167,10 @@ export const som = {
   risada: () => { for (let i = 0; i < 6; i++) onda({ f: rnd(620, 760) - i * 25, f2: rnd(480, 560) - i * 25, dur: 0.11, vol: 0.07 - i * 0.008, tipo: 'sawtooth', corte: 1800, quando: i * 0.13 }); },
   // uivo de hiena ao longe, de noite: dois "uuu-up" que sobem, com o eco do deserto
   uivo: (vol = 1) => { for (let i = 0; i < 2; i++) { onda({ f: 240 + i * 30, f2: 760 + i * 60, dur: 0.95, vol: 0.05 * vol, tipo: 'triangle', ataque: 0.12, quando: i * 1.1 }); onda({ f: 250 + i * 30, f2: 780 + i * 60, dur: 0.95, vol: 0.016 * vol, tipo: 'sine', ataque: 0.12, quando: i * 1.1 + 0.28 }); } },
+  // pedra soltando do paredão: grãos secos e o baque
+  cascalho: (v = 1) => { graos({ n: 7 + 6 * v | 0, janela: 0.3, f: 1500, vol: 0.06 * v }); if (v > 1) { sopro({ dur: 0.3, f: 180, tipo: 'lowpass', vol: 0.4, grave: true }); sopro({ dur: 0.16, f: 700, q: 0.8, vol: 0.12 }); } },
+  // o rádio do Mosteiro: chiado que sobe e desce, com um apito perdido no meio
+  interferencia: () => { for (let i = 0; i < 5; i++) sopro({ dur: 0.5, f: rnd(900, 1600), f2: rnd(2200, 3600), q: 3, vol: 0.06, ataque: 0.1, quando: i * 0.32 }); },
   // revoada: um bater de asas que vai embora
   revoada: () => { for (let i = 0; i < 9; i++) sopro({ dur: 0.05, f: rnd(700, 1300), q: 1.2, vol: 0.07 * (1 - i / 11), quando: i * 0.07 + rnd(0, 0.02) }); },
   mordida: () => { sopro({ dur: 0.05, f: 2400, q: 2, vol: 0.12 }); onda({ f: 180, f2: 90, dur: 0.08, vol: 0.2 }); },
