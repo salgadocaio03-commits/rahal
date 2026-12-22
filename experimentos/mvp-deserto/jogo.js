@@ -184,7 +184,7 @@ function ajusta() {
   TELA.esc = clamp(TELA.zoom, 1, zoomMax());
   VW = Math.floor(innerWidth / TELA.esc); VH = Math.floor(innerHeight / TELA.esc);
   // cada pixel do mundo vira DENS pixels da tela: o cenário fica igual, e a gente com o dobro dos pixels aparece inteira
-  TELA.dens = TELA.esc === 3 ? 3 : TELA.esc > 1 ? 2 : 1;
+  TELA.dens = TELA.leve ? 1 : TELA.esc === 3 ? 3 : TELA.esc > 1 ? 2 : 1;   // leve: opção "Personagens nítidos" desligada, para computador sem placa de vídeo
   cv.width = VW * TELA.dens; cv.height = VH * TELA.dens; g.setTransform(TELA.dens, 0, 0, TELA.dens, 0, 0);
   cv.style.width = VW * TELA.esc + 'px'; cv.style.height = VH * TELA.esc + 'px';
   $('palco').style.width = innerWidth + 'px'; $('palco').style.height = innerHeight + 'px';
@@ -404,7 +404,8 @@ const noBrancoVivo = o => !o.sub && noBranco(o.x, o.y, 0.97) && !naFenda(o.x, o.
 const noSal = (x, y) => (noBranco(x, y, 0.95) && !naFenda(x, y)) || (SAIS || (SAIS = M.coisas.filter(c => c.nome === 'sal' || c.nome === 'laje_sal'))).some(s => Math.abs(s.x - x) < 70 && Math.abs(s.y - y) < 38);
 const naTela = c => c.x > cam.x - 200 && c.x < cam.x + VW + 200 && c.y > cam.y - 100 && c.y < cam.y + VH + 300;
 for (let i = 0; i < 50; i++) G.areiaVento.push({ x: R() * 2000, y: R() * 1200, v: entre(90, 190), c: entre(6, 16) });
-const OPC = Object.assign({ calor: true, tremor: true, vibrar: true, fps: false, musica: true, sombras: true, minimapa: true }, JSON.parse(localStorage.getItem('rahal-mvp-opcoes') || '{}'));
+const OPC = Object.assign({ calor: true, tremor: true, vibrar: true, fps: false, musica: true, sombras: true, minimapa: true, nitido: true }, JSON.parse(localStorage.getItem('rahal-mvp-opcoes') || '{}'));
+if (OPC.nitido === false) { TELA.leve = true; ajusta(); }
 const guardaOpc = () => localStorage.setItem('rahal-mvp-opcoes', JSON.stringify(OPC));
 // volume em degraus com nome (sem número na tela); música desligada continua sendo OPC.musica = false, como já era guardado
 const NIVEL = [['desligado', 0], ['baixo', 0.3], ['médio', 0.6], ['alto', 1]];
@@ -3684,7 +3685,7 @@ function abrePausa(sel = 0) {
 }
 function abreOpcoes(sel = 0, volta = () => abrePausa(6)) {
   const liga = (k, nome, desc) => ({ txt: nome, info: OPC[k] ? 'ligado' : 'desligado', desc, manter: true, f: () => {
-    OPC[k] = !OPC[k]; guardaOpc(); $('fps').classList.toggle('on', OPC.fps);
+    OPC[k] = !OPC[k]; guardaOpc(); if (k === 'nitido') { TELA.leve = !OPC.nitido; ajusta(); } $('fps').classList.toggle('on', OPC.fps);
     if (G.modo === 'inicio') musica('menu', OPC.musica);
     abreOpcoes(G.menu.sel, volta);
   } });
@@ -3697,6 +3698,7 @@ function abreOpcoes(sel = 0, volta = () => abrePausa(6)) {
     liga('calor', 'Ar tremendo de calor', 'Perto do meio-dia, o longe ondula. Desligue se incomodar.'),
     liga('tremor', 'Tela tremendo', 'A tela treme quando você leva um golpe ou quando o chão estremece.'),
     liga('vibrar', 'Vibração do controle', 'O controle vibra nos golpes e no tremor da areia.'),
+    liga('nitido', 'Personagens nítidos', 'Pessoas e bichos com todos os detalhes. Desligue se o jogo ficar lento.'),
     liga('sombras', 'Sombras do sol', 'Cada coisa deita uma sombra que gira com o sol: comprida de manhã e de tarde, curta ao meio-dia. Desligue se o jogo pesar.'),
     liga('minimapa', 'Minimapa', 'Um mapa redondo no canto de baixo à esquerda, com o que você já viu, os lugares e a seta de para onde está olhando.'),
     volume('Música', () => (OPC.musica ? nivelDe(OPC.volMusica) || 3 : 0), v => { OPC.musica = v > 0; if (v) OPC.volMusica = v; }, 'Alaúde, flauta e tambor, compostos na hora. Alto, médio, baixo ou desligado.'),
