@@ -11,7 +11,8 @@ export const COM_ARTE = new Set(['anselmo', 'bento', 'celeste', 'cobrador', 'dim
   'cao_velho', 'mao_torta', 'viuva', 'ilario', 'ze_faisca', 'ticao', 'riscado', 'ferreiro', 'tecela', 'benzedeira', 'aguadeiro', 'oleiro', 'cantora', 'catador', 'anciao', 'ferido', 'fagulha', 'borralho', 'cinza', 'carvao', 'rato', 'selvagem', 'mascate', 'peregrino', 'mestre_caravana', 'carregador', 'carregadora', 'caravaneiro']);
 // Os animais novos (sprite-detalhado/bichos*.py) usam o mesmo caminho, na pasta deles. passo: quanto o pé apoiado anda por
 // quadro andando e correndo (medido na pose do Blender); a Couraça e a Mãe têm três direções espelhadas para pesar menos.
-export const BICHOS = { hiena: [4.4, 14.6], couraca: [8.9, 28.9], raposa: [3.2, 11.8], fucador: [4.4, 15.3], cao: [4.4, 15.3], corcunda: [9.3, 26.4], garapa: [5.8, 12], calango: [1.8, 3.3] };
+import { PASSOS_NOVOS } from './feras.js?v=55';
+export const BICHOS = { hiena: [4.4, 14.6], couraca: [8.9, 28.9], raposa: [3.2, 11.8], fucador: [4.4, 15.3], cao: [4.4, 15.3], corcunda: [9.3, 26.4], garapa: [5.8, 12], calango: [1.8, 3.3], ...PASSOS_NOVOS };
 const caminho = n => (n in BICHOS ? 'arte/bichos/' : PASTA) + n;
 const FOLHAS = new Map();   // nome -> { pronta, img, info..., vista }
 export const estado = () => [...FOLHAS].map(([n, a]) => [n, !!a.pronta]);

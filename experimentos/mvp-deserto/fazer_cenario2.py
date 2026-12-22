@@ -13,7 +13,17 @@ import sys
 import fazer_cenario as C
 
 fs, r = C.fs, C.r
-caixa, bola, tubo, anel, rocha, peca = C.caixa, C.bola, C.tubo, C.anel, C.rocha, C.peca
+caixa, bola, anel, rocha, peca = C.caixa, C.bola, C.anel, C.rocha, C.peca
+bpy = C.bpy
+from mathutils import noise  # noqa: E402  (vem junto com o Blender)
+
+
+def tubo(nome, rb, rt, comp, loc, mat, pai, rot=(0, 0, 0), lados=16):
+    """Tronco de cone de rb (embaixo) a rt (em cima), com o meio em loc."""
+    bpy.ops.mesh.primitive_cone_add(vertices=lados, radius1=rb, radius2=rt, depth=comp)
+    return fs._fim(bpy.context.active_object, nome, mat, pai, loc, rot)
+
+
 VELHAS = set(C.PECAS)
 
 fs.COR.update({
@@ -34,48 +44,106 @@ fs.refaz_paleta()
 
 
 # ---------- Cânions Vermelhos ----------
-def _camadas(raiz, larg, prof, alt, sem, x0=0, y0=0, afina=0.24):
-    """Paredão em camadas: blocos largos empilhados, cada um um pouco menor e torto, com lascas no pé."""
+def falesia(nome, raiz, larg, prof, alt, sem, x0=0, y0=0, afina=0.16, tons=('rubra', 'rubra_escura', 'rubra', 'rubra_clara'), racha=0.13, topo=0.22, pe=True):
+    """Pedra de cânion numa malha só: camadas de rocha com beirada, rachaduras de cima a baixo e o topo irregular."""
     rnd = random.Random(sem)
-    z, k = 0, 0
-    while z < alt:
-        h = rnd.choice((14, 20, 28, 34))
-        f = 1 - afina * z / alt
-        w, d = larg * f * rnd.uniform(0.94, 1.04), prof * f * rnd.uniform(0.92, 1.05)
-        caixa('cam%d_%d' % (sem, k), (w, d, h + 1), (x0 + rnd.uniform(-5, 5), y0 + rnd.uniform(-4, 4), z + h / 2),
-              ('rubra', 'rubra_escura', 'rubra', 'rubra_clara')[k % 4], raiz, 5, rot=(0, 0, r(rnd.uniform(-3, 3))), dobra=5)
+    N = max(44, int((larg + prof) / 5))
+    faixas, z = [], 0.0
+    while z < alt:   # cada camada: um recuo e uma cor
+        h = rnd.choice((9, 13, 18, 26, 38))
+        faixas.append((z, min(alt, z + h), rnd.uniform(-0.05, 0.045), rnd.choice(tons)))
         z += h
-        k += 1
-    for i in range(max(3, int(larg / 45))):
-        rocha('las%d_%d' % (sem, i), rnd.uniform(10, 19), (x0 + rnd.uniform(-larg / 2, larg / 2), y0 - prof / 2 - rnd.uniform(0, 16), 5),
-              rnd.choice(('rubra', 'rubra_escura', 'rubra_clara')), raiz, (1.3, 1.0, 0.8), 4, sem + i)
+    niveis = []
+    for z0, z1, rec, tom in faixas:
+        n = max(1, int((z1 - z0) / 9))
+        for k in range(n + 1):
+            niveis.append((z0 + (z1 - z0) * k / n * 0.97, rec + (0.018 if k == n else 0), tom))
+    fendas = [(rnd.uniform(0, 6.283), rnd.uniform(0.05, 0.13), rnd.uniform(0.4, 1)) for _ in range(max(5, int(larg / 32)))]
+    v, f, m = [], [], []
+    for z, rec, tom in niveis:
+        t = z / alt
+        for i in range(N):
+            a = i / N * 2 * math.pi
+            c, sn = math.cos(a), math.sin(a)
+            q = (abs(c) ** 3.2 + abs(sn) ** 3.2) ** (-1 / 3.2)
+            g = sum(p * max(0, 1 - abs((a - fa + math.pi) % (2 * math.pi) - math.pi + 0.05 * math.sin(z * 0.05 + fa)) / fl) for fa, fl, p in fendas)
+            ru = noise.noise((c * 2.4 + sem, sn * 2.4, z * 0.012)) * 0.13 + noise.noise((c * 7 + sem, sn * 7, z * 0.05)) * 0.045
+            k = q * (1 - afina * t ** 1.4 + rec + ru - racha * min(1, g) + 0.09 * max(0, 0.12 - t) / 0.12)
+            x, y = c * larg / 2 * k, sn * prof / 2 * k
+            alto = 1 - topo * (0.5 + 0.9 * noise.noise((x * 0.013 + sem * 3.1, y * 0.006, 0.5)))   # o topo sobe e desce
+            alto = round(alto * 9) / 9 if topo else 1
+            v.append((x, y, z * min(1.0, alto)))
+    for j in range(len(niveis) - 1):
+        for i in range(N):
+            f.append((j * N + i, j * N + (i + 1) % N, (j + 1) * N + (i + 1) % N, (j + 1) * N + i)); m.append(niveis[j + 1][2])
+    b, borda = (len(niveis) - 1) * N, v[-N:]
+    meio = sum(p[2] for p in borda) / N
+    for k in (0.8, 0.55, 0.28):   # o topo: anéis que vão ficando planos até o meio
+        for x, y, z in borda:
+            v.append((x * k, y * k, meio + (z - meio) * k ** 2 + noise.noise((x * k * 0.03 + sem, y * k * 0.03, 1.5)) * 5 + 2))
+        for i in range(N):
+            f.append((b + i, b + (i + 1) % N, b + N + (i + 1) % N, b + N + i)); m.append(tons[-1] if k > 0.6 else tons[0])
+        b += N
+    v.append((0, 0, meio + 3))
+    for i in range(N):
+        f.append((b + i, b + (i + 1) % N, len(v) - 1)); m.append(tons[0])
+    me = bpy.data.meshes.new(nome); me.from_pydata(v, [], f)
+    o = bpy.data.objects.new(nome, me); bpy.context.collection.objects.link(o)
+    nomes = list(dict.fromkeys(m))
+    fs._fim(o, nome, nomes[0], raiz, (x0, y0, 0), (0, 0, 0), liso=False)
+    for n in nomes[1:]:
+        me.materials.append(fs.material(n))
+    for p, n in zip(me.polygons, m):
+        p.material_index = nomes.index(n)
+    if pe:
+        for i in range(max(3, int(larg / 40))):
+            rocha('%s_l%d' % (nome, i), rnd.uniform(7, 17), (x0 + rnd.uniform(-larg / 2, larg / 2), y0 - prof / 2 - rnd.uniform(2, 20), 4), rnd.choice(tons), raiz, (1.3, 1.0, 0.8), 5, sem + i)
+    return o
 
 
 @peca('paredao', 640, 560, 320, 430, 0)
 def paredao(raiz):
-    _camadas(raiz, 420, 130, 250, 3)
-    _camadas(raiz, 170, 120, 170, 5, -170, -16)
+    falesia('g', raiz, 440, 150, 262, 3, topo=0.1)
+    falesia('p', raiz, 190, 130, 150, 5, -150, -34, topo=0.08, pe=False)
+    falesia('q', raiz, 120, 90, 92, 6, 150, -52, pe=False)
+
 
 
 @peca('paredao2', 520, 470, 260, 360, 0)
 def paredao2(raiz):
-    _camadas(raiz, 300, 130, 190, 8)
-    _camadas(raiz, 130, 110, 240, 9, 90, 6)
+    falesia('g', raiz, 300, 150, 232, 8, topo=0.1)
+    falesia('p', raiz, 130, 100, 128, 9, 82, -46, topo=0.06, pe=False)
+
 
 
 @peca('agulha', 220, 420, 110, 370, 46)
 def agulha(raiz):
-    _camadas(raiz, 92, 74, 250, 14, afina=0.45)
-    rocha('topo', 34, (4, 0, 262), 'rubra_clara', raiz, (1.35, 1.1, 0.7), 6, 2)
+    falesia('g', raiz, 98, 84, 214, 14, afina=0.52, topo=0)
+    falesia('t', raiz, 78, 66, 66, 15, 2, 0, afina=0.3, topo=0, pe=False).location.z = 206
+
 
 
 @peca('arco_pedra', 520, 420, 260, 340, 0)
 def arco_pedra(raiz):
-    _camadas(raiz, 96, 90, 170, 21, -140, 0, 0.1)
-    _camadas(raiz, 110, 96, 170, 22, 140, 0, 0.1)
-    for i in range(11):
-        a = math.pi * (0.08 + i * 0.084)
-        rocha('v%d' % i, 40, (math.cos(a) * 140, 0, 165 + math.sin(a) * 52), 'rubra' if i % 3 else 'rubra_clara', raiz, (1.1, 1.0, 0.75), 6, i)
+    falesia('e', raiz, 116, 104, 196, 21, -146, 0, 0.1, topo=0.08)
+    falesia('d', raiz, 130, 108, 196, 22, 146, 0, 0.1, topo=0.08)
+    # a ponte: uma tira de pedra curva, grossa nas pontas
+    v, f, N, M = [], [], 14, 26
+    for j in range(M + 1):
+        a = math.pi * (1 - j / M); cx, cz = math.cos(a) * 150, 150 + math.sin(a) * 74
+        for i in range(N):
+            b = i / N * 2 * math.pi
+            q = 1 + noise.noise((j * 0.33, i * 0.5, 2.0)) * 0.34
+            ra, rb = (34 + 20 * abs(math.cos(a))) * q, 44 * q
+            v.append((cx + math.cos(a) * math.cos(b) * ra, math.sin(b) * rb, cz + math.sin(a) * math.cos(b) * ra))
+    for j in range(M):
+        for i in range(N):
+            f.append((j * N + i, j * N + (i + 1) % N, (j + 1) * N + (i + 1) % N, (j + 1) * N + i))
+    me = bpy.data.meshes.new('ponte'); me.from_pydata(v, [], f); o = bpy.data.objects.new('ponte', me); bpy.context.collection.objects.link(o)
+    fs._fim(o, 'ponte', 'rubra', raiz, (0, 0, 0), (0, 0, 0), liso=False); me.materials.append(fs.material('rubra_clara')); me.materials.append(fs.material('rubra_escura'))
+    for p in me.polygons:
+        p.material_index = 1 if p.center.z > 226 else 2 if (int(p.center.z) // 13) % 4 == 0 else 0
+
 
 
 @peca('pedra_rubra', 220, 170, 110, 126, 56)
@@ -85,13 +153,13 @@ def pedra_rubra(raiz):
     rocha('p3', 18, (-52, -16, 5), 'rubra_clara', raiz, (1.0, 1.0, 0.7), 4, 3)
 
 
-@peca('cacto', 150, 210, 75, 184, 14)
+@peca('cacto', 170, 240, 85, 206, 14)
 def cacto(raiz):
     def gomo(n, rx, h, x, z, ang=0):
         tubo(n, rx, rx * 0.92, h, (x, 0, z), 'cacto', raiz, rot=(0, r(ang), 0), lados=10)
     gomo('t', 13, 112, 0, 56); bola('tp', 12, (0, 0, 113), 'cacto', raiz)
     for s, z, h in ((-1, 46, 44), (1, 62, 34)):
-        gomo('b%d' % s, 7.5, 26, s * 20, z, 90)
+        gomo('b%d' % s, 7.5, 30, s * 20, z, 90)
         gomo('c%d' % s, 8, h, s * 32, z + h / 2 - 3); bola('cp%d' % s, 7.6, (s * 32, 0, z + h - 3), 'cacto_claro', raiz)
     for i in range(7):
         a = r(200 + i * 24)
@@ -102,7 +170,7 @@ def cacto(raiz):
 @peca('casa_rocha', 420, 380, 210, 300, 0)
 def casa_rocha(raiz):
     """Casa cavada no paredão: fachada lisa, porta, duas janelas e varanda de madeira."""
-    _camadas(raiz, 320, 130, 220, 31, 0, 20, 0.12)
+    falesia('g', raiz, 350, 150, 236, 31, 0, 26, 0.12, racha=0.08, topo=0.08)
     caixa('fachada', (200, 20, 120), (0, -50, 60), 'reboco', raiz, 4, dobra=1)
     C._porta(raiz, -40, -60, 42, 84)
     for x in (38, 74):
@@ -206,8 +274,10 @@ def vidro_raio(raiz):
 @peca('pedra_vento', 260, 240, 130, 200, 40)
 def pedra_vento(raiz):
     """Rocha comida pelo vento: pé fino e cabeça larga, toda riscada."""
-    for i, (w, h) in enumerate(((44, 20), (34, 20), (28, 22), (36, 18), (62, 20), (78, 20), (70, 18), (46, 14))):
-        tubo('c%d' % i, w, w * 0.97, h + 1, (8 + i * 1.6, 0, 10 + i * 19), 'vento' if i % 2 else 'vento_escuro', raiz, lados=15)
+    T = ('vento', 'vento_escuro', 'vento')
+    falesia('pe', raiz, 74, 60, 84, 41, 0, 0, 0.42, T, 0.05, 0)
+    falesia('cab', raiz, 160, 104, 82, 42, 14, 0, 0.2, T, 0.05, 0.2, pe=False).location.z = 70
+    rocha('sob', 40, (10, 0, 74), 'vento_escuro', raiz, (1.5, 1.05, 0.6), 6, 4)
 
 
 @peca('para_raio', 180, 420, 90, 380, 14)
@@ -428,7 +498,7 @@ def carroca(raiz):
     C.monte_areia(raiz, 20, 26, 110, 40, 16)
 
 
-def main():
+def main():   # várias ao mesmo tempo: cada processo relê a lista antes de gravar
     pedidas = [a for a in sys.argv[1:] if not a.startswith('-')] or [n for n in C.PECAS if n not in VELHAS]
     arq = os.path.join(C.ARTE, 'cenario.json')
     for nome in pedidas:

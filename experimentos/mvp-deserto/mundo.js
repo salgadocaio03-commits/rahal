@@ -4,7 +4,7 @@
 // O mapa foi desenhado menor e depois esticado: cada lugar (com tudo o que tem em volta) fica igual por dentro, mas a
 // distância entre os lugares dobra. As posições escritas aqui são da planta antiga; estica() leva para o mapa de verdade.
 import { REGIOES } from './regioes.js?v=55';
-import { LUGARES_NOVOS, ESTRADAS_NOVAS, LAGO, montaTerras, pertoDaEstrada } from './terras.js?v=55';
+import { LUGARES_NOVOS, ESTRADAS_NOVAS, LAGO, montaTerras, tingePecas, pertoDaEstrada } from './terras.js?v=55';
 export const K = 2;
 // v56: o mapa ficou seis vezes maior. O de antes (VW0 × VH0) é o canto noroeste, no mesmo lugar; o resto é terra nova
 export const VW0 = 20000 * K, VH0 = 14000 * K;
@@ -168,6 +168,12 @@ export const MINERIO = {
   ferro: { carga: 4, volta: 1, cada: 2, tempo: 2.6, img: 'veio_ferro', vazio: 'veio_vazio', verbo: 'Minerar ferro' },
   cobre: { carga: 3, volta: 1, cada: 3, tempo: 3.4, img: 'veio_cobre', vazio: 'veio_vazio', verbo: 'Minerar cobre' },
   sal: { carga: 5, volta: 1, cada: 2, tempo: 1.9, img: 'laje_sal', vazio: 'laje_sal', verbo: 'Cortar sal' },
+  // v56: as riquezas das terras novas. Voltam devagar.
+  salRosa: { carga: 3, volta: 1, cada: 4, tempo: 2.4, img: 'laje_rosa', vazio: 'laje_rosa', verbo: 'Cortar sal rosa' },
+  enxofre: { carga: 3, volta: 1, cada: 4, tempo: 2.8, img: 'veio_enxofre', vazio: 'veio_vazio', verbo: 'Raspar enxofre' },
+  bronze: { carga: 3, volta: 1, cada: 5, tempo: 3.2, img: 'veio_bronze', vazio: 'veio_vazio', verbo: 'Arrancar bronze de navio' },
+  vidroRaio: { carga: 2, volta: 1, cada: 4, tempo: 3, img: 'vidro_raio', vazio: 'veio_vazio', verbo: 'Soltar vidro de raio' },
+  ferroCeu: { carga: 2, volta: 1, cada: 9, tempo: 4.2, img: 'veio_ceu', vazio: 'veio_vazio', verbo: 'Quebrar o ferro do céu' },
 };
 const TRILHAS0 = [
   [[1400, 1560], [1800, 1420], [2250, 1240], [2600, 1140], [2780, 1150]],
@@ -691,6 +697,7 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   const donos = montaDonos(coisas, poe);   // v55
   // v56: as terras novas; e o que estava solto em cima de uma estrada nova sai do caminho
   for (const c of coisas) if (['pedra_pequena', 'arbusto', 'pedra_grande', 'sal'].includes(c.nome) && c.y < MH && pertoDaEstrada(c.x, c.y, 110 + (c.raio || 0))) c.oculto = true;
+  tingePecas(cen, IMG);
   const terras = montaTerras({ cen, IMG, MONTES, veios, MINERIO, W0: VW0, H0: VH0, noBranco });
   const chao = criaChao(coisas.filter(c => c.nome === 'sal'), AREIA, SAL);
   const mapa = chao.mapa, mapaSub = chao.mapaSub;
