@@ -143,7 +143,7 @@ function comercio(de, para, it) {
   if (de === 'loja' && para !== 'loja') {
     const v = compra(it) * it.q;
     if (corpo.cunhas < v) { aviso('Faltam cunhas.'); PN.ctx.som('nao'); return false; }
-    corpo.cunhas -= v; PN.loja.cunhas += v; PN.ctx.som('moeda'); if (it.id === 'cantil') corpo.agua = 4; acabou(it.id); return true;
+    corpo.cunhas -= v; PN.loja.cunhas += v; PN.ctx.som('moeda'); if (it.id === 'cantil') corpo.agua = Math.max(corpo.agua || 0, 4); acabou(it.id); return true;
   }
   if (para === 'loja' && de !== 'loja') {
     if (ITENS[it.id].tipo === 'missao') { aviso('Isso não está à venda.'); return false; }
@@ -158,8 +158,8 @@ function comercio(de, para, it) {
 }
 function poeNoSlot(slot) {
   const corpo = PN.ctx.corpo, it = PN.mao.it, d = ITENS[it.id];
-  const serve = slot.startsWith('arma') ? d.tipo === 'arma' : d.slot === slot;
-  if (!serve) return aviso('Isso não vai aí.');
+  const serve = slot.startsWith('arma') ? d.tipo === 'arma' || d.tipo === 'escudo' && slot === 'arma2' : d.slot === slot;
+  if (!serve) return aviso(d.tipo === 'escudo' ? 'O escudo vai no lugar da segunda arma.' : 'Isso não vai aí.');
   if (!comercio(PN.mao.de, 'eq', it)) return;
   if (slot === 'mochila') {
     if (!trocaMochila(corpo, it)) return aviso('As coisas da mochila não cabem na nova.');
@@ -184,6 +184,7 @@ function usaNoCursor() {
   if (PN.mao) return;
   if (c.area === 'eq') {
     const slot = SLOTS[c.y], it = corpo.eq[slot];
+    if (it && it.id === 'odre') return PN.ctx.usaItem({ it });   // beber do odre, nas costas mesmo
     if (!it || slot === 'mochila') return;
     if (guardaIt(corpo.grade, it) > 0) return aviso('Não cabe na mochila.');
     corpo.eq[slot] = null; PN.ctx.mudouRoupa(); PN.ctx.som('menu');
@@ -204,7 +205,7 @@ function usaNoCursor() {
     if (corpo.cunhas < v) { PN.ctx.som('nao'); return aviso('Faltam cunhas.'); }
     if (unico) { g.l.splice(g.l.indexOf(e), 1); if (guardaIt(corpo.grade, e.it) > 0) { g.l.push(e); return aviso('Não cabe na mochila.'); } }
     else { if (guarda(corpo.grade, e.it.id, 1) > 0) return aviso('Não cabe na mochila.'); e.it.q--; if (e.it.q <= 0) g.l.splice(g.l.indexOf(e), 1); }
-    corpo.cunhas -= v; PN.loja.cunhas += v; if (e.it.id === 'cantil') corpo.agua = 4; acabou(e.it.id);
+    corpo.cunhas -= v; PN.loja.cunhas += v; if (e.it.id === 'cantil') corpo.agua = Math.max(corpo.agua || 0, 4); acabou(e.it.id);
     PN.ctx.som('moeda'); return;
   }
   if (PN.loja && ITENS[e.it.id].tipo !== 'missao' && ITENS[e.it.id].tipo !== 'dinheiro' && !['agua', 'comida', 'cura'].includes(ITENS[e.it.id].tipo)) {   // vende o que não é de comer
@@ -218,8 +219,8 @@ function usaNoCursor() {
     PN.ctx.som('moeda'); return;
   }
   const d = ITENS[e.it.id];
-  if (d.tipo === 'arma' || d.tipo === 'roupa' || d.tipo === 'mochila') {
-    const slot = d.tipo === 'arma' ? (corpo.eq.arma1 && !corpo.eq.arma2 && d.classe === 'arco' ? 'arma2' : 'arma1') : d.slot;
+  if (d.tipo === 'arma' || d.tipo === 'escudo' || d.tipo === 'roupa' || d.tipo === 'mochila') {
+    const slot = d.tipo === 'escudo' ? 'arma2' : d.tipo === 'arma' ? (corpo.eq.arma1 && !corpo.eq.arma2 && d.classe === 'arco' ? 'arma2' : 'arma1') : d.slot;
     g.l.splice(g.l.indexOf(e), 1); PN.mao = { it: e.it, de: 'bolsa', ex: e.x, ey: e.y };
     poeNoSlot(slot);
     if (PN.mao) devolveMao();
@@ -300,7 +301,9 @@ function abaPersonagem() {
   const fama = ctx.fama ? ctx.fama() : [];
   const palavra = (v, nomes) => nomes[v < 0.35 ? 0 : v < 0.75 ? 1 : 2];
   const golpes = { lamina: 'Combo de três cortes · corte forte por cima (segurar carrega)', lanca: 'Estocadas de longe · estocada carregada',
-    clava: 'Pancadas lentas que quebram a guarda · a carregada derruba', arco: 'Segure para puxar a corda, solte para atirar · precisa de flechas' };
+    clava: 'Pancadas lentas que quebram a guarda · a carregada derruba',
+    funda: 'Segure para girar, solte para atirar · a pedra faz barulho onde cai', zarabatana: 'Segure para mirar, solte para soprar · precisa de dardos', boleadeira: 'Segure para girar, solte para jogar · prende as pernas de um',
+    arpao: 'Estocadas de longe · segure o golpe forte e solte: ele voa com o cabo', facasGemeas: 'Cada golpe são dois cortes, no mesmo alvo · não bloqueia', soqueira: 'Socos rápidos · quem cai só desmaia · chapa segura', corrente: 'Passa pelo bloqueio · a forte desarma · não bloqueia', arco: 'Segure para puxar a corda, solte para atirar · precisa de flechas' };
   // barra sem número: cheia = bom (ou ruim, conforme a cor)
   const barra = (v, cor) => `<i class="barra"><i style="width:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%;background:${cor}"></i></i>`;
   const corDe = v => (v < 0.35 ? '#8ab45e' : v < 0.75 ? '#e2b33a' : '#d8583e');
@@ -332,7 +335,7 @@ function abaPersonagem() {
         <p><span>Pés</span><small>${C.descalco ? (C.chao ? 'Descalço, areia quente' : 'Descalço') : 'Calçado'}</small></p>`)(ctx.clima()) : ''}
         <p><span>Carga</span>${barra(kg / max, kg > max ? '#d8583e' : kg > max * 0.75 ? '#e2b33a' : '#8ab45e')}<small>${kg.toFixed(1)} de ${max} kg</small></p></section>
       <section><h5>Luta</h5>
-        <p class="armaL"><b style="color:${corpo.eq.arma1 ? corIt(corpo.eq.arma1) : 'inherit'}">${a.nome}</b>${a.rar ? ' <small>(' + RARIDADE[a.rar].nome + ')</small>' : ''}<br><small>Dano ${pontos(a.dano)} · ${golpes[a.classe]}</small></p>
+        <p class="armaL"><b style="color:${corpo.eq.arma1 ? corIt(corpo.eq.arma1) : 'inherit'}">${a.nome}</b>${a.rar ? ' <small>(' + RARIDADE[a.rar].nome + ')</small>' : ''}<br><small>Dano ${pontos(a.dano)} · ${golpes[a.id] || golpes[a.classe]}</small></p>
         <p class="subtit">Proteção da roupa (não é ferimento)</p>
         ${[['cabeca', 'Cabeça'], ['tronco', 'Tronco'], ['pernas', 'Pernas'], ['pes', 'Pés']].map(([k, n]) => `<p><span>${n}</span>${barra(defesa(corpo, k) / 0.35, '#8cb4d8')}<small>${defesa(corpo, k) ? pct(defesa(corpo, k)) : 'nenhuma'}</small></p>`).join('')}</section>
       <section class="famaS"><h5>Fama</h5>
@@ -396,11 +399,13 @@ function abaInventario() {
     if (d.tipo === 'arma') linhas.push(`Dano <b>${pontos(d.dano)}</b> · ${d.vel >= 1.1 ? 'rápida' : d.vel < 0.85 ? 'lenta' : 'normal'} · alcance ${d.alc > 300 ? 'longo' : d.alc > 120 ? 'grande' : d.alc > 90 ? 'médio' : 'curto'}`);
     if (d.tipo === 'arma' && d.classe !== 'arco') linhas.push('Lâmina ' + fioDe(foco));
     if (d.ilegal) linhas.push('Contrabando: só a Lua e a Ferrugem compram. O Cobrador da Arca toma.');
-    if (d.def) linhas.push('Defesa ' + pct(d.def * (1 - 0.45 * (foco.gasto || 0))) + ' · ' + costuraDe(foco) + (d.lento ? ' · pesa nos movimentos' : ''));
+    if (d.def) linhas.push('Defesa ' + pct(d.def * (1 - 0.45 * (foco.gasto || 0))) + (d.defClava !== undefined ? ' contra fio e ponta, ' + pct(d.defClava) + ' contra pancada' : '') + ' · ' + costuraDe(foco) + (d.lento ? ' · pesa nos movimentos' : ''));
     if (d.sol > 0) linhas.push(d.sol >= 0.3 ? 'Protege bem do sol' : 'Protege um pouco do sol');
     if (d.sol < 0) linhas.push('Esquenta no sol');
     if (d.frio) linhas.push(d.frio >= 0.25 ? 'Esquenta bem à noite' : 'Esquenta um pouco à noite');
-    if (d.slot === 'pes') linhas.push('Protege os pés da areia quente');
+    if (d.slot === 'pes') linhas.push(foco.id === 'botasFeltro' ? 'A areia quente atravessa' : 'Protege os pés da areia quente');
+    if (d.agua) linhas.push('Leva doze goles de água');
+    if (d.maos === 2) linhas.push('Ocupa as duas mãos: o escudo vai para as costas');
     if (d.gw) linhas.push(`Grade ${d.gw} × ${d.gh} · aguenta mais ${d.carga} kg`);
     const cmp = comparaCom(corpo, foco, d); if (cmp) linhas.push(cmp);
     linhas.push(`${(d.kg * foco.q).toFixed(1)} kg · vale ${lj && PN.cur.area === 'loja' ? qtCunhas(compra(foco)) : qtCunhas(lj ? venda(foco) : precoVendaIt(foco)) + ' na venda'}`);

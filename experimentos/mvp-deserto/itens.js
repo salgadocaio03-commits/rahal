@@ -69,6 +69,45 @@ export const ITENS = {
   bolsos: { nome: 'Mochila velha', tipo: 'mochila', slot: 'mochila', w: 2, h: 2, kg: 0.5, val: 1, gw: 6, gh: 4, carga: 14, desc: 'Remendada. Cabe pouca coisa.' },
   mochLona: { nome: 'Mochila de lona', tipo: 'mochila', slot: 'mochila', w: 2, h: 3, kg: 1.0, val: 42, gw: 8, gh: 5, carga: 22, desc: 'Mais espaço e alças largas.' },
   mochCouro: { nome: 'Mochila de couro', tipo: 'mochila', slot: 'mochila', w: 3, h: 3, kg: 1.6, val: 140, gw: 10, gh: 6, carga: 32, desc: 'Grande e firme. Dá para levar uma loja nas costas.' },
+  // v66: os itens novos (utensilios.js). gesto: que golpe o corpo faz, quando não é o da classe; tiro: o que sai da mão; qTiro: [armando, soltando]
+  // maos: 2 ocupa as duas mãos (o escudo vai para as costas); soEu: o Joca e os contratados não sabem usar
+  funda: { nome: 'Funda', tipo: 'arma', classe: 'arco', tiro: 'pedra', qTiro: ['pancada1', 'pancada2'], soEu: true, w: 1, h: 2, kg: 0.2, val: 8, dano: 0.05, vel: 1, alc: 420, fol: 0.05, eq: 0.12, arco: 0.5,
+    desc: 'Uma tira de couro e uma pedra do chão. Mata pouco, mas o barulho cai onde você quiser.' },
+  corrente: { nome: 'Corrente quebrada', tipo: 'arma', classe: 'clava', gesto: 'lamina', passa: true, desarma: true, semBloqueio: true, w: 2, h: 2, kg: 2.4, val: 70, dano: 0.15, vel: 0.85, alc: 110, arco: 0.1, fol: 0.14, eq: 0.16,
+    desc: 'A que prendia alguém. Dá a volta no bloqueio, e um golpe forte leva a arma da mão do outro. Não serve para se defender.' },
+  soqueira: { nome: 'Soqueira', tipo: 'arma', classe: 'clava', gesto: 'lamina', mole: true, poupa: true, discreta: true, w: 1, h: 1, kg: 0.5, val: 45, dano: 0.09, vel: 1.35, alc: 62, arco: 0.4, fol: 0.07, eq: 0.12,
+    desc: 'Some dentro da mão. Quem cai acorda depois, com dor de cabeça. Em chapa, só dói no dedo.' },
+  furador: { nome: 'Furador de trilho', tipo: 'arma', classe: 'lanca', fura: 0.15, w: 1, h: 3, kg: 0.9, val: 190, dano: 0.15, vel: 1.05, alc: 66, arco: 0.6, fol: 0.1, eq: 0.1,
+    desc: 'Prego de dormente, afiado dos quatro lados. Acha a fresta em qualquer armadura.' },
+  facasGemeas: { nome: 'Facas gêmeas', tipo: 'arma', classe: 'lamina', gesto: 'gemeas', maos: 2, semBloqueio: true, leve: true, soEu: true, w: 2, h: 2, kg: 0.8, val: 220, dano: 0.09, vel: 1.15, alc: 74, arco: 0.35, fol: 0.09, eq: 0.09,
+    desc: 'Uma em cada mão: dois cortes no lugar de um. O corpo fica solto para esquivar, e sem nada para segurar golpe.' },
+  arpao: { nome: 'Arpão de cabo', tipo: 'arma', classe: 'lanca', tiro: 'arpao', qTiro: ['estoca1', 'estoca3'], w: 2, h: 5, kg: 3, val: 160, dano: 0.15, vel: 0.85, alc: 150, arco: 0.8, fol: 0.14, eq: 0.16,
+    desc: 'De perto, uma lança. O golpe forte arma o braço: solte, e ele vai com o cabo atrás. O que ele fisgar vem até você. Ou leva você junto.' },
+  zarabatana: { nome: 'Zarabatana', tipo: 'arma', classe: 'arco', tiro: 'dardo', municao: 'dardo', qTiro: ['arco1', 'arco2'], maos: 2, semBloqueio: true, soEu: true, w: 1, h: 5, kg: 0.5, val: 150, dano: 0.01, vel: 1, alc: 460, fol: 0.03, eq: 0, arco: 0.5,
+    desc: 'Um cano de cipó e um sopro. Não faz som nenhum. O sono demora uns instantes a chegar.' },
+  dardo: { nome: 'Dardos', tipo: 'municao', w: 1, h: 2, kg: 0.02, val: 4, max: 12, desc: 'Espinho com um chumaço de paina e uma gota verde na ponta. Não encoste na gota.' },
+  boleadeira: { nome: 'Boleadeiras', tipo: 'arma', classe: 'arco', tiro: 'boleadeira', qTiro: ['pancada1', 'pancada2'], soEu: true, w: 2, h: 2, kg: 1.1, val: 70, dano: 0, vel: 1, alc: 340, fol: 0.08, eq: 0, arco: 0.5,
+    desc: 'Três pedras, três cordas. Abraça as pernas de quem corre. Depois é ir buscar.' },
+  escudo: { nome: 'Escudo de escotilha', tipo: 'escudo', w: 3, h: 3, kg: 4.5, val: 120, desc: 'Tampa de escotilha com uma alça de cinto. Vai no braço da segunda arma: o bloqueio pesa menos da metade, e flecha não passa. Correr com ele cansa.' },
+  pa: { nome: 'Pá', tipo: 'arma', classe: 'clava', ferramenta: true, w: 1, h: 4, kg: 2.2, val: 38, dano: 0.11, vel: 0.85, alc: 88, arco: 0.25, fol: 0.14, eq: 0.2,
+    desc: 'Desenterra o que é dos outros e enterra o que é seu: com ela na mão, agache num chão mole. Cavar faz barulho.' },
+  mascara: { nome: 'Máscara de respiro', tipo: 'roupa', slot: 'cabeca', w: 2, h: 2, kg: 0.8, val: 95, frio: 0.08, def: 0.06, sol: 0.1, tapa: true, desc: 'Dois vidros e um filtro de carvão. No ar pesado, você respira inteiro. E ninguém sabe quem é: nem quem gosta, nem quem odeia.' },
+  panoAzul: { nome: 'Pano azul', tipo: 'roupa', slot: 'cabeca', w: 2, h: 2, kg: 0.3, val: 80, frio: 0.1, def: 0.04, sol: 0.55, desc: 'Oito voltas, só os olhos de fora. A boca seca mais devagar. É deles: use com respeito.' },
+  poncho: { nome: 'Poncho', tipo: 'roupa', slot: 'tronco', forma: 'poncho', w: 2, h: 3, kg: 1, val: 70, frio: 0.35, def: 0.05, cor: '#a4643c', sol: 0.2, desc: 'Lã de cabra com duas listras. Ninguém vê o que você tem embaixo, e a primeira arma demora um instante a sair.' },
+  casacoMuda: { nome: 'Casaco de muda', tipo: 'roupa', slot: 'tronco', forma: 'muda', w: 2, h: 3, kg: 1.4, val: 170, frio: 0.2, def: 0.26, defClava: 0.04, cor: '#b6b48a', sol: 0.2, desc: 'Peles trocadas dos Filhos do Sal, costuradas uma na outra. Fio nenhum corta. Pancada passa direto. Eles reparam em quem veste.' },
+  roupaCriado: { nome: 'Roupa de criado', tipo: 'roupa', slot: 'tronco', forma: 'criado', w: 2, h: 3, kg: 0.7, val: 140, frio: 0.15, def: 0.03, cor: '#7f8a90', sol: 0.15, desc: 'Cinza, avental branco, bolso para o pano. Na Arca, ninguém olha duas vezes para quem está servindo.' },
+  botasFeltro: { nome: 'Botas de feltro', tipo: 'roupa', slot: 'pes', w: 2, h: 2, kg: 0.6, val: 110, frio: 0.15, def: 0.03, cor: '#6a6a72', gasta: 2, sola: true, desc: 'Sola de lã batida. Andar com elas é como andar agachado. Areia quente atravessa.' },
+  sandaliaDuna: { nome: 'Sandálias de duna', tipo: 'roupa', slot: 'pes', w: 2, h: 2, kg: 0.5, val: 90, frio: 0.02, def: 0.02, cor: '#4f76b4', gasta: 2, sola: true, desc: 'Largas feito pata. Na duna, quem corre com elas pisa como quem anda. Em chão firme, atrapalham.' },
+  armacao: { nome: 'Armação de carga', tipo: 'mochila', slot: 'mochila', w: 3, h: 4, kg: 4, val: 160, gw: 12, gh: 9, carga: 64, desc: 'Madeira, lona e cinto de testa. Leva uma casa. Com ela não se corre nem se rola: o botão de rolar larga tudo no chão, e ela espera ali.' },
+  odre: { nome: 'Odre de costas', tipo: 'mochila', slot: 'mochila', w: 2, h: 3, kg: 1.5, val: 130, gw: 3, gh: 2, carga: 22, agua: 12, desc: 'Couro inteiro, costurado e breado. Doze goles, no lugar da mochila. Enche onde o cantil enche.' },
+  luneta: { nome: 'Luneta', tipo: 'ferramenta', w: 1, h: 2, kg: 0.7, val: 180, desc: 'Três canos de latão e uma lente riscada. Pare, olhe longe, e o mapa aprende o que você viu.' },
+  gazuas: { nome: 'Gazuas', tipo: 'ferramenta', ilegal: true, w: 1, h: 1, kg: 0.1, val: 30, max: 5, desc: 'Ganchinhos de aço num pano enrolado. Abrem cadeado, algema e caixote sem acordar ninguém. Quebram.' },
+  cordaGancho: { nome: 'Corda com gancho', tipo: 'ferramenta', w: 2, h: 2, kg: 1.8, val: 75, desc: 'Trinta braças e um gancho de âncora. Só pega onde o muro deixa. Com muito peso nas costas, nem tente.' },
+  algemas: { nome: 'Algemas', tipo: 'ferramenta', w: 2, h: 1, kg: 0.6, val: 35, max: 1, desc: 'Ferro das Correntes. Quem está caído levanta e anda na sua frente. Não tire o olho.' },
+  agulhaLinha: { nome: 'Agulha e linha', tipo: 'ferramenta', w: 1, h: 1, kg: 0.1, val: 28, max: 3, desc: 'Fecha o corte que não fecha sozinho. Dói mais que o corte. A marca fica.' },
+  chaAcordar: { nome: 'Chá de acordar', tipo: 'ferramenta', w: 1, h: 1, kg: 0.2, val: 12, max: 4, desc: 'Folha torrada, amarga. O sono vai embora por umas horas. Depois volta, e traz mais.' },
+  muda: { nome: 'Muda de árvore', tipo: 'material', w: 1, h: 2, kg: 1.5, val: 30, desc: 'Três folhas e um torrão. Bebe um gole seu por dia. Onde não tem árvore, vale o que você pedir.' },
+  tintaAzul: { nome: 'Tinta azul', tipo: 'material', w: 1, h: 1, kg: 0.3, val: 45, max: 3, desc: 'Vidro pequeno, azul de doer. A Dona Íris sabe o que fazer com isso. Não caia em cima.' },
   // comida, água, cura, luz
   cantil: { nome: 'Cantil', tipo: 'agua', w: 1, h: 2, kg: 0.6, val: 8, desc: 'Leva quatro goles. Enche no poço e na torneira da cisterna.' },
   pao: { nome: 'Pão', tipo: 'comida', w: 1, h: 1, kg: 0.3, val: 2, max: 5, fome: 0.38, desc: 'Pão duro de farinha de cacto. Mata bem a fome.' },
@@ -173,21 +212,22 @@ export function sorteia(id, sorte = 1) {
 export function nomeIt(it) {
   if (!it) return '';
   if (it.lend) return LENDARIAS[it.lend].nome;
-  const n = ITENS[it.id].nome;
+  const n = ITENS[it.id].nome + (seca(it) ? ' seca' : it.cor ? ' (azul)' : '');
   return it.ef ? n + ' ' + EFEITOS[it.ef].de : n;
 }
 export const corIt = it => RARIDADE[(it && it.rar) || 0].cor;
-export const descIt = it => (it.lend ? LENDARIAS[it.lend].desc : ITENS[it.id].desc) + (it.ef ? ' ' + EFEITOS[it.ef].desc : '');
-export const precoIt = it => Math.ceil(ITENS[it.id].val * RARIDADE[it.rar || 0].val);
+export const descIt = it => (it.lend ? LENDARIAS[it.lend].desc : ITENS[it.id].desc) + (seca(it) ? ' Secou. Não vale mais nada.' : it.sede ? ' As folhas murcharam: ela precisa de água hoje.' : '') + (it.ef ? ' ' + EFEITOS[it.ef].desc : '');
+export const seca = it => (it.sede || 0) >= 2;   // a muda de árvore que ficou dois dias sem água
+export const precoIt = it => (seca(it) ? 0 : Math.ceil(ITENS[it.id].val * RARIDADE[it.rar || 0].val));
 // v57: a loja paga a metade pelo que se cata e cava, e um terço pelo resto. O que já foi usado (arma, roupa, mochila) vale menos ainda: ela tem de lavar, afiar e achar comprador.
 const USADO = new Set(['arma', 'roupa', 'mochila']);
 export const parteDaLoja = id => (USADO.has(ITENS[id].tipo) ? 0.2 : ['material', 'minerio', 'contrabando'].includes(ITENS[id].tipo) ? 0.5 : 0.34);
-export const precoVendaIt = it => Math.max(ITENS[it.id].val > 0 ? 1 : 0, Math.floor(precoIt(it) * parteDaLoja(it.id) * (1 - 0.5 * (it.gasto || 0))));
+export const precoVendaIt = it => seca(it) ? 0 : Math.max(ITENS[it.id].val > 0 ? 1 : 0, Math.floor(precoIt(it) * parteDaLoja(it.id) * (1 - 0.5 * (it.gasto || 0))));
 // v44: o fio da arma em palavras (gasto vai de 0, nova, a 1, cega)
 export const fioDe = it => { const g = it.gasto || 0; return g < 0.15 ? 'afiada' : g < 0.4 ? 'com fio bom' : g < 0.75 ? 'com o fio gasto' : 'cega'; };
 // para o save: item comum vira só o nome; com raridade, vira um objeto
-export const serIt = it => (it.rar || it.ef || it.lend || it.gasto ? { id: it.id, rar: it.rar || 0, ef: it.ef || null, lend: it.lend || null, ...(it.gasto ? { g: Math.round(it.gasto * 1000) / 1000 } : {}) } : it.id);
-export const desIt = x => (typeof x === 'string' ? novoItem(x) : novoItem(x.id, 1, { rar: x.rar || 0, ...(x.ef ? { ef: x.ef } : {}), ...(x.lend ? { lend: x.lend } : {}), ...(x.g ? { gasto: x.g } : {}) }));
+export const serIt = it => (it.rar || it.ef || it.lend || it.gasto || it.cor || it.sede || it.agua ? { id: it.id, rar: it.rar || 0, ef: it.ef || null, lend: it.lend || null, ...(it.gasto ? { g: Math.round(it.gasto * 1000) / 1000 } : {}), ...(it.cor ? { c: it.cor } : {}), ...(it.sede ? { s: it.sede } : {}), ...(it.agua ? { a: it.agua } : {}) } : it.id);
+export const desIt = x => (typeof x === 'string' ? novoItem(x) : novoItem(x.id, 1, { rar: x.rar || 0, ...(x.ef ? { ef: x.ef } : {}), ...(x.lend ? { lend: x.lend } : {}), ...(x.g ? { gasto: x.g } : {}), ...(x.c ? { cor: x.c } : {}), ...(x.s ? { sede: x.s } : {}), ...(x.a ? { agua: x.a } : {}) }));
 
 export const SLOTS = ['arma1', 'arma2', 'cabeca', 'tronco', 'pernas', 'pes', 'mochila'];
 export const SLOT_NOME = { arma1: 'Mão', arma2: 'Segunda arma', cabeca: 'Cabeça', tronco: 'Tronco', pernas: 'Pernas', pes: 'Pés', mochila: 'Mochila' };
@@ -195,27 +235,27 @@ export const SLOT_NOME = { arma1: 'Mão', arma2: 'Segunda arma', cabeca: 'Cabeç
 // lojas: o que cada um vende (o preço é o val do item; vender rende um terço, ou um quinto se é coisa usada)
 export const LOJAS = {
   zuleica: { nome: 'Ônibus do Posto 7', vende: ['pao', 'trapos', 'cantil', 'lampiao', 'flecha', 'lenco', 'jaqueta', 'mochLona', 'faca', 'mapaRabisco'] },
-  celeste: { nome: 'Barraca da Cisterna', vende: ['tamaras', 'pao', 'carne', 'trapos', 'tala', 'chapeu'] },
+  celeste: { nome: 'Barraca da Cisterna', vende: ['tamaras', 'pao', 'carne', 'trapos', 'tala', 'chapeu', 'chaAcordar'] },
   tonha: { nome: 'Bar A Última Gota', vende: ['cerveja', 'moringa', 'sopa', 'espeto', 'boloTamara', 'pao', 'carne', 'tamaras'] },
-  bento: { nome: 'Forja do Bento', vende: ['faca', 'espada', 'sabre', 'lanca', 'porrete', 'maca', 'arco', 'flecha', 'capacete'], especial: true },
-  lauro: { nome: 'Utilidades do Seu Lauro', vende: ['lenha', 'pederneira', 'picareta', 'cantil', 'trapos', 'tala', 'lampiao', 'flecha', 'mochLona', 'mochCouro', 'mapaGarimpo', 'mapaRabisco', 'martelo', 'lona', 'pedra', 'barro'] },
-  iris: { nome: 'Panos da Dona Íris', vende: ['tunica', 'bata', 'manto', 'sobretudo', 'brigantina', 'jaqueta', 'colete', 'calca', 'bombacha', 'calcaAzul', 'grevas', 'sandalias', 'botas', 'botasCano', 'lenco', 'chapeu', 'turbante', 'capuz', 'oculos'] },
-  lua: { nome: 'Mesa da Lua', vende: ['faca', 'sabre', 'flecha', 'trapos', 'tala', 'lenco', 'jaqueta', 'pederneira', 'erva', 'polvora'], ilegal: true },
+  bento: { nome: 'Forja do Bento', vende: ['faca', 'espada', 'sabre', 'lanca', 'porrete', 'maca', 'arco', 'flecha', 'capacete', 'funda'], especial: true },
+  lauro: { nome: 'Utilidades do Seu Lauro', vende: ['lenha', 'pederneira', 'picareta', 'cantil', 'trapos', 'tala', 'lampiao', 'flecha', 'mochLona', 'mochCouro', 'mapaGarimpo', 'mapaRabisco', 'martelo', 'lona', 'pedra', 'barro', 'pa'] },
+  iris: { nome: 'Panos da Dona Íris', vende: ['tunica', 'bata', 'manto', 'sobretudo', 'brigantina', 'jaqueta', 'colete', 'calca', 'bombacha', 'calcaAzul', 'grevas', 'sandalias', 'botas', 'botasCano', 'lenco', 'chapeu', 'turbante', 'capuz', 'oculos', 'agulhaLinha'] },
+  lua: { nome: 'Mesa da Lua', vende: ['faca', 'sabre', 'flecha', 'trapos', 'tala', 'lenco', 'jaqueta', 'pederneira', 'erva', 'polvora', 'gazuas', 'facasGemeas'], ilegal: true },
   joana: { nome: 'Despensa da Velha Joana', vende: ['tamaras', 'pao', 'moringa', 'sopa', 'trapos', 'tala', 'lenha', 'flecha', 'lenco'] },
-  guilda: { nome: 'Armazém da Guilda', vende: ['forragem', 'oleo', 'kitReparo', 'cantil', 'trapos', 'tala', 'pao', 'carne', 'lampiao', 'mochLona', 'mochCouro', 'mapaRabisco', 'martelo', 'lona', 'madeira', 'pedra', 'barro'] },
-  fendas: { nome: 'Sal do Tesh', vende: ['sal', 'oculos', 'turbante', 'lenco', 'tunica', 'moringa', 'tamaras', 'erva', 'picareta', 'lampiao', 'tala'] },
-  jandira: { nome: 'Trocas da Jandira', vende: ['tunica', 'manto', 'chapeu', 'sandalias', 'moringa', 'carne', 'erva', 'tala', 'lenha', 'lampiao', 'picareta', 'cobre'] },
-  zinco: { nome: 'O que caiu do muro', vende: ['pao', 'boloTamara', 'cantil', 'sobretudo', 'botasCano', 'oculos', 'faca', 'sabre', 'erva', 'polvora', 'ferroArca'], ilegal: true },
-  perolino: { nome: 'Galeria do Perolino', vende: ['trajeSeda', 'veuB', 'perfume', 'vinhoArca', 'bata', 'sobretudo', 'botasCano', 'oculos', 'boloTamara'] },
-  alva: { nome: 'Armário da Doutora Alva', vende: ['remedio', 'tala', 'trapos', 'erva'] },
-  marola: { nome: 'Desmanche da Marola', vende: ['bronze', 'sucata', 'madeira', 'chapa', 'ferroArca', 'picareta', 'lampiao', 'lenha', 'oleo', 'cantil', 'lanca'] },
-  quartel: { nome: 'Intendência do Forte', vende: ['pao', 'carne', 'trapos', 'tala', 'cantil', 'lampiao', 'flecha', 'picareta', 'botas', 'grevas', 'placas', 'mochCouro'] },
-  tenaz: { nome: 'Forja dos Trilhos', vende: ['espada', 'sabre', 'lanca', 'maca', 'faca', 'picareta', 'flecha', 'grevas', 'placas', 'capacete'], especial: true },
-  nilza: { nome: 'O que a cinza dá', vende: ['pao', 'sopa', 'moringa', 'remedio', 'trapos', 'lenco', 'capuz'] },
+  guilda: { nome: 'Armazém da Guilda', vende: ['forragem', 'oleo', 'kitReparo', 'cantil', 'trapos', 'tala', 'pao', 'carne', 'lampiao', 'mochLona', 'mochCouro', 'mapaRabisco', 'martelo', 'lona', 'madeira', 'pedra', 'barro', 'armacao'] },
+  fendas: { nome: 'Sal do Tesh', vende: ['sal', 'oculos', 'turbante', 'lenco', 'tunica', 'moringa', 'tamaras', 'erva', 'picareta', 'lampiao', 'tala', 'casacoMuda'] },
+  jandira: { nome: 'Trocas da Jandira', vende: ['tunica', 'manto', 'chapeu', 'sandalias', 'moringa', 'carne', 'erva', 'tala', 'lenha', 'lampiao', 'picareta', 'cobre', 'poncho', 'cordaGancho'] },
+  zinco: { nome: 'O que caiu do muro', vende: ['pao', 'boloTamara', 'cantil', 'sobretudo', 'botasCano', 'oculos', 'faca', 'sabre', 'erva', 'polvora', 'ferroArca', 'soqueira', 'roupaCriado', 'gazuas'], ilegal: true },
+  perolino: { nome: 'Galeria do Perolino', vende: ['trajeSeda', 'veuB', 'perfume', 'vinhoArca', 'bata', 'sobretudo', 'botasCano', 'oculos', 'boloTamara', 'botasFeltro'] },
+  alva: { nome: 'Armário da Doutora Alva', vende: ['remedio', 'tala', 'trapos', 'erva', 'agulhaLinha'] },
+  marola: { nome: 'Desmanche da Marola', vende: ['bronze', 'sucata', 'madeira', 'chapa', 'ferroArca', 'picareta', 'lampiao', 'lenha', 'oleo', 'cantil', 'lanca', 'escudo', 'arpao', 'luneta'] },
+  quartel: { nome: 'Intendência do Forte', vende: ['pao', 'carne', 'trapos', 'tala', 'cantil', 'lampiao', 'flecha', 'picareta', 'botas', 'grevas', 'placas', 'mochCouro', 'algemas'] },
+  tenaz: { nome: 'Forja dos Trilhos', vende: ['espada', 'sabre', 'lanca', 'maca', 'faca', 'picareta', 'flecha', 'grevas', 'placas', 'capacete', 'furador'], especial: true },
+  nilza: { nome: 'O que a cinza dá', vende: ['pao', 'sopa', 'moringa', 'remedio', 'trapos', 'lenco', 'capuz', 'mascara'] },
   parafuso: { nome: 'Peças do Parafuso', vende: ['oleo', 'kitReparo', 'bracoCasco', 'pernaCasco', 'chapaCasco', 'sucata', 'lampiao', 'pederneira', 'oculos'], ilegal: true },
-  seiva: { nome: 'O que a Folha reparte', vende: ['remedio', 'seivaF', 'erva', 'tamaras', 'peixeAssado', 'flecha', 'arco', 'tala', 'mantoF'] },
+  seiva: { nome: 'O que a Folha reparte', vende: ['remedio', 'seivaF', 'erva', 'tamaras', 'peixeAssado', 'flecha', 'arco', 'tala', 'mantoF', 'zarabatana', 'dardo'] },
   remanso: { nome: 'Peixe do Seu Remanso', vende: ['peixe', 'peixeAssado', 'moringa', 'lanca', 'lenha', 'cantil'] },
-  zaira: { nome: 'O pano da Velha Zaíra', vende: ['moringa', 'cantil', 'tamaras', 'turbante', 'tunica', 'manto', 'lenco', 'oculos', 'erva', 'lona'] },
+  zaira: { nome: 'O pano da Velha Zaíra', vende: ['moringa', 'cantil', 'tamaras', 'turbante', 'tunica', 'manto', 'lenco', 'oculos', 'erva', 'lona', 'boleadeira', 'panoAzul', 'sandaliaDuna', 'tintaAzul'] },
   serra: { nome: 'Serraria da Dona Serra', vende: ['madeira', 'lenha', 'tala', 'picareta', 'pao', 'carne', 'oleo'] },
   ferrugem: { nome: 'Armaria da Ferrugem', vende: ['picareta', 'espada', 'sabre', 'lanca', 'maca', 'arco', 'flecha', 'colete', 'placas', 'calca', 'grevas', 'botas', 'capacete', 'mochCouro', 'polvora', 'ferroArca', 'mapaGarimpo'], especial: true, ilegal: true },
 };
@@ -227,13 +267,13 @@ export const PRECO_LUGAR = {
   povo: { moringa: 6, cantil: 2.2, ferroCeu: 1.7, tamaras: 1.8, lona: 1.4, madeira: 2, lenha: 2, bronze: 1.3, sal: 1.5, sucata: 0.3, carne: 1.5, pao: 1.6, turbante: 0.8, tunica: 0.9, oculos: 0.8 },   // v64: água custa o que pesa nas costas
   lago: { sal: 2.2, peixe: 0.8, peixeAssado: 0.8, moringa: 0.4, cantil: 1.2, pao: 1.8, carne: 1.4, trapos: 1.3, remedio: 0.9, madeira: 0.7 },
   serraria: { madeira: 1.1, lenha: 0.6, oleo: 1.5, picareta: 1.3, pao: 1.6, carne: 1.6, cerveja: 2, remedio: 1.1, sal: 1.8, couro: 1.2 },
-  arca: { salRosa: 2.1, pluma: 2.1, madreperola: 1.9, vidroRaio: 1.9, ovoMae: 1.7, ferroCeu: 1.6, couro: 1.4, remedio: 0.8, sucata: 0.4, trapos: 0.5, carne: 0.8, moringa: 0.6 },
+  arca: { salRosa: 2.1, pluma: 2.1, madreperola: 1.9, vidroRaio: 1.9, ovoMae: 1.7, ferroCeu: 1.6, couro: 1.4, remedio: 0.8, sucata: 0.4, trapos: 0.5, carne: 0.8, moringa: 0.6, muda: 8, tintaAzul: 3.9 },
   porto: { bronze: 1.6, sucata: 1.5, ferro: 1.3, cobre: 1.4, madreperola: 0.8, oleo: 1.2, carne: 1.4, pao: 1.4, moringa: 1.6, perfume: 0.6 },
-  forte: { ferro: 1.8, aco: 1.7, bronze: 1.9, enxofre: 1.9, cobre: 1.3, madeira: 1.6, remedio: 1.7, carne: 1.3, pao: 1.3, couro: 1.5, chapaCasco: 1.5 },
+  forte: { algemas: 0.9, ferro: 1.8, aco: 1.7, bronze: 1.9, enxofre: 1.9, cobre: 1.3, madeira: 1.6, remedio: 1.7, carne: 1.3, pao: 1.3, couro: 1.5, chapaCasco: 1.5 },
   forja: { ferro: 1.3, aco: 0.8, bronze: 1.4, sucata: 1.5, madeira: 1.7, espada: 0.85, lanca: 0.85, maca: 0.85, couro: 1.3 },
   queimada: { sal: 1.6, madeira: 1.5, moringa: 0.8, remedio: 0.9, tamaras: 1.7, carne: 1.4, trapos: 1.3 },
   ferrovelho: { sucata: 0.8, chapaCasco: 1.3, bracoCasco: 0.85, pernaCasco: 0.85, oleo: 0.8, cobre: 1.4, vidroRaio: 1.5, ferro: 1.2 },
-  pontofinal: { perfume: 1.4, vinhoArca: 1.5, salRosa: 1.8, pluma: 1.7, ovoMae: 1.2, ferroCeu: 1.5, vidroRaio: 1.3, madeira: 1.7, remedio: 1.6, madreperola: 1.4, sal: 2, cobre: 1.4, couro: 1.4, moringa: 1.3 },
+  pontofinal: { perfume: 1.4, vinhoArca: 1.5, salRosa: 1.8, pluma: 1.7, ovoMae: 1.2, ferroCeu: 1.5, vidroRaio: 1.3, madeira: 1.7, remedio: 1.6, madreperola: 1.4, sal: 2, cobre: 1.4, couro: 1.4, moringa: 1.3, tintaAzul: 3.9 },
   posto: { madeira: 1.6, remedio: 1.6, sal: 1.4, sucata: 1.4, lenha: 1.4 },
   cisterna: { madeira: 1.6, remedio: 1.8, moringa: 0.5, sal: 1.5, lenha: 1.5 },
   vila: { madeira: 1.5, remedio: 1.8, sal: 1.6, pao: 1.4, carne: 1.4, lenha: 0.8 },
@@ -241,7 +281,7 @@ export const PRECO_LUGAR = {
   vilapedra: { madeira: 1.7, remedio: 1.7, cobre: 0.6, moringa: 1.6, sal: 1.7, pao: 1.6, oleo: 1.3, couro: 0.7, tamaras: 1.4 },
   debaixo: { madreperola: 0.7, remedio: 1.7, madeira: 1.4, salRosa: 1.6, pluma: 1.5, ovoMae: 1.4, enxofre: 1.5, moringa: 1.8, carne: 1.7, sucata: 1.3, cobre: 1.3, vidroRaio: 1.2 },
   ferrugem: { madreperola: 1.5, madeira: 1.5, remedio: 1.6, enxofre: 1.8, bronze: 1.7, ferro: 0.6, cobre: 0.7, pao: 1.5, carne: 1.5, oleo: 1.4, sucata: 0.8 },
-  fendas: { madreperola: 1.8, madeira: 1.9, remedio: 1.7, salRosa: 0.6, bronze: 1.4, sal: 0.5, erva: 0.7, lenha: 3, pao: 1.8, carne: 1.8, carneBichoAssada: 1.5, carneAssada: 1.5, moringa: 1.8, cantil: 1.8, ferro: 1.8, couro: 1.6, trapos: 1.5 },
+  fendas: { madreperola: 1.8, madeira: 1.9, remedio: 1.7, salRosa: 0.6, bronze: 1.4, sal: 0.5, erva: 0.7, lenha: 3, pao: 1.8, carne: 1.8, carneBichoAssada: 1.5, carneAssada: 1.5, moringa: 1.8, cantil: 1.8, ferro: 1.8, couro: 1.6, trapos: 1.5, muda: 8 },
 };
 export const fatorDe = (loja, id) => ((PRECO_LUGAR[LUGAR_DA_LOJA[loja]] || {})[id] || 1);
 export const preco = id => Math.ceil(ITENS[id].val * (ITENS[id].max ? 1 : 1));
@@ -301,7 +341,7 @@ export function tira(gr, id, q = 1) {
   }
   return q === 0;
 }
-export const pesoGrade = gr => gr.l.reduce((s, e) => s + ITENS[e.it.id].kg * e.it.q, 0);
+export const pesoGrade = gr => gr.l.reduce((s, e) => s + ITENS[e.it.id].kg * e.it.q + (e.it.agua || 0), 0);   // o odre cheio pesa a água que leva
 // arruma tudo de novo numa grade (do maior para o menor); devolve os que não couberam
 export function rearruma(gr) {
   const itens = gr.l.map(e => e.it).sort((a, b) => ITENS[b.id].w * ITENS[b.id].h - ITENS[a.id].w * ITENS[a.id].h);
@@ -323,17 +363,26 @@ export function novoPreso() {
   return c;
 }
 export const tem = (c, id) => conta(c.grade, id) > 0 || Object.values(c.eq).some(it => it && it.id === id);
-export const pesoTotal = c => pesoGrade(c.grade) + Object.values(c.eq).reduce((s, it) => s + (it ? ITENS[it.id].kg : 0), 0);
+export const pesoTotal = c => pesoGrade(c.grade) + Object.values(c.eq).reduce((s, it) => s + (it ? ITENS[it.id].kg : 0), 0) + (c.eq.mochila && c.eq.mochila.id === 'odre' ? Math.max(0, (c.agua || 0) - 4) : 0);
 export const cargaMax = c => 10 + (c.eq.mochila ? ITENS[c.eq.mochila.id].carga : 6) + (c.ajuda || 0) + (c.bonusKg || 0);   // bonusKg: a Força treinada   // ajuda: um companheiro que carrega parte
 export const arma = c => (c.eq.arma1 ? armaDe(c.eq.arma1) : { nome: 'Mãos', classe: 'lamina', dano: 0.06, vel: 1.25, alc: 62, arco: 0.4, fol: 0.07, eq: 0.06 });
 // a arma com a raridade: mais dano e o efeito
 export function armaDe(it) {
   if (ITENS[it.id].tipo !== 'arma') return { ...ITENS[it.id], nome: nomeIt(it), rar: it.rar || 0 };
   const d = ITENS[it.id], r = RARIDADE[it.rar || 0];
-  return { ...d, nome: nomeIt(it), dano: d.dano * r.mul * (1 - 0.35 * (it.gasto || 0)), ef: it.ef || null, rar: it.rar || 0 };
+  return { ...d, id: it.id, nome: nomeIt(it), dano: d.dano * r.mul * (1 - 0.35 * (it.gasto || 0)), ef: it.ef || null, rar: it.rar || 0 };
 }
 export const armaId = c => (c.eq.arma1 ? c.eq.arma1.id : null);
-export const defesa = (c, parte) => { const it = c.eq[parte]; return it ? (ITENS[it.id].def || 0) * (1 - 0.45 * (it.gasto || 0)) : 0; };
+// contra: a classe do golpe. O casaco de muda segura fio e ponta, mas não segura pancada
+export const defDe = (it, contra) => (contra === 'clava' && ITENS[it.id].defClava !== undefined ? ITENS[it.id].defClava : ITENS[it.id].def || 0);
+export const defesa = (c, parte, contra) => { const it = c.eq[parte]; return it ? defDe(it, contra) * (1 - 0.45 * (it.gasto || 0)) : 0; };
+// quanta água dá para levar: o cantil leva quatro goles, o odre nas costas mais doze
+export const aguaMax = c => (tem(c, 'cantil') ? 4 : 0) + (c.eq.mochila && c.eq.mochila.id === 'odre' ? 12 : 0);
+export const veste = (c, s) => (c.eq[s] ? c.eq[s].id : null);
+export const semRosto = c => veste(c, 'cabeca') === 'mascara';   // de máscara a fama não conta, para o bem nem para o mal
+export const escudoNoBraco = c => veste(c, 'arma2') === 'escudo' && !(c.eq.arma1 && (ITENS[c.eq.arma1.id].maos === 2 || c.eq.arma1.id === 'arco'));
+// arma que se vê: a soqueira some dentro da mão
+export const armasAVista = c => ['arma1', 'arma2'].filter(k => c.eq[k] && !ITENS[c.eq[k].id].discreta).length;
 export const costuraDe = it => { const g = it.gasto || 0; return g < 0.1 ? 'inteira' : g < 0.4 ? 'com uns rasgos' : g < 0.7 ? 'gasta' : 'em farrapos'; };
 export const solDe = c => ['cabeca', 'tronco'].reduce((s, k) => s + (c.eq[k] ? ITENS[c.eq[k].id].sol || 0 : 0), 0);
 // o quanto a roupa esquenta à noite (somando as quatro partes)
@@ -345,6 +394,9 @@ export function trocaMochila(c, nova) {
   const g = novaGrade(d.gw, d.gh); g.l = velha.l.slice();
   const sobra = rearruma(g);
   if (sobra.length) return false;
+  const v = c.eq.mochila;   // a água do odre vai e volta com ele
+  if (v && v.id === 'odre') { v.agua = Math.max(0, (c.agua || 0) - (tem(c, 'cantil') ? 4 : 0)); c.agua = (c.agua || 0) - v.agua; }
+  if (nova.id === 'odre') { c.agua = (c.agua || 0) + (nova.agua || 0); nova.agua = 0; }
   c.grade = g; return true;
 }
 

@@ -12,7 +12,8 @@ import { ritmo, segundos, soma } from './relogio.js?v=62';
 import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=62';
 import { volumes, ligaSom, som as somBase, ambiente, musica, lado, estadoMusica, agua as somAgua, ecoa, abafa, vozDe, estadoSom } from './som.js?v=62';
 import { MW, MH, VW0, VH0, descobreSub, folhaDoMapa, GWS, GHS, LUGAR, montaMundo, empurra, contaPasso, descobre, CEL, GW, GH, entre, MINERIO, estica, K, TUNEL, dentroTunel, CASAS, casaEm, MURALHA, noBranco, naFenda, fendaN, fendaS, BRANCO } from './mundo.js?v=62';
-import { precoVendaIt, armaDe as armaDoItem, LENDARIAS, ITENS, LOJAS, ICONE, ICONE_P, novoCorpo, novoPreso, trocaMochila, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, frioDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt, fioDe, LUGAR_DA_LOJA, fatorDe, precoIt } from './itens.js?v=62';
+import { precoVendaIt, armaDe as armaDoItem, LENDARIAS, ITENS, LOJAS, ICONE, ICONE_P, novoCorpo, novoPreso, trocaMochila, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, frioDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt, fioDe, LUGAR_DA_LOJA, fatorDe, precoIt, aguaMax, veste, escudoNoBraco, semRosto, armasAVista } from './itens.js?v=62';
+import { criaUtensilios } from './utensilios.js?v=62';
 import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=62';
 import { criaEstradas, LUTADORES } from './estradas.js?v=62';
 import { criaDonos, LUTA_DONOS } from './donos.js?v=62';
@@ -103,6 +104,17 @@ const NITIDA = {};
 for (const n of [...Object.keys(ARMAS_INFO), 'extras'])
   Promise.all([fetch('arte/armas/' + n + '.json?v=62').then(r => r.json()), ARTE.abreImagem('arte/armas/' + n + '.png?v=62')])
     .then(([i, img]) => { NITIDA[n] = { img, d: i.dens, ox: i.pes[0], oy: i.pes[1], q: i.quadros, col: Object.fromEntries(i.colunas.map((c, k) => [c, k])) }; }).catch(() => {});
+// v66: as folhas dos itens novos só vêm quando alguém por perto usa um deles
+const ARMA_NOVA = new Set(['funda', 'corrente', 'soqueira', 'furador', 'facasGemeas', 'arpao', 'zarabatana', 'boleadeira', 'pa', 'escudo', 'extras2']), PEDIDA_N = new Set();
+function folhaNova(n) {
+  if (!ARMA_NOVA.has(n)) return null;
+  if (!PEDIDA_N.has(n)) {
+    PEDIDA_N.add(n);
+    Promise.all([fetch('arte/armas/' + n + '.json?v=62').then(r => r.json()), ARTE.abreImagem('arte/armas/' + n + '.png?v=62')])
+      .then(([i, img]) => { NITIDA[n] = { img, d: i.dens, ox: i.pes[0], oy: i.pes[1], q: i.quadros, col: Object.fromEntries(i.colunas.map((c, k) => [c, k])) }; }).catch(() => PEDIDA_N.delete(n));
+  }
+  return NITIDA[n] || null;
+}
 // desenha uma peça (arma na mão ou extra) com os pés de quem usa em (x, y)
 // v60: peças da cabeça que são outra com a cor trocada (um quadro por direção, tingido uma vez e guardado)
 const OUTRA_COR = { capaceteF: ['capacete', 'brightness(.62) sepia(.35) saturate(1.3)'], elmoD: ['capacete', 'sepia(1) saturate(3.2) brightness(1.15)'], veuB: ['capuz', 'saturate(.08) brightness(3.2)'] }, TINTO = new Map();
@@ -197,7 +209,7 @@ function quadroComRoupa(nome, trocas, col, linha) {
 // as cores da roupa de quem usa a folha vestida comum
 function trocasDaRoupa(corpo) {
   const t = {}, it = s => corpo.eq[s] && ITENS[corpo.eq[s].id];
-  if (it('tronco')) t.camisa = [it('tronco').cor, 1];
+  if (it('tronco')) t.camisa = [corpo.eq.tronco.cor || it('tronco').cor, 1];
   if (it('pernas') && corpo.eq.pernas.id !== 'tanga') { const c = it('pernas').cor; Object.assign(t, { camo1: [c, 1], camo2: [c, 1.12], camo3: [c, 0.8], camo4: [c, 0.92] }); }
   if (it('pes')) t.bota = [it('pes').cor, 1];
   return t;
@@ -574,6 +586,15 @@ const GOLPES = {
     forte: { q: ['forte1', 'forte2', 'forte3'], p: [0.48, 0.66], dur: 0.74, ativo: [0.48, 0.66], passo: 170, mul: 2, fol: 2 },
     corrida: { q: ['forte1', 'forte2', 'forte3'], p: [0.3, 0.55], dur: 0.6, ativo: [0.3, 0.56], passo: 340, mul: 1.6, fol: 1.6 },
   },
+  // facas gêmeas: um golpe, dois cortes, sempre no mesmo alvo (dois: em que parte do golpe sai o segundo)
+  gemeas: {
+    leve: [
+      { q: ['golpe1', 'golpe2', 'golpe3', 'corteb1', 'corteb2', 'corteb3'], p: [0.2, 0.32, 0.46, 0.58, 0.72], dur: 0.56, ativo: [0.2, 0.42], dois: 0.6, passo: 110, mul: 1 },
+      { q: ['corteb1', 'corteb2', 'corteb3', 'golpe1', 'golpe2', 'golpe3'], p: [0.2, 0.32, 0.46, 0.58, 0.72], dur: 0.56, ativo: [0.2, 0.42], dois: 0.6, passo: 120, mul: 1.1 },
+    ],
+    forte: { q: ['forte1', 'forte2', 'forte3'], p: [0.48, 0.66], dur: 0.7, ativo: [0.48, 0.66], passo: 190, mul: 2.4, fol: 2 },
+    corrida: { q: ['forte1', 'forte2', 'forte3'], p: [0.3, 0.55], dur: 0.58, ativo: [0.3, 0.56], passo: 360, mul: 2, fol: 1.6 },
+  },
   lanca: {
     leve: [
       { q: ['estoca1', 'estoca2', 'estoca3'], p: [0.34, 0.62], dur: 0.46, ativo: [0.34, 0.6], passo: 140, mul: 1 },
@@ -592,6 +613,7 @@ const GOLPES = {
   },
 };
 const armaDe = f => arma(f.corpo);
+const golpesDe = ar => GOLPES[ar.gesto || ar.classe] || GOLPES.lamina;
 const pesoDe = ar => clamp((ar.kg || 0.6) / 3.4, 0.15, 1);
 // o golpe deixa um rastro no ar: o caminho da ponta da arma durante a parte que acerta
 function rastro(f, a, k0, k1) {
@@ -610,12 +632,12 @@ function rastro(f, a, k0, k1) {
 function comecaGolpe(f, tipo, n = 0) {
   const a = armaDe(f);
   if (f.caido || f.estado === 'atordoado' || f.estado === 'dano') return false;
-  if (a.classe === 'arco') return comecaArco(f);
+  if (a.classe === 'arco' || a.tiro === 'arpao' && tipo === 'forte' && f === eu) return comecaArco(f);
   if (f.fol <= 0.02) { if (f === eu) aviso('Sem fôlego.', 1); return false; }
-  const set = GOLPES[a.classe], g0 = tipo === 'forte' ? set.forte : tipo === 'corrida' ? set.corrida : set.leve[n % set.leve.length];
+  const set = golpesDe(a), g0 = tipo === 'forte' ? set.forte : tipo === 'corrida' ? set.corrida : set.leve[n % set.leve.length];
   f.fol -= a.fol * (g0.fol || 1); f.folPausa = 0.7;
   f.estado = 'golpe'; f.bloqueando = false;
-  f.acao = { g: g0, tipo, n, t: 0, dur: g0.dur / a.vel / (f.furia ? 1.22 : 1), bateu: new Set(), carga: 0, segura: tipo === 'forte' };
+  f.acao = { g: g0, tipo, n, t: 0, dur: g0.dur / a.vel / (f.furia ? 1.22 : 1) + (f === eu ? UTI.saque() : 0), bateu: new Set(), carga: 0, segura: tipo === 'forte' };
   if (f === eu) { if (!f.trava) IMS.golpeNoAr(); if (eu.agachado) eu.furtivo = 0.6; eu.agachado = false; }   // golpe saindo do agachado: ainda não te notaram
   const o = f.trava || f.alvoLuta;
   if (o) { f.ang = angDe(o.x - f.x, o.y - f.y); f.dir = dirDe(f.ang); }
@@ -623,7 +645,7 @@ function comecaGolpe(f, tipo, n = 0) {
   return true;
 }
 function comecaArco(f) {
-  if (f === eu && conta(eu.corpo.grade, 'flecha') <= 0) { aviso('Sem flechas.', 1.5); som.nao(); return false; }
+  if (f === eu && !UTI.podeAtirar(armaDe(eu))) return false;
   if (f === joca && conta(joca.corpo.grade, 'flecha') <= 0) return false;
   f.estado = 'puxa'; f.bloqueando = false; f.acao = { t: 0, puxa: 0 };
   return true;
@@ -631,6 +653,7 @@ function comecaArco(f) {
 function soltaFlecha(f) {
   const p = f.acao.puxa;
   f.estado = 'solta'; f.acao = { t: 0 };
+  if (f === eu && armaDe(eu).tiro) return UTI.atira(armaDe(eu), p);   // v66: pedra, dardo, boleadeira ou arpão
   if (p < 0.22) return;   // não puxou o bastante: a flecha cai
   if (f === eu) tira(eu.corpo.grade, 'flecha', 1);
   if (f === joca) tira(joca.corpo.grade, 'flecha', 1);
@@ -652,10 +675,11 @@ function quadroDe(p) {
     return q[Math.min(i, q.length - 1)];
   }
   if (p.fera) return quadroFera(p);
-  if (p.estado === 'puxa') return 'arco1';
-  if (p.estado === 'solta') return 'arco2';
+  if (p.estado === 'puxa') return p === eu && UTI.gestoTiro(0) || 'arco1';
+  if (p.estado === 'solta') return p === eu && UTI.gestoTiro(1) || 'arco2';
   if (p.estado === 'rola' && a) return 'rola' + (1 + Math.min(3, Math.floor(a.t / a.dur * 4)));
-  if (['cata', 'enfaixa', 'abre', 'furta', 'assa', 'bebe', 'come'].includes(p.estado)) return 'agachado';
+  if (p.estado === 'olha') return 'parado';
+  if (['cata', 'enfaixa', 'abre', 'furta', 'assa', 'bebe', 'come', 'faz'].includes(p.estado)) return 'agachado';
   if (p.preso || p.dorme) return 'agachado';
   if (p.estado === 'minera' && a) { const k = (a.t % 0.75) / 0.75; return k < 0.5 ? 'pancada1' : k < 0.68 ? 'pancada2' : 'pancada3'; }
   if (p.bloqueando) return 'bloqueio';
@@ -685,7 +709,8 @@ function acerta(at) {
   if (m) {
     a.bateu.add(m);
     let mul = 1;
-    if (at === eu) { gastaFio(eu.corpo.eq.arma1); mul = treinoMulDano(ar.classe) * (raca().maquina ? (G.pecasCasco && G.pecasCasco.braco ? 1.25 : 1.1) : 1); if (m.inimigo) { treina(ar.classe, 0.05); if (ar.classe === 'clava') treina('forca', 0.03); } }
+    if (at === eu) { gastaFio(eu.corpo.eq.arma1); UTI.golpeou(m, ar); mul = treinoMulDano(ar.classe) * (raca().maquina ? (G.pecasCasco && G.pecasCasco.braco ? 1.25 : 1.1) : 1); if (m.inimigo) { treina(ar.classe, 0.05); if (ar.classe === 'clava') treina('forca', 0.03); } }
+    a.alvo = m; a.forca = ar.dano * mul * a.g.mul;   // o segundo corte das facas gêmeas vai no mesmo
     recebe(m, at, ar.dano * mul * a.g.mul * (1 + a.carga * 0.7), a.tipo === 'forte' || a.tipo === 'corrida', ar, mux, muy); return; }
   if (at === eu || at === joca) for (const c of CALANGOS) {   // ninguém na frente: pode ser um calango
     if (!c.vivo) continue;
@@ -693,11 +718,19 @@ function acerta(at) {
     if (d < alc + 10 && d > 0.01 && (dx * fx + dy * fy) / d > ar.arco) { a.bateu.add(c); matouCalango(c, dx / d, dy / d); return; }
   }
 }
+// o outro corte das facas gêmeas: só em quem o primeiro acertou, se ainda estiver ao alcance
+function segundoCorte(at, a) {
+  const o = a.alvo, ar = armaDe(at); if (!o || o.caido || o.oculto) return;
+  const dx = o.x - at.x, dy = (o.y - at.y) * 1.6, d = Math.hypot(dx, dy) || 1; if (d > ar.alc + 50) return;
+  recebe(o, at, a.forca, false, ar, dx / d, dy / d);
+}
 // alguém leva um golpe (ou uma flecha)
 function recebe(o, at, dano, forte, ar, ux, uy, flecha = false) {
   if (o.ifr > 0) { if (o === eu && at && at.inimigo) treina('esquiva', 0.1); return; }   // rolando: o golpe passa
   const dirAt = angDe(at.x - o.x, at.y - o.y), deFrente = Math.abs(difAng(o.ang, dirAt)) < 1.3;
-  if (o.bloqueando && deFrente) {
+  const escudo = o === eu && escudoNoBraco(eu.corpo);
+  if (o.bloqueando && deFrente && !ar.passa) {
+    if (escudo && flecha) { som.em(o.x).bloqueio(0.3); faisca(o.x - ux * 16, o.y - 95, '#ffe8a0', 6); treina('bloqueio', 0.05); return; }   // no escudo, flecha não passa
     if (o === eu && o.blT < 0.18 + tk('bloqueio') * 0.002 && !flecha) {   // aparo: bloqueio no tempo certo (a janela cresce com o Bloqueio)
       treina('bloqueio', 0.12);
       at.estado = 'atordoado'; at.acao = { t: 0, dur: 1.3 }; at.aberto = 1.3; at.bloqueando = false;
@@ -706,7 +739,7 @@ function recebe(o, at, dano, forte, ar, ux, uy, flecha = false) {
       if (!G.avisou.aparo) { G.avisou.aparo = 1; aviso('Aparou! Golpeie agora para um contragolpe.', 3); }
       return;
     }
-    const custo = dano * (ar.classe === 'clava' ? 4 : 2.6) * (forte ? 1.4 : 1) * (o === eu ? 1 - tk('bloqueio') * 0.012 : 1);
+    const custo = dano * (ar.classe === 'clava' ? 4 : 2.6) * (forte ? 1.4 : 1) * (o === eu ? 1 - tk('bloqueio') * 0.012 : 1) * (escudo ? 0.45 : 1);
     if (o === eu) treina('bloqueio', 0.06);
     o.fol -= custo; o.folPausa = 0.9;
     som.em(o.x).bloqueio(pesoDe(ar)); faisca(o.x - ux * 16, o.y - 95, '#ffe8a0', 8 + pesoDe(ar) * 8); G.parada = Math.max(G.parada, 0.05 + pesoDe(ar) * 0.04);
@@ -724,14 +757,16 @@ function recebe(o, at, dano, forte, ar, ux, uy, flecha = false) {
   if (pelasCostas) treina('furtivo', 0.15);
   if (pelasCostas && !G.avisou.costas) { G.avisou.costas = 1; aviso('Pelas costas! Quem não te vê leva o golpe inteiro.', 3); }
   const parte = R() < 0.15 ? 'cabeca' : R() < 0.55 ? 'tronco' : R() < 0.8 ? 'pernas' : 'pes';
-  dano *= 1 - defesa(o.corpo, parte) * (critico ? 0.5 : 1);
+  const dfs = defesa(o.corpo, parte, ar.classe), fura = ar.fura || 1;   // v66: o furador acha a fresta; a soqueira não passa por chapa
+  dano *= 1 - dfs * fura * (critico ? 0.5 : 1);
+  if (ar.mole && (dfs > 0.2 || ehMaquina(o))) dano /= 3;
   if (o === eu) gastaRoupa(parte, dano);
-  if (o.fera && FERA[o.fera].placas && deFrente && !critico) { dano *= 0.3; if (at === eu && !G.avisou.placas) { G.avisou.placas = 1; aviso('As placas da frente seguram o golpe. Pelos lados e por trás ela é mole.', 3.5); } }
+  if (o.fera && FERA[o.fera].placas && deFrente && !critico) { dano *= ar.fura ? 0.9 : ar.mole ? 0.12 : 0.3; if (at === eu && !G.avisou.placas) { G.avisou.placas = 1; aviso('As placas da frente seguram o golpe. Pelos lados e por trás ela é mole.', 3.5); } }
   if (ehMaquina(o)) dano *= 0.8;   // chapa: aguenta mais
   if (o === eu) machuca(parte === 'pes' ? 'pernas' : parte, dano * (forte ? 3 : 2.2));
   if (o === eu) treina('resist', dano * 1.5);
   o.vida -= dano / (o.vidaMax || 1);
-  if (ar.classe !== 'clava' && !ehMaquina(o)) o.sangra = clamp(o.sangra + (forte ? 0.28 : 0.15) * (1 - defesa(o.corpo, parte)), 0, 1);
+  if (ar.classe !== 'clava' && !ehMaquina(o)) o.sangra = clamp(o.sangra + (forte ? 0.28 : 0.15) * (1 - dfs), 0, 1);
   o.equil -= (ar.eq || 0.1) * (forte ? 1.8 : 1) * (critico ? 3 : 1);
   const peso = pesoDe(ar), emp = (forte ? 240 : 130) * (0.6 + peso * 0.8) * (critico ? 1.4 : 1);
   o.vx += ux * emp; o.vy += uy * emp / 1.6;
@@ -753,11 +788,12 @@ function recebe(o, at, dano, forte, ar, ux, uy, flecha = false) {
   if (o === eu || at === eu) { const k = (critico ? 2 : 1) * (3 + peso * 6) * (o === eu ? 1.3 : 1); chuta(ux * k, uy * k * 0.7); }
   if (o === eu) { G.tremor = forte ? 0.3 : 0.18; vibra(forte ? 0.8 : 0.5, 120); }
   else if (at === eu) vibra(0.2 + peso * 0.4, 60 + peso * 60);
+  if (ar.desarma && forte && at === eu && o.vida > 0) UTI.desarma(o, ux, uy);
   if (ar.ef && o.vida > 0) { aplicaEfeito(o, ar.ef, forte || critico); faisca(o.x, o.y - 100, EFEITOS[ar.ef].cor, 8); }
   if (o.chefe && o.vida > 0) fasesDoChefe(o);
   if (o.dorme) o.dorme = false;
   if (o !== eu) { o.raiva = G.t + 15; o.raivaDe = at; }   // apanhou: briga sem olhar a distância de casa por um tempo
-  if (o.vida <= 0) derruba(o, at);
+  if (o.vida <= 0) { o.poupado0 = !!ar.poupa && !o.fera; derruba(o, at); }
   else if (protegido(o) && at === eu) EST.agrediu(o);
   else if (o.inimigo && o.ia !== 'luta' && !o.caido) {
     if (o.grupo === 'patrulha' && amistoso(o)) { for (const x of bandidos) if (x.grupo === 'patrulha' && !x.caido) { x.irritado = true; x.ia = 'luta'; x.viu = 1.2; } mudaFama('imperio', -0.08); }
@@ -842,7 +878,7 @@ function derruba(o, por) {
   if (o.amigo || o.contratado) { o.caidoT = 25; som.grito(); aviso(oNome(o) + ' caiu! ' + (o.ela ? 'Ela' : 'Ele') + ' se levanta se a luta acabar.', 3); return; }
   if (o.guarda) { o.caidoT = 40; o.alvoLuta = null; som.em(o.x).grito(); return; }
   if (o.caravana !== undefined && protegido(o) && por === eu) { o.vida = 0.01; o.caido = false; EST.agrediu(o); o.caido = true; o.vida = 0; }
-  som.em(o.x).grito(); o.ia = 'caido'; o.viu = 0; o.st = {}; if (o.inimigo) o.morreuT = agoraDia();
+  som.em(o.x).grito(); o.ia = 'caido'; o.viu = 0; o.st = {}; if (o.inimigo) o.morreuT = o.poupado0 ? null : agoraDia();   // v66: na soqueira, só desmaia
   EST.caiu(o, por); DON.caiu(o, por); EMB.caiu(o, por); CIN.caiu(o, por); ARC.caiu(o, por); VER.caiu(o, por);
   if (o.grupo === 'escolta') { if (o === eu.trava) eu.trava = null; if (naTela(o)) aviso('A escolta da Guilda cai.', 2.5); return; }
   setTimeout(() => { if (naTela(o)) { som.acerto(0.9, false); for (let i = 0; i < 16; i++) G.poeira.push({ x: o.x + entre(-40, 40), y: o.y + entre(-6, 6), vx: entre(-90, 90), vy: entre(-60, -10), t: 0, v: entre(0.5, 0.9), tam: 2 + (R() * 3 | 0), c: AREIA[3 + (R() < 0.5 ? 1 : 0)] }); } }, 180);
@@ -930,6 +966,7 @@ function passoLutador(f, dt) {
     if (k < a.g.ativo[1]) { const v = a.g.passo * (1 - k / a.g.ativo[1]) * (1 + a.carga * 0.3); f.vx = Math.sin(f.ang) * v; f.vy = Math.cos(f.ang) * v / 1.6; }
     else { f.vx *= Math.pow(0.001, dt); f.vy *= Math.pow(0.001, dt); }
     if (k >= a.g.ativo[0] && k <= a.g.ativo[1]) { acerta(f); rastro(f, a, k); }
+    if (a.g.dois && !a.dois && k >= a.g.dois) { a.dois = true; som.em(f.x).vento_golpe(0.15); segundoCorte(f, a); }
     if (a.rastro) for (const p of a.rastro) p.t += dt;
     if (k >= a.g.ativo[0] && !a.zuniu) {
       a.zuniu = 1; const ar = armaDe(f), peso = pesoDe(ar);
@@ -943,7 +980,7 @@ function passoLutador(f, dt) {
     }
     if (f.buffer && k >= 0.78) {   // golpe guardado: emenda no combo
       const b = f.buffer; f.buffer = null;
-      const set = GOLPES[armaDe(f).classe];
+      const set = golpesDe(armaDe(f));
       f.estado = 'livre'; f.acao = null;
       if (b === 'rola') { comecaRola(f, ...(f.rolaDir || [])); return; }
       if (b === 'forte') { comecaGolpe(f, 'forte'); return; }
@@ -965,7 +1002,7 @@ function passoLutador(f, dt) {
     const segura = f === eu ? !G.semMao && (A.golpeSegura() || A.forteSegura()) : a.t < (f.puxarAte || 0.8);
     if (!segura) soltaFlecha(f);
   } else if (f.estado === 'solta') {
-    a.t += dt; if (a.t >= 0.3) { f.estado = 'livre'; f.acao = null; }
+    a.t += dt; if (a.t >= (a.dur || 0.3)) { f.estado = 'livre'; f.acao = null; }
   }
   sangramento(f, dt);
 }
@@ -974,10 +1011,10 @@ function comecaRola(f, dx, dy) {
   if (!dx && !dy) { dx = -Math.sin(f.ang); dy = -Math.cos(f.ang) / 1.6; }   // sem direção: rola para trás
   const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
   const pesado = f === eu && pesoTotal(eu.corpo) > cargaMax(eu.corpo) * 0.8;
-  f.fol -= (pesado ? 0.3 : 0.2) * (f === eu ? 1 - tk('agil') * 0.006 - tk('esquiva') * 0.006 : 1) * (ehMaquina(f) ? 1.5 : 1); f.folPausa = 0.6;   // Casco rola mal
+  f.fol -= (pesado ? 0.3 : 0.2) * (f === eu ? 1 - tk('agil') * 0.006 - tk('esquiva') * 0.006 : 1) * (ehMaquina(f) ? 1.5 : 1) * (f === eu && armaDe(eu).leve ? 0.67 : 1); f.folPausa = 0.6;   // Casco rola mal
   if (f === eu) treina('agil', 0.04);
   f.estado = 'rola'; f.bloqueando = false; f.agachado = false;
-  f.acao = { t: 0, dur: pesado ? 0.7 : 0.55, vel: pesado ? 230 : 330, dx, dy };
+  f.acao = { t: 0, dur: pesado ? 0.7 : 0.55, vel: pesado ? 230 : f === eu && escudoNoBraco(eu.corpo) ? 265 : 330, dx, dy };
   if (!f.trava) { f.ang = angDe(dx, dy); f.dir = dirDe(f.ang); }
   som.rola();
   for (let i = 0; i < 6; i++) G.poeira.push({ x: f.x + entre(-12, 12), y: f.y - 2, vx: -dx * entre(20, 60), vy: entre(-30, -5), t: 0, v: entre(0.4, 0.7), tam: 2 + (R() * 3 | 0), c: AREIA[3] });
@@ -1047,7 +1084,7 @@ function pisa(f, pe, col) {
   if (G.pegadas.length > 340) G.pegadas.shift();
   const n = f.correndo ? 7 : f.agachado ? 1 : 3, cor = C.po || AREIA[3 + (R() < 0.4 ? 1 : 0)];
   if (C.tipo !== 'tabua') for (let i = 0; i < (C.tipo === 'pedra' ? n >> 1 : n); i++) G.poeira.push({ x: x + entre(-6, 6), y: y - 1, vx: entre(-24, 24) - f.vx * (f.correndo ? 0.35 : 0.12), vy: entre(-30, -6), t: 0, v: entre(0.35, 0.7), tam: 1 + (R() * (f.correndo ? 3 : 2) | 0), c: cor });
-  if (f === eu && !eu.agachado) som.passo(f.correndo, C.tipo);
+  if (f === eu && !eu.agachado && !UTI.mudo()) som.passo(f.correndo, C.tipo);
   else if (f !== eu && Math.hypot(f.x - eu.x, f.y - eu.y) < 420) som.em(f.x).passo(f.correndo, C.tipo, 0.35);
 }
 // arrastar os pés (freada, golpe com avanço): um leque de areia na frente
@@ -1125,7 +1162,7 @@ function armaPraTatica(j) {
 // o Joca arruma o que tem: a melhor arma de perto na mão, o arco nas costas (ou o contrário, se a ordem é de longe)
 function arrumaJoca() {
   const c = joca.corpo, g = c.grade, eq = c.eq;
-  const armas = g.l.filter(e => ITENS[e.it.id].tipo === 'arma' && !ITENS[e.it.id].ferramenta);
+  const armas = g.l.filter(e => ITENS[e.it.id].tipo === 'arma' && !ITENS[e.it.id].ferramenta && !ITENS[e.it.id].soEu);
   const perto = armas.filter(e => !ehArco(e.it)).sort((a, b) => armaDoItem(b.it).dano - armaDoItem(a.it).dano)[0];
   const arco = armas.find(e => ehArco(e.it));
   // o que está na mão volta a contar: a melhor de perto vai na mão, o arco nas costas, o resto fica na mochila
@@ -1458,13 +1495,15 @@ function passoFlechas(dt) {
       if (o.caido || f.vida <= 0) continue;
       if (Math.hypot(o.x - f.x, (o.y - f.y) * 1.6) < 26) {
         const d = Math.hypot(f.vx, f.vy * 1.6);
+        if (f.tiro) { f.vida = -1; f.acertou = 1; UTI.acertou(f, o, f.vx / d, f.vy * 1.6 / d); continue; }
         if (f.dono === eu && o.inimigo) treina('arco', 0.06);
         recebe(o, f.dono, f.dano * (f.dono === eu ? 1 + tk('arco') * 0.012 : 1), false, { classe: 'arco', eq: 0.15, ef: f.ef }, f.vx / d, f.vy * 1.6 / d, true);
         f.vida = -1; f.acertou = 1;
         if (f.dono === eu && R() < 0.65) o.cravadas = (o.cravadas || 0) + 1;   // a flecha fica cravada e cai junto quando ele cai
       }
     }
-    if (!f.dono.inimigo) for (const c of CALANGOS) if (c.vivo && f.vida > 0 && Math.hypot(c.x - f.x, (c.y - f.y) * 1.6) < 18) { matouCalango(c, f.vx / 600, f.vy / 600); f.vida = -1; f.acertou = 1; }
+    if (!f.dono.inimigo) for (const c of CALANGOS) if (c.vivo && f.vida > 0 && Math.hypot(c.x - f.x, (c.y - f.y) * 1.6) < 18 && f.tiro !== 'boleadeira') { matouCalango(c, f.vx / 600, f.vy / 600); f.vida = -1; f.acertou = 1; }
+    if (f.vida <= 0 && f.tiro) { UTI.caiuTiro(f); continue; }
     if (f.vida <= 0 && !f.acertou && f.dono === eu && R() < 0.75) largaChao('flecha', 1, null, f.x, f.y);
   }
   G.flechas = G.flechas.filter(f => f.vida > 0);
@@ -2258,7 +2297,7 @@ function falaViajante(c) {
   if (c.id === 'caravaneiro') return abreFala(c.nome, [['A caravana não para. Fala com o mestre, lá na frente.'], ['Sal pra Vila do Trilho, sucata pra cá. Ida e volta, a vida toda.'], ['Cuidado com as hienas. Elas seguem a gente por dias.']][G.t % 3 | 0]);
   if (c.id === 'caravana') {
     abreFala(c.nome, VIAGEM.acampa ? ['Senta perto do fogo, andarilho. De noite, ninguém anda sozinho por aqui.'] : ['Andarilho. A caravana segue, mas dá pra trocar uma palavra.'], () => escolhas(c.nome, [
-      { txt: 'Comprar água (duas cunhas)', off: corpo.cunhas < 2, f: () => { corpo.cunhas -= 2; som.moeda(); eu.need.sede = 0; if (tem(corpo, 'cantil')) corpo.agua = 4; abreFala(c.nome, [raca().maquina ? 'Água pra esfriar a chapa? Tá bom, a cunha é a mesma.' : 'Água de cisterna, limpa. Bebe devagar.']); } },
+      { txt: 'Comprar água (duas cunhas)', off: corpo.cunhas < 2, f: () => { corpo.cunhas -= 2; som.moeda(); eu.need.sede = 0; corpo.agua = Math.max(corpo.agua || 0, aguaMax(corpo)); abreFala(c.nome, [raca().maquina ? 'Água pra esfriar a chapa? Tá bom, a cunha é a mesma.' : 'Água de cisterna, limpa. Bebe devagar.']); } },
       !VIAGEM.perguntou && { txt: 'Perguntar o caminho', f: () => {
         VIAGEM.perguntou = 1;
         const visto = (x, y) => G.visto[Math.floor(y / CEL) * GW + Math.floor(x / CEL)];
@@ -2370,7 +2409,7 @@ function interativos() {
   const l = [];
   for (const c of M.coisas) if (c.usa && !c.oculto && !(c.usa === 'sucata' && c.vazioDia >= 0) && !(c.usa === 'veio' && c.carga <= 0) && !(c.usa === 'jaula' && !joca.preso) && !(c.usa === 'furto' && (escuridao() < 0.55 || c.furtadoDia === G.dia)) && !(c.usa === 'galho' && c.galhoDia === G.dia) && !(c.usa === 'colhe' && (G.colheu[c.x + ',' + c.y] || 0) > G.dia) && !(c.usa === 'tamareira' && c.colheuDia === G.dia) && !(c.usa === 'esqueleto' && G.q.chave) && !(c.usa === 'jaulaT' && G.q.escamados === 2) && !(c.usa === 'lenhaFogo' && (temCru() || !conta(eu.corpo.grade, 'lenha'))) && !(c.usa === 'bomba' && c.parada)) l.push(c);
   if (temCru()) for (const f of M.fogos) if (f.fogo !== false) l.push({ x: f.x, y: f.y, usa: 'fogueira', alcance: 100 });
-  l.push(...achadosPerto(), ...EST.interativos(), ...ARC.interativos(), ...VER.interativos(), ...BAS.interativos());
+  l.push(...achadosPerto(), ...EST.interativos(), ...ARC.interativos(), ...VER.interativos(), ...BAS.interativos(), ...UTI.interativos());
   for (const n of [zuleica, celeste, armeiro, ...guardas, ...patrulhaF, ...EMB.patrulha.filter(g => !g.oculto), ...DON.guardas, ...cidadaos]) if (!n.oculto && !n.caido) l.push(n);
   if (!CAO.caido) l.push(CAO);
   for (const f of CARGAS) if (!f.caido && !f.oculto && !!f.sub === !!eu.sub) l.push(f);
@@ -2391,8 +2430,8 @@ function pertoDe() {
   return melhor;
 }
 function textoDica(c) {
-  const doVerde = VER.rotulo(c) || BAS.rotulo(c) || DUN.rotulo(c) || NOR.rotulo(c); if (doVerde) return doVerde;
-  const encher = tem(eu.corpo, 'cantil') && eu.corpo.agua < 4;
+  const doVerde = VER.rotulo(c) || BAS.rotulo(c) || DUN.rotulo(c) || NOR.rotulo(c) || UTI.rotulo(c); if (doVerde) return doVerde;
+  const encher = aguaMax(eu.corpo) > 0 && eu.corpo.agua < aguaMax(eu.corpo);
   switch (c.usa) {
     case 'poco': return c.seco ? 'Olhar dentro do poço' : encher ? 'Beber e encher o cantil' : 'Beber água do poço';
     case 'torneira': return encher ? 'Beber e encher o cantil' : 'Beber água da torneira';
@@ -2460,7 +2499,7 @@ function usa(c) {
   if (c.usa === 'cela') return DES.olha();
   if (c.usa === 'bauPreso') return DES.abreBau(c);
   if (c.usa === 'ninho') return CAN.pega();
-  if (VER.usa(c) || BAS.usa(c) || DUN.usa(c) || NOR.usa(c)) return;
+  if (VER.usa(c) || BAS.usa(c) || DUN.usa(c) || NOR.usa(c) || UTI.usa(c)) return;
   if (c.usa === 'rombo') return CIN.rombo();
   if (c.usa === 'cadeiraF') return CIN.cadeira();
   if (c.usa === 'portao' && c.qual === 'forte') return CIN.portao();
@@ -2474,7 +2513,7 @@ function usa(c) {
   else if (c.usa === 'poco' || c.usa === 'torneira' || c.usa === 'lago') {
     if (c.x !== undefined && Math.hypot(c.x - eu.x, c.y - eu.y) > 4) { eu.ang = angDe(c.x - eu.x, c.y - eu.y); eu.dir = dirDe(eu.ang); }
     gesto('bebe', () => { eu.need.sede = 0; G.avisou.sede = 0;
-    const encheu = tem(corpo, 'cantil') && corpo.agua < 4; if (encheu) corpo.agua = 4;
+    const encheu = corpo.agua < aguaMax(corpo); if (encheu) corpo.agua = aguaMax(corpo);
     aviso(raca().maquina ? 'Você joga água na chapa quente. Ela chia e esfria.' + (encheu ? ' E enche o cantil.' : '') : encheu ? 'Você bebe e enche o cantil até a boca.' : 'Você bebe até a garganta parar de arder.'); });
   } else if (c.usa === 'sucata') { eu.estado = 'cata'; eu.acao = { c, t: 0, dur: 1.5 }; eu.vx = eu.vy = 0; }
   else if (c.usa === 'achado') {
@@ -2585,6 +2624,7 @@ function usa(c) {
     som.moeda(); aviso('Nos bolsos: ' + achou.join(', ') + '.');
   } else if (c.usa === 'chao') {
     const ch = c.ref;
+    if (UTI.pega(ch)) return;   // a boleadeira volta para a mão; a armação, para as costas
     if (ch.it && ITENS[ch.id].tipo === 'mochila' && !corpo.eq.mochila && trocaMochila(corpo, ch.it)) {   // sem mochila: já veste nas costas
       corpo.eq.mochila = ch.it; G.noChao.splice(G.noChao.indexOf(ch), 1); som.achou();
       aviso(nomeIt(ch.it) + ' nas costas. Agora cabe bem mais coisa.', 3.5); return;
@@ -2913,7 +2953,7 @@ function largaGesto() { if (eu.estado === 'bebe' || eu.estado === 'come') { eu.e
 function bebe(txt) {
   gesto('bebe', () => {
     eu.need.sede = 0; G.avisou.sede = 0;
-    if (tem(eu.corpo, 'cantil')) eu.corpo.agua = 4;
+    eu.corpo.agua = Math.max(eu.corpo.agua || 0, aguaMax(eu.corpo));
     aviso(raca().maquina ? 'Você joga água na chapa quente. Ela chia e esfria.' : txt, 3);
   });
 }
@@ -2924,7 +2964,7 @@ function falaJarro() {
       if (canta) return bebe('Água fria, com gosto de pedra. Você bebe até cansar.');
       gesto('bebe', () => { F.gole = G.dia; eu.need.sede = Math.max(0, eu.need.sede - 0.3); aviso('Um gole só, morno e salobro. Ninguém falou nada, mas todo mundo viu.', 3.5); });
     } },
-    !canta && { txt: 'Despejar a água do seu cantil', off: !tem(corpo, 'cantil') || !(corpo.agua > 0) || F.agua === G.dia, porque: F.agua === G.dia ? 'Hoje você já deu água.' : 'Você não tem água no cantil.', f: () => {
+    !canta && { txt: 'Despejar a água do seu cantil', off: !(corpo.agua > 0) || F.agua === G.dia, porque: F.agua === G.dia ? 'Hoje você já deu água.' : 'Você não tem água no cantil.', f: () => {
       confia(0.08 + 0.05 * corpo.agua); corpo.agua = 0; F.agua = G.dia; som.bebe();
       aviso('A água some no barro escuro. Em volta, a conversa para um instante e depois continua, mais baixa.', 4);
       if (dist(perto, eu) < 400) balao(perto, 'O sal viu.', 2.6, 0);
@@ -3229,7 +3269,7 @@ function falaZuleica() {
   else lin.push('Precisando de alguma coisa?');
   abreFala('Zuleica', lin, () => escolhas('Zuleica', [
     q.cantil === 1 && { txt: 'Entregar cinco pedaços de sucata', off: conta(corpo.grade, 'sucata') < 5, f: () => {
-      tira(corpo.grade, 'sucata', 5); guarda(corpo.grade, 'cantil'); corpo.agua = 4; q.cantil = 2; som.missao(); tarefaFeita('O cantil da Zuleica');
+      tira(corpo.grade, 'sucata', 5); guarda(corpo.grade, 'cantil'); corpo.agua = Math.max(corpo.agua || 0, 4); q.cantil = 2; som.missao(); tarefaFeita('O cantil da Zuleica');
       abreFala('Zuleica', ['Cinco pedaços. Conta certa. Toma o cantil, já cheio.', 'E escuta: os bandidos do leste levaram minha caixa de ferramentas. Se você trouxer de volta, te dou meu lampião.'],
         () => { q.ferr = 1; novaTarefa('A caixa de ferramentas'); });
     } },
@@ -3394,7 +3434,7 @@ function soltaJoca() {
     () => aviso('O Joca tem mochila própria e aceita ordens de combate: fale com ele, ou ' + (E.usaPad ? 'segure Select' : 'aperte O') + '.', 5));
 }
 function falaJoca() {
-  const corpo = eu.corpo, armas = corpo.grade.l.filter(e => ITENS[e.it.id].tipo === 'arma' && !ITENS[e.it.id].ferramenta).sort((a, b) => armaDoItem(b.it).dano - armaDoItem(a.it).dano);
+  const corpo = eu.corpo, armas = corpo.grade.l.filter(e => ITENS[e.it.id].tipo === 'arma' && !ITENS[e.it.id].ferramenta && !ITENS[e.it.id].soEu).sort((a, b) => armaDoItem(b.it).dano - armaDoItem(a.it).dano);
   const lin = [joca.vida < 0.5 ? 'Tô inteiro. Mais ou menos.' : joca.modo === 'segue' ? 'Pode ir na frente. Eu cuido das costas.' : 'Tô esperando, como você pediu.'];
   abreFala('Joca', lin, () => escolhas('Joca', [
     joca.modo === 'segue' ? { txt: 'Espera aqui', f: () => { joca.modo = 'espera'; abreFala('Joca', ['Tá. Não demora.']); } }
@@ -3890,6 +3930,11 @@ function usaItem(e) {
   // no fim do gesto o item pode ter mudado de lugar na mochila (ou saído dela)
   const leva = (qual, faz) => { const id = e.it.id; if (!gesto(qual, () => { if (!corpo.grade.l.includes(e)) { e = corpo.grade.l.find(x => x.it.id === id); if (!e) return; } faz(); })) som.nao(); };
   if (maq && (d.tipo === 'comida' || d.tipo === 'cura' || d.tipo === 'remedio' || d.tipo === 'tala')) { som.nao(); aviso(d.tipo === 'comida' ? 'Você não come. Um Casco vive de óleo.' : 'Pano não segura chapa. Um Casco se conserta com kit de reparo, numa bancada ou com quem entende.', 3); return; }
+  if (e.it.id === 'odre') {
+    if (corpo.agua <= 0) { som.nao(); aviso('O odre está vazio.', 2); return; }
+    if (!gesto('bebe', () => { if (corpo.agua > 0) { corpo.agua--; eu.need.sede = Math.max(0, eu.need.sede - 0.35); } })) som.nao();
+    return;
+  }
   if (d.tipo === 'oleo') {
     if (!maq) { som.nao(); aviso('É óleo de máquina. Não se bebe: é para os Cascos.', 2.5); return; }
     leva('come', () => { eu.need.fome = Math.max(0, eu.need.fome - 0.6); gasta(); som.bebe(); aviso('O óleo desce pelas juntas. Tudo range menos.', 2.5); });
@@ -3927,7 +3972,8 @@ function usaItem(e) {
     eu.tala = true; eu.ferida.pernas = Math.max(0, eu.ferida.pernas - 0.35);
     e.it.q--; if (e.it.q <= 0) corpo.grade.l.splice(corpo.grade.l.indexOf(e), 1);
     som.enfaixa(); aviso('A tala segura a perna. Vai sarar bem mais rápido.', 3);
-  } else if (e.it.id === 'martelo') { if (PN.aberto) fechaPainel(); BAS.martelo(); return;
+  } else if (UTI.usaItem(e, gasta)) return;
+  else if (e.it.id === 'martelo') { if (PN.aberto) fechaPainel(); BAS.martelo(); return;
   } else if (e.it.id === 'pederneira') {
     if (conta(corpo.grade, 'lenha') < 3) { som.nao(); aviso('Precisa de três lenhas. Galho seco de arbusto serve.', 3); return; }
     if (PN.aberto) fechaPainel();
@@ -4307,7 +4353,7 @@ function amanhecer(dia = G.dia) {
   G.amanheceu = dia;
   DON.dia();   // v55: antes de alguém levantar, quem manda em cada lugar
   for (const m of M.MONTES) if (m.vazioDia >= 0 && G.dia - m.vazioDia >= 3) m.vazioDia = -1;   // v46: a sucata volta em 3 dias
-  EMB.dia(); CAN.dia(); CIN.dia(); ARC.dia(); VER.dia(); BAS.dia(); DUN.dia(); NOR.dia();
+  EMB.dia(); CAN.dia(); CIN.dia(); ARC.dia(); VER.dia(); BAS.dia(); DUN.dia(); NOR.dia(); UTI.dia();
   for (const b of bandidos) if (b.caido || b.grupo === 'raspagem' && G.fendas.canta && b.ia !== 'luta' && !naTela(b)) levanta(b);   // v53: sem a bomba, os raspadores desmontam e vão embora
   for (const v of M.veios) { const m = MINERIO[v.min]; if (dia % m.cada === 0) v.carga = Math.min(m.carga, v.carga + m.volta); }
   renovaMural();
@@ -4751,6 +4797,7 @@ function trocaArma() {
   const c = eu.corpo;
   if (eu.estado !== 'livre' || eu.puxando) return;
   if (!c.eq.arma2) { som.nao(); aviso(c.eq.arma1 ? 'Sem segunda arma nas costas. Ponha uma no lugar "Segunda arma" da mochila.' : 'Nenhuma arma para trocar.', 2.5); return; }
+  if (c.eq.arma2.id === 'escudo') { som.nao(); aviso('O escudo já está no outro braço.', 1.8); return; }
   [c.eq.arma1, c.eq.arma2] = [c.eq.arma2, c.eq.arma1];
   som.menu(); aviso('Na mão: ' + nomeIt(c.eq.arma1).toLowerCase() + '.', 1.5);
 }
@@ -4777,6 +4824,7 @@ function pedeGolpe(tipo) {
 }
 function pedeRola(mx, my) {
   largaGesto();
+  if (UTI.largaArmacao()) return;   // com a armação nas costas não se rola: ela vai para o chão
   if (eu.carrega) return;
   if (eu.estado === 'livre' || eu.estado === 'puxa') { eu.estado = 'livre'; eu.acao = null; comecaRola(eu, mx, my); }
   else if (eu.estado === 'golpe') {   // cancela o fim do golpe (depois da parte que acerta)
@@ -4818,7 +4866,7 @@ function passoJogador(dt) {
   }
   const forca = Math.min(1, Math.hypot(mx, my));
   // catar e enfaixar levam um tempo, agachado; andar cancela
-  if (['cata', 'enfaixa', 'minera', 'abre', 'furta', 'assa', 'bebe', 'come'].includes(eu.estado) && forca > 0.1) { eu.estado = 'livre'; eu.acao = null; }
+  if (['cata', 'enfaixa', 'minera', 'abre', 'furta', 'assa', 'bebe', 'come', 'faz', 'olha'].includes(eu.estado) && forca > 0.1) { eu.estado = 'livre'; eu.acao = null; }
   if (eu.estado === 'cata') {
     const a = eu.acao; a.t += dt;
     if (Math.floor(a.t * 6) !== Math.floor((a.t - dt) * 6)) { som.cata(); G.poeira.push({ x: a.c.x + entre(-30, 30), y: a.c.y - entre(10, 40), vx: entre(-40, 40), vy: entre(-60, -20), t: 0, v: 0.6, tam: 2, c: [120, 70, 40] }); }
@@ -4881,16 +4929,17 @@ function passoJogador(dt) {
     const a = eu.acao; a.t += dt;
     if (a.t > 0.3 && !a.tocou) { a.tocou = true; som[a.toca](); }
     if (a.t >= a.dur) { eu.estado = 'livre'; eu.acao = null; a.fim(); if (PN.aberto) desenhaPainel(); }
-  } else if (eu.estado === 'enfaixa') {
+  } else if (eu.estado === 'faz' || eu.estado === 'olha') UTI.passoGesto(dt);
+  else if (eu.estado === 'enfaixa') {
     const a = eu.acao; a.t += dt;
     if (a.t >= a.dur) { eu.estado = 'livre'; eu.acao = null; tira(corpo.grade, 'trapos'); eu.sangra = 0; eu.vida = Math.min(1, eu.vida + 0.1); som.enfaixa(); aviso('Você aperta o pano no corte. O sangue para.', 2.5); }
   }
   // andar: aceleração suave; travado num alvo, anda de lado olhando para ele
-  eu.bloqueando = A.bloqueia() && eu.estado === 'livre' && !eu.agachado;
+  eu.bloqueando = A.bloqueia() && eu.estado === 'livre' && !eu.agachado && (!armaDe(eu).semBloqueio || escudoNoBraco(corpo));
   if (eu.estado === 'livre' || eu.estado === 'puxa') {
     if (eu.fol < 0.05) eu.cansado = true; else if (eu.fol > 0.35) eu.cansado = false;
     if (eu.cansado && G.t > (eu.proxOfego || 0)) { eu.proxOfego = G.t + 0.75; som.ofego(); }
-    const corre = !eu.carrega && A.corre() && !eu.cansado && !eu.agachado && !eu.bloqueando && forca > 0.5 && eu.estado === 'livre' && eu.ferida.pernas < 0.75;
+    const corre = !eu.carrega && !UTI.naoCorre() && A.corre() && !eu.cansado && !eu.agachado && !eu.bloqueando && forca > 0.5 && eu.estado === 'livre' && eu.ferida.pernas < 0.75;
     if (A.corre() && eu.ferida.pernas >= 0.75 && !G.avisou.naoCorre) { G.avisou.naoCorre = 1; aviso('A perna não aguenta correr. Uma tala ajuda.', 2.5); }
     let vel = eu.estado === 'puxa' ? 34 : eu.bloqueando ? 44 : eu.agachado ? 44 : corre ? 210 : eu.trava ? 82 : 98;
     if (n.sono > 0.85) vel *= 0.82;
@@ -4901,7 +4950,7 @@ function passoJogador(dt) {
     if (raca().maquina) vel *= (G.pecasCasco && G.pecasCasco.perna ? 0.96 : 0.88) * (n.sede > 0.8 ? 0.8 : 1);   // pesado; fervendo, trava
     const kg = pesoTotal(corpo), max = cargaMax(corpo);
     if (kg > max) { vel *= 0.6; if (!G.avisou.peso) { G.avisou.peso = 1; aviso('Pesado demais: você anda devagar. Largue alguma coisa no menu.', 3.5); } } else G.avisou.peso = 0;
-    vel *= 1 - lentidao(corpo);
+    vel *= (1 - lentidao(corpo)) * UTI.passada();
     vel *= 1 + tk('agil') * 0.004;
     const dd = Math.hypot(mx, my) || 1;
     const encara = (eu.trava || eu.estado === 'puxa') && !corre;
@@ -4913,7 +4962,7 @@ function passoJogador(dt) {
       else if (forca > 0.2) alvo = angDe(mx, my);
       eu.ang += clamp(difAng(eu.ang, alvo), -16 * dt, 16 * dt); eu.dir = dirDe(eu.ang);
     }
-    if (corre) { eu.fol = Math.max(0, eu.fol - (corpo.eq.pes && corpo.eq.pes.id === 'botas' ? 0.13 : 0.17) * (G.clima && G.clima.chao ? 1.35 : 1) * dt); eu.folPausa = 0.4; }
+    if (corre) { eu.fol = Math.max(0, eu.fol - (corpo.eq.pes && corpo.eq.pes.id === 'botas' ? 0.13 : 0.17) * (escudoNoBraco(corpo) ? 1.25 : 1) * (G.clima && G.clima.chao ? 1.35 : 1) * dt); eu.folPausa = 0.4; }
   }
   move(eu, dt);
   // carregando alguém: o corpo vai nas costas; perto dos guardas, entrega; em outro lugar, larga
@@ -4950,7 +4999,7 @@ function passoJogador(dt) {
     n.sono = Math.min(1, n.sono + dt / (18 * 60) * raca().sono);
   } else {
     n.fome = Math.min(1, n.fome + dt / (14 * 60) * (1 + 0.3 * C.frio));
-    n.sede = Math.min(1, n.sede + dt / (7 * 60) * calor * (eu.correndo ? 1.8 : 1) * raca().sede * (noVento() ? 1 + 0.7 * G.torm : 1));
+    n.sede = Math.min(1, n.sede + dt / (7 * 60) * calor * (eu.correndo ? 1.8 : 1) * raca().sede * (veste(corpo, 'cabeca') === 'panoAzul' && !eu.sub && !ehNoite() ? 0.85 : 1) * (noVento() ? 1 + 0.7 * G.torm : 1));
     n.sono = Math.min(1, n.sono + dt / (18 * 60) * raca().sono * (1 + 0.6 * C.frio));
   }
   passoCao(dt); passoCargas(dt);
@@ -4978,7 +5027,7 @@ function clima() {
   const sol = forte * sombraR * (fenda ? 0.3 : 1) * clamp((branco ? 1.3 : 1) - solDe(eu.corpo) * 1.4, 0, 1);
   const noite = h >= 20 || h < 5.5 ? 1 : h >= 18.5 ? (h - 18.5) / 1.5 : h < 7 ? (7 - h) / 1.5 : 0;
   const frio = dentro || fogo ? 0 : clamp(noite * (1 - frioDe(eu.corpo) / 0.55) * (2 - raca().folNoite) * (branco ? 1.4 : fenda ? 0.6 : 1), 0, 1);
-  const chao = !dentro && !eu.corpo.eq.pes && h >= 11 && h < 15.5;
+  const chao = !dentro && (!eu.corpo.eq.pes || eu.corpo.eq.pes.id === 'botasFeltro') && h >= 11 && h < 15.5;
   // v49: o Casco não tem pele nem sente frio; a chapa esquenta no sol forte (um manto ou chapéu fazem sombra nela)
   if (raca().maquina) return { sol: 0, frio: 0, chao: false, dentro, fogo, branco, reg: id, sombraR, ferve: forte * sombraR * (fenda ? 0.3 : 1) * clamp((branco ? 1.25 : 1) - solDe(eu.corpo) * 0.9, 0.3, 1) };
   return { sol, frio, chao: chao && !fenda && id !== 'verde' && id !== 'canions', dentro, fogo, branco, reg: id, sombraR };
@@ -5054,6 +5103,7 @@ function passo(dt) {
   passoMoradores(dt);
   for (const gd of todosGuardas()) passoGuarda(gd, dt);
   passoPassantes(dt); passoViajantes(dt); passoFendas(dt); POVO.passo(dt); EST.passo(dt); DON.passo(dt); EMB.passo(dt); CAN.passo(dt); CIN.passo(dt); ARC.passo(dt); VER.passo(dt); BAS.passo(dt); DUN.passo(dt); NOR.passo(dt); DIN.passo(dt); DES.passo(dt); DON.fumaca(dt);
+  UTI.passo(dt);
   passoFogueiras();
   if (!(eu.sub && casaEm(eu.x, eu.y)) && !(G.torm > 0.6 && !eu.sub)) (eu.sub ? descobreSub(G.vistoSub, eu.x, eu.y) : DUN.semMapa() || descobre(G.visto, eu.x, eu.y));
   if ((G.loreT = (G.loreT || 0) - dt) < 0) { G.loreT = 1; vePaginas(); }
@@ -5162,17 +5212,19 @@ function gradesDaJaula(j = M.jaula) {   // posições medidas na imagem da jaula
 // o que vai na cabeça e a arma guardada nas costas: um desenho por direção, que acompanha a cabeça e o tronco
 // o protagonista em camadas (heroi.js): o que está vestido vira a lista de folhas e as trocas de cor
 function vesteEu(corpo = eu.corpo) {
+  const corDe = s => corpo.eq[s].cor || ITENS[corpo.eq[s].id].cor;   // v66: peça tingida pela Dona Íris
   if (!RACAS_HEROI.includes(eu.folha)) return null;
   const id = s => corpo.eq[s] && corpo.eq[s].id, it = s => corpo.eq[s] && ITENS[corpo.eq[s].id], calca = it('pernas') && id('pernas') !== 'tanga';
   const cores = {}, pe = it('pes');
-  if (it('tronco')) { cores.camisa = [it('tronco').cor, 1]; cores.camisa_clara = [it('tronco').cor, 1.2]; cores.camisa_escura = [it('tronco').cor, 0.74]; }
-  if (calca) { const c = it('pernas').cor; cores.calca = [c, 1]; cores.calca_clara = [c, 1.25]; cores.calca_escura = [c, 0.76]; }
-  if (pe) { cores.bota = [pe.cor, 1]; cores.bota_clara = [pe.cor, 1.28]; cores.bota_escura = [pe.cor, 0.72]; }
+  if (it('tronco')) { cores.camisa = [corDe('tronco'), 1]; cores.camisa_clara = [corDe('tronco'), 1.2]; cores.camisa_escura = [corDe('tronco'), 0.74]; }
+  if (calca) { const c = corDe('pernas'); cores.calca = [c, 1]; cores.calca_clara = [c, 1.25]; cores.calca_escura = [c, 0.76]; }
+  if (pe) { cores.bota = [corDe('pes'), 1]; cores.bota_clara = [corDe('pes'), 1.28]; cores.bota_escura = [corDe('pes'), 0.72]; }
   if (DES.recente() && !raca().maquina) cores.cicatriz = [eu.raca === 'escamado' ? '#c07a5a' : '#b04438', 1];   // marca nova ainda está vermelha
-  return HEROI.veste({ raca: eu.folha, cores, camadas: ['base', ...DES.camadas(), !(it('cabeca') && EXTRA_CABECA.includes(id('cabeca'))) && 'topo', calca ? 'calca' : 'trapo',
-    pe && (pe.sola ? 'sandalia' : id('pes') === 'botasCano' ? 'botasAltas' : 'botas'), it('pernas') && it('pernas').forma, it('tronco') && (it('tronco').forma || 'camisa'), corpo.eq.mochila && 'mochila'].filter(Boolean) });
+  return HEROI.veste({ raca: eu.folha, cores, camadas: ['base', ...DES.camadas(), !(it('cabeca') && EXTRA_CABECA.includes(id('cabeca'))) && 'topo', ['mascara', 'panoAzul'].includes(id('cabeca')) && id('cabeca'), calca ? 'calca' : 'trapo',
+    pe && (['botasFeltro', 'sandaliaDuna'].includes(id('pes')) ? id('pes') : pe.sola ? 'sandalia' : id('pes') === 'botasCano' ? 'botasAltas' : 'botas'), it('pernas') && it('pernas').forma, it('tronco') && (it('tronco').forma || 'camisa'), corpo.eq.mochila && MOCHILA_DE(corpo)].filter(Boolean) });
 }
-const EXTRA_CABECA = ['chapeu', 'lenco', 'capacete', 'capaceteF', 'turbante', 'capuz', 'veuB', 'elmoD'];   // o que vai na cabeça e esconde o cabelo, a crista ou a antena
+const MOCHILA_DE = corpo => (['armacao', 'odre'].includes(corpo.eq.mochila.id) ? corpo.eq.mochila.id : 'mochila');
+const EXTRA_CABECA = ['panoAzul', 'chapeu', 'lenco', 'capacete', 'capaceteF', 'turbante', 'capuz', 'veuB', 'elmoD'];   // o que vai na cabeça e esconde o cabelo, a crista ou a antena
 // a folha de quem tem desenho próprio: o seu (em camadas) ou o de um morador. { A, k } para ARTE.desenha, ou null
 function desenhoDe(p, q, linha) {
   if (p === eu) { const u = vesteEu(), A = u && HEROI.quadro(u, q, linha, mapaDeCores); return A ? { A, k: A.k, anc: HEROI.ancora(u, q, linha) } : null; }
@@ -5186,12 +5238,13 @@ function desenhaExtras(cx, corpo, q, linha, x, y, naMao, A = null, anc2 = null) 
   if (!EXTRA.img || q === 'caido' || q.startsWith('rola')) return;
   const anc = EXTRA.info.ancoras[EXTRA.info.linhas[linha]], ref = anc.parado, cur = anc2 || anc[q] || ref;
   const poe = (nome, a, mx = 0, my = 0) => {
-    if (EXTRA.col[(OUTRA_COR[nome] || [nome])[0]] === undefined) return;
+    const novo = nome.startsWith('costas_') && ARMA_NOVA.has(nome.slice(7)), N2 = novo && folhaNova('extras2');
+    if (novo ? !N2 || N2.col[nome] === undefined : EXTRA.col[(OUTRA_COR[nome] || [nome])[0]] === undefined) return;
     const d = NITIDA.extras ? 2 : 1, dx = Math.round((cur[a][0] - ref[a][0]) * d) / d, dy = Math.round((cur[a][1] - ref[a][1]) * d) / d;
-    poePeca(cx, 'extras', nome, linha, x + dx + mx, y + dy + my);
+    poePeca(cx, novo ? 'extras2' : 'extras', nome, linha, x + dx + mx, y + dy + my);
   };
-  const costas = naMao ? corpo.eq.arma2 : corpo.eq.arma1;
-  if (costas) {   // as armas foram desenhadas por cima da mochila: sem ela, encostam no corpo
+  const costas = naMao || escudoNoBraco(corpo) && !corpo.eq.arma1 ? corpo.eq.arma2 : corpo.eq.arma1;
+  if (costas && !(costas.id === 'escudo' && escudoNoBraco(corpo))) {   // as armas foram desenhadas por cima da mochila: sem ela, encostam no corpo
     const junto = corpo.eq.mochila && (!A || corpo === eu.corpo) ? 0 : costas.id === 'arco' ? 17 : 9, an = linha * Math.PI / 4;
     poe('costas_' + costas.id, 'cos', Math.round(Math.sin(an) * junto), Math.round(Math.cos(an) * junto * 0.5));
   }
@@ -5203,7 +5256,7 @@ const naCadeira = p => p.sentado !== undefined && !p.contratado && p.estado === 
 // a folha própria de quem tem uma (null: usa a comum da raça)
 const arteDe = p => p.arte ? ARTE.pede(p.arte, performance.now() / 1000) : null;
 let ARTE_T = 0;
-const grupoDeLuta = p => { if (p.fera || !p.corpo) return ['corre', 'golpe']; const g = (armaDe(p).classe && GOLPES[armaDe(p).classe] || {}).forte, q = g ? g.q[0] : 'golpe1'; return ['corre', q.startsWith('estoca') ? 'estoca' : q.startsWith('pancada') ? 'pancada' : armaDe(p).classe === 'arco' ? 'arco' : 'golpe']; };
+const grupoDeLuta = p => { if (p.fera || !p.corpo) return ['corre', 'golpe']; const g = (armaDe(p).classe && golpesDe(armaDe(p)) || {}).forte, q = g ? g.q[0] : 'golpe1'; return ['corre', q.startsWith('estoca') ? 'estoca' : q.startsWith('pancada') ? 'pancada' : armaDe(p).classe === 'arco' ? 'arco' : 'golpe']; };
 function preparaArte() {   // uma vez por segundo: chama as folhas de quem está chegando perto e solta as que ficaram para trás
   const t = performance.now() / 1000; if (t - ARTE_T < 1) return; ARTE_T = t;
   for (const b of bandidos) caraDe(b);
@@ -5256,8 +5309,12 @@ function desenhaPessoa(p) {
     g.drawImage(img, qx, qy + cint - 1, F.fw, F.fh - cint + 1, x - F.ox, y - F.oy + cint - 1, F.fw, F.fh - cint + 1);
     g.drawImage(img, qx, qy, F.fw, cint, x - F.ox, y - F.oy - 1, F.fw, cint);
   } else g.drawImage(img, qx, qy, F.fw, F.fh, x - F.ox, y - F.oy, F.fw, F.fh);
-  const id = p.estado === 'minera' ? 'picareta' : p.corpo && armaId(p.corpo), AI = id && ARMA_IMG[id], naMao = AI && AI.col[q] !== undefined && !p.caido;
+  const id = p.estado === 'minera' ? 'picareta' : p.corpo && armaId(p.corpo), AI = id && (ARMA_IMG[id] || folhaNova(id)), naMao = AI && AI.col[q] !== undefined && !p.caido && !(p === eu && UTI.voando());
   const mao = D ? D.anc.mao : [0, 0];
+  if (p.corpo && escudoNoBraco(p.corpo) && folhaNova('escudo')) {   // no braço esquerdo, por baixo da arma; visto de costas, a mochila vem por cima
+    poePeca(g, 'escudo', q, linha, x + mao[0], y - respira + afunda + mao[1]);
+    if (p === eu && linha >= 3 && linha <= 5 && !p.caido && p.corpo.eq.mochila) { const M2 = HEROI.soCamada(p.folha, MOCHILA_DE(p.corpo), q, linha); if (M2) ARTE.desenha(g, M2, M2.k, x, y, afunda || -respira); }
+  }
   if (naMao) poePeca(g, id, q, linha, x + mao[0], y + afunda + mao[1]);
   if (p.corpo) desenhaExtras(g, p.corpo, q, linha, x, y - respira + afunda, naMao, A, D && D.anc);
   if (!A && p.cicatriz && !p.caido) riscoNoRosto(p, q, linha, x, y - respira + afunda, F);
@@ -5403,7 +5460,8 @@ function desenha() {
     g.globalAlpha = 0.55 + Math.sin(G.t * 6) * 0.15; if (!m.ok) g.filter = 'sepia(1) saturate(4) hue-rotate(-40deg)';
     g.drawImage(im, Math.round(m.x - p.pe[0]), Math.round(m.y - p.pe[1])); g.globalAlpha = 1; g.filter = 'none';
   }
-  for (const f of G.flechas) {   // flecha voando na altura do peito
+  UTI.desenha(g);
+  for (const f of G.flechas) if (!f.tiro) {   // flecha voando na altura do peito
     const x = Math.round(f.x), y = Math.round(f.y) - 96, d = Math.hypot(f.vx, f.vy) || 1, ux = f.vx / d, uy = f.vy / d;
     g.strokeStyle = '#1c130b'; g.lineWidth = 3; g.beginPath(); g.moveTo(x - ux * 16, y - uy * 16); g.lineTo(x + ux * 4, y + uy * 4); g.stroke();
     g.strokeStyle = '#c8a46a'; g.lineWidth = 1; g.beginPath(); g.moveTo(x - ux * 16, y - uy * 16); g.lineTo(x + ux * 4, y + uy * 4); g.stroke();
@@ -5629,7 +5687,7 @@ function hud() {
   if (n.sede > 0.35) dials.push([1 - n.sede, n.sede > 0.75 && Math.floor(G.t * 4) % 2 ? '#e05a3a' : maq ? '#f08040' : '#4aa0c8', maq ? noMeio(IC.sol, 5, 5) : noMeio(IC.sede, 5, 6)]);
   if (n.sono > 0.35) dials.push([1 - n.sono, '#9a90cc', noMeio(IC.sono, 5, 6)]);
   const corpo = eu.corpo;
-  if (tem(corpo, 'cantil')) dials.push([corpo.agua / 4, '#4aa0c8', icImg(ICONE.cantil, 14), 4]);
+  if (aguaMax(corpo)) dials.push([Math.min(1, corpo.agua / aguaMax(corpo)), '#4aa0c8', icImg(ICONE.cantil, 14), 4]);
   if (armaDe(eu).classe === 'arco') dials.push([Math.min(conta(corpo.grade, 'flecha'), 20) / 20, '#c8a46a', icImg(ICONE.flecha, 14)]);
   if (corpo.lampiaoAceso && tem(corpo, 'lampiao')) dials.push([1, '#ffd25a', icImg(ICONE.lampiao, 14)]);
   const CL = G.clima;

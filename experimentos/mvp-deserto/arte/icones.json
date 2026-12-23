@@ -370,5 +370,117 @@
  "couroBom": [
   40,
   20
+ ],
+ "funda": [
+  20,
+  40
+ ],
+ "corrente": [
+  40,
+  40
+ ],
+ "soqueira": [
+  20,
+  20
+ ],
+ "furador": [
+  20,
+  60
+ ],
+ "facasGemeas": [
+  40,
+  40
+ ],
+ "arpao": [
+  40,
+  100
+ ],
+ "zarabatana": [
+  20,
+  100
+ ],
+ "dardo": [
+  20,
+  40
+ ],
+ "boleadeira": [
+  40,
+  40
+ ],
+ "escudo": [
+  60,
+  60
+ ],
+ "pa": [
+  20,
+  80
+ ],
+ "mascara": [
+  40,
+  40
+ ],
+ "panoAzul": [
+  40,
+  40
+ ],
+ "poncho": [
+  40,
+  60
+ ],
+ "casacoMuda": [
+  40,
+  60
+ ],
+ "roupaCriado": [
+  40,
+  60
+ ],
+ "botasFeltro": [
+  40,
+  40
+ ],
+ "sandaliaDuna": [
+  40,
+  40
+ ],
+ "armacao": [
+  60,
+  80
+ ],
+ "odre": [
+  40,
+  60
+ ],
+ "luneta": [
+  20,
+  40
+ ],
+ "gazuas": [
+  20,
+  20
+ ],
+ "cordaGancho": [
+  40,
+  40
+ ],
+ "algemas": [
+  40,
+  20
+ ],
+ "agulhaLinha": [
+  20,
+  20
+ ],
+ "chaAcordar": [
+  20,
+  20
+ ],
+ "muda": [
+  20,
+  40
+ ],
+ "tintaAzul": [
+  20,
+  20
  ]
 }
