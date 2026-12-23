@@ -62,6 +62,7 @@ export function criaNitido({ cen, IMG, TINGE, pintaRegiao, tela }) {
     if (peso > TETO) for (const [k, e] of [...PRONTAS].sort((a, b) => b[1].dist - a[1].dist)) { if (peso <= TETO || e.dist < 200) break; if (e.img) { peso -= e.mb + (e.extra || 0); larga(k, e); } }
     for (const [k, d] of [...quer].sort((a, b) => a[1] - b[1])) if (!PRONTAS.has(k)) {
       const q = info[origem(k.split('#')[0])[0]]; peso += q.tam[0] * q.tam[1] * 4e-6; if (peso > TETO && d >= 200) break;   // não cabe: fica a pequena
+      if (peso > TETO) for (const [k2, e2] of [...PRONTAS].sort((a, b) => b[1].dist - a[1].dist)) { if (peso <= TETO || e2.dist < 200) break; if (e2.img) { peso -= e2.mb + (e2.extra || 0); larga(k2, e2); } }   // abre lugar antes: a mais longe sai
       const e = { visto: t, dist: d }; PRONTAS.set(k, e);
       fila = fila.then(() => PRONTAS.get(k) === e && prepara(k, e)).catch(() => { e.falhou = true; });   // uma de cada vez
     }
