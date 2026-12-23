@@ -12,7 +12,7 @@ from mathutils import Vector, noise
 from fazer_nitido8 import P, C, an, bl, cv, cx, fs, grupo, malha, monte, nos, peca, prancha, r, suave, tb, corrente, engrenagem
 
 QUADROS = {'radio_velho': (130, 150, 65, 128), 'casco_abrigo': (620, 420, 310, 310), 'vagao_deitado': (580, 330, 290, 230), 'aterro_trem': (560, 540, 280, 360),
-           'aterro_nicho': (560, 540, 280, 360), 'aterro_ponta': (560, 540, 280, 360), 'boca_cano': (440, 380, 220, 300), 'serra_sal': (760, 560, 380, 470), 'serra_sal2': (620, 420, 310, 350),
+           'aterro_nicho': (560, 540, 280, 360), 'aterro_ponta': (560, 540, 280, 360), 'boca_cano': (440, 380, 220, 300), 'serra_sal': (800, 560, 400, 470), 'serra_sal2': (660, 420, 330, 350),
            'roda_fechada': (190, 260, 95, 215), 'roda_meio': (190, 260, 95, 215), 'roda_aberta': (190, 260, 95, 215), 'bomba_alta': (300, 430, 150, 350), 'bomba_baixa': (300, 430, 150, 350),
            'lousa': (230, 240, 115, 212), 'porta_voz': (300, 330, 150, 285), 'horta_torre': (330, 250, 165, 185), 'cama_turno': (240, 190, 120, 145), 'cama_mosteiro': (240, 190, 120, 145),
            'torre_1': (700, 620, 350, 450), 'torre_2': (700, 600, 350, 1050), 'torre_3': (700, 640, 350, 1690), 'torre_fogo1': (260, 300, 130, 1750), 'torre_fogo2': (260, 300, 130, 1750), 'torre_fogo3': (260, 300, 130, 1750)}
