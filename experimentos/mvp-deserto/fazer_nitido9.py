@@ -96,7 +96,6 @@ def radio_velho():
             tb(q, q * 0.8, 5, (x, -D - 3, 14), 'fulig', (r(90), 0, 0), 16); cx((1, 1, q * 1.4), (x, -D - 6, 14.6), 'lt_c', 0.1, (0, r(30 * x), 0))
         cv(*suave([(28, 6, 40), (31, 7, 56), (26, 8, 68), (34, 8, 80)], [0.9, 0.8, 0.8, 0.7], 5), 'fer_c', 6); bl(2, (34, 8, 80), 'lt_c', seg=8)
         cv(*suave([(-34, 10, 10), (-44, 0, -6), (-38, -20, -30), (-46, -22, -50)], [1.1] * 4, 6), 'fulig', 6)
-    an(6, 2, (22, 3, 56), 'len', (r(12), 0, 0)); tb(6, 5, 9, (24, -20, 57), 'azo', lados=14) if False else None
 
 
 # ---------- os abrigos ----------
@@ -143,7 +142,7 @@ def casco_abrigo():
         a = Vector(p).lerp(Vector(q), u); return (a.x + 6 * math.sin(v * 9 + u * 4), a.y - 26 * v - 7 * math.sin(u * 14) * v, a.z + 4 - 78 * v ** 1.15 - 10 * math.sin(u * math.pi) * (1 - v))
     casca(lona, 0, 1, 0, 1, 0.03, 0.04, lambda u, v: None if v > 0.86 + 0.13 * cel_(int(u * 9), 2) else (('cr' if int(u * 6) % 2 else 'cr_e'), 0))
     for u in (0, 0.33, 0.66, 1):
-        c = lona(u, 0, 0); an(2.4, 0.8, c, 'corda', (r(90), 0, 0)); cv([c, (c[0], c[1] + 8, c[2] + 9)], [0.9, 0.9], 'corda', 5)
+        c = lona(u, 0.03, 0); cv([(c[0] - 3, c[1] - 4, c[2] - 3), (c[0], c[1] - 5, c[2] + 2), (c[0] + 3, c[1] - 4, c[2] - 3)], [1.3] * 3, 'corda', 6)
     monte(50, 100, 215, 80, 22, 'areia', 3); monte(222, 40, 66, 46, 22, 'areia', 4); monte(-215, 90, 66, 60, 16, 'areia', 6)
     cinza(-10, -36, rnd); rolo(92, 6, 'mr', 'mr_c', 8); rolo(-104, 24, 'cr_e', 'cr', -14, 52)
     for k in range(3):      # riscos dos dias, no casco
@@ -254,7 +253,7 @@ def aterro(tipo):
     ang = math.atan2(d.y, d.x)
     for k in range(-7, 8):      # dormentes que ficaram, podres; trilho nenhum
         t = k * 46 + 12
-        if t > T1 - (90 if tipo == 'ponta' else 30) or t < T0 + 40 or cel_(k + 20, 5) < 0.28 or (tipo == 'nicho' and False):
+        if t > T1 - (90 if tipo == 'ponta' else 30) or t < T0 + 40 or cel_(k + 20, 5) < 0.28:
             continue
         p = f(t, 0, 0); L = 66 if cel_(k + 20, 8) > 0.35 else 38
         with grupo((p[0], p[1], p[2] + 3), (0, 0, ang + r(90 + rnd.uniform(-9, 9)))):
@@ -290,8 +289,7 @@ def aterro(tipo):
             an(12, 3, (0, -26, 14), 'fer_m', (0, r(90), 0)); tb(3, 3, 8, (0, -26, 14), 'fer_c', (0, r(90), 0), 10)
             for s in (-1, 1):
                 prancha((s * 5, -26, 14), (s * 15, 46, 27), 4, 4, 'pau'); prancha((s * 13, 16, 22), (s * 15, 18, 0), 3.6, 3.6, 'fer')
-            for s, dx, dy in ((0, 0, 0),):
-                malha([(-13, -18, 18), (13, -18, 18), (15, 22, 22), (-15, 22, 22), (-21, -27, 40), (21, -27, 40), (22, 28, 40), (-22, 28, 40)], [(0, 1, 2, 3), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], 'cas_c', liso=False)
+                        malha([(-13, -18, 18), (13, -18, 18), (15, 22, 22), (-15, 22, 22), (-21, -27, 40), (21, -27, 40), (22, 28, 40), (-22, 28, 40)], [(0, 1, 2, 3), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], 'cas_c', liso=False)
             pedras([(rnd.uniform(-13, 13), rnd.uniform(-18, 20), 34) for _ in range(16)], rnd, 9, 14)
         prancha((p.x + 2, p.y - 26, 0), (p.x + 4, p.y - 26, 84), 5, 5, 'pau')
         casca(lambda u, v, k: (p.x + 6 + 34 * u, p.y - 28 + 4 * math.sin(u * 7), 80 - 20 * v - 9 * u * u + 2 * math.sin(u * 9)), 0, 1, 0, 1, 0.07, 0.12, lambda u, v: None if u > 0.8 + 0.2 * cel_(int(v * 4), 6) else ('ver_f', 0))
@@ -321,7 +319,7 @@ def boca_cano():
         def fora(a, y):
             t = no(a * 1.6, y, 2, 0.02) + 0.35 * no(a * 1.6, y, 3, 0.09)
             if (y + 70) % 92 < 15:
-                return 'fer_m' if False else ('to_c' if t > 0 else 'to'), 6
+                return ('to_c' if t > 0 else 'to'), 6
             return ('cas_c' if t > 0.28 else 'cas' if t > 0.02 else 'to' if t > -0.3 else 'to_e'), 0
         casca(f, -15, 195, -70, 176, 1.6, 2.4, fora)
         for y in (-62, 30, 122):
@@ -410,7 +408,7 @@ def roda(estado):
         an(4.7, 0.9, (0, -10 - k * 3.4, Z), 'lt_c', (r(90), 0, 0))
     with grupo((0, -22 - sobe, Z), (r(90), 0, 0)):
         with grupo((0, 0, 0), (0, 0, r((0, 26, 52)[estado]))):
-            an(45, 5.4, (0, 0, 0), 'ver_f' if False else 'fer_m'); an(45, 2.4, (0, 0, 4.2), 'fer_c')
+            an(45, 5.4, (0, 0, 0), 'fer_m'); an(45, 2.4, (0, 0, 4.2), 'fer_c')
             for k in range(5):
                 a = r(72 * k + 90); cv([(math.cos(a) * 8, math.sin(a) * 8, 1), (math.cos(a + 0.12) * 26, math.sin(a + 0.12) * 26, 3), (math.cos(a) * 44, math.sin(a) * 44, 0)], [5, 3.8, 4.4], 'fer_m', 9); bl(5.6, (math.cos(a) * 45, math.sin(a) * 45, 1), 'fer', (1, 1, 1), 12)
             tb(11, 9, 12, (0, 0, 1), 'lt', lados=20); tb(5, 4, 5, (0, 0, 8), 'lt_c', lados=6)
@@ -525,8 +523,6 @@ def porta_voz():
     """A porta que não abre: ferro escuro, moldura de latão, sem fechadura do lado de cá. Na altura do ouvido o ferro está gasto e brilhando."""
     rnd = random.Random(977); W, H = 58, 208
     def parede(x, z):
-        for k in ():
-            pass
         i, j = int((x + 200) // 46), int(z // 58); t = no(x, z, 3, 0.02) + 0.3 * no(x, z, 5, 0.09); u, v = (x + 200) % 46, z % 58
         if u < 2 or v < 2:
             return 'to_f', -1
@@ -577,7 +573,7 @@ def horta_torre():
     for j, (y, z) in enumerate(((36, 74), (-34, 30))):      # dois canos, um mais alto atrás
         R = 27; casca(lambda x, a, k: (x, y + math.cos(r(a)) * (R + k), z + math.sin(r(a)) * (R + k)), -134, 134, 180, 360, 3, 5, lambda x, a: (('cob_v' if no(x, a, j, 0.03) < -0.12 else 'cob' if no(x, a, j, 0.03) < 0.3 else 'cob_c'), (4 if (x + 134) % 67 < 7 else 0)))
         for s in (-1, 1):
-            tb(R, R, 3, (s * 134, y, z), 'to_m', (0, r(90), 0), 30) if False else malha([(s * 134, y + math.cos(k / 14 * math.pi) * R, z - math.sin(k / 14 * math.pi) * R) for k in range(15)], [tuple(range(15))], 'cob'); cv([(s * 134, y + math.cos(k / 14 * math.pi) * R, z - math.sin(k / 14 * math.pi) * R) for k in range(15)], [2.4] * 15, 'cob_c', 7)
+            malha([(s * 134, y + math.cos(k / 14 * math.pi) * R, z - math.sin(k / 14 * math.pi) * R) for k in range(15)], [tuple(range(15))], 'cob'); cv([(s * 134, y + math.cos(k / 14 * math.pi) * R, z - math.sin(k / 14 * math.pi) * R) for k in range(15)], [2.4] * 15, 'cob_c', 7)
         for s in (-1, 1):
             cv([(-134, y + s * R, z), (134, y + s * R, z)], [2.6, 2.6], 'cob_c', 8)
         for x in (-96, 0, 96):
@@ -731,7 +727,7 @@ def torre(z0, z1):
         for s in (-1, 1):      # duas folhas; a da direita ficou aberta um palmo
             def fo(x, z):
                 return None if z > H - W + math.sqrt(max(0, W * W - x * x)) or x < 1 else (('to_f' if z % 44 < 2 else 'to_c' if no(x, z, s, 0.04) > 0.24 else 'to'), (2 if z % 44 > 34 else 0))
-            g = r(4 if s < 0 else 34); casca(lambda x, z, k: (s * (W - (W - x) * math.cos(g)) if True else 0, F - 9 - k - (W - x) * math.sin(g), z), 0, W, 30, H, 2, 2, fo)
+            g = r(4 if s < 0 else 34); casca(lambda x, z, k: (s * (W - (W - x) * math.cos(g)), F - 9 - k - (W - x) * math.sin(g), z), 0, W, 30, H, 2, 2, fo)
         for k in range(4):
             cx((150 + k * 26, 24, 9), (0, F - 22 - k * 20, 26 - k * 7.4), 'to_c' if k % 2 else 'to_m', 1.2, dobra=0.3)
         for s in (-1, 1):
