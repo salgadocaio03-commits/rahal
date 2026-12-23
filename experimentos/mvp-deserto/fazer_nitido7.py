@@ -107,13 +107,13 @@ def lombo_duna():
             a, b, e = lombo(u, 2, 16), lombo(u + 3.4, 2, 20 + h * 0.6), lombo(u + 8, 2, 18 + h)
             cv(*suave([a, b, e], [9 * c, 6 * c, 1.0 if (q + s) % 3 else 3.4], 5), 'couro_lb' if s else 'couro_lc', 9)
     # o que ficou preso nele: um arpão velho com a corda e uma estaca da rota, com o pano azul. É por elas que se vê o tamanho
-    p = lombo(-33, 30, 12); q = p + Vector((-34, -26, 46)); cv([p, q], [1.7, 1.5], 'pau_e', 7); cv([p, p + (q - p) * 0.3], [2.4, 2.0], 'ferro_dc', 7)
-    cv(*suave([q, q + Vector((-3, -3, -16)), q + Vector((3, -2, -34)), q + Vector((-2, 2, -52))], [0.8] * 4, 4), 'corda', 5)
-    p = lombo(41, 22, 12); q = p + Vector((20, -12, 40)); cv([p, q], [2.4, 2.0], 'pau', 7)
+    p = lombo(-33, 30, 12); q = p + Vector((-66, -44, 78)); cv([p, q], [3.2, 2.8], 'pau', 8); cv([p, p + (q - p) * 0.34], [4.4, 3.8], 'ferro_dc', 9)
+    cv(*suave([q, q + Vector((-5, -4, -26)), q + Vector((5, -2, -58)), q + Vector((-3, 4, -92))], [1.4] * 4, 4), 'corda', 5)
+    p = lombo(41, 22, 12); q = p + Vector((36, -20, 76)); cv([p, q], [4.6, 3.8], 'pau', 9)
     for k in range(3):
-        an(3.2, 1.2, tuple(p + (q - p) * (0.74 + k * 0.05)), 'az', (0, r(24), 0))
+        an(5.6, 2.0, tuple(p + (q - p) * (0.76 + k * 0.045)), 'az', (0, r(24), 0))
     s0 = p + (q - p) * 0.78
-    vv = [tuple(s0 + Vector((2 + 22 * i / 8, -2 - 1.6 * math.sin(i * 0.9), -13 * j / 3 * (1 - i * 0.05) - 5 * (i / 8) ** 2 + 2.0 * math.sin(i * 0.8)))) for j in range(4) for i in range(9)]
+    vv = [tuple(s0 + Vector((3 + 42 * i / 8, -4 - 2.6 * math.sin(i * 0.9), -25 * j / 3 * (1 - i * 0.05) - 12 * (i / 8) ** 2 + 3.4 * math.sin(i * 0.8)))) for j in range(4) for i in range(9)]
     malha(vv, [(j * 9 + i, (j + 1) * 9 + i, (j + 1) * 9 + i + 1, j * 9 + i + 1) for j in range(3) for i in range(8)], 'az_c')
     # a areia que ele empurra, no pé
     for x, y, rx, ry, h, m, s in ((0, -92, 345, 56, 34, 'po', 1), (-210, -84, 120, 48, 44, 'po', 4), (60, -112, 170, 30, 40, 'po_c', 2), (212, -80, 116, 46, 46, 'po_c', 3)):
@@ -121,17 +121,17 @@ def lombo_duna():
 
 
 # ---------- o povo que não para ----------
-MASTROS = ((-104, 146), (4, 172), (108, 150))
+MASTROS = ((-104, 214), (4, 246), (108, 220))
 FRENTE, TRAS = -8.0, 176.0
 
 
 def teto(x, y):
     """A altura do pano: puxado para cima nos três mastros, cedendo entre eles, baixo na frente e quase no chão atrás."""
     c = (y - FRENTE) / (TRAS - FRENTE); m = 0.40
-    z = 82 + 40 * math.sin(min(1, c / m) * math.pi / 2) if c <= m else 122 - 96 * ((c - m) / (1 - m)) ** 1.25
+    z = 142 + 38 * math.sin(min(1, c / m) * math.pi / 2) if c <= m else 180 - 140 * ((c - m) / (1 - m)) ** 1.25
     for px, pz in MASTROS:
-        d = math.hypot((x - px) * 0.9, (y - (FRENTE + m * (TRAS - FRENTE))) * 0.8); z += (pz - 122) * math.exp(-(d / 21.0) ** 1.15)
-    f = max(0, 1 - c / 0.34); z += f * f * 9 * abs(math.cos((x + 168) / 336 * 4 * math.pi)) ** 1.0 - f * 4      # a beira da frente, em barrigas entre os paus
+        d = math.hypot((x - px) * 0.9, (y - (FRENTE + m * (TRAS - FRENTE))) * 0.8); z += (pz - 180) * math.exp(-(d / 24.0) ** 1.1)
+    f = max(0, 1 - c / 0.34); z += f * f * 12 * abs(math.cos((x + 168) / 336 * 4 * math.pi)) ** 1.0 - f * 4      # a beira da frente, em barrigas entre os paus
     z -= 26 * max(0, (abs(x) - 128) / 44) ** 1.5
     return z
 
@@ -169,16 +169,16 @@ def tenda_povo():
                     cx((0.8, 3, 0.8), (-w / 2 + (i + 0.5) * w / 5, s * h / 2, 0.8), 'bord', 0.2, (0, 0, r(g)))
     # a beira da frente: sanefa com pontas e franja
     for k in range(43):
-        x = -X + 5 + k * 8; z = teto(x, FRENTE); malha([(x - 4, FRENTE - 1, z + 1), (x + 4, FRENTE - 1, teto(x + 4, FRENTE) + 1), (x + 4, FRENTE - 2, z - 7), (x, FRENTE - 2, z - 13), (x - 4, FRENTE - 2, z - 7)], [(4, 3, 2, 1, 0)], ('az', 'az_e')[k % 2], liso=False)
-        bl(1.3, (x, FRENTE - 2.6, z - 13.6), 'bord', seg=6); cx((2.6, 0.8, 2.6), (x, FRENTE - 2.8, z - 5), 'bord', 0.2, (0, r(45), 0))
+        x = -X + 5 + k * 8; z = teto(x, FRENTE); malha([(x - 4, FRENTE - 1, z + 1), (x + 4, FRENTE - 1, teto(x + 4, FRENTE) + 1), (x + 4, FRENTE - 2, z - 11), (x, FRENTE - 2, z - 20), (x - 4, FRENTE - 2, z - 11)], [(4, 3, 2, 1, 0)], ('az', 'az_e')[k % 2], liso=False)
+        bl(1.6, (x, FRENTE - 2.6, z - 20.6), 'bord', seg=6); cx((3, 0.8, 3), (x, FRENTE - 2.8, z - 8), 'bord', 0.2, (0, r(45), 0))
     cv([(x, FRENTE - 1, teto(x, FRENTE) + 1) for x in range(-170, 171, 5)], [1.3] * 69, 'corda', 6)
     # por dentro: fundo de pano escuro, com uma faixa bordada quase apagada
     xs = list(range(-160, 161, 8)); malha([(x, 92, 0) for x in xs] + [(x, 92, teto(x, 92) - 3) for x in xs], [(i, i + 1, len(xs) + i + 1, len(xs) + i) for i in range(len(xs) - 1)], 'az_f', liso=False)
     malha([(-164, 0, 0.3), (164, 0, 0.3), (164, 92, 0.3), (-164, 92, 0.3)], [(0, 1, 2, 3)], 'chao_d', liso=False)
-    for z, h, mm in ((30, 9, 'az_e'), (30, 1.6, 'bord_e'), (41, 1.6, 'bord_e')):
+    for z, h, mm in ((56, 9, 'az_e'), (56, 1.6, 'bord_e'), (67, 1.6, 'bord_e')):
         cx((316, 0.8, h), (0, 91.4 - (h < 2) * 0.6, z + (0 if h < 2 else 5.4)), mm, 0.2)
     for k in range(20):
-        cx((5, 0.8, 5), (-152 + k * 16, 90.4, 35.6), 'bord_e' if k % 2 else 'ocre', 0.2, (0, r(45), 0))
+        cx((5, 0.8, 5), (-152 + k * 16, 90.4, 61.6), 'bord_e' if k % 2 else 'ocre', 0.2, (0, r(45), 0))
     for s in (-1, 1):      # os lados, de pano, fechados até perto da frente
         n = 16; vl = []
         for j in range(n + 1):
@@ -196,7 +196,7 @@ def tenda_povo():
                 a = j * (n + 1) + i; fcs.append((a + n + 1, a + n + 2, a + 1, a)); mc.append(mats[1] if j in (12, 14) else 'bord' if j == 13 and i % 4 < 2 else mats[0])
         malha(vc, fcs, mc)
         if preso:
-            an(5.4, 1.4, (x1 - 7, y - 1, teto(x1, y) * 0.44), 'corda', (0, 0, 0), (1.3, 0.8, 1)); cv([(x1 - 15, y - 7, 34), (x1 - 16, y - 8, 22)], [1.6, 2.6], 'bord', 6)
+            an(6.4, 1.8, (x1 - 7, y - 1, teto(x1, y) * 0.44), 'corda', (0, 0, 0), (1.3, 0.8, 1)); cv([(x1 - 13, y - 7, 60), (x1 - 14, y - 8, 42)], [1.8, 3.2], 'bord', 6)
     cortina(88, 158, FRENTE + 3, 1, 0.0, ('az', 'az_e'), 0); cortina(-160, -118, FRENTE + 3, 1, 1.0, ('az_c', 'az_e'), 2)
     # tapetes
     cx((196, 74, 1.4), (-20, 20, 0.8), 'tapete', 0.6, (0, 0, r(1.5)), 0.5); cx((186, 64, 0.6), (-20, 20, 1.8), 'tapete_e', 0.4, (0, 0, r(1.5))); cx((176, 54, 0.6), (-20, 20, 2.2), 'tapete', 0.4, (0, 0, r(1.5)))
@@ -206,44 +206,48 @@ def tenda_povo():
         for x in (-119, 79):
             cx((5, 0.9, 0.7), (x, -15 + k * 1.9, 0.8), 'bord', 0.2, (0, 0, r(rnd.uniform(-14, 14))))
     # almofadas, bandeja de chá, lampião aceso, cobertas dobradas
-    for x, y, m1, g, z in ((-88, 40, 'ocre', 12, 9), (-62, 46, 'az_c', -8, 9), (46, 44, 'tapete', 10, 9), (66, 34, 'ocre', -16, 9), (-76, 50, 'bord_e', 4, 21)):
-        cx((26, 18, 12), (x, y, z), m1, 5.4, (r(-8), 0, r(g)), 0.8); bl(1.3, (x, y - 9.4, z + 1), 'bord', seg=6)
-    tb(17, 17, 1.6, (-16, 12, 8), 'latao_d', lados=28); tb(10, 6, 5, (-16, 12, 4.6), 'pau_e', lados=10)
-    tb(6.4, 5.0, 8, (-20, 13, 12.6), 'latao_d', lados=18); bl(5.0, (-20, 13, 16.6), 'latao_d', (1, 1, 0.6), 14); tb(1, 0.6, 3, (-20, 13, 21), 'latao_d', lados=8); cv([(-14.6, 12, 11), (-10, 11, 14), (-8, 11, 19)], [1.4, 1.1, 0.8], 'latao_d', 7); cv([(-25, 13, 17), (-30, 13, 16), (-29, 13, 11), (-25, 13, 10)], [0.9] * 4, 'latao_d', 6)
-    for x, y in ((-8, 6), (-2, 12), (-26, 5)):
-        tb(1.8, 2.4, 4, (x, y, 10.6), 'bord', lados=10)
-    cv([(34, 24, 100), (34, 22, 60)], [0.6, 0.6], 'corda', 4); tb(5, 5, 9, (34, 22, 48), 'luz_l', lados=12); tb(6, 6, 1.8, (34, 22, 43), 'latao_d', lados=12); tb(6, 1.6, 5, (34, 22, 55), 'latao_d', lados=12)
-    for k in range(3):
-        cx((34, 20, 6), (-130 + k, 44, 4 + k * 6.4), ('az', 'bord_e', 'tapete')[k], 2.6, (0, 0, r(2 - k * 3)), 0.6)
+    for x, y, m1, g, z in ((-86, 46, 'ocre', 12, 13), (-50, 54, 'az_c', -8, 13), (44, 50, 'tapete', 10, 13), (72, 34, 'ocre', -16, 13), (-68, 60, 'bord_e', 4, 30)):
+        cx((40, 24, 18), (x, y, z), m1, 7.4, (r(-8), 0, r(g)), 0.8); bl(1.8, (x, y - 12.8, z + 1), 'bord', seg=8)
+        for s in (-1, 1):
+            cv([(x + s * 19, y - 8, z + 5), (x + s * 23, y - 10, z + 1)], [1.6, 0.8], 'bord', 5)
+    with grupo((-14, 6, 2)):      # a mesinha de chá
+        tb(25, 25, 2.2, (0, 0, 13), 'latao_d', lados=32); an(24.4, 1.0, (0, 0, 14.2), 'latao_d'); tb(14, 9, 9, (0, 0, 7), 'pau_e', lados=8)
+        tb(9.4, 7.4, 12, (-5, 1, 20), 'latao_d', lados=20); bl(7.4, (-5, 1, 26), 'latao_d', (1, 1, 0.7), 16); tb(1.6, 0.8, 6, (-5, 1, 32), 'latao_d', lados=8); bl(1.6, (-5, 1, 35.6), 'latao_d', seg=8)
+        cv([(3, 0, 18), (10, -1, 22), (13, -1, 29)], [2.2, 1.7, 1.1], 'latao_d', 8); cv([(-13, 1, 27), (-21, 1, 26), (-20, 1, 18), (-13, 1, 16)], [1.3] * 4, 'latao_d', 7)
+        for x, y in ((9, -11), (17, -2), (-15, -13)):
+            tb(2.6, 3.6, 6, (x, y, 17.4), 'bord', lados=12); tb(3, 3, 0.4, (x, y, 20.2), 'tapete_e', lados=12)
+    cv([(36, 26, 172), (36, 24, 96)], [0.8, 0.8], 'corda', 4); tb(7.4, 7.4, 13, (36, 22, 78), 'luz_l', lados=14); tb(9, 9, 2.4, (36, 22, 70.4), 'latao_d', lados=14); tb(9, 2.4, 8, (36, 22, 88), 'latao_d', lados=14)
+    for k in range(4):
+        a = r(45 + k * 90); cv([(36 + 7.8 * math.cos(a), 22 + 7.8 * math.sin(a), 71), (36 + 7.8 * math.cos(a), 22 + 7.8 * math.sin(a), 85)], [0.7, 0.7], 'latao_d', 5)
+    for k in range(4):
+        cx((46, 28, 9), (-128 + k, 50, 6 + k * 9.4), ('az', 'bord_e', 'tapete', 'ocre')[k], 3.6, (0, 0, r(2 - k * 3)), 0.6)
     # paus da frente, mastros que passam do pano, com capuz de couro e tiras azuis ao vento
     for x in (-166, -84, 0, 84, 166):
-        cv([(x * 1.01, FRENTE - 2, 0), (x, FRENTE - 1, 40), (x, FRENTE, teto(x, FRENTE) + 7)], [2.4, 2.1, 1.9], 'pau_m', 8)
+        cv([(x * 1.01, FRENTE - 2, 0), (x, FRENTE - 1, 70), (x, FRENTE, teto(x, FRENTE) + 7)], [3.4, 3.0, 2.7], 'pau_m', 9)
         for q in range(3):
-            an(2.8, 0.8, (x, FRENTE - 0.4, teto(x, FRENTE) - 1 + q * 1.7), 'corda')
+            an(3.9, 1.0, (x, FRENTE - 0.4, teto(x, FRENTE) - 1 + q * 1.7), 'corda')
     ym = FRENTE + 0.40 * (TRAS - FRENTE)
     for k, (x, z) in enumerate(MASTROS):
-        cv([(x, ym, 0), (x, ym, z + 16)], [2.8, 2.2], 'pau_m', 9); tb(8, 3, 8, (x, ym, z + 1), 'couro', lados=14)
+        cv([(x, ym, 0), (x, ym, z + 16)], [3.8, 3.0], 'pau_m', 10); tb(10, 4, 10, (x, ym, z + 1), 'couro', lados=14)
         for q in range(3):
-            an(3.4, 0.9, (x, ym, z + 4 + q * 1.9), 'corda')
-        for q, (c, mm) in enumerate(((34, 'az_c'), (26, 'az'))):
+            an(4.4, 1.1, (x, ym, z + 5 + q * 2.2), 'corda')
+        for q, (c, mm) in enumerate(((42, 'az_c'), (32, 'az'))):
             vv = []
             for i in range(11):
-                t = i / 10; vv += [(x + 2 + c * t, ym - 1 - 3 * math.sin(t * 5 + k + q), z + 15 - q * 5 + 2.4 * math.sin(t * 6 + k * 2 + q) - 6 * t * t + d * (1 - 0.6 * t)) for d in (-2.6, 2.6)]
+                t = i / 10; vv += [(x + 2 + c * t, ym - 1 - 3 * math.sin(t * 5 + k + q), z + 15 - q * 5 + 2.4 * math.sin(t * 6 + k * 2 + q) - 6 * t * t + d * (1 - 0.6 * t)) for d in (-3.6, 3.6)]
             malha(vv, [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(10)], mm)
     # cordas e estacas
     for x0, y0, x1, y1 in ((-166, FRENTE, -196, -34), (166, FRENTE, 196, -34), (-84, FRENTE, -94, -56), (84, FRENTE, 98, -54), (-168, 60, -200, 56), (168, 60, 200, 56), (-166, 120, -196, 132), (166, 120, 196, 132)):
-        a = (x0, y0, teto(x0, y0) + 1); cv([a, ((x0 + x1) / 2, (y0 + y1) / 2, a[2] / 2 - 2), (x1, y1, 1)], [0.75] * 3, 'corda', 5); cx((2.8, 2.8, 10), (x1, y1, 3), 'pau_e', 0.5, (r(14), r(12 if x1 > 0 else -12), 0)); an(2.2, 0.7, (x1, y1, 4), 'corda')
+        a = (x0, y0, teto(x0, y0) + 1); cv([a, ((x0 + x1) / 2, (y0 + y1) / 2, a[2] / 2 - 2), (x1, y1, 1)], [1.05] * 3, 'corda', 6); cx((4, 4, 13), (x1, y1, 3), 'pau_e', 0.5, (r(14), r(12 if x1 > 0 else -12), 0)); an(3.2, 1.0, (x1, y1, 5), 'corda')
     # do lado de fora, o que já está pronto para ir: rolos de pano, paus amarrados, odres
-    for k, (y, z, mm) in enumerate(((-24, 7, 'az_c'), (-10, 7, 'az_e'), (-17, 18, 'bord_e'))):
-        tb(7, 7, 50, (132, y, z), mm, (0, r(90), 0), 16)
-        for x in (118, 146):
-            an(7.2, 1.0, (x, y, z), 'corda', (0, r(90), 0))
-        for q in (5, 3, 1.4):
-            an(q, 0.6, (106.6, y, z), 'az_f', (0, r(90), 0))
-    for k, (x, y, q) in enumerate(((-140, -22, 9), (-124, -26, 7.4))):
-        bl(q, (x, y, q * 0.95), 'couro', (1, 0.8, 1.15), 16); tb(q * 0.42, q * 0.3, q * 0.7, (x, y, q * 2.2), 'couro', lados=10); an(q * 0.36, 0.8, (x, y, q * 2.15), 'corda')
-    for x, y, q in ((-52, -22, 0), (-45, -20, 8)):      # as sandálias na entrada
-        cx((4, 9, 1.6), (x, y, 1), 'couro', 1.4, (0, 0, r(q)))
+    for k, (y, z, mm) in enumerate(((-32, 10, 'az_c'), (-12, 10, 'az_e'), (-22, 26, 'bord_e'))):
+        tb(10, 10, 62, (128, y, z), mm, (0, r(90), 0), 18)
+        for x in (110, 146):
+            an(10.3, 1.4, (x, y, z), 'corda', (0, r(90), 0))
+    for k, (x, y, q) in enumerate(((-142, -24, 12), (-120, -30, 10))):
+        bl(q, (x, y, q * 0.95), 'couro', (1, 0.8, 1.2), 18); tb(q * 0.42, q * 0.3, q * 0.7, (x, y, q * 2.25), 'couro', lados=12); an(q * 0.36, 1.1, (x, y, q * 2.2), 'corda')
+    for x, y, q in ((-60, -24, 0), (-51, -21, 9)):      # as sandálias na entrada
+        cx((5.6, 12, 2), (x, y, 1), 'couro', 1.8, (0, 0, r(q)))
     for x, y, rx, ry, h, s in ((-172, 20, 26, 60, 10, 1), (174, 30, 24, 64, 11, 2)):
         monte(x, y, rx, ry, h, 'areia', s)
     for k in range(9):
