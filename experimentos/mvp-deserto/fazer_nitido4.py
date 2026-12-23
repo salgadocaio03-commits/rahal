@@ -119,18 +119,20 @@ def muro_branco():
         cx((w, 0.8, rnd.uniform(16, 34)), (x, -29.3, 122), 'marmore_sombra', 0.4)
     # as torrinhas: uma metade de cada lance; juntas, uma por cima da outra
     for s in (-1, 1):
-        x = s * 226; rt = random.Random(5)
-        tb(43, 39, 236, (x, -4, 118), 'marmore_m', lados=30)
-        fiadas(x, -4, 14, 192, lambda z: 44.4 - 0.017 * z, rt, 14.8, 24, BRANCO, 0, 5, 0.3); fiadas(x, -4, 206, 236, lambda z: 41.6, rt, 10, 20, BRANCO, 0, 5, 0.3)
-        an(45, 5, (x, -4, 6), 'marmore_sombra', esc=(1, 1, 1.6)); an(42.6, 4, (x, -4, 199), 'azulejo', esc=(1, 1, 1.6))
-        for z in (191, 207):
-            an(43, 2, (x, -4, z), 'ouro')
-        for k in range(9):
-            a = -math.pi * (k + 0.5) / 9; bl(2.4, (x + math.cos(a) * 46.6, -4 + math.sin(a) * 46.6, 199), 'marmore', seg=8)
-        for z in (62, 132):
-            arco(17, 34, 6, (x, -47, z), 'marmore_sombra'); arco(11, 29, 5, (x, -49, z + 2), 'janela')
-            cx((1.4, 2, 26), (x, -52, z + 15), 'ouro', 0.3); cx((11, 2, 1.4), (x, -52, z + 14), 'ouro', 0.3); cx((22, 7, 3.4), (x, -48, z - 1), 'marmore', 0.8)
-        cupula(x, -4, 236, 38, 0.8)
+        x = 0; rt = random.Random(5)
+        with grupo((s * 235, 0, 0), (0, 0, 0)):   # 235: o passo do muro no jogo é 470, e a torre de um cai em cima da do vizinho
+            RAIZ[0].scale = (0.86, 0.86, 1)
+            tb(43, 39, 236, (x, -4, 118), 'marmore_m', lados=30)
+            fiadas(x, -4, 14, 192, lambda z: 44.4 - 0.017 * z, rt, 14.8, 24, BRANCO, 0, 5, 0.3); fiadas(x, -4, 206, 236, lambda z: 41.6, rt, 10, 20, BRANCO, 0, 5, 0.3)
+            an(45, 5, (x, -4, 6), 'marmore_sombra', esc=(1, 1, 1.6)); an(42.6, 4, (x, -4, 199), 'azulejo', esc=(1, 1, 1.6))
+            for z in (191, 207):
+                an(43, 2, (x, -4, z), 'ouro')
+            for k in range(9):
+                a = -math.pi * (k + 0.5) / 9; bl(2.4, (x + math.cos(a) * 46.6, -4 + math.sin(a) * 46.6, 199), 'marmore', seg=8)
+            for z in (62, 132):
+                arco(17, 34, 6, (x, -47, z), 'marmore_sombra'); arco(11, 29, 5, (x, -49, z + 2), 'janela')
+                cx((1.4, 2, 26), (x, -52, z + 15), 'ouro', 0.3); cx((11, 2, 1.4), (x, -52, z + 14), 'ouro', 0.3); cx((22, 7, 3.4), (x, -48, z - 1), 'marmore', 0.8)
+            cupula(x, -4, 236, 38, 0.8)
 
 
 @peca('portao_arca')
