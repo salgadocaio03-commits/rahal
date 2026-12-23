@@ -23,7 +23,7 @@ fs.COR.update({'to': '#43384a', 'to_e': '#30283a', 'to_f': '#1f1a28', 'to_c': '#
                'gr': '#8a7a70', 'gr_e': '#6a5c58', 'gr_c': '#a89888', 'gr_f': '#4a4044', 'sa': '#ece6dc', 'sa_c': '#fffaf0', 'sa_e': '#cfc8cc', 'sa_f': '#a8a2b4', 'sa_s': '#807a94', 'conc': '#8e8a84', 'conc_e': '#6c6868', 'conc_c': '#aeaaa0',
                'ag': '#4a90a4', 'ag_c': '#a4dce0', 'ag_e': '#2c6078', 'limo': '#6a8250', 'lou': '#2e4240', 'lou_e': '#243432', 'giz': '#dfe4d8', 'giz_e': '#8ea09a', 'cb': '#6c7e94', 'cb_e': '#4e5e76', 'cb_c': '#93a4b4', 'mr': '#6e4a7e', 'mr_e': '#4e345e', 'mr_c': '#93689e',
                'len': '#e2dac8', 'len_e': '#bcb2a4', 'hv': '#5c9048', 'hv_e': '#3e6a3a', 'hv_c': '#8cbc5c', 'tom': '#cc4632', 'tom_c': '#ec7c50', 'ter': '#4e3830', 'ter_c': '#6a4c3c', 'dial': '#f4dc94', 'mad': '#7e5434', 'mad_e': '#583a2a', 'mad_c': '#a4703e'})
-fs.MANCHAS.update({'to_m': (0.03, [(0.0, 'to_e'), (0.36, 'to'), (0.74, 'to_c')]), 'gr_m': (0.04, [(0.0, 'gr_e'), (0.38, 'gr'), (0.7, 'gr_c')]), 'conc_m': (0.04, [(0.0, 'conc_e'), (0.34, 'conc'), (0.72, 'conc_c')]),
+fs.MANCHAS.update({'sa_m': (0.022, [(0.0, 'sa_e'), (0.33, 'sa'), (0.55, 'sa_c')]), 'to_m': (0.03, [(0.0, 'to_e'), (0.36, 'to'), (0.74, 'to_c')]), 'gr_m': (0.04, [(0.0, 'gr_e'), (0.38, 'gr'), (0.7, 'gr_c')]), 'conc_m': (0.04, [(0.0, 'conc_e'), (0.34, 'conc'), (0.72, 'conc_c')]),
                    'cob_m': (0.05, [(0.0, 'cob_v'), (0.34, 'cob'), (0.76, 'cob_c')]), 'mad_m': (0.05, [(0.0, 'mad_e'), (0.34, 'mad'), (0.76, 'mad_c')])})
 fs.refaz_paleta()
 no = lambda x, y, z=0.0, e=0.02: noise.noise(Vector((x * e, y * e, z)))
@@ -362,15 +362,11 @@ def serra(picos, W, Dp, sem, base=150):
             dx, dy = (x - px) / q, (y - py) / (q * 0.62); a = math.atan2(dy, dx); dist = math.hypot(dx, dy) * (1 + 0.13 * math.sin(a * 5 + px) + 0.08 * math.sin(a * 9 + py)); h = max(h, g * max(0, 1 - dist) ** 1.18)
         beira = min(1, max(0, (1 - max(abs(x) / W, abs(y) / Dp)) * 9)); c = 1 - abs(no(x, y * 1.4, sem, 0.013)) * 2; h = h * (0.86 + 0.2 * c) + 9 * no(x, y, sem + 4, 0.035) * min(1, h / 40)
         h += 5 * no(x, y, sem + 5, 0.08) * min(1, h / 60); return max(0, h) * beira
-    def cel(x, y):
-        z = alt(x, y)
-        if z < 2:
-            return None
-        gx = (alt(x + 6, y) - alt(x - 6, y)) / 12; t = no(x, z * 0.55, sem + 7, 0.022) + 0.35 * no(x, z, sem + 8, 0.07)
-        if gx < -1.1 and t > -0.2:      # a encosta que olha para o leste fica na sombra fria
-            return ('sa_f' if t > 0.18 else 'sa_e'), 0
-        return ('sa_e' if t > 0.22 else 'sa' if t > -0.12 else 'sa_c'), 0
-    casca(lambda x, y, k: (x, y, alt(x, y) + k), -W, W, -Dp, Dp, 2.8, 1.5, cel)
+    casca(lambda x, y, k: (x, y, alt(x, y)), -W, W, -Dp, Dp, 2.8, 1.5, lambda x, y: ('sa_m', 0) if alt(x, y) > 5 else None)
+    for k in range(int(W / 11)):      # o sal soprado que encosta no pé: esconde o corte e se perde no chão
+        x = -W + 14 + k * 22 - 0.0; y = next((v for v in range(-int(Dp), 0, 3) if alt(x, v) > 5), None)
+        if y is not None:
+            monte(x, y + 14, 34, 24, 15 + 9 * cel_(k, 3), ('sa_m', 'sa_c', 'sa_m')[k % 3], k + 2)
     rnd = random.Random(sem)
     for k in range(70):
         x, y = rnd.uniform(-W, W) * 0.9, -Dp * rnd.uniform(0.35, 0.95); z = alt(x, y)
@@ -706,7 +702,7 @@ def torre(z0, z1):
             if cel_(a, int(z)) > 0.3:
                 c = (math.sin(r(a)) * (q + 1), -math.cos(r(a)) * (q + 1), z + 30); bl(4.4, c, 'jan', (0.8, 0.8, 1.1), 10); tb(5, 1, 4, (c[0], c[1], c[2] + 6), 'to_c', lados=10)
     # canos que sobem: a água entra por baixo e o sal sai por cima
-    for a, za, zb, q, m in ((-36, 0, 985, 9, 'cob_m'), (-31, 0, 640, 6, 'to_c'), (57, 300, 900, 10, 'cob_m'), (8, 640, 1330, 6, 'cob_m'), (-60, 985, 1560, 5, 'to_c')):
+    for a, za, zb, q, m in ((-36, 0, 985, 9, 'cob_m'), (-31, 0, 640, 6, 'to_c'), (57, 0, 900, 10, 'cob_m'), (8, 640, 1330, 6, 'cob_m'), (-60, 985, 1560, 5, 'to_c')):
         pts = [pt(a + 2 * math.sin(z / 170), z, q + 9) for z in range(int(max(za, z0 - 60)), int(min(zb, z1 + 60)) + 1, 20)]
         if len(pts) > 2:
             cv(pts, [q] * len(pts), m, 14)
