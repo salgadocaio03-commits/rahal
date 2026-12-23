@@ -10,6 +10,7 @@ if [ "$1" = mvp ]; then LIMITE=1500; export LIMITE; um "mvp teste_mvp.py"; exit;
 { if [ $# -gt 0 ]; then printf '%s\n' "$@"; else
 echo "dias teste_dias.py 8000"; echo "sal teste_sal.py"; echo "estradas teste_estradas.py"; echo "analise teste_analise.py"
 for x in nitido dinheiro bichos imersao cinzas arca conversas destino; do echo "$x teste_$x.py 8000"; done
+for x in lugares mato folha serra cidade save; do echo "verde_$x teste_verde.py 8000 $x"; done
 for x in lugares gente ruinas; do echo "mundo_$x teste_mundo.py 8000 $x"; done
 for x in estradas gente canions bandos encarar esconde viagem abrigo riquezas feras save; do echo "mapa_$x teste_mapa.py 8000 $x"; done
 for x in arquivos rua luta heroi memoria; do echo "gente_$x teste_gente.py 8000 $x"; done; fi; } | xargs -d '\n' -P3 -I{} bash -c 'um "{}"'

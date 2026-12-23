@@ -16,6 +16,8 @@ export const LUGARES_NOVOS = {
   engolida: { x: 9500, y: 49500, nome: 'Cidade engolida' }, lago: { x: 5500, y: 44500, nome: 'Lago fundo' }, trepadeira: { x: 12500, y: 55500, nome: 'Trepadeira' },
   perdida: { x: 62500, y: 60500, nome: 'Caravana perdida' }, abandonado: { x: 80500, y: 57000, nome: 'Posto abandonado' }, osso: { x: 91500, y: 63000, nome: 'Osso do Mundo' },
 };
+// v62: a serraria da Dona Serra, na beira norte do Verde, e a pedra de troca, no caminho da estrada para a Trepadeira
+export const SERRARIA = { x: 11800, y: 42600 }, TROCA = { x: 14150, y: 55250 };
 export const LAGO = { x: 5500, y: 44500, rx: 900, ry: 480 };
 // para que serve cada estrada: patrulha (vigiada), bandos, bichos, calma (mais longa) e sol (sem sombra nenhuma)
 const RETAS = [
@@ -65,9 +67,11 @@ const CX = {
   maquina_parada: [[-116, -50, 240, 110]], barco: [[-128, -46, 256, 74]], cais: [[-150, -44, 18, 90], [-56, -44, 20, 90], [38, -44, 20, 90], [130, -44, 20, 90]],
   arca_naves: [[-770, -560, 1540, 585]], fonte: [[-168, -66, 336, 140], [-110, -96, 220, 200]], jardim: [[-124, -34, 248, 58]], estatua: [[-56, -34, 112, 54]], banco_branco: [[-78, -30, 156, 36]], barraco1: [[-122, -70, 244, 122]], barraco2: [[-132, -60, 264, 126]], barraco3: [[-126, -56, 252, 122]], carro_agua: [[-130, -50, 260, 90]], palmeira_vaso: [[-36, -26, 72, 34]], casa_azul: [[-88, -56, 176, 96]], casa_branca: [[-126, -66, 236, 104]],
   muro_branco: [[-272, -44, 544, 84]], portao_arca: [[-262, -58, 524, 112]], muro_forte: [[-242, -44, 484, 100]], muro_rombo: [[-242, -44, 484, 100]], fornalha: [[-104, -70, 208, 110]], pilha_trilhos: [[-130, -40, 260, 66]], pilha_ferro: [[-66, -36, 132, 56]], bigorna: [[-40, -24, 80, 40]], beliche: [[-72, -110, 144, 116]], cadeira_ferro: [[-90, -60, 180, 70]], vagoneta: [[-72, -34, 144, 62]], canteiro: [[-84, -30, 168, 50]], portao_forte: [[-222, -48, 444, 96]],
-  predio_engolido: [[-134, -78, 268, 154]], carroca: [[-84, -34, 172, 66]], costela: [], ninho: [[-150, 30, 300, 74], [-158, -70, 50, 150], [108, -70, 50, 150]],
+  predio_engolido: [[-134, -78, 268, 154]], predio_farmacia: [[-134, -78, 268, 154]], predio_hotel: [[-134, -78, 268, 154]], predio_bomba: [[-134, -78, 268, 154]],
+  arvore_mae: [[-150, -80, 300, 130], [-215, -40, 430, 66]], pilha_toras: [[-160, -46, 320, 70]], mesa_serra: [[-180, -50, 360, 88]], pedra_troca: [[-84, -34, 168, 56]],
+  carroca: [[-84, -34, 172, 66]], costela: [], ninho: [[-150, 30, 300, 74], [-158, -70, 50, 150], [108, -70, 50, 150]],
 };
-const SEM_BARRAR = ['capim_alto', 'moita'];
+const SEM_BARRAR = ['capim_alto', 'moita', 'mato_alto', 'poca', 'laco', 'escada_corda'];
 
 // v60: a casa de barro vira casa da Arca: a cúpula e os panos ficam azuis, as paredes de barro ficam caiadas (o resto não muda)
 const mistura = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), AZUIS = [[22, 38, 62], [56, 100, 140], [120, 176, 190]], CAL = [[92, 84, 88], [214, 206, 190], [252, 248, 238]];
@@ -89,6 +93,27 @@ export function tingePecas(cen, IMG) {
     const im = IMG[de], q = cen.pecas[de]; if (!im || !q || IMG[n]) continue;
     const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); if (typeof f === 'string') g.filter = f; g.drawImage(im, 0, 0); if (typeof f !== 'string') f(g, c.width, c.height);
     IMG[n] = c; cen.pecas[n] = { ...q };
+  }
+}
+// v62: peças do Verde que ainda esperam o desenho. Enquanto o arquivo de cada uma não existe em arte/ (e em cenario.json), uma peça que
+// já existe fica no lugar dela: [tamanho, pé, raio, [de onde, dx, dy, escala]..., filtro]. Quando o desenho chega, ele entra sozinho.
+const PREDIO = [[480, 540], [240, 440], 0, [['predio_engolido', 0, 0, 1]]];
+export const ESPERA = {
+  predio_farmacia: PREDIO, predio_hotel: PREDIO, predio_bomba: [[520, 540], [260, 440], 0, [['predio_engolido', 0, 0, 1]]],
+  arvore_mae: [[1200, 1330], [600, 1180], 0, [['arvore', 0, 0, 3]]], escada_corda: [[130, 500], [65, 470], 0, [['escada', 0, 0, 1]]],
+  pedra_troca: [[260, 170], [130, 126], 0, [['banco_branco', 0, 0, 1]], 'sepia(.5) hue-rotate(40deg) brightness(.72)'], laco: [[200, 250], [100, 218], 0, [['arvore_queimada', 0, 0, 0.6]]],
+  pilha_toras: [[400, 250], [200, 190], 0, [['pilha_trilhos', 0, 0, 1]], 'sepia(.7) saturate(1.3)'], toco: [[170, 120], [85, 92], 28, [['pedra_pequena', 0, 0, 1]], 'sepia(.8) brightness(.8)'],
+  mesa_serra: [[460, 320], [230, 250], 0, [['bancada', 0, 20, 1.6]]], mato_alto: [[420, 250], [210, 214], 0, [['capim_alto', -110, -40, 1.3], ['capim_alto', 0, -46, 1.5], ['capim_alto', 110, -40, 1.3], ['capim_alto', -60, -6, 1.4], ['capim_alto', 64, -4, 1.4]]],
+  poca: [[420, 210], [210, 120], 0, [['tanque', 0, 40, 0.8]], 'hue-rotate(-75deg) saturate(.8) brightness(.6)'], rede: [[290, 190], [145, 160], 0, [['esteira_sal', 0, 0, 1]]], quadro_chaves: [[230, 150], [115, 118], 0, [['prateleira', 0, 0, 1]]],
+  estante_frascos: [[290, 270], [145, 232], 0, [['estante_util', 0, 0, 1.15]]], bomba_roda: [[420, 400], [210, 330], 0, [['maquina_parada', 0, 0, 0.85]]],
+};
+export const esperando = [];   // as que estão com peça emprestada agora (o teste mostra a lista)
+export function emprestaPecas(cen, IMG) {
+  for (const [n, [tam, pe, raio, de, filtro]] of Object.entries(ESPERA)) {
+    if (cen.pecas[n]) continue;
+    const c = document.createElement('canvas'); [c.width, c.height] = tam; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; if (filtro) g.filter = filtro;
+    for (const [q, dx, dy, k] of de) { const o = cen.pecas[q], im = IMG[q]; if (o && im) g.drawImage(im, Math.round(pe[0] + dx - o.pe[0] * k), Math.round(pe[1] + dy - o.pe[1] * k), Math.round(im.width * k), Math.round(im.height * k)); }
+    IMG[n] = c; cen.pecas[n] = { tam, pe, raio }; esperando.push(n);
   }
 }
 const CHAO = { sal: [[238, 234, 224], [178, 168, 160]] };
@@ -236,6 +261,38 @@ export function montaTerras({ cen, IMG, MONTES, veios, MINERIO, W0, H0, noBranco
   for (const [nome, dx, dy, ex] of [['barraco1', -590, 60], ['barraco2', 420, -200], ['barraco3', -340, -230], ['barraco1', 90, -400], ['barraco2', -640, -330], ['barraco3', 640, 130], ['barraco3', 540, -480], ['barraco2', -260, -560], ['varal', -420, 330, { caixas: [[-76, -6, 12, 12], [64, -6, 12, 12]] }], ['caixote', 480, 60], ['barril', -430, 130], ['lampiao', -260, 250, { luz: true }], ['lampiao', 430, 330, { luz: true }], ['carro_agua', 170, 480, { alcance: 190, oculto: true, vai: true }]]) p(nome, N.debaixo.x + dx, N.debaixo.y + dy, ex || {});
   for (const [nome, dx, dy, ex] of [['tenda', 60, 210], ['caixote', 180, 280], ['lampiao', -70, 270, { luz: true }]]) p(nome, N.porto.x + dx, N.porto.y + dy, ex || {});
   p('lampiao', N.almirante.x + 230, N.almirante.y + 130, { luz: true });
+
+  // ---------- v62: O Verde ganha gente (no fim, como sempre: nada do que já existia muda de sorteio) ----------
+  { const mato = ['arvore', 'arvore2', 'moita', 'capim_alto', 'coluna_hera', 'predio_engolido'];
+    const limpa = (x, y, r, ry = r * 0.8, some = mato) => { const fora = []; for (let i = l.length - 1; i >= 0; i--) { const c = l[i]; if (some.includes(c.nome) && ((c.x - x) / r) ** 2 + ((c.y - y) / ry) ** 2 < 1) fora.push(...l.splice(i, 1)); } return fora; };
+    // a cidade engolida: três dos prédios ganham porta
+    for (const [dx, dy, nome, casa, px] of [[-560, -260, 'predio_farmacia', 'farmacia', 0], [-20, -340, 'predio_hotel', 'hotel', 0], [520, -240, 'predio_bomba', 'bomba', -30]]) {
+      const x = N.engolida.x + dx, y = N.engolida.y + dy, c = l.find(c => c.nome === 'predio_engolido' && c.x === x && c.y === y), q = cen.pecas[nome];
+      if (c) Object.assign(c, { nome, img: tinge(nome, x, y), ox: q.pe[0], oy: q.pe[1], caixas: CX[nome] });
+      l.push({ tipo: 'ponto', x: x + px, y: y + 106, usa: 'entrar', casa, alcance: 110 });
+    }
+    // a Trepadeira: a árvore-mãe toma o lugar das colunas; a escada só aparece para quem é querido (verde.js)
+    limpa(N.trepadeira.x, N.trepadeira.y, 470, 300, [...mato, 'ruina_escada']);
+    p('arvore_mae', N.trepadeira.x, N.trepadeira.y - 40, { vao: 720 }); p('escada_corda', N.trepadeira.x - 215, N.trepadeira.y + 95, { usa: 'entrar', casa: 'copa', alcance: 125, oculto: true });
+    limpa(TROCA.x, TROCA.y, 230, 170); p('pedra_troca', TROCA.x, TROCA.y, { usa: 'trocaV', alcance: 130 });
+    for (const [dx, dy] of [[-170, 40], [180, 20], [-120, -90], [130, -100]]) p('moita', TROCA.x + dx, TROCA.y + dy);
+    // a serraria: a clareira aberta a machado, com os tocos onde havia árvore
+    limpa(SERRARIA.x, SERRARIA.y + 60, 640, 520);
+    for (const c of limpa(SERRARIA.x, SERRARIA.y + 60, 1250, 980)) if (c.nome.startsWith('arvore')) p('toco', c.x, c.y);
+    for (const [nome, dx, dy, ex] of [['mesa_serra', 40, 20], ['pilha_toras', -430, -150], ['pilha_toras', -470, -20], ['pilha_toras', 480, -90], ['pilha_toras', 470, 330], ['tenda', -230, -330], ['tenda', 170, -380], ['carroca', -420, 330], ['caixote', 330, -250], ['barril', 270, -230], ['lampiao', -190, 110, { luz: true }], ['lampiao', 290, 130, { luz: true }],
+      ['toco', -90, 260], ['toco', 170, 300], ['toco', -260, 200], ['toco', 60, 480], ['toco', -330, 520]]) p(nome, SERRARIA.x + dx, SERRARIA.y + dy, ex || {});
+    // os laços da serra, no caminho dos bichos
+    for (const [x, y] of [[SERRARIA.x - 1500, SERRARIA.y + 900], [SERRARIA.x + 1450, SERRARIA.y + 1300], [SERRARIA.x - 200, SERRARIA.y + 2300], [10900, 53300], [14500, 57600]]) { limpa(x, y, 170); p('laco', x, y); }
+    // o Seu Remanso na beira do lago, e os pontos de onde dá para lançar
+    limpa(LAGO.x + 420, LAGO.y + LAGO.ry + 110, 330, 170);
+    for (const [nome, dx, dy, ex] of [['tenda', 560, 60], ['caixote', 440, 130], ['barco', 90, 130], ['lampiao', 250, 150, { luz: true }]]) p(nome, LAGO.x + dx, LAGO.y + LAGO.ry + dy, ex || {});
+    for (const a of [0.45, 0.95, 1.31, 1.83, 2.35, 2.9]) l.push({ tipo: 'ponto', x: Math.round(LAGO.x + Math.cos(a) * (LAGO.rx + 20)), y: Math.round(LAGO.y + Math.sin(a) * (LAGO.ry + 20)), usa: 'pesca', alcance: 105 });
+    // a água parada e o mato alto, que esconde
+    const poca = { usa: 'pocaV', alcance: 150, chao: true };
+    for (const [dx, dy] of [[250, 60], [-430, 0], [760, 20]]) p('poca', N.engolida.x + dx, N.engolida.y + dy, { ...poca });
+    for (const [dx, dy] of [[-740, 120], [20, 200], [560, 130], [860, -200]]) p('mato_alto', N.engolida.x + dx, N.engolida.y + dy);
+    for (const [x, y] of [[N.trepadeira.x - 620, N.trepadeira.y + 260], [N.trepadeira.x + 640, N.trepadeira.y + 180], [SERRARIA.x - 760, SERRARIA.y + 560], [SERRARIA.x + 800, SERRARIA.y + 420]]) p('mato_alto', x, y);
+    solta(verde, [['mato_alto', 9, 300], ['poca', 1.4, 420, poca]], 110); }
 
   // ---------- as quadras: o jogo só enxerga o que está em volta ----------
   const fim = fechadas.slice();

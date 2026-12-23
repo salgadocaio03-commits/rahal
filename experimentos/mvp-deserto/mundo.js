@@ -4,7 +4,7 @@
 // O mapa foi desenhado menor e depois esticado: cada lugar (com tudo o que tem em volta) fica igual por dentro, mas a
 // distância entre os lugares dobra. As posições escritas aqui são da planta antiga; estica() leva para o mapa de verdade.
 import { REGIOES } from './regioes.js?v=61';
-import { LUGARES_NOVOS, ESTRADAS_NOVAS, COMBOIO, LAGO, montaTerras, tingePecas, pertoDaEstrada } from './terras.js?v=61';
+import { LUGARES_NOVOS, ESTRADAS_NOVAS, COMBOIO, LAGO, montaTerras, tingePecas, emprestaPecas, pertoDaEstrada } from './terras.js?v=61';
 export const K = 2;
 // v56: o mapa ficou seis vezes maior. O de antes (VW0 × VH0) é o canto noroeste, no mesmo lugar; o resto é terra nova
 export const VW0 = 20000 * K, VH0 = 14000 * K;
@@ -128,6 +128,11 @@ export const CASAS = [
   { id: 'cura', nome: 'a casa de cura', sala: [33600, 77080, 820, 440], porta: { x: LUGARES_NOVOS.arca.x + 1020, y: LUGARES_NOVOS.arca.y - 350 }, branca: true },
   { id: 'banhos', nome: 'a casa de banhos', sala: [38700, 73800, 780, 460], porta: { x: LUGARES_NOVOS.arca.x + 1090, y: LUGARES_NOVOS.arca.y - 1080 }, branca: true },
   { id: 'quartel', nome: 'o quartel', sala: [31000, 74400, 1240, 640], porta: { x: LUGARES_NOVOS.forte.x, y: LUGARES_NOVOS.forte.y - 1400 } },   // v59: por dentro do Forte
+  // v62: a Cidade engolida por dentro, e a copa da Trepadeira (a escada de corda leva até ela)
+  { id: 'farmacia', nome: 'a farmácia', sala: [35700, 77080, 820, 440], porta: { x: LUGARES_NOVOS.engolida.x - 560, y: LUGARES_NOVOS.engolida.y - 154 }, mata: true },
+  { id: 'hotel', nome: 'o Grande Hotel', sala: [37500, 77120, 900, 400], porta: { x: LUGARES_NOVOS.engolida.x - 20, y: LUGARES_NOVOS.engolida.y - 234 }, mata: true },
+  { id: 'bomba', nome: 'a casa da bomba', sala: [35900, 72450, 780, 480], porta: { x: LUGARES_NOVOS.engolida.x + 490, y: LUGARES_NOVOS.engolida.y - 134 }, rocha: true },
+  { id: 'copa', nome: 'a copa da árvore', sala: [35950, 70850, 840, 440], porta: { x: LUGARES_NOVOS.trepadeira.x - 215, y: LUGARES_NOVOS.trepadeira.y + 100 }, mata: true },
 ];
 const SALAS_E_CASAS = [...SALAS, ...CASAS.map(c => c.sala)];
 export const casaEm = (x, y) => CASAS.find(({ sala: [a, b, w, h] }) => x >= a - 40 && x <= a + w + 40 && y >= b - 60 && y <= b + h + 60) || null;
@@ -428,6 +433,7 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   pecasNovas(cen, IMG);
   preparaPecas(cen, IMG);
   pecasDoSal(cen, IMG);
+  emprestaPecas(cen, IMG);   // v62: o que ainda não tem desenho usa uma peça parecida
   const coisas = [];
   function poe(nome, x, y, extra = {}) {
     const p = cen.pecas[nome];
@@ -639,6 +645,22 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
       for (const [dx, dy] of [[930, 140], [1130, 140], [930, 400], [1130, 400]]) poe('beliche', x + dx, y + dy);
       poe('mesa_bar', x + 300, y + 440); velaNaMesa(coisas, x + 302, y + 440); poe('barril', x + 40, y + h - 30); poe('caixote', x + 90, y + h - 12);
       luzDeParede(coisas, x + 34, y); luzDeParede(coisas, x + 540, y); luzDeParede(coisas, x + w - 34, y);
+      continue;
+    }
+    if (C.mata) {   // v62: a farmácia, o hotel e a copa
+      const ponto = (usa, dx, dy, alcance = 110) => coisas.push({ tipo: 'ponto', x: x + dx, y: y + dy, usa, alcance });
+      if (C.id === 'farmacia') {
+        poe('estante_frascos', x + 210, y + 8, { caixas: [[-130, -20, 260, 26]], usa: 'frascosV', alcance: 130 }); poe('estante_frascos', x + w - 190, y + 8, { caixas: [[-130, -20, 260, 26]] });
+        ponto('paredeV', w / 2, 20, 100); poe('balcao', mx + 60, y + 230, { caixas: [[-210, -40, 420, 44]], usa: 'cartasV', alcance: 150 }); velaNaMesa(coisas, mx + 200, y + 230, 72, 320);
+        poe('moita', x + 60, y + h - 30, { raio: 0 }); poe('moita', x + w - 40, y + h - 60, { raio: 0 });
+      } else if (C.id === 'hotel') {
+        poe('quadro_chaves', mx, y + 6, { caixas: [[-100, -20, 200, 24]] }); poe('balcao', mx, y + 170, { caixas: [[-210, -40, 420, 44]] }); velaNaMesa(coisas, mx + 150, y + 170, 72, 320); ponto('livroV', w / 2 - 170, 196, 80);
+        poe('cama', x + w - 140, y + 330, { caixas: [[-135, -112, 270, 116]], usa: 'camaV', alcance: 170 }); poe('tapete', mx - 60, y + 310, { chao: true });
+        poe('palmeira_vaso', x + 36, y + 60, { caixas: [[-34, -24, 68, 32]] }); poe('palmeira_vaso', x + 36, y + h - 24, { caixas: [[-34, -24, 68, 32]] }); poe('moita', x + w - 50, y + 60, { raio: 0 });
+      } else {
+        poe('rede', x + 140, y + 130); poe('rede', x + w - 140, y + 130); poe('tapete', mx, y + 290, { chao: true }); poe('jarro', x + 50, y + h - 30); poe('mesa_casa', x + w - 100, y + h - 40, { caixas: [[-65, -40, 130, 44]] });
+      }
+      luzDeParede(coisas, x + 34, y); luzDeParede(coisas, x + w - 34, y); if (C.id === 'copa') luzDeParede(coisas, mx, y);
       continue;
     }
     if (C.rocha) { dentroDaRocha(C, poe, coisas); continue; }
@@ -867,6 +889,7 @@ function pintaCasas(g) {   // parede de reboco com viga, rodapé, chão de tábu
   for (const C of CASAS) {
     if (C.rocha) { pintaRocha(g, C); continue; }
     if (C.branca) { pintaBranca(g, C); continue; }
+    if (C.mata) { pintaMata(g, C); continue; }
     const [x, y, w, h] = C.sala, bar = C.id === 'bar', X = x - 40, W = w + 80, Y = y - 170, Hh = h + 230;
     g.fillStyle = '#0c0806'; g.fillRect(X - 14, Y - 14, W + 28, Hh + 28);
     g.fillStyle = bar ? '#5a3c28' : '#8a6a4c'; g.fillRect(X, Y, W, 170);                     // a parede
@@ -889,6 +912,25 @@ function pintaCasas(g) {   // parede de reboco com viga, rodapé, chão de tábu
       g.fillStyle = 'rgba(255,226,160,.16)'; g.fillRect(x + 250, y + 150, 150, 100); g.fillStyle = 'rgba(255,236,190,.14)'; g.fillRect(x + 268, y + 164, 114, 72);
     }
   }
+}
+function pintaMata(g, C) {   // v62: reboco velho com hera e lajota quebrada (farmácia, hotel); na copa, tábua, corda e folha para todo lado
+  const [x, y, w, h] = C.sala, copa = C.id === 'copa', X = x - 40, W = w + 80, Y = y - 170, px = x + w / 2;
+  g.fillStyle = '#0a0e08'; g.fillRect(X - 14, Y - 14, W + 28, h + 258);
+  if (copa) { g.fillStyle = '#22361e'; g.fillRect(X, Y, W, 170); for (let i = 0; i < 260; i++) { g.fillStyle = ['#2e4a28', '#3c5e30', '#4e7438', '#1a2a18'][i % 4]; g.fillRect(Math.round(X + hash(i, x) * (W - 22)), Math.round(Y + hash(y, i) * 150), 10 + (i % 4) * 4, 6 + (i % 3) * 3); }
+    g.fillStyle = '#5e4230'; for (let vx = X + 20; vx < X + W; vx += 130) g.fillRect(vx, Y + 70, 8, 100); g.fillStyle = '#b09a66'; for (const vy of [84, 122]) g.fillRect(X, Y + vy, W, 4);
+  } else { g.fillStyle = C.id === 'hotel' ? '#6e5a52' : '#7c8474'; g.fillRect(X, Y, W, 170); g.fillStyle = C.id === 'hotel' ? '#7e6a60' : '#8e9686'; for (let i = 0; i < 70; i++) g.fillRect(Math.round(X + 6 + hash(i, x) * (W - 40)), Math.round(Y + 6 + hash(y, i) * 134), 12 + (i % 4) * 8, 4);
+    g.fillStyle = C.id === 'hotel' ? '#4a2e2c' : '#4e5a50'; g.fillRect(X, Y + 112, W, 58); g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(X, Y + 112, W, 3); }
+  g.fillStyle = copa ? '#7a5c3c' : '#8a8472'; g.fillRect(X, y, W, h + 60);
+  if (copa) for (let ty = y; ty < y + h + 60; ty += 22) { g.fillStyle = '#5a4028'; g.fillRect(X, ty, W, 3); g.fillStyle = '#8e6c48'; g.fillRect(X, ty + 3, W, 2); for (let tx = X + ((ty - y) / 22 % 3) * 80; tx < X + W; tx += 240) { g.fillStyle = '#4a3420'; g.fillRect(tx, ty, 3, 22); } }
+  else for (let ty = y, j = 0; ty < y + h + 60; ty += 32, j++) for (let tx = X, i = 0; tx < X + W; tx += 48, i++) { const r = hash(tx, ty); g.fillStyle = r < 0.12 ? '#4e4a3c' : (i + j) % 2 ? '#9a947e' : '#7a7666'; g.fillRect(tx, ty, Math.min(46, X + W - tx), Math.min(30, y + h + 60 - ty)); if (r > 0.86) { g.fillStyle = '#5c7e42'; g.fillRect(tx + 6, ty + 22, 22, 6); g.fillRect(tx + 12, ty + 16, 8, 8); } }
+  for (let i = 0; i < (copa ? 26 : 16); i++) {   // a hera que desce pela parede e entra pelo chão
+    const vx = X + 14 + hash(i, y) * (W - 40), c = 40 + hash(x, i) * (copa ? 80 : 190); if (!copa && C.id === 'farmacia' && Math.abs(vx - px) < 70) continue;
+    for (let q = 0; q < c; q += 7) { g.fillStyle = ['#3c5e30', '#4e7438', '#2e4a28'][(q / 7 + i) % 3]; g.fillRect(Math.round(vx + Math.sin(q * 0.06 + i) * 9), Math.round(Y + q), 11, 7); }
+  }
+  for (let i = 0; i < 60; i++) { g.fillStyle = ['#5c7e42', '#7a9a50', '#8a6a3a'][i % 3]; g.fillRect(Math.round(X + 6 + hash(i, x + 9) * (W - 20)), Math.round(y + 20 + hash(y + 9, i) * (h + 20)), 5, 3); }   // folha caída
+  if (C.id === 'farmacia') { g.fillStyle = '#3e463c'; for (let i = 0; i < 20; i++) { const bx = px - 44 + (i % 5) * 18, by = Y + 40 + Math.floor(i / 5) * 24; for (let k = 0; k < 4; k++) g.fillRect(bx + k * 3, by, 1, 16); g.fillRect(bx - 2, by + 6, 14, 2); } }   // os riscos na parede
+  g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(X, y, W, 26); g.fillStyle = copa ? '#4a3420' : '#3e3a30'; g.fillRect(X - 14, y + h + 60, W + 28, 14);
+  g.fillStyle = '#b8cc88'; g.fillRect(px - 50, y + h + 54, 100, 22); g.fillStyle = '#dcecb0'; g.fillRect(px - 42, y + h + 58, 84, 14);
 }
 function pintaTunel(g, x0, y0) {   // rocha escura, chão de laje, a parede de tijolo no alto de cada sala e trilho nos corredores
   const B = TUNEL.box;
@@ -1357,6 +1399,9 @@ function dentroDaRocha(C, poe, coisas) {
     poe('balcao', mx, y + 170, { caixas: [[-210, -40, 420, 44]] });
     for (const d of [-180, 180]) poe('estante_sal', mx + d, y + 8, { caixas: [[-110, -20, 220, 26]] });
     poe('monte_sal', x + 70, y + h - 50); poe('caixote', x + w - 60, y + h - 40); poe('barril', x + w - 110, y + h - 30);
+  } else if (C.id === 'bomba') {   // v62: a roda, o cano morno e o baú de quem cuidava
+    poe('bomba_roda', x + 300, y + 150, { caixas: [[-150, -70, 300, 104]], usa: 'bombaV', alcance: 200 }); poe('bau_casa', x + 660, y + 90, { caixas: [[-55, -40, 110, 44]], usa: 'bauV', alcance: 125 });
+    poe('barril', x + 50, y + h - 40); poe('barril', x + 100, y + h - 26); poe('caixote', x + w - 60, y + h - 40); poe('moita', x + 60, y + 60, { raio: 0 });
   } else if (C.id === 'pouso') {
     [x + 130, x + 380, x + 630].forEach((cx, i) => poe('esteira_sal', cx, y + 120, { caixas: [[-105, -74, 210, 76]], ...(i === 1 ? { usa: 'pousoCama', alcance: 160 } : {}) }));
     poe('tapete', mx, y + 330, { chao: true }); poe('jarro', x + 50, y + h - 30); poe('mesa_casa', x + w - 90, y + h - 50, { caixas: [[-65, -40, 130, 44]] });

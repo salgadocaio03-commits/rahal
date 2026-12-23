@@ -92,6 +92,11 @@ export const ITENS = {
   sopa: { nome: 'Sopa de feijão-do-sal', tipo: 'comida', w: 1, h: 1, kg: 0.5, val: 5, max: 3, fome: 0.65, sede: -0.1, desc: 'Grossa e quente, numa cuia de cabaça. Sustenta o dia inteiro.' },
   espeto: { nome: 'Espetinho de calango', tipo: 'comida', w: 1, h: 2, kg: 0.2, val: 4, max: 5, fome: 0.35, desc: 'Três pedaços na brasa, com sal grosso.' },
   boloTamara: { nome: 'Bolo de tâmara', tipo: 'comida', w: 1, h: 1, kg: 0.2, val: 3, max: 5, fome: 0.3, desc: 'Doce, pesado e um pouco seco. A Tonha jura que é receita da avó.' },
+  // v62: o que o Verde dá
+  peixe: { nome: 'Peixe', tipo: 'comida', cru: true, w: 2, h: 1, kg: 0.7, val: 5, max: 4, fome: 0.15, sede: -0.05, desc: 'Gordo, frio e ainda zangado. No deserto, metade das pessoas nunca viu um.' },
+  peixeAssado: { nome: 'Peixe assado', tipo: 'comida', w: 2, h: 1, kg: 0.5, val: 11, max: 4, fome: 0.55, sede: -0.1, desc: 'A pele estala e a carne solta do osso. Quem nunca comeu faz silêncio.' },
+  seivaF: { nome: 'Cabaça de seiva', tipo: 'remedio', forte: true, w: 1, h: 1, kg: 0.3, val: 42, max: 2, desc: 'Grossa, da cor do mel, tampada com cera. Fecha o corte e baixa a febre. Gruda no dente.' },
+  mantoF: { nome: 'Manto de folhas', tipo: 'roupa', slot: 'tronco', forma: 'tunica', w: 2, h: 3, kg: 0.9, val: 130, frio: 0.25, def: 0.05, cor: '#5c7e42', sol: 0.35, desc: 'Folha costurada em folha, com nervura de cipó. No meio do mato, some quem veste.' },
   // construção: o começo de montar o próprio canto
   lenha: { nome: 'Lenha', tipo: 'material', w: 1, h: 2, kg: 0.8, val: 1, max: 8, desc: 'Galho seco de arbusto e tábua velha. Três montam uma fogueira.' },
   pederneira: { nome: 'Pederneira', tipo: 'ferramenta', w: 1, h: 1, kg: 0.2, val: 8, desc: 'Pedra e aço para tirar faísca. Com ela e lenha, dá para acender fogueira em qualquer lugar.' },
@@ -200,12 +205,18 @@ export const LOJAS = {
   tenaz: { nome: 'Forja dos Trilhos', vende: ['espada', 'sabre', 'lanca', 'maca', 'faca', 'picareta', 'flecha', 'grevas', 'placas', 'capacete'], especial: true },
   nilza: { nome: 'O que a cinza dá', vende: ['pao', 'sopa', 'moringa', 'remedio', 'trapos', 'lenco', 'capuz'] },
   parafuso: { nome: 'Peças do Parafuso', vende: ['oleo', 'kitReparo', 'bracoCasco', 'pernaCasco', 'chapaCasco', 'sucata', 'lampiao', 'pederneira', 'oculos'], ilegal: true },
+  seiva: { nome: 'O que a Folha reparte', vende: ['remedio', 'seivaF', 'erva', 'tamaras', 'peixeAssado', 'flecha', 'arco', 'tala', 'mantoF'] },
+  remanso: { nome: 'Peixe do Seu Remanso', vende: ['peixe', 'peixeAssado', 'moringa', 'lanca', 'lenha', 'cantil'] },
+  serra: { nome: 'Serraria da Dona Serra', vende: ['madeira', 'lenha', 'tala', 'picareta', 'pao', 'carne', 'oleo'] },
   ferrugem: { nome: 'Armaria da Ferrugem', vende: ['picareta', 'espada', 'sabre', 'lanca', 'maca', 'arco', 'flecha', 'colete', 'placas', 'calca', 'grevas', 'botas', 'capacete', 'mochCouro', 'polvora', 'ferroArca', 'mapaGarimpo'], especial: true, ilegal: true },
 };
 // v53: cada lugar dá valor a uma coisa. 1 é o preço de sempre; menos de 1, aqui sobra; mais de 1, aqui falta.
 // Vale para comprar e para vender. As quatro lojas do Ponto Final dividem o mesmo mercado.
-export const LUGAR_DA_LOJA = { bento: 'pontofinal', lauro: 'pontofinal', iris: 'pontofinal', tonha: 'pontofinal', zuleica: 'posto', celeste: 'cisterna', joana: 'vila', guilda: 'guilda', ferrugem: 'ferrugem', fendas: 'fendas', jandira: 'vilapedra', zinco: 'debaixo', quartel: 'forte', tenaz: 'forja', nilza: 'queimada', parafuso: 'ferrovelho', perolino: 'arca', alva: 'arca', marola: 'porto' };
+export const LUGAR_DA_LOJA = { bento: 'pontofinal', lauro: 'pontofinal', iris: 'pontofinal', tonha: 'pontofinal', zuleica: 'posto', celeste: 'cisterna', joana: 'vila', guilda: 'guilda', ferrugem: 'ferrugem', fendas: 'fendas', jandira: 'vilapedra', zinco: 'debaixo', quartel: 'forte', tenaz: 'forja', nilza: 'queimada', parafuso: 'ferrovelho', perolino: 'arca', alva: 'arca', marola: 'porto', seiva: 'trepadeira', remanso: 'lago', serra: 'serraria' };
 export const PRECO_LUGAR = {
+  trepadeira: { sal: 2.6, salRosa: 1.8, faca: 1.5, trapos: 1.5, oleo: 0.6, madeira: 0.2, remedio: 0.6, erva: 0.6, seivaF: 0.8, tamaras: 1.3, cobre: 1.4, moringa: 0.5 },
+  lago: { sal: 2.2, peixe: 0.8, peixeAssado: 0.8, moringa: 0.4, cantil: 1.2, pao: 1.8, carne: 1.4, trapos: 1.3, remedio: 0.9, madeira: 0.7 },
+  serraria: { madeira: 1.1, lenha: 0.6, oleo: 1.5, picareta: 1.3, pao: 1.6, carne: 1.6, cerveja: 2, remedio: 1.1, sal: 1.8, couro: 1.2 },
   arca: { salRosa: 2.1, pluma: 2.1, madreperola: 1.9, vidroRaio: 1.9, ovoMae: 1.7, ferroCeu: 1.6, couro: 1.4, remedio: 0.8, sucata: 0.4, trapos: 0.5, carne: 0.8, moringa: 0.6 },
   porto: { bronze: 1.6, sucata: 1.5, ferro: 1.3, cobre: 1.4, madreperola: 0.8, oleo: 1.2, carne: 1.4, pao: 1.4, moringa: 1.6, perfume: 0.6 },
   forte: { ferro: 1.8, aco: 1.7, bronze: 1.9, enxofre: 1.9, cobre: 1.3, madeira: 1.6, remedio: 1.7, carne: 1.3, pao: 1.3, couro: 1.5, chapaCasco: 1.5 },
@@ -335,6 +346,8 @@ const PAL = {
   f: '#3a2618', F: '#5a3e2a', z: '#4e5636', Z: '#68704a',
 };
 const DESENHOS = {
+  peixe: ['................', '................', '.....kkkkk......', '...kkaAAAakk..k.', '..kaAAAAAAAakkak', '.kakAAsAsAAAaAak', '.kaAAAAsAsAAaaak', '..kaMMMMMMMakkak', '...kkaMMMakk..k.', '.....kkkkk......'],
+  peixeAssado: ['................', '................', '.....kkkkk......', '...kkdBBBdkk..k.', '..kdBDBBDBBdkkdk', '.kdkBDBBDBBBdBdk', '.kdBBBDBBDBBdddk', '..kdBBDBBDBdkkdk', '...kkdBBBdkk..k.', '.....kkkkk......'],
   cerveja: ['................', '.....kkkkk......', '....kPPPPPk.....', '....kbBBBbk.....', '....kbBBBbkkk...', '....kbBBBbk.k...', '....kbBBBbk.k...', '....kbBBBbkkk...', '....kbBBBbk.....', '....kkkkkkk.....'],
   moringa: ['......kk........', '.....kOOk.......', '......Ok........', '....kOOOOk......', '...kOOoOOOk.....', '..kOOOOOOOOk....', '..kOoOOOOoOk....', '..kOOOOOOOOk....', '...kOOOOOOk.....', '....kkkkkk......'],
   sopa: ['................', '.....w...w......', '......w.w.......', '................', '..kkkkkkkkkkk...', '..kBbdbBdbBbk...', '...kddddddddk...', '...kDDDDDDDk....', '....kDDDDDk.....', '.....kkkkk......'],
@@ -439,6 +452,7 @@ try {
 // v59: peças da Ferrugem, o mesmo ícone com a cor trocada
 for (const [id, de, f] of [['capaceteF', 'capacete', 'brightness(.62) sepia(.35) saturate(1.3)'], ['fardaF', 'placas', 'sepia(.9) hue-rotate(-22deg) saturate(2.1) brightness(.72)'], ['aco', 'ferroArca', 'saturate(.35) brightness(1.12)'],
   ['veuB', 'capuz', 'saturate(.08) brightness(2.8)'], ['elmoD', 'capacete', 'sepia(1) saturate(3.2) brightness(1.15)'], ['mantoB', 'manto', 'saturate(.1) brightness(2.9)'], ['trajeSeda', 'sobretudo', 'hue-rotate(75deg) saturate(1.5) brightness(1.1)'], ['couracaD', 'placas', 'sepia(1) saturate(3.4) brightness(1.1)'],
+  ['mantoF', 'manto', 'hue-rotate(160deg) saturate(1.5) brightness(1.15)'], ['seivaF', 'moringa', 'hue-rotate(20deg) saturate(1.6) brightness(1.15)'],
   ['perfume', 'remedio', 'hue-rotate(200deg) saturate(1.4)'], ['vinhoArca', 'moringa', 'hue-rotate(-40deg) saturate(1.5) brightness(.6)']])
   for (const T of [ICONE, ICONE_P]) { const o = T[de] || ICONE[de], c = document.createElement('canvas'); c.width = o.width; c.height = o.height; const g = c.getContext('2d'); g.filter = f; g.drawImage(o, 0, 0); c.url = c.toDataURL(); if (o.novo) c.novo = true; T[id] = c; }
 // v60: o passe da Arca (papel grosso, três linhas e o selo dourado) e o do Zinco, que é quase igual
