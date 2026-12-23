@@ -8,14 +8,15 @@ python3 -m http.server 8000 >/dev/null 2>&1 & SRV=$!; trap 'kill $SRV' EXIT; sle
 um(){ set -- $1; n=$1; shift; timeout ${LIMITE:-600} python3 "$@" > "$S/$n.txt" 2>&1; r=$?; echo "== $n: $(grep -c '^OK' "$S/$n.txt") OK, saída $r"; grep -E "^FALHA |Error" "$S/$n.txt" | cut -c1-300; }; export -f um
 if [ "$1" = mvp ]; then LIMITE=1500; export LIMITE; um "mvp teste_mvp.py"; exit; fi
 { if [ $# -gt 0 ]; then printf '%s\n' "$@"; else
-echo "dias teste_dias.py 8000"; echo "sal teste_sal.py"; echo "estradas teste_estradas.py"; echo "analise teste_analise.py"
+echo "dias teste_dias.py 8000"; echo "dia31 teste_dia.py 8000"; echo "sal teste_sal.py"; echo "estradas teste_estradas.py"; echo "analise teste_analise.py"
 for x in acampamento encaixe obra uso save casa oficina gente perigos; do echo "base_$x teste_base.py 8000 $x"; done
 for x in nitido dinheiro bichos imersao cinzas arca conversas destino; do echo "$x teste_$x.py 8000"; done
 for x in lugares mato folha serra cidade save encosta; do echo "verde_$x teste_verde.py 8000 $x"; done
 for x in lugares vento povo bicho desenho encosta save peso; do echo "dunas_$x teste_dunas.py 8000 $x"; done
+for x in farol visita mina fundo queda save desenho; do echo "salnorte_$x teste_salnorte.py 8000 $x"; done
 for x in 1 2 3; do echo "nitido_real_$x teste_nitido.py 8000 de_verdade $x/3"; done
 for x in lugares gente ruinas; do echo "mundo_$x teste_mundo.py 8000 $x"; done
 for x in estradas gente canions bandos encarar esconde viagem abrigo riquezas feras save; do echo "mapa_$x teste_mapa.py 8000 $x"; done
 for x in arquivos rua luta heroi memoria; do echo "gente_$x teste_gente.py 8000 $x"; done; fi; } | xargs -d '\n' -P3 -I{} bash -c 'um "{}"'
 # o jogo continua leve? No fim e com menos coisa junto, porque mede tempo
-if [ $# = 0 ]; then printf '%s\n' "leve_1 teste_desempenho.py 8000 prova cidade,casas,luta,noite,base,dia" "leve_2 teste_desempenho.py 8000 prova parado,deserto,mapa,chuva,tempestade,paineis,salvar,tuneis,dunas,povo" | xargs -d '\n' -P2 -I{} bash -c 'um "{}"'; fi
+if [ $# = 0 ]; then printf '%s\n' "leve_1 teste_desempenho.py 8000 prova cidade,casas,luta,noite,base,dia" "leve_2 teste_desempenho.py 8000 prova parado,deserto,mapa,chuva,tempestade,paineis,salvar,tuneis,dunas,povo,farol,vista,mina" | xargs -d '\n' -P2 -I{} bash -c 'um "{}"'; fi

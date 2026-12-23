@@ -92,7 +92,7 @@ with sync_playwright() as p:
         e("() => { hora(12); __mvp.G.verde.conf = 0; zera(); da('sal', 3); pasta(P.x, P.y + 70); }"); usa('trocaV', 200); l = passa_fala(); ok(any('sal' in o for o in op()), f'a pedra: {op()}'); escolhe('Deixar: '); ok(tem('sal') == 2 and conf() > .05, 'deixar sal aproxima')
         usa('trocaV', 200); l = passa_fala(); ok(l and 'ainda está aqui' in l[0], 'no mesmo dia, continua lá'); e("() => { limpa(); __mvp.G.dia++; }"); usa('trocaV', 200); ok(e("['mantoF', 'seivaF', 'remedio', 'erva', 'peixeAssado'].some(i => tem(i))"), 'no outro dia, algo no lugar')
         e('zera()')
-        for _ in range(6): e("() => { da('sal', 1); pasta(P.x, P.y + 70); }"); usa('trocaV', 200); passa_fala(); escolhe('Deixar: bloco'); e("() => { limpa(); __mvp.G.dia++; }"); usa('trocaV', 200); e('limpa()')
+        for _ in range(6): e("() => { const l = __mvp.eu.corpo.grade.l; for (let i = l.length; i--;) if (l[i].it.id !== 'mantoF') l.splice(i, 1); da('sal', 1); pasta(P.x, P.y + 70); }"); usa('trocaV', 200); passa_fala(); escolhe('Deixar: bloco'); e("() => { limpa(); __mvp.G.dia++; }"); usa('trocaV', 200); e('limpa()')
         ok(tem('mantoF') + e("__mvp.G.noChao.filter(c => c.id === 'mantoF').length") == 1, 'um dia, um manto de folhas (na mochila ou no chão, se ela encheu)'); ok(e('C.amigo()'), f'e a confiança chega ({conf():.2f})')
         e("() => { C.mostra(); pasta(A.x - 200, A.y + 170); roda(.5); }"); ok(e('!C.escada.oculto'), 'a escada desceu'); foto('escada')
         e("() => { __mvp.eu.corpo.eq.tronco = I.novoItem('mantoF'); __mvp.vesteEu && __mvp.vesteEu(); }"); foto('manto')
@@ -139,7 +139,7 @@ with sync_playwright() as p:
 
     def save():
         e("() => { zera(); pasta(P.x, P.y + 80); Object.assign(__mvp.G.verde, { conf: .5, manto: 3, serra: 2, bomba: 4, febre: __mvp.G.dia * 1440 + __mvp.G.min + 900 }); __mvp.G.verde.solto[1] = __mvp.G.dia; }")
-        r = e("""() => { const d = JSON.parse(JSON.stringify(__mvp.dadosSave())); window.g0 = d; return [d.v || S.SAVE_V, d.verde.conf]; }"""); ok(r[1] == .5 and e('S.SAVE_V') == 19, f'guarda: {r}')
+        r = e("""() => { const d = JSON.parse(JSON.stringify(__mvp.dadosSave())); window.g0 = d; return [d.v || S.SAVE_V, d.verde.conf]; }"""); ok(r[1] == .5 and e('S.SAVE_V') == 20, f'guarda: {r}')
         e("() => { S.grava(2, g0); }"); 
         v = e("""() => { const d = JSON.parse(JSON.stringify(g0)); d.v = 16; delete d.verde; d.feras = (d.feras || []).slice(0, -C.lacos.length); S.grava(3, d); const x = S.le ? S.le(3) : null; return x ? [x.v, x.verde] : Object.keys(S); }"""); print('     save velho convertido:', v)
         for t, esp in [("null", 0), ("{}", 0), ("{ conf: 'x', solto: null, pesca: null, chuva: 4 }", 0)]: ok(e(f"() => {{ C.comeca({t}); return __mvp.G.verde.conf === {esp} && !!__mvp.G.verde.solto && !!__mvp.G.verde.pesca && C.nos.every(b => !b.caido); }}"), f'verde estragado ou vazio: {t}')

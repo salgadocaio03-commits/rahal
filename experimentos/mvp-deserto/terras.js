@@ -315,6 +315,9 @@ export function montaTerras({ cen, IMG, MONTES, veios, MINERIO, W0, H0, noBranco
     solta(verde, [['mato_alto', 9, 300], ['poca', 1.4, 420, poca]], 110); }
 
   // ---------- v64: o Mar de Dunas. Tudo o que o vento move já está aqui, escondido: dunas.js só mostra e esconde ----------
+  // v65: a porta caída do farol, a boca da mina e, longe dela, a rachadura por onde se sai agachado
+  l.push({ tipo: 'ponto', x: N.farol.x - 222, y: N.farol.y + 62, usa: 'entrar', casa: 'farolD', alcance: 120 }, { tipo: 'ponto', x: N.minafunda.x, y: N.minafunda.y + 30, usa: 'entrar', casa: 'mina1', alcance: 130 }, { tipo: 'ponto', x: N.minafunda.x + 640, y: N.minafunda.y + 430, usa: 'frestaF', alcance: 100 });
+  for (const [dx, dy] of [[590, 396], [700, 402]]) p('monte_sal', N.minafunda.x + dx, N.minafunda.y + dy);
   { const D = N.perdida, vai = { vai: true, oculto: true };   // vai: escondida, não barra ninguém
     for (const c of l) if (c.nome === 'carroca' && Math.hypot(c.x - D.x, c.y - D.y) < 700) Object.assign(c, { usa: 'dunaV', alcance: 150, duna: 'carroca', fixa: true, vai: true });
     for (const c of l) if (c.nome === 'poco' && Math.hypot(c.x - N.abandonado.x, c.y - N.abandonado.y) < 700) { const q = cen.pecas.poco_seco; Object.assign(c, { usa: 'pocoD', nome: 'poco_seco', img: IMG.poco_seco, ox: q.pe[0], oy: q.pe[1] }); }

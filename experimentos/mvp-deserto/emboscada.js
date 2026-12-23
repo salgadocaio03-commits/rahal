@@ -5,6 +5,7 @@
 // de que você chega perto; cada ponto tem a força dele, que muda um pouco por dia e nunca por causa do jogador.
 // Nada disso é avisado: a bandeira, a barricada e a carroça queimada ficam na beira da estrada (terras.js, PEDAGIOS).
 import { LUGARES_NOVOS, ESTRADAS_NOVAS, PEDAGIOS } from './terras.js?v=62';
+import { segundos } from './relogio.js?v=62';
 
 const COVIL = LUGARES_NOVOS.covil;
 export const LUTA_ESTRADA = [
@@ -148,7 +149,7 @@ export function criaEmboscada(C) {
   const ROTA = [ESTRADAS_NOVAS[0], ESTRADAS_NOVAS[8]].map(e => { let s = 0; return e.pts.map((p, i) => { if (i) s += Math.hypot(p[0] - e.pts[i - 1][0], p[1] - e.pts[i - 1][1]); return [p[0], p[1], s]; }); });
   const lugar = (L, s) => { let i = 1; while (i < L.length - 1 && L[i][2] < s) i++; const a = L[i - 1], b = L[i], k = Math.max(0, Math.min(1, (s - a[2]) / Math.max(1, b[2] - a[2]))); return { x: a[0] + (b[0] - a[0]) * k, y: a[1] + (b[1] - a[1]) * k }; };
   function passoPatrulha() {   // uma dupla só: anda na estrada mais perto de você, sempre no mesmo lugar para a mesma hora
-    const L = ROTA[eu.y > 13000 ? 1 : 0], fim = L[L.length - 1][2], t = C.agoraMin(), volta = 9000, base = Math.floor(fim / volta);
+    const L = ROTA[eu.y > 13000 ? 1 : 0], fim = L[L.length - 1][2], t = segundos(C.agoraMin()), volta = 9000, base = Math.floor(fim / volta);
     let m = null, md = 1e9;
     for (let k = 0; k <= base; k++) { const f = (t * 40 + k * 3100) % (2 * volta), s = Math.min(fim, k * volta + (f < volta ? f : 2 * volta - f)), p = lugar(L, s), d = Math.hypot(p.x - eu.x, p.y - eu.y); if (d < md) { md = d; m = s; } }
     const tr = PEDAGIOS.find((q, k) => E().t[k].dono === 'ferrugem' && Math.hypot(q.x - eu.x, q.y - eu.y) < 3600);   // trecho tomado pela Ferrugem: a dupla fica ali
