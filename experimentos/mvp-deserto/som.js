@@ -4,6 +4,8 @@
 // flauta de bambu, tambor de moldura e um bordão grave) numa escala do deserto (hijaz em ré), composta na hora,
 // com frases que respiram e silêncios longos entre elas. Muda com a hora do dia e com a luta.
 
+import { TEMAS, ligaTemas } from './temas.js?v=62';
+
 let AC = null, mestre, busEf, busMus, busAmb, envio, ruido, marrom;
 const VOL = { efeitos: 1, musica: 0.8, ambiente: 1 };
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -38,6 +40,7 @@ export function ligaSom() {
   const a = ruido.getChannelData(0), b = marrom.getChannelData(0);
   let ult = 0;
   for (let i = 0; i < len; i++) { a[i] = Math.random() * 2 - 1; ult = (ult + 0.02 * a[i]) / 1.02; b[i] = ult * 3.5; }
+  novoPalco(0); ligaTemas({ AC: () => AC, onda, sopro, metal, ney, tambor, oud: tocaOud, hz, nota });
   montaAmbiente();
   setInterval(agenda, 90);
 }
@@ -286,13 +289,22 @@ function ligaBordao() {
 // hijaz em ré: ré, mi bemol, fá sustenido, sol, lá, si bemol, dó
 const ESCALA = [0, 1, 4, 5, 7, 8, 10];
 const nota = (grau, base = 62) => base + 12 * Math.floor(grau / 7) + ESCALA[((grau % 7) + 7) % 7];
-const MUS = { modo: 'silencio', alvo: 'dia', proxFrase: 0, proxBatida: 0, batida: 0, pausaAte: 0, frase: [], grau: 0, bpm: 72, ligada: true, contaFrases: 0 };
+const MUS = { modo: 'silencio', alvo: 'dia', proxFrase: 0, proxBatida: 0, batida: 0, pausaAte: 0, frase: [], grau: 0, bpm: 72, ligada: true, contaFrases: 0, noite: 0, falas: 0, falaAte: 0, quis: '', quisEm: 0 };
+// o palco: onde a melodia do momento toca. Na troca, o velho some devagar com as notas que ainda faltavam, e entra um novo
+let palco = null; const saindo = [];
+function novoPalco(some) {
+  const agora = AC.currentTime;
+  if (palco) { palco.gain.setTargetAtTime(0, agora, some / 4); saindo.push([palco, agora + some * 2]); }
+  while (saindo.length && saindo[0][1] < agora) saindo.shift()[0].disconnect();
+  palco = AC.createGain(); palco.connect(busMus);
+}
 // ritmos (16 tempos por compasso): maqsum para a luta, baladi pesado para o chefe
 const RITMO = {
   luta: ['dum', 'tek', '', 'tek', 'dum', '', 'tek', '', 'dum', 'tek', '', 'tek', 'dum', '', 'tek', 'ka'],
   chefe: ['dum', '', 'dum', 'tek', '', 'tek', 'dum', '', 'dum', '', 'dum', 'tek', '', 'tek', 'dum', 'ka'],
 };
-export function musica(modo, ligada = true) { MUS.alvo = modo; MUS.ligada = ligada; }
+// modo: dia, noite, menu, sal, luta, chefe ou o nome de um tema de temas.js. noite (0 a 1) só vale para os temas
+export function musica(modo, ligada = true, noite = 0) { MUS.alvo = modo; MUS.ligada = ligada; MUS.noite = noite; }
 export const estadoMusica = () => MUS.modo;
 function novaFrase(modo) {
   // uma frase: anda por graus vizinhos, às vezes salta, e termina descansando no ré ou no lá
@@ -312,17 +324,22 @@ function novaFrase(modo) {
 function agenda() {
   if (!AC || !bordao) return;
   const agora = AC.currentTime, quer = MUS.ligada ? MUS.alvo : 'silencio';
+  if (quer !== MUS.quis) { MUS.quis = quer; MUS.quisEm = agora; }
   if (quer !== MUS.modo) {   // troca de clima: espera a frase acabar, menos na luta, que entra logo
-    if (quer === 'luta' || quer === 'chefe' || MUS.modo === 'silencio' || agora > MUS.proxFrase) {
+    // entre regiões: só depois de 4 s do lado de lá (andar em cima da divisa não fica trocando), e aí uma some enquanto a outra chega
+    const briga = quer === 'luta' || quer === 'chefe', regiao = (TEMAS[quer] || TEMAS[MUS.modo]) && (agora - MUS.quisEm > 4 || MUS.modo === 'luta' || MUS.modo === 'chefe');
+    if (briga || MUS.modo === 'silencio' || quer === 'silencio' || regiao || agora > MUS.proxFrase && !TEMAS[quer] && !TEMAS[MUS.modo]) {
+      novoPalco(briga || quer === 'silencio' ? 1.2 : 6); MUS.falas = MUS.falaAte = MUS.proxFrase = 0;
       const veio = MUS.modo; MUS.modo = quer; MUS.frase = []; MUS.proxBatida = agora + 0.1;
       MUS.pausaAte = (veio === 'luta' || veio === 'chefe') ? agora + rnd(6, 12) : agora + rnd(1, 4);
-      MUS.bpm = { dia: 76, noite: 58, luta: 112, chefe: 124, menu: 66, sal: 50, silencio: 70 }[quer];
+      MUS.bpm = { dia: 76, noite: 58, luta: 112, chefe: 124, menu: 66, sal: 50, silencio: 70 }[quer] || TEMAS[quer].bpm;
+      if (regiao && !briga) MUS.pausaAte += 3;
     }
   }
-  const m = MUS.modo, batida = 60 / MUS.bpm;
+  const m = MUS.modo, batida = 60 / MUS.bpm, tema = TEMAS[m];
   // bordão: forte à noite e no menu, presente na luta, leve de dia
-  const bv = { dia: 0.05, noite: 0.09, luta: 0.08, chefe: 0.11, menu: 0.08, sal: 0.035, silencio: 0 }[m] || 0;
-  bordao.gain.setTargetAtTime(bv, agora, 1.5);
+  const bv = tema ? (agora < MUS.falaAte ? tema.bordao(MUS.noite) : 0) : { dia: 0.05, noite: 0.09, luta: 0.08, chefe: 0.11, menu: 0.08, sal: 0.035, silencio: 0 }[m] || 0;
+  bordao.gain.setTargetAtTime(bv, agora, tema ? 2.5 : 1.5);   // nos temas, o bordão chega e vai embora com a fala: no silêncio só sobra o vento
   if (m === 'silencio') return;
   // percussão na luta, com o alaúde batendo um ostinato
   if (m === 'luta' || m === 'chefe') {
@@ -337,17 +354,23 @@ function agenda() {
   }
   // melodia: frases com respiro; entre as músicas, silêncio de verdade
   if (agora < MUS.pausaAte || agora < MUS.proxFrase) return;
+  if (tema) {   // a região compõe a fala inteira; depois dela, silêncio, e um bem comprido a cada três
+    const dura = tema.fala(palco, MUS.noite, MUS.falas++);
+    MUS.falaAte = agora + dura - 1;
+    MUS.proxFrase = agora + dura + rnd(...(MUS.falas % 3 ? tema.pausa : tema.respiro));
+    return;
+  }
   const frase = novaFrase(m); MUS.contaFrases++;
   if (MUS.contaFrases % 5 === 0) { MUS.pausaAte = agora + rnd(18, 40); return; }   // pausa longa: o deserto também precisa soar
   let t = 0;
   for (const [g, d] of frase) {
     const dur = d * batida;
-    if (m === 'sal') { ney(nota(g, 74), t, dur * 0.95, 0.4); if (Math.random() < 0.4) metal({ f: hz(74 + [0, 7, 12][Math.random() * 3 | 0]), dur: 3, vol: 0.02, brilho: 0.3, quando: t, dest: busMus }); }   // v53: no branco, flauta alta e um sininho de sal
-    else if (m === 'noite' || m === 'menu') ney(nota(g, 62), t, dur * 0.95, 0.55);
-    else { tocaOud(nota(g, 62), t, rnd(0.6, 0.95)); if (d >= 1.5 && Math.random() < 0.5) tocaOud(nota(g - 7, 62), t + 0.02, 0.4); }   // a nota longa ganha a oitava de baixo
+    if (m === 'sal') { ney(nota(g, 74), t, dur * 0.95, 0.4, palco); if (Math.random() < 0.4) metal({ f: hz(74 + [0, 7, 12][Math.random() * 3 | 0]), dur: 3, vol: 0.02, brilho: 0.3, quando: t, dest: palco }); }   // v53: no branco, flauta alta e um sininho de sal
+    else if (m === 'noite' || m === 'menu') ney(nota(g, 62), t, dur * 0.95, 0.55, palco);
+    else { tocaOud(nota(g, 62), t, rnd(0.6, 0.95), palco); if (d >= 1.5 && Math.random() < 0.5) tocaOud(nota(g - 7, 62), t + 0.02, 0.4, palco); }   // a nota longa ganha a oitava de baixo
     t += dur;
   }
-  if (m === 'dia' && Math.random() < 0.35) tambor('dum', Math.max(0, t - batida), 0.4);
+  if (m === 'dia' && Math.random() < 0.35) tambor('dum', Math.max(0, t - batida), 0.4, palco);
   MUS.proxFrase = agora + t + batida * rnd(2, 6);
 }
 
