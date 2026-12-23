@@ -7,7 +7,8 @@ Complementa `docs/PASSAGEM.md`. Levantado a pedido do Caio, dos documentos, do B
 
 ## Em construção (ordem pedida pelo Caio em 23/12/2026)
 1. **O Verde (v62):** ligado e testado em `claude/relaxed-newton-1t0ak7`, espera o sim para publicar. Faltam os desenhos de 16 peças (lista em `design/2026-12-23-verde.md`); até lá o jogo usa peças parecidas.
-2. **Mar de Dunas e norte do Sal Branco** (Farol Tombado, Mina Funda).
+2. **A base:** pronta no branch `claude/vigilant-galileo-7irana`, espera o sim para juntar e publicar. Falta acertar os preços jogando.
+3. **Mar de Dunas e norte do Sal Branco** (Farol Tombado, Mina Funda).
 
 ## Esperando resposta
 - **Construções no dobro da resolução:** a outra conta desenha (branch `claude/blissful-archimedes-54l6r4`). O jogo já aceita e carrega só as de perto (`nitido.js`); cada nome entra em `NITIDAS` depois do sim do Caio. Amostra em `design/2026-12-23-amostra-casa.png`.
@@ -15,7 +16,6 @@ Complementa `docs/PASSAGEM.md`. Levantado a pedido do Caio, dos documentos, do B
 
 ## Grande, na fila
 - **A Torre:** fazer a parte grande da região e aumentar o mapa de novo (o Caio acha o ideal). Falta a proposta com o mapa desenhado.
-- **A base:** proposta em `design/2026-12-22-dinheiro-e-base.md`, parte 2. Falta o sim.
 - **Três começos** (um por raça) e os companheiros das outras raças. Plano na PASSAGEM. Falta o sim.
 
 ## Perguntas da história (`analise/2026-12-22-lore-e-historia.md`, parte 6)
