@@ -86,8 +86,7 @@ const doBarro = sobrado => (g, w, h, y0 = 0, y1 = h) => {   // y0 e y1: só uma 
 };
 // peças que são outra com a cor trocada: [de onde, filtro]
 export const TINGE = { veio_enxofre: ['veio_cobre', 'hue-rotate(-95deg) saturate(1.9) brightness(1.25)'], veio_bronze: ['veio_ferro', 'hue-rotate(14deg) saturate(1.5) brightness(1.2)'], veio_ceu: ['veio_ferro', 'saturate(.25) brightness(.62) contrast(1.35)'], laje_rosa: ['laje_sal', 'sepia(.55) hue-rotate(-48deg) saturate(1.9)'],
-  casa_azul: ['casa_cupula', doBarro(false)], casa_branca: ['casa_sobrado', doBarro(true)],   // v60: as casas da Arca
-  muro_lado_branco: ['muro_lado', 'saturate(.18) brightness(1.62)'], muro_lado_ferro: ['muro_lado', 'saturate(.35) brightness(.62)'] };
+  casa_azul: ['casa_cupula', doBarro(false)], casa_branca: ['casa_sobrado', doBarro(true)] };   // v60: as casas da Arca
 export function tingePecas(cen, IMG) {
   for (const [n, [de, f]] of Object.entries(TINGE)) {
     const im = IMG[de], q = cen.pecas[de]; if (!im || !q || IMG[n]) continue;

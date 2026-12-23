@@ -4,7 +4,12 @@
 //
 // PARA PÔR UMA PEÇA NOVA NO JOGO: desenhe em arte/nitido/ e, depois do sim do Caio, escreva o nome dela em NITIDAS. Só isso.
 // O jogo descobre sozinho quantos pontos do desenho cabem em cada ponto do mundo, comparando com o tamanho da peça pequena.
-export const NITIDAS = [];
+// NO_TAMANHO: as sete que entram com um ponto do desenho por ponto do mundo. Elas tomam o lugar das pequenas já na abertura (jogo.js),
+// com o tamanho, o pé e o raio de arte/nitido/cenario.json: pesam o mesmo que as antigas esticadas, e valem também na opção leve.
+export const NO_TAMANHO = ['casa_barro', 'casa_chapa', 'casa_sobrado', 'casa_cupula', 'galpao', 'muro_barro', 'portal'];
+export const NITIDAS = ['caixa_dagua', 'poco', 'cisterna', 'nave', 'estabulo', 'onibus', 'tenda', 'chamine', 'casa_queimada', 'fornalha', 'casa_rocha', 'muro_rombo',
+  'muro_forte', 'barraco1', 'barraco2', 'barraco3', 'portao_forte', 'ruina_porta', 'ruina_escada', 'ruina_mao', 'ruina_sino', 'cais',
+  'fonte', 'muro_branco', 'boca_mina', 'maquina_parada', 'farol', 'portao_arca', 'predio_engolido', 'almirante', 'arca_naves'];
 
 const V = '?v=61', PASTA = 'arte/nitido/';
 const LONGE = 1400, GUARDA = 20, TETO = 120;   // até onde pedir (além da tela), segundos guardado depois de ficar longe, limite em megas

@@ -142,7 +142,7 @@ with sync_playwright() as p:
     ok('Frio' in tx and 'Sol' in tx and 'Descalço' in tx, 'o painel do corpo mostra o sol, o frio e os pés')
     fecha_tudo(); e("__mvp.G.min = 8*60; __mvp.G.queima = 0"); esp(200)
     # a fogueira acima pode ser a do acampamento: bandido que viu você volta para casa
-    e("(()=>{const m=__mvp; for(const b of m.bandidos) if(b.ia==='luta'){b.ia='ronda'; b.x=b.casa.x; b.y=b.casa.y; b.alvoLuta=null;} m.eu.estado='livre'; m.eu.acao=null; m.eu.vida=1})()")
+    e("(()=>{const m=__mvp; for(const b of m.bandidos) if(b.ia==='luta'){b.ia='ronda'; b.x=b.casa.x; b.y=b.casa.y; b.alvoLuta=null;} for(const f of m.gente) if(f.fera&&f.casa&&f.ia==='luta'){f.ia='ronda'; f.x=f.casa.x; f.y=f.casa.y;} m.eu.estado='livre'; m.eu.acao=null; m.eu.vida=1; m.eu.sangra=0; m.eu.ifr=3; m.eu.ferida={cabeca:0,tronco:0,pernas:0}})()")
     mo = e("(()=>{const c=__mvp.G.noChao.find(c=>c.id==='bolsos'); return c && [c.x,c.y]})()")
     ok(bool(mo) and e("Math.hypot(%d-__mvp.LUGAR.poco.x, %d-__mvp.LUGAR.poco.y)" % (mo[0], mo[1])) < 600, 'uma mochila velha largada perto do poço')
     e(f"__mvp.eu.x={mo[0]}; __mvp.eu.y={mo[1]}-12"); esp(400)
@@ -333,9 +333,9 @@ with sync_playwright() as p:
     e("__mvp.bandidos.forEach(b=>{b.cd=0.5})")
     # derrubar todos (o jogador fica sempre de pé para o teste não perder)
     luta = False
-    for i in range(320):   # v53: são cinco a mais (a Raspagem); a patrulha e a escolta da v54 lutam em teste_estradas.py
-        e("(()=>{const m=__mvp; const b=m.bandidos.filter(b=>!b.sub&&!b.oculto&&!b.cacado&&!['patrulha','escolta','pedagio','covil','quartel','arca'].includes(b.grupo)).find(b=>!b.caido); if(!b) return; m.eu.vida=1; m.eu.st={}; m.eu.sangra=0; m.eu.fol=1; m.eu.ifr=0.4; m.eu.caido=false; m.eu.estado='livre'; m.eu.acao=null; m.G.min=12*60;"
-          " m.eu.ifr=0; m.eu.x=b.x-70; m.eu.y=b.y+2; m.eu.vx=m.eu.vy=0; m.eu.ang=Math.atan2(70,0); m.eu.trava=b; b.blTempo=0;})()")
+    for i in range(400):   # protegido (ifr): quem cai para a Raspagem vai preso, e preso não luta; v53: são cinco a mais (a Raspagem); a patrulha e a escolta da v54 lutam em teste_estradas.py
+        e("(()=>{const m=__mvp; const b=m.bandidos.filter(b=>!b.sub&&!b.oculto&&!b.cacado&&!['patrulha','escolta','pedagio','covil','quartel','arca','serra'].includes(b.grupo)).find(b=>!b.caido); if(!b) return; m.eu.vida=1; m.eu.st={}; m.eu.sangra=0; m.eu.fol=1; m.eu.ifr=0.4; m.eu.caido=false; m.eu.estado='livre'; m.eu.acao=null; m.G.min=12*60;"
+          " m.eu.ifr=3; m.eu.x=b.x-70; m.eu.y=b.y+2; m.eu.vx=m.eu.vy=0; m.eu.ang=Math.atan2(70,0); m.eu.trava=b; b.blTempo=0;})()")
         tecla('KeyK' if i % 4 == 0 else 'KeyJ', 320)
         if i == 8:
             luta = e("__mvp.bandidos.some(b=>b.vida<1)")
@@ -403,7 +403,7 @@ with sync_playwright() as p:
     pg.screenshot(path=os.path.join(FOTOS, 'fogo.png'))
     # pelas costas: o bandido de ronda, de costas, sem te ver
     e("(()=>{const m=__mvp,b=__b0; m.bandidos.forEach(o=>{if(o!==b){o.caido=true}}); b.x=b.casa.x; b.y=b.casa.y; Object.assign(b,{vida:1,caido:false,aberto:0,ia:'ronda',estado:'livre',acao:null,st:{},espera:9,bloqueando:false,blTempo:0,vx:0,vy:0,alvo:{x:b.x,y:b.y-600}}); b.ang=Math.PI; b.dir=4;"
-      " m.eu.corpo.eq.arma1=m.novoItem('espada'); m.eu.trava=null; m.eu.estado='livre'; m.eu.acao=null; m.eu.agachado=true; m.eu.x=b.x; m.eu.y=b.y+50; m.eu.vx=m.eu.vy=0; m.eu.ang=Math.PI; m.cam.x=b.x-480; m.cam.y=b.y-310;})()")
+      " m.eu.corpo.eq.arma1=m.novoItem('espada'); m.eu.trava=null; m.eu.estado='livre'; m.eu.acao=null; m.eu.agachado=true; m.eu.furtivo=3; m.eu.x=b.x; m.eu.y=b.y+50; m.eu.vx=m.eu.vy=0; m.eu.ang=Math.PI; m.cam.x=b.x-480; m.cam.y=b.y-310;})()")
     esp(100)
     print('   antes do golpe pelas costas:', e("[__b0.ia, __mvp.eu.agachado, Math.round(__b0.y-__mvp.eu.y), __mvp.eu.estado, !!__mvp.G.evento, __mvp.G.min/60]"))
     e("__b0.ang=Math.PI; __b0.dir=4; __b0.espera=9; __b0.alvo={x:__b0.x,y:__b0.y-600}; __mvp.eu.x=__b0.x; __mvp.eu.y=__b0.y+50; __mvp.eu.ang=Math.PI; __mvp.comecaGolpe(__mvp.eu,'leve',0)"); esp(500)
@@ -545,7 +545,7 @@ with sync_playwright() as p:
     ok(lado in ('e', 'd') and ('Perna esquerda' if lado == 'e' else 'Perna direita') in tx and 'Inteiro' not in tx, 'o painel diz qual perna está machucada (e não diz "Inteiro")')
     fecha_tudo()
     if not v2 < v1 * 0.85: print('   diag perna:', v1, v2, e("[JSON.stringify(__mvp.eu.ferida), !!__mvp.G.fala, !!__mvp.G.menu, __mvp.PN.aberto, __mvp.eu.estado]"))
-    e("__mvp.guarda(__mvp.eu.corpo.grade,'tala',1)"); e("__mvp.abrePainel('inventario')"); esp(300)
+    e("__mvp.eu.ifr = 5; __mvp.eu.ferida.pernas = 0.9; __mvp.guarda(__mvp.eu.corpo.grade,'tala',1)"); e("__mvp.abrePainel('inventario')"); esp(300)
     no_cursor('tala'); tecla('KeyU', 300); tecla('Escape', 300)
     ok(e("__mvp.eu.tala") and e("__mvp.eu.ferida.pernas") < 0.6, 'a tala segura a perna e ela começa a sarar')
     if not e("__mvp.eu.tala"): print('   diag tala:', e("[JSON.stringify(__mvp.eu.ferida), __mvp.conta(__mvp.eu.corpo.grade,'tala'), !!__mvp.G.fala, __mvp.PN.aberto]"), texto_jogo())
