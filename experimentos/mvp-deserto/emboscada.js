@@ -34,8 +34,8 @@ export function criaEmboscada(C) {
     else for (const b of covil) if (!d || b.oculto) C.ergue(b, b.casa0.x, b.casa0.y);
   }
   for (const b of covil) b.casa0 = { ...b.casa };
-  const conhecido = () => G.rep.bandidos >= 0.15 || E().pago >= G.dia;
-  const deles = b => b.grupo === 'pedagio' ? !b.irritado : b.grupo === 'covil' && G.rep.bandidos >= 0.15 && !b.irritado;   // quem não ataca você agora
+  const conhecido = () => G.fama('bandidos') >= 0.15 || E().pago >= G.dia;
+  const deles = b => b.grupo === 'pedagio' ? !b.irritado : b.grupo === 'covil' && G.fama('bandidos') >= 0.15 && !b.irritado;   // quem não ataca você agora
   const tira = b => b.grupo === 'pedagio' || b.grupo === 'covil';   // quem não levanta sozinho no dia seguinte: a conta do dia decide
 
   // a bandeira na beira diz de quem é o trecho (some quando ele está sem dono)
@@ -61,7 +61,7 @@ export function criaEmboscada(C) {
     bando.forEach((b, k) => {
       if (k >= n) return guarda(b);
       const [dx, dy] = [[60, -80], [-150, 60], [170, 40], [20, -190], [-60, 150]][k];
-      C.ergue(b, P.x + dx, P.y + dy); b.corpo.eq.arma1 = C.sorteia(C.armaDe0(b), k ? 1 : 2); b.dorme = false;
+      C.ergue(b, P.x + dx, P.y + dy); b.corpo.eq.arma1 = C.sorteia(k === 1 && R() < 0.3 ? 'facasGemeas' : C.armaDe0(b), k ? 1 : 2); b.dorme = false;
     });
   }
   function desmonta() { for (const b of bando) guarda(b); onde = -1; est = 'some'; }
@@ -77,7 +77,7 @@ export function criaEmboscada(C) {
   // quanto eles pedem: um tanto pela passagem e um dízimo do que se vê (o saco de cunhas, a mochila cheia, bicho de carga)
   function preco() {
     const c = eu.corpo, vol = C.valorDaCarga();
-    return Math.max(6, Math.min(90, Math.round(6 + c.cunhas * 0.12 + vol * 0.02)));
+    return Math.max(4, Math.min(90, Math.round((6 + c.cunhas * 0.12 + vol * 0.02) * (c.eq.tronco && c.eq.tronco.id === 'poncho' ? 0.6 : 1))));   // v66: de poncho, não se vê o que você leva
   }
   function conversa() {
     const n = preco(), a = C.amigosDeBriga(), noite = C.escuro();
@@ -125,7 +125,7 @@ export function criaEmboscada(C) {
     if (eu.caido || G.evento || G.fala || relogio > 0) return;
     if (est === 'espera') {
       const viu = g.find(ve); if (!viu) return;
-      if (conhecido()) { est = 'pago'; balao(chefe, G.rep.bandidos >= 0.15 ? 'É dos nossos. Deixa passar.' : 'Tem o nó no pulso. Passa.', 3, 0); return; }
+      if (conhecido()) { est = 'pago'; balao(chefe, G.fama('bandidos') >= 0.15 ? 'É dos nossos. Deixa passar.' : 'Tem o nó no pulso. Passa.', 3, 0); return; }
       est = 'chama'; relogio = 0; saida = 0; balao(viu, viu === chefe ? 'Para aí!' : 'Chefe! Gente na estrada!', 2.5, 0); som.alerta();
     }
     if (est === 'chama') {   // cercam andando: dá tempo de voltar ou de correr

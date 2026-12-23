@@ -212,17 +212,17 @@ export function sorteia(id, sorte = 1) {
 export function nomeIt(it) {
   if (!it) return '';
   if (it.lend) return LENDARIAS[it.lend].nome;
-  const n = ITENS[it.id].nome + (seca(it) ? ' seca' : it.cor ? ' (azul)' : '');
+  const n = ITENS[it.id].nome + (ehSeca(it) ? ' seca' : it.cor ? ' (azul)' : '');
   return it.ef ? n + ' ' + EFEITOS[it.ef].de : n;
 }
 export const corIt = it => RARIDADE[(it && it.rar) || 0].cor;
-export const descIt = it => (it.lend ? LENDARIAS[it.lend].desc : ITENS[it.id].desc) + (seca(it) ? ' Secou. Não vale mais nada.' : it.sede ? ' As folhas murcharam: ela precisa de água hoje.' : '') + (it.ef ? ' ' + EFEITOS[it.ef].desc : '');
-export const seca = it => (it.sede || 0) >= 2;   // a muda de árvore que ficou dois dias sem água
-export const precoIt = it => (seca(it) ? 0 : Math.ceil(ITENS[it.id].val * RARIDADE[it.rar || 0].val));
+export const descIt = it => (it.lend ? LENDARIAS[it.lend].desc : ITENS[it.id].desc) + (ehSeca(it) ? ' Secou. Não vale mais nada.' : it.sede ? ' As folhas murcharam: ela precisa de água hoje.' : '') + (it.ef ? ' ' + EFEITOS[it.ef].desc : '');
+export const ehSeca = it => (it.sede || 0) >= 2;   // a muda de árvore que ficou dois dias sem água
+export const precoIt = it => (ehSeca(it) ? 0 : Math.ceil(ITENS[it.id].val * RARIDADE[it.rar || 0].val));
 // v57: a loja paga a metade pelo que se cata e cava, e um terço pelo resto. O que já foi usado (arma, roupa, mochila) vale menos ainda: ela tem de lavar, afiar e achar comprador.
 const USADO = new Set(['arma', 'roupa', 'mochila']);
 export const parteDaLoja = id => (USADO.has(ITENS[id].tipo) ? 0.2 : ['material', 'minerio', 'contrabando'].includes(ITENS[id].tipo) ? 0.5 : 0.34);
-export const precoVendaIt = it => seca(it) ? 0 : Math.max(ITENS[it.id].val > 0 ? 1 : 0, Math.floor(precoIt(it) * parteDaLoja(it.id) * (1 - 0.5 * (it.gasto || 0))));
+export const precoVendaIt = it => ehSeca(it) ? 0 : Math.max(ITENS[it.id].val > 0 ? 1 : 0, Math.floor(precoIt(it) * parteDaLoja(it.id) * (1 - 0.5 * (it.gasto || 0))));
 // v44: o fio da arma em palavras (gasto vai de 0, nova, a 1, cega)
 export const fioDe = it => { const g = it.gasto || 0; return g < 0.15 ? 'afiada' : g < 0.4 ? 'com fio bom' : g < 0.75 ? 'com o fio gasto' : 'cega'; };
 // para o save: item comum vira só o nome; com raridade, vira um objeto

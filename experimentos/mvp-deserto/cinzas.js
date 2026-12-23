@@ -50,7 +50,7 @@ export const PROSA_CINZAS = {
 const VIA = (() => { let s = 0; return COMBOIO.map((p, i) => { if (i) s += Math.hypot(p[0] - COMBOIO[i - 1][0], p[1] - COMBOIO[i - 1][1]); return [p[0], p[1], s]; }); })(), FIM = VIA[VIA.length - 1][2];
 const naVia = s => { s = Math.max(0, Math.min(FIM, s)); let i = 1; while (i < VIA.length - 1 && VIA[i][2] < s) i++; const a = VIA[i - 1], b = VIA[i], k = (s - a[2]) / Math.max(1, b[2] - a[2]); return { x: a[0] + (b[0] - a[0]) * k, y: a[1] + (b[1] - a[1]) * k }; };
 const SAI = 9 * 60, PASSO = 78, ROMBO = { x: F.x + 3 * 486 + 10, y: F.y };
-const PANO = ['lenco', 'capuz', 'turbante', 'capaceteF'];
+const PANO = ['lenco', 'capuz', 'turbante', 'capaceteF', 'mascara', 'panoAzul'];
 
 export function criaCinzas(C) {
   const { G, eu, bandidos, gente, cidadaos, dist, R, entre, som, balao, abreFala, escolhas, aviso, conta, tira, guarda } = C;
@@ -94,7 +94,7 @@ export function criaCinzas(C) {
   // ---------- quem pode entrar ----------
   const farda = () => { const q = eu.corpo.eq; return !!(q.cabeca && q.cabeca.id === 'capaceteF' && q.tronco && q.tronco.id === 'fardaF'); };
   const traz = () => conta(bolsa(), 'ferro') + conta(bolsa(), 'aco') + conta(bolsa(), 'bronze') >= 1;
-  const amigo = () => G.rep.ferrugem >= 0.45;
+  const amigo = () => G.fama('ferrugem') >= 0.45;
   const direito = () => Z().bravo < G.dia && (amigo() || farda() || Z().passe === G.dia && C.hora() < 20.5);
   const noQuartel = () => eu.sub && (C.casaEm(eu.x, eu.y) || {}).id === 'quartel';
   const noPatio = (o = eu) => !o.sub && o.x > PATIO.x0 && o.x < PATIO.x1 && o.y > PATIO.y0 && o.y < PATIO.y1;
@@ -106,7 +106,7 @@ export function criaCinzas(C) {
     if (Z().bravo >= G.dia) { som.nao(); return abreFala(S, ['Você tem coragem. Ou não tem memória.', 'Some daqui antes que eu chame o tenente.']); }
     if (farda()) return abreFala(S, [dia ? 'Cansado, soldado? Entra. Limpa essa bota.' : 'Isso é hora? Entra logo, o tenente está de mau humor.'], () => passa(true));
     if (amigo()) return abreFala(S, ['É dos nossos. Abre!'], () => passa(true));
-    if (G.rep.ferrugem < -0.5) { som.nao(); return abreFala(S, ['Seu nome está riscado na parede. Vai embora enquanto é só o nome.']); }
+    if (G.fama('ferrugem') < -0.5) { som.nao(); return abreFala(S, ['Seu nome está riscado na parede. Vai embora enquanto é só o nome.']); }
     if (!dia) { som.nao(); return abreFala(S, ['De noite o portão não abre para ninguém de fora.']); }
     if (traz()) return abreFala(S, ['O que tem na mochila? ...Isso é ferro.', 'A Intendência fica no galpão do fundo. Vende e sai antes de escurecer.'], () => { Z().passe = G.dia; passa(true); });
     som.nao(); abreFala(S, [['O Forte está fechado. Ordem do comando.', 'Aqui entra ferro, e quem trouxe o ferro. Você trouxe o quê?', 'Mais um passo e o mastim decide por mim.'][G.dia % 3]]);
@@ -198,6 +198,7 @@ export function criaCinzas(C) {
     Z().revista = G.dia; const S = gd.nome, tem = proibido();
     abreFala(S, ['Alto. Revista do Forte.', 'Mochila no chão. Enxofre é do Comando, e pólvora também.'], () => escolhas(S, [
       { txt: 'Abrir a mochila', f: () => {
+        const gz = conta(bolsa(), 'gazuas'); if (gz) { tira(bolsa(), 'gazuas', gz); som.nao(); C.mudaFama('ferrugem', -0.08); if (!tem) return abreFala(S, ['Ferrinho torto. Isso abre porta que não é sua.', 'Abria.']); }
         if (!tem) return abreFala(S, ['Nada. Pode seguir. E cobre esse rosto, o ar daqui mata devagar.']);
         for (const id of ['enxofre', 'polvora']) tira(bolsa(), id, conta(bolsa(), id)); som.nao(); C.mudaFama('ferrugem', -0.05); abreFala(S, ['Olha só. Amarelinho.', 'Fica com a gente. Da próxima, fica você também.']); } },
       { txt: 'Dar doze cunhas para não olharem', off: eu.corpo.cunhas < 12, porque: 'Faltam cunhas.', f: () => { eu.corpo.cunhas -= 12; som.moeda(); balao(gd, 'Não vi ninguém. Você viu?', 3, 0); } },
@@ -215,7 +216,7 @@ export function criaCinzas(C) {
 
   // ---------- o ar pesado ----------
   const coberto = () => C.maquina() || !!(eu.corpo.eq.cabeca && PANO.includes(eu.corpo.eq.cabeca.id));
-  const folego = () => (cinzas() ? (coberto() ? 0.92 : 0.5) : 1);
+  const folego = () => (cinzas() ? (eu.corpo.eq.cabeca && eu.corpo.eq.cabeca.id === 'mascara' ? 1 : coberto() ? 0.92 : 0.5) : 1);
   function passoAr(dt) {
     if (!cinzas() || eu.caido || G.evento) return;
     if (!coberto() && (tosse -= dt * (eu.correndo ? 2 : 1)) < 0) { tosse = entre(16, 28); som.tosse(); balao(eu, 'Cof, cof...', 1.6, 0); eu.fol = Math.max(0, eu.fol - 0.15); C.barulho(eu.x, eu.y, eu.agachado ? 260 : 340); if (!G.avisou.cinza) { G.avisou.cinza = 1; C.sinal('cinza', 'A cinza entra no peito. Um pano no rosto ajudaria.'); } }
@@ -251,6 +252,9 @@ export function criaCinzas(C) {
 
   // ---------- conversas ----------
   const tchau = { txt: 'Até mais', f: () => {} };
+  function soltaQuieto(c) {   // v66: com a gazua, o cachorro nem levanta a orelha
+    C.gazua(c, () => { const i = devedores.indexOf(c); Z().soltos[i] = G.dia; c.foge = 1; C.mudaFama('moradores', 0.05); som.em(c.x).cata(); balao(c, ['Doze cunhas...', 'Eu não vou esquecer a sua cara.', 'Para que lado fica o sul?'][i], 3, 0); });
+  }
   function solta(c) {   // a picareta na corrente: demora, faz barulho, e o cachorro dorme de um olho só
     C.quebra(c, 5, () => {
       const i = devedores.indexOf(c); Z().soltos[i] = G.dia; c.foge = 1; C.mudaFama('moradores', 0.05); som.em(c.x).cata(); const m = C.feras.find(f => f.fera === 'mastim' && !f.guia && !f.caido && !f.oculto && dist(f, c) < 1300);
@@ -283,7 +287,7 @@ export function criaCinzas(C) {
     if (c === fuligem) return C.prosa(c.id, c.nome, () => { if ((G.conversa.fuligem || 0) >= 3 && !G.conversa.rombo) { G.conversa.rombo = 1; C.descobre(ROMBO.x, ROMBO.y); } });
     if (c === parafuso) return abreFala(c.nome, n ? ['Clac. Você voltou. Clac.'] : [C.maquina() ? 'Clac. Irmão de parafuso! Que série? ...Também não lembra. Bom.' : 'Clac. Carne. Tudo bem, eu atendo carne.', 'Parafuso. Compro peça, vendo peça, uso peça.'], () => escolhas(c.nome, [loja, prosa, tchau]));
     if (c.corrente) { const noite = C.hora() >= 21 || C.hora() < 5; return abreFala(c.nome, noite ? ['Psiu. O cachorro.'] : ['Não posso parar. Fala baixo e finge que está comprando.'], () => escolhas(c.nome, [
-      noite && { txt: 'Quebrar a corrente com a picareta', off: !C.tem(corpo, 'picareta'), porque: 'Precisa de uma picareta.', f: () => solta(c) }, prosa, tchau].filter(Boolean))); }
+      noite && { txt: 'Quebrar a corrente com a picareta', off: !C.tem(corpo, 'picareta'), porque: 'Precisa de uma picareta.', f: () => solta(c) }, noite && conta(bolsa(), 'gazuas') > 0 && { txt: 'Abrir a corrente com a gazua', f: () => soltaQuieto(c) }, prosa, tchau].filter(Boolean))); }
     C.prosa(c.id, c.nome, volta);
   }
   function cadeira() { som.passo(false, false); aviso(['O ferro está quente, como se alguém tivesse acabado de levantar.', 'Ninguém. No assento, a cinza nem pousa.', 'Você ouve um passo atrás. Não tem ninguém atrás.'][G.dia % 3], 3.5); }

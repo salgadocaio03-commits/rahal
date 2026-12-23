@@ -162,7 +162,8 @@ export function criaDinheiro(C) {
 
   // ---------- a roupa que gasta ----------
   const vale = it => Math.max(2, Math.ceil(precoIt(it) * 0.22 * (it.gasto || 0)));
-  function remenda(quem, volta) {
+  function remenda(quem, volta, pulou) {
+    if (C.temTinta() && !pulou) return abreFala(quem, ['Isso é azul de duna? De verdade?', 'Eu tinjo uma peça sua com isso. Ou remendo, se for remendo.'], () => escolhas(quem, [{ txt: 'Tingir uma peça de azul', f: () => C.tinge(quem, volta) }, { txt: 'Só remendar', f: () => remenda(quem, volta, true) }]));
     const c = eu.corpo, l = [...Object.values(c.eq), ...c.grade.l.map(e => e.it)].filter(it => it && ITENS[it.id].def && (it.gasto || 0) >= 0.1);
     if (!l.length) { abreFala(quem, ['Essa roupa ainda aguenta. Volta quando a costura abrir.'], volta); return; }
     escolhas(quem, [...l.map(it => ({ txt: 'Remendar ' + ITENS[it.id].nome.toLowerCase() + ' (' + vale(it) + ' cunhas)', off: bolso() < vale(it), porque: FALTA, f: () => { paga(vale(it)); it.gasto = 0; C.passaTempo(20); C.mudouRoupa(); aviso('Ponto miúdo, linha dupla. Inteira de novo.', 2.5); setTimeout(() => { if (!G.fala && !G.menu) remenda(quem, volta); }, 50); } })), { txt: 'Pronto', f: volta }]);

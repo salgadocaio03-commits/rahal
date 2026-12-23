@@ -2,6 +2,7 @@
 // tratado pelo que veste. Do lado de fora: Os de Baixo, o carro da água, o Porto Seco e o Almirante encalhado.
 // Nada disto é tarefa: sem aviso, marca no mapa nem lista. De onde vem a água e quem manda lá em cima, cada um conta de um jeito.
 import { LUGARES_NOVOS as N } from './terras.js?v=62';
+import { armasAVista } from './itens.js?v=62';
 
 const A = N.arca, D = N.debaixo, PS = N.porto, AL = N.almirante;
 export const ARCA_R = { x0: A.x - 1690, x1: A.x + 1690, y0: A.y - 2290, y1: A.y };
@@ -116,11 +117,12 @@ export function criaArca(C) {
   const fino = () => ['mantoB', 'trajeSeda', 'bata', 'sobretudo'].includes(veste('tronco'));
   const sangue = () => !C.maquina() && (eu.sangra > 0.05 || eu.vida < 0.4);
   // malvestido: sangue na roupa nunca passa; sem camisa ou descalço, só se estiver de banho tomado
-  const malvisto = () => sangue() || !cheiroso() && !fino() && (!veste('tronco') || !veste('pes') || veste('pernas') === 'tanga');
+  const criado = () => veste('tronco') === 'roupaCriado' && !armasAVista(eu.corpo) && !sangue();   // v66: de avental e sem arma, ninguém olha duas vezes
+  const malvisto = () => !criado() && (sangue() || !cheiroso() && !fino() && (!veste('tronco') || !veste('pes') || veste('pernas') === 'tanga'));
   const manto = () => veste('tronco') === 'mantoB', ouro = () => veste('tronco') === 'couracaD' || veste('cabeca') === 'elmoD';
-  const furo = () => sangue() ? 'sangue' : eu.corpo.eq.arma1 && eu.corpo.eq.arma2 ? 'armas' : eu.raca !== 'humano' && veste('cabeca') !== 'veuB' ? 'cara' : null;
-  const amigo = () => G.rep.imperio >= 0.45, passe = () => conta(bolsa(), 'passe') > 0, falso = () => conta(bolsa(), 'passeF') > 0;
-  const direito = () => Z().bravo < G.dia && !ouro() && (passe() || amigo() || manto() && !furo() || falso() && G.dia <= Z().tinta && !noite());
+  const furo = () => sangue() ? 'sangue' : armasAVista(eu.corpo) > 1 ? 'armas' : eu.raca !== 'humano' && veste('cabeca') !== 'veuB' ? 'cara' : null;
+  const amigo = () => G.fama('imperio') >= 0.45, passe = () => conta(bolsa(), 'passe') > 0, falso = () => conta(bolsa(), 'passeF') > 0;
+  const direito = () => Z().bravo < G.dia && !ouro() && (criado() || passe() || amigo() || manto() && !furo() || falso() && G.dia <= Z().tinta && !noite());
   const casa = () => (eu.sub ? (C.casaEm(eu.x, eu.y) || {}).id : null), naCasa = () => ['galeria', 'cura', 'banhos'].includes(casa());
   const noArca = (o = eu) => !o.sub && o.x > ARCA_R.x0 - 60 && o.x < ARCA_R.x1 + 60 && o.y > ARCA_R.y0 && o.y < ARCA_R.y1;
   const dentro = () => noArca() || naCasa();
@@ -135,6 +137,7 @@ export function criaArca(C) {
     if (ouro()) { som.nao(); Z().bravo = G.dia; return abreFala(S, ['Esse ouro tem número gravado por dentro. Eu conheço o número.', 'Corre. Eu conto até três porque hoje estou de bom humor.']); }
     if (passe()) return abreFala(S, [malvisto() ? 'O passe é bom. Você, nem tanto. Entra pelo canto.' : 'Selo bom. Pode entrar.', 'A fonte é para olhar.'], () => passa(true));
     if (amigo()) return abreFala(S, ['Seu nome está na lista de quem não precisa de lista. Entre.'], () => passa(true));
+    if (criado()) return abreFala(S, [dia ? 'A porta de serviço é esta mesma. Anda, estão esperando lá dentro.' : 'A essa hora? Coitado de quem serve. Entra.'], () => passa(true));
     if (manto()) {
       const f = furo(); if (f) { som.nao(); return abreFala(S, { sangue: ['Um momento. Esse manto... isso é sangue?', 'Melhor voltar outra hora. Limpo.'], armas: ['Passeio com duas armas? Quem passeia não carrega nem uma.', 'Vá guardar isso em algum lugar.'], cara: ['Levante o rosto. ...Ah.', 'Belo manto. Pena quem está dentro.'] }[f]); }
       return abreFala(S, [dia ? 'Já de volta? Hoje venta, não é?' : 'Tarde para passear. Entre, entre.'], () => passa(true));
@@ -146,7 +149,7 @@ export function criaArca(C) {
     }
     som.nao();
     const p = eu.raca === 'humano' ? 600 : 900;
-    abreFala(S, [['Sem passe, sem Arca. A sombra do muro é de graça. Aproveite.'], ['Hoje não entra ninguém do lado de fora.'], ['Você está sujando o portão.']][G.dia % 3], G.rep.imperio < -0.5 || !dia ? undefined : () => escolhas(S, [
+    abreFala(S, [['Sem passe, sem Arca. A sombra do muro é de graça. Aproveite.'], ['Hoje não entra ninguém do lado de fora.'], ['Você está sujando o portão.']][G.dia % 3], G.fama('imperio') < -0.5 || !dia ? undefined : () => escolhas(S, [
       { txt: 'Perguntar quanto custa um passe', f: () => abreFala(S, eu.raca === 'humano' ? ['Seiscentas cunhas. Vale enquanto você valer.'] : ['Para gente, seiscentas. Para você, novecentas.', 'Não fui eu que fiz a tabela.'], () => escolhas(S, [
         { txt: 'Pagar ' + C.extenso(p) + ' cunhas', off: eu.corpo.cunhas < p, porque: 'Faltam cunhas.', f: () => { eu.corpo.cunhas -= p; som.moeda(); if (guarda(bolsa(), 'passe', 1)) C.largaChao('passe', 1); C.mudaFama('imperio', 0.05); abreFala(S, ['...Contadas. Assine aqui. Um risco serve.', 'Bem-vindo à Arca. Limpe os pés.'], () => passa(true)); } }, tchau])) }, tchau]));
   }
@@ -207,7 +210,7 @@ export function criaArca(C) {
   // ---------- a fonte ----------
   function fonte() {
     const b = dePe(praca).find(b => ve(b) && dist(b, eu) < 460);
-    if (!b || G.rep.imperio >= 0.75) return C.bebe(b ? 'O guarda olha para o outro lado. A água é fria e não tem gosto de nada.' : 'Água fria, limpa, sem gosto de nada. Ninguém viu.');
+    if (!b || G.fama('imperio') >= 0.75) return C.bebe(b ? 'O guarda olha para o outro lado. A água é fria e não tem gosto de nada.' : 'Água fria, limpa, sem gosto de nada. Ninguém viu.');
     if (Z().fonte !== G.dia) { Z().fonte = G.dia; som.nao(); return abreFala('Guarda Dourado', ['A fonte é para olhar.', 'A água de beber fica lá fora, no carro. Das dez às três.']); }
     briga('Eu avisei!');
   }
@@ -280,6 +283,7 @@ export function criaArca(C) {
   function fala(c) {
     const corpo = eu.corpo, n = G.conversa[c.id] || 0, volta = () => fala(c), prosa = { txt: 'Conversar', f: () => C.prosa(c.id, c.nome, volta) }, loja = { txt: 'Negociar', f: () => C.abreLoja(c.loja) }, ruim = malvisto();
     if (naCasa() && !direito()) { alarme = alarme || { est: 'aviso', t: 6 }; som.alerta(); return abreFala(c.nome, c === alva ? ['Você não devia estar aqui. E eu não devia ter visto.', 'Saia pela frente. Devagar. Não corra.'] : ['Guarda. ...Guarda? GUARDA!']); }
+    if (c === perolino && veste('tronco') === 'roupaCriado') { som.nao(); return abreFala(c.nome, ['A entrada de quem serve é pelos fundos.', 'E não encoste em nada.']); }
     if (c === perolino) return abreFala(c.nome, ruim ? ['Pode olhar. Com os olhos.', 'Preço para... viajantes. É outro caderno.'] : n ? ['De volta! Trouxe alguma coisa que brilha?'] : ['Entre, entre! Perolino, da Galeria. Raridades compro, elegância vendo.', 'Esse deserto todo e a senhoria chega assim, inteira. Admirável.'], () => escolhas(c.nome, [loja, prosa, tchau]));
     if (c === alva) {
       const maq = C.maquina(), mal = eu.sangra > 0.02 || eu.vida < 0.95 || Object.values(eu.ferida).some(v => v > 0.05), p = custa(maq ? 70 : 45);
@@ -292,7 +296,7 @@ export function criaArca(C) {
     if (c === leocadia || c === celso) { if (ruim) return abreFala(c.nome, c === celso ? ['Não tenho trocado. Nem sei o que é trocado.'] : ['Ai. Ai, não. Guarda? Tem um... tem um aqui.']); if (manto()) return abreFala(c.nome, c === celso ? ['Também veio ver o horizonte? Hoje está comprido.'] : ['Que corte bonito! É da Galeria? O meu é igual. O de todo mundo é igual.']); }
     if (c === cota) {
       const f = 25, enche = corpo.agua < 4 && C.tem(corpo, 'cantil');
-      return abreFala(c.nome, G.rep.imperio < -0.5 ? ['Você eu não atendo. Está no livro.', '...Bebe rápido, vai. Eles estão olhando para lá.'] : cheiroso() ? ['Que cheiro de sabão. Daqui a três ruas dá para sentir.', 'Três cunhas. Ou é presente da casa?'] : ['Água do Império. Três cunhas o balde. Não pinga fora.'], () => escolhas(c.nome, [
+      return abreFala(c.nome, G.fama('imperio') < -0.5 ? ['Você eu não atendo. Está no livro.', '...Bebe rápido, vai. Eles estão olhando para lá.'] : cheiroso() ? ['Que cheiro de sabão. Daqui a três ruas dá para sentir.', 'Três cunhas. Ou é presente da casa?'] : ['Água do Império. Três cunhas o balde. Não pinga fora.'], () => escolhas(c.nome, [
         { txt: 'Comprar água (três cunhas)', off: corpo.cunhas < 3 || eu.need.sede < 0.1 && !enche, porque: corpo.cunhas < 3 ? 'Faltam cunhas.' : 'Você não está com sede.', f: () => { corpo.cunhas -= 3; som.moeda(); C.bebe(); } },
         Z().pagou !== G.dia && { txt: 'Pagar pela fila toda (vinte e cinco cunhas)', off: corpo.cunhas < f, porque: 'Faltam cunhas.', f: () => { corpo.cunhas -= f; som.moeda(); Z().pagou = G.dia; C.mudaFama('moradores', 0.09); abreFala(c.nome, ['A fila...? Toda? ...Está pago, está pago. Encham!'], () => fila.forEach((o, i) => balao(o, ['Quem é essa pessoa?', 'Enche até a tampa!', 'Deus lhe pague. Eu não consigo.'][i], 3.5, i * 0.7))); } },
         { txt: 'Pôr a mão na torneira e não tirar mais', f: () => { tomaCarro(); balao(dePe(escolta)[0] || cota, 'Larga isso!', 2, 0); } }, prosa, tchau].filter(Boolean)));

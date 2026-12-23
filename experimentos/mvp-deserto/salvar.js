@@ -1,7 +1,7 @@
 // Rahal, mini teste: saves com número de versão desde o primeiro dia, 3 espaços, exportar e importar como texto.
 // Quando o formato mudar, suba SAVE_V e escreva em MIGRA[v] a conversão da versão v para a v+1.
 import { esticaVelha as estica, migraV46, MUDOU, CEL, GW as GWN, GH as GHN, GWS, GHS } from './mundo.js?v=62';
-export const SAVE_V = 20;
+export const SAVE_V = 21;
 const GW = 200, GH = 140;   // o mapa de papel até a v11 (as conversões antigas contam com ele)
 // o que já foi visto, guardado curto: quantas células seguidas cobertas, quantas vistas, quantas cobertas...
 export function encurta(a) { const r = []; let v = 0, n = 0; for (let i = 0; i < a.length; i++) { const b = a[i] ? 1 : 0; if (b === v) n++; else { r.push(n.toString(36)); v = b; n = 1; } } r.push(n.toString(36)); return r.join(','); }
@@ -94,6 +94,7 @@ export const MIGRA = {
   16: d => { d.verde = null; d.v = 17; return d; },   // v62: O Verde
   18: d => { d.dunas = null; d.v = 19; return d; },   // v64: o Mar de Dunas
   19: d => { d.funda = null; d.v = 20; return d; },   // v65: o norte do Sal Branco
+  20: d => { d.itn = null; d.v = 21; return d; },   // v66: covas, armações largadas, mudas plantadas, chá e algemado
   17: d => { d.base = null; d.v = 18; return d; },   // v63: a base
     // v59: As Cinzas
 };

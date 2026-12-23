@@ -62,7 +62,7 @@ const CARTAS = [
 const PAREDE = ['Riscos na parede, de cinco em cinco. Passam de quatrocentos.', 'Embaixo, com outra letra: "A água não desceu. Fomos nós que afundamos."', 'E mais embaixo, pequeno, de criança: "a árvore mexe".'];
 // o que a gente da árvore aceita na pedra e o quanto aquilo vale para eles; e o que deixam em troca
 const VALE = { sal: 0.1, faca: 0.13, tala: 0.07, trapos: 0.04, pao: 0.05, oleo: 0.05, cobre: 0.06, lampiao: 0.1, moringa: 0.05, tamaras: 0.06, peixeAssado: 0.05, picareta: 0.05, salRosa: 0.16 };
-const PANO = ['lenco', 'capuz', 'turbante', 'capaceteF', 'veuB'];
+const PANO = ['lenco', 'capuz', 'turbante', 'capaceteF', 'veuB', 'mascara', 'panoAzul'];
 
 export function criaVerde(C) {
   const { G, eu, bandidos, gente, cidadaos, dist, R, entre, som, balao, abreFala, escolhas, aviso, conta, tira, guarda, feras } = C;

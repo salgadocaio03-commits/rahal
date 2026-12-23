@@ -51,7 +51,7 @@ export function criaDestino(C) {
       else if (eu.ferida[k] < PISO[k]) eu.ferida[k] = PISO[k];
     }
   }
-  const cura = () => { D().grave = {}; };
+  const cura = k => { if (k) delete D().grave[k]; else D().grave = {}; };   // v66: a agulha fecha uma só
   const camadas = () => D() ? D().marcas.map(m => 'marca_' + m.l) : [];
   const recente = () => !!D() && D().marcas.some(m => G.dia - m.dia < 6);
   const marcas = () => D().marcas.map(m => [NOME_MARCA[m.l], m.de + ', no dia ' + m.dia]);
@@ -92,6 +92,7 @@ export function criaDestino(C) {
   function sai(txt, furtivo = 8) {   // fora da jaula, mas ainda lá dentro
     const P = preso(), J = CELA[P.onde]; D().preso = null; jaulas[P.onde].img = IMG.jaula_aberta;
     Object.assign(eu, { x: J.x + 4, y: J.y + 56, agachado: true, furtivo, furtivoEm: { x: J.x, y: J.y } });
+    if (txt.startsWith('A barra')) C.largaChao('corrente', 1, null, J.x + 34, J.y + 66);   // v66: o elo da porta vem junto com a barra
     lembra('Saí da jaula ' + J.nome + '. ' + txt);
   }
   function joga(txt) {   // três dias depois, cansam de dar água

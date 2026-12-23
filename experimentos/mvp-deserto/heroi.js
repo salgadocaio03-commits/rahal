@@ -47,6 +47,18 @@ export const ancora = (u, q, linha) => { const l = u.R.info.ancoras[u.R.info.lin
 
 // ainda chegando? (se o arquivo falhou, o jogo desenha a folha comum da raça)
 export const vindo = raca => !(RACA[raca] && RACA[raca].falhou || Object.keys(CAMADA).some(k => k.startsWith(raca + '_') && CAMADA[k].falhou));
+// uma camada sozinha, já na cor do corpo (a mochila, por cima do escudo de quem está de costas)
+export function soCamada(raca, cam, q, linha) {
+  const u = ULTIMO, f = CAMADA[raca + '_' + cam]; if (!u || u.raca !== raca || !u.mapa || !f || !f.quadros) return null;
+  const chave = u.chave + '|so|' + cam + q + linha, ja = QUADROS.get(chave); if (ja) return ja.a;
+  const { info, col } = u.R, r = f.quadros[linha + ',' + (col[q] ?? 0)]; if (!r) return null;
+  const [sx, sy, w, h, x0, y0] = r, c = document.createElement('canvas'); c.width = w; c.height = h;
+  const cx = c.getContext('2d', { willReadFrequently: true }); cx.drawImage(f.img, sx, sy, w, h, 0, 0, w, h);
+  const im = cx.getImageData(0, 0, w, h), d = im.data;
+  if (u.mapa.size) { for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { const n = u.mapa.get((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]); if (n) { d[i] = n[0]; d[i + 1] = n[1]; d[i + 2] = n[2]; } } cx.putImageData(im, 0, 0); }
+  const a = { img: c, d: info.dens, ox: info.pes[0], oy: info.pes[1], k: [0, 0, w, h, x0, y0], u };
+  QUADROS.set(chave, { c, a }); return a;
+}
 // monta um quadro: { img, k } no mesmo jeito das folhas de arte.js
 export function quadro(u, q, linha, mapaDeCores) {
   const chave = u.chave + '|' + q + linha, ja = QUADROS.get(chave);

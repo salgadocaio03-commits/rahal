@@ -171,7 +171,8 @@ export function criaDunas(C) {
       { txt: 'Negociar', f: () => C.abreLoja('zaira') }, { txt: 'Por que vocês não param?', f: () => abreFala(c.nome, ['Dois dias no mesmo lugar e a areia aprende o seu peso.', 'Três, e ela conta para ele.'], volta) }, prosa, tchau]));
     if (c === sadi) return abreFala(c.nome, n ? ['O vento conversou de noite. Quer saber?'] : ['Sadi. Eu leio duna. Não é difícil. É só não ter pressa e ter medo.'], () => { G.conversa.sadi = n || 1; escolhas(c.nome, [{ txt: 'O que o vento descobriu?', f: () => descobriu(c) }, prosa, tchau]); });
     if (c === mirra) { const cantil = conta(bolsa(), 'cantil') > 0; return abreFala(c.nome, n ? ['Água?'] : ['Água tem. Barata não tem.'], () => { G.conversa.mirra = n || 1; escolhas(c.nome, [
-      { txt: cantil ? 'Beber e encher o cantil (nove cunhas)' : 'Beber (nove cunhas)', off: eu.corpo.cunhas < 9, porque: 'Faltam cunhas.', f: () => { eu.corpo.cunhas -= 9; som.moeda(); C.bebe('Fria, com gosto de couro. Vale cada cunha.'); } }, prosa, tchau]); }); }
+      { txt: cantil ? 'Beber e encher o cantil (nove cunhas)' : 'Beber (nove cunhas)', off: eu.corpo.cunhas < 9, porque: 'Faltam cunhas.', f: () => { eu.corpo.cunhas -= 9; som.moeda(); C.bebe('Fria, com gosto de couro. Vale cada cunha.'); } },
+      !magoados() && { txt: 'Comprar um odre de costas (cento e trinta cunhas)', off: eu.corpo.cunhas < 130, porque: 'Faltam cunhas.', f: () => { eu.corpo.cunhas -= 130; som.moeda(); if (guarda(bolsa(), 'odre', 1)) C.largaChao('odre'); abreFala(c.nome, ['Doze goles. Vai nas costas, no lugar da mochila.', 'Escolhe o que você quer mais: coisa ou água.']); } }, prosa, tchau].filter(Boolean)); }); }
     C.prosa(c.id, c.nome);
   }
   function descobriu(c) {
@@ -196,7 +197,7 @@ export function criaDunas(C) {
   function passoBicho(dt) {
     const fundo = naAreia(eu, 0.9), seguro = naPedra(), vel = Math.hypot(eu.vx, eu.vy);
     if ((B.brigaT -= dt) < 0) { B.brigaT = 0.4; B.briga = fundo && C.brigando(); }
-    const corre = eu.correndo && vel > 60 && !eu.caido, ouve = !seguro && (corre || B.briga);
+    const corre = eu.correndo && vel > 60 && !eu.caido && !C.pisaMacio(), ouve = !seguro && (corre || B.briga);
     if (!fundo && B.fase === 'longe') { B.at = 0; return; }
     B.calma = Math.max(0, B.calma - dt);
     B.at = Math.max(0, Math.min(1, B.at + dt * (!fundo || seguro ? -0.16 : corre ? 0.085 : B.briga ? 0.1 : eu.agachado || vel < 8 ? -0.09 : -0.05) * (B.calma > 0 && ouve ? 0 : 1)));
@@ -262,7 +263,7 @@ export function criaDunas(C) {
     if (!naAreia()) return;
     for (const p of G.pegadas) p.t += dt * 2.6;   // aqui a pegada dura um terço do tempo
     C.apagaRastros(dt * 0.004);
-    if (eu.correndo && !Z().foram && !magoados() && (avisaT -= dt) < 0 && dist(zaira, eu) < 620) { avisaT = 9; balao([zaira, uba, tome][R() * 3 | 0], ['Devagar.', 'Anda. Só anda.', 'Pé leve!'][R() * 3 | 0], 2, 0); }
+    if (eu.correndo && !C.pisaMacio() && !Z().foram && !magoados() && (avisaT -= dt) < 0 && dist(zaira, eu) < 620) { avisaT = 9; balao([zaira, uba, tome][R() * 3 | 0], ['Devagar.', 'Anda. Só anda.', 'Pé leve!'][R() * 3 | 0], 2, 0); }
   }
   const semMapa = () => naAreia();
   const sombra = () => (!eu.sub && Math.abs(eu.x - N.osso.x - 200) < 620 && eu.y > N.osso.y - 190 && eu.y < N.osso.y + 210 ? 0.3 : 1);   // debaixo do osso faz sombra

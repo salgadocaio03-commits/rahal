@@ -227,7 +227,7 @@ export function criaDonos(C) {
   function falaGuarda(gd) {
     if (gd.terra) {
       const enc = gd.terra.lugar === 'encruzilhada';
-      return G.rep.ferrugem < -0.15 ? ['Você eu conheço. Passa longe da bandeira.'] : enc ? [['Encruzilhada da Ferrugem. Pode passar. Devagar.'], ['De noite aqui venta areia e bandido. Anda de dia.']][gd.n % 2] : [['Aqui era do Brasa. Ainda acho dente no chão quando varro.'], ['Bandeira nova, mesma areia. Mas agora tem guarda, e guarda come.']][gd.n % 2];
+      return G.fama('ferrugem') < -0.15 ? ['Você eu conheço. Passa longe da bandeira.'] : enc ? [['Encruzilhada da Ferrugem. Pode passar. Devagar.'], ['De noite aqui venta areia e bandido. Anda de dia.']][gd.n % 2] : [['Aqui era do Brasa. Ainda acho dente no chão quando varro.'], ['Bandeira nova, mesma areia. Mas agora tem guarda, e guarda come.']][gd.n % 2];
     }
     const n = D().novas.find(n => G.dia - n.d < 7 && (n.g === 'ferrugem' || n.de === 'ferrugem' || n.lugar === 'acampamento')); return n && R() < 0.5 ? conte(n) : null;
   }
