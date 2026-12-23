@@ -1,4 +1,4 @@
-# Mar de Dunas (v63) e norte do Sal Branco (v64)
+# Mar de Dunas (v64 no código; a v63 virou a base) e norte do Sal Branco (v65)
 
 **Plano APROVADO pelo Caio em 23/12/2026.** Dunas em construção (ele avisou que a versão leve foi publicada). Save v19. Peças novas no dobro da resolução. Nada vai ao ar sem o sim dele. Mapa em `2026-12-23-dunas-e-sal-norte.png`. Nada aqui é tarefa: sem aviso, sem lista, sem trancar nada.
 O Caio recusou encher os vazios do mapa: as Dunas continuam vazias.
@@ -35,6 +35,28 @@ O que a Torre é, de onde vem a água da Arca e por que a Guilda queria a rota: 
 ## Desenhos novos (a outra conta; até lá o jogo usa peças parecidas, como no Verde)
 - Dunas: tenda desmontável, estaca com pano azul, carroça meio enterrada, lombo do bicho e areia subindo, seis pessoas.
 - Sal: farol por dentro, lamparina do farol, escada de mina, escora, vagonete, parede de sal rosa, o preso.
+
+## Dunas: o que está pronto (23/12/2026, `dunas.js`, `teste_dunas.py`)
+Os cinco itens da Entrega 1 funcionam, com peças e caras emprestadas. O vento muda uns 30 dos 75 lugares por vez, nunca a menos de 1500 px.
+O bicho repara em quem corre uns 5 s; em cima das lajes, no posto, no osso e junto do povo ele não pega.
+
+### Peças para a outra conta desenhar (no dobro da resolução, com versão pequena; a provisória está em `ESPERA`, `terras.js`)
+O jogo troca sozinho quando o arquivo chega. Tamanho e pé são os da versão pequena; no dobro, tudo vezes dois.
+
+| Nome | Tamanho | Pé (x, y) | O que é |
+|---|---|---|---|
+| `estaca_azul` | 70×220 | 35, 200 | estaca torta de madeira, pano azul desbotado com um nó |
+| `laje_duna` | 430×210 | 215, 118 | pedra lisa e baixa no chão, onde cabe uma pessoa em pé (é o lugar seguro: precisa parecer firme) |
+| `carroca_enterrada` | 320×170 | 160, 146 | carroça de caravana afundada até as rodas, com areia na frente |
+| `bau_duna` | 130×84 | 65, 74 | baú com a tampa de fora |
+| `ferro_duna` | 210×150 | 105, 122 | pedaço de ferro do céu, escuro, saindo da areia |
+| `tenda_povo` | 416×352 | 208, 300 | tenda desmontável de pano azul, baixa e larga |
+| `fardo_povo` | 190×190 | 95, 160 | fardos amarrados com corda, pano azul |
+| `lombo_duna` | 720×420 | 360, 350 | o lombo do bicho, sem cabeça nem cauda; o jogo mostra só de cima para baixo, saindo da areia |
+| `poco_seco` | 352×400 | 176, 314 | o poço, sem água: areia lisa no fundo |
+
+Pessoas (seis, folhas como as de `gente10.py`): `zaira` (velha que manda), `sadi` (lê as dunas), `mirra` (vende água), `uba` (cuida dos
+dois bichos), `tome` (viajante que nunca chegou), `nur` (criança). Todos com pano azul. As caras provisórias estão em `DE_QUEM` (`jogo.js`).
 
 ## Ordem
 Dunas primeiro (a ordem que o Caio deu), testadas e publicadas com o sim dele; depois o norte do sal.

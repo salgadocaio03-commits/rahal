@@ -5,7 +5,7 @@ Complementa `docs/PASSAGEM.md`. Levantado a pedido do Caio, dos documentos, do B
 ## Em construção (ordem pedida pelo Caio em 23/12/2026)
 1. **O Verde (v62):** publicado em 23/12/2026. Faltam os desenhos de 16 peças (lista em `design/2026-12-23-verde.md`); até lá o jogo usa peças parecidas.
 2. **A base:** publicada em 23/12/2026. Falta acertar os preços jogando.
-3. **Mar de Dunas e norte do Sal Branco:** plano aprovado em `design/2026-12-23-dunas-e-sal-norte.md`. Dunas em construção (branch `claude/relaxed-newton-1t0ak7`, save v19); o norte do sal vem depois. Publicar só com o sim.
+3. **Mar de Dunas e norte do Sal Branco:** plano aprovado em `design/2026-12-23-dunas-e-sal-norte.md`. **Dunas prontas no código** (branch `claude/relaxed-newton-1t0ak7`, save v19), com peças emprestadas; faltam o sim do Caio para publicar e os desenhos de 9 peças e 6 pessoas (lista no plano). O norte do sal vem depois (save v20).
 
 ## Esperando resposta
 - **Desempenho:** publicado em 23/12/2026. Falta o Caio dizer o que o F3 mostra no PC dele.

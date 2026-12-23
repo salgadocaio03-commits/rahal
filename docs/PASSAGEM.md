@@ -7,7 +7,7 @@ https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site 
 ## 1. Onde está o código (importante)
 - **O `main` tem tudo e está no ar** (carimbo 62, save v18, 23/12/2026): o Verde, as 38 construções nítidas, a base e o jogo mais leve. Comece dele:
   `git fetch origin main` e um branch novo a partir de `origin/main`. O `main` só recebe coisa nova com o sim do Caio.
-- Fora do `main`: o plano aprovado das Dunas e do norte do sal (`claude/relaxed-newton-1t0ak7`) e as peças do Verde que estão sendo desenhadas (`claude/blissful-archimedes-54l6r4`).
+- Fora do `main`: o Mar de Dunas e o plano do norte do sal (`claude/relaxed-newton-1t0ak7`) e as peças do Verde que estão sendo desenhadas (`claude/blissful-archimedes-54l6r4`).
 - Falta o Caio olhar o F3 (fps e pior travada) no PC dele: aqui não há placa de vídeo. A memória subiu, até uns 2,2 GB em uma hora.
 - Para publicar: `tools/publica_mvp.sh`, que sobe o carimbo. **O 62 já foi ao ar:** publicar sem subir faria o navegador misturar arquivos velhos e novos.
 
@@ -15,7 +15,7 @@ https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site 
 O Caio disse em 23/12/2026: "Depois que terminar o que esta sendo feito, pode fazer o verde e depois o mar de dubas e o sal branco".
 1. **v61:** no ar.
 2. **O Verde (v62):** no ar. Faltam os desenhos de 16 peças do cenário: `docs/design/2026-12-23-verde.md`.
-3. **Mar de Dunas e norte do Sal Branco:** plano aprovado em `docs/design/2026-12-23-dunas-e-sal-norte.md`. As Dunas estão **em construção** desde 23/12/2026 no branch `claude/relaxed-newton-1t0ak7` (save v19). Ideias já contadas a ele: as Dunas
+3. **Mar de Dunas e norte do Sal Branco:** plano aprovado em `docs/design/2026-12-23-dunas-e-sal-norte.md`. As Dunas estão **prontas no código** no branch `claude/relaxed-newton-1t0ak7` (save v19, `dunas.js`, `teste_dunas.py`), esperando o sim para publicar e os desenhos (lista no plano). Ideias já contadas a ele: as Dunas
    vazias de propósito, o vento que cobre e descobre coisas, um povo que nunca para no mesmo lugar, algo enorme que vive embaixo;
    no sal, a mina por dentro, escura e funda, e subir no farol para ver longe.
 4. **A Torre**, com o mapa maior de novo (ele acha o ideal). Mostrar antes a proposta com a imagem do mapa. Ideia: crescer para leste,
