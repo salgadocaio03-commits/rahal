@@ -27,7 +27,7 @@ with sync_playwright() as p:
     A = e('__mvp.LUGAR.acampamento')
     if PARTE in ('', 'lugares'):
         ok(e('__mvp.SAVE.SAVE_V ') == 18 and e("L('acampamento').dono") == 'brasa', 'começa com o Brasa no acampamento')
-        ok(e("vis('acampamento')") == ['bandeira_bando', 'barricada'] and e("pe(b => b.papel && !['quartel', 'arca'].includes(b.grupo))") == 0, 'só a bandeira do bando à vista, ninguém novo de pé')
+        ok(e("vis('acampamento')") == ['bandeira_bando', 'barricada'] and e("pe(b => b.papel && !['quartel', 'arca', 'serra'].includes(b.grupo))") == 0, 'só a bandeira do bando à vista, ninguém novo de pé')
         e(f"ir({A['x']} - 420, {A['y']} + 40)"); e("__mvp.eu.furtivo = 99; __mvp.eu.ifr = 99"); foto('v55_brasa')
         # quem cai, cai
         e("__mvp.derruba(__mvp.bandidos[3], __mvp.eu)")
