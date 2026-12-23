@@ -1,6 +1,6 @@
 // Rahal, mini jogo: v58, a imersão. O que o mundo faz para você sentir o lugar sem uma caixa de texto: o chão soa diferente,
 // as pessoas entram pela porta, reparam em você e se escondem da tempestade, o vento balança as folhas e o corpo dá sinais.
-import { regiaoEm } from './regioes.js?v=60';
+import { regiaoEm } from './regioes.js?v=61';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -74,6 +74,7 @@ export function criaImersao(C) {
   const REPARO = {
     sangue: ['Isso aí está feio.', 'Tá pingando sangue...', 'Credo. Olha o estado.', 'Quem fez isso?', 'Deixou um rastro até aqui.', 'Já vi gente andar menos com menos.'],
     ferido: ['Mal para em pé.', 'Passou por poucas e boas, hein.', 'O deserto mastigou esse aí.', 'Que surra...', 'Tá mais pra lá do que pra cá.'],
+    marca: ['Essa cicatriz tem história.', 'Quem te riscou assim?', 'Isso no seu rosto... foi lâmina?', 'Já vi marca parecida. O outro não contou.', 'Cara de quem voltou.'],
     trapo: ['Pé no chão, nessa areia...', 'Esse trapo é da pedreira. Eu conheço.', 'Sem camisa nesse sol?', 'Roupa de preso. Sei não.', 'Coitado de quem chega assim.'],
     armadura: ['Olha o ferro que anda por aí.', 'Isso custou caro.', 'Vai pra guerra?', 'Quanta chapa. Deve cozinhar lá dentro.'],
     rasteja: ['Eu tô te vendo, viu.', 'Perdeu alguma coisa no chão?', 'Que jeito de andar é esse?', 'Hum. Mão no bolso, pessoal.'],
@@ -101,6 +102,7 @@ export function criaImersao(C) {
     if (rep < -0.4) return 'mau';
     if (!C.maquina() && (!eq.pes || !tr) && G.dia <= 12) return 'trapo';
     if (rep > 0.45 && R() < 0.6) return 'bom';
+    if (C.marcado && C.marcado() && R() < 0.35) return 'marca';
     if (tr === 'placas' && R() < 0.5) return 'armadura';
     if (C.temBicho() && R() < 0.4) return 'bicho';
     if (C.escuridao() > 0.8 && R() < 0.5) return 'noite';

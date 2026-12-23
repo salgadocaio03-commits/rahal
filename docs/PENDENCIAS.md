@@ -2,16 +2,21 @@
 
 Levantado a pedido do Caio, dos documentos, do Backlog e da conversa. Ao terminar ou recusar um item, tire daqui.
 
-## Em construção
-- **v61, do Kenshi (aprovado em 23/12/2026):** diário que lembra em vez de mandar; cicatrizes e ferida grave; quem te derruba decide.
-  Recusado: encher os vazios do mapa (o mapa do Kenshi é pelo menos 40 vezes maior).
+## Pronto, esperando o sim para publicar
+- **v61, do Kenshi:** diário que lembra, cicatrizes e ferida grave, quem te derruba decide. Recusado: encher os vazios do mapa.
+
+## Em construção (ordem pedida pelo Caio em 23/12/2026)
+1. **O Verde (v62):** plano em `design/2026-12-23-verde.md`. `verde.js` (escrito, ainda não ligado), `gente10.py`, `fazer_cenario5.py`.
+2. **Mar de Dunas e norte do Sal Branco** (Farol Tombado, Mina Funda).
+
+## Esperando resposta
+- **Construções no dobro da resolução:** o Caio perguntou se dá. Amostra em `design/2026-12-23-amostra-casa.png` (`fazer_casa_amostra.py`).
+  São 117 peças, umas 64 grandes. O jogo precisa carregar só as que estão perto (tudo no dobro ocupa quatro vezes mais memória).
 
 ## Grande, na fila
 - **A Torre:** fazer a parte grande da região e aumentar o mapa de novo (o Caio acha o ideal). Falta a proposta com o mapa desenhado.
-- **O Verde:** lugares e bichos existem, falta a parte grande (gente, o que acontece lá).
 - **A base:** proposta em `design/2026-12-22-dinheiro-e-base.md`, parte 2. Falta o sim.
 - **Três começos** (um por raça) e os companheiros das outras raças. Plano na PASSAGEM. Falta o sim.
-- **A parte grande do Mar de Dunas e do norte do Sal Branco** (Farol Tombado, Mina Funda): só existem como lugares.
 
 ## Perguntas da história (`analise/2026-12-22-lore-e-historia.md`, parte 6)
 1. A verdade da Torre: um turno que nunca foi rendido. 2. A água da Arca vem da Torre por um cano. 3. A aba Mundo conta o que cada um diz,

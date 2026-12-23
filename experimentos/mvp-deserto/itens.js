@@ -118,6 +118,7 @@ export const ITENS = {
   sucata: { nome: 'Sucata', tipo: 'material', w: 1, h: 1, kg: 0.4, val: 2, max: 20, desc: 'Ferro velho, lata e parafuso. Sozinha vale pouco, mas toda loja compra e o Mestre Ruço usa.' },
   ferramentas: { nome: 'Caixa de ferramentas', tipo: 'missao', w: 2, h: 2, kg: 3, val: 0, desc: 'A caixa vermelha da Zuleica. Pesa.' },
   engrenagem: { nome: 'Engrenagem boa', tipo: 'missao', w: 1, h: 1, kg: 0.5, val: 0, desc: 'Inteira, sem dente quebrado. A Dona Celeste precisa de uma.' },
+  arame: { nome: 'Pedaço de arame', tipo: 'material', w: 1, h: 1, kg: 0.05, val: 0, desc: 'Torto e enferrujado. Já abriu alguma coisa um dia.' },
   chaveEstacao: { nome: 'Chave da estação', tipo: 'missao', w: 1, h: 1, kg: 0.2, val: 0, desc: 'Chave de latão com a âncora do Reino gravada. Estava no bolso de um chefe de estação, morto no oásis.' },
   meiaAncora: { nome: 'Meia âncora de bronze', tipo: 'missao', w: 1, h: 2, kg: 1.2, val: 0, desc: 'Metade do selo real de Sefar. O Senhor da Ferrugem tem a outra metade, e daria muito por esta.' },
   prova: { nome: 'Prova de procurado', tipo: 'missao', w: 1, h: 1, kg: 0.1, val: 0, max: 4, desc: 'O lenço de um procurado do Quadro do Ponto Final. O guarda do portal paga por ela.' },
@@ -397,6 +398,7 @@ const DESENHOS = {
   ferramentas: ['................', '.....mmmmm......', '.....m...m......', '..rrrrrrrrrrr...', '..rRRRRRRRRRr...', '..rRRRRmRRRRr...', '..rrrrrmrrrrr...', '..rRRRRRRRRRr...', '..rrrrrrrrrrr...'],
   engrenagem: ['......mm........', '...m.mMMm.m.....', '...mmMMMMmm.....', '..mMMMmmMMMm....', 'mmMMm....mMMmm..', '.mMMm....mMMm...', 'mmMMm....mMMmm..', '..mMMMmmMMMm....', '...mmMMMMmm.....', '...m.mMMm.m.....', '......mm........'],
   cunha: ['................', '....k...........', '...kOk..kkk.....', '..kOyOk.kOOk....', '..kOkOk.kOyOk...', '..kOyOk.kOkOk...', '...kOk..kOyOk...', '....k....kOk....', '..........k.....'],
+  arame: ['................', '................', '...kk...........', '..kmmk..........', '..kmkmk.........', '...kkmmkk.......', '.....kkmmkkkk...', '.......kkmmmmk..', '.........kkkkmk.', '.............kk.'],
   chaveEstacao: ['................', '..kkk...........', '.kBBBk..........', 'kBk.kBk.........', 'kBk.kBkkkkkkkk..', 'kBk.kBBBBBBBBBk.', '.kBBBkkkkkkkBkBk', '..kkk.......kk.k'],
   meiaAncora: ['.......kk.......', '......kOOk......', '......kOOk......', '.....kkOOk......', '....kOOOOOk.....', '.....kkOOk......', '.......kOk......', '.......kOk......', '.......kOk......', '..k....kOk......', '.kOk...kOk......', '.kOOk..kOk......', '..kOOkkOOk......', '...kOOOOyk......', '....kkkkk.......'],
   prova: ['................', '.....kkkk.......', '....kRRRRk......', '...kRRrRRRk.....', '...kRrRRrRk.....', '....kRRRRk......', '.....kRRk.......', '....kRkkRk......', '...kRk..kRk.....', '...kk....kk.....'],
@@ -427,11 +429,11 @@ for (const [id, base] of Object.entries(PARECE)) {
 // Os pequenos continuam em ICONE_P (o contador de cunhas na tela usa).
 export const ICONE_P = { ...ICONE };
 try {
-  const info = await fetch('arte/icones.json?v=60').then(r => r.json());
+  const info = await fetch('arte/icones.json?v=61').then(r => r.json());
   await Promise.all(Object.keys(info).map(id => new Promise(ok => {
     const i = new Image();
     i.onload = () => { i.url = i.src; i.novo = true; ICONE[id] = i; ok(); };
-    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=60';
+    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=61';
   })));
 } catch (e) { /* sem os ícones novos, ficam os desenhos */ }
 // v59: peças da Ferrugem, o mesmo ícone com a cor trocada

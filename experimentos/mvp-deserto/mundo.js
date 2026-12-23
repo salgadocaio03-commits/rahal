@@ -3,8 +3,8 @@
 // o mapa é grande e quase vazio: a região do começo fica no canto noroeste, e o resto é deserto de verdade
 // O mapa foi desenhado menor e depois esticado: cada lugar (com tudo o que tem em volta) fica igual por dentro, mas a
 // distância entre os lugares dobra. As posições escritas aqui são da planta antiga; estica() leva para o mapa de verdade.
-import { REGIOES } from './regioes.js?v=60';
-import { LUGARES_NOVOS, ESTRADAS_NOVAS, COMBOIO, LAGO, montaTerras, tingePecas, pertoDaEstrada } from './terras.js?v=60';
+import { REGIOES } from './regioes.js?v=61';
+import { LUGARES_NOVOS, ESTRADAS_NOVAS, COMBOIO, LAGO, montaTerras, tingePecas, pertoDaEstrada } from './terras.js?v=61';
 export const K = 2;
 // v56: o mapa ficou seis vezes maior. O de antes (VW0 × VH0) é o canto noroeste, no mesmo lugar; o resto é terra nova
 export const VW0 = 20000 * K, VH0 = 14000 * K;
@@ -730,7 +730,12 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   const terras = montaTerras({ cen, IMG, MONTES, veios, MINERIO, W0: VW0, H0: VH0, noBranco });
   const chao = criaChao(coisas.filter(c => c.nome === 'sal'), AREIA, SAL);
   const mapa = chao.mapa, mapaSub = chao.mapaSub;
-  return { coisas, MONTES, terras, lampioes: coisas.filter(c => c.nome === 'lampiao').concat(terras.lampioes), fogueira, caixaF, chao, mapa, mapaSub, veios, jaula, bar, barracas, mesas, fogueiraCidade, fogoVila, fogoTunel, boca, jaulasT, cofre, minhaCasa, placaCasa, donos, estabulo, pocoGuilda, fogoGuilda, naves, montesNaves, ...branco };
+  // v61: a jaula que sobra para você nos túneis, a que já havia na Raspagem, e o baú dos guardas perto de cada uma
+  const W61 = LUGAR.raspagem, bauDe = (x, y, onde) => poe('bau_casa', x, y, { caixas: [[-55, -40, 110, 44]], usa: 'bauPreso', alcance: 125, onde });
+  const jaulasEu = { tuneis: poe('jaula', 34420, 71010, { caixas: [[-54, -40, 108, 46]] }), raspagem: coisas.find(c => c.nome === 'jaula' && c.x === W61.x + 520 && c.y === W61.y - 160) };
+  poe('lampiao', 34560, 71000, { luz: true });   // a luz dos guardas, em cima da jaula
+  const bausEu = { tuneis: bauDe(34190, 70985, 'tuneis'), raspagem: bauDe(W61.x + 700, W61.y - 150, 'raspagem') };
+  return { jaulasEu, bausEu, coisas, MONTES, terras, lampioes: coisas.filter(c => c.nome === 'lampiao').concat(terras.lampioes), fogueira, caixaF, chao, mapa, mapaSub, veios, jaula, bar, barracas, mesas, fogueiraCidade, fogoVila, fogoTunel, boca, jaulasT, cofre, minhaCasa, placaCasa, donos, estabulo, pocoGuilda, fogoGuilda, naves, montesNaves, ...branco };
 }
 
 // v55: o mundo que muda. As peças de cada dono ficam no lugar desde o começo, escondidas; donos.js mostra só as de quem manda.

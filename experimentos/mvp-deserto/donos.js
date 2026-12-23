@@ -4,8 +4,8 @@
 // e para ouvir (bar, guardas, caravanas). Regra: nada muda debaixo do nariz do jogador, só longe da vista dele.
 // Posto 7, Cisterna, Ponto Final, Posto da Ferrugem e as vilas nunca trocam de mão.
 // O jogo passa o que este arquivo precisa por C (contexto). A conta roda uma vez por dia, no amanhecer.
-import { LUGAR, TUNEL, ENCRUZILHADA } from './mundo.js?v=60';
-import { guarda } from './itens.js?v=60';
+import { LUGAR, TUNEL, ENCRUZILHADA } from './mundo.js?v=61';
+import { guarda } from './itens.js?v=61';
 
 // quem entra no fim da lista de quem luta: o herdeiro do bando, o piquete da encruzilhada e quem volta com a cicatriz
 export const LUTA_DONOS = [

@@ -2,8 +2,8 @@
 // a carga e a defesa), Inventário (mochila em grade no estilo Kenshi, com o equipamento ao lado e, na loja, a grade do
 // vendedor para comprar e vender arrastando), Mapa (com zoom), Diário e Controles.
 // Funciona no controle (cursor), no teclado e no mouse (clicar pega e solta, botão direito usa).
-import { E, AP } from './entrada.js?v=60';
-import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia, fioDe, costuraDe, rearruma, fatorDe } from './itens.js?v=60';
+import { E, AP } from './entrada.js?v=61';
+import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia, fioDe, costuraDe, rearruma, fatorDe } from './itens.js?v=61';
 
 const $ = id => document.getElementById(id);
 const ABAS = [['personagem', 'Personagem'], ['inventario', 'Inventário'], ['treino', 'Treino'], ['mapa', 'Mapa'], ['diario', 'Diário'], ['mundo', 'Mundo'], ['controles', 'Controles']];
@@ -315,7 +315,8 @@ function abaPersonagem() {
   return `<div class="pers">
     <div class="eqCol">${slot('cabeca', 'Cabeça')}${slot('tronco', 'Tronco')}${slot('pernas', 'Pernas')}${slot('pes', 'Pés')}</div>
     <div class="persBoneco"><canvas id="retrato" width="300" height="260"></canvas>
-      <div class="persEstado"><b class="${estado === 'Inteiro' ? '' : 'mal'}">${estado}</b>${eu.sangra > 0.03 ? '<span class="mal">sangrando</span>' : ''}${(partes ? partes.split(' · ') : []).map(t => `<span class="fer">${t}</span>`).join('')}</div>
+      <div class="persEstado"><b class="${estado === 'Inteiro' ? '' : 'mal'}">${estado}</b>${eu.sangra > 0.03 ? '<span class="mal">sangrando</span>' : ''}${(ctx.graves ? ctx.graves() : []).map(t => `<span class="mal">${t}</span>`).join('')}${(partes ? partes.split(' · ') : []).map(t => `<span class="fer">${t}</span>`).join('')}</div>
+      ${ctx.marcas && ctx.marcas().length ? `<div class="persMarcas">${ctx.marcas().map(([onde, de]) => `<span><b>${onde}</b> ${de}</span>`).join('')}</div>` : ''}
       <small>gire com ${E.usaPad ? 'o direcional' : 'as setas'}</small></div>
     <div class="eqCol">${slot('arma1', 'Mão')}${slot('arma2', 'Segunda')}${slot('mochila', 'Mochila')}
       <div class="eqSlot dinheiro2"><span>Cunhas</span><b class="moeda"><img src="${ICONE.cunha.url}">${corpo.cunhas}</b></div></div>

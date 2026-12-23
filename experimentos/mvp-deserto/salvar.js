@@ -1,7 +1,7 @@
 // Rahal, mini teste: saves com número de versão desde o primeiro dia, 3 espaços, exportar e importar como texto.
 // Quando o formato mudar, suba SAVE_V e escreva em MIGRA[v] a conversão da versão v para a v+1.
-import { esticaVelha as estica, migraV46, MUDOU, CEL, GW as GWN, GH as GHN, GWS, GHS } from './mundo.js?v=60';
-export const SAVE_V = 15;
+import { esticaVelha as estica, migraV46, MUDOU, CEL, GW as GWN, GH as GHN, GWS, GHS } from './mundo.js?v=61';
+export const SAVE_V = 16;
 const GW = 200, GH = 140;   // o mapa de papel até a v11 (as conversões antigas contam com ele)
 // o que já foi visto, guardado curto: quantas células seguidas cobertas, quantas vistas, quantas cobertas...
 export function encurta(a) { const r = []; let v = 0, n = 0; for (let i = 0; i < a.length; i++) { const b = a[i] ? 1 : 0; if (b === v) n++; else { r.push(n.toString(36)); v = b; n = 1; } } r.push(n.toString(36)); return r.join(','); }
@@ -90,6 +90,7 @@ export const MIGRA = {
   12: d => { d.din = null; d.v = 13; return d; },
   13: d => { d.cinz = null; d.v = 14; return d; },
   14: d => { d.arca = null; d.v = 15; return d; },   // v60: A Arca
+  15: d => { d.dest = null; d.lemb = null; d.v = 16; return d; },   // v61: o que cada queda deixa, e o diário que lembra
     // v59: As Cinzas
 };
 const CHAVE = n => 'rahal-mvp-espaco' + n;

@@ -34,6 +34,8 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
   `2026-12-22-avaliacoes-do-kenshi.md` (o que os jogadores mais elogiam; só trechos, a Steam não abriu daqui).
 - **APROVADAS em 22/12/2026 (animais: estilo aprovado, os 25 modelados, os 8 de hoje ligados no jogo; base só depois do dinheiro):** `docs/design/2026-12-22-animais.md` (refazer os 8 e criar novos),
   `2026-12-22-rotas-e-riquezas.md` (entra com o mapa) e `2026-12-22-dinheiro-e-base.md` (preços, gastos, dívida; a base depois).
+- **O que cada queda deixa (v61, save v16): pronta em 23/12/2026, na branch de trabalho, falta o sim para publicar.** Código em `destino.js`,
+  teste em `teste_destino.py`. Depois vem o Verde (v62): veja `docs/PENDENCIAS.md`.
 - **A Arca (v60, save v15): construída em 23/12/2026.** Plano em `design/2026-12-23-arca.md`, código em `arca.js`, teste em
   `teste_arca.py`. De onde vem a água, a voz do rádio e quem manda lá ficaram de fora: esperam a resposta dele sobre a Torre.
 - **Depois das Estradas:** Cânions Vermelhos (se ele aceitar separar), A Arca e

@@ -159,6 +159,7 @@ with sync_playwright() as p:
     ok(e("!!__mvp.G.evento") and e("__mvp.eu.corpo.cunhas") == k, 'agora a cama é de graça'); esp(3500)
     e("__mvp.G.dia++; __mvp.amanhecer()"); ok(e("__mvp.bandidos.filter(b=>b.grupo==='raspagem').every(b=>b.oculto)"), 'sem a bomba, a Raspagem fica vazia')
     diario = e("(()=>{__mvp.abrePainel('diario'); return document.getElementById('painel').innerText})()"); fecha()
+    diario = diario[diario.lower().index('o que ouvi'):]   # v61: ter visto o lugar fica nos dias; o que não pode é virar pedido
     ok('Fendas' not in diario and 'bomba' not in diario.lower(), 'nada disso vira tarefa no Diário')
     ok(e("JSON.stringify(__mvp.G.q)") == q0 or 'fend' not in e("JSON.stringify(__mvp.G.q)").lower(), 'nem fica guardado como missão')
 
