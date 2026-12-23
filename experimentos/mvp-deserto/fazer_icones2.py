@@ -359,7 +359,7 @@ def armacao(raiz):
     for z in (7, 13, 18):
         caixa('ripa%d' % z, (26.6, 1, 1.0), (0, -11.8, z), 'arma_madeira', raiz, 0.2)
     caixa('fardo', (28, 15, 14), (0, -3, 28), 'lona_tenda', raiz, 4, dobra=0.7)
-    tubo('rolo', 5.6, 5.6, 30, (15, -3, 41), 'indigo', raiz, rot=(0, r(90), 0), lados=14)
+    tubo('rolo', 5.6, 5.6, 30, (15, -3, 41), 'cabra', raiz, rot=(0, r(90), 0), lados=14)
     bola('panela', 6, (9, -5, 50), 'arma_escuro', raiz, esc=(1, 1, 0.7))
     for x in (-8, 8):
         caixa('corda%d' % x, (1.4, 17, 44), (x, -3, 23), 'arma_corda', raiz, 0.6)
