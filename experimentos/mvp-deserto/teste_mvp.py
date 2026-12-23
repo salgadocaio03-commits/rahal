@@ -142,7 +142,7 @@ with sync_playwright() as p:
     ok('Frio' in tx and 'Sol' in tx and 'Descalço' in tx, 'o painel do corpo mostra o sol, o frio e os pés')
     fecha_tudo(); e("__mvp.G.min = 8*60; __mvp.G.queima = 0"); esp(200)
     # a fogueira acima pode ser a do acampamento: bandido que viu você volta para casa
-    e("(()=>{const m=__mvp; for(const b of m.bandidos) if(b.ia==='luta'){b.ia='ronda'; b.x=b.casa.x; b.y=b.casa.y; b.alvoLuta=null;} for(const f of m.gente) if(f.fera&&f.casa&&f.ia==='luta'){f.ia='ronda'; f.x=f.casa.x; f.y=f.casa.y;} m.eu.estado='livre'; m.eu.acao=null; m.eu.vida=1; m.eu.ifr=3})()")
+    e("(()=>{const m=__mvp; for(const b of m.bandidos) if(b.ia==='luta'){b.ia='ronda'; b.x=b.casa.x; b.y=b.casa.y; b.alvoLuta=null;} for(const f of m.gente) if(f.fera&&f.casa&&f.ia==='luta'){f.ia='ronda'; f.x=f.casa.x; f.y=f.casa.y;} m.eu.estado='livre'; m.eu.acao=null; m.eu.vida=1; m.eu.sangra=0; m.eu.ifr=3; m.eu.ferida={cabeca:0,tronco:0,pernas:0}})()")
     mo = e("(()=>{const c=__mvp.G.noChao.find(c=>c.id==='bolsos'); return c && [c.x,c.y]})()")
     ok(bool(mo) and e("Math.hypot(%d-__mvp.LUGAR.poco.x, %d-__mvp.LUGAR.poco.y)" % (mo[0], mo[1])) < 600, 'uma mochila velha largada perto do poço')
     e(f"__mvp.eu.x={mo[0]}; __mvp.eu.y={mo[1]}-12"); esp(400)
