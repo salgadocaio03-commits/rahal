@@ -1,5 +1,5 @@
 """Os 30 itens (v66), sem os três que esperam a Torre: ficha, roupa nas três raças, golpes, o que voa, roupas que mudam regra, ferramentas,
-carga, mercadoria, save e desenho.   Uso: python3 teste_itens.py [porta] [ficha|vestir|golpe|tiro|roupa|ferramenta|carga|lugar|save|peso|desenho]. Fotos em fotos/itens_*.png."""
+carga, mercadoria, save e desenho.   Uso: python3 teste_itens.py [porta] [ficha|vestir|golpe|tiro|controle|roupa|ferramenta|carga|lugar|save|peso|desenho]. Fotos em fotos/itens_*.png."""
 import sys
 from playwright.sync_api import sync_playwright
 PORTA = sys.argv[1] if len(sys.argv) > 1 else '8000'; PARTE = sys.argv[2] if len(sys.argv) > 2 else 'tudo'; falhas = 0
@@ -96,6 +96,23 @@ with sync_playwright() as p:
         nova(); firme(); r = lanca('arpao', 220); e('() => quieto(.45)'); foto('arpao'); e('() => quieto(1.2)'); a = e("[B.map((b, i) => +(v0[i] - b.vida).toFixed(3)), B.map(b => Math.round(b.x - eu.x)), (eu.corpo.eq.arma1 || {}).id, eu.estado]"); ok(sum(x > .02 for x in a[0]) == 1 and min(a[1]) < 140 and a[2] == 'arpao' and a[3] == 'livre', f'arpão: fere um, puxa, volta para a mão {a}')
         nova(); firme(); r = e("""() => { poe('arma1', 'arpao'); dois(900); const c = __mvp.FERAS.find(f => f.fera === 'couraca'); Object.assign(c, { oculto: false, caido: false, morto: false, vida: 1, x: eu.x + 240, y: eu.y, casa: { x: eu.x + 240, y: eu.y }, ia: 'luta', raiva: G.t + 9, estado: 'livre', acao: null, cd: 9 }); eu.trava = c; eu.estado = 'puxa'; eu.acao = { t: 0, puxa: 1 }; const x0 = eu.x; U.testeSolta(eu); quieto(1.4); return [Math.round(eu.x - x0), Math.round(c.x - x0)]; }"""); ok(r[0] > 60, f'bicho grande: é você quem vai {r}')
 
+    def controle():
+        # os botões de verdade, um quadro por vez, no controle de Xbox (falso) e no teclado
+        e('''() => { window.P = { axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }; navigator.getGamepads = () => [{ id: 'xbox falso', connected: true, mapping: 'standard', axes: P.axes, buttons: P.buttons }];
+          window.bt = (i, on) => { P.buttons[i] = { pressed: on, value: on ? 1 : 0 }; }; }''')
+        def solto(): e("() => { P.axes.fill(0); for (let i = 0; i < 17; i++) bt(i, false); __mvp.pausaTeste = false; }"); pg.wait_for_timeout(120)
+        def aperta(i, ms=90): e("i => bt(i, true)", i); pg.wait_for_timeout(ms); e("i => bt(i, false)", i); pg.wait_for_timeout(120)
+        longe = "() => { const g = __mvp.guardas[0]; pasta(g.x - 1500, g.y + 1500); __mvp.bandidos.forEach(b => { b.oculto = true; }); eu.fol = 1; }"
+        for nome, prep, bot in (('funda', "", 0), ('zarabatana', "da('dardo', 4);", 0), ('boleadeira', "", 0), ('arpao', "", 2)):
+            nova(); e(longe); e("id => { poe('arma1', id); }", nome); e('() => { ' + prep + ' }'); solto(); n0 = e("G.flechas.length"); vistos = 0
+            e("i => bt(i, true)", bot); pg.wait_for_timeout(900); est = e("eu.estado"); foto_ = e("i => { bt(i, false); return 0; }", bot)
+            for _ in range(12): pg.wait_for_timeout(30); vistos = max(vistos, e("G.flechas.length"))
+            ok(est == 'puxa' and vistos > n0, f'controle: {nome} segura, solta e voa ({est}, {vistos})'); e('() => { __mvp.pausaTeste = true; }')
+        nova(); e(longe); e("() => { da('luneta'); __mvp.usaItem(eu.corpo.grade.l[0]); }"); solto(); e("() => { P.axes[0] = 1; }"); pg.wait_for_timeout(900); r = e("[eu.estado, Math.round(U.foco().x - eu.x)]"); e("() => { P.axes[0] = 0; }"); aperta(3); r2 = e("eu.estado"); ok(r[0] == 'olha' and r[1] > 300 and r2 == 'livre', f'controle: a luneta anda com o direcional e Y guarda {r} {r2}')
+        nova(); e(longe); e("() => { eu.corpo.grade = I.novaGrade(12, 9); poe('mochila', 'armacao'); da('couro', 1); }"); solto(); aperta(1, 80); r = e("[Z().arms.length, eu.corpo.eq.mochila]"); ok(r == [1, None], f'controle: B solta a armação {r}'); aperta(3); pg.wait_for_timeout(200); ok(e("(eu.corpo.eq.mochila || {}).id") == 'armacao', 'e Y põe nas costas')
+        nova(); e(longe); e("() => { poe('arma1', 'pa'); }"); solto(); e("() => { eu.agachado = true; }"); pg.wait_for_timeout(100); aperta(3); a = e("eu.estado"); pg.wait_for_timeout(3000); r = e("[Z().covas.length, __mvp.PN.aberto]"); ok(a == 'faz' and r == [1, True], f'controle: agachado com a pá, Y cava e abre {a} {r}')
+        e("() => { __mvp.pausaTeste = true; limpa(); }")
+
     def roupa():
         nova(); r = e("() => { poe('cabeca', 'mascara'); G.rep.ferrugem = -.9; const a = G.fama('ferrugem'); poe('cabeca', null); return [a, G.fama('ferrugem')]; }"); ok(r == [0, -.9], f'de máscara a fama não conta {r}')
         nova(); r = e("() => { const p = () => { const l = []; __mvp.EMB.preco && l.push(__mvp.EMB.preco()); return l[0]; }; eu.corpo.cunhas = 300; const a = p(); poe('tronco', 'poncho'); return [a, p()]; }"); ok(r[0] is None or r[1] < r[0] * .7, f'pedágio de poncho {r}')
@@ -169,7 +186,7 @@ with sync_playwright() as p:
             import io; from PIL import Image
             q = Image.new('RGB', (150 * 8, 420)); [q.paste(Image.open(io.BytesIO(b_)).convert('RGB').resize((150, 210)), (150 * (n % 8), 210 * (n // 8))) for n, b_ in enumerate(fo)]; q.save(f'fotos/itens_arma_{id}.png')
 
-    partes = dict(ficha=ficha, vestir=vestir, golpe=golpe, tiro=tiro, roupa=roupa, ferramenta=ferramenta, carga=carga, lugar=lugar, save=save, peso=peso, desenho=desenho)
+    partes = dict(ficha=ficha, vestir=vestir, golpe=golpe, tiro=tiro, controle=controle, roupa=roupa, ferramenta=ferramenta, carga=carga, lugar=lugar, save=save, peso=peso, desenho=desenho)
     for k, f in partes.items():
         if PARTE in ('tudo', k): print('--', k); f()
     ok(not erros, f'console limpo {erros[:3]}'); b.close(); print('FALHAS:', falhas); sys.exit(1 if falhas else 0)
