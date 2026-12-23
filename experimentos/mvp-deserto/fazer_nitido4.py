@@ -894,9 +894,9 @@ def ruina_sino():
     for q, z, g in ((31, 31, 2), (28, 36.4, 0.9), (22, 54, 1.4), (21.6, 57.6, 0.7), (18.6, 76, 1.2)):
         an(q, g, (0, 0, z), 'malaquita_clara')
     for k in range(9):   # relevo gasto em volta
-        a = -math.pi * (k + 0.5) / 9; x, y = math.cos(a), math.sin(a); cx((3.6, 1.6, 7), (x * 20.8, y * 20.8, 65), ('ocre', 'malaquita_clara')[k % 2], 0.7, (0, 0, a + 1.57)); bl(1.3, (x * 25.4, y * 25.4, 44), 'malaquita_clara', seg=6)
+        a = -math.pi * (k + 0.5) / 9; x, y = math.cos(a), math.sin(a); cx((3.6, 1.6, 7), (x * 20.8, y * 20.8, 65), ('ouro_e', 'malaquita_clara')[k % 2], 0.7, (0, 0, a + 1.57)); bl(1.3, (x * 25.4, y * 25.4, 44), 'malaquita_clara', seg=6)
     for x, z, h in ((-9, 48, 13), (6, 43, 9), (13, 50, 12)):
-        cx((1.6, 0.8, h), (x, -24.4, z), 'ocre', 0.4, (r(-14), 0, 0))
+        cx((1.6, 0.8, h), (x, -24.4, z), 'malaquita_clara', 0.4, (r(-14), 0, 0))
     cv([(-7, 0, 83), (-6, 0, 92), (0, 0, 95), (6, 0, 92), (7, 0, 83)], [2.2] * 5, 'malaquita', 8)
     for q in range(4):
         an(7, 1.2, (-4.4 + q * 3, 0, 96), 'corda', (0, r(90), 0))
