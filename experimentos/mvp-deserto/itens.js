@@ -215,14 +215,16 @@ export const LOJAS = {
   parafuso: { nome: 'Peças do Parafuso', vende: ['oleo', 'kitReparo', 'bracoCasco', 'pernaCasco', 'chapaCasco', 'sucata', 'lampiao', 'pederneira', 'oculos'], ilegal: true },
   seiva: { nome: 'O que a Folha reparte', vende: ['remedio', 'seivaF', 'erva', 'tamaras', 'peixeAssado', 'flecha', 'arco', 'tala', 'mantoF'] },
   remanso: { nome: 'Peixe do Seu Remanso', vende: ['peixe', 'peixeAssado', 'moringa', 'lanca', 'lenha', 'cantil'] },
+  zaira: { nome: 'O pano da Velha Zaíra', vende: ['moringa', 'cantil', 'tamaras', 'turbante', 'tunica', 'manto', 'lenco', 'oculos', 'erva', 'lona'] },
   serra: { nome: 'Serraria da Dona Serra', vende: ['madeira', 'lenha', 'tala', 'picareta', 'pao', 'carne', 'oleo'] },
   ferrugem: { nome: 'Armaria da Ferrugem', vende: ['picareta', 'espada', 'sabre', 'lanca', 'maca', 'arco', 'flecha', 'colete', 'placas', 'calca', 'grevas', 'botas', 'capacete', 'mochCouro', 'polvora', 'ferroArca', 'mapaGarimpo'], especial: true, ilegal: true },
 };
 // v53: cada lugar dá valor a uma coisa. 1 é o preço de sempre; menos de 1, aqui sobra; mais de 1, aqui falta.
 // Vale para comprar e para vender. As quatro lojas do Ponto Final dividem o mesmo mercado.
-export const LUGAR_DA_LOJA = { bento: 'pontofinal', lauro: 'pontofinal', iris: 'pontofinal', tonha: 'pontofinal', zuleica: 'posto', celeste: 'cisterna', joana: 'vila', guilda: 'guilda', ferrugem: 'ferrugem', fendas: 'fendas', jandira: 'vilapedra', zinco: 'debaixo', quartel: 'forte', tenaz: 'forja', nilza: 'queimada', parafuso: 'ferrovelho', perolino: 'arca', alva: 'arca', marola: 'porto', seiva: 'trepadeira', remanso: 'lago', serra: 'serraria' };
+export const LUGAR_DA_LOJA = { bento: 'pontofinal', lauro: 'pontofinal', iris: 'pontofinal', tonha: 'pontofinal', zuleica: 'posto', celeste: 'cisterna', joana: 'vila', guilda: 'guilda', ferrugem: 'ferrugem', fendas: 'fendas', jandira: 'vilapedra', zinco: 'debaixo', quartel: 'forte', tenaz: 'forja', nilza: 'queimada', parafuso: 'ferrovelho', perolino: 'arca', alva: 'arca', marola: 'porto', seiva: 'trepadeira', remanso: 'lago', serra: 'serraria', zaira: 'povo' };
 export const PRECO_LUGAR = {
   trepadeira: { sal: 2.6, salRosa: 1.8, faca: 1.5, trapos: 1.5, oleo: 0.6, madeira: 0.2, remedio: 0.6, erva: 0.6, seivaF: 0.8, tamaras: 1.3, cobre: 1.4, moringa: 0.5 },
+  povo: { moringa: 6, cantil: 2.2, ferroCeu: 1.7, tamaras: 1.8, lona: 1.4, madeira: 2, lenha: 2, bronze: 1.3, sal: 1.5, sucata: 0.3, carne: 1.5, pao: 1.6, turbante: 0.8, tunica: 0.9, oculos: 0.8 },   // v64: água custa o que pesa nas costas
   lago: { sal: 2.2, peixe: 0.8, peixeAssado: 0.8, moringa: 0.4, cantil: 1.2, pao: 1.8, carne: 1.4, trapos: 1.3, remedio: 0.9, madeira: 0.7 },
   serraria: { madeira: 1.1, lenha: 0.6, oleo: 1.5, picareta: 1.3, pao: 1.6, carne: 1.6, cerveja: 2, remedio: 1.1, sal: 1.8, couro: 1.2 },
   arca: { salRosa: 2.1, pluma: 2.1, madreperola: 1.9, vidroRaio: 1.9, ovoMae: 1.7, ferroCeu: 1.6, couro: 1.4, remedio: 0.8, sucata: 0.4, trapos: 0.5, carne: 0.8, moringa: 0.6 },
