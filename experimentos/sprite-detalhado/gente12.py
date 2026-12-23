@@ -8,6 +8,8 @@ import sys
 
 import gente as N
 import gente11 as K
+import bmesh  # depois de gente: o Blender precisa abrir antes
+from mathutils import Vector
 from gente import ANDA, LADOS, F, anel, bola, braco, caixa, em_volta, fio, mechas, pano, r, rosto, tubo, vazio  # noqa: E402
 from gente2 import barba, bracos, jeito_calca  # noqa: E402
 from gente3 import faixa_cintura  # noqa: E402
@@ -85,11 +87,48 @@ def preso_sal(J):       # o preso que ficou no fundo: anos sem sol, pele de cera
     barba(cab, comp=20, larg=1.0, n=23, semente=11, volume=9.0)
     for k, (x, z) in enumerate(((-4.4, -18), (3.6, -24), (0, -31), (6, -15))):
         sal('bas%d' % k, cab, (x, -12.4 + abs(z + 18) * 0.12, z), 3.9, rnd)
-    # a venda, erguida: ele desce ela quando chega alguém com luz
-    for k in range(3):
-        fio('ven%d' % k, [em_volta(14.4, g, 0.98) + (8.4 + k * 2.0 - abs(math.cos(r(g / 2))) * 1.2,) for g in range(0, 361, 12)], 1.45, ('venda', 'venda_c', 'venda')[k], cab)
-    for s in (-1, 1):
-        caixa('vep%d' % s, (3.6, 1.6, 13), (2.6 * s, 15.6, 2 - (s > 0) * 2), 'venda', cab, 0.6, rot=(r(8), r(-9 * s), 0), dobra=0.7)
+    # a venda, erguida na testa: tira fina de pano, justa no cabelo, com nó e duas pontas atrás. Ele desce ela quando chega alguém com luz
+    def faixa(a):      # altura e raio da faixa em cada lado da cabeça (0 = frente)
+        tras = (1 - math.cos(a)) / 2; z = 8.0 - 6.4 * tras + 0.5 * math.sin(a * 3 + 0.6); return z, 13.7 * math.sqrt(max(0.1, 1 - (z / 15.2) ** 2)) + 0.9 + 1.9 * tras
+    def aperta(p, q=0.0):      # o cabelo afunda onde a faixa passa e volta a abrir logo abaixo. q: a grossura do fio
+        a = math.atan2(p[0], -p[1]); z, raio = faixa(a); d = abs(p[2] - z); lim = raio - 0.5 - q + max(0, d - 2.2) * 0.95; R = math.hypot(p[0], p[1])
+        return (p[0] * lim / R, p[1] * lim / R, p[2]) if d < 9 and R > lim else tuple(p[:3])
+    import bpy
+    bpy.context.view_layer.update()
+    for o in [o for o in cab.children if o.name.startswith(('calota', 'mecha', 'lon'))]:
+        m = o.matrix_local.copy(); inv = m.inverted()
+        if o.data.users > 1:
+            o.data = o.data.copy()
+        if o.type == 'MESH':
+            for v in o.data.vertices:
+                v.co = inv @ Vector(aperta(m @ v.co))
+        else:
+            for sp in o.data.splines:
+                for p in (sp.bezier_points or sp.points):
+                    n = inv @ Vector(aperta(m @ p.co.to_3d(), 2.0)); p.co = n if sp.bezier_points else (*n, 1)
+    bm = bmesh.new(); N1, N2 = 72, 6; g0 = []
+    for i in range(N2 + 1):
+        t = i / N2; li = []
+        for k in range(N1):
+            a = k / N1 * 2 * math.pi; tras = (1 - math.cos(a)) / 2; meia = 2.5 - 1.0 * tras ** 3 + 0.35 * math.sin(a * 5 + 1)      # mais larga na frente, franzida perto do nó
+            z = 8.0 - 6.4 * tras + 0.5 * math.sin(a * 3 + 0.6) + (0.5 - t) * 2 * meia
+            cab_r = 13.7 * math.sqrt(max(0.1, 1 - (z / 15.2) ** 2)); dobra = 0.38 * math.sin(t * 9.4 + a * 2) + 0.3 * math.sin(a * 11 + t * 3)
+            q = cab_r + 0.9 + 1.9 * tras + 0.7 * math.sin(t * math.pi) + dobra; li.append(bm.verts.new((math.sin(a) * q, -math.cos(a) * q * 0.98, z)))
+        g0.append(li)
+    for i in range(N2):
+        for k in range(N1):
+            bm.faces.new((g0[i][k], g0[i][(k + 1) % N1], g0[i + 1][(k + 1) % N1], g0[i + 1][k]))
+    N.malha('venda', bm, 'venda', cab, (0, 0, 0), (0, 0, 0), 0.8)
+    bola('vno', 3.0, (0.4, 17.4, 1.7), 'venda_c', cab, esc=(1.15, 0.8, 1.0), seg=14)
+    for s, c in ((-1, 14), (1, 10)):      # as pontas do nó, caindo por cima do cabelo
+        bm = bmesh.new(); li = []
+        for k in range(9):
+            t = k / 8; larg = 1.3 + 1.6 * t; x = s * (0.8 + 4.2 * t + 0.6 * math.sin(t * 5)); y = 18.2 + 0.9 * math.sin(t * 3) + 3.0 * t; z = 1.4 - c * t
+            li.append([bm.verts.new((x + larg * q, y + 0.5 * abs(q), z + (0.9 * q * s if k == 8 else 0))) for q in (-1, 0, 1)])
+        for k in range(8):
+            for q in (0, 1):
+                bm.faces.new((li[k][q], li[k][q + 1], li[k + 1][q + 1], li[k + 1][q]))
+        N.malha('vpt%d' % s, bm, 'venda' if s < 0 else 'venda_c', cab, (0, 0, 0), (0, 0, 0), 0.7)
 
 
 def m_preso(J, a, q):      # curvado; uma mão na picareta, a outra perto do peito, com a corrente pendurada
