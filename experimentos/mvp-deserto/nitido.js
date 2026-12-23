@@ -62,6 +62,7 @@ export function criaNitido({ cen, IMG, TINGE, pintaRegiao, tela }) {
   }
   // a versão grande desta imagem, se já chegou: { img, sil, ox, oy, w, h } em pontos do mundo. null = desenhe a pequena
   function da(img) {
+    if (img && img.N) return img.N.d <= Math.max(1, tela.dens) ? img.N : null;   // v63: a peça da base já traz a versão nítida
     if (!info || !PRONTAS.size) return null; const k = nomeDe(img), e = k && PRONTAS.get(k);
     return e && e.img && e.d <= Math.max(1, tela.dens) ? e : null;
   }

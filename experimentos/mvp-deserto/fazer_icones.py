@@ -851,6 +851,40 @@ def ovo_mae(raiz):
         caixa('g%d' % k, (15, 1.5, 1.5), (math.cos(r(a)) * 9, math.sin(r(a)) * 9, 1.4 + k % 3), 'palha', raiz, 0.3, rot=(0, r(6 * (k % 3 - 1)), r(a + 78)))
 
 
+# a base (v63): o martelo e os materiais de construir
+@item('martelo')
+def martelo(raiz):
+    tubo('cabo', 1.9, 1.5, 44, (0, -4, 3), 'madeira', raiz, rot=(r(90), 0, 0), lados=12)
+    for y in (-22, -17, -12): anel('fita%d' % y, 2, 0.7, (0, y, 3), 'couro', raiz, rot=(r(90), 0, 0))
+    caixa('cab', (15, 8.5, 8.5), (-1.5, 19, 3.4), 'metal', raiz, 1.4); caixa('fac', (3.2, 10.5, 10.5), (-10, 19, 3.4), 'ferro_escuro', raiz, 1)
+    for s in (-1, 1): caixa('un%d' % s, (9, 2.6, 4), (9.5, 19 + s * 2.6, 3.4), 'metal', raiz, 0.6, rot=(0, r(14), r(s * 9)))
+
+
+@item('lona')
+def lona(raiz):
+    for k in range(4): caixa('d%d' % k, (36 - k, 30 - k, 4), (k * .4, 0, 2.2 + k * 4), 'pano' if k % 2 else 'toldo2', raiz, 1.8, rot=(0, 0, r(k * 2 - 3)), dobra=1.2)
+    for x in (-9, 9): caixa('c%d' % x, (1.8, 32, 18.4), (x, 0, 9.2), 'arma_corda', raiz, .6)
+    anel('no', 3, 1, (9, -9, 19), 'arma_corda', raiz); caixa('rem', (9, 8, 1), (-1, 8, 18), 'toldo', raiz, .3, rot=(0, 0, r(12)))
+
+
+@item('pedra')
+def pedra(raiz):
+    for k, (x, y, z, q) in enumerate(((-6, 3, 5, 8.5), (7, 4, 5, 7.5), (0, -6, 4.4, 7.5), (1, 2, 13, 6.4))): fc.rocha('p%d' % k, q, (x, y, z), 'pedra' if k % 2 else 'pedra_escura', raiz, (1.15, 1, .8), 2, k + 3)
+
+
+@item('barro')
+def barro(raiz):
+    for k, (x, y, z) in enumerate(((-6, 5, 3.4), (6, 5, 3.4), (-6, -5, 3.4), (6, -5, 3.4), (0, 1, 9.6))): caixa('t%d' % k, (11, 8.6, 6), (x, y, z), 'barro_jarro' if k % 2 else 'barro', raiz, 1.5, rot=(0, 0, r(k * 5 - 8)), dobra=.8)
+
+
+@item('chapa')
+def chapa(raiz):
+    for k in range(2): caixa('c%d' % k, (36, 30, 2.4), (k * 2, k * 2 - 1, 2 + k * 3), 'ferrugem' if k == 0 else 'metal', raiz, .5, rot=(0, r(k * 2), r(k * 6 - 4)), dobra=.7)
+    for i in range(4):
+        for s in (-1, 1): bola('r%d%d' % (i, s), 1.3, (-12 + i * 9, s * 11 + 1, 6.8), 'ferro_escuro', raiz, seg=8)
+    caixa('mc', (12, 5, .6), (6, 0, 6.8), 'ferrugem', raiz, .2, rot=(0, 0, r(20)))
+
+
 def encaixa(raiz, fw, fh, folga=2.5):
     """Escala e centraliza o modelo para ocupar o quadro, com folga para o contorno."""
     sc = bpy.context.scene
