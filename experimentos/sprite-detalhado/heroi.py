@@ -23,10 +23,11 @@ import gente as N  # noqa: E402
 from gente import BASE, LADOS, F, anel, bola, caixa, em_volta, fio, franja, junta, mao, mechas, pano, pontos, r, rosto, tubo, vazio  # noqa: E402
 from gente2 import cone, lagarto  # noqa: E402
 from gente4 import CAB  # noqa: E402
+import roupas2  # noqa: E402
 
 SAIDA = os.path.join(F.AQUI, '..', 'mvp-deserto', 'arte', 'heroi')
 CAMADAS = ['base', 'topo', 'trapo', 'calca', 'grevas', 'botas', 'botasAltas', 'sandalia', 'camisa', 'colete', 'jaqueta', 'placas', 'tunica', 'sobretudo', 'mochila',
-           'marca_rosto', 'marca_tronco', 'marca_braco', 'marca_perna_e', 'marca_perna_d']      # v61: o que cada queda deixa no corpo
+           'marca_rosto', 'marca_tronco', 'marca_braco', 'marca_perna_e', 'marca_perna_d', *roupas2.NOVAS]      # v61: o que cada queda deixa no corpo
 
 
 def G(cam):
@@ -659,6 +660,7 @@ def main():
     G('base')
     CORPOS[raca](J)
     roupas(J, raca)
+    roupas2.veste(J, raca)
     marcas(J, raca)
     F.animar(J)
     pose0 = {}
@@ -687,6 +689,7 @@ def main():
              'colete': tronco, 'placas': lambda o: tronco(o) or ombro(o)}
     COBRE['botasAltas'] = lambda o: COBRE['botas'](o) or o.name.startswith(('canela', 'panturrilha', 'esc_k'))
     COBRE['jaqueta'] = COBRE['tunica'] = COBRE['sobretudo'] = lambda o: tronco(o) or pai(o).startswith(('ombro', 'cotovelo')) and not o.name.startswith(('algema', 'faixa', 'esporao'))
+    COBRE['poncho'] = lambda o: tronco(o) or o.name.startswith('dorso') or pai(o).startswith('ombro') and not o.name.startswith(('algema', 'faixa', 'esporao'))
     ATRAS = {'mochila': ('camisa', 'topo')}      # o que também fica na frente da peça
     pedidas = (op('junta') or op('camadas') or ','.join(CAMADAS)).split(',')
     ficam = {'base', *pedidas, *(g for c in pedidas for g in ATRAS.get(c, ()))}

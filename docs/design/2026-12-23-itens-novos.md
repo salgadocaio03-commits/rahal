@@ -1,6 +1,10 @@
-# Itens novos (plano, à espera do sim do Caio)
+# Itens novos (versão de 30 APROVADA pelo Caio em 23/12/2026)
 
-**Nada foi ligado no jogo.** Este é só o plano, com amostras de ícones. Imagem em `2026-12-23-itens-novos.png`.
+**O que ele decidiu:** vale a versão enxuta de 30 (lista em "Se for demais"). A gadanha fica fora: cada golpe continua acertando um alvo só.
+Primeiro os itens das regiões que já existem; os das Dunas e da Torre por último. Antes de tudo, três prontos para ele ver (escudo, poncho e
+corrente) e esperar o sim. Não ligar nada no jogo e não publicar até ele avisar. Tabelas abaixo com os 58 ficam como registro.
+
+**Nada foi ligado no jogo.** Imagem em `2026-12-23-itens-novos.png`.
 São **58 itens em 7 levas**, mais dois tipos de munição que vêm com a arma deles. A seção "Se for demais" diz o que cortar: a versão enxuta tem 30.
 
 ![As peças principais](2026-12-23-itens-novos.png)
@@ -31,7 +35,7 @@ precisam ser testados jogando.
 | **Escudo de escotilha** | Segura flecha e pancada | Marola, no Porto Seco (feito da tampa de um navio) | 120 | Forte | O primeiro escudo. Ocupa o lugar da segunda arma, pesa muito e cansa o braço |
 | **Furador de trilho** | Entra pela junta da armadura | Tenaz, na Forja | 190 | Forte | Ignora armadura. É a mais curta de todas: só funciona colado, e contra quem está sem armadura perde para uma espada |
 | **Facas gêmeas** | Dois cortes seguidos e muita esquiva | O bando do pedágio, nos Cânions; às vezes na Mesa da Lua | 220 | Ponto Final | Uma em cada mão: não bloqueia nem leva escudo, e o rombo na defesa é todo seu |
-| **Gadanha de sal** | Ceifa quem estiver na frente | Fendas, com confiança; ou na Raspagem | 130 | Fendas | Pega vários de uma vez. O giro é lento e deixa as costas abertas. **Depende da pergunta 1, no fim** |
+| **Gadanha de sal** | Ceifa quem estiver na frente | Fendas, com confiança; ou na Raspagem | 130 | Fendas | Pega vários de uma vez. O giro é lento e deixa as costas abertas. **Fora, por decisão do Caio** |
 | **Cajado de peregrino** | Bloqueia e empurra para longe | Mosteiro | 60 | Vila na Pedra | Ganha espaço em vez de ferir. Ajuda a andar no vento forte. Os peregrinos tratam melhor quem o leva |
 
 ## Leva 2: roupa de cada povo (9)
@@ -127,11 +131,6 @@ ou servem num lugar só, ou dão muito trabalho para o que devolvem. Sobram 44.
 - Remédios (2): agulha e linha, chá de acordar.
 - Mercadorias (3): muda de árvore, tinta azul, garrafa do olho.
 
-## Perguntas para o Caio
-1. **A gadanha pode acertar vários de uma vez?** Você decidiu que cada golpe acerta um alvo só. Eu abriria essa única exceção, porque é o que
-   faz dela outra arma. Se for não, eu tiro a gadanha.
-2. **Tudo, os 44 ou a enxuta de 30?** Eu começaria pela enxuta e acrescentaria o resto se fizer falta.
-
 ## A Etapa 2, depois do sim (só desenhos)
 - Ordem: ícones da leva, depois as armas na mão, depois as roupas nas três raças. Uma leva por vez, mostrada e enviada antes da próxima.
 - As armas usam os movimentos que os corpos já têm (cortar, estocar, bater, atirar, bloquear). Nenhum corpo precisa ser redesenhado.
@@ -143,5 +142,16 @@ ou servem num lugar só, ou dão muito trabalho para o que devolvem. Sobram 44.
 - Cada camada de roupa ocupa em média uns 0,8 MB por raça no disco e só vai para a memória quando vestida. Chapéus e máscaras vão na folha `extras`.
 - Medido nesta máquina: uma camada, numa raça e numa das 8 direções, levou 70 s para desenhar.
 - Escudo, armação e odre mexem em regras que já existem (segunda arma, correr e rolar, mochila): começar por esses antes dos mais simples da leva.
-- `gadanha` é a única que foge da regra de um alvo por golpe. Roupas novas entram por `forma`; preços por lugar em `PRECO_LUGAR`.
+- Roupas novas entram por `forma`; preços por lugar em `PRECO_LUGAR`.
 - Os ícones de amostra saem de `experimentos/mvp-deserto/fazer_icones2.py`, que só grava onde `--saida` mandar.
+
+## Desenhos prontos (Etapa 2) e como ligar, quando o Caio avisar
+| Item | Arquivos | Como ligar |
+|---|---|---|
+| Escudo | `arte/armas/escudo`, costas em `arte/armas/extras2` (`costas_escudo`) | Braço esquerdo. Tem parado, andando, correndo, golpes, bloqueio, dano e agachado; não tem rolamento, arco nem caído. Desenhar antes da arma da mão direita |
+| Corrente | `arte/armas/corrente`, costas em `extras2` (`costas_corrente`) | Os mesmos quadros da classe `lamina` |
+| Poncho | `arte/heroi/{andarilho,escamado,casco}_poncho` | `forma: 'poncho'` no item, `cor: '#a4643c'`. As listras claras não mudam com a cor |
+
+- Ícones em `arte/icones/`. As folhas têm o mesmo formato das de hoje. `extras2` é separada para não mexer na `extras`.
+- Escudo e corrente não têm o recorte da mochila (as armas antigas têm): de costas, com mochila, o escudo deve ser desenhado antes dela.
+- Refazer: `armas3.py escudo,corrente,costas` e `heroi.py RACA --camadas=poncho --previa=ARQUIVO` (a forma está em `roupas2.py`).
