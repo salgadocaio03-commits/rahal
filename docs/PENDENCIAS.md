@@ -6,12 +6,12 @@ Complementa `docs/PASSAGEM.md`. Levantado a pedido do Caio, dos documentos, do B
 - **v61, do Kenshi:** diário que lembra, cicatrizes e ferida grave, quem te derruba decide. Recusado: encher os vazios do mapa.
 
 ## Em construção (ordem pedida pelo Caio em 23/12/2026)
-1. **O Verde (v62):** plano em `design/2026-12-23-verde.md`. `verde.js` (escrito, ainda não ligado), `gente10.py` (nove desenhos prontos), `fazer_cenario5.py`.
+1. **O Verde (v62):** ligado e testado em `claude/relaxed-newton-1t0ak7`, espera o sim para publicar. Faltam os desenhos de 16 peças (lista em `design/2026-12-23-verde.md`); até lá o jogo usa peças parecidas.
 2. **Mar de Dunas e norte do Sal Branco** (Farol Tombado, Mina Funda).
 
 ## Esperando resposta
-- **Construções no dobro da resolução:** o Caio perguntou se dá. Amostra em `design/2026-12-23-amostra-casa.png` (`fazer_casa_amostra.py`).
-  São 117 peças, umas 64 grandes. O jogo precisa carregar só as que estão perto (tudo no dobro ocupa quatro vezes mais memória).
+- **Construções no dobro da resolução:** a outra conta desenha (branch `claude/blissful-archimedes-54l6r4`). O jogo já aceita e carrega só as de perto (`nitido.js`); cada nome entra em `NITIDAS` depois do sim do Caio. Amostra em `design/2026-12-23-amostra-casa.png`.
+  São 117 peças, umas 64 grandes.
 
 ## Grande, na fila
 - **A Torre:** fazer a parte grande da região e aumentar o mapa de novo (o Caio acha o ideal). Falta a proposta com o mapa desenhado.
