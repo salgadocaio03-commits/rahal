@@ -14,13 +14,11 @@ Complementa `docs/PASSAGEM.md`. Levantado a pedido do Caio, dos documentos, do B
 - **Construções no dobro da resolução:** a outra conta desenha (branch `claude/blissful-archimedes-54l6r4`). O jogo já aceita e carrega só as de perto (`nitido.js`); as 38 primeiras já entraram (estilo aprovado pelo Caio); cada nome novo entra em `NITIDAS`. Amostra em `design/2026-12-23-amostra-casa.png`.
   São 117 peças, umas 64 grandes.
 
-## Aprovado, espera as Dunas irem ao ar
-- **Dia de 31 minutos** (o Caio aprovou em 23/12/2026). Hoje o dia dura 24 (1 s = 1 minuto do jogo) e cruzar o mapa leva uns 17. Só o dia claro
-  (7h às 18h) estica, de 11 para 18 minutos de verdade; entardecer, noite e amanhecer ficam com os mesmos 13, tão escuros e perigosos quanto hoje.
-  - Fome, sede, sono, sangue e cansaço seguem o tempo de verdade: não podem ficar mais lentos (ele recusou sede mais lenta).
-  - Num lugar só: a conta do `G.min += dt` em `jogo.js`. Tudo o que soma `dt` como se fosse minuto precisa ser revisto.
-  - Reajustar o que conta por dia ou hora: diárias, caravanas, dívida da Lua, obra e horta da base, lojas, plantões, tempestade, vento das Dunas.
-  - Passa em `teste_dias.py` (150 dias), nos outros testes e no de desempenho. O save não muda de formato.
+## Pronto no branch, espera o sim para publicar
+- **Dia de 31 minutos** (`relogio.js`, `teste_dia.py`): só o dia claro estica, de 11 para 18 minutos de verdade.
+  - Seguem o tempo de verdade: fome, sede, sono, sangue, cansaço, o passo de caravana, patrulha e comboio, e a duração de tempestade e chuva.
+  - Seguem o dia do mundo, sem mudar número: diárias, aluguel, dívida da Lua, horta, lojas, plantões e o vento das Dunas. Entram e saem
+    cunhas por dia na mesma medida, então a conta fica igual. Se parecer barato jogando, o lugar de mexer é o preço, não o relógio.
 
 ## Grande, na fila
 - **A Torre:** fazer a parte grande da região e aumentar o mapa de novo (o Caio acha o ideal). A história já tem resposta. Falta a proposta com o mapa desenhado.
