@@ -705,8 +705,11 @@ def torre(z0, z1):
     for a, za, zb, q, m in ((-36, 0, 985, 9, 'cob_m'), (-31, 0, 640, 6, 'to_c'), (57, 0, 900, 10, 'cob_m'), (8, 640, 1330, 6, 'cob_m'), (-60, 985, 1560, 5, 'to_c')):
         pts = [pt(a + 2 * math.sin(z / 170), z, q + 9) for z in range(int(max(za, z0 - 60)), int(min(zb, z1 + 60)) + 1, 20)]
         if len(pts) > 2:
+            aneis = pts[2::5]
+            if zb < z1 + 60:      # o cano dobra e entra na parede
+                z = pts[-1][2]; g = a + 2 * math.sin(z / 170); pts += [pt(g, z + q * 0.9, q * 0.75 + 5), pt(g, z + q * 1.5, 0), pt(g, z + q * 1.7, -q - 6)]
             cv(pts, [q] * len(pts), m, 14)
-            for p in pts[2::5]:
+            for p in aneis:
                 an(q + 1.4, 2, p, 'to_b')
     if dentro(BICA[1], 60):
         a, z = BICA; p, q = pt(a, z, 6), pt(a, z - 14, 62); cv(*suave([p, pt(a, z + 6, 34), q], [15, 15, 17], 6), 'to_m', 18); d = Vector(q) - Vector(pt(a, z + 6, 34)); an(17, 3.4, q, 'cob', tuple(d.to_track_quat('Z', 'Y').to_euler())); bl(13, q, 'sa', (1, 1, 0.8), 14)
