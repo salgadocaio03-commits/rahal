@@ -737,13 +737,12 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   tingePecas(cen, IMG);
   const terras = montaTerras({ cen, IMG, MONTES, veios, MINERIO, W0: VW0, H0: VH0, noBranco });
   const chao = criaChao(coisas.filter(c => c.nome === 'sal'), AREIA, SAL);
-  const mapa = chao.mapa, mapaSub = chao.mapaSub;
   // v61: a jaula que sobra para você nos túneis, a que já havia na Raspagem, e o baú dos guardas perto de cada uma
   const W61 = LUGAR.raspagem, bauDe = (x, y, onde) => poe('bau_casa', x, y, { caixas: [[-55, -40, 110, 44]], usa: 'bauPreso', alcance: 125, onde });
   const jaulasEu = { tuneis: poe('jaula', 34420, 71010, { caixas: [[-54, -40, 108, 46]] }), raspagem: coisas.find(c => c.nome === 'jaula' && c.x === W61.x + 520 && c.y === W61.y - 160) };
   poe('lampiao', 34560, 71000, { luz: true });   // a luz dos guardas, em cima da jaula
   const bausEu = { tuneis: bauDe(34190, 70985, 'tuneis'), raspagem: bauDe(W61.x + 700, W61.y - 150, 'raspagem') };
-  return { jaulasEu, bausEu, coisas, MONTES, terras, lampioes: coisas.filter(c => c.nome === 'lampiao').concat(terras.lampioes), fogueira, caixaF, chao, mapa, mapaSub, veios, jaula, bar, barracas, mesas, fogueiraCidade, fogoVila, fogoTunel, boca, jaulasT, cofre, minhaCasa, placaCasa, donos, estabulo, pocoGuilda, fogoGuilda, naves, montesNaves, ...branco };
+  return { jaulasEu, bausEu, coisas, MONTES, terras, lampioes: coisas.filter(c => c.nome === 'lampiao').concat(terras.lampioes), fogueira, caixaF, chao, get mapa() { return chao.mapa; }, get mapaSub() { return chao.mapaSub; }, veios, jaula, bar, barracas, mesas, fogueiraCidade, fogoVila, fogoTunel, boca, jaulasT, cofre, minhaCasa, placaCasa, donos, estabulo, pocoGuilda, fogoGuilda, naves, montesNaves, ...branco };
 }
 
 // v55: o mundo que muda. As peças de cada dono ficam no lugar desde o começo, escondidas; donos.js mostra só as de quem manda.

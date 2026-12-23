@@ -1,6 +1,7 @@
 // O protagonista (Humano, Escamado ou Casco) com o dobro dos pixels, montado em camadas: o corpo e uma folha para cada peça
 // vestida (sprite-detalhado/heroi.py). Só ficam na memória as peças que você está usando. Cada quadro é montado e tingido
 // na hora em que aparece e guardado; os que não aparecem há mais tempo são reaproveitados.
+import { abreImagem } from './arte.js?v=61';
 const PASTA = 'arte/heroi/', V = '?v=61', MAX = 180;
 const RACA = {};      // raça -> { info, col }
 const CAMADA = {};    // 'andarilho_base' -> { img, quadros } (ou { falta: true } enquanto não chega)
@@ -21,8 +22,8 @@ function pedeRaca(raca) {
 function pedeCamada(raca, cam) {
   const k = raca + '_' + cam; let c = CAMADA[k];
   if (!c) {
-    c = CAMADA[k] = {}; const img = new Image(); img.src = PASTA + k + '.png' + V;
-    Promise.all([fetch(PASTA + k + '.json' + V).then(r => r.json()), img.decode()]).then(([i]) => { c.quadros = i.quadros; c.img = img; }).catch(() => { c.falhou = true; });
+    c = CAMADA[k] = {};
+    Promise.all([fetch(PASTA + k + '.json' + V).then(r => r.json()), abreImagem(PASTA + k + '.png' + V)]).then(([i, img]) => { c.quadros = i.quadros; c.img = img; }).catch(() => { c.falhou = true; });
   }
   return c.img ? c : null;
 }

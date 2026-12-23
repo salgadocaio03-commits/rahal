@@ -83,7 +83,7 @@ const PASSO_Q = EXTRAS_INFO.linhas.map((l, li) => {
 const EXTRA = { img: null, info: EXTRAS_INFO, fw: EXTRAS_INFO.quadro[0], fh: EXTRAS_INFO.quadro[1], ox: EXTRAS_INFO.pes[0], oy: EXTRAS_INFO.pes[1],
   col: Object.fromEntries(EXTRAS_INFO.colunas.map((c, i) => [c, i])) };
 await Promise.all([
-  ...Object.keys(cen.pecas).map(n => carrega('arte/' + (NO_TAMANHO.includes(n) ? 'nitido/' : '') + n + '.png?v=61').then(i => (IMG[n] = i))),
+  ...Object.keys(cen.pecas).map(n => ARTE.abreImagem('arte/' + (NO_TAMANHO.includes(n) ? 'nitido/' : '') + n + '.png?v=61').then(i => (IMG[n] = i))),
   ...Object.entries(FOLHAS).map(async ([n, cam]) => {
     const [info, img] = await Promise.all([fetch(cam + '.json?v=61').then(r => r.json()), carrega(cam + '.png?v=61')]);
     FOLHA[n] = { img, info, fw: info.quadro[0], fh: info.quadro[1], ox: info.pes[0], oy: info.pes[1], col: Object.fromEntries(info.colunas.map((c, i) => [c, i])) };
@@ -97,7 +97,7 @@ await Promise.all([
 // as armas, os chapéus e a capa com o dobro dos pixels chegam depois da abertura e tomam o lugar das de cima
 const NITIDA = {};
 for (const n of [...Object.keys(ARMAS_INFO), 'extras'])
-  Promise.all([fetch('arte/armas/' + n + '.json?v=61').then(r => r.json()), carrega('arte/armas/' + n + '.png?v=61')])
+  Promise.all([fetch('arte/armas/' + n + '.json?v=61').then(r => r.json()), ARTE.abreImagem('arte/armas/' + n + '.png?v=61')])
     .then(([i, img]) => { NITIDA[n] = { img, d: i.dens, ox: i.pes[0], oy: i.pes[1], q: i.quadros, col: Object.fromEntries(i.colunas.map((c, k) => [c, k])) }; }).catch(() => {});
 // desenha uma peça (arma na mão ou extra) com os pés de quem usa em (x, y)
 // v60: peças da cabeça que são outra com a cor trocada (um quadro por direção, tingido uma vez e guardado)
@@ -3567,7 +3567,7 @@ const CONTROLES = '<table id="controles"><tr><th></th><th>Teclado e mouse</th><t
   '<tr><td>Mapa</td><td>M</td><td>RT no zoom mais longe</td></tr>' +
   '<tr><td>Zoom</td><td>Roda do mouse, X e Z</td><td>LT e RT</td></tr>' +
   '<tr><td>Pausa</td><td>Esc</td><td>Start</td></tr>' +
-  '<tr><td>Contador de fps</td><td>F3</td><td></td></tr></table>';
+  '<tr><td>Contador de fps e pior travada</td><td>F3</td><td></td></tr></table>';
 // ---------- v44: a casa própria (aluguel ou compra), a cama, o baú e a bancada; o fio das armas ----------
 const temCasa = () => !!G.casa && (G.casa.dono || G.casa.ate > G.dia);
 const diasEmPalavra = n => n <= 0 ? 'hoje' : n === 1 ? 'amanhã' : 'daqui a ' + (['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'catorze'][n] || 'muitos') + ' dias';
@@ -5083,12 +5083,12 @@ function silhueta(img, sx = 0, sy = 0, w = img.width, h = img.height) {   // ped
   const chave = img.src || img, k = chave + '|' + sx + '|' + sy;
   let c = SIL.get(k);
   if (!c) {
-    if (SIL.size > 420) SIL.clear();   // não deixa a memória crescer sem fim numa sessão longa
+    if (SIL.size > 600) for (const [v] of SIL) { SIL.delete(v); if (SIL.size <= 590) break; }   // a memória não cresce sem fim: saem as que estão paradas há mais tempo
     c = document.createElement('canvas'); c.width = w; c.height = h;
     const cx = c.getContext('2d'); cx.drawImage(img, sx, sy, w, h, 0, 0, w, h);
     cx.globalCompositeOperation = 'source-in'; cx.fillStyle = 'rgb(84, 46, 26)'; cx.fillRect(0, 0, w, h);
-    SIL.set(k, c);
-  }
+  } else SIL.delete(k);
+  SIL.set(k, c);   // a usada agora vai para o fim da fila
   return c;
 }
 function solAgora() {
@@ -5111,7 +5111,7 @@ function peDaPeca(c) {
   try {
     const W = c.img.width, y0 = Math.max(0, Math.round(c.oy) - 14), hh = Math.min(c.img.height - y0, 18);
     const cv = document.createElement('canvas'); cv.width = W; cv.height = hh;
-    const cx = cv.getContext('2d'); cx.drawImage(c.img, 0, -y0);
+    const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(c.img, 0, -y0);
     const d = cx.getImageData(0, 0, W, hh).data;
     let a = W, b = -1;
     for (let y = 0; y < hh; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 120) { if (x < a) a = x; if (x > b) b = x; }
@@ -5729,7 +5729,10 @@ function chaoQueVem() {
 // ---------- laço com passo fixo de 1/60 s ----------
 const ERROS = new Set();
 let antes = 0, sobra = 0, quadros = 0, tFps = 0;
+const TRAVA = [];   // o quadro mais demorado de cada segundo, dos últimos cinco: a pior travada que o F3 mostra
+document.addEventListener('visibilitychange', () => { antes = 0; });   // voltar de outra aba não é travada
 function laco(agora) {
+  if (antes) { const s = Math.floor(agora / 1000), u = TRAVA[TRAVA.length - 1], d = agora - antes; if (u && u[0] === s) u[1] = Math.max(u[1], d); else TRAVA.push([s, d]); while (TRAVA[0][0] < s - 4) TRAVA.shift(); }
   const dt = antes ? Math.min(0.1, (agora - antes) / 1000) : 0; antes = agora;
   sobra += G.lento > 0 ? dt * 0.3 : dt; G.lento = Math.max(0, G.lento - dt); G.flash = Math.max(0, G.flash - dt);
   if (window.__mvp.pausaTeste) sobra = 0;   // só nos testes: congela o mundo para a foto
@@ -5742,7 +5745,7 @@ function laco(agora) {
     if (!ERROS.has(txt)) { ERROS.add(txt); console.error('quadro com erro:', txt); }
   }
   quadros++; tFps += dt;
-  if (tFps >= 0.5) { $('fps').textContent = Math.round(quadros / tFps) + ' fps'; quadros = 0; tFps = 0; }
+  if (tFps >= 0.5) { $('fps').textContent = Math.round(quadros / tFps) + ' fps · pior travada em 5 s: ' + Math.round(Math.max(0, ...TRAVA.map(t => t[1]))) + ' ms'; quadros = 0; tFps = 0; }
   requestAnimationFrame(laco);
 }
 novoJogo();

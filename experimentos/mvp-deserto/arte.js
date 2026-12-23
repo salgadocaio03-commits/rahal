@@ -18,6 +18,8 @@ export const COM_ARTE = new Set(['anselmo', 'bento', 'celeste', 'cobrador', 'dim
 import { PASSOS_NOVOS } from './feras.js?v=61';
 export const BICHOS = { hiena: [4.4, 14.6], couraca: [8.9, 28.9], raposa: [3.2, 11.8], fucador: [4.4, 15.3], cao: [4.4, 15.3], corcunda: [9.3, 26.4], garapa: [5.8, 12], calango: [1.8, 3.3], ...PASSOS_NOVOS };
 const caminho = n => (n in BICHOS ? 'arte/bichos/' : PASTA) + n;
+// a imagem já aberta (descomprimida fora do jogo, em vez de na hora do primeiro desenho, que travava). src: o nome, para a sombra
+export async function abreImagem(src) { const r = await fetch(src); if (!r.ok) throw new Error(src); const b = await createImageBitmap(await r.blob()); b.src = new URL(src, location.href).href; return b; }
 const FOLHAS = new Map();   // nome -> { pronta, img, info..., vista }
 export const estado = () => [...FOLHAS].map(([n, a]) => [n, !!a.pronta]);
 export const falhou = n => !!(FOLHAS.get(n) || {}).falhou;
@@ -27,8 +29,7 @@ export function pede(nome, agora) {   // devolve a folha se já chegou; senão m
   let a = FOLHAS.get(nome);
   if (!a) {
     a = { nome, pronta: false, vista: agora }; FOLHAS.set(nome, a);
-    const img = new Image(); img.src = caminho(nome) + '.png' + V;
-    Promise.all([fetch(caminho(nome) + '.json' + V).then(r => r.json()), img.decode()]).then(([info]) => {
+    Promise.all([fetch(caminho(nome) + '.json' + V).then(r => r.json()), abreImagem(caminho(nome) + '.png' + V)]).then(([info, img]) => {
       if (info.grupos) a.partes = Object.fromEntries([...new Set(info.grupos)].map(g => [g, g ? null : { img, vista: Infinity }]));
       Object.assign(a, { img, info, d: info.dens, ox: info.pes[0], oy: info.pes[1], linhas: info.linhas, pronta: true, col: Object.fromEntries(info.colunas.map((c, i) => [c, i])) });
     }).catch(() => { a.falhou = true; });   // sem a folha, fica o desenho comum
@@ -40,7 +41,7 @@ export function pede(nome, agora) {   // devolve a folha se já chegou; senão m
 export function parte(nome, g, agora) {
   const a = FOLHAS.get(nome); if (!a || !a.partes || !(g in a.partes)) return null;
   let p = a.partes[g];
-  if (!p) { p = a.partes[g] = { img: null }; const img = new Image(); img.src = caminho(nome) + '_' + g + '.png' + V; img.decode().then(() => { p.img = img; }).catch(() => { p.falhou = true; }); }
+  if (!p) { p = a.partes[g] = { img: null }; abreImagem(caminho(nome) + '_' + g + '.png' + V).then(img => { p.img = img; }).catch(() => { p.falhou = true; }); }
   if (g) p.vista = agora;
   return p;
 }
