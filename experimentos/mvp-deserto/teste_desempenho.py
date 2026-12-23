@@ -23,7 +23,7 @@ INICIO = """(() => {
 AJUDA = """async () => { const m = window.m = __mvp, V = [...document.scripts].map(s => s.src).join().match(/v=\\d+/)[0];
   window.I = await import('./itens.js?' + V); window.N = await import('./entrada.js?' + V); window.W = await import('./mundo.js?' + V); window.Tr = await import('./terras.js?' + V); window.L = { ...W.LUGAR, ...Tr.LUGARES_NOVOS };
   window.calmo = () => { m.fechaFala(); m.fechaMenu(); m.PN.aberto = false; document.getElementById('painel').classList.remove('on'); m.G.evento = null; Object.assign(m.eu, { vida: 1, sangra: 0, caido: false, fol: 1, cansado: false, ifr: 9, furtivo: 99 }); m.eu.need = { fome: .1, sede: .1, sono: .1 }; };
-  window.vai = (x, y, ex = {}) => { calmo(); Object.assign(m.eu, { x, y, sub: false, vx: 0, vy: 0, estado: 'livre', acao: null, trava: null, ...ex }); m.cam.x = x - innerWidth / 4; m.cam.y = y - innerHeight / 4; };
+  window.vai = (x, y, ex = {}) => { calmo(); if (m.G.dest) m.G.dest.preso = null; /* derrubado na luta, ele ficava preso na jaula das Correntes, e a câmera atravessava o mundo na cena seguinte */ Object.assign(m.eu, { x, y, sub: false, vx: 0, vy: 0, estado: 'livre', acao: null, trava: null, ...ex }); m.cam.x = x - innerWidth / 4; m.cam.y = y - innerHeight / 4; };
   window.hora = h => { m.G.min = h * 60; };
   window.roda = async (n, cada) => { const l = new Float64Array(n), q = []; for (let i = 0; i < n; i++) { if (cada) cada(i); q.push(performance.now()); const t = q[i]; l[i] = umQuadro(); await respira(); const falta = 15 - performance.now() + t; if (falta > 1) await new Promise(r => setTimeout(r, falta)); } return { l: [...l], q }; };
   window.anda = (...t) => { N.E.usaPad = false; N.E.teclas.clear(); for (const k of t) N.E.teclas.add(k); };
