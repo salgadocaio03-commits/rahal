@@ -91,8 +91,9 @@ with sync_playwright() as p:
         # pedra de troca
         e("() => { hora(12); __mvp.G.verde.conf = 0; zera(); da('sal', 3); pasta(P.x, P.y + 70); }"); usa('trocaV', 200); l = passa_fala(); ok(any('sal' in o for o in op()), f'a pedra: {op()}'); escolhe('Deixar: '); ok(tem('sal') == 2 and conf() > .05, 'deixar sal aproxima')
         usa('trocaV', 200); l = passa_fala(); ok(l and 'ainda está aqui' in l[0], 'no mesmo dia, continua lá'); e("() => { limpa(); __mvp.G.dia++; }"); usa('trocaV', 200); ok(e("['mantoF', 'seivaF', 'remedio', 'erva', 'peixeAssado'].some(i => tem(i))"), 'no outro dia, algo no lugar')
+        e('zera()')
         for _ in range(6): e("() => { da('sal', 1); pasta(P.x, P.y + 70); }"); usa('trocaV', 200); passa_fala(); escolhe('Deixar: bloco'); e("() => { limpa(); __mvp.G.dia++; }"); usa('trocaV', 200); e('limpa()')
-        ok(tem('mantoF') == 1, 'um dia, um manto de folhas'); ok(e('C.amigo()'), f'e a confiança chega ({conf():.2f})')
+        ok(tem('mantoF') + e("__mvp.G.noChao.filter(c => c.id === 'mantoF').length") == 1, 'um dia, um manto de folhas (na mochila ou no chão, se ela encheu)'); ok(e('C.amigo()'), f'e a confiança chega ({conf():.2f})')
         e("() => { C.mostra(); pasta(A.x - 200, A.y + 170); roda(.5); }"); ok(e('!C.escada.oculto'), 'a escada desceu'); foto('escada')
         e("() => { __mvp.eu.corpo.eq.tronco = I.novoItem('mantoF'); __mvp.vesteEu && __mvp.vesteEu(); }"); foto('manto')
         for q, pal in [('seiva', ''), ('tari', ''), ('broto', '')]:
@@ -100,14 +101,14 @@ with sync_playwright() as p:
         e("() => { __mvp.eu.vida = .4; C.pega(1, 'x'); C.fala(C.seiva); }"); passa_fala(); ok(escolhe('cuidar'), 'a Dona Seiva cuida'); passa_fala(); ok(e('__mvp.eu.vida') == 1 and not e('C.febril()'), 'e cura até a febre')
         e("() => { limpa(); C.fala(C.seiva); }"); passa_fala(); escolhe('trocam'); ok(e('__mvp.G.modo') in ('painel', 'jogo') and e('!!__mvp.G.lojas.seiva'), 'a troca abre'); e('limpa()')
         # quem é malquisto dorme
-        e("() => { __mvp.G.verde.conf = -.6; __mvp.eu.corpo.cunhas = 90; hora(12); pasta(A.x + 300, A.y + 400); roda(4); }"); ok(e('!__mvp.eu.caido && !__mvp.G.evento'), 'primeiro eles avisam'); e('() => { roda(6); }')
+        e("() => { zera(); __mvp.G.verde.conf = -.6; __mvp.eu.corpo.cunhas = 90; hora(12); pasta(A.x + 300, A.y + 400); roda(4); }"); ok(e('!__mvp.eu.caido && !__mvp.G.evento'), 'primeiro eles avisam'); e('() => { roda(6); }')
         for _ in range(30):
             e('() => { __mvp.passo(1 / 30); roda(.5); }')
             if e('!__mvp.G.evento && !__mvp.eu.caido'): break
         ok(e('Math.hypot(__mvp.eu.x - 19700, __mvp.eu.y - 54250) < 400') and e('__mvp.eu.corpo.cunhas') == 90 and e('__mvp.eu.vida') > .7, f"depois, o espinho: acorda na estrada, com tudo no bolso ({e('[__mvp.eu.x | 0, __mvp.eu.y | 0, __mvp.eu.corpo.cunhas, __mvp.eu.vida]')})")
 
     def serra():
-        e("() => { hora(11); seca(); zera(); da('madeira', 2); pasta(C.dona.x, C.dona.y + 90); roda(1); }"); ok(e("C.nos.every(b => b.ia !== 'luta')"), 'os da serra não atacam quem chega'); usa('serraF', 250); l = passa_fala(); ok(bool(l) and 'Negociar' in op(), f'{l[:1]} {op()}'); escolhe('Pedir'); passa_fala(); e('() => { limpa(); C.falaSerra(); }'); passa_fala(); escolhe('Negociar')
+        e("() => { hora(11); seca(); zera(); da('madeira', 2); pasta(C.dona.x, C.dona.y + 90); roda(1); }"); ok(e("C.nos.every(b => b.ia !== 'luta')"), 'os da serra não atacam quem chega'); e('() => pasta(C.dona.x, C.dona.y + 60)'); usa('serraF', 250); l = passa_fala(); ok(bool(l) and 'Negociar' in op(), f'{l[:1]} {op()}'); escolhe('Pedir'); passa_fala(); e('() => { limpa(); C.falaSerra(); }'); passa_fala(); escolhe('Negociar')
         ok(e("!!__mvp.G.lojas.serra"), 'compra e vende'); v = e("() => { const f = i => __mvp.precoVendaIt(I.novoItem('madeira', 1), i); return [f(__mvp.G.lojas.serra), __mvp.G.lojas.serra.estrada('madeira')]; }"); print('     madeira na serra:', v); e('limpa()')
         # bater neles
         e("() => { zera(); const b = C.nos[1]; pasta(b.x - 60, b.y); C.bateu(b); roda(1); }"); ok(e("C.nos.filter(b => b.irritado).length") == 5, 'bateu em um, vêm os cinco'); foto('briga')
