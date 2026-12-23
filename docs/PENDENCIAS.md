@@ -14,7 +14,12 @@ Complementa `docs/PASSAGEM.md`. Levantado a pedido do Caio, dos documentos, do B
 - **Construções no dobro da resolução:** a outra conta desenha (branch `claude/blissful-archimedes-54l6r4`). O jogo já aceita e carrega só as de perto (`nitido.js`); as 38 primeiras já entraram (estilo aprovado pelo Caio); cada nome novo entra em `NITIDAS`. Amostra em `design/2026-12-23-amostra-casa.png`.
   São 117 peças, umas 64 grandes.
 
-## Aprovado, espera as Dunas irem ao ar
+## Desenhos aprovados pelo Caio em 23/12/2026, falta ligar no jogo
+- **Peças da Torre** (24 desenhos, branch `claude/blissful-archimedes-54l6r4`, `docs/design/2026-12-23-desenhos-torre.md`). Entram com as entregas da Torre. Faltam as dez pessoas.
+- **Os 30 itens novos** (branch `claude/vigilant-knuth-y7zfio`, `docs/design/2026-12-23-itens-novos.md`, com a ficha de cada um). Dunas e Torre por último.
+- Ajustes que eu sugeri e ele não pediu (aprovou como está): base da serra de sal mais cinza e rosada; ícones maiores para soqueira, gazuas, agulha, chá e tinta.
+
+## Aprovado, as Dunas já foram ao ar (feito no branch `claude/relaxed-newton-1t0ak7`, em conferência)
 - **Dia de 31 minutos** (o Caio aprovou em 23/12/2026). Hoje o dia dura 24 (1 s = 1 minuto do jogo) e cruzar o mapa leva uns 17. Só o dia claro
   (7h às 18h) estica, de 11 para 18 minutos de verdade; entardecer, noite e amanhecer ficam com os mesmos 13, tão escuros e perigosos quanto hoje.
   - Fome, sede, sono, sangue e cansaço seguem o tempo de verdade: não podem ficar mais lentos (ele recusou sede mais lenta).
