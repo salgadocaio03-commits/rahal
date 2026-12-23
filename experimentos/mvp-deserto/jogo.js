@@ -5337,7 +5337,7 @@ function desenha() {
   const S = OPC.sombras !== false && !eu.sub && solAgora();
   if (S) {   // sombras compridas: as coisas e as pessoas (de dia; somem à noite)
     for (const c of M.coisas) if (c.tipo === 'peca' && !c.chao && !c.oculto && visivel(c) && c.img) {
-      const f = Math.min(1, 220 / Math.max(1, c.oy)), N = NIT.da(c.img);
+      const f = c.nome === 'arvore_mae' ? clamp(-0.15 / S.sy, 0.35, 1.2) : Math.min(1, 220 / Math.max(1, c.oy)), N = NIT.da(c.img);
       if (N) sombraLonga(S, N.sil, 0, 0, N.sil.width, N.sil.height, c.x, c.y, N.ox, N.oy, f, 0.5); else sombraLonga(S, c.img, 0, 0, c.img.width, c.img.height, c.x, c.y, c.ox, c.oy, f);
     }
     for (const p of gente) if (!p.oculto && !p.carregado && visivel(p) && !VER.some(p)) {
