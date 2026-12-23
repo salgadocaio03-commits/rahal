@@ -19,7 +19,7 @@ O Caio disse em 23/12/2026: "Depois que terminar o que esta sendo feito, pode fa
    vazias de propósito, o vento que cobre e descobre coisas, um povo que nunca para no mesmo lugar, algo enorme que vive embaixo;
    no sal, a mina por dentro, escura e funda, e subir no farol para ver longe.
 4. **A Torre**, com o mapa maior de novo (ele acha o ideal). Mostrar antes a proposta com a imagem do mapa. Ideia: crescer para leste,
-   até uns 130000 de largura. Depende das cinco respostas sobre a história.
+   até uns 130000 de largura. As cinco perguntas da história já têm resposta: sim para todas (`docs/PENDENCIAS.md`).
 
 ## 3. Perguntas feitas ao Caio e ainda sem resposta (pergunte de novo, uma de cada vez)
 1. **Refazer as construções no dobro da resolução?** Ele perguntou se dava, como foi feito com os personagens. Dá. A amostra
@@ -30,7 +30,7 @@ O Caio disse em 23/12/2026: "Depois que terminar o que esta sendo feito, pode fa
    nítidas (`nitido.js`): carrega as que estão perto e solta as de longe. As 38 primeiras já estão no jogo
    (23/12/2026): sete no tamanho certo desde a abertura (`NO_TAMANHO`) e 31 em `NITIDAS`. O lado das muralhas é pintado em `muros.js`.
 2. (Respondida: v61, Verde, base e desempenho estão no ar.)
-3. Mais para frente: as cinco perguntas da história, a base, os três começos, e se o mini jogo vira o jogo de vez (`docs/PENDENCIAS.md`).
+3. Mais para frente: os três começos, e se o mini jogo vira o jogo de vez (`docs/PENDENCIAS.md`).
 
 ## 4. O que o Caio gosta, não gosta e já decidiu
 - **Conversa:** português do Brasil, simples, sem jargão, frases curtas. Ele não usa terminal e muitas vezes está no celular. Nunca a

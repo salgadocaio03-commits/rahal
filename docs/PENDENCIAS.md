@@ -14,13 +14,25 @@ Complementa `docs/PASSAGEM.md`. Levantado a pedido do Caio, dos documentos, do B
 - **Construções no dobro da resolução:** a outra conta desenha (branch `claude/blissful-archimedes-54l6r4`). O jogo já aceita e carrega só as de perto (`nitido.js`); as 38 primeiras já entraram (estilo aprovado pelo Caio); cada nome novo entra em `NITIDAS`. Amostra em `design/2026-12-23-amostra-casa.png`.
   São 117 peças, umas 64 grandes.
 
+## Aprovado, espera as Dunas irem ao ar
+- **Dia de 31 minutos** (o Caio aprovou em 23/12/2026). Hoje o dia dura 24 (1 s = 1 minuto do jogo) e cruzar o mapa leva uns 17. Só o dia claro
+  (7h às 18h) estica, de 11 para 18 minutos de verdade; entardecer, noite e amanhecer ficam com os mesmos 13, tão escuros e perigosos quanto hoje.
+  - Fome, sede, sono, sangue e cansaço seguem o tempo de verdade: não podem ficar mais lentos (ele recusou sede mais lenta).
+  - Num lugar só: a conta do `G.min += dt` em `jogo.js`. Tudo o que soma `dt` como se fosse minuto precisa ser revisto.
+  - Reajustar o que conta por dia ou hora: diárias, caravanas, dívida da Lua, obra e horta da base, lojas, plantões, tempestade, vento das Dunas.
+  - Passa em `teste_dias.py` (150 dias), nos outros testes e no de desempenho. O save não muda de formato.
+
 ## Grande, na fila
-- **A Torre:** fazer a parte grande da região e aumentar o mapa de novo (o Caio acha o ideal). Falta a proposta com o mapa desenhado.
+- **A Torre:** fazer a parte grande da região e aumentar o mapa de novo (o Caio acha o ideal). A história já tem resposta. Falta a proposta com o mapa desenhado.
 - **Três começos** (um por raça) e os companheiros das outras raças. Plano na PASSAGEM. Falta o sim.
 
-## Perguntas da história (`analise/2026-12-22-lore-e-historia.md`, parte 6)
-1. A verdade da Torre: um turno que nunca foi rendido. 2. A água da Arca vem da Torre por um cano. 3. A aba Mundo conta o que cada um diz,
-não a verdade. 4. O rádio do ônibus que funciona. 5. "Rahal" como nome do ofício de quem ia a pé até a Torre.
+## História: respondida, falta pôr no jogo (`analise/2026-12-22-lore-e-historia.md`, partes 3 a 6)
+O Caio disse sim às cinco em 23/12/2026. O jogador nunca lê a verdade pronta: descobre em pedaços, se quiser.
+1. A Torre: um turno que nunca foi rendido; fechar mata de sede quem vive do cano, deixar aberta seca os poços. Sem escolhido e sem botão certo.
+2. A água da Arca vem da Torre por um cano; quase ninguém sabe.
+3. A aba Mundo conta o que cada um diz, e uns contradizem os outros. A abertura fica como está.
+4. O rádio do ônibus da Zuleica funciona: uma voz distante, em pedaços.
+5. "Rahal" foi o nome do ofício de quem ia a pé render a Torre: uma única pista, nunca explicada.
 
 ## Pequeno
 - Escolta paga da Guilda.
