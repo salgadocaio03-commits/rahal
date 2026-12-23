@@ -436,7 +436,7 @@ try {
 } catch (e) { /* sem os ícones novos, ficam os desenhos */ }
 // v59: peças da Ferrugem, o mesmo ícone com a cor trocada
 for (const [id, de, f] of [['capaceteF', 'capacete', 'brightness(.62) sepia(.35) saturate(1.3)'], ['fardaF', 'placas', 'sepia(.9) hue-rotate(-22deg) saturate(2.1) brightness(.72)'], ['aco', 'ferroArca', 'saturate(.35) brightness(1.12)'],
-  ['veuB', 'capuz', 'saturate(.08) brightness(2.8)'], ['elmoD', 'capacete', 'sepia(1) saturate(3.2) brightness(1.15)'], ['mantoB', 'manto', 'saturate(.08) brightness(2)'], ['trajeSeda', 'sobretudo', 'hue-rotate(75deg) saturate(1.5) brightness(1.1)'], ['couracaD', 'placas', 'sepia(1) saturate(3.4) brightness(1.1)'],
+  ['veuB', 'capuz', 'saturate(.08) brightness(2.8)'], ['elmoD', 'capacete', 'sepia(1) saturate(3.2) brightness(1.15)'], ['mantoB', 'manto', 'saturate(.1) brightness(2.9)'], ['trajeSeda', 'sobretudo', 'hue-rotate(75deg) saturate(1.5) brightness(1.1)'], ['couracaD', 'placas', 'sepia(1) saturate(3.4) brightness(1.1)'],
   ['perfume', 'remedio', 'hue-rotate(200deg) saturate(1.4)'], ['vinhoArca', 'moringa', 'hue-rotate(-40deg) saturate(1.5) brightness(.6)']])
   for (const T of [ICONE, ICONE_P]) { const o = T[de] || ICONE[de], c = document.createElement('canvas'); c.width = o.width; c.height = o.height; const g = c.getContext('2d'); g.filter = f; g.drawImage(o, 0, 0); c.url = c.toDataURL(); if (o.novo) c.novo = true; T[id] = c; }
 // v60: o passe da Arca (papel grosso, três linhas e o selo dourado) e o do Zinco, que é quase igual

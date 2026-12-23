@@ -424,7 +424,11 @@ function ligaMouseInventario() {
   document.querySelectorAll('#painelCorpo .cel, #painelCorpo .slot').forEach(el => {
     const vai = () => { PN.cur = { area: el.dataset.area, x: +(el.dataset.x || 0), y: +el.dataset.y }; };
     el.onmouseenter = () => { const a = PN.cur; vai(); if (a.area !== PN.cur.area || a.x !== PN.cur.x || a.y !== PN.cur.y) desenha(); };
-    el.onmousedown = ev => { vai(); if (ev.button === 2) usaNoCursor(); else pegaSolta(); desenha(); };
+    el.onmousedown = ev => { vai(); if (ev.button === 2) usaNoCursor(); else { const vazia = !PN.mao; pegaSolta(); PN.puxou = vazia && PN.mao ? { ...PN.cur } : null; } desenha(); };
+    el.onmouseup = ev => {   // arrastar de verdade: soltou o botão em outro lugar, solta o item ali (clicar e clicar continua valendo)
+      const p = PN.puxou; PN.puxou = null; if (ev.button || !p || !PN.mao) return;
+      vai(); if (p.area !== PN.cur.area || p.y !== PN.cur.y || p.x !== PN.cur.x) { pegaSolta(); desenha(); }
+    };
   });
 }
 // uma loja: grade com o estoque do dia

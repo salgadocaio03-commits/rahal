@@ -22,18 +22,20 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
 - **v55 no ar (22/12/2026, com o sim do Caio):** personagens únicos, protagonistas, 8 animais refeitos, o mundo que muda.
 - **O mapa maior (v56, save v12): no ar desde 22/12/2026, com o sim do Caio.** Plano em `docs/design/2026-12-22-mapa-maior.md`.
 - **O dinheiro (v57, save v13): no ar desde 22/12/2026, com o sim do Caio.** Plano em `2026-12-22-dinheiro-e-base.md`, código em
-  `dinheiro.js`, teste em `teste_dinheiro.py`. Ficou de fora: escolta paga da Guilda, passe da Arca (o portão ainda não abre) e a
+  `dinheiro.js`, teste em `teste_dinheiro.py`. Ficou de fora: escolta paga da Guilda, o passe da Arca (chegou na v60) e a
   base, que é só proposta. Depois: base e a parte grande das regiões (Cinzas, Arca, Torre, Verde), uma por entrega.
 - **Imersão (v58): pronta em 22/12/2026** (o Caio disse "pode aplicar tudo"). Código em `imersao.js`, teste em `teste_imersao.py`.
 - **As Cinzas (v59, save v14): pronta em 22/12/2026** (o Caio mandou seguir sem perguntar). Plano em `2026-12-22-cinzas.md`, código em
-  `cinzas.js`, teste em `teste_cinzas.py`. **A v58 e a v59 estão só no ramo de trabalho: publicar no site (`main`) espera o sim dele.**
+  `cinzas.js`, teste em `teste_cinzas.py`. **A v58, a v59 e a v60 estão só no ramo de trabalho: publicar no site (`main`) espera o sim dele.**
 - **Revisão geral de 22/12/2026:** menus que enchem a tela grande, com letra maior; `teste_conversas.py`; a medida do vazio do mapa
-  (em `2026-12-22-ideias-do-kenshi.md`). Próximas regiões: Arca, Torre, Verde (a Torre espera a resposta sobre a história).
+  (em `2026-12-22-ideias-do-kenshi.md`). Próximas regiões: Torre e Verde (a Torre espera a resposta sobre a história).
 - **Três análises pedidas pelo Caio em 22/12/2026, a de imersão foi aplicada; as outras duas ESPERAM A ESCOLHA DELE**, em `docs/analise/`:
   `2026-12-22-imersao.md` (12 melhorias), `2026-12-22-lore-e-historia.md` (a verdade da Torre, 5 perguntas) e
   `2026-12-22-avaliacoes-do-kenshi.md` (o que os jogadores mais elogiam; só trechos, a Steam não abriu daqui).
 - **APROVADAS em 22/12/2026 (animais: estilo aprovado, os 25 modelados, os 8 de hoje ligados no jogo; base só depois do dinheiro):** `docs/design/2026-12-22-animais.md` (refazer os 8 e criar novos),
   `2026-12-22-rotas-e-riquezas.md` (entra com o mapa) e `2026-12-22-dinheiro-e-base.md` (preços, gastos, dívida; a base depois).
+- **A Arca (v60, save v15): construída em 23/12/2026.** Plano em `design/2026-12-23-arca.md`, código em `arca.js`, teste em
+  `teste_arca.py`. De onde vem a água, a voz do rádio e quem manda lá ficaram de fora: esperam a resposta dele sobre a Torre.
 - **Depois das Estradas:** Cânions Vermelhos (se ele aceitar separar), A Arca e
   A Torre, uma de cada vez, cada uma testada antes de publicar.
 - **Ideia nova do Caio, plano mostrado e ESPERANDO A RESPOSTA DELE ("Três começos"):**
