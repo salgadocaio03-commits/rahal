@@ -23,10 +23,11 @@ import gente as N  # noqa: E402
 from gente import BASE, LADOS, F, anel, bola, caixa, em_volta, fio, franja, junta, mao, mechas, pano, pontos, r, rosto, tubo, vazio  # noqa: E402
 from gente2 import cone, lagarto  # noqa: E402
 from gente4 import CAB  # noqa: E402
+import roupas2  # noqa: E402
 
 SAIDA = os.path.join(F.AQUI, '..', 'mvp-deserto', 'arte', 'heroi')
 CAMADAS = ['base', 'topo', 'trapo', 'calca', 'grevas', 'botas', 'botasAltas', 'sandalia', 'camisa', 'colete', 'jaqueta', 'placas', 'tunica', 'sobretudo', 'mochila',
-           'marca_rosto', 'marca_tronco', 'marca_braco', 'marca_perna_e', 'marca_perna_d']      # v61: o que cada queda deixa no corpo
+           'marca_rosto', 'marca_tronco', 'marca_braco', 'marca_perna_e', 'marca_perna_d', *roupas2.NOVAS]      # v61: o que cada queda deixa no corpo
 
 
 def G(cam):
@@ -589,7 +590,9 @@ def mochila(tr, k):
 COMUM = {**BASE, 'trapo': '#8a7656', 'trapo_claro': '#a48e68', 'trapo_corda': '#5a4630', 'camisa': '#7c7e7e', 'camisa_clara': '#989a98', 'camisa_escura': '#5a5c5e',
          'calca': '#5a5640', 'calca_clara': '#78735a', 'calca_escura': '#423f2f', 'bota': '#4e3420', 'bota_clara': '#6c4c32', 'bota_escura': '#362315', 'ferro': '#6c6e72', 'ferro_claro': '#8e9094',
          'faixa': '#8e4a34', 'faixa_clara': '#b0684a', 'mochila': '#6e5c3a', 'lona': '#4c3e28', 'rolo': '#8a5e3e', 'cantil': '#5e6a52', 'remendo': '#4e6272', 'corda': '#bca06a',
-         'bandagem': '#d4c8a8', 'osso': '#e0d4b4', 'ouro': '#d8a440', 'cobre': '#b86a3a'}
+         'bandagem': '#d4c8a8', 'osso': '#e0d4b4', 'ouro': '#d8a440', 'cobre': '#b86a3a',
+         'madeira': '#7e5a36', 'tabua': '#b08a58', 'lente': '#c88a3a',
+         'indigo': '#2f4f8a', 'indigo_claro': '#4f76b4', 'capim': '#b89a54', 'capim_claro': '#d8bc78', 'chumbo': '#66707a', 'chumbo_escuro': '#444c56', 'cabra': '#a4643c', 'cabra_escura': '#6e3a24'}
 CORES = {
     'andarilho': {**COMUM, 'pele': '#c98e64', 'pele_funda': '#a06a48', 'pele_clara': '#e4b48c', 'iris': '#4f6a3a', 'barba': '#96684a', 'cabelo': '#5e3c22', 'cabelo_claro': '#825634', 'cabelo_escuro': '#43291a'},
     'escamado': {**COMUM, 'pele': '#7e8e56', 'escamas': '#5a6a3c', 'ventre': '#c8bc84', 'crista': '#a8502e', 'crista_clara': '#d07a44', 'olho_reptil': '#e8bc38', 'boca': '#4a2a24', 'garra': '#ded0b0'},
@@ -659,6 +662,8 @@ def main():
     G('base')
     CORPOS[raca](J)
     roupas(J, raca)
+    pedido = op('junta') or op('camadas')
+    roupas2.veste(J, raca, pedido and pedido.split(','))
     marcas(J, raca)
     F.animar(J)
     pose0 = {}
@@ -687,7 +692,10 @@ def main():
              'colete': tronco, 'placas': lambda o: tronco(o) or ombro(o)}
     COBRE['botasAltas'] = lambda o: COBRE['botas'](o) or o.name.startswith(('canela', 'panturrilha', 'esc_k'))
     COBRE['jaqueta'] = COBRE['tunica'] = COBRE['sobretudo'] = lambda o: tronco(o) or pai(o).startswith(('ombro', 'cotovelo')) and not o.name.startswith(('algema', 'faixa', 'esporao'))
-    ATRAS = {'mochila': ('camisa', 'topo')}      # o que também fica na frente da peça
+    COBRE['poncho'] = lambda o: tronco(o) or o.name.startswith('dorso') or pai(o).startswith('ombro') and not o.name.startswith(('algema', 'faixa', 'esporao'))
+    COBRE['muda'] = COBRE['criado'] = COBRE['jaqueta']
+    COBRE['botasFeltro'] = COBRE['botasLastro'] = COBRE['botas']
+    ATRAS = {'mochila': ('camisa', 'topo'), 'armacao': ('camisa', 'topo'), 'odre': ('camisa', 'topo')}      # o que também fica na frente da peça
     pedidas = (op('junta') or op('camadas') or ','.join(CAMADAS)).split(',')
     ficam = {'base', *pedidas, *(g for c in pedidas for g in ATRAS.get(c, ()))}
     for o in [o for o in malhas if grupo(o) not in ficam]:
