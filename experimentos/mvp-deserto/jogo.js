@@ -5,7 +5,7 @@
 // zoom em níveis inteiros, dia e noite, fome, sede e sono, bandidos, moradores, tarefas e saves.
 // Controle de Xbox, teclado e mouse. Nenhum número na tela durante o jogo (só nos menus e no fps, F3).
 import { FERA_NOVA, gruposNovos, jeito, quadroNovo } from './feras.js?v=62';
-import { PARADAS, LAGO, LUGARES_NOVOS, TINGE, pintaRegiao } from './terras.js?v=62';
+import { PARADAS, LAGO, LUGARES_NOVOS, TINGE, pintaRegiao, naLaje } from './terras.js?v=62';
 import { criaNitido, NO_TAMANHO } from './nitido.js?v=62';
 import { REGIOES, naRegiao, regiaoEm } from './regioes.js?v=62';
 import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=62';
@@ -1048,7 +1048,7 @@ function arrasta(f, forca) {
   if (!naTela(f)) return;
   const fx = Math.sin(f.ang), fy = Math.cos(f.ang);
   for (let i = 0; i < 9 * forca; i++) G.poeira.push({ x: f.x + fx * 14 + entre(-8, 8), y: f.y + fy * 6, vx: fx * entre(40, 120) + entre(-30, 30), vy: fy * entre(20, 60) - entre(10, 50), t: 0, v: entre(0.35, 0.75), tam: 1 + (R() * 3 | 0), c: AREIA[3 + (R() < 0.5 ? 1 : 0)] });
-  G.pegadas.push({ x: f.x + fx * 8, y: f.y + fy * 4, t: 0, ang: f.ang, risco: true });
+  if (!naLaje(f.x, f.y)) G.pegadas.push({ x: f.x + fx * 8, y: f.y + fy * 4, t: 0, ang: f.ang, risco: true });
 }
 
 // ---------- bandidos: rodeiam, esperam a hora, fazem combo, bloqueiam, rolam, atiram e fogem ----------
@@ -2132,7 +2132,7 @@ const IMS = criaImersao({ G, M, IMG, eu, R, entre, dist, som, balao, naTela, cas
   temBicho: () => amigos().some(a => a.fera && dist(a, eu) < 300), vista: () => ({ x: cam.x, y: cam.y, w: VW, h: VH }), cao: () => CAO, aberto: id => !cidadao(id).oculto, marcado: () => !(eu.corpo.eq.cabeca && ['veuB', 'elmoD', 'capaceteF'].includes(eu.corpo.eq.cabeca.id)) && G.dest.marcas.some(m => m.l === 'rosto') });
 // todo morador com folha própria usa a dele (os mestres das caravanas têm o nome no lugar da rota)
 {
-  const DE_QUEM = { sadi: 'peregrino', mirra: 'carregadora', uba: 'caravaneiro', tome: 'catador', nur: 'fuligem', /* v64: caras emprestadas até as do povo das dunas chegarem */ sobrevivente: 'ferido', mestre_oeste: 'ubaldo', mestre_sal: 'cidalia', mestre_sul: 'quirino', guardaPF: 'guarda_pf', caravana: 'mestre_caravana' };
+  const DE_QUEM = { sobrevivente: 'ferido', mestre_oeste: 'ubaldo', mestre_sal: 'cidalia', mestre_sul: 'quirino', guardaPF: 'guarda_pf', caravana: 'mestre_caravana' };
   for (const c of gente) { const id = DE_QUEM[c.id] || c.id; if (ARTE.COM_ARTE.has(id)) c.arte = id; }
   for (const c of gente) if (!c.arte && (c.fardo || c.id === 'caravaneiro')) c.arte = c.folha === 'escamado' ? 'caravaneiro' : c.folha === 'zuleica' ? 'carregadora' : 'carregador';
   for (const c of gente) if (c.guarda && / da Ferrugem$|do Forte$/.test(c.nome)) c.arte = 'guarda_ferrugem';

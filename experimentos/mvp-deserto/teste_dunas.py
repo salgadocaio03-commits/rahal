@@ -1,5 +1,5 @@
 """O Mar de Dunas (v64): o vento que cobre e descobre, o mapa que não guarda a areia, o povo que não para, o que vive embaixo, o posto,
-o save e o tempo por quadro.   Uso: python3 teste_dunas.py [porta] [lugares|vento|povo|bicho|save|peso]. Fotos em fotos/dunas_*.png."""
+o save e o tempo por quadro.   Uso: python3 teste_dunas.py [porta] [lugares|vento|povo|bicho|desenho|encosta|save|peso]. Fotos em fotos/dunas_*.png."""
 import sys
 from playwright.sync_api import sync_playwright
 PORTA = sys.argv[1] if len(sys.argv) > 1 else '8000'; PARTE = sys.argv[2] if len(sys.argv) > 2 else 'tudo'; falhas = 0
@@ -129,6 +129,31 @@ with sync_playwright() as p:
             pg.screenshot(path=f'fotos/dunas_{n}.png')
         ok(e("D.zaira.arte === 'zaira' && __mvp.NIT.prontas().includes('tenda_povo')"), 'a Zaíra com a cara dela, a tenda nítida')
 
+    def encosta():   # as sete peças: anda com as teclas pelos quatro lados; a laje firme; ninguém com cara emprestada
+        e("() => { " + ANDA + " }"); ok(e("T.esperando.length") == 0, f"nenhuma peça emprestada {e('T.esperando')}")
+        r = e("[D.zaira, D.sadi, D.mirra, D.uba, D.tome, D.nur].map(p => [p.id, p.arte])"); ok(len(r) == 6 and all(a == b for a, b in r), f'cada um com a cara dele {r}')
+        r = e("() => { const l = [...__mvp.gente || []].filter(p => ['zaira', 'sadi', 'mirra', 'uba', 'tome', 'nur'].includes(p.arte)).map(p => p.id); return l; }"); ok(len(r) == len(set(r)), f'e ninguém mais usa a cara deles {r}')
+        for n in ('estaca_azul', 'carroca_enterrada', 'bau_duna', 'ferro_duna', 'fardo_povo', 'poco_seco', 'laje_duna'):
+            r = e("""n => { hora(11); const c = [...__mvp.M.terras.todas].find(c => c.nome === n && (!c.oculto || n === 'fardo_povo' && c.parada === Z().parada)); if (!c) return null; window.PC = c; pasta(c.x, c.y + 220); if (n === 'fardo_povo') roda(1.2);
+              for (const f of [...__mvp.bandidos, ...__mvp.FERAS]) if (!f.doPovo && Math.hypot(f.x - c.x, f.y - c.y) < 2500) f.oculto = true;
+              const cx = c.caixas || [[-c.raio, -c.raio * .55, c.raio * 2, c.raio * 1.1]], a = cx[0][0], b = cx[0][1], z = a + cx[0][2], w = b + cx[0][3], out = {}, chao = n === 'laje_duna';
+              for (const [l, x, y, k, v] of [['baixo', c.x + (a + z) / 2, c.y + w + 90, 'KeyW', 'KeyS'], ['cima', c.x + (a + z) / 2, c.y + b - 90, 'KeyS', 'KeyW'], ['esquerda', c.x + a - 110, c.y + (b + w) / 2, 'KeyD', 'KeyA'], ['direita', c.x + z + 110, c.y + (b + w) / 2, 'KeyA', 'KeyD']]) {
+                D.B.fase = 'longe'; D.B.at = 0; pasta(x, y); if (Math.hypot(eu.x - x, eu.y - y) > 20) { out[l] = 'ocupado'; continue; } corre(chao ? 5 : 1.8, k); const u = eu.x, q = eu.y, vao = l === 'baixo' ? q - c.y - w : l === 'cima' ? c.y + b - q : l === 'esquerda' ? c.x + a - u : u - c.x - z; corre(.7, v); out[l] = [Math.round(vao), Math.round(Math.hypot(eu.x - u, eu.y - q))]; }
+              return out; }""", n)
+            l = [v for v in (r or {}).values() if isinstance(v, list)]
+            if n == 'laje_duna': ok(len(l) == 4 and all(v[0] < -60 and v[1] > 35 for v in l), f'{n}: dá para subir e andar em cima {r}')
+            else: ok(len(l) >= 3 and all(0 <= v[0] <= 40 and v[1] > 40 for v in l), f'{n}: encosta e solta {r}')
+            for lado, dx, dy in (('frente', 60, 50), ('tras', -30, -60)):
+                for _ in range(7): e("([dx, dy]) => { const c = PC; hora(11); if (Math.hypot(eu.x - c.x - dx, eu.y - c.y - dy) > 40) pasta(c.x + dx, c.y + dy); __mvp.cam.x = c.x - 320; __mvp.cam.y = c.y - 230; __mvp.desenha(); }", [dx, dy]); pg.wait_for_timeout(110)
+                pg.screenshot(path=f'fotos/dunas_e_{n}_{lado}.png')
+            ok(e('n => __mvp.NIT.prontas().includes(n)', n), f'{n}: aparece nítida')
+        r = e("""() => { const [x, y] = T.LAJES[3], l = []; for (const [a, b] of [[x - 150, y - 10], [x, y + 330]]) { D.B.fase = 'longe'; D.B.at = 0; pasta(a, b); __mvp.cam.x = a - 320; __mvp.cam.y = b - 180; G.pegadas.length = 0; corre(1.6, 'KeyD'); l.push(G.pegadas.length, D.naPedra()); } return l; }""")
+        ok(r[0] == 0 and r[1] and r[2] > 2 and not r[3], f'na laje o pé não marca e o bicho não pega; na areia, sim {r}')
+        r = e("() => { const [x, y] = T.LAJES[3]; return [[0, -10], [-175, -10], [175, -10], [0, -70], [0, 48], [0, 75], [230, 0], [0, -100]].map(([a, b]) => D.naPedra({ x: x + a, y: y + b })); }"); ok(r == [True] * 5 + [False] * 3, f'o firme é onde se vê pedra {r}')
+        for n in ('zaira', 'sadi', 'mirra', 'uba', 'tome', 'nur'):
+            for _ in range(6): e("n => { const c = D[n]; hora(11); if (Math.hypot(eu.x - c.x, eu.y - c.y) > 400) { pasta(c.x + 70, c.y + 60); roda(.3); } __mvp.cam.x = c.x - 320; __mvp.cam.y = c.y - 230; __mvp.desenha(); }", n); pg.wait_for_timeout(130)
+            pg.screenshot(path=f'fotos/dunas_p_{n}.png')
+
     def save():
         r = e("""() => { pasta(F.x, F.y); D.vento(); D.vento(); Z().tirou.push(3, 9); Z().pag = 4; Z().engoliu = [[1, I.serIt(I.novoItem('faca'))]]; const d = JSON.parse(JSON.stringify(__mvp.dadosSave())), on = D.COISAS.map(c => +!c.oculto).join(''); window.g0 = d; __mvp.novoJogo(); const n = [Z().vento, Z().pag]; __mvp.aplicaSave(d); return [n, Z().vento, Z().tirou, Z().pag, Z().engoliu.length, on === D.COISAS.map(c => +!c.oculto).join(''), JSON.stringify(d.dunas).length]; }""")
         ok(r[0] == [0, 0] and r[1:6] == [2, [3, 9], 4, 1, True], f'guarda e volta igual {r}'); ok(r[6] < 700, f'pesa {r[6]} letras no save'); ok(e('S.SAVE_V') == 19, 'versão 19')
@@ -141,7 +166,7 @@ with sync_playwright() as p:
             ms = e("ex => { (0, eval)(ex); const l = []; for (let i = 0; i < 60; i++) { eu.vida = 1; const t = performance.now(); __mvp.passo(1 / 60); __mvp.desenha(); l.push(performance.now() - t); } l.sort((a, b) => a - b); return l[30]; }", ex); ok(ms < 14, f'{n}: {ms:.1f} ms por quadro')
             if 'vento' in n: foto('vento')
 
-    partes = dict(lugares=lugares, vento=vento, povo=povo, bicho=bicho, desenho=desenho, save=save, peso=peso)
+    partes = dict(lugares=lugares, vento=vento, povo=povo, bicho=bicho, desenho=desenho, encosta=encosta, save=save, peso=peso)
     for k, f in partes.items():
         if PARTE in ('tudo', k): e('() => { __mvp.novoJogo(); __mvp.G.modo = "jogo"; limpa(); }') ; print('--', k); f()
     ok(not erros, f'sem erros no console {erros[:3]}'); b.close()

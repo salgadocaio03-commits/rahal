@@ -22,6 +22,7 @@ export const LUGARES_NOVOS = {
 export const ESTACAS = Array.from({ length: 23 }, (_, i) => [Math.round(63500 + i * 775), Math.round(60300 - 3200 * Math.sin(i / 22 * 1.35))]);
 export const PARADAS_POVO = [[67500, 64500], [75000, 53800], [85500, 61800], [74500, 64800]];
 export const LAJES = [[65800, 57200], [69400, 61200], [70600, 55400], [72600, 58600], [73400, 61900], [76900, 56400], [77800, 60300], [79600, 63400], [82300, 54600], [83600, 59100], [86900, 57300], [88400, 60400], [71200, 66200], [81400, 66000]];
+export const naLaje = (x, y) => { for (const [a, b] of LAJES) if (Math.abs(x - a) < 192 && Math.abs(y - b + 10) < 70) return true; return false; };   // em cima da pedra firme: sem pegada, som de pedra, e o bicho não pega
 export const SERRARIA = { x: 11800, y: 42600 }, TROCA = { x: 14150, y: 55250 };
 export const LAGO = { x: 5500, y: 44500, rx: 900, ry: 480 };
 // para que serve cada estrada: patrulha (vigiada), bandos, bichos, calma (mais longa) e sol (sem sombra nenhuma)
@@ -74,9 +75,9 @@ const CX = {
   muro_branco: [[-272, -44, 544, 84]], portao_arca: [[-262, -58, 524, 112]], muro_forte: [[-242, -44, 484, 100]], muro_rombo: [[-242, -44, 484, 100]], fornalha: [[-104, -70, 208, 110]], pilha_trilhos: [[-130, -40, 260, 66]], pilha_ferro: [[-66, -36, 132, 56]], bigorna: [[-40, -24, 80, 40]], beliche: [[-72, -110, 144, 116]], cadeira_ferro: [[-90, -60, 180, 70]], vagoneta: [[-72, -34, 144, 62]], canteiro: [[-84, -30, 168, 50]], portao_forte: [[-222, -48, 444, 96]],
   predio_engolido: [[-134, -78, 268, 154]], predio_farmacia: [[-134, -78, 268, 154]], predio_hotel: [[-134, -78, 268, 154]], predio_bomba: [[-134, -78, 268, 154], [130, 16, 42, 50]],
   arvore_mae: [[-150, -80, 300, 130], [-215, -40, 430, 66]], pilha_toras: [[-160, -46, 320, 70]], mesa_serra: [[-180, -50, 360, 88]], pedra_troca: [[-84, -34, 168, 56]],
-  carroca: [[-84, -34, 172, 66]], costela: [], carroca_enterrada: [[-84, -30, 172, 46]], tenda_povo: [[-166, -96, 332, 104]], ninho: [[-150, 30, 300, 74], [-158, -70, 50, 150], [108, -70, 50, 150]],
+  carroca: [[-84, -34, 172, 66]], costela: [], carroca_enterrada: [[-98, -34, 240, 50]], estaca_azul: [[-13, -9, 26, 16]], bau_duna: [[-52, -26, 106, 32]], ferro_duna: [[-88, -26, 176, 30]], fardo_povo: [[-62, -34, 126, 44]], tenda_povo: [[-166, -96, 332, 104]], ninho: [[-150, 30, 300, 74], [-158, -70, 50, 150], [108, -70, 50, 150]],
 };
-const SEM_BARRAR = ['estaca_azul', 'laje_duna', 'bau_duna', 'ferro_duna', 'lombo_duna', 'capim_alto', 'moita', 'mato_alto', 'poca', 'laco', 'escada_corda'];
+const SEM_BARRAR = ['laje_duna', 'lombo_duna', 'capim_alto', 'moita', 'mato_alto', 'poca', 'laco', 'escada_corda'];
 
 // v60: a casa de barro vira casa da Arca: a cúpula e os panos ficam azuis, as paredes de barro ficam caiadas (o resto não muda)
 const mistura = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), AZUIS = [[22, 38, 62], [56, 100, 140], [120, 176, 190]], CAL = [[92, 84, 88], [214, 206, 190], [252, 248, 238]];

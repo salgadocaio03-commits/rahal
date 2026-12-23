@@ -2,7 +2,7 @@
 // O vento cobre e descobre coisas, o mapa de papel não guarda a areia, há um povo que não para e, embaixo, alguma coisa que
 // sente quem corre. Nada disto é tarefa: sem aviso, sem lista, sem trancar nada. O que é o bicho, de quem é o osso e por que
 // a Guilda nega a rota ficam sem resposta de propósito.
-import { LUGARES_NOVOS as N, PARADAS_POVO, LAJES, ESTACAS } from './terras.js?v=62';
+import { LUGARES_NOVOS as N, PARADAS_POVO, LAJES, naLaje, ESTACAS } from './terras.js?v=62';
 import { naRegiao, REG } from './regioes.js?v=62';
 
 const AREIA = REG.dunas.t.map(c => (Array.isArray(c) ? `rgb(${c.join(',')})` : c)), PO = REG.dunas.t.map(c => (Array.isArray(c) ? c : [222, 170, 102]));
@@ -191,7 +191,7 @@ export function criaDunas(C) {
   // longe -> segue (uma duna anda ao seu lado) -> vem (vai para onde ouviu o último passo) -> sobe (a areia ferve) -> passa (o lombo)
   const B = { fase: 'longe', at: 0, x: 0, y: 0, vx: 0, vy: 0, t: 0, alvo: { x: 0, y: 0 }, lado: 1, rastro: [], calma: 0, som: 0, briga: false, brigaT: 0, foi: 0 };
   const LOMBO = C.pecaDe('lombo_duna');
-  const naPedra = (o = eu) => o.sub || LAJES.some(([x, y]) => Math.abs(o.x - x) < 195 && Math.abs(o.y - (y + 14)) < 66) || perto(N.abandonado, 560, o) || perto(N.osso, 900, o) || (!Z().foram && perto({ x: PARADAS_POVO[Z().parada][0], y: PARADAS_POVO[Z().parada][1] }, 620, o));
+  const naPedra = (o = eu) => o.sub || naLaje(o.x, o.y) || perto(N.abandonado, 560, o) || perto(N.osso, 900, o) || (!Z().foram && perto({ x: PARADAS_POVO[Z().parada][0], y: PARADAS_POVO[Z().parada][1] }, 620, o));
   const areiaSobe = (x, y, n, f = 1, larg = 60) => { for (let i = 0; i < n && G.poeira.length < 420; i++) G.poeira.push({ x: x + entre(-larg, larg), y: y + entre(-larg, larg) * 0.4, vx: entre(-60, 60) * f, vy: entre(-170, -30) * f, t: 0, v: entre(0.4, 1), tam: 2 + (R() * 3 | 0), c: PO[2 + (R() * 3 | 0)] }); };
   function passoBicho(dt) {
     const fundo = naAreia(eu, 0.9), seguro = naPedra(), vel = Math.hypot(eu.vx, eu.vy);

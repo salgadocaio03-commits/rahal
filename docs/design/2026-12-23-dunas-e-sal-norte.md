@@ -61,11 +61,9 @@ dois bichos), `tome` (viajante que nunca chegou), `nur` (criança). Todos com pa
 ## Ordem
 Dunas primeiro (a ordem que o Caio deu), testadas e publicadas com o sim dele; depois o norte do sal.
 
-## Desenhos que já chegaram (23/12/2026)
-- Ligados no jogo: `lombo_duna`, `tenda_povo` e a `zaira`. Faltam 7 peças (estaca_azul, laje_duna, carroca_enterrada, bau_duna,
-  ferro_duna, fardo_povo, poco_seco) e 5 pessoas (sadi, mirra, uba, tome, nur).
-- Para ligar uma peça: o nome em `NITIDAS` (`nitido.js`). Para ligar uma pessoa: o nome em `COM_ARTE` (`arte.js`) e tirar a linha dela de
-  `DE_QUEM` (`jogo.js`).
-- O lombo entra na fila de desenho com as pessoas (`DUN.lombo`), então quem está mais perto da câmera aparece na frente dele. A versão nítida
-  é pedida desde que o bicho começa a rondar (`DUN.solta`). Teste: `teste_dunas.py desenho`.
-- Só publicar depois que tudo entrar e todos os testes, inclusive o geral, passarem na versão final, com o sim do Caio.
+## Desenhos: todos ligados (23/12/2026)
+- As 9 peças estão em `NITIDAS` (`nitido.js`) e as 6 pessoas em `COM_ARTE` (`arte.js`); nada usa mais peça ou cara emprestada (`T.esperando` vazio).
+- As peças em pé barram o passo pelo tamanho do desenho (`CX` em `terras.js`); por cima da laje se anda.
+- `naLaje` (`terras.js`): em cima da pedra o pé soa pedra, não marca, e o bicho não pega. É o mesmo contorno do desenho.
+- O lombo entra na fila de desenho com as pessoas (`DUN.lombo`); a versão nítida é pedida desde que ele começa a rondar (`DUN.solta`).
+- Testes: `teste_dunas.py desenho` e `teste_dunas.py encosta`. Só publicar com o sim do Caio.
