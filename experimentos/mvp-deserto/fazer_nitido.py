@@ -59,8 +59,25 @@ def peca(nome, esc=1.0):
     return deco
 
 
+FORA = []   # peças já montadas, tiradas da cena: com muitas dentro, o Blender fica cada vez mais lento para pôr outra
+
+
+def solta(tudo=False):
+    """Tira da cena as peças prontas (ou devolve todas, na hora de desenhar)."""
+    c = bpy.context.scene.collection.objects
+    if tudo:
+        for o in FORA:
+            c.link(o)
+        FORA.clear()
+        return
+    for o in [o for o in c if o.type == 'MESH']:
+        c.unlink(o); FORA.append(o)
+
+
 def _n():
     CONTA[0] += 1
+    if CONTA[0] % 50 == 0:
+        solta()
     return 'p%d' % CONTA[0]
 
 
@@ -580,10 +597,10 @@ def casa_cupula():
 def desenha(nome):
     f, q, raio = PECAS[nome]
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    fs.MATS.clear(); fs.DOBRA = None; C.ROCHA = None; CONTA[0] = 0; fs.CAM_D = 400.0
+    fs.MATS.clear(); fs.DOBRA = None; C.ROCHA = None; CONTA[0] = 0; FORA.clear(); fs.CAM_D = 400.0
     fs.FW, fs.FH, fs.OX, fs.OY = q
     RAIZ[0] = C.vazio('raiz', (0, 0, 0))
-    f(); fs.cena()
+    f(); solta(True); fs.cena()
     fs.FW, fs.FH, fs.OX, fs.OY = [v * DENS for v in q]
     rd = bpy.context.scene.render
     rd.resolution_x, rd.resolution_y = fs.FW * fs.SS, fs.FH * fs.SS
