@@ -4,6 +4,7 @@
 // O mapa foi desenhado menor e depois esticado: cada lugar (com tudo o que tem em volta) fica igual por dentro, mas a
 // distância entre os lugares dobra. As posições escritas aqui são da planta antiga; estica() leva para o mapa de verdade.
 import { REGIOES } from './regioes.js?v=61';
+import { pintaLados } from './muros.js?v=61';
 import { LUGARES_NOVOS, ESTRADAS_NOVAS, COMBOIO, LAGO, montaTerras, tingePecas, emprestaPecas, pertoDaEstrada } from './terras.js?v=61';
 export const K = 2;
 // v56: o mapa ficou seis vezes maior. O de antes (VW0 × VH0) é o canto noroeste, no mesmo lugar; o resto é terra nova
@@ -250,27 +251,10 @@ export const sorte = () => ((semente = (semente * 16807) % 2147483647) / 2147483
 export const entre = (a, b) => a + sorte() * (b - a);
 
 const TRILHAS_E = () => TRILHAS;
-// As casas da cidade foram desenhadas pequenas para o tamanho das pessoas: no jogo elas valem o dobro (pixel dobrado).
-const DOBRA = ['casa_barro', 'casa_chapa', 'casa_sobrado', 'casa_cupula', 'galpao', 'muro_barro', 'portal'];
+// As casas da cidade já vêm no tamanho certo, de arte/nitido (NO_TAMANHO em nitido.js).
 function preparaPecas(cen, IMG) {
   const tela = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; };
-  for (const n of DOBRA) {
-    const im = IMG[n], p = cen.pecas[n];
-    if (!im || !p || p.dobrada) continue;
-    const [c, g] = tela(im.width * 2, im.height * 2); g.drawImage(im, 0, 0, c.width, c.height);
-    IMG[n] = c; p.pe = [p.pe[0] * 2, p.pe[1] * 2]; p.tam = [c.width, c.height]; p.raio = (p.raio || 0) * 2; p.dobrada = true;
-  }
-  // o lado da muralha (de cima, só o topo comprido do muro aparece), tirado das cores do muro de barro
-  if (!cen.pecas.muro_lado) {
-    const [c, g] = tela(52, 236), sorte2 = (k => () => ((k = (k * 16807) % 2147483647) / 2147483647))(77);
-    g.fillStyle = '#4a2e1a'; g.fillRect(2, 0, 48, 236);
-    g.fillStyle = '#b07a4a'; g.fillRect(4, 2, 44, 232);
-    g.fillStyle = '#c99462'; g.fillRect(8, 2, 36, 232);
-    g.fillStyle = '#8a5a34'; g.fillRect(40, 2, 8, 232);
-    for (let i = 0; i < 40; i++) { g.fillStyle = sorte2() < 0.5 ? '#a26c40' : '#d8a874'; g.fillRect(6 + (sorte2() * 38 | 0), 4 + (sorte2() * 226 | 0), 4, 4); }
-    for (let y = 20; y < 236; y += 56) { g.fillStyle = '#8a5a34'; g.fillRect(0, y, 52, 22); g.fillStyle = '#d8a874'; g.fillRect(2, y, 48, 16); g.fillStyle = '#b07a4a'; g.fillRect(2, y + 14, 48, 4); }
-    IMG.muro_lado = c; cen.pecas.muro_lado = { tam: [52, 236], pe: [26, 230], raio: 0 };
-  }
+  pintaLados(cen, IMG);   // o lado das muralhas (muros.js)
   // a placa pendurada de cada loja: tábua com o desenho do que vende
   const SIMB = {
     armas: (g) => { g.fillStyle = '#d8dce0'; g.fillRect(22, 10, 6, 30); g.fillStyle = '#5a3a22'; g.fillRect(16, 38, 18, 5); g.fillRect(22, 42, 6, 8); g.fillStyle = '#8a8e92'; g.fillRect(26, 10, 2, 30); },

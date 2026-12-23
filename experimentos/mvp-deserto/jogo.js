@@ -6,7 +6,7 @@
 // Controle de Xbox, teclado e mouse. Nenhum número na tela durante o jogo (só nos menus e no fps, F3).
 import { FERA_NOVA, gruposNovos, jeito, quadroNovo } from './feras.js?v=61';
 import { PARADAS, LAGO, LUGARES_NOVOS, TINGE, pintaRegiao } from './terras.js?v=61';
-import { criaNitido } from './nitido.js?v=61';
+import { criaNitido, NO_TAMANHO } from './nitido.js?v=61';
 import { REGIOES, naRegiao, regiaoEm } from './regioes.js?v=61';
 import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=61';
 import { volumes, ligaSom, som as somBase, ambiente, musica, lado, estadoMusica, agua as somAgua, ecoa, abafa, vozDe, estadoSom } from './som.js?v=61';
@@ -43,6 +43,7 @@ const som = new Proxy(somBase, { get: (o, k) => k === 'em' ? x => { lado(camRef 
 async function carrega(src) { const i = new Image(); i.src = src; await i.decode(); return i; }
 const FOLHAS = { cao: 'arte/cao', hiena: 'arte/hiena', couraca: 'arte/couraca', escamado: 'arte/escamado', andarilho: '../sprite-detalhado/folha', zuleica: 'arte/zuleica', celeste: 'arte/celeste', bandido: 'arte/bandido', calango: 'arte/calango', raposa: 'arte/raposa', fucador: 'arte/fucador', corcunda: 'arte/corcunda', garapa: 'arte/garapa', casco: 'arte/casco' };
 const cen = await fetch('arte/cenario.json?v=61').then(r => r.json());
+{ const n = await fetch('arte/nitido/cenario.json?v=61').then(r => r.json()); for (const k of NO_TAMANHO) cen.pecas[k] = n.pecas[k]; }   // as sete que já vêm no tamanho certo
 const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=61').then(r => r.json());
 const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=61').then(r => r.json());
 const IMG = {}, FOLHA = {}, ARMA_IMG = {};
@@ -81,7 +82,7 @@ const PASSO_Q = EXTRAS_INFO.linhas.map((l, li) => {
 const EXTRA = { img: null, info: EXTRAS_INFO, fw: EXTRAS_INFO.quadro[0], fh: EXTRAS_INFO.quadro[1], ox: EXTRAS_INFO.pes[0], oy: EXTRAS_INFO.pes[1],
   col: Object.fromEntries(EXTRAS_INFO.colunas.map((c, i) => [c, i])) };
 await Promise.all([
-  ...Object.keys(cen.pecas).map(n => carrega('arte/' + n + '.png?v=61').then(i => (IMG[n] = i))),
+  ...Object.keys(cen.pecas).map(n => carrega('arte/' + (NO_TAMANHO.includes(n) ? 'nitido/' : '') + n + '.png?v=61').then(i => (IMG[n] = i))),
   ...Object.entries(FOLHAS).map(async ([n, cam]) => {
     const [info, img] = await Promise.all([fetch(cam + '.json?v=61').then(r => r.json()), carrega(cam + '.png?v=61')]);
     FOLHA[n] = { img, info, fw: info.quadro[0], fh: info.quadro[1], ox: info.pes[0], oy: info.pes[1], col: Object.fromEntries(info.colunas.map((c, i) => [c, i])) };
