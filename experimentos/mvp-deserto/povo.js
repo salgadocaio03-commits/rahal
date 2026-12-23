@@ -1,6 +1,6 @@
 // Rahal, mini MVP: v56, quem mora nas terras novas: a Vila na Pedra, o Mosteiro dos Peregrinos e Os de Baixo.
 // Ninguém aqui dá tarefa. Eles falam do lugar; o que a pessoa faz com isso é com ela.
-import { LUGARES_NOVOS as N } from './terras.js?v=59';
+import { LUGARES_NOVOS as N } from './terras.js?v=60';
 
 export const PROSA_POVO = {
   jandira: [
@@ -71,7 +71,7 @@ export function criaPovo(C) {
         C.tira(corpo.grade, 'vidroRaio', 1); G.conversa.vidros = (G.conversa.vidros || 0) + 1; corpo.cunhas += 52; som.moeda();
         abreFala(c.nome, G.conversa.vidros === 1 ? ['Inteiro! Olha a luz lá dentro.', 'Leva o que tem na caixa das esmolas. Ninguém aqui come cunha.'] : ['Mais um para o coro. Obrigada.']);
       } }, prosa, tchau].filter(Boolean)));
-    if (c.id === 'zinco') return abreFala(c.nome, n ? [['Compro, vendo, esqueço. Nessa ordem.'], ['Você de novo. Bom sinal: gente morta não volta.']][G.dia % 2] : ['Não é por aí. Ali é o portão deles. Aqui é o nosso.', 'Zinco. O que cai do muro passa pela minha mão.'], () => escolhas(c.nome, [{ txt: 'Negociar', f: () => C.abreLoja('zinco') }, prosa, tchau]));
+    if (c.id === 'zinco') return abreFala(c.nome, C.arca().cheiroso() ? ['Sabão. Eu sinto daqui. Então você entrou.', 'Não me conta como. Me conta quanto custa a rolha do vinho.'] : n ? [['Compro, vendo, esqueço. Nessa ordem.'], ['Você de novo. Bom sinal: gente morta não volta.']][G.dia % 2] : ['Não é por aí. Ali é o portão deles. Aqui é o nosso.', 'Zinco. O que cai do muro passa pela minha mão.'], () => escolhas(c.nome, [{ txt: 'Negociar', f: () => C.abreLoja('zinco') }, C.arca().passeFalso(volta), prosa, tchau].filter(Boolean)));
     C.prosa(c.id, c.nome);
   }
   // quem trabalha fora anda um pouco em volta de casa; de noite, para dentro

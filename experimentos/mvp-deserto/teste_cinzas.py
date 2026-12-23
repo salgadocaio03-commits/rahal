@@ -110,6 +110,6 @@ with sync_playwright() as p:
     # ---------- save ----------
     r = e("() => { const m = __mvp; m.G.cinz.revista = 7; m.G.cinz.soltos = { 1: 3 }; const d = JSON.parse(JSON.stringify(m.dadosSave ? m.dadosSave() : m.SAVE.grava ? null : null)); return d ? [d.cinz.revista, Object.keys(d.cinz.soltos)] : null; }") if e('!!__mvp.dadosSave') else 'sem gancho'
     ok(r == 'sem gancho' or r == [7, ['1']], f'vai no save {r}')
-    ok(e("(() => { const d = S.MIGRA[13]({ v: 13 }); return d.v === 14 && d.cinz === null && S.SAVE_V === 14; })()"), 'save antigo converte')
+    ok(e("(() => { const d = S.MIGRA[13]({ v: 13 }); return d.v === 14 && d.cinz === null; })()"), 'save antigo converte')
     ok(not erros, f'zero erros no console {erros[:4]}'); print('FALHAS:', falhas); b.close()
 sys.exit(falhas > 0)

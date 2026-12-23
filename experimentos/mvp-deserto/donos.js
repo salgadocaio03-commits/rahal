@@ -4,8 +4,8 @@
 // e para ouvir (bar, guardas, caravanas). Regra: nada muda debaixo do nariz do jogador, só longe da vista dele.
 // Posto 7, Cisterna, Ponto Final, Posto da Ferrugem e as vilas nunca trocam de mão.
 // O jogo passa o que este arquivo precisa por C (contexto). A conta roda uma vez por dia, no amanhecer.
-import { LUGAR, TUNEL, ENCRUZILHADA } from './mundo.js?v=59';
-import { guarda } from './itens.js?v=59';
+import { LUGAR, TUNEL, ENCRUZILHADA } from './mundo.js?v=60';
+import { guarda } from './itens.js?v=60';
 
 // quem entra no fim da lista de quem luta: o herdeiro do bando, o piquete da encruzilhada e quem volta com a cicatriz
 export const LUTA_DONOS = [
@@ -64,14 +64,14 @@ export function criaDonos(C) {
   }
 
   // ---------- quem fica no chão ----------
-  const minha = b => b.grupo !== 'quartel' && (b.n < 4 || correntes.includes(b) || !!b.papel);   // os do Forte são do cinzas.js
+  const minha = b => b.grupo !== 'quartel' && b.grupo !== 'arca' && (b.n < 4 || correntes.includes(b) || !!b.papel);   // os do Forte são do cinzas.js
   function fica(b) {   // true: este não levanta mais (ou não agora)
     if (!G.donos) return !!b.papel;
     if (b === brasa) return !!D().brasaCaiu;
     if (b.n < 3) return !['brasa', 'bando'].includes(L('acampamento').dono);
     if (b === herdeiro) return L('acampamento').dono !== 'bando';
     if (b.papel === 'piquete') return L('encruzilhada').dono !== 'bando';
-    if (b.papel) return b.grupo !== 'quartel';
+    if (b.papel) return b.grupo !== 'quartel' && b.grupo !== 'arca';
     if (correntes.includes(b)) return !['correntes', 'correntes2'].includes(L('tuneis').dono);
     return false;
   }

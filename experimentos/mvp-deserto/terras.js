@@ -1,7 +1,7 @@
 // Rahal, mini teste: as terras novas do mapa maior (v56). Lugares, estradas, paradas com água e o que cada região espalha.
 // Tudo aqui é sorteado por conta própria (rnd), sem mexer no sorteio do mapa antigo: o que já existia fica onde estava.
 // As peças ficam guardadas em quadras de 2500; só as que estão em volta do jogador entram na lista viva do jogo.
-import { REGIOES, naRegiao, regiaoEm } from './regioes.js?v=59';
+import { REGIOES, naRegiao, regiaoEm } from './regioes.js?v=60';
 
 export const LUGARES_NOVOS = {
   forte: { x: 79500, y: 10500, nome: 'Forte da Ferrugem' }, ferrovelho: { x: 69500, y: 13800, nome: 'Ferro-velho' },
@@ -63,18 +63,31 @@ const CX = {
   paredao: [[-262, -70, 470, 124]], paredao2: [[-152, -64, 310, 122]], arco_pedra: [[-196, -44, 106, 86], [90, -46, 112, 92]], casa_rocha: [[-164, -52, 328, 124]],
   ferro_velho: [[-104, -46, 210, 88]], ferro_velho2: [[-128, -40, 250, 74]], casa_queimada: [[-116, 58, 232, 24], [-118, -70, 22, 140], [96, -70, 22, 140], [-112, -82, 72, 24]],
   maquina_parada: [[-116, -50, 240, 110]], barco: [[-128, -46, 256, 74]], cais: [[-150, -44, 18, 90], [-56, -44, 20, 90], [38, -44, 20, 90], [130, -44, 20, 90]],
+  arca_naves: [[-770, -560, 1540, 585]], fonte: [[-168, -66, 336, 140], [-110, -96, 220, 200]], jardim: [[-124, -34, 248, 58]], estatua: [[-56, -34, 112, 54]], banco_branco: [[-78, -30, 156, 36]], barraco1: [[-122, -70, 244, 122]], barraco2: [[-132, -60, 264, 126]], barraco3: [[-126, -56, 252, 122]], carro_agua: [[-130, -50, 260, 90]], palmeira_vaso: [[-36, -26, 72, 34]], casa_azul: [[-88, -56, 176, 96]], casa_branca: [[-126, -66, 236, 104]],
   muro_branco: [[-272, -44, 544, 84]], portao_arca: [[-262, -58, 524, 112]], muro_forte: [[-242, -44, 484, 100]], muro_rombo: [[-242, -44, 484, 100]], fornalha: [[-104, -70, 208, 110]], pilha_trilhos: [[-130, -40, 260, 66]], pilha_ferro: [[-66, -36, 132, 56]], bigorna: [[-40, -24, 80, 40]], beliche: [[-72, -110, 144, 116]], cadeira_ferro: [[-90, -60, 180, 70]], vagoneta: [[-72, -34, 144, 62]], canteiro: [[-84, -30, 168, 50]], portao_forte: [[-222, -48, 444, 96]],
   predio_engolido: [[-134, -78, 268, 154]], carroca: [[-84, -34, 172, 66]], costela: [], ninho: [[-150, 30, 300, 74], [-158, -70, 50, 150], [108, -70, 50, 150]],
 };
 const SEM_BARRAR = ['capim_alto', 'moita'];
 
+// v60: a casa de barro vira casa da Arca: a cúpula e os panos ficam azuis, as paredes de barro ficam caiadas (o resto não muda)
+const mistura = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), AZUIS = [[22, 38, 62], [56, 100, 140], [120, 176, 190]], CAL = [[92, 84, 88], [214, 206, 190], [252, 248, 238]];
+const doBarro = sobrado => (g, w, h) => {
+  const im = g.getImageData(0, 0, w, h), d = im.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i], v = d[i + 1], b = d[i + 2], mx = Math.max(r, v, b), mn = Math.min(r, v, b); if (!d[i + 3] || mx < 74 || r < v || v < b || (mx - mn) / mx < 0.24) continue;
+    const y = Math.floor(i / 4 / w), l = (r * 0.3 + v * 0.59 + b * 0.11) / 255, teto = sobrado ? y < h * 0.29 : y < h * 0.62, P = teto ? AZUIS : CAL, t = Math.min(1, l * 1.35);
+    const c = t < 0.5 ? mistura(P[0], P[1], t * 2) : mistura(P[1], P[2], t * 2 - 1); d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2];
+  }
+  g.putImageData(im, 0, 0);
+};
 // peças que são outra com a cor trocada: [de onde, filtro]
 const TINGE = { veio_enxofre: ['veio_cobre', 'hue-rotate(-95deg) saturate(1.9) brightness(1.25)'], veio_bronze: ['veio_ferro', 'hue-rotate(14deg) saturate(1.5) brightness(1.2)'], veio_ceu: ['veio_ferro', 'saturate(.25) brightness(.62) contrast(1.35)'], laje_rosa: ['laje_sal', 'sepia(.55) hue-rotate(-48deg) saturate(1.9)'],
+  casa_azul: ['casa_cupula', doBarro(false)], casa_branca: ['casa_sobrado', doBarro(true)],   // v60: as casas da Arca
   muro_lado_branco: ['muro_lado', 'saturate(.18) brightness(1.62)'], muro_lado_ferro: ['muro_lado', 'saturate(.35) brightness(.62)'] };
 export function tingePecas(cen, IMG) {
   for (const [n, [de, f]] of Object.entries(TINGE)) {
     const im = IMG[de], q = cen.pecas[de]; if (!im || !q || IMG[n]) continue;
-    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.filter = f; g.drawImage(im, 0, 0);
+    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); if (typeof f === 'string') g.filter = f; g.drawImage(im, 0, 0); if (typeof f !== 'string') f(g, c.width, c.height);
     IMG[n] = c; cen.pecas[n] = { ...q };
   }
 }
@@ -120,7 +133,15 @@ export function montaTerras({ cen, IMG, MONTES, veios, MINERIO, W0, H0, noBranco
     for (const [nome, dx, dy, ex] of dentro) p(nome, L.x + dx, L.y + dy, ex || { caixas: [[-150, -120, 300, 200]] });
     fechadas.push([L.x - larg, L.y - alto, L.x + larg, L.y]);
   };
-  cerca(N.arca, 'muro_branco', 'muro_lado_branco', 1720, 2300, 470, [['casa_cupula', -900, -420], ['casa_sobrado', -260, -520], ['casa_cupula', 480, -460], ['casa_sobrado', 1150, -430], ['casa_cupula', 100, -1100], ['casa_sobrado', -1100, -1200], ['casa_cupula', 1050, -1250], ['caixa_dagua', -560, -1600]]);
+  cerca(N.arca, 'muro_branco', 'muro_lado_branco', 1720, 2300, 470, [
+    // v60: agora dá para entrar. A avenida, a fonte, o jardim, as três casas abertas e, no fundo, as naves empilhadas
+    ['arca_naves', 0, -1740, { vao: 700 }], ['fonte', 0, -800, { usa: 'fonteA', alcance: 260 }],
+    ['casa_branca', -1050, -430, {}], ['casa_azul', 1050, -430, {}], ['casa_azul', 1120, -1160, {}], ['casa_branca', -1300, -1640, {}], ['casa_azul', -1000, -1700, {}], ['casa_branca', 1250, -1720, {}], ['casa_azul', -1480, -480, {}], ['casa_azul', 1500, -480, {}], ['casa_branca', 540, -390, {}], ['casa_azul', -560, -400, {}],
+    ...[[-1420, -1230], [-1190, -1230], [-820, -1230], [-1420, -850], [-1190, -850], [-820, -850]].map(([a, b]) => ['jardim', a, b, {}]), ['estatua', -1057, -1030, {}], ['banco_branco', -1330, -1035, {}], ['banco_branco', -760, -1035, {}],
+    ...[[-1540, -1040], [-590, -1300], [-590, -780], [270, -1500], [-270, -1500], [330, -90], [-330, -90]].map(([a, b]) => ['palmeira_vaso', a, b, {}]), ['banco_branco', -330, -610, {}], ['banco_branco', 330, -610, {}], ['estatua', 440, -1330, {}], ['estatua', -440, -1330, {}], ['jardim', 760, -700, {}], ['jardim', 760, -1000, {}],
+    ...[[-215, -360], [215, -360], [-440, -760], [440, -760], [-215, -1190], [215, -1190], [-700, -600], [860, -560], [860, -1250], [-700, -1450]].map(([a, b]) => ['poste_ouro', a, b, { luz: true, dl: [0, -170], raioLuz: 250 }])]);
+  l.push({ tipo: 'ponto', x: N.arca.x, y: N.arca.y - 1590, usa: 'escadaria', alcance: 150 });
+  for (const [casa, dx, dy] of [['galeria', -1010, -375], ['cura', 1020, -375], ['banhos', 1090, -1105]]) l.push({ tipo: 'ponto', x: N.arca.x + dx, y: N.arca.y + dy, usa: 'entrar', casa, alcance: 110 });
   cerca(N.forte, 'muro_forte', 'muro_lado_ferro', 1700, 2100, 480, [
     // v59: agora dá para entrar. O pátio no meio, o quartel no fundo, a fundição de um lado e os depósitos do outro
     ['galpao', 0, -1580], ['galpao', -1200, -620], ['chamine', -1330, -1180], ['chamine', -1060, -1210], ['fornalha', -1190, -1500, {}], ['bigorna', -930, -1380, {}],
@@ -206,6 +227,11 @@ export function montaTerras({ cen, IMG, MONTES, veios, MINERIO, W0, H0, noBranco
     for (const [nome, dx, dy, ex] of [['canteiro', -120, 420], ['canteiro', 90, 440], ['canteiro', -20, 520], ['lampiao', -330, 390, { luz: true }]]) p(nome, N.queimada.x + dx, N.queimada.y + dy, ex || {});
     for (const [nome, dx, dy, ex] of [['tenda', -100, 30], ['caixote', 130, 60], ['lampiao', 170, 130, { luz: true }]]) p(nome, N.ferrovelho.x + dx, N.ferrovelho.y + dy, ex || {}); }
 
+  // ---------- v60: Os de Baixo viram uma rua de zinco, e o carro da água (que só aparece das dez às três) ----------
+  for (const [nome, dx, dy, ex] of [['barraco1', -590, 60], ['barraco2', 420, -200], ['barraco3', -340, -230], ['barraco1', 90, -400], ['barraco2', -640, -330], ['barraco3', 640, 130], ['barraco3', 540, -480], ['barraco2', -260, -560], ['varal', -420, 330, { caixas: [[-76, -6, 12, 12], [64, -6, 12, 12]] }], ['caixote', 480, 60], ['barril', -430, 130], ['lampiao', -260, 250, { luz: true }], ['lampiao', 430, 330, { luz: true }], ['carro_agua', 170, 480, { alcance: 190, oculto: true, vai: true }]]) p(nome, N.debaixo.x + dx, N.debaixo.y + dy, ex || {});
+  for (const [nome, dx, dy, ex] of [['tenda', 60, 210], ['caixote', 180, 280], ['lampiao', -70, 270, { luz: true }]]) p(nome, N.porto.x + dx, N.porto.y + dy, ex || {});
+  p('lampiao', N.almirante.x + 230, N.almirante.y + 130, { luz: true });
+
   // ---------- as quadras: o jogo só enxerga o que está em volta ----------
   const fim = fechadas.slice();
   const LADO = 2500, quadras = new Map();
@@ -226,5 +252,5 @@ export function montaTerras({ cen, IMG, MONTES, veios, MINERIO, W0, H0, noBranco
     for (let b = j - 1; b <= j + 1; b++) for (let a = i - 1; a <= i + 1; a++) for (const c of quadras.get(a + ',' + b) || []) if (!c.chao && Math.hypot(c.x - x, c.y - y) < (c.raio || 30) + (c.caixas ? 260 : 90)) return true;
     return fim.some(([a, b, c, e]) => x > a - 200 && x < c + 200 && y > b - 200 && y < e + 200);
   }
-  return { fechadas: fim, todas: l, barra, perto, lampioes: l.filter(c => c.nome === 'lampiao') };
+  return { fechadas: fim, todas: l, barra, perto, lampioes: l.filter(c => c.nome === 'lampiao' || c.nome === 'poste_ouro') };
 }

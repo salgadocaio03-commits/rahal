@@ -1,6 +1,6 @@
 // Rahal, mini MVP: v56, os Cânions Vermelhos. O paredão devolve o som: barulho vai mais longe e, perto da parede, solta pedra.
 // O ninho da Mãe tem três ovos. Quem leva um, leva a Mãe junto. Nada disto é avisado: dá para ver a sombra da pedra e ouvir.
-import { naRegiao } from './regioes.js?v=59';
+import { naRegiao } from './regioes.js?v=60';
 
 export function criaCanions(C) {
   const { G, eu, dist, R, entre, som, lutadores } = C;

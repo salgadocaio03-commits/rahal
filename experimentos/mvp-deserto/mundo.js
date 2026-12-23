@@ -3,8 +3,8 @@
 // o mapa é grande e quase vazio: a região do começo fica no canto noroeste, e o resto é deserto de verdade
 // O mapa foi desenhado menor e depois esticado: cada lugar (com tudo o que tem em volta) fica igual por dentro, mas a
 // distância entre os lugares dobra. As posições escritas aqui são da planta antiga; estica() leva para o mapa de verdade.
-import { REGIOES } from './regioes.js?v=59';
-import { LUGARES_NOVOS, ESTRADAS_NOVAS, COMBOIO, LAGO, montaTerras, tingePecas, pertoDaEstrada } from './terras.js?v=59';
+import { REGIOES } from './regioes.js?v=60';
+import { LUGARES_NOVOS, ESTRADAS_NOVAS, COMBOIO, LAGO, montaTerras, tingePecas, pertoDaEstrada } from './terras.js?v=60';
 export const K = 2;
 // v56: o mapa ficou seis vezes maior. O de antes (VW0 × VH0) é o canto noroeste, no mesmo lugar; o resto é terra nova
 export const VW0 = 20000 * K, VH0 = 14000 * K;
@@ -123,6 +123,10 @@ export const CASAS = [
   { id: 'fendas', nome: 'loja do Tesh', sala: [31200, 73100, 820, 480], porta: null, rocha: true },
   { id: 'pouso', nome: 'Pouso das Fendas', sala: [37600, 70800, 760, 420], porta: null, rocha: true },
   { id: 'gruta', nome: 'Gruta da água', sala: [37300, 72300, 1300, 800], porta: null, rocha: true },
+  // v60: por dentro da Arca (parede branca, faixa azul, chão de mármore)
+  { id: 'galeria', nome: 'a Galeria', sala: [31500, 77080, 820, 440], porta: { x: LUGARES_NOVOS.arca.x - 1010, y: LUGARES_NOVOS.arca.y - 350 }, branca: true },
+  { id: 'cura', nome: 'a casa de cura', sala: [33600, 77080, 820, 440], porta: { x: LUGARES_NOVOS.arca.x + 1020, y: LUGARES_NOVOS.arca.y - 350 }, branca: true },
+  { id: 'banhos', nome: 'a casa de banhos', sala: [38700, 73800, 780, 460], porta: { x: LUGARES_NOVOS.arca.x + 1090, y: LUGARES_NOVOS.arca.y - 1080 }, branca: true },
   { id: 'quartel', nome: 'o quartel', sala: [31000, 74400, 1240, 640], porta: { x: LUGARES_NOVOS.forte.x, y: LUGARES_NOVOS.forte.y - 1400 } },   // v59: por dentro do Forte
 ];
 const SALAS_E_CASAS = [...SALAS, ...CASAS.map(c => c.sala)];
@@ -614,6 +618,20 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
       luzDeParede(coisas, x + 34, y); luzDeParede(coisas, x + w - 34, y);
       continue;
     }
+    if (C.branca) {   // v60: a Galeria, a casa de cura e a casa de banhos
+      if (C.id === 'galeria') {
+        poe('balcao', mx, y + 170, { caixas: [[-210, -40, 420, 44]] }); velaNaMesa(coisas, mx - 150, y + 170, 72, 320); poe('estante_roupa', mx - 180, y + 8, { caixas: [[-110, -20, 220, 26]] }); poe('estante_util', mx + 180, y + 8, { caixas: [[-110, -20, 220, 26]] });
+        poe('vitrine', x + 150, y + 370, { caixas: [[-122, -70, 244, 78]] }); poe('vitrine', x + w - 150, y + 370, { caixas: [[-122, -70, 244, 78]] });
+      } else if (C.id === 'cura') {
+        for (const dx of [130, w - 130]) { poe('leito', x + dx, y + 150, { caixas: [[-96, -70, 180, 84]] }); poe('leito', x + dx, y + 350, { caixas: [[-96, -70, 180, 84]] }); }
+        poe('estante_util', mx, y + 8, { caixas: [[-110, -20, 220, 26]] });
+      } else {
+        poe('tanque', x + 260, y + 200, { caixas: [[-172, -126, 344, 160]], usa: 'banho', alcance: 230 }); poe('vitrine', x + w - 150, y + 150, { caixas: [[-122, -70, 244, 78]] });
+      }
+      poe('palmeira_vaso', x + 34, y + h - 24, { caixas: [[-34, -24, 68, 32]] }); poe('palmeira_vaso', x + w - 34, y + h - 24, { caixas: [[-34, -24, 68, 32]] });
+      luzDeParede(coisas, x + 34, y); luzDeParede(coisas, mx, y); luzDeParede(coisas, x + w - 34, y);
+      continue;
+    }
     if (C.id === 'quartel') {   // v59: a Intendência de um lado, os beliches do outro, e no fundo uma cadeira que ninguém ocupa
       poe('balcao', x + 260, y + 170, { caixas: [[-210, -40, 420, 44]] }); velaNaMesa(coisas, x + 390, y + 170, 72, 320);
       poe('estante_armas', x + 150, y + 8, { caixas: [[-110, -20, 220, 26]] }); poe('estante_util', x + 390, y + 8, { caixas: [[-110, -20, 220, 26]] });
@@ -806,9 +824,44 @@ function pintaFerro(g, x0, y0) {   // dormentes de madeira e dois trilhos, com p
   }
   g.restore();
 }
+function pintaBranca(g, C) {   // v60: as casas da Arca: reboco branco, faixa azul com fio de ouro, mármore em xadrez
+  const [x, y, w, h] = C.sala, X = x - 40, W = w + 80, Y = y - 170, px = x + w / 2;
+  g.fillStyle = '#0c0a0c'; g.fillRect(X - 14, Y - 14, W + 28, h + 258);
+  g.fillStyle = '#e9e3d4'; g.fillRect(X, Y, W, 170); g.fillStyle = '#f7f2e6'; for (let i = 0; i < 40; i++) g.fillRect(X + 10 + hash(i, x) * (W - 40), Y + 50 + hash(y, i) * 80, 12 + (i % 4) * 7, 3);
+  g.fillStyle = '#c9c0ae'; for (let vx = X; vx < X + W; vx += 150) { g.fillRect(vx, Y, 10, 170); g.fillStyle = '#fffaf0'; g.fillRect(vx, Y, 3, 170); g.fillStyle = '#c9c0ae'; }
+  g.fillStyle = '#38648c'; g.fillRect(X, Y + 14, W, 22); g.fillStyle = '#d2a240'; g.fillRect(X, Y + 36, W, 4); g.fillRect(X, Y + 10, W, 4); g.fillRect(X, Y + 150, W, 4);
+  g.fillStyle = '#8c8478'; g.fillRect(X, Y + 154, W, 16);
+  for (let ty = y, j = 0; ty < y + h + 60; ty += 34, j++) for (let tx = X, i = 0; tx < X + W; tx += 52, i++) { const c = (i + j) % 2; g.fillStyle = c ? '#dcd5c6' : '#b9c3c8'; g.fillRect(tx, ty, Math.min(52, X + W - tx), Math.min(34, y + h + 60 - ty)); g.fillStyle = c ? '#eee8da' : '#c9d2d6'; g.fillRect(tx, ty, Math.min(50, X + W - tx), 3); if (hash(tx, ty) < 0.3) { g.fillStyle = 'rgba(90,96,104,.22)'; g.fillRect(tx + 8, ty + 12, 18, 2); g.fillRect(tx + 24, ty + 14, 12, 2); } }
+  g.fillStyle = 'rgba(40,40,60,.2)'; g.fillRect(X, y, W, 24); g.fillStyle = '#a59c8c'; g.fillRect(X - 14, y + h + 60, W + 28, 14);
+  g.fillStyle = '#e8c890'; g.fillRect(px - 50, y + h + 54, 100, 22); g.fillStyle = '#f8e4b4'; g.fillRect(px - 42, y + h + 58, 84, 14);
+  g.fillStyle = '#d2a240'; g.fillRect(px - 60, y + h + 20, 120, 34); g.fillStyle = '#38648c'; g.fillRect(px - 56, y + h + 24, 112, 26);   // o capacho
+}
+// v60: o calçamento da Cidade Branca, dentro dos muros: lajes claras, a avenida com borda azul, o círculo da fonte e o gramado
+const PRACA = { x0: LUGARES_NOVOS.arca.x - 1720, x1: LUGARES_NOVOS.arca.x + 1720, y0: LUGARES_NOVOS.arca.y - 2300, y1: LUGARES_NOVOS.arca.y };
+function pintaPraca(g, x0, y0) {
+  const { x: ax, y: ay } = LUGARES_NOVOS.arca, a = Math.max(PRACA.x0, x0), b = Math.min(PRACA.x1, x0 + CH), c = Math.max(PRACA.y0, y0), d = Math.min(PRACA.y1 + 20, y0 + CH), LW = 64, LH = 40;
+  g.save(); g.beginPath(); g.rect(a - x0, c - y0, b - a, d - c); g.clip(); g.translate(-x0, -y0);
+  g.fillStyle = '#c2b9a6'; g.fillRect(a, c, b - a, d - c);
+  for (let j = Math.floor(c / LH); j * LH < d; j++) for (let i = Math.floor(a / LW) - 1; i * LW < b; i++) {
+    const X = i * LW + (j % 2) * 32, Y = j * LH, h = hash(i, j), t = h < 0.16 ? '#cfc7b6' : h < 0.55 ? '#dcd5c5' : h < 0.9 ? '#e4dece' : '#d4d2ca';
+    g.fillStyle = t; g.fillRect(X, Y, LW - 2, LH - 2); g.fillStyle = 'rgba(255,253,244,.55)'; g.fillRect(X, Y, LW - 2, 2);
+    if (h > 0.8) { g.fillStyle = 'rgba(120,112,108,.28)'; g.fillRect(X + 10 + h * 20, Y + 10, 14, 2); g.fillRect(X + 24 + h * 20, Y + 12, 10, 2); g.fillRect(X + 32 + h * 20, Y + 14, 4, 6); }
+  }
+  g.fillStyle = '#7fa04e'; const gr = [ax - 1560, ay - 1330, 1000, 560];   // o gramado do jardim
+  g.fillStyle = '#b8ae98'; g.fillRect(gr[0] - 10, gr[1] - 8, gr[2] + 20, gr[3] + 16); g.fillStyle = '#6f9448'; g.fillRect(...gr);
+  for (let k = 0; k < 900; k++) { const X = gr[0] + hash(k, 3) * (gr[2] - 6), Y = gr[1] + hash(5, k) * (gr[3] - 5); if (X < a - 8 || X > b || Y < c - 8 || Y > d) continue; g.fillStyle = k % 9 === 0 ? '#e8d8e0' : k % 3 ? '#83aa56' : '#5b7e3c'; g.fillRect(Math.round(X), Math.round(Y), 2 + (k % 3), k % 3 ? 3 : 2); }
+  g.fillStyle = '#d9d1bf'; g.fillRect(gr[0], gr[1] + 250, gr[2], 70); g.fillRect(gr[0] + 465, gr[1], 74, gr[3]);
+  for (const s of [-1, 1]) { g.fillStyle = '#38648c'; g.fillRect(ax + s * 170 - 6, ay - 1610, 12, 1610); g.fillStyle = '#d2a240'; g.fillRect(ax + s * 182 - 2, ay - 1610, 4, 1610); }   // a avenida
+  g.fillStyle = '#e8e2d2'; g.beginPath(); g.ellipse(ax, ay - 800, 400, 240, 0, 0, 6.283); g.fill();
+  for (const [rx, ry, cor, lar] of [[400, 240, '#38648c', 10], [384, 229, '#d2a240', 4], [300, 176, '#c3baa7', 3]]) { g.strokeStyle = cor; g.lineWidth = lar; g.beginPath(); g.ellipse(ax, ay - 800, rx, ry, 0, 0, 6.283); g.stroke(); }
+  g.strokeStyle = 'rgba(150,140,124,.6)'; g.lineWidth = 2; for (let k = 0; k < 24; k++) { const t = k / 24 * 6.283; g.beginPath(); g.moveTo(ax + Math.cos(t) * 300, ay - 800 + Math.sin(t) * 176); g.lineTo(ax + Math.cos(t) * 384, ay - 800 + Math.sin(t) * 229); g.stroke(); }
+  g.fillStyle = 'rgba(70,60,80,.2)'; g.fillRect(PRACA.x0, PRACA.y0, 3440, 110); g.fillRect(PRACA.x0, PRACA.y0, 56, 2300);   // a sombra dos muros
+  g.restore();
+}
 function pintaCasas(g) {   // parede de reboco com viga, rodapé, chão de tábua e a porta aberta embaixo
   for (const C of CASAS) {
     if (C.rocha) { pintaRocha(g, C); continue; }
+    if (C.branca) { pintaBranca(g, C); continue; }
     const [x, y, w, h] = C.sala, bar = C.id === 'bar', X = x - 40, W = w + 80, Y = y - 170, Hh = h + 230;
     g.fillStyle = '#0c0806'; g.fillRect(X - 14, Y - 14, W + 28, Hh + 28);
     g.fillStyle = bar ? '#5a3c28' : '#8a6a4c'; g.fillRect(X, Y, W, 170);                     // a parede
@@ -1017,6 +1070,7 @@ function criaChao(sais, AREIA, SAL) {
     if (J.fer) pintaFerro(g, x0, y0);
     if (J.tun) pintaTunel(g, x0, y0);
     if (J.fen) pintaFenda(g, x0, y0);
+    if (x0 < PRACA.x1 && x0 + CH > PRACA.x0 && y0 < PRACA.y1 + 20 && y0 + CH > PRACA.y0) pintaPraca(g, x0, y0);
     J.im = J.d = null;
     return J.c;
   }
@@ -1314,14 +1368,14 @@ const EM_VOLTA = new WeakMap();
 function emVolta(p, coisas) {
   let v = EM_VOLTA.get(p);
   if (!v || v.de !== coisas || v.n !== coisas.length || ++v.usos > 40 || Math.abs(p.x - v.x) > 90 || Math.abs(p.y - v.y) > 90) {
-    v = { de: coisas, n: coisas.length, usos: 0, x: p.x, y: p.y, l: coisas.filter(c => !c.chao && c.tipo === 'peca' && Math.abs(c.x - p.x) <= 420 && Math.abs(c.y - p.y) <= 320) };
+    v = { de: coisas, n: coisas.length, usos: 0, x: p.x, y: p.y, l: coisas.filter(c => !c.chao && c.tipo === 'peca' && Math.abs(c.x - p.x) <= 420 + (c.vao || 0) && Math.abs(c.y - p.y) <= 320 + (c.vao || 0)) };
     EM_VOLTA.set(p, v);
   }
   return v.l;
 }
 export function empurra(p, coisas, gente, R = 16) {   // a Mãe-dos-Cânions passa por cima do próprio ninho
   for (const c of emVolta(p, coisas)) {
-    if (c.chao || c.tipo !== 'peca' || c.nome === 'ninho' && p.fera === 'mae' || Math.abs(c.x - p.x) > 320 || Math.abs(c.y - p.y) > 220) continue;
+    if (c.chao || c.tipo !== 'peca' || c.nome === 'ninho' && p.fera === 'mae' || c.oculto && c.vai || Math.abs(c.x - p.x) > 320 + (c.vao || 0) || Math.abs(c.y - p.y) > 220 + (c.vao || 0)) continue;
     if (c.caixas) {
       for (const [bx, by, bw, bh] of c.caixas) {
         const x0 = c.x + bx - R, x1 = c.x + bx + bw + R, y0 = c.y + by - R * 0.6, y1 = c.y + by + bh + R * 0.6;

@@ -26,8 +26,8 @@ with sync_playwright() as p:
     e('__mvp.mudaZoom(-1); __mvp.mudaZoom(-1)')
     A = e('__mvp.LUGAR.acampamento')
     if PARTE in ('', 'lugares'):
-        ok(e('__mvp.SAVE.SAVE_V ') == 14 and e("L('acampamento').dono") == 'brasa', 'começa com o Brasa no acampamento')
-        ok(e("vis('acampamento')") == ['bandeira_bando', 'barricada'] and e("pe(b => b.papel && b.grupo !== 'quartel')") == 0, 'só a bandeira do bando à vista, ninguém novo de pé')
+        ok(e('__mvp.SAVE.SAVE_V ') == 15 and e("L('acampamento').dono") == 'brasa', 'começa com o Brasa no acampamento')
+        ok(e("vis('acampamento')") == ['bandeira_bando', 'barricada'] and e("pe(b => b.papel && !['quartel', 'arca'].includes(b.grupo))") == 0, 'só a bandeira do bando à vista, ninguém novo de pé')
         e(f"ir({A['x']} - 420, {A['y']} + 40)"); e("__mvp.eu.furtivo = 99; __mvp.eu.ifr = 99"); foto('v55_brasa')
         # quem cai, cai
         e("__mvp.derruba(__mvp.bandidos[3], __mvp.eu)")
@@ -91,7 +91,7 @@ with sync_playwright() as p:
         ok(e("JSON.stringify([__mvp.G.donos.l, __mvp.G.donos.nome, novas('acampamento')])") == a, 'salvar e carregar guarda os donos')
         ok(e("pe(b => b.n < 4)") == 0 and e("__mvp.bandidos[3].oculto"), 'o Brasa continua caído ao carregar')
         r = e("""async () => { const S = await import('./salvar.js?v=56'), d = JSON.parse(JSON.stringify(__mvp.dadosSave())); const f = (q, b) => { const x = JSON.parse(JSON.stringify(d)); delete x.donos; x.v = 10; x.q = q; x.fendas = { conf: 0 }; x.bandidos = x.bandidos.slice(0, -6); x.bandidos[3].caido = b; return S.converte(x); };
-          const a = f({ chefe: 3 }, false), b = f({ chefe: 1 }, false); __mvp.aplicaSave(a); const v = [a.v, a.donos.l.acampamento.dono, b.donos.l.acampamento.dono, __mvp.bandidos[3].oculto, pe(x => x.papel && x.grupo !== 'quartel')]; __mvp.aplicaSave(b); return [...v, __mvp.bandidos[3].caido]; }""")
+          const a = f({ chefe: 3 }, false), b = f({ chefe: 1 }, false); __mvp.aplicaSave(a); const v = [a.v, a.donos.l.acampamento.dono, b.donos.l.acampamento.dono, __mvp.bandidos[3].oculto, pe(x => x.papel && !['quartel', 'arca'].includes(x.grupo))]; __mvp.aplicaSave(b); return [...v, __mvp.bandidos[3].caido]; }""")
         ok(r == [14, 'vazio', 'brasa', True, 0, False], f'save antigo convertido {r}')
     if PARTE in ('', 'ruinas'):
         # ruínas
