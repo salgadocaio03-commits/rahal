@@ -333,7 +333,7 @@ with sync_playwright() as p:
     e("__mvp.bandidos.forEach(b=>{b.cd=0.5})")
     # derrubar todos (o jogador fica sempre de pé para o teste não perder)
     luta = False
-    for i in range(320):   # v53: são cinco a mais (a Raspagem); a patrulha e a escolta da v54 lutam em teste_estradas.py
+    for i in range(520):   # sai antes, quando todos caem; v53: são cinco a mais (a Raspagem); a patrulha e a escolta da v54 lutam em teste_estradas.py
         e("(()=>{const m=__mvp; const b=m.bandidos.filter(b=>!b.sub&&!b.oculto&&!b.cacado&&!['patrulha','escolta','pedagio','covil','quartel','arca','serra'].includes(b.grupo)).find(b=>!b.caido); if(!b) return; m.eu.vida=1; m.eu.st={}; m.eu.sangra=0; m.eu.fol=1; m.eu.ifr=0.4; m.eu.caido=false; m.eu.estado='livre'; m.eu.acao=null; m.G.min=12*60;"
           " m.eu.ifr=0; m.eu.x=b.x-70; m.eu.y=b.y+2; m.eu.vx=m.eu.vy=0; m.eu.ang=Math.atan2(70,0); m.eu.trava=b; b.blTempo=0;})()")
         tecla('KeyK' if i % 4 == 0 else 'KeyJ', 320)
