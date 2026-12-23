@@ -321,7 +321,7 @@ export function criaUtensilios(C) {
   }
   function dorme(o) {
     o.apagado = G.t + 100; o.estado = 'livre'; o.acao = null; o.bloqueando = false; o.ia = o.fera ? 'volta' : 'ronda'; o.dorme = !o.fera; o.viu = 0; o.vx = o.vy = 0; if (eu.trava === o) eu.trava = null;
-    if (o.inimigo && !o.fera) o.revistado = false; if (C.naTela(o)) { som.em(o.x).passo(false, 'areia', 0.4); C.poeira(o.x, o.y, 8); }
+    if (o.inimigo && !o.fera) o.revistado = o.roubadoDia === G.dia; if (C.naTela(o)) { som.em(o.x).passo(false, 'areia', 0.4); C.poeira(o.x, o.y, 8); }
   }
   function passoCabo(dt) {
     const c = cabo, o = c.o; c.t += dt; const dx = eu.x - o.x, dy = eu.y - o.y, d = Math.hypot(dx, dy) || 1;
