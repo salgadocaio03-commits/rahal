@@ -10,7 +10,7 @@ import { criaNitido, NO_TAMANHO } from './nitido.js?v=61';
 import { REGIOES, naRegiao, regiaoEm } from './regioes.js?v=61';
 import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=61';
 import { volumes, ligaSom, som as somBase, ambiente, musica, lado, estadoMusica, agua as somAgua, ecoa, abafa, vozDe, estadoSom } from './som.js?v=61';
-import { MW, MH, VW0, VH0, descobreSub, folhaDoMapa, GWS, GHS, LUGAR, montaMundo, empurra, descobre, CEL, GW, GH, entre, MINERIO, estica, K, TUNEL, dentroTunel, CASAS, casaEm, MURALHA, noBranco, naFenda, fendaN, fendaS, BRANCO } from './mundo.js?v=61';
+import { MW, MH, VW0, VH0, descobreSub, folhaDoMapa, GWS, GHS, LUGAR, montaMundo, empurra, contaPasso, descobre, CEL, GW, GH, entre, MINERIO, estica, K, TUNEL, dentroTunel, CASAS, casaEm, MURALHA, noBranco, naFenda, fendaN, fendaS, BRANCO } from './mundo.js?v=61';
 import { precoVendaIt, armaDe as armaDoItem, LENDARIAS, ITENS, LOJAS, ICONE, ICONE_P, novoCorpo, novoPreso, trocaMochila, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, frioDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt, fioDe, LUGAR_DA_LOJA, fatorDe, precoIt } from './itens.js?v=61';
 import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=61';
 import { criaEstradas, LUTADORES } from './estradas.js?v=61';
@@ -4979,7 +4979,7 @@ const A_JOGO = A;
 const SO_USA = new Proxy({}, { get: (_, k) => (k === 'usar' ? () => A_JOGO.usar() : () => 0) });   // na jaula, só o botão de usar
 const pausado = () => !!(G.menu && G.menu.pausa);
 function passo(dt) {
-  G.t += dt; IMS.passoCorpo(dt, pausado());
+  contaPasso(); G.t += dt; IMS.passoCorpo(dt, pausado());
   E.emMenu = !!(G.menu || G.fala || G.modo !== 'jogo' || PN.aberto || BAS.aberto() || BAS.encaixando());
   lePad(dt);
   if (E.apertou.has('F3')) { OPC.fps = !OPC.fps; guardaOpc(); $('fps').classList.toggle('on', OPC.fps); }
@@ -5717,6 +5717,15 @@ function minimapa(s) {
   g.font = '700 10px "Cinzel", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#f4d48a'; g.fillText('N', ox, oy - R - 1.5); g.textBaseline = 'alphabetic'; g.textAlign = 'left';
 }
 
+// o chão que pode aparecer logo: em volta de você e, perto de uma porta, o outro lado dela
+function chaoQueVem() {
+  const l = [[cam.x + VW / 2 + eu.vx * 1.5, cam.y + VH / 2 + eu.vy * 1.5, 2]], r = VW > 1000 ? 2 : 1;
+  if (eu.sub) { const C = casaEm(eu.x, eu.y); if (C) { if (C.porta) l.push([C.porta.x, C.porta.y, r]); } else if (Math.hypot(eu.x - TUNEL.chega.x, eu.y - TUNEL.chega.y) < 1200) l.push([TUNEL.boca.x, TUNEL.boca.y, r]); return l; }
+  let m = null, md = 900;
+  for (const C of CASAS) if (C.porta) { const d = Math.hypot(C.porta.x - eu.x, C.porta.y - eu.y); if (d < md) { md = d; m = [C.sala[0] + C.sala[2] / 2, C.sala[1] + C.sala[3] - 30, r]; } }
+  if (Math.hypot(TUNEL.boca.x - eu.x, TUNEL.boca.y - eu.y) < md) m = [TUNEL.chega.x, TUNEL.chega.y, r];
+  if (m) l.push(m); return l;
+}
 // ---------- laço com passo fixo de 1/60 s ----------
 const ERROS = new Set();
 let antes = 0, sobra = 0, quadros = 0, tFps = 0;
@@ -5727,7 +5736,7 @@ function laco(agora) {
   try {
     while (sobra >= 1 / 60) { sobra -= 1 / 60; passo(1 / 60); limpa(); }
     desenha();
-    M.chao.prepara(cam.x + VW / 2 + eu.vx * 1.5, cam.y + VH / 2 + eu.vy * 1.5);   // pinta o chão adiante, aos poucos
+    M.chao.segue(chaoQueVem());   // pede o chão que vem pela frente
   } catch (erro) {   // um erro num quadro não congela o jogo: fica no console (os testes acusam) e o próximo quadro segue
     const txt = String(erro && erro.stack || erro); sobra = 0;
     if (!ERROS.has(txt)) { ERROS.add(txt); console.error('quadro com erro:', txt); }
