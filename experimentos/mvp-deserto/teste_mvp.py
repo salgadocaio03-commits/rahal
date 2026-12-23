@@ -895,9 +895,9 @@ with sync_playwright() as p:
     ok(e("__cap.sub && !__cap.oculto && __cap.chefe"), 'o Capataz está no pátio de baixo')
     ok(e("__mvp.bandidos.filter(b=>b.reforco).every(b=>b.oculto)"), 'os reforços do Capataz ainda não apareceram')
     fases = {}
-    for i in range(400):
+    for i in range(400):   # protegido (ifr): derrubado pelas Correntes, ele acordaria preso na jaula
         e("(()=>{const m=__mvp, b=__cap.caido ? m.bandidos.find(b=>b.reforco&&!b.caido&&!b.oculto) : __cap; if(!b) return; m.eu.sub=true; m.eu.vida=1; m.eu.st={}; m.eu.sangra=0; m.eu.fol=1; m.eu.caido=false; m.eu.estado='livre'; m.eu.acao=null; m.G.min=12*60;"
-          " m.eu.ifr=0; m.eu.x=b.x-70; m.eu.y=b.y+2; m.eu.vx=m.eu.vy=0; m.eu.ang=Math.atan2(70,0); m.eu.trava=b; b.blTempo=0; m.cam.x=b.x-480; m.cam.y=b.y-310;})()")
+          " m.eu.ifr=3; m.eu.x=b.x-70; m.eu.y=b.y+2; m.eu.vx=m.eu.vy=0; m.eu.ang=Math.atan2(70,0); m.eu.trava=b; b.blTempo=0; m.cam.x=b.x-480; m.cam.y=b.y-310;})()")
         tecla('KeyK' if i % 4 == 0 else 'KeyJ', 300)
         if e("__cap.apitou") and 'apito' not in fases:
             fases['apito'] = e("__mvp.bandidos.filter(b=>b.reforco&&!b.oculto).length"); pg.screenshot(path=os.path.join(FOTOS, 'capataz.png'))
