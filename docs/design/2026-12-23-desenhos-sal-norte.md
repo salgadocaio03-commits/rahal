@@ -9,11 +9,11 @@ Nada disto está ligado ainda. Peças: `experimentos/mvp-deserto/fazer_nitido8.p
 | `lamparina_acesa` | A mesma, acesa. Mesmo quadro e mesmo pé: uma troca pela outra sem pulo | 240×320 | 120,262 | aprovado em 23/12/2026 |
 | `parede_rosa` | Parede do fundo da mina: sal em camadas, veio de cubos, picareta cravada, lamparina no prego, 27 riscos de conta | 524×330 | 262,270 | aprovado em 23/12/2026 |
 | `preso_sal` (pessoa) | O preso que não quer subir: parado, andando, agachado e caído. A venda da testa foi refeita em pano, com nó atrás | 440×512 por quadro | igual aos outros | aprovado em 23/12/2026 |
-| `farol_dentro` | A torre deitada, aberta na frente: é o chão e a parede da sala num desenho só | 1260×610 | 630,410 | espera o sim do Caio |
-| `escada_mina` | A descida: boca de vigas no chão, poço escuro, escada e sarilho de corda | 240×300 | 120,220 | espera o sim do Caio |
-| `escada_sobe` | A mesma escada vista do andar de baixo, subindo até o buraco do teto (sem ela não há como mostrar a volta) | 200×330 | 100,290 | espera o sim do Caio |
-| `escora` | Dois troncos e a viga que seguram o teto; dá para passar por baixo, entre x -90 e 90 | 346×290 | 173,250 | espera o sim do Caio |
-| `vagonete_sal` | Vagonete parado no trilho, cheio de sal rosa, com a marca das Correntes | 290×230 | 145,170 | espera o sim do Caio |
+| `farol_dentro` | A torre deitada, aberta na frente: é o chão e a parede da sala num desenho só | 1260×610 | 630,410 | aprovado em 23/12/2026 |
+| `escada_mina` | A descida: boca de vigas no chão, poço escuro, escada e sarilho de corda | 240×300 | 120,220 | aprovado em 23/12/2026 |
+| `escada_sobe` | A mesma escada vista do andar de baixo, subindo até o buraco do teto (sem ela não há como mostrar a volta) | 200×330 | 100,290 | aprovado em 23/12/2026 |
+| `escora` | Dois troncos e a viga que seguram o teto; dá para passar por baixo, entre x -90 e 90 | 346×290 | 173,250 | aprovado em 23/12/2026 |
+| `vagonete_sal` | Vagonete parado no trilho, cheio de sal rosa, com a marca das Correntes | 290×230 | 145,170 | aprovado em 23/12/2026 |
 
 ## Para ligar o farol por dentro
 Medidas a partir do pé, em pontos da versão pequena (x para a direita, y para baixo):
