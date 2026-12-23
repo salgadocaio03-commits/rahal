@@ -914,6 +914,7 @@ with sync_playwright() as p:
     perto("c=>c.usa==='jaulaT'", 60); e("__mvp.eu.sub=true"); tecla('KeyE', 400); fala_ate_menu(); fecha_tudo()
     ok(e("__mvp.G.q.escamados") == 2 and e("!__mvp.cidadaos.find(c=>c.id==='sesh').preso"), 'a chave abre as jaulas e o Sesh e o Varo voltam para a vila')
     e("__mvp.eu.corpo.grade.l = __mvp.eu.corpo.grade.l.filter(x=>!__mvp.ITENS[x.it.id].ilegal && !x.it.rar)")   # o saque sorteado pode encher a mochila pequena
+    e("(() => { const c = __mvp.interativos().find(c => c.usa === 'cofre'); if (c) for (const b of __mvp.bandidos) if (b.caido && Math.hypot(b.x - c.x, b.y - c.y) < 220) b.x += 900; })()")   # corpo caído ao lado do cofre: o botão revistaria ele
     perto("c=>c.usa==='cofre'", 60); e("__mvp.eu.sub=true"); tecla('KeyE', 400); fala_ate_menu(); fecha_tudo()
     if not e("__mvp.tem(__mvp.eu.corpo,'meiaAncora')"): print('   diag cofre:', e("[document.getElementById('aviso').textContent, __mvp.G.q.ancora, __mvp.eu.corpo.grade.l.map(x=>x.it.id).join(',')]"))
     ok(e("__mvp.tem(__mvp.eu.corpo,'meiaAncora')") and e("__mvp.G.q.ancora") == 4, 'a chave do oásis abre o cofre do trem: a meia âncora')
