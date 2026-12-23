@@ -156,8 +156,8 @@ with sync_playwright() as p:
 
     def save():
         r = e("""() => { pasta(F.x, F.y); D.vento(); D.vento(); Z().tirou.push(3, 9); Z().pag = 4; Z().engoliu = [[1, I.serIt(I.novoItem('faca'))]]; const d = JSON.parse(JSON.stringify(__mvp.dadosSave())), on = D.COISAS.map(c => +!c.oculto).join(''); window.g0 = d; __mvp.novoJogo(); const n = [Z().vento, Z().pag]; __mvp.aplicaSave(d); return [n, Z().vento, Z().tirou, Z().pag, Z().engoliu.length, on === D.COISAS.map(c => +!c.oculto).join(''), JSON.stringify(d.dunas).length]; }""")
-        ok(r[0] == [0, 0] and r[1:6] == [2, [3, 9], 4, 1, True], f'guarda e volta igual {r}'); ok(r[6] < 700, f'pesa {r[6]} letras no save'); ok(e('S.SAVE_V') == 19, 'versão 19')
-        ok(e("() => { const d = S.converte({ ...g0, v: 18, dunas: undefined }); __mvp.aplicaSave(d); roda(.2); return d.v === 19 && Z().vento === 0 && Z().on.length === D.COISAS.length; }"), 'save antigo (18) converte e abre')
+        ok(r[0] == [0, 0] and r[1:6] == [2, [3, 9], 4, 1, True], f'guarda e volta igual {r}'); ok(r[6] < 700, f'pesa {r[6]} letras no save'); ok(e('S.SAVE_V') == 20, 'versão 19')
+        ok(e("() => { const d = S.converte({ ...g0, v: 18, dunas: undefined }); __mvp.aplicaSave(d); roda(.2); return d.v === 20 && Z().vento === 0 && Z().on.length === D.COISAS.length; }"), 'save antigo (18) converte e abre')
         ok(e("() => { __mvp.aplicaSave({ ...g0, dunas: { vento: 'x', on: 3, parada: 99, engoliu: null } }); roda(.2); return Z().parada === 0 && Array.isArray(Z().engoliu) && Z().on.length === D.COISAS.length; }"), 'e um save estragado não quebra o jogo')
 
     def peso():

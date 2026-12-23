@@ -14,7 +14,7 @@ export function criaImersao(C) {
   const CINZENTO = [120, 112, 104];
   function chaoEm(x, y, sub) {   // { tipo, cor da poeira, cor da pegada (null = não marca) }
     const casa = casaEm(x, y);
-    if (casa) return casa.rocha ? { tipo: 'pedra', po: CINZENTO, marca: null } : { tipo: 'tabua', po: null, marca: null };
+    if (casa) return casa.rocha || casa.mina ? { tipo: 'pedra', po: CINZENTO, marca: null } : { tipo: 'tabua', po: null, marca: null };
     if (sub) return { tipo: 'pedra', po: CINZENTO, marca: null };
     if (C.noSal(x, y)) return { tipo: 'sal', po: [228, 226, 214], marca: 'sal' };
     if (naLaje(x, y) || C.naFenda(x, y)) return { tipo: 'pedra', po: CINZENTO, marca: null };
@@ -172,7 +172,7 @@ export function criaImersao(C) {
   function achaLugar() {
     if (eu.sub) {
       const c = casaEm(eu.x, eu.y); if (!c) return ['tunel', 1];
-      return c.id === 'bar' ? ['bar', 1] : c.id === 'armas' ? [C.aberto('bento') ? 'forja' : 'casa', 1] : c.id === 'gruta' ? ['gruta', 1] : ['casa', c.rocha ? 0.4 : 1];
+      return c.id === 'bar' ? ['bar', 1] : c.id === 'armas' ? [C.aberto('bento') ? 'forja' : 'casa', 1] : c.id === 'gruta' ? ['gruta', 1] : c.mina ? ['tunel', 0.6] : ['casa', c.rocha ? 0.4 : 1];
     }
     const L = C.LUGAR, d = p => p ? Math.hypot(p.x - eu.x, p.y - eu.y) : 1e9;
     const dB = d(bar.porta), dF = d(forja.porta);
@@ -184,7 +184,7 @@ export function criaImersao(C) {
     const r = regiaoEm(eu.x, eu.y, 0.97); return r ? [r.id, 1] : ['', 1];
   }
   function ouve(dt) { if ((lugarT -= dt) < 0) { lugarT = 0.4; lugar = achaLugar(); } return lugar; }
-  const ecoDaqui = () => { if (!eu.sub) return 0; const c = casaEm(eu.x, eu.y); return !c ? 0.75 : c.id === 'gruta' ? 1 : c.rocha ? 0.25 : 0; };
+  const ecoDaqui = () => { if (!eu.sub) return 0; const c = casaEm(eu.x, eu.y); return !c ? 0.75 : c.id === 'gruta' || c.mina ? 1 : c.rocha ? 0.25 : 0; };
 
   // ---------- 10. o coração, no ouvido e na mão ----------
   let batT = 0;
