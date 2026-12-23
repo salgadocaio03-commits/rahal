@@ -452,7 +452,8 @@ def arvore_mae():
         for k in range(5):
             f = k * 0.5 - 1.2; cv([(p[0], p[1] - math.cos(f) * q, p[2] + math.sin(f) * q) for p, q in zip(P, (43, 34, 27, 19, 9))], [2, 3.4, 3, 2, 0.8], ('casca_c', 'casca_f', 'casca_b')[k % 3], 5)
         for k in range(3):
-            t = 0.5 + k * 0.17; s = 1 if x > 0 else -1; cv([(x * t, y * t, 540 + (z - 540) * t), (x * t + s * 40, y * t - 20, 540 + (z - 540) * t + 60), (x * t + s * 60, y * t - 20, 540 + (z - 540) * t + 120)], [12, 8, 3], 'casca_b', 8)
+            a, b = P[2 + k // 2], P[min(4, 2 + k // 2 + 1)]; f = (0, 0.5, 0.2)[k]; bx, by, bz = (a[n] + (b[n] - a[n]) * f for n in range(3)); s = 1 if x > 0 else -1
+            cv(*suave([(bx, by, bz), (bx + s * 22, by - 12, bz + 34), (bx + s * 40, by - 16, bz + 80), (bx + s * 52, by - 8, bz + 135)], [12, 10, 7, 3]), 'casca_b', 9)
     # a copa de trás
     copas = []
     for x, y, z in galhos:
@@ -474,9 +475,12 @@ def arvore_mae():
         an(14 + (z - 209) * 0.18, 1.3, (-296, -196, z), 'palha_4')
     for k in range(5):
         bl(4.4, (-296 + (k - 2) * 4.6, -199 + (k % 2) * 4, 227), ('frasco_b', 'verm_v', 'musgo_c')[k % 3], seg=8)
-    cv([(292, -120, 500), (330, -130, 494), (372, -118, 508)], [0.9] * 3, 'corda_v', 5); cv([(372, -118, 508), (374, -112, 656)], [1, 1], 'corda_v', 5)
+    varal = lambda u: (290 + 84 * u, -122 + 4 * u, 516 - 12 * math.sin(u * math.pi))     # do guarda-corpo até a corda que desce da casa do alto
+    cv([varal(k / 8) for k in range(9)], [0.9] * 9, 'corda_v', 5); cv([varal(1), (375, -112, 656)], [1, 1], 'corda_v', 5); bl(1.8, varal(1), 'corda_v', seg=8)
     for k, m in enumerate(('pano_c', 'pano_t', 'pano_f', 'creme')):
-        cx((14, 1.4, 21 + k % 2 * 5), (300 + k * 18, -126, 484 - (k % 2) * 2), m, 0.5, (0, r(3 - k * 2), 0), 1)
+        x, y, z = varal(0.17 + k * 0.215); h = 21 + k % 2 * 5; cx((14, 1.4, h), (x, y - 0.6, z - h / 2 + 0.6), m, 0.5, (0, r(3 - k * 2), 0), 1)
+        for q in (-4.6, 4.6):
+            cx((1.3, 2.6, 3.6), (x + q, y - 0.8, z), 'tora_c', 0.2)
     for x, z in ((-250, 424), (-160, 424), (250, 498)):
         cv([(x, -188, z), (x, -190, z - 14)], [0.8, 0.8], 'corda_v', 4); folhas([(x, -190, z - 20, 7, 1.3)], 500, 6, 3, ('palha_1', 'musgo_c', 'mata_escura', 'mata_funda'))
     # a copa da frente: só nas pontas e por cima, para as casas aparecerem
@@ -488,8 +492,8 @@ def arvore_mae():
         x = -540 + i * 47 + rnd.uniform(-14, 14); L = rnd.uniform(120, 340) * (0.6 if abs(x) < 330 else 1)
         if min(abs(x - c) for c in (-205, 214, -40, 372, -392)) < 44:
             continue
-        cipo(x, -96 + rnd.uniform(-14, 8), 740 + rnd.uniform(-40, 60), L, rnd, i % 4 == 0)
-    for x, y, z, L in ((-60, -153, 344, 34), (78, -149, 372, 40), (-220, -128, 536, 40), (98, -170, 468, 38)):   # penduradas nas pontes
+        alto = 130 if abs(x) < 330 else 0; cipo(x, -96 + rnd.uniform(-14, 8), 740 + alto + rnd.uniform(-40, 60 - alto * 0.4), L + alto, rnd, i % 4 == 0)
+    for x, y, z, L in ((-60, -153, 344, 34), (78, -149, 372, 40), (-220, -128, 536, 40), (98, -160, 468, 62)):   # penduradas nas pontes
         cabaca(x, y, z, rnd, L)
     # o pé: samambaia, cogumelo, pedra caída da torre, flor
     for i in range(30):
