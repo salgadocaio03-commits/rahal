@@ -2,12 +2,14 @@
 O relógio do jogo é falso (cada quadro vale 1/60 s), então o resultado não depende da falta de placa de vídeo daqui: só entra a conta
 do processador, que é a mesma no PC de verdade. O que a placa desenha não é medido.
 Uso: python3 teste_desempenho.py [porta] [cena,cena...|tudo] [json=arquivo] [perfil] [nitidas]
-  perfil: diz que funções pesaram na cena e no pior quadro.   pinta: pinta a tela inteira também (lento sem placa).   nitidas: liga TODAS as construções nítidas, só aqui no teste."""
+  perfil: diz que funções pesaram na cena e no pior quadro.   pinta: pinta a tela inteira também (lento sem placa).   semnitidas: desliga as 31 construções nítidas, só aqui no teste, para comparar.
+  prova: acusa (FALHA) se alguma cena passar do limite. É o que o tools/testa_mvp.sh roda, em três partes.
+  hora=60: joga esse tanto de minutos (acelerado), passeando pelo mapa todo, e mostra a memória."""
 import json, re, sys, time
 from playwright.sync_api import sync_playwright
 ARGS = sys.argv[1:]; PORTA = next((a for a in ARGS if a.isdigit()), '8000'); JSON = next((a[5:] for a in ARGS if a.startswith('json=')), None)
-PERFIL = 'perfil' in ARGS; NITIDAS = 'nitidas' in ARGS; PINTA = 'pinta' in ARGS
-QUAIS = next((a for a in ARGS if not a.isdigit() and '=' not in a and a not in ('perfil', 'nitidas', 'pinta')), 'tudo')
+PERFIL = 'perfil' in ARGS; SEM_NITIDAS = 'semnitidas' in ARGS; PINTA = 'pinta' in ARGS
+QUAIS = next((a for a in ARGS if not a.isdigit() and '=' not in a and a not in ('perfil', 'semnitidas', 'pinta', 'prova')), 'tudo')
 
 INICIO = """(() => {
   const fila = []; let n = 0; window.__raf = window.requestAnimationFrame.bind(window);
@@ -67,16 +69,61 @@ def funcoes(perfil, de=None, ate=None):   # tempo de cada função (própria e c
 def abre(p):
     b = p.chromium.launch(executable_path='/opt/pw-browsers/chromium', args=['--js-flags=--expose-gc', '--enable-precise-memory-info']); pg = b.new_page(viewport={'width': 1920, 'height': 1080}); erros = []
     pg.on('pageerror', lambda x: erros.append(str(x)[:500])); pg.on('console', lambda m: m.type == 'error' and erros.append(m.text[:300])); pg.add_init_script(INICIO)
-    if NITIDAS:   # nada disto vai para o jogo: o arquivo é trocado só no caminho até este navegador
-        TODAS = list(json.load(open('arte/nitido/cenario.json'))['pecas'])
-        pg.route('**/nitido.js*', lambda r: r.fulfill(body=re.sub(r'NITIDAS = \[[^\]]*\]', 'NITIDAS = NO_TAMANHO.concat(' + json.dumps(TODAS) + ').filter((n, i, l) => !NO_TAMANHO.includes(n) && l.indexOf(n) === i)', open('nitido.js').read()), content_type='text/javascript'))
+    if SEM_NITIDAS:   # nada disto vai para o jogo: o arquivo é trocado só no caminho até este navegador
+        pg.route('**/nitido.js*', lambda r: r.fulfill(body=re.sub(r'NITIDAS = \[[^\]]*\]', 'NITIDAS = []', open('nitido.js').read()), content_type='text/javascript'))
     t = time.time(); pg.goto(f'http://localhost:{PORTA}/experimentos/mvp-deserto/'); pg.wait_for_function('window.__mvp', timeout=90000); pronto = time.time() - t
     for _ in range(20):
         if pg.evaluate('__mvp.G.modo') == 'jogo': break
         pg.keyboard.press('Escape' if pg.evaluate('__mvp.G.modo') == 'abertura' else 'Enter'); pg.wait_for_timeout(300)
     pg.evaluate(AJUDA.replace('!PINTA', 'false' if PINTA else 'true')); return b, pg, erros, pronto
 
+# o mais que cada cena pode pesar: média, 99% dos quadros e quantos em cada cem passam de 33 ms (medido em 23/12/2026, com folga de umas duas vezes)
+LIMITE = {'media': 9, 'p99': 30, 'mais33': 1.0}
+FALHAS = []
+def ok(c, t):
+    print(('OK    ' if c else 'FALHA ') + t, flush=True)
+    if not c: FALHAS.append(t)
+def lerdeza(pg):   # quanto este computador está mais lento que o da medida (ou ocupado): os limites crescem junto
+    return max(1, pg.evaluate("(() => { const v = []; for (let r = 0; r < 7; r++) { const t = performance.now(); let a = 1, s = 0; for (let i = 0; i < 6e6; i++) { a = Math.imul(a, 16807) ^ i; s += Math.sqrt(a & 65535); } v.push(performance.now() - t + (s < 0)); } return v.sort((a, b) => a - b)[3]; })()") / REF)
+REF = 12.0
+def prova(nomes):
+    with sync_playwright() as p:
+        b, pg, erros, _ = abre(p); k = lerdeza(pg)
+        for n in nomes:
+            titulo, antes, codigo = CENAS[n]
+            def mede():
+                pg.evaluate(f"async () => {{ anda(); {antes}; await roda({20 if n in ('mapa', 'cidade', 'casas') else 60}, () => calmo()); window.URG = m.M.chao.urgentes(); }}")
+                c = conta(pg.evaluate(f'async () => await ({codigo})')['l'][1:]); c['mais33'] = 100 * sum(1 for _ in range(c['mais33'])) / c['quadros']; c['urg'] = pg.evaluate('m.M.chao.urgentes() - URG'); return c
+            passa = lambda c: all(c[x] <= LIMITE[x] * k for x in LIMITE)
+            c = mede()
+            if not passa(c): k = max(k, lerdeza(pg)); c = mede()   # uma segunda chance: o computador pode ter engasgado sozinho
+            ok(passa(c), f"{titulo}: média {c['media']:.1f} ms, 99% até {c['p99']:.1f}, pior {c['pior']:.1f}, acima de 33 ms {c['mais33']:.1f}% (limites {LIMITE['media'] * k:.0f}, {LIMITE['p99'] * k:.0f} e {LIMITE['mais33'] * k:.1f}%)")
+            if n == 'casas': ok(c['urg'] == 0, f"o chão das casas já está pintado quando a porta abre (pintados às pressas: {c['urg']})")
+        ok(not erros, f'sem erros no console {erros[:3]}'); b.close()
+
+def memoria(b):   # megas de verdade, de todos os processos deste navegador
+    c = b.new_browser_cdp_session(); t = 0; memoria.partes = {}
+    for x in c.send('SystemInfo.getProcessInfo')['processInfo']:
+        try: v = sum(int(l.split()[1]) for l in open(f"/proc/{x['id']}/smaps_rollup") if l.startswith('Pss:')) / 1024
+        except OSError: continue
+        t += v; memoria.partes[x['type']] = memoria.partes.get(x['type'], 0) + v
+    c.detach(); return t
+
+def uma_hora(minutos):   # cada minuto do jogo num lugar diferente; o jogo anda sem esperar o relógio
+    with sync_playwright() as p:
+        b, pg, erros, _ = abre(p); print(f'começo: {memoria(b):.0f} MB', flush=True); l = []
+        for i in range(minutos):
+            pg.evaluate("""async i => { const k = Object.keys(L).filter(k => L[k].x), a = L[k[i * 7 % k.length]]; vai(a.x + 60, a.y + 240); const T = ['KeyD', 'KeyS', 'KeyA', 'KeyW'];
+              for (let n = 0; n < 600; n++) { calmo(); if (n % 100 === 0) anda(T[(n / 100) % 4], 'ShiftLeft'); for (let s = 0; s < 5; s++) { m.passo(1 / 60); m.G.poeira.length > 900 && (m.G.poeira.length = 900); } umQuadro(); await respira(); } anda(); gc(); }""", i)
+            if i % 5 == 4:
+                q = pg.evaluate("({ js: performance.memory.usedJSHeapSize / 1e6, gente: m.ARTE.mega(), casas: m.NIT.mega(), coisas: m.M.coisas.length })"); l.append(memoria(b))
+                print(f"{i + 1} min: {l[-1]:.0f} MB (contas {q['js']:.0f}, folhas de gente {q['gente']:.0f}, construções {q['casas']:.0f}) " + ' '.join(f'{k} {v:.0f}' for k, v in memoria.partes.items()), flush=True)
+        print('erros:', erros[:3]); b.close(); return l
+
 if __name__ == '__main__':
+    HORA = next((int(a[5:]) for a in ARGS if a.startswith('hora=')), 0)
+    if HORA: uma_hora(HORA); sys.exit()
+    if 'prova' in ARGS: prova(list(CENAS) if QUAIS == 'tudo' else QUAIS.split(',')); sys.exit(1 if FALHAS else 0)
     nomes = list(CENAS) if QUAIS == 'tudo' else QUAIS.split(','); saida = {}
     with sync_playwright() as p:
         b, pg, erros, pronto = abre(p); lon = pg.evaluate('LONGAS'); saida['abrir'] = {'segundos': pronto, 'travadas': [round(d) for _, d in lon]}

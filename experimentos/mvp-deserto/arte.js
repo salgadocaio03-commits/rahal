@@ -20,10 +20,12 @@ export const BICHOS = { hiena: [4.4, 14.6], couraca: [8.9, 28.9], raposa: [3.2, 
 const caminho = n => (n in BICHOS ? 'arte/bichos/' : PASTA) + n;
 // a imagem já aberta (descomprimida fora do jogo, em vez de na hora do primeiro desenho, que travava). src: o nome, para a sombra
 export async function abreImagem(src) { const r = await fetch(src); if (!r.ok) throw new Error(src); const b = await createImageBitmap(await r.blob()); b.src = new URL(src, location.href).href; return b; }
+// devolve a memória da imagem que ninguém mais usa (sem isto o navegador só devolve quando quer). Espera um pouco: o quadro de agora ainda pode estar desenhando com ela
+export const fechaImagem = img => { if (img && img.close) setTimeout(() => img.close(), 3000); };
 const FOLHAS = new Map();   // nome -> { pronta, img, info..., vista }
 export const estado = () => [...FOLHAS].map(([n, a]) => [n, !!a.pronta]);
 export const falhou = n => !!(FOLHAS.get(n) || {}).falhou;
-export const mega = () => { let s = 0; for (const [, a] of FOLHAS) { if (a.img) s += a.img.width * a.img.height * 4e-6; if (a.partes) for (const g in a.partes) { const p = g && a.partes[g]; if (p && p.img) s += p.img.width * p.img.height * 4e-6; } } return s; };   // memória das folhas abertas
+export const mega = () => { let s = 0; for (const [, a] of FOLHAS) { if (a.img && a.img.close) s += a.img.width * a.img.height * 4e-6; if (a.partes) for (const g in a.partes) { const p = g && a.partes[g]; if (p && p.img) s += p.img.width * p.img.height * 4e-6; } } return s; };   // memória das folhas abertas
 
 export function pede(nome, agora) {   // devolve a folha se já chegou; senão manda buscar
   let a = FOLHAS.get(nome);
@@ -35,8 +37,12 @@ export function pede(nome, agora) {   // devolve a folha se já chegou; senão m
     }).catch(() => { a.falhou = true; });   // sem a folha, fica o desenho comum
   }
   a.vista = agora;
+  if (a.pronta && !a.img.close && !a.abrindo) { a.abrindo = true; abreImagem(a.img.src).then(b => { a.abrindo = false; troca(a, b); }).catch(() => {}); }   // voltou: abre de novo, antes de entrar na tela
   return a.pronta ? a : null;
 }
+function troca(a, img) { const velha = a.img; a.img = img; if (a.partes) for (const g in a.partes) if (!g || a.partes[g] && a.partes[g].img === velha) a.partes[g].img = img; fechaImagem(velha); }
+// longe da vista: guarda só o arquivo, que é pequeno, e devolve a imagem aberta. Continua dando para desenhar a qualquer momento
+function dobra(a) { a.dobrando = true; const i = new Image(); i.onload = () => { a.dobrando = false; if (performance.now() / 1000 - a.vista > 3) troca(a, i); }; i.onerror = () => { a.dobrando = false; }; i.src = a.img.src; }
 // busca um pedaço da folha de quem luta ('corre', 'golpe', 'estoca', 'pancada', 'arco', 'rola'); devolve quando chegou
 export function parte(nome, g, agora) {
   const a = FOLHAS.get(nome); if (!a || !a.partes || !(g in a.partes)) return null;
@@ -46,10 +52,11 @@ export function parte(nome, g, agora) {
   return p;
 }
 export function solta(agora) {   // esquece quem ficou para trás
-  for (const [, a] of FOLHAS) if (a.partes) for (const g in a.partes) { const p = a.partes[g]; if (p && g && (p.img || p.falhou) && Math.abs(agora - p.vista) > ESPERA) a.partes[g] = null; }
+  for (const [, a] of FOLHAS) if (a.partes) for (const g in a.partes) { const p = a.partes[g]; if (p && g && (p.img || p.falhou) && Math.abs(agora - p.vista) > ESPERA) { a.partes[g] = null; fechaImagem(p.img); } }
+  for (const [, a] of FOLHAS) if (a.pronta && a.img.close && !a.dobrando && agora - a.vista > 12) dobra(a);
   if (FOLHAS.size <= MAX) return;
   const velhas = [...FOLHAS].filter(([, a]) => (a.pronta || a.falhou) && Math.abs(agora - a.vista) > (FOLHAS.size > MAX * 1.8 ? 2 : FOLHAS.size > MAX * 1.5 ? 4 : ESPERA)).sort((x, y) => x[1].vista - y[1].vista);
-  for (const [n] of velhas.slice(0, FOLHAS.size - MAX)) FOLHAS.delete(n);
+  for (const [n, a] of velhas.slice(0, FOLHAS.size - MAX)) { FOLHAS.delete(n); fechaImagem(a.img); if (a.partes) for (const g in a.partes) if (g && a.partes[g]) fechaImagem(a.partes[g].img); }
 }
 // quem só anda e conversa não tem todos os quadros: correr usa o passo, e o susto usa o parado
 export function quadro(a, q, linha) {
