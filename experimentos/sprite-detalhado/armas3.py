@@ -346,9 +346,9 @@ def na_mao(nome, J, ang, mao='dir', loc=(0, -1, -6.5)):
 
 
 def poe_zarabatana(J, a, q):
-    """Do queixo até a mão esquerda, que segura o caniço no meio."""
+    """Da boca até a mão esquerda, que segura o caniço no meio."""
     inv = J['raiz'].matrix_world.inverted()
-    boca = inv @ (J['cabeca'].matrix_world @ Vector((0, -16.5, -7)))
+    boca = inv @ (J['cabeca'].matrix_world @ Vector((0, -16, -10.5)))
     m = inv @ (J['punho_esq'].matrix_world @ Vector((0, 0, -5)))
     d = (m - boca).normalized()
     a.matrix_basis = Matrix.Translation(boca) @ (-d).to_track_quat('Y', 'Z').to_matrix().to_4x4()
@@ -429,7 +429,8 @@ def main():
         P.update(costas(J))
     F.animar(J)
     F.cena()
-    Q = (F.FWA, F.FHA, F.OXA, F.OYA)
+    # as de cabo comprido passavam da moldura no bloqueio: só elas usam uma maior
+    Q = (380, 340, 190, 270) if set(quais) & {'arpao', 'hasteRaio'} else (F.FWA, F.FHA, F.OXA, F.OYA)
     F.enquadra(*Q)
     N.adensa(Q)
     b = os.path.join(tempfile.mkdtemp(prefix='rahal_armas3_'), 'x')
