@@ -2,16 +2,13 @@
 
 Complementa `docs/PASSAGEM.md`. Levantado a pedido do Caio, dos documentos, do Backlog e da conversa. Ao terminar ou recusar um item, tire daqui.
 
-## Pronto, esperando o sim para publicar
-- **v61, do Kenshi:** diário que lembra, cicatrizes e ferida grave, quem te derruba decide. Recusado: encher os vazios do mapa.
-
 ## Em construção (ordem pedida pelo Caio em 23/12/2026)
 1. **O Verde (v62):** publicado em 23/12/2026. Faltam os desenhos de 16 peças (lista em `design/2026-12-23-verde.md`); até lá o jogo usa peças parecidas.
-2. **A base:** pronta no branch `claude/vigilant-galileo-7irana`, espera o sim para juntar e publicar. Falta acertar os preços jogando.
+2. **A base:** publicada em 23/12/2026. Falta acertar os preços jogando.
 3. **Mar de Dunas e norte do Sal Branco** (Farol Tombado, Mina Funda).
 
 ## Esperando resposta
-- **Desempenho:** pronto em `claude/adoring-brahmagupta-qbwsl8`. Falta o Caio dizer o que o F3 mostra no PC dele.
+- **Desempenho:** publicado em 23/12/2026. Falta o Caio dizer o que o F3 mostra no PC dele.
   Memória numa hora passeando pelo mapa todo: era uns 1,4 GB e agora fica entre 1,7 e 2,2 GB (navegador inteiro), sem subir sem parar; é o preço de as folhas ficarem abertas. As nítidas somam no máximo uns 70 MB. Ainda pesa: chegar de repente num lugar longe (carregar um save, acordar em outro ponto) pinta o chão na hora, até uns 0,3 s.
 - **Sombra do protagonista:** hoje ela fica parada numa pose só enquanto ele anda (já era assim). Arrumar muda o visual e pesa um pouco: só com o sim.
 - **Construções no dobro da resolução:** a outra conta desenha (branch `claude/blissful-archimedes-54l6r4`). O jogo já aceita e carrega só as de perto (`nitido.js`); as 38 primeiras já entraram (estilo aprovado pelo Caio); cada nome novo entra em `NITIDAS`. Amostra em `design/2026-12-23-amostra-casa.png`.

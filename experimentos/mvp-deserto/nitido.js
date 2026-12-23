@@ -11,7 +11,7 @@ export const NITIDAS = ['caixa_dagua', 'poco', 'cisterna', 'nave', 'estabulo', '
   'muro_forte', 'barraco1', 'barraco2', 'barraco3', 'portao_forte', 'ruina_porta', 'ruina_escada', 'ruina_mao', 'ruina_sino', 'cais',
   'fonte', 'muro_branco', 'boca_mina', 'maquina_parada', 'farol', 'portao_arca', 'predio_engolido', 'almirante', 'arca_naves'];
 
-const V = '?v=61', PASTA = 'arte/nitido/';
+const V = '?v=62', PASTA = 'arte/nitido/';
 const LONGE = 1400, GUARDA = 20, TETO = 120;   // até onde pedir (além da tela), segundos guardado depois de ficar longe, limite em megas
 const FAIXA = 90000;   // pontos tratados por quadro quando o desenho troca de cor (o jogo não engasga)
 
