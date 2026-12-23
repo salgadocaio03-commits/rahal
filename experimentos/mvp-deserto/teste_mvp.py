@@ -334,15 +334,15 @@ with sync_playwright() as p:
     # derrubar todos (o jogador fica sempre de pé para o teste não perder)
     luta = False
     for i in range(320):   # v53: são cinco a mais (a Raspagem); a patrulha e a escolta da v54 lutam em teste_estradas.py
-        e("(()=>{const m=__mvp; const b=m.bandidos.filter(b=>!b.sub&&!b.oculto&&!b.cacado&&!['patrulha','escolta','pedagio','covil','quartel','arca'].includes(b.grupo)).find(b=>!b.caido); if(!b) return; m.eu.vida=1; m.eu.st={}; m.eu.sangra=0; m.eu.fol=1; m.eu.ifr=0.4; m.eu.caido=false; m.eu.estado='livre'; m.eu.acao=null; m.G.min=12*60;"
+        e("(()=>{const m=__mvp; const b=m.bandidos.filter(b=>!b.sub&&!b.oculto&&!b.cacado&&!['patrulha','escolta','pedagio','covil','quartel','arca','serra'].includes(b.grupo)).find(b=>!b.caido); if(!b) return; m.eu.vida=1; m.eu.st={}; m.eu.sangra=0; m.eu.fol=1; m.eu.ifr=0.4; m.eu.caido=false; m.eu.estado='livre'; m.eu.acao=null; m.G.min=12*60;"
           " m.eu.ifr=0; m.eu.x=b.x-70; m.eu.y=b.y+2; m.eu.vx=m.eu.vy=0; m.eu.ang=Math.atan2(70,0); m.eu.trava=b; b.blTempo=0;})()")
         tecla('KeyK' if i % 4 == 0 else 'KeyJ', 320)
         if i == 8:
             luta = e("__mvp.bandidos.some(b=>b.vida<1)")
-        if e("__mvp.bandidos.filter(b=>!b.sub&&!b.oculto&&!b.cacado&&!['patrulha','escolta','pedagio','covil','quartel','arca'].includes(b.grupo)).every(b=>b.caido)"):
+        if e("__mvp.bandidos.filter(b=>!b.sub&&!b.oculto&&!b.cacado&&!['patrulha','escolta','pedagio','covil','quartel','arca','serra'].includes(b.grupo)).every(b=>b.caido)"):
             break
     ok(luta, 'os golpes ferem os bandidos')
-    ok(e("__mvp.bandidos.filter(b=>!b.sub&&!b.oculto&&!b.cacado&&!['patrulha','escolta','pedagio','covil','quartel','arca'].includes(b.grupo)).every(b=>b.caido)"), 'dá para derrubar os quatro bandidos, o Brasa também')
+    ok(e("__mvp.bandidos.filter(b=>!b.sub&&!b.oculto&&!b.cacado&&!['patrulha','escolta','pedagio','covil','quartel','arca','serra'].includes(b.grupo)).every(b=>b.caido)"), 'dá para derrubar os quatro bandidos, o Brasa também')
     ok(e("__mvp.bandidos[3].furia"), 'na metade da vida o Brasa se enfurece (maça em fogo)')
     ok(e("__mvp.G.lendas.brasaViva") == None, 'a lendária do Brasa ainda não saiu')
     e("__mvp.bandidos.slice(0,3).forEach((b,i)=>{b.x=__mvp.bandidos[3].casa.x+700+i*80; b.y=__mvp.bandidos[3].casa.y+300}); __mvp.bandidos.forEach((b,i)=>{ if(i>4 && b.caido && Math.hypot(b.x-__mvp.bandidos[3].casa.x, b.y-__mvp.bandidos[3].casa.y)<900) b.y+=1500; }); __mvp.bandidos[3].x=__mvp.bandidos[3].casa.x; __mvp.bandidos[3].y=__mvp.bandidos[3].casa.y")   # os outros caídos longe, para revistar só o Brasa
@@ -403,7 +403,7 @@ with sync_playwright() as p:
     pg.screenshot(path=os.path.join(FOTOS, 'fogo.png'))
     # pelas costas: o bandido de ronda, de costas, sem te ver
     e("(()=>{const m=__mvp,b=__b0; m.bandidos.forEach(o=>{if(o!==b){o.caido=true}}); b.x=b.casa.x; b.y=b.casa.y; Object.assign(b,{vida:1,caido:false,aberto:0,ia:'ronda',estado:'livre',acao:null,st:{},espera:9,bloqueando:false,blTempo:0,vx:0,vy:0,alvo:{x:b.x,y:b.y-600}}); b.ang=Math.PI; b.dir=4;"
-      " m.eu.corpo.eq.arma1=m.novoItem('espada'); m.eu.trava=null; m.eu.estado='livre'; m.eu.acao=null; m.eu.agachado=true; m.eu.x=b.x; m.eu.y=b.y+50; m.eu.vx=m.eu.vy=0; m.eu.ang=Math.PI; m.cam.x=b.x-480; m.cam.y=b.y-310;})()")
+      " m.eu.corpo.eq.arma1=m.novoItem('espada'); m.eu.trava=null; m.eu.estado='livre'; m.eu.acao=null; m.eu.agachado=true; m.eu.furtivo=3; m.eu.x=b.x; m.eu.y=b.y+50; m.eu.vx=m.eu.vy=0; m.eu.ang=Math.PI; m.cam.x=b.x-480; m.cam.y=b.y-310;})()")
     esp(100)
     print('   antes do golpe pelas costas:', e("[__b0.ia, __mvp.eu.agachado, Math.round(__b0.y-__mvp.eu.y), __mvp.eu.estado, !!__mvp.G.evento, __mvp.G.min/60]"))
     e("__b0.ang=Math.PI; __b0.dir=4; __b0.espera=9; __b0.alvo={x:__b0.x,y:__b0.y-600}; __mvp.eu.x=__b0.x; __mvp.eu.y=__b0.y+50; __mvp.eu.ang=Math.PI; __mvp.comecaGolpe(__mvp.eu,'leve',0)"); esp(500)
@@ -545,7 +545,7 @@ with sync_playwright() as p:
     ok(lado in ('e', 'd') and ('Perna esquerda' if lado == 'e' else 'Perna direita') in tx and 'Inteiro' not in tx, 'o painel diz qual perna está machucada (e não diz "Inteiro")')
     fecha_tudo()
     if not v2 < v1 * 0.85: print('   diag perna:', v1, v2, e("[JSON.stringify(__mvp.eu.ferida), !!__mvp.G.fala, !!__mvp.G.menu, __mvp.PN.aberto, __mvp.eu.estado]"))
-    e("__mvp.guarda(__mvp.eu.corpo.grade,'tala',1)"); e("__mvp.abrePainel('inventario')"); esp(300)
+    e("__mvp.eu.ifr = 5; __mvp.eu.ferida.pernas = 0.9; __mvp.guarda(__mvp.eu.corpo.grade,'tala',1)"); e("__mvp.abrePainel('inventario')"); esp(300)
     no_cursor('tala'); tecla('KeyU', 300); tecla('Escape', 300)
     ok(e("__mvp.eu.tala") and e("__mvp.eu.ferida.pernas") < 0.6, 'a tala segura a perna e ela começa a sarar')
     if not e("__mvp.eu.tala"): print('   diag tala:', e("[JSON.stringify(__mvp.eu.ferida), __mvp.conta(__mvp.eu.corpo.grade,'tala'), !!__mvp.G.fala, __mvp.PN.aberto]"), texto_jogo())
@@ -723,7 +723,7 @@ with sync_playwright() as p:
     e("__mvp.eu.corpo.eq.arma1 = __mvp.novaLendaria('presa'); __mvp.guardaIt(__mvp.eu.corpo.grade, __mvp.novoItem('faca',1,{rar:1}))")
     tecla('Escape', 300); escolhe('Salvar'); escolhe('Espaço 1')
     d = e("JSON.parse(localStorage.getItem('rahal-mvp-espaco1'))")
-    ok(d and d['v'] == 16 and 'treino' in d and 'grade' in d['eu']['corpo'] and ',' in d['visto'] and 'vistoSub' in d and 'cunhas' in d['eu']['corpo'], 'salvar grava a versão 11 (mapa maior, cunhas, treino, lugares espalhados), com a mochila em grade')
+    ok(d and d['v'] == 17 and 'treino' in d and 'grade' in d['eu']['corpo'] and ',' in d['visto'] and 'vistoSub' in d and 'cunhas' in d['eu']['corpo'], 'salvar grava a versão 11 (mapa maior, cunhas, treino, lugares espalhados), com a mochila em grade')
     ok(e("(()=>{const d={v:4,eu:{corpo:{sucata:13}}}; return __mvp.MIGRA[4](d).eu.corpo.cunhas === 13 && d.v === 5})()"), 'save antigo (versão 4) converte a sucata em cunhas')
     ok(e("(()=>{const m=__mvp, d={v:5,eu:{x:1440,y:1650,corpo:{}},visto:'1'.repeat(7000)}; m.MIGRA[5](d); m.MIGRA[6](d); m.MIGRA[7](d); return d.v===8 && Math.hypot(d.eu.x-m.LUGAR.poco.x-40, d.eu.y-m.LUGAR.poco.y-150)<1 && d.visto.length===28000})()"), 'save da versão 5 vai junto com o mapa maior (perto do poço continua perto do poço)')
     xs = e("__mvp.eu.x"); e("__mvp.eu.x += 400; __mvp.eu.corpo.cunhas = 99")
