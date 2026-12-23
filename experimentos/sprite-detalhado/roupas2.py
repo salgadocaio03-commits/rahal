@@ -168,8 +168,8 @@ def botas_feltro(J, k, pk):
             bola('bf_tufo%s%d' % (lado, q), 1.7, (x, y, ch + 18.6 + (q % 2) * 1.6), 'bota_clara', jo, seg=8)
         for q, z in enumerate((14, 10.4, 6.8, 3.2)):
             anel('bf_corda%s%d' % (lado, q), 6.9 * k, 0.7, (0, 0, ch + z), 'cadarco', jo, rot=(r(9 if q % 2 else -9), r(7 if q % 2 else -7), 0))
-        bola('bf_pe_' + lado, 7.2 * pk, (0, -4.6, -4.2), 'bota', to, esc=(0.92, 1.66, 0.78), seg=22)
-        bola('bf_calc_' + lado, 6.3 * pk, (0, 2.6, -3.6), 'bota', to, esc=(0.96, 1, 1.0), seg=18)     # calcanhar cheio: a garra do Escamado não fura
+        bola('bf_pe_' + lado, 7.2 * pk, (0, -4.6, -3.8), 'bota', to, esc=(0.92, 1.66, 0.78), seg=22)
+        bola('bf_calc_' + lado, 6.3 * pk, (0, 2.6, -3.4), 'bota', to, esc=(0.96, 1, 0.9), seg=18)     # calcanhar cheio: a garra do Escamado não fura
         bola('bf_ponta_' + lado, 5.6 * pk, (0, -12.6, -4.0), 'bota', to, esc=(0.98, 1, 0.84))
         for sx in (-1, 1):                     # a emenda pespontada por cima do pé
             fio('bf_c%s%d' % (lado, sx), [(3.4 * sx, 0, 1.8), (3.6 * sx, -7, 1.0), (2.0 * sx, -13.8, 0.4)], 0.55, 'bota_escura', to)
