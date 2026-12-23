@@ -9,6 +9,9 @@ https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site 
   novo costuma abrir no `main` e não vê nada disso. Antes de tudo: `git fetch origin claude/relaxed-newton-1t0ak7` e continue a partir dele
   (`git merge --ff-only FETCH_HEAD` no branch do chat novo, ou `git checkout` nele).
 - **A base** está em `claude/vigilant-galileo-7irana` (save v18), com o Verde já juntado ali, só naquele branch. Pronta e testada; espera o sim para juntar e publicar.
+- **O mais completo agora é `claude/adoring-brahmagupta-qbwsl8`**: junta os dois branches acima (Verde, construções nítidas e a base, save v18) e deixa o
+  jogo mais leve, sem mudar visual nem regra. Quem for continuar parte dele. As 31 construções em `NITIDAS` vieram ligadas do `relaxed-newton`;
+  **perguntar ao Caio se confirma**. Falta ele olhar o F3 (fps e pior travada) no PC dele: aqui não há placa de vídeo.
 - **No ar: v60** (save v15). **Fora do ar: v61** (save v16) **e v62, o Verde** (save v17). O `main` só recebe coisa nova com o sim do Caio.
 - Para publicar tudo como está: `git push origin HEAD:main` (o carimbo é 61, que nunca foi ao ar). O `tools/publica_mvp.sh` sobe o carimbo mais um.
 

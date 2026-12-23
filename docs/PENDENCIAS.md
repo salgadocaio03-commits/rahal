@@ -11,6 +11,8 @@ Complementa `docs/PASSAGEM.md`. Levantado a pedido do Caio, dos documentos, do B
 3. **Mar de Dunas e norte do Sal Branco** (Farol Tombado, Mina Funda).
 
 ## Esperando resposta
+- **Desempenho:** pronto em `claude/adoring-brahmagupta-qbwsl8`. Falta o Caio dizer o que o F3 mostra no PC dele e confirmar as 31 construções nítidas que vieram ligadas.
+- **Sombra do protagonista:** hoje ela fica parada numa pose só enquanto ele anda (já era assim). Arrumar muda o visual e pesa um pouco: só com o sim.
 - **Construções no dobro da resolução:** a outra conta desenha (branch `claude/blissful-archimedes-54l6r4`). O jogo já aceita e carrega só as de perto (`nitido.js`); cada nome entra em `NITIDAS` depois do sim do Caio. Amostra em `design/2026-12-23-amostra-casa.png`.
   São 117 peças, umas 64 grandes.
 

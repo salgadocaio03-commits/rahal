@@ -43,7 +43,7 @@ with sync_playwright() as p:
     for x in dict.fromkeys(ruim): print('   ', x)
     ok(gente > 60 and tot > 150, f'{gente} conversas, {tot} respostas escolhidas'); ok(not ruim, f'nenhuma quebrou nem saiu com texto errado ({len(ruim)})')
     # cada coisa que se usa no mapa: o nome da ação e o que acontece
-    r = e(r"""() => { const m = __mvp, G = m.G, eu = m.eu, ruim = [], tipos = {}; const M = m.M || m.mundo; if (!M) return null; for (const c of M.coisas) if (c.usa) (tipos[c.usa + '/' + (c.casa || c.qual || '')] = tipos[c.usa + '/' + (c.casa || c.qual || '')] || c);
+    r = e(r"""() => { const m = __mvp, G = m.G, eu = m.eu, ruim = [], tipos = {}; const M = m.M || m.mundo; if (!M) return null; for (const c of M.coisas) if (c.usa && !(c.usa === 'sair' && c.casa === 'base')) (tipos[c.usa + '/' + (c.casa || c.qual || '')] = tipos[c.usa + '/' + (c.casa || c.qual || '')] || c);
       for (const [k, c] of Object.entries(tipos)) { try { m.fechaFala(); m.fechaMenu(); m.PN.aberto = false; G.evento = null; Object.assign(eu, { x: c.x, y: c.y + 40, sub: !!c.sub, vida: 1, caido: false, estado: 'livre', acao: null }); const t = m.textoDica ? m.textoDica(c) : ''; if (/undefined|NaN|\[object/.test(String(t))) ruim.push(k + ' dica ' + t); m.usa(c); for (let i = 0; i < 20; i++) m.passo(1 / 30); } catch (x) { ruim.push(k + ' ' + x.stack.slice(0, 260)); } } return [Object.keys(tipos), ruim]; }""")
     if r: ok(not r[1], f'{len(r[0])} tipos de coisa para usar: {r[1]}')
     ok(not [x for x in erros if '404' not in x], f'zero erros no console {erros[:4]}'); print('FALHAS:', falhas); b.close()

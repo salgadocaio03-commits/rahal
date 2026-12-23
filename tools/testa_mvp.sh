@@ -15,3 +15,5 @@ for x in lugares mato folha serra cidade save; do echo "verde_$x teste_verde.py 
 for x in lugares gente ruinas; do echo "mundo_$x teste_mundo.py 8000 $x"; done
 for x in estradas gente canions bandos encarar esconde viagem abrigo riquezas feras save; do echo "mapa_$x teste_mapa.py 8000 $x"; done
 for x in arquivos rua luta heroi memoria; do echo "gente_$x teste_gente.py 8000 $x"; done; fi; } | xargs -d '\n' -P3 -I{} bash -c 'um "{}"'
+# o jogo continua leve? No fim e com menos coisa junto, porque mede tempo
+if [ $# = 0 ]; then printf '%s\n' "leve_1 teste_desempenho.py 8000 prova cidade,casas,luta,noite,base,dia" "leve_2 teste_desempenho.py 8000 prova parado,deserto,mapa,chuva,tempestade,paineis,salvar,tuneis" | xargs -d '\n' -P2 -I{} bash -c 'um "{}"'; fi
