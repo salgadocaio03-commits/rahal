@@ -52,7 +52,7 @@ with sync_playwright() as p:
     r = e("""() => { const d = m.cidadao('dimas'); poe(d.x + 90, d.y + 10); m.eu.vida = 1; m.G.fala = null; const x = d.x; m.comecaGolpe(m.eu, 'leve'); anda(.7); const dx = d.x - x; d.x = x; return dx; }""")
     ok(r < -10, f'golpe no ar: quem está perto recua ({r:.0f})')
     # 7 a véspera
-    r = e("""() => { const P = LUG.poco; poe(P.x + 1500, P.y + 500); m.G.min = 13 * 60; m.G.tormenta = { dia: m.G.dia, em: 13 * 60 + 20, dur: 40 }; m.G.disse = { vespera: 1 }; textos.length = 0; m.G.aves = []; anda(6); return { a: m.G.amarelo, v: m.G.vesp, aves: (m.G.aves || []).length, abriga: m.IMS.abriga() }; }""")
+    r = e("""() => { const P = LUG.poco; poe(P.x + 1500, P.y + 500); m.G.min = 13 * 60; m.G.tormenta = { dia: m.G.dia, em: 13 * 60 + 12, dur: 40 }; m.G.disse = { vespera: 1 }; textos.length = 0; m.G.aves = []; anda(6); return { a: m.G.amarelo, v: m.G.vesp, aves: (m.G.aves || []).length, abriga: m.IMS.abriga() }; }""")
     e("() => { const C = LUG.cidade; poe(C.x, C.y + 260); anda(1); }"); foto('vespera')
     ok(r['a'] > 0.1 and r['aves'] > 0 and r['abriga'], f'véspera da tempestade: luz amarela, aves fugindo, gente correndo {r}')
     e("() => { m.G.tormenta = null; m.G.torm = 0; m.G.vesp = 0; m.G.amarelo = 0; }")
