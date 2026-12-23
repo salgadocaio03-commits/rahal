@@ -6,8 +6,9 @@
 // O jogo passa o que este arquivo precisa por C (contexto).
 import { ROTAS, pontoDaRota } from './mundo.js?v=62';
 import { ITENS, guarda, novoItem, tem, conta, tira } from './itens.js?v=62';
+import { segundos } from './relogio.js?v=62';
 
-const VEL = 58, VE = 2300, DIA = 1440;   // passo da caravana; a que distância ela vira gente; minutos num dia
+const VEL = 58, VE = 2300, DIA = 1440;   // passo da caravana por segundo; a que distância ela vira gente; minutos num dia
 // o que cada rota entrega em cada parada: [loja, itens]
 const ENTREGA = {
   oeste: { posto: [['zuleica', ['pao', 'trapos', 'flecha', 'cantil', 'jaqueta']]], ferrugem: [['ferrugem', ['picareta', 'flecha', 'colete', 'botas']]], pontofinal: [['bento', ['espada', 'lanca', 'flecha']], ['lauro', ['picareta', 'lampiao', 'trapos']]] },
@@ -121,8 +122,8 @@ export function criaEstradas(C) {
     C.trilhaAte({ x: x + 60, y: y + 30 }, { x: x + Math.cos(a) * 1500, y: y + Math.sin(a) * 1100 }, C.agoraDia());
     return d;
   }
-  // um pedaço de viagem. t = a hora do mundo; min = quantos minutos; perto = você está vendo
-  function avanca(c, t, min, perto) {
+  // um pedaço de viagem. t = a hora do mundo; s = quantos segundos de verdade; perto = você está vendo
+  function avanca(c, t, s, perto) {
     const e = est(c), h = horaDe(t);
     if (e.est === 'perdida') {
       if (t >= e.volta && !c.visivel) { const P = c.rota.paradas, ini = e.dir > 0 ? P[0] : P[P.length - 1]; Object.assign(e, { s: ini.s, est: 'parada', ate: t + 60, g: 2, f: 3, culpa: false, calmo: 0 }); }
@@ -138,11 +139,11 @@ export function criaEstradas(C) {
     if (e.est === 'acampa') { if (deDia(h)) { e.est = 'anda'; e.acampa = null; } return; }
     if (!deDia(h)) { const p = pontoDaRota(c.rota, e.s); Object.assign(e, { est: 'acampa', acampa: { x: Math.round(p.x - p.uy * 170), y: Math.round(p.y + p.ux * 150) } }); return; }
     const alvo = proxima(c); if (!alvo) { e.est = 'parada'; e.ate = t + 60; return; }
-    const passo = Math.min(VEL * min, Math.abs(alvo.s - e.s));
+    const passo = Math.min(VEL * s, Math.abs(alvo.s - e.s));
     e.s += e.dir * passo;
     if (Math.abs(alvo.s - e.s) < 1.5) return chega(c, alvo, t);
     // bandidos na estrada: só de dia, longe das paradas
-    if (t > e.calmo && h > 6.5 && h < 18.5 && c.rota.paradas.every(p => Math.abs(p.s - e.s) > 1500) && R() < min * (e.com ? 0.0028 : perto ? 0.0009 : 0.0005)) {
+    if (t > e.calmo && h > 6.5 && h < 18.5 && c.rota.paradas.every(p => Math.abs(p.s - e.s) > 1500) && R() < s * (e.com ? 0.0028 : perto ? 0.0009 : 0.0005)) {
       e.calmo = t + 300;
       if (perto) { if (ladroes.every(b => b.oculto || b.caido)) ataca(c); }
       else if (R() < 0.35 + e.g * 0.13) { if (R() < 0.5 && e.g > 0) e.g--; else if (e.f > 1) e.f--; }
@@ -261,7 +262,7 @@ export function criaEstradas(C) {
     if (o.grupo === 'estrada' && (por === eu || por && (por.amigo || por.contratado))) { const c = CARA[o.assalta]; if (c) est(c).ajudou = 1; }
   }
   // as patrulhas: a da Ferrugem vai e volta na estrada do posto; a das Correntes, na estrada do leste, caçando Escamados
-  const vaivem = (t, a, b, v) => { const L = b - a, k = (t * v) % (2 * L); return a + (k < L ? k : 2 * L - k); };
+  const vaivem = (m, a, b, v) => { const t = segundos(m), L = b - a, k = (t * v) % (2 * L); return a + (k < L ? k : 2 * L - k); };
   function passoPatrulhas(t) {
     const F = C.patrulhaF, sF = vaivem(t, 200, 3400, 34);
     F.forEach((gd, i) => {
@@ -297,7 +298,7 @@ export function criaEstradas(C) {
       if (e.est === 'assalto' || e.est === 'atacada') { e.est = 'anda'; }
       if (e.com) { e.com = null; deixou(); }
       if (c.visivel) some(c);
-      for (let m = 0; m < min; m += 5) avanca(c, fim - min + m, Math.min(5, min - m), false);
+      for (let m = 0; m < min; m += 5) { const t = fim - min + m; avanca(c, t, segundos(Math.min(fim, t + 5)) - segundos(t), false); }
     }
     for (const b of ladroes) sai(b);
   }

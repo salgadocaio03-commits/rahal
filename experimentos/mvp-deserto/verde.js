@@ -3,6 +3,7 @@
 // Nada disto é tarefa: sem aviso, marca no mapa nem lista. De onde vem a água daqui, cada um conta de um jeito.
 import { LUGARES_NOVOS as N, LAGO, SERRARIA, TROCA } from './terras.js?v=62';
 import { naRegiao, REG } from './regioes.js?v=62';
+import { soma } from './relogio.js?v=62';
 
 const T = N.trepadeira, CID = N.engolida, S = SERRARIA;
 const serrador = (nome, arma, x, y, vida = 1.25) => ({ arma, x, y, nome, grupo: 'serra', papel: 'serrador', vida, roupa: { tronco: 'colete', pernas: 'calcaAzul', pes: 'botas' } });
@@ -288,7 +289,8 @@ export function criaVerde(C) {
 
   // ---------- dia e passo ----------
   function dia() {
-    Z().chuva = R() < 0.5 ? { dia: G.dia, em: Math.round(entre(6 * 60, 20 * 60)), dur: Math.round(entre(120, 260)) } : null;
+    const em = Math.round(entre(6 * 60, 20 * 60));
+    Z().chuva = R() < 0.5 ? { dia: G.dia, em, dur: Math.round(soma(em, entre(120, 260)) - em) } : null;
     if (Math.hypot(S.x - eu.x, S.y - eu.y) > 2400) for (const b of nos) if (perdidos()) sai(b); else if (b.caido || b.oculto) ergue(b); else { b.vida = 1; b.irritado = false; }
     lacos.forEach(({ c, f }, i) => {   // a serra arma de novo; sem a serra, ninguém arma
       if (dist(c, eu) < 2200) return; if (Z().solto[i]) { Object.assign(f, { oculto: true, presa: false }); if (!perdidos() && G.dia - Z().solto[i] >= 4 && R() < 0.5) { delete Z().solto[i]; Object.assign(f, f.casa0, { casa: { ...f.casa0 }, presa: true, oculto: false, caido: false, morto: false, vida: 1, ia: 'anda' }); } }

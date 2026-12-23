@@ -3,6 +3,7 @@
 // Nada disto é tarefa: sem aviso, marca no mapa nem lista. O Senhor da Ferrugem não aparece, e nada aqui explica por quê.
 import { LUGARES_NOVOS as N, COMBOIO } from './terras.js?v=62';
 import { naRegiao } from './regioes.js?v=62';
+import { segundos } from './relogio.js?v=62';
 
 const F = N.forte, FJ = N.forja, VQ = N.queimada, FV = N.ferrovelho;
 const PATIO = { x0: F.x - 1690, x1: F.x + 1690, y0: F.y - 2090, y1: F.y };
@@ -82,7 +83,7 @@ export function criaCinzas(C) {
   function comeca(d) {
     const n = nova(); G.cinz = d ? { ...n, ...JSON.parse(JSON.stringify(d)) } : n;
     if (!Z().com || typeof Z().com !== 'object') Z().com = n.com;
-    alarme = null; fogos.length = 0; tMin = C.agoraMin(); tosse = 8;
+    alarme = null; fogos.length = 0; tMin = segundos(C.agoraMin()); tosse = 8;
     for (const b of [...escolta, ...duros]) sai(b);
     for (const b of patio) if (!d || !b.caido) ergue(b, b.casa0.x, b.casa0.y);
     carrega.oculto = true; cao.oculto = true;
@@ -165,10 +166,10 @@ export function criaCinzas(C) {
     C.largaChao('ferro', 6 + (R() * 3 | 0), null, carrega.x + 14, carrega.y + 12); C.largaChao('aco', 1 + (R() * 2 | 0), null, carrega.x - 24, carrega.y + 18); som.em(carrega.x).cata();
   }
   function passoComboio(dt) {
-    const c = est(), t = C.agoraMin(); let dm = Math.max(0, t - tMin); tMin = t;   // dm: minutos desde a última conta (dormir pula horas)
+    const c = est(), t = segundos(C.agoraMin()); let dm = Math.max(0, t - tMin); tMin = t;   // dm: segundos de verdade desde a última conta (dormir pula horas)
     if (c.dia !== G.dia && C.hora() >= SAI / 60 && c.est !== 'assalto') {
       if (c.est === 'anda') Z().falta = 0;
-      Object.assign(c, { dia: G.dia, s: Math.max(0, (G.min - SAI) * PASSO), est: 'anda' }); dm = 0; escondeComboio(); carrega.foge = 0;
+      Object.assign(c, { dia: G.dia, s: Math.max(0, (segundos(G.min) - segundos(SAI)) * PASSO), est: 'anda' }); dm = 0; escondeComboio(); carrega.foge = 0;
       if (cao.morto) Object.assign(cao, { morto: false, caido: false, vida: 1, estado: 'livre', st: {} });
     }
     if (c.est === 'anda') { c.s += dm * PASSO; if (c.s >= FIM) { c.est = 'chegou'; Z().falta = 0; } }

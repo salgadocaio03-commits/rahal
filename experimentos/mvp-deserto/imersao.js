@@ -2,6 +2,7 @@
 // as pessoas entram pela porta, reparam em você e se escondem da tempestade, o vento balança as folhas e o corpo dá sinais.
 import { regiaoEm } from './regioes.js?v=62';
 import { naLaje } from './terras.js?v=62';
+import { segundos } from './relogio.js?v=62';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -143,7 +144,7 @@ export function criaImersao(C) {
 
   // ---------- 7. a véspera da tempestade ----------
   let correuT = 0;
-  function vespera() { const T = G.tormenta; return T && T.dia === G.dia && G.min < T.em ? clamp(1 - (T.em - G.min) / 25, 0, 1) : 0; }
+  function vespera() { const T = G.tormenta; return T && T.dia === G.dia && G.min < T.em ? clamp(1 - (segundos(T.em) - segundos(G.min)) / 25, 0, 1) : 0; }
   function passoVespera(dt) {
     G.vesp = vespera(); const alvo = Math.max(G.vesp, (G.torm || 0) * 0.6);
     G.amarelo = (G.amarelo || 0) + (alvo - (G.amarelo || 0)) * Math.min(1, dt * 0.5);
