@@ -92,7 +92,7 @@ with sync_playwright() as p:
         e("() => { hora(12); __mvp.G.verde.conf = 0; zera(); da('sal', 3); pasta(P.x, P.y + 70); }"); usa('trocaV', 200); l = passa_fala(); ok(any('sal' in o for o in op()), f'a pedra: {op()}'); escolhe('Deixar: '); ok(tem('sal') == 2 and conf() > .05, 'deixar sal aproxima')
         usa('trocaV', 200); l = passa_fala(); ok(l and 'ainda está aqui' in l[0], 'no mesmo dia, continua lá'); e("() => { limpa(); __mvp.G.dia++; }"); usa('trocaV', 200); ok(e("['mantoF', 'seivaF', 'remedio', 'erva', 'peixeAssado'].some(i => tem(i))"), 'no outro dia, algo no lugar')
         e('zera()')
-        for _ in range(6): e("() => { da('sal', 1); pasta(P.x, P.y + 70); }"); usa('trocaV', 200); passa_fala(); escolhe('Deixar: bloco'); e("() => { limpa(); __mvp.G.dia++; }"); usa('trocaV', 200); e('limpa()')
+        for _ in range(6): e("() => { const l = __mvp.eu.corpo.grade.l; for (let i = l.length; i--;) if (l[i].it.id !== 'mantoF') l.splice(i, 1); da('sal', 1); pasta(P.x, P.y + 70); }"); usa('trocaV', 200); passa_fala(); escolhe('Deixar: bloco'); e("() => { limpa(); __mvp.G.dia++; }"); usa('trocaV', 200); e('limpa()')
         ok(tem('mantoF') + e("__mvp.G.noChao.filter(c => c.id === 'mantoF').length") == 1, 'um dia, um manto de folhas (na mochila ou no chão, se ela encheu)'); ok(e('C.amigo()'), f'e a confiança chega ({conf():.2f})')
         e("() => { C.mostra(); pasta(A.x - 200, A.y + 170); roda(.5); }"); ok(e('!C.escada.oculto'), 'a escada desceu'); foto('escada')
         e("() => { __mvp.eu.corpo.eq.tronco = I.novoItem('mantoF'); __mvp.vesteEu && __mvp.vesteEu(); }"); foto('manto')

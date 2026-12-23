@@ -148,6 +148,11 @@ with sync_playwright() as p:
         r = e("""async () => { const j = (await (await fetch('arte/nitido/cenario.json')).json()).pecas, q = (await (await fetch('arte/cenario.json')).json()).pecas; return ['lamparina_farol','lamparina_acesa','parede_rosa','farol_dentro','escada_mina','escada_sobe','escora','vagonete_sal'].filter(n => !j[n] || !q[n]); }"""); ok(r == [], f'as oito peças têm as duas versões {r}')
         e("() => { hora(12); dentro('farolD'); roda(1); __mvp.desenha(); }"); pg.wait_for_timeout(1500); e("() => { roda(.2); __mvp.desenha(); }")
         ok(e("(() => { const c = __mvp.M.coisas.find(c => c.nome === 'farol_dentro'); return !!__mvp.NIT.da(c.img); })()"), 'por dentro, o farol aparece nítido')
+        # a escada: o chão do outro lado já vem pintado
+        for n, (casa_, x, y, q) in enumerate([('mina1', 45250, 72010, 'desceM'), ('mina2', 47250, 72270, 'desceM'), ('mina3', 44170, 74360, 'sobeM'), ('mina2', 47170, 71260, 'sobeM')]):
+            e("([c, x, y]) => { __mvp.M.chao.urgentes(); dentro(c, x, y); }", [casa_, x, y])
+            for _ in range(12): e("() => { roda(.05); __mvp.desenha(); }"); pg.wait_for_timeout(80)
+            u = e('__mvp.M.chao.urgentes()'); usa(q, 220); e("() => { __mvp.desenha(); }"); u = e('__mvp.M.chao.urgentes()') - u; ok(u <= 1, f'{casa_}, {q}: o chão do outro lado já está pintado ({u} às pressas)')
         for n in ('mina1', 'mina2', 'mina3'):
             e("n => { zera(); luz(); dentro(n); luz(); }", n); t = e("() => { __mvp.desenha(); const t = performance.now(); for (let i = 0; i < 30; i++) { __mvp.passo(1 / 60); __mvp.desenha(); } return (performance.now() - t) / 30; }"); ok(t < 45, f'{n}: {t:.1f} ms por quadro')
 

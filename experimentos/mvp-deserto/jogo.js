@@ -5750,7 +5750,7 @@ function minimapa(s) {
 // o chão que pode aparecer logo: em volta de você e, perto de uma porta, o outro lado dela
 function chaoQueVem() {
   const l = [[cam.x + VW / 2 + eu.vx * 1.5, cam.y + VH / 2 + eu.vy * 1.5, 2]], r = VW > 1000 ? 2 : 1;
-  if (eu.sub) { const C = casaEm(eu.x, eu.y); if (C) { if (C.porta) l.push([C.porta.x, C.porta.y, r]); } else if (Math.hypot(eu.x - TUNEL.chega.x, eu.y - TUNEL.chega.y) < 1200) l.push([TUNEL.boca.x, TUNEL.boca.y, r]); return l; }
+  if (eu.sub) { const C = casaEm(eu.x, eu.y); if (C) { if (C.porta && !(C.mina > 1)) l.push([C.porta.x, C.porta.y, r]); if (C.mina) for (const o of NOR.outroLado()) l.push([...o, r]); } else if (Math.hypot(eu.x - TUNEL.chega.x, eu.y - TUNEL.chega.y) < 1200) l.push([TUNEL.boca.x, TUNEL.boca.y, r]); return l; }
   let m = null, md = 900;
   for (const C of CASAS) if (C.porta) { const d = Math.hypot(C.porta.x - eu.x, C.porta.y - eu.y); if (d < md) { md = d; m = C.entra ? [...C.entra, r] : [C.sala[0] + C.sala[2] / 2, C.sala[1] + C.sala[3] - 30, r]; } }
   if (Math.hypot(TUNEL.boca.x - eu.x, TUNEL.boca.y - eu.y) < md) m = [TUNEL.chega.x, TUNEL.chega.y, r];

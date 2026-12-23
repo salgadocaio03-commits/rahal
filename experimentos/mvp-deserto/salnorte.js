@@ -103,6 +103,9 @@ export function criaSalNorte(C) {
     C.cava(ENTULHO, 9, () => { Z().tampa = 0; arruma(); som.cascalho(2); aviso('A última pedra rola. A escada está inteira.', 3); });
   }
 
+  // onde dão as escadas perto de você, para o chão de lá já estar pintado
+  const outroLado = () => coisas.filter(c => (c.usa === 'desceM' || c.usa === 'sobeM' && c.de > 1 || c.usa === 'frestaM') && dist(c, eu) < 900).map(c => { if (c.usa === 'desceM') return CASA('mina' + (c.de + 1)).entra; if (c.usa === 'frestaM') return [FRESTA.x, FRESTA.y]; const q = coisas.find(o => o.usa === 'desceM' && o.de === c.de - 1); return [q.x, q.y + 44]; });
+
   // ---------- cavar, e cavar demais ----------
   // chamado a cada pedaço que sai. Insistir na mesma parede solta a pedra; dar um tempo (ou mudar de parede) acalma
   function cavou(c) {
@@ -225,5 +228,5 @@ export function criaSalNorte(C) {
     if (dentro) { const x = VW / 2 + dx, y = VH / 2 + dy - 30, a = G.t * 0.9; for (const s of [0, Math.PI]) { const gr = g.createRadialGradient(x, y, 0, x, y, 900); gr.addColorStop(0, 'rgba(255,226,150,.34)'); gr.addColorStop(1, 'rgba(255,214,130,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a + s - 0.13) * 900, y + Math.sin(a + s - 0.13) * 560); g.lineTo(x + Math.cos(a + s + 0.13) * 900, y + Math.sin(a + s + 0.13) * 560); g.fill(); } return; }
     const k = Math.min(VW / 2 / Math.abs(dx || 1), VH / 2 / Math.abs(dy || 1)), px = VW / 2 + dx * k, py = VH / 2 + dy * k, r = 260 * (1.15 - d / 15000), gr = g.createRadialGradient(px, py, 0, px, py, r); gr.addColorStop(0, `rgba(255,226,150,${0.75 * gira * (1 - d / 12800)})`); gr.addColorStop(1, 'rgba(255,214,130,0)'); g.fillStyle = gr; g.fillRect(px - r, py - r, r * 2, r * 2);
   }
-  return { comeca, dia, passo, fala, usa, rotulo, boato, luzes, escuro, breu, cor, raio, acende, cavou, barulho, foco, desenhaCeu, olhando: () => !!vista, acesa, andar, noFarol, oleo: () => Z().oleo, dentro: () => andar() > 0 || noFarol(), chega, bando: () => bando, abalo, firmino, perdidos, nada, VEIO, LAMP, ENTULHO, queda: () => cai };
+  return { outroLado, comeca, dia, passo, fala, usa, rotulo, boato, luzes, escuro, breu, cor, raio, acende, cavou, barulho, foco, desenhaCeu, olhando: () => !!vista, acesa, andar, noFarol, oleo: () => Z().oleo, dentro: () => andar() > 0 || noFarol(), chega, bando: () => bando, abalo, firmino, perdidos, nada, VEIO, LAMP, ENTULHO, queda: () => cai };
 }
