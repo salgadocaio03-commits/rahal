@@ -522,6 +522,7 @@ def boca_mina():
 def maquina_parada():
     """A máquina de antes da Secagem: chapas rebitadas, relógios quebrados, engrenagem dentada e o guindaste com a corrente."""
     D.maquina_parada(RAIZ[0]); rnd = random.Random(149)
+    RAIZ[0].location.x -= 11   # a argola do guindaste saía cortada na beirada (na antiga também)
     with grupo((-26, 34, 46), (0, r(7), r(-16))):
         for x in (-78, -22, 26, 74):   # emendas com rebite duplo
             for k in range(20):
