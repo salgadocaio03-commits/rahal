@@ -75,6 +75,7 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
   boneco, barras de fome, sede, sono, carga e defesa, o corpo por partes e a fama.
 - **Sombras do sol:** cada pessoa e cada coisa deita no chão a sombra da própria silhueta, para o lado contrário do
   sol: comprida de manhã e no fim da tarde, curta ao meio-dia, nenhuma à noite (interruptor nas Opções).
+- **Norte do Sal Branco:** o Farol Tombado por dentro (a vista que risca o mapa, a lamparina que chama gente) e a Mina Funda (três andares, luz que gasta, o que nada debaixo do sal, o teto que cai). Código em `salnorte.js` e `fundo.js`, teste em `teste_salnorte.py`.
 - **Dia e noite:** um dia dura 31 minutos de verdade (`relogio.js`): o dia claro, das 7h às 18h, passa em 18; o resto fica a 1 segundo por minuto. Cor do céu por hora, noite escura com a luz dos lampiões, da fogueira e do
   seu lampião de mão. Sol e lua num arco no canto mostram a hora sem número. Ar tremendo de calor perto do meio-dia.
 - **Andar com peso:** o ritmo das pernas segue a distância andada (a passada foi medida no Blender, para cada direção),

@@ -67,3 +67,14 @@ Dunas primeiro (a ordem que o Caio deu), testadas e publicadas com o sim dele; d
 - `naLaje` (`terras.js`): em cima da pedra o pé soa pedra, não marca, e o bicho não pega. É o mesmo contorno do desenho.
 - O lombo entra na fila de desenho com as pessoas (`DUN.lombo`); a versão nítida é pedida desde que ele começa a rondar (`DUN.solta`).
 - Testes: `teste_dunas.py desenho` e `teste_dunas.py encosta`. Só publicar com o sim do Caio.
+
+## Norte do sal: o que está pronto (23/12/2026, v65, `salnorte.js`, `fundo.js`, `teste_salnorte.py`)
+Os quatro itens da Entrega 2 funcionam, com os oito desenhos da outra conta ligados. O que foi decidido sem perguntar, sempre pelo mais simples:
+- **Desenhos:** cinco peças estavam anotadas como "espera o sim do Caio" (farol por dentro, as duas escadas, a escora e o vagonete). Entraram porque ele disse que os desenhos estavam prontos. Tirar é apagar o nome em `NITIDAS`: volta a versão pequena.
+- **O preso** se chama Firmino e nunca sobe. Divide uma pedra de sal rosa com quem divide comida, uma vez por dia.
+- **A luz:** uma lata de óleo dura uns quatro minutos, só dentro da mina. Fora dela o lampião continua sem gastar. No primeiro andar há um lampião e duas latas, para quem desceu sem nada.
+- **O desabamento:** no terceiro pedaço seguido a parede estala; no quarto o teto cede. Mudar de parede ou esperar acalma. A escada fechada abre com a picareta ou em três dias.
+- **A lamparina:** uma lata por noite. Perto dela, em cerca de uma hora do mundo pode chegar alguém: um pouco mais de metade das vezes, gente perdida; senão, bandidos. Quem acende e vai embora pode achar um agrado na volta.
+- **A vista** mostra no mapa um pedaço grande do Sal Branco; de noite ou com tempestade, bem menos.
+- **Fora, de propósito:** o que tocou o sino pela quarta vez.
+- **Sem desenho próprio:** a rachadura por onde se sai é pintada na parede por dentro; lá fora ela fica entre dois montes de sal.

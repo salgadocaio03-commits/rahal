@@ -62,7 +62,7 @@ export function criaSalNorte(C) {
   function dia() {
     const z = Z(); z.v = z.v.map((v, i) => (z.caiu[i] && G.dia - z.caiu[i] < 4 ? 0 : G.dia % (PAREDES[i][1] === 'sal' ? 2 : 4) === 0 ? Math.min(cheia(i), v + 1) : v)); z.caiu = z.caiu.map(d => (d && G.dia - d >= 4 ? 0 : d));
     if (z.tampa && G.dia - z.tampa >= 3) { z.tampa = 0; z.limpou = 1; }   // quem mora lá não gosta de porta fechada
-    if (z.luz && z.luz === G.dia - 1 && z.veio !== z.luz) { z.veio = z.luz; if (R() < 0.55) z.pres = 1; else z.latasF = G.dia; }   // acendeu e foi embora: alguém passou por lá mesmo assim
+    if (z.luz && z.luz === G.dia - 1 && z.veio !== z.luz && !noFarol()) { z.veio = z.luz; if (R() < 0.55) z.pres = 1; else z.latasF = G.dia; }   // acendeu e foi embora: alguém passou por lá mesmo assim
     abalo.fill(0); arruma();
   }
 

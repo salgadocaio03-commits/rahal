@@ -5,7 +5,7 @@ Complementa `docs/PASSAGEM.md`. Levantado a pedido do Caio, dos documentos, do B
 ## Em construção (ordem pedida pelo Caio em 23/12/2026)
 1. **O Verde (v62):** publicado em 23/12/2026. As 16 peças desenhadas já estão no jogo no branch `claude/relaxed-newton-1t0ak7` (com as luzes da Trepadeira saindo das portas e cabaças); falta o sim para publicar.
 2. **A base:** publicada em 23/12/2026. Falta acertar os preços jogando.
-3. **Mar de Dunas e norte do Sal Branco:** plano aprovado em `design/2026-12-23-dunas-e-sal-norte.md`. **Dunas prontas no código** (branch `claude/relaxed-newton-1t0ak7`, save v19), com os desenhos todos ligados; falta o sim do Caio para publicar. O norte do sal vem depois (save v20).
+3. **Mar de Dunas e norte do Sal Branco:** plano aprovado em `design/2026-12-23-dunas-e-sal-norte.md`. **Dunas prontas no código** (branch `claude/relaxed-newton-1t0ak7`, save v19), com os desenhos todos ligados; falta o sim do Caio para publicar. O norte do sal vem depois (save v20). **Norte do sal também pronto no código** (v65, save v20, `salnorte.js`, `fundo.js`, `teste_salnorte.py`), em commits por cima da versão a780ca2, com os oito desenhos ligados; falta o Caio conferir e dar o sim.
 
 ## Esperando resposta
 - **Desempenho:** publicado em 23/12/2026. Falta o Caio dizer o que o F3 mostra no PC dele.

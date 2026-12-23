@@ -74,6 +74,7 @@ with sync_playwright() as p:
         print('     ', e("D.bando() ? D.bando().l.map(b => [Math.round(b.x - L.farol.x), Math.round(b.y - L.farol.y), b.ia, b.oculto, b.caido]) : null"))
         ok(e('eu.vida') == 1, 'lá dentro ninguém te acerta'); usa('sair', 2000); foto('bandidos'); ok(e("() => { let n = 0; for (let i = 0; i < 60; i++) { roda(.1); eu.vida = Math.max(eu.vida, .5); if (D.bando() && D.bando().l.some(b => b.ia === 'luta')) n++; } return n > 5; }"), 'quem sai dá de cara com eles'); e("() => { for (const b of D.bando() ? D.bando().l : []) b.oculto = b.caido = true; roda(.2); }"); ok(not e('D.bando()'), 'e a noite acaba')
         # acendeu e foi embora
+        ok(e("() => { hora(6.1); Z().pres = 0; dentro('farolD'); for (let i = 0; i < 20; i++) { Z().luz = G.dia; Z().veio = 0; G.dia++; D.dia(); } return Z().pres === 0; }"), 'quem dorme lá dentro não recebe bilhete de ausente'); e("() => pasta(L.farol.x - 222, L.farol.y + 130)")
         r = e("""() => { let p = 0, s = 0; for (let i = 0; i < 60; i++) { Z().luz = G.dia; Z().veio = 0; Z().pres = 0; G.dia++; D.dia(); Z().pres ? p++ : s++; } return [p, s]; }"""); ok(r[0] > 15 and r[1] > 10, f'quem acende e vai embora: {r[0]} agrados e {r[1]} noites sem ninguém')
         e("() => { hora(12); Z().pres = 1; dentro('farolD', PE[0] - 300, PE[1] + 60); roda(2); }"); ok(e("G.noChao.some(c => c.id === 'cunha' && Math.hypot(c.x - PE[0] + 330, c.y - PE[1] - 90) < 60)"), 'e o agrado está lá: ' + aviso())
 
