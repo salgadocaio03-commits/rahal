@@ -1,6 +1,6 @@
 # Mar de Dunas (v63) e norte do Sal Branco (v64)
 
-**PROPOSTA: espera o sim do Caio.** Mapa em `2026-12-23-dunas-e-sal-norte.png`. Nada aqui é tarefa: sem aviso, sem lista, sem trancar nada.
+**Plano APROVADO pelo Caio em 23/12/2026, mas NÃO construir ainda.** Esperar ele avisar que a versão otimizada foi publicada; antes de construir, trazer essa versão (`main`) para o branch de trabalho. Nada vai ao ar sem o sim dele. Mapa em `2026-12-23-dunas-e-sal-norte.png`. Nada aqui é tarefa: sem aviso, sem lista, sem trancar nada.
 O Caio recusou encher os vazios do mapa: as Dunas continuam vazias.
 
 ## Entrega 1: Mar de Dunas. O lugar onde o chão muda

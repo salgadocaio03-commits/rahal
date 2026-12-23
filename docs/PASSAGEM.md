@@ -13,7 +13,7 @@ https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site 
 O Caio disse em 23/12/2026: "Depois que terminar o que esta sendo feito, pode fazer o verde e depois o mar de dubas e o sal branco".
 1. **v61:** publicada.
 2. **O Verde (v62):** ligado e testado, no branch `claude/relaxed-newton-1t0ak7` (que tem tudo do anterior). Publicado; espera os desenhos de 16 peças do cenário: `docs/design/2026-12-23-verde.md`.
-3. **Mar de Dunas e norte do Sal Branco** (Farol Tombado, Mina Funda): autorizados, depois do Verde. Ideias já contadas a ele: as Dunas
+3. **Mar de Dunas e norte do Sal Branco** (Farol Tombado, Mina Funda): plano em `docs/design/2026-12-23-dunas-e-sal-norte.md`. **Plano APROVADO pelo Caio em 23/12/2026, mas NÃO construir ainda.** Esperar ele avisar que a versão otimizada foi publicada; antes de construir, trazer essa versão (`main`) para o branch de trabalho. Nada vai ao ar sem o sim dele. Ideias já contadas a ele: as Dunas
    vazias de propósito, o vento que cobre e descobre coisas, um povo que nunca para no mesmo lugar, algo enorme que vive embaixo;
    no sal, a mina por dentro, escura e funda, e subir no farol para ver longe.
 4. **A Torre**, com o mapa maior de novo (ele acha o ideal). Mostrar antes a proposta com a imagem do mapa. Ideia: crescer para leste,
