@@ -3,9 +3,10 @@
 // o mapa é grande e quase vazio: a região do começo fica no canto noroeste, e o resto é deserto de verdade
 // O mapa foi desenhado menor e depois esticado: cada lugar (com tudo o que tem em volta) fica igual por dentro, mas a
 // distância entre os lugares dobra. As posições escritas aqui são da planta antiga; estica() leva para o mapa de verdade.
-import { REGIOES } from './regioes.js?v=61';
-import { pintaLados } from './muros.js?v=61';
-import { LUGARES_NOVOS, ESTRADAS_NOVAS, COMBOIO, LAGO, montaTerras, tingePecas, emprestaPecas, pertoDaEstrada } from './terras.js?v=61';
+import { REGIOES } from './regioes.js?v=62';
+import { CH, hash, criaPintor } from './chao.js?v=62';
+import { pintaLados } from './muros.js?v=62';
+import { LUGARES_NOVOS, ESTRADAS_NOVAS, COMBOIO, LAGO, montaTerras, tingePecas, emprestaPecas, pertoDaEstrada } from './terras.js?v=62';
 export const K = 2;
 // v56: o mapa ficou seis vezes maior. O de antes (VW0 × VH0) é o canto noroeste, no mesmo lugar; o resto é terra nova
 export const VW0 = 20000 * K, VH0 = 14000 * K;
@@ -86,7 +87,6 @@ const BRANCO2 = { x: 46500, y: 10200, rx: 9000, ry: 8000 };   // v56: o sal cont
 const noOval = (P, x, y, k) => ((x - P.x) / (P.rx * k)) ** 2 + ((y - P.y) / (P.ry * k)) ** 2 < 1;
 const noBranco0 = (x, y, k = 1) => noOval(BRANCO, x, y, k);   // só a parte da v53 (as peças de lá são sorteadas com ela)
 export const noBranco = (x, y, k = 1) => noOval(BRANCO, x, y, k) || noOval(BRANCO2, x, y, k);
-const fundoBranco = (x, y) => Math.max(...[BRANCO, BRANCO2].map(P => 1 - Math.hypot((x - P.x) / P.rx, (y - P.y) / P.ry)));
 export const FENDA = { x0: 34900, x1: 37560, alto: 236 };   // alto: a altura da parede de rocha do lado norte
 // o pé da parede norte e a beira sul do chão da fenda, em cada x (a ponta leste vai fechando)
 export const fendaN = x => 8390 + Math.round(26 * Math.sin(x * 0.0052) + 13 * Math.sin(x * 0.017) + Math.max(0, x - 37200) * 0.22);
@@ -133,6 +133,8 @@ export const CASAS = [
   { id: 'farmacia', nome: 'a farmácia', sala: [35700, 77080, 820, 440], porta: { x: LUGARES_NOVOS.engolida.x - 560, y: LUGARES_NOVOS.engolida.y - 154 }, mata: true },
   { id: 'hotel', nome: 'o Grande Hotel', sala: [37500, 77120, 900, 400], porta: { x: LUGARES_NOVOS.engolida.x - 20, y: LUGARES_NOVOS.engolida.y - 234 }, mata: true },
   { id: 'bomba', nome: 'a casa da bomba', sala: [35900, 72450, 780, 480], porta: { x: LUGARES_NOVOS.engolida.x + 490, y: LUGARES_NOVOS.engolida.y - 134 }, rocha: true },
+  { id: 'postoD', nome: 'o posto abandonado', sala: [31000, 72240, 800, 400], porta: { x: LUGARES_NOVOS.abandonado.x + 7, y: LUGARES_NOVOS.abandonado.y + 60 } },   // v64: o único abrigo certo do Mar de Dunas
+  { id: 'base', nome: 'Sua casa', sala: [38700, 74880, 780, 460], porta: null },   // v63: a casa que você levantou (a porta fica onde ela estiver: base.js)
   { id: 'copa', nome: 'a copa da árvore', sala: [35950, 70850, 840, 440], porta: { x: LUGARES_NOVOS.trepadeira.x - 215, y: LUGARES_NOVOS.trepadeira.y + 100 }, mata: true },
 ];
 const SALAS_E_CASAS = [...SALAS, ...CASAS.map(c => c.sala)];
@@ -597,12 +599,13 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   for (const C of CASAS) {
     const [x, y, w, h] = C.sala, mx = x + w / 2, bar_ = C.id === 'bar';
     coisas.push({ tipo: 'ponto', x: mx, y: y + h + 20, usa: 'sair', casa: C.id, alcance: 120 });
-    if (C.id === 'casa') {   // v47: a sua casa por dentro
+    if (C.id === 'casa' || C.id === 'base') {   // v47: a sua casa por dentro (v63: e a que você constrói)
+      const B = C.id === 'base';
       poe('tapete', mx, y + 300, { chao: true });
-      poe('cama', x + 150, y + 140, { caixas: [[-135, -112, 270, 116]], usa: 'cama', alcance: 170 });
-      poe('bau_casa', x + 350, y + 70, { caixas: [[-55, -40, 110, 44]], usa: 'bauCasa', alcance: 120 });
+      poe('cama', x + 150, y + 140, { caixas: [[-135, -112, 270, 116]], usa: B ? 'camaB' : 'cama', alcance: 170 });
+      poe('bau_casa', x + 350, y + 70, { caixas: [[-55, -40, 110, 44]], usa: B ? 'bauB' : 'bauCasa', alcance: 120 });
       poe('prateleira', x + 500, y + 16, { caixas: [[-76, -20, 152, 24]] });
-      poe('bancada', x + w - 130, y + 120, { caixas: [[-110, -50, 220, 54]], usa: 'bancadaCasa', alcance: 150 });
+      if (!B) poe('bancada', x + w - 130, y + 120, { caixas: [[-110, -50, 220, 54]], usa: 'bancadaCasa', alcance: 150 });
       poe('mesa_casa', x + w - 110, y + h - 80, { caixas: [[-65, -40, 130, 44]] });
       poe('barril', x + 40, y + h - 40); poe('caixote', x + 90, y + h - 20);
       luzDeParede(coisas, x + 34, y); luzDeParede(coisas, x + w - 34, y);
@@ -646,6 +649,11 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
       }
       luzDeParede(coisas, x + 34, y); luzDeParede(coisas, x + w - 34, y); if (C.id === 'copa') luzDeParede(coisas, mx, y);
       continue;
+    }
+    if (C.id === 'postoD') {   // v64: o posto que a areia tenta engolir. Alguém deixa um lampião aceso
+      poe('balcao', mx + 40, y + 160, { caixas: [[-210, -40, 420, 44]], usa: 'livroD', alcance: 150 }); poe('prateleira', x + 90, y + 16, { caixas: [[-76, -20, 152, 24]], usa: 'latasD', alcance: 120 });
+      poe('cama', x + w - 145, y + 330, { caixas: [[-135, -112, 270, 116]], usa: 'camaD', alcance: 170 }); poe('barril', x + 44, y + h - 40); poe('caixote', x + 100, y + h - 24);
+      luzDeParede(coisas, x + w - 40, y); continue;
     }
     if (C.rocha) { dentroDaRocha(C, poe, coisas); continue; }
     poe(bar_ ? 'balcao_bar' : 'balcao', bar_ ? x + 330 : mx, y + 170, { caixas: [[bar_ ? -320 : -210, -40, bar_ ? 640 : 420, 44]] });
@@ -735,13 +743,12 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   tingePecas(cen, IMG);
   const terras = montaTerras({ cen, IMG, MONTES, veios, MINERIO, W0: VW0, H0: VH0, noBranco });
   const chao = criaChao(coisas.filter(c => c.nome === 'sal'), AREIA, SAL);
-  const mapa = chao.mapa, mapaSub = chao.mapaSub;
   // v61: a jaula que sobra para você nos túneis, a que já havia na Raspagem, e o baú dos guardas perto de cada uma
   const W61 = LUGAR.raspagem, bauDe = (x, y, onde) => poe('bau_casa', x, y, { caixas: [[-55, -40, 110, 44]], usa: 'bauPreso', alcance: 125, onde });
   const jaulasEu = { tuneis: poe('jaula', 34420, 71010, { caixas: [[-54, -40, 108, 46]] }), raspagem: coisas.find(c => c.nome === 'jaula' && c.x === W61.x + 520 && c.y === W61.y - 160) };
   poe('lampiao', 34560, 71000, { luz: true });   // a luz dos guardas, em cima da jaula
   const bausEu = { tuneis: bauDe(34190, 70985, 'tuneis'), raspagem: bauDe(W61.x + 700, W61.y - 150, 'raspagem') };
-  return { jaulasEu, bausEu, coisas, MONTES, terras, lampioes: coisas.filter(c => c.nome === 'lampiao').concat(terras.lampioes), fogueira, caixaF, chao, mapa, mapaSub, veios, jaula, bar, barracas, mesas, fogueiraCidade, fogoVila, fogoTunel, boca, jaulasT, cofre, minhaCasa, placaCasa, donos, estabulo, pocoGuilda, fogoGuilda, naves, montesNaves, ...branco };
+  return { jaulasEu, bausEu, coisas, MONTES, terras, lampioes: coisas.filter(c => c.nome === 'lampiao').concat(terras.lampioes), fogueira, caixaF, chao, get mapa() { return chao.mapa; }, get mapaSub() { return chao.mapaSub; }, veios, jaula, bar, barracas, mesas, fogueiraCidade, fogoVila, fogoTunel, boca, jaulasT, cofre, minhaCasa, placaCasa, donos, estabulo, pocoGuilda, fogoGuilda, naves, montesNaves, ...branco };
 }
 
 // v55: o mundo que muda. As peças de cada dono ficam no lugar desde o começo, escondidas; donos.js mostra só as de quem manda.
@@ -799,8 +806,6 @@ function montaEstradas(coisas, poe) {
 }
 
 // ---------- o chão em pedaços: cada pedaço de 512×512 é pintado pixel a pixel só quando a câmera chega perto ----------
-const CH = 512;
-const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 // ---------- v42: o chão dos lugares novos, pintado por cima da areia ----------
 function pintaOasis(g, x0, y0, O = OASIS) {
   g.save(); g.translate(-x0, -y0);
@@ -892,6 +897,10 @@ function pintaCasas(g) {   // parede de reboco com viga, rodapé, chão de tábu
     g.fillStyle = '#e8c890'; g.fillRect(px - 50, y + h + 54, 100, 22);                          // a porta aberta: luz de fora
     g.fillStyle = '#f8e4b4'; g.fillRect(px - 42, y + h + 58, 84, 14);
     g.fillStyle = '#7a4a2e'; g.fillRect(px - 60, y + h + 20, 120, 34); g.fillStyle = '#9a5e3a'; g.fillRect(px - 56, y + h + 24, 112, 26);   // o capacho
+    if (C.id === 'postoD') {   // a areia que entrou por baixo da porta e pelas frestas, em montes de canto
+      for (const [mx, my, mw, mh] of [[px, y + h + 50, 250, 78], [x - 30, y + 150, 130, 74], [x + w + 30, y + 90, 150, 60], [x + 250, y + 6, 120, 24]]) for (let q = -mh; q <= mh; q += 4) { const L = Math.round(mw * Math.sqrt(1 - (q / mh) ** 2) * (0.94 + 0.1 * hash(q, mx))), a = Math.max(X, mx - L), b = Math.min(X + W, mx + L), yy = my + q; if (yy < Y + 120 || yy > y + h + 56 || b <= a) continue; g.fillStyle = q < -mh * 0.3 ? '#deaa66' : q < mh * 0.4 ? '#d29a58' : '#c08448'; g.fillRect(a, yy, b - a, 4); }
+      g.fillStyle = '#f4cd90'; for (let i = 0; i < 70; i++) g.fillRect(Math.round(X + 10 + hash(i, 5) * (W - 20)), Math.round(y + 40 + hash(5, i) * (h + 8)), 3, 1);
+    }
     if (C.id === 'casa') {   // o buraco do telhado: um quadrado de sol no chão, com poeira
       g.fillStyle = 'rgba(255,226,160,.16)'; g.fillRect(x + 250, y + 150, 150, 100); g.fillStyle = 'rgba(255,236,190,.14)'; g.fillRect(x + 268, y + 164, 114, 72);
     }
@@ -948,15 +957,10 @@ function criaChao(sais, AREIA, SAL) {
   const G = 64, gw = Math.ceil(VW0 / G) + 2, gh = Math.ceil(VH0 / G) + 2;   // a grade dá a volta: serve para o mapa todo
   const grade = () => { const a = new Float32Array(gw * gh); for (let i = 0; i < a.length; i++) a[i] = sorte(); return a; };
   const g1 = grade(), g2 = grade();
-  const ruido = (a, x, y, esc) => {
-    const fx = x / esc, fy = y / esc, ix = Math.floor(fx), iy = Math.floor(fy), tx = fx - ix, ty = fy - iy;
-    const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
-    const i0 = (iy % (gh - 1)) * gw + (ix % (gw - 1));
-    const v00 = a[i0], v10 = a[i0 + 1], v01 = a[i0 + gw], v11 = a[i0 + gw + 1];
-    return (v00 + (v10 - v00) * sx) + ((v01 + (v11 - v01) * sx) - (v00 + (v10 - v00) * sx)) * sy;
-  };
   const mist = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
   const T = [mist(AREIA[1], AREIA[2], 0.35), mist(AREIA[1], AREIA[2], 0.72), mist(AREIA[1], AREIA[2], 0.86), AREIA[2], mist(AREIA[2], AREIA[3], 0.4), mist(AREIA[2], AREIA[3], 0.7)];
+  // as contas da areia ficam em chao.js; o ajudante recebe os mesmos números e pinta igual
+  const DADOS = { gw, gh, g1, g2, T, SAL, SALINAS, B1: BRANCO, B2: BRANCO2, REGIOES, MW, MH }, P = criaPintor(DADOS), { linha, ruido } = P;
   const SEG = [];   // trechos das trilhas, com a caixa de cada um (para achar só os que passam perto de um pedaço)
   for (const Tr of [...TRILHAS, ...ESTRADAS_NOVAS.map(e => e.pts), COMBOIO]) for (let i = 0; i < Tr.length - 1; i++) { const [ax, ay] = Tr[i], [bx, by] = Tr[i + 1]; SEG.push({ ax, ay, bx, by, x0: Math.min(ax, bx) - 140, x1: Math.max(ax, bx) + 140, y0: Math.min(ay, by) - 140, y1: Math.max(ay, by) + 140 }); }
   const ESEG = [];   // v54: os trechos com marca de roda
@@ -977,49 +981,9 @@ function criaChao(sais, AREIA, SAL) {
     }
   }
   const COR_RODA = [`rgb(${mist(AREIA[1], AREIA[2], 0.12).join(',')})`, `rgb(${mist(AREIA[2], AREIA[3], 0.5).join(',')})`];
-  // o tom da duna num ponto (sem os detalhes): serve para o pedaço e para o mapa de papel
-  const duna = (x, y) => ruido(g1, x, y * 1.7, 340) * 0.75 + ruido(g2, x, y * 1.5, 110) * 0.25;
-  const salina = (x, y) => { let k = -1; for (const S of SALINAS) { const sx = (x - S.x) / S.rx, sy = (y - S.y) / S.ry, ds = Math.sqrt(sx * sx + sy * sy); if (ds < 1.15) k = Math.max(k, 1 - ds + (ruido(g2, x, y, 40) - 0.5) * 0.7); } return k; };
-  // v53: placas de sal de seis lados, como as de verdade: cada uma com borda alta (clara em cima, com sombra embaixo)
-  const BR = [[214, 208, 198], [232, 227, 218], [240, 236, 228], [250, 248, 242], [186, 180, 174], [150, 140, 128], [206, 194, 174]];
-  const PX = 92, PY = 58, ponto = (i, j) => [(i + 0.5 + (j & 1) * 0.5 + (hash(i, j * 3 + 1) - 0.5) * 0.62) * PX, (j + 0.5 + (hash(i * 5 + 2, j) - 0.5) * 0.62) * PY];
-  function placas(bv, x0, y) {
-    const cj = Math.floor(y / PY), pts = [];
-    for (let j = cj - 1; j <= cj + 1; j++) for (let i = Math.floor(x0 / PX) - 2; i <= Math.floor((x0 + CH) / PX) + 1; i++) { const [a, b] = ponto(i, j); pts.push(a, (b - y) * 1.55, (hash(i + 9, j + 4) * 3 | 0)); }
-    for (let k = 0; k < bv.length; k++) {
-      const x = x0 + k * 2; let d1 = 1e9, d2 = 1e9, q = 0, qy = 0, q2y = 0;
-      for (let n = 0; n < pts.length; n += 3) {
-        const dx = pts[n] - x; if (dx > 130 || dx < -130) continue;
-        const dd = dx * dx + pts[n + 1] * pts[n + 1];
-        if (dd < d1) { d2 = d1; q2y = qy; d1 = dd; q = pts[n + 2]; qy = pts[n + 1]; } else if (dd < d2) { d2 = dd; q2y = pts[n + 1]; }
-      }
-      const b = Math.sqrt(d2) - Math.sqrt(d1);
-      bv[k] = b < 3 ? 3 : b < 6.5 ? (q2y < qy ? 0 : 2) : b < 9 && q2y < qy ? 4 * (hash(x, y) < 0.35) || q % 2 + 1 : hash(x, y) < 0.03 ? 0 : q ? 1 : 2;
-    }
-  }
-  // v56: o desenho do chão de cada região, em cima dos tons da duna
-  function tomDaRegiao(id, x, y, tom, du, r, trilha, placa) {
-    if (trilha) return r < 0.06 ? 0 : 1;
-    if (id === 'canions') {   // camadas de rocha deitadas, com degraus
-      const c = (y + ruido(g1, x, y, 260) * 190) % 96;
-      return c < 3 ? 0 : c < 7 ? 1 : c > 90 ? 5 : r < 0.02 ? 1 : c < 44 ? tom : Math.min(5, tom + 1);
-    }
-    if (id === 'cinzas') return du > 0.66 && r < 0.09 ? 1 : r > 0.997 ? 0 : r < 0.05 ? Math.min(5, tom + 1) : tom;   // cinza fofa, com carvão nas partes altas
-    if (id === 'baia') return placa === 3 ? 1 : placa === 0 ? 2 : r > 0.9985 ? 0 : placa === 2 ? 4 : tom === 4 ? 4 : 3;   // lama seca rachada
-    if (id === 'verde') {   // capim: tufos curtos, mais fechados nas baixadas
-      const h = hash(x >> 1, (y + (x >> 1) * 5) >> 3), f = ruido(g2, x, y, 90);
-      return h < 0.16 ? (f < 0.45 ? 1 : 2) : h > 0.9 ? 5 : f < 0.3 ? 2 : tom;
-    }
-    if (id === 'dunas') {   // ondas grandes, com a crista clara e a sombra atrás dela
-      const o = (y * 0.0042 + ruido(g1, x, y, 520) * 2.2 + x * 0.0006) % 1;
-      return o < 0.02 ? 5 : o < 0.09 ? 1 : o < 0.2 ? 2 : o > 0.9 ? 5 : tom;
-    }
-    return r > 0.9988 ? 5 : r < 0.1 ? Math.max(0, tom - 1) : (y + ruido(g1, x, y, 90) * 60) % 34 < 2 ? 5 : tom;   // a tempestade: areia riscada de vento, com caco de vidro
-  }
   // um trabalho de pintura: começa com as contas do pedaço; as linhas de pixel são pintadas aos poucos
   function comeca(ci, cj) {
-    const x0 = ci * CH, y0 = cj * CH, c = document.createElement('canvas'); c.width = CH; c.height = CH;
-    const g = c.getContext('2d'), im = g.createImageData(CH, CH);
+    const x0 = ci * CH, y0 = cj * CH;
     const segs = SEG.filter(q => q.x1 > x0 && q.x0 < x0 + CH && q.y1 > y0 && q.y0 < y0 + CH);
     const TG = 8, tw = CH / TG + 2, dt = new Float32Array(tw * tw);
     for (let j = 0; j < tw; j++) for (let i = 0; i < tw; i++) {   // distância até a trilha, numa grade grossa
@@ -1034,54 +998,13 @@ function criaChao(sais, AREIA, SAL) {
     const fer = FERRO.some((p, i) => i && x0 < Math.max(p[0], FERRO[i - 1][0]) + 60 && x0 + CH > Math.min(p[0], FERRO[i - 1][0]) - 60 && y0 < Math.max(p[1], FERRO[i - 1][1]) + 60 && y0 + CH > Math.min(p[1], FERRO[i - 1][1]) - 60);
     // v53: a planície branca. bv guarda o desenho das placas de sal (de dois em dois pixels, uma linha sim, outra não)
     const perto = P => noOval(P, Math.max(x0, Math.min(x0 + CH, P.x)), Math.max(y0, Math.min(y0 + CH, P.y)), 1.1);
-    const reg = y0 < MH ? REGIOES.filter(perto) : [], baia = reg.some(r => r.id === 'baia');
+    const reg = y0 < MH ? REGIOES.map((r, i) => i).filter(i => perto(REGIOES[i])) : [], baia = reg.some(i => REGIOES[i].id === 'baia');
     const bra = perto(BRANCO) || perto(BRANCO2), fen = x0 < FENDA.x1 + 200 && x0 + CH > FENDA.x0 - 500 && y0 < 8960 && y0 + CH > 8040;
-    return { ci, cj, x0, y0, c, g, im, d: im.data, segs: tun ? [] : segs, TG, tw, dt, temSal, tun, oas, lag, fer, bra, reg, bv: bra || baia ? new Uint8Array(CH / 2) : null, fen, py: 0 };
-  }
-  function linha(J) {
-    const { x0, y0, d, segs, TG, tw, dt, temSal, bra, bv, reg } = J, py = J.py++, y = y0 + py;
-    if (bv && !(py & 1)) placas(bv, x0, y);
-    for (let px = 0; px < CH; px++) {
-      const x = x0 + px, du = duna(x, y);
-      let tom = du < 0.33 ? 2 : du < 0.6 ? 3 : 4, corTrilha = false;
-      const onda = Math.sin(x * 0.035 + y * 0.1 + du * 18);   // marcas finas de vento
-      if (onda > 0.985) tom = Math.max(1, tom - 1);
-      else if (onda > 0.955 && onda < 0.97) tom = Math.min(5, tom + 1);
-      const r = hash(x, y);
-      if (r < 0.012) tom = Math.min(5, tom + 1); else if (r < 0.02) tom = Math.max(1, tom - 1);
-      if (segs.length) {
-        const fx = px / TG, fy = py / TG, ix = fx | 0, iy = fy | 0, kx = fx - ix, ky = fy - iy, k = iy * tw + ix;
-        const tr = (dt[k] * (1 - kx) + dt[k + 1] * kx) * (1 - ky) + (dt[k + tw] * (1 - kx) + dt[k + tw + 1] * kx) * ky;
-        if (tr < 40 + ruido(g2, x, y, 30) * 18) { tom = r < 0.06 ? 1 : 2; corTrilha = true; }   // trilha batida
-      }
-      if (r > 0.9994) tom = 0;                                         // pedrinha escura
-      let cor = T[tom];
-      if (temSal) {   // salina: crosta branca rachada em placas, que se desfaz em areia nas bordas
-        const k = salina(x, y);
-        if (k > 0.12) {
-          const n = ruido(g1, x * 3, y * 3, 60);
-          const racha = Math.abs(Math.sin(x * 0.043 + n * 7)) < 0.035 || Math.abs(Math.sin(y * 0.071 + x * 0.018 + n * 6)) < 0.04;
-          cor = racha ? SAL[1] : k > 0.35 ? (r < 0.5 ? SAL[3] : SAL[2]) : mist(T[tom], SAL[2], 0.55);
-        }
-      }
-      for (const Q of reg) {   // v56: cada região tem o seu chão, com a beira se desfazendo na areia
-        const ex = (x - Q.x) / Q.rx, ey = (y - Q.y) / Q.ry, k = 1 - Math.sqrt(ex * ex + ey * ey) + (du - 0.5) * 0.12 + (ruido(g2, x, y, 700) - 0.5) * 0.1;
-        if (k <= 0 || (k < 0.05 && r > k * 20)) continue;
-        cor = Q.t[tomDaRegiao(Q.id, x, y, tom, du, r, corTrilha, bv && bv[px >> 1])];
-      }
-      if (bra) {   // v53: o sal cobre tudo, menos a trilha, que fica só encardida
-        const k = fundoBranco(x, y) + (du - 0.5) * 0.16 + (ruido(g2, x, y, 40) - 0.5) * 0.05;
-        if (k > 0.05) { const pisado = tom <= 2 && segs.length && corTrilha; cor = pisado ? BR[6] : r > 0.9994 ? BR[5] : BR[bv[px >> 1]]; }
-        else if (k > 0) cor = r < k * 16 ? BR[1] : mist(T[tom], SAL[2], 0.45);
-        else if (k > -0.05 && r < (k + 0.05) * 3) cor = SAL[2];
-      }
-      const i = (py * CH + px) * 4;
-      d[i] = cor[0]; d[i + 1] = cor[1]; d[i + 2] = cor[2]; d[i + 3] = 255;
-    }
+    return { ci, cj, x0, y0, d: null, segs: tun ? [] : segs, trilha: !tun && segs.length > 0, TG, tw, dt, temSal, tun, oas, lag, fer, bra, reg, bv: bra || baia ? new Uint8Array(CH / 2) : null, fen, py: 0 };
   }
   function termina(J) {
-    const { g, x0, y0, segs } = J;
-    g.putImageData(J.im, 0, 0);
+    const { x0, y0, segs } = J, c = document.createElement('canvas'); c.width = CH; c.height = CH; const g = c.getContext('2d');
+    g.putImageData(new ImageData(J.d, CH, CH), 0, 0);
     g.fillStyle = `rgb(${mist(AREIA[1], AREIA[2], 0.45).join(',')})`;   // pegadas velhas nas trilhas
     for (const q of segs) {
       const n = Math.hypot(q.bx - q.ax, q.by - q.ay) / 26;
@@ -1102,12 +1025,13 @@ function criaChao(sais, AREIA, SAL) {
     if (J.tun) pintaTunel(g, x0, y0);
     if (J.fen) pintaFenda(g, x0, y0);
     if (x0 < PRACA.x1 && x0 + CH > PRACA.x0 && y0 < PRACA.y1 + 20 && y0 + CH > PRACA.y0) pintaPraca(g, x0, y0);
-    J.im = J.d = null;
-    return J.c;
+    J.d = null;
+    return c;
   }
   let job = null;
   const cache = new Map(), NX = Math.ceil(MW / CH), NY = Math.ceil(TUNEL.box[3] / CH);   // conta os túneis, que ficam abaixo do mapa
-  function guarda(k, c) { cache.set(k, c); if (cache.size > 56) cache.delete(cache.keys().next().value); }
+  let vivos = new Set();   // os que estão em volta agora: não saem para dar lugar a outro
+  function guarda(k, c) { cache.set(k, c); if (cache.size > 56) for (const v of cache.keys()) if (!vivos.has(v) && v !== k) { cache.delete(v); break; } }
   function pedaco(ci, cj) {   // precisa agora: pinta de uma vez (raro, porque o chão é preparado antes)
     const k = cj * NX + ci;
     let c = cache.get(k);
@@ -1115,7 +1039,7 @@ function criaChao(sais, AREIA, SAL) {
     const J = job && job.ci === ci && job.cj === cj ? job : comeca(ci, cj);
     pedaco.urgentes = (pedaco.urgentes || 0) + 1;
     if (J === job) job = null;
-    while (J.py < CH) linha(J);
+    J.d = J.d || new Uint8ClampedArray(CH * CH * 4); while (J.py < CH) linha(J);
     c = termina(J); guarda(k, c);
     return c;
   }
@@ -1123,17 +1047,11 @@ function criaChao(sais, AREIA, SAL) {
   const PW = 2000, PH = 1360, SB = TUNEL.box, SE = 0.1;   // o mapa tem resolução para o zoom de perto
   const mapa = document.createElement('canvas'); mapa.width = PW; mapa.height = PH;
   const mapaSub = document.createElement('canvas'); mapaSub.width = (SB[2] - SB[0]) * SE; mapaSub.height = (SB[3] - SB[1]) * SE;
-  {
-    const mg = mapa.getContext('2d'), im = mg.createImageData(PW, PH), d = im.data, kx = MW / PW, ky = MH / PH;
-    for (let j = 0; j < PH; j++) for (let i = 0; i < PW; i++) {
-      const x = (i + 0.5) * kx, y = (j + 0.5) * ky, du = duna(x, y);
-      let cor = T[du < 0.33 ? 2 : du < 0.6 ? 3 : 4];
-      if (salina(x, y) > 0.2) cor = SAL[2];
-      for (const Q of REGIOES) { const ex = (x - Q.x) / Q.rx, ey = (y - Q.y) / Q.ry; if (ex * ex + ey * ey < 1.3 && 1 - Math.sqrt(ex * ex + ey * ey) + (du - 0.5) * 0.12 + (ruido(g2, x, y, 700) - 0.5) * 0.1 > 0) cor = Q.t[du < 0.33 ? 2 : du < 0.6 ? 3 : 4]; }
-      { const k = fundoBranco(x, y) + (du - 0.5) * 0.16; if (k > 0.03) cor = BR[k < 0.07 ? 0 : hash(i, j) < 0.2 ? 0 : 1]; }
-      const p = (j * PW + i) * 4; d[p] = cor[0]; d[p + 1] = cor[1]; d[p + 2] = cor[2]; d[p + 3] = 255;
-    }
-    mg.putImageData(im, 0, 0);
+  let papelFeito = false;
+  function fazPapel(d) {
+    if (papelFeito) return; papelFeito = true;
+    const mg = mapa.getContext('2d'), kx = MW / PW, ky = MH / PH;
+    mg.putImageData(new ImageData(d || P.papel(PW, PH), PW, PH), 0, 0);
     mg.strokeStyle = `rgb(${T[1].join(',')})`; mg.lineWidth = 3;
     for (const q of SEG) { mg.beginPath(); mg.moveTo(q.ax / kx, q.ay / ky); mg.lineTo(q.bx / kx, q.by / ky); mg.stroke(); }
     mg.strokeStyle = '#6e5a4a'; mg.lineWidth = 6; mg.beginPath(); mg.moveTo(FENDA.x0 / kx, 8560 / ky); mg.lineTo(FENDA.x1 / kx, 8560 / ky); mg.stroke();   // v53: a fenda
@@ -1148,8 +1066,33 @@ function criaChao(sais, AREIA, SAL) {
     sg.fillStyle = '#a08a6a'; for (const r of SALAS) { const [x, y, w, h] = chaoSala(r); sg.fillRect((x - SB[0]) * SE, (y - SB[1]) * SE, Math.max(2, w * SE), Math.max(2, h * SE)); }
     for (const g of [mg, sg]) { g.globalCompositeOperation = 'multiply'; g.fillStyle = '#e8d8b0'; g.fillRect(0, 0, PW, PH); g.globalCompositeOperation = 'source-over'; }
   }
+  // ---------- o ajudante: outra linha de trabalho do navegador, que pinta o que vem pela frente sem o jogo esperar ----------
+  let aj = null; const pedidos = new Map(), chegou = [];
+  try {
+    aj = new Worker(new URL('./chao_ajudante.js?v=62', import.meta.url), { type: 'module' });
+    aj.onmessage = ({ data: m }) => { if (m.papel) fazPapel(m.papel); else { const J = pedidos.get(m.k); J.d = m.d; chegou.push(J); } };
+    aj.onerror = () => { aj = null; pedidos.clear(); fazPapel(); };   // sem ajudante, o jogo pinta sozinho, aos poucos
+    aj.postMessage({ dados: DADOS }); aj.postMessage({ papel: [PW, PH] });
+  } catch (e) { aj = null; fazPapel(); }
   return {
-    mapa, mapaSub,
+    get mapa() { fazPapel(); return mapa; },   // se alguém precisar antes de o ajudante terminar, faz na hora
+    get mapaSub() { fazPapel(); return mapaSub; },
+    // um pouco por quadro: guarda um pedaço que ficou pronto e pede os que faltam. alvos: [x, y, raio], do mais importante para o menos
+    segue(alvos) {
+      if (!aj) return this.prepara(alvos[0][0], alvos[0][1], alvos[0][2]);
+      if (chegou.length) { const J = chegou.shift(), k = J.cj * NX + J.ci; pedidos.delete(k); if (!cache.has(k)) guarda(k, termina(J)); }
+      const agora = new Set();
+      for (const [x, y, raio] of alvos) {
+        const ci0 = Math.floor(x / CH), cj0 = Math.floor(y / CH);
+        for (let r = 0; r <= raio; r++) for (let cj = Math.max(0, cj0 - r); cj <= Math.min(NY - 1, cj0 + r); cj++) for (let ci = Math.max(0, ci0 - r); ci <= Math.min(NX - 1, ci0 + r); ci++) {
+          const k = cj * NX + ci; if (agora.has(k)) continue; agora.add(k);
+          if (cache.has(k) || pedidos.has(k) || pedidos.size >= 3) continue;
+          const J = comeca(ci, cj); pedidos.set(k, J);
+          aj.postMessage({ k, J: { x0: J.x0, y0: J.y0, trilha: J.trilha, TG: J.TG, tw: J.tw, dt: J.dt, temSal: J.temSal, bra: J.bra, reg: J.reg, bv: J.bv, py: 0 } });
+        }
+      }
+      vivos = agora;
+    },
     // desenha um retângulo do mundo no contexto, juntando os pedaços que ele cruza
     desenha(g, sx, sy, w, h, dx, dy) {
       for (let cj = Math.max(0, Math.floor(sy / CH)); cj <= Math.min(NY - 1, Math.floor((sy + h - 1) / CH)); cj++)
@@ -1166,11 +1109,11 @@ function criaChao(sais, AREIA, SAL) {
           const ci0 = Math.floor(x / CH), cj0 = Math.floor(y / CH);
           busca: for (let r = 0; r <= raio; r++) for (let cj = cj0 - r; cj <= cj0 + r; cj++) for (let ci = ci0 - r; ci <= ci0 + r; ci++) {
             if (ci < 0 || cj < 0 || ci >= NX || cj >= NY || cache.has(cj * NX + ci)) continue;
-            job = comeca(ci, cj); break busca;
+            job = comeca(ci, cj); job.d = new Uint8ClampedArray(CH * CH * 4); break busca;
           }
           if (!job) return false;
         }
-        for (let n = 0; n < 16 && job.py < CH; n++) linha(job);
+        for (let n = 0; n < 4 && job.py < CH; n++) linha(job);
         if (job.py >= CH) { guarda(job.cj * NX + job.ci, termina(job)); job = null; }
       }
       return true;
@@ -1407,6 +1350,15 @@ function emVolta(p, coisas) {
   }
   return v.l;
 }
+// quem está perto de quem: a gente do mapa em quadras de 256, refeitas a cada passo do jogo (contaPasso). Ninguém anda uma quadra num passo
+let PASSO = 0, QG = { de: null, n: 0, passo: -1, m: new Map() };
+export const contaPasso = () => { PASSO++; };
+function emQuadras(gente) {
+  if (QG.de === gente && QG.n === gente.length && QG.passo === PASSO) return QG.m;
+  const m = QG.m; for (const l of m.values()) l.length = 0; if (m.size > 900) m.clear();
+  for (let i = 0; i < gente.length; i++) { const o = gente[i], k = Math.floor(o.x / 256) * 4096 + Math.floor(o.y / 256); let l = m.get(k); if (!l) m.set(k, l = []); l.push(o); }
+  QG.de = gente; QG.n = gente.length; QG.passo = PASSO; return m;
+}
 export function empurra(p, coisas, gente, R = 16) {   // a Mãe-dos-Cânions passa por cima do próprio ninho
   for (const c of emVolta(p, coisas)) {
     if (c.chao || c.tipo !== 'peca' || c.nome === 'ninho' && p.fera === 'mae' || c.oculto && c.vai || Math.abs(c.x - p.x) > 320 + (c.vao || 0) || Math.abs(c.y - p.y) > 220 + (c.vao || 0)) continue;
@@ -1423,7 +1375,8 @@ export function empurra(p, coisas, gente, R = 16) {   // a Mãe-dos-Cânions pas
       if (d < 1 && d > 0.0001) { p.x = c.x + dx / d * rx; p.y = c.y + dy / d * ry; }
     }
   }
-  for (const o of gente) {
+  const Q = gente.length && emQuadras(gente), qx = Math.floor(p.x / 256), qy = Math.floor(p.y / 256);
+  for (let i = 0; Q && i < 9; i++) for (const o of Q.get((qx + i % 3 - 1) * 4096 + qy + (i / 3 | 0) - 1) || []) {
     if (o === p || o.caido || o.oculto) continue;
     const dx = p.x - o.x, dy = (p.y - o.y) * 1.8, d = Math.hypot(dx, dy), min = (o.raioP || 15) + (p.raioP || 15);
     if (d < min && d > 0.001) { p.x = o.x + dx / d * min; p.y = o.y + dy / d * min / 1.8; }

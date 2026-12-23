@@ -11,7 +11,7 @@ export const NITIDAS = ['caixa_dagua', 'poco', 'cisterna', 'nave', 'estabulo', '
   'muro_forte', 'barraco1', 'barraco2', 'barraco3', 'portao_forte', 'ruina_porta', 'ruina_escada', 'ruina_mao', 'ruina_sino', 'cais',
   'fonte', 'muro_branco', 'boca_mina', 'maquina_parada', 'farol', 'portao_arca', 'predio_engolido', 'almirante', 'arca_naves'];
 
-const V = '?v=61', PASTA = 'arte/nitido/';
+const V = '?v=62', PASTA = 'arte/nitido/';
 const LONGE = 1400, GUARDA = 20, TETO = 120;   // até onde pedir (além da tela), segundos guardado depois de ficar longe, limite em megas
 const FAIXA = 90000;   // pontos tratados por quadro quando o desenho troca de cor (o jogo não engasga)
 
@@ -67,6 +67,7 @@ export function criaNitido({ cen, IMG, TINGE, pintaRegiao, tela }) {
   }
   // a versão grande desta imagem, se já chegou: { img, sil, ox, oy, w, h } em pontos do mundo. null = desenhe a pequena
   function da(img) {
+    if (img && img.N) return img.N.d <= Math.max(1, tela.dens) ? img.N : null;   // v63: a peça da base já traz a versão nítida
     if (!info || !PRONTAS.size) return null; const k = nomeDe(img), e = k && PRONTAS.get(k);
     return e && e.img && e.d <= Math.max(1, tela.dens) ? e : null;
   }

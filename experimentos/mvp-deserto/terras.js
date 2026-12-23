@@ -1,7 +1,7 @@
 // Rahal, mini teste: as terras novas do mapa maior (v56). Lugares, estradas, paradas com água e o que cada região espalha.
 // Tudo aqui é sorteado por conta própria (rnd), sem mexer no sorteio do mapa antigo: o que já existia fica onde estava.
 // As peças ficam guardadas em quadras de 2500; só as que estão em volta do jogador entram na lista viva do jogo.
-import { REGIOES, naRegiao, regiaoEm } from './regioes.js?v=61';
+import { REGIOES, naRegiao, regiaoEm } from './regioes.js?v=62';
 
 export const LUGARES_NOVOS = {
   forte: { x: 79500, y: 10500, nome: 'Forte da Ferrugem' }, ferrovelho: { x: 69500, y: 13800, nome: 'Ferro-velho' },
@@ -17,6 +17,11 @@ export const LUGARES_NOVOS = {
   perdida: { x: 62500, y: 60500, nome: 'Caravana perdida' }, abandonado: { x: 80500, y: 57000, nome: 'Posto abandonado' }, osso: { x: 91500, y: 63000, nome: 'Osso do Mundo' },
 };
 // v62: a serraria da Dona Serra, na beira norte do Verde, e a pedra de troca, no caminho da estrada para a Trepadeira
+// v64: o Mar de Dunas. A rota que a Guilda nega (estacas com pano azul), as quatro paradas do povo que não para, as lajes de pedra
+// (em cima delas o que vive embaixo não sente ninguém) e, mais abaixo, os lugares onde o vento cobre e descobre coisas
+export const ESTACAS = Array.from({ length: 23 }, (_, i) => [Math.round(63500 + i * 775), Math.round(60300 - 3200 * Math.sin(i / 22 * 1.35))]);
+export const PARADAS_POVO = [[67500, 64500], [75000, 53800], [85500, 61800], [74500, 64800]];
+export const LAJES = [[65800, 57200], [69400, 61200], [70600, 55400], [72600, 58600], [73400, 61900], [76900, 56400], [77800, 60300], [79600, 63400], [82300, 54600], [83600, 59100], [86900, 57300], [88400, 60400], [71200, 66200], [81400, 66000]];
 export const SERRARIA = { x: 11800, y: 42600 }, TROCA = { x: 14150, y: 55250 };
 export const LAGO = { x: 5500, y: 44500, rx: 900, ry: 480 };
 // para que serve cada estrada: patrulha (vigiada), bandos, bichos, calma (mais longa) e sol (sem sombra nenhuma)
@@ -69,9 +74,9 @@ const CX = {
   muro_branco: [[-272, -44, 544, 84]], portao_arca: [[-262, -58, 524, 112]], muro_forte: [[-242, -44, 484, 100]], muro_rombo: [[-242, -44, 484, 100]], fornalha: [[-104, -70, 208, 110]], pilha_trilhos: [[-130, -40, 260, 66]], pilha_ferro: [[-66, -36, 132, 56]], bigorna: [[-40, -24, 80, 40]], beliche: [[-72, -110, 144, 116]], cadeira_ferro: [[-90, -60, 180, 70]], vagoneta: [[-72, -34, 144, 62]], canteiro: [[-84, -30, 168, 50]], portao_forte: [[-222, -48, 444, 96]],
   predio_engolido: [[-134, -78, 268, 154]], predio_farmacia: [[-134, -78, 268, 154]], predio_hotel: [[-134, -78, 268, 154]], predio_bomba: [[-134, -78, 268, 154]],
   arvore_mae: [[-150, -80, 300, 130], [-215, -40, 430, 66]], pilha_toras: [[-160, -46, 320, 70]], mesa_serra: [[-180, -50, 360, 88]], pedra_troca: [[-84, -34, 168, 56]],
-  carroca: [[-84, -34, 172, 66]], costela: [], ninho: [[-150, 30, 300, 74], [-158, -70, 50, 150], [108, -70, 50, 150]],
+  carroca: [[-84, -34, 172, 66]], costela: [], carroca_enterrada: [[-84, -30, 172, 46]], tenda_povo: [[-150, -96, 300, 100]], ninho: [[-150, 30, 300, 74], [-158, -70, 50, 150], [108, -70, 50, 150]],
 };
-const SEM_BARRAR = ['capim_alto', 'moita', 'mato_alto', 'poca', 'laco', 'escada_corda'];
+const SEM_BARRAR = ['estaca_azul', 'laje_duna', 'bau_duna', 'ferro_duna', 'lombo_duna', 'capim_alto', 'moita', 'mato_alto', 'poca', 'laco', 'escada_corda'];
 
 // v60: a casa de barro vira casa da Arca: a cúpula e os panos ficam azuis, as paredes de barro ficam caiadas (o resto não muda)
 const mistura = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), AZUIS = [[22, 38, 62], [56, 100, 140], [120, 176, 190]], CAL = [[92, 84, 88], [214, 206, 190], [252, 248, 238]];
@@ -104,14 +109,29 @@ export const ESPERA = {
   pilha_toras: [[400, 250], [200, 190], 0, [['pilha_trilhos', 0, 0, 1]], 'sepia(.7) saturate(1.3)'], toco: [[170, 120], [85, 92], 28, [['pedra_pequena', 0, 0, 1]], 'sepia(.8) brightness(.8)'],
   mesa_serra: [[460, 320], [230, 250], 0, [['bancada', 0, 20, 1.6]]], mato_alto: [[420, 250], [210, 214], 0, [['capim_alto', -110, -40, 1.3], ['capim_alto', 0, -46, 1.5], ['capim_alto', 110, -40, 1.3], ['capim_alto', -60, -6, 1.4], ['capim_alto', 64, -4, 1.4]]],
   poca: [[420, 210], [210, 120], 0, [['tanque', 0, 40, 0.8]], 'hue-rotate(-75deg) saturate(.8) brightness(.6)'], rede: [[290, 190], [145, 160], 0, [['esteira_sal', 0, 0, 1]]], quadro_chaves: [[230, 150], [115, 118], 0, [['prateleira', 0, 0, 1]]],
+  poco_seco: [[352, 400], [176, 314], 64, [['poco', 0, 0, 1]], semAgua],
+  // v64: as peças do Mar de Dunas (a lista para quem desenha está em docs/design/2026-12-23-dunas-e-sal-norte.md)
+  estaca_azul: [[70, 220], [35, 200], 0, [['bandeirola', 0, 0, 0.9]], 'hue-rotate(190deg) saturate(1.5)'], laje_duna: [[430, 210], [215, 118], 0, [['laje_sal', 0, 12, 1.35]], 'sepia(1) saturate(1.1) hue-rotate(-12deg) brightness(.66)'],
+  carroca_enterrada: [[320, 170], [160, 146], 0, [['carroca', 0, 30, 1]], enterra], bau_duna: [[130, 84], [65, 74], 0, [['bau_casa', 0, 18, 1]], enterra], ferro_duna: [[210, 150], [105, 122], 0, [['veio_ferro', 0, 14, 0.62]], 'saturate(.25) brightness(.7) hue-rotate(180deg)'],
+  tenda_povo: [[416, 352], [208, 300], 0, [['tenda', 0, 0, 1]], 'hue-rotate(185deg) saturate(.75)'], fardo_povo: [[190, 190], [95, 160], 26, [['caixote', 0, 0, 1]], 'hue-rotate(185deg) saturate(.6)'],
+  lombo_duna: [[720, 420], [360, 350], 0, [['pedra_grande', 0, 40, 2.1]], 'sepia(1) saturate(1.5) hue-rotate(-18deg) brightness(.5)'],
   estante_frascos: [[290, 270], [145, 232], 0, [['estante_util', 0, 0, 1.15]]], bomba_roda: [[420, 400], [210, 330], 0, [['maquina_parada', 0, 0, 0.85]]],
 };
+function semAgua(g, W, H) {   // o poço do posto abandonado: onde era água, areia
+  const d = g.getImageData(0, 0, W, H), a = d.data, cx = W / 2; let n = 0;
+  for (let y = H * 0.45 | 0; y < H; y++) for (let x = cx - 90 | 0; x < cx + 90; x++) { const i = (y * W + x) * 4; if (a[i + 3] && a[i + 2] > a[i] + 6 && a[i + 1] > a[i]) { const k = 0.45 + (a[i + 1] + a[i + 2]) / 420; a[i] = Math.min(255, 205 * k); a[i + 1] = Math.min(255, 152 * k); a[i + 2] = Math.min(255, 92 * k); n++; } }
+  if (n) g.putImageData(d, 0, 0);
+}
+function enterra(g, W, H) {   // um monte de areia na frente do pé: tapa o corte da peça emprestada
+  for (let x = 0; x < W; x += 2) { const u = x / W * 2 - 1, t = Math.round((1 - u * u) * H * 0.2 * (0.8 + 0.2 * Math.sin(x * 0.11)) + 2 * Math.sin(x * 0.37)); g.clearRect(x, H - 3, 2, 3); if (t < 5) { g.clearRect(x, H - t - 8, 2, t + 8); continue; } g.fillStyle = '#deaa66'; g.fillRect(x, H - t - 3, 2, t); g.fillStyle = '#f4cd90'; g.fillRect(x, H - t - 3, 2, 3); }
+}
 export const esperando = [];   // as que estão com peça emprestada agora (o teste mostra a lista)
 export function emprestaPecas(cen, IMG) {
   for (const [n, [tam, pe, raio, de, filtro]] of Object.entries(ESPERA)) {
     if (cen.pecas[n]) continue;
-    const c = document.createElement('canvas'); [c.width, c.height] = tam; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; if (filtro) g.filter = filtro;
+    const c = document.createElement('canvas'); [c.width, c.height] = tam; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; if (typeof filtro === 'string') g.filter = filtro;
     for (const [q, dx, dy, k] of de) { const o = cen.pecas[q], im = IMG[q]; if (o && im) g.drawImage(im, Math.round(pe[0] + dx - o.pe[0] * k), Math.round(pe[1] + dy - o.pe[1] * k), Math.round(im.width * k), Math.round(im.height * k)); }
+    if (typeof filtro === 'function') filtro(g, c.width, c.height);
     IMG[n] = c; cen.pecas[n] = { tam, pe, raio }; esperando.push(n);
   }
 }
@@ -292,6 +312,22 @@ export function montaTerras({ cen, IMG, MONTES, veios, MINERIO, W0, H0, noBranco
     for (const [dx, dy] of [[-740, 120], [20, 200], [560, 130], [860, -200]]) p('mato_alto', N.engolida.x + dx, N.engolida.y + dy);
     for (const [x, y] of [[N.trepadeira.x - 620, N.trepadeira.y + 260], [N.trepadeira.x + 640, N.trepadeira.y + 180], [SERRARIA.x - 760, SERRARIA.y + 560], [SERRARIA.x + 800, SERRARIA.y + 420]]) p('mato_alto', x, y);
     solta(verde, [['mato_alto', 9, 300], ['poca', 1.4, 420, poca]], 110); }
+
+  // ---------- v64: o Mar de Dunas. Tudo o que o vento move já está aqui, escondido: dunas.js só mostra e esconde ----------
+  { const D = N.perdida, vai = { vai: true, oculto: true };   // vai: escondida, não barra ninguém
+    for (const c of l) if (c.nome === 'carroca' && Math.hypot(c.x - D.x, c.y - D.y) < 700) Object.assign(c, { usa: 'dunaV', alcance: 150, duna: 'carroca', fixa: true, vai: true });
+    for (const c of l) if (c.nome === 'poco' && Math.hypot(c.x - N.abandonado.x, c.y - N.abandonado.y) < 700) { const q = cen.pecas.poco_seco; Object.assign(c, { usa: 'pocoD', nome: 'poco_seco', img: IMG.poco_seco, ox: q.pe[0], oy: q.pe[1] }); }
+    l.push({ tipo: 'ponto', x: N.abandonado.x + 7, y: N.abandonado.y + 44, usa: 'entrar', casa: 'postoD', alcance: 120 }, { tipo: 'ponto', x: N.osso.x + 40, y: N.osso.y + 40, usa: 'ossoD', alcance: 190 });
+    ESTACAS.forEach(([x, y], i) => p('estaca_azul', x, y, { ...vai, duna: 'estaca', n: i, usa: 'estacaD', alcance: 90 }));
+    for (const [x, y] of LAJES) p('laje_duna', x, y, { chao: true, laje: true });
+    PARADAS_POVO.forEach(([x, y], k) => { for (const [nome, dx, dy, ex] of [['tenda_povo', -330, -70], ['tenda_povo', 40, -190], ['tenda_povo', 390, -50], ['fogueira', 20, 60, { luz: false, fogo: false }], ['fardo_povo', 250, 60, { usa: 'fardoD', alcance: 105 }], ['fardo_povo', -160, 40]]) p(nome, x + dx, y + dy, { ...vai, parada: k, ...ex }); });
+    // os lugares do vento: sorteados uma vez, sempre os mesmos
+    let s = 64; const h = () => ((s = (s * 48271) % 2147483647) / 2147483647), R = REGIOES.find(r => r.id === 'dunas'), ja = [], TIPOS = ['carroca', 'bau', 'ossada', 'ferro', 'bau', 'ossada'], PECA = { carroca: 'carroca_enterrada', bau: 'bau_duna', ossada: 'ossada', ferro: 'ferro_duna' };
+    for (let i = 0; i < 4000 && ja.length < 48; i++) {
+      const a = h() * 6.283, d = Math.sqrt(h()) * 0.9, x = R.x + Math.cos(a) * R.rx * d, y = R.y + Math.sin(a) * R.ry * d;
+      if (!livre(x, y, 80) || ja.some(([a, b]) => Math.hypot(a - x, b - y) < 1500) || [...PARADAS_POVO, ...LAJES, ...ESTACAS].some(([a, b]) => Math.hypot(a - x, b - y) < 520) || l.some(c => Math.abs(c.x - x) < 320 && Math.abs(c.y - y) < 260)) continue;
+      const t = TIPOS[ja.length % TIPOS.length]; ja.push([x, y]); p(PECA[t], x, y, { ...vai, chao: false, duna: t, usa: 'dunaV', alcance: t === 'carroca' ? 150 : 115 });
+    } }
 
   // ---------- as quadras: o jogo só enxerga o que está em volta ----------
   const fim = fechadas.slice();

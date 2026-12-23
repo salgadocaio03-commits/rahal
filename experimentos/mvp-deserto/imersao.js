@@ -1,6 +1,6 @@
 // Rahal, mini jogo: v58, a imersão. O que o mundo faz para você sentir o lugar sem uma caixa de texto: o chão soa diferente,
 // as pessoas entram pela porta, reparam em você e se escondem da tempestade, o vento balança as folhas e o corpo dá sinais.
-import { regiaoEm } from './regioes.js?v=61';
+import { regiaoEm } from './regioes.js?v=62';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 

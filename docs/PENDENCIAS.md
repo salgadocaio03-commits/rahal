@@ -2,20 +2,20 @@
 
 Complementa `docs/PASSAGEM.md`. Levantado a pedido do Caio, dos documentos, do Backlog e da conversa. Ao terminar ou recusar um item, tire daqui.
 
-## Pronto, esperando o sim para publicar
-- **v61, do Kenshi:** diário que lembra, cicatrizes e ferida grave, quem te derruba decide. Recusado: encher os vazios do mapa.
-
 ## Em construção (ordem pedida pelo Caio em 23/12/2026)
-1. **O Verde (v62):** ligado e testado em `claude/relaxed-newton-1t0ak7`, espera o sim para publicar. Faltam os desenhos de 16 peças (lista em `design/2026-12-23-verde.md`); até lá o jogo usa peças parecidas.
-2. **Mar de Dunas e norte do Sal Branco** (Farol Tombado, Mina Funda).
+1. **O Verde (v62):** publicado em 23/12/2026. Faltam os desenhos de 16 peças (lista em `design/2026-12-23-verde.md`); até lá o jogo usa peças parecidas.
+2. **A base:** publicada em 23/12/2026. Falta acertar os preços jogando.
+3. **Mar de Dunas e norte do Sal Branco:** plano aprovado em `design/2026-12-23-dunas-e-sal-norte.md`. **Dunas prontas no código** (branch `claude/relaxed-newton-1t0ak7`, save v19), com peças emprestadas; faltam o sim do Caio para publicar e os desenhos de 9 peças e 6 pessoas (lista no plano). O norte do sal vem depois (save v20).
 
 ## Esperando resposta
+- **Desempenho:** publicado em 23/12/2026. Falta o Caio dizer o que o F3 mostra no PC dele.
+  Memória numa hora passeando pelo mapa todo: era uns 1,4 GB e agora fica entre 1,7 e 2,2 GB (navegador inteiro), sem subir sem parar; é o preço de as folhas ficarem abertas. As nítidas somam no máximo uns 70 MB. Ainda pesa: chegar de repente num lugar longe (carregar um save, acordar em outro ponto) pinta o chão na hora, até uns 0,3 s.
+- **Sombra do protagonista:** hoje ela fica parada numa pose só enquanto ele anda (já era assim). Arrumar muda o visual e pesa um pouco: só com o sim.
 - **Construções no dobro da resolução:** a outra conta desenha (branch `claude/blissful-archimedes-54l6r4`). O jogo já aceita e carrega só as de perto (`nitido.js`); as 38 primeiras já entraram (estilo aprovado pelo Caio); cada nome novo entra em `NITIDAS`. Amostra em `design/2026-12-23-amostra-casa.png`.
   São 117 peças, umas 64 grandes.
 
 ## Grande, na fila
 - **A Torre:** fazer a parte grande da região e aumentar o mapa de novo (o Caio acha o ideal). Falta a proposta com o mapa desenhado.
-- **A base:** proposta em `design/2026-12-22-dinheiro-e-base.md`, parte 2. Falta o sim.
 - **Três começos** (um por raça) e os companheiros das outras raças. Plano na PASSAGEM. Falta o sim.
 
 ## Perguntas da história (`analise/2026-12-22-lore-e-historia.md`, parte 6)
