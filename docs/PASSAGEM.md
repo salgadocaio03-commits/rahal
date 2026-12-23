@@ -5,16 +5,14 @@ O trabalho atual é todo no **mini jogo** `experimentos/mvp-deserto/`, no ar em
 https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site sai do branch `main`).
 
 ## 1. Onde está o código (importante)
-- **O trabalho mais novo está no branch `claude/relaxed-newton-1t0ak7`** (v61, construções nítidas e o Verde), à frente do `main`. Um chat
-  novo costuma abrir no `main` e não vê nada disso. Antes de tudo: `git fetch origin claude/relaxed-newton-1t0ak7` e continue a partir dele
-  (`git merge --ff-only FETCH_HEAD` no branch do chat novo, ou `git checkout` nele).
-- **No ar: v60** (save v15). **Fora do ar: v61** (save v16) **e v62, o Verde** (save v17). O `main` só recebe coisa nova com o sim do Caio.
-- Para publicar tudo como está: `git push origin HEAD:main` (o carimbo é 61, que nunca foi ao ar). O `tools/publica_mvp.sh` sobe o carimbo mais um.
+- **No ar desde 23/12/2026, com o sim do Caio: v61, o Verde e as 38 construções nítidas** (carimbo 61, save v17). O `main` e o branch
+  `claude/relaxed-newton-1t0ak7` têm o mesmo jogo. O `main` só recebe coisa nova com o sim do Caio.
+- Para publicar: `tools/publica_mvp.sh` sobe o carimbo e envia ao `main`. O carimbo 61 já foi ao ar: a próxima entrega precisa do 62.
 
 ## 2. A ordem combinada
 O Caio disse em 23/12/2026: "Depois que terminar o que esta sendo feito, pode fazer o verde e depois o mar de dubas e o sal branco".
-1. **v61:** terminada. Falta só o sim para publicar.
-2. **O Verde (v62):** ligado e testado, no branch `claude/relaxed-newton-1t0ak7` (que tem tudo do anterior). Espera o sim para publicar e os desenhos de 16 peças do cenário: `docs/design/2026-12-23-verde.md`.
+1. **v61:** publicada.
+2. **O Verde (v62):** ligado e testado, no branch `claude/relaxed-newton-1t0ak7` (que tem tudo do anterior). Publicado; espera os desenhos de 16 peças do cenário: `docs/design/2026-12-23-verde.md`.
 3. **Mar de Dunas e norte do Sal Branco** (Farol Tombado, Mina Funda): autorizados, depois do Verde. Ideias já contadas a ele: as Dunas
    vazias de propósito, o vento que cobre e descobre coisas, um povo que nunca para no mesmo lugar, algo enorme que vive embaixo;
    no sal, a mina por dentro, escura e funda, e subir no farol para ver longe.
@@ -29,7 +27,7 @@ O Caio disse em 23/12/2026: "Depois que terminar o que esta sendo feito, pode fa
    **Andamento:** uma conta desenha as construções (`claude/blissful-archimedes-54l6r4`), outra cuida do código. O jogo já sabe usar as
    nítidas (`nitido.js`): carrega as que estão perto e solta as de longe. As 38 primeiras já estão no jogo
    (23/12/2026): sete no tamanho certo desde a abertura (`NO_TAMANHO`) e 31 em `NITIDAS`. O lado das muralhas é pintado em `muros.js`.
-2. **Publicar a v61?**
+2. ~~Publicar a v61?~~ Publicada em 23/12/2026.
 3. Mais para frente: as cinco perguntas da história, a base, os três começos, e se o mini jogo vira o jogo de vez (`docs/PENDENCIAS.md`).
 
 ## 4. O que o Caio gosta, não gosta e já decidiu
@@ -89,7 +87,7 @@ O Caio disse em 23/12/2026: "Depois que terminar o que esta sendo feito, pode fa
   encher os vazios, recusado) e história (`2026-12-22-lore-e-historia.md`, 5 perguntas ainda sem resposta).
 - **APROVADAS em 22/12/2026 (animais: estilo aprovado, os 25 modelados, os 8 de hoje ligados no jogo; base só depois do dinheiro):** `docs/design/2026-12-22-animais.md` (refazer os 8 e criar novos),
   `2026-12-22-rotas-e-riquezas.md` (entra com o mapa) e `2026-12-22-dinheiro-e-base.md` (preços, gastos, dívida; a base depois).
-- **O que cada queda deixa (v61, save v16): pronta em 23/12/2026, na branch de trabalho, falta o sim para publicar.** Código em `destino.js`,
+- **O que cada queda deixa (v61, save v16): pronta em 23/12/2026, publicada no mesmo dia.** Código em `destino.js`,
   teste em `teste_destino.py`. Depois vem o Verde (v62): veja `docs/PENDENCIAS.md`.
 - **A Arca (v60, save v15): construída em 23/12/2026.** Plano em `design/2026-12-23-arca.md`, código em `arca.js`, teste em
   `teste_arca.py`. De onde vem a água, a voz do rádio e quem manda lá ficaram de fora: esperam a resposta dele sobre a Torre.

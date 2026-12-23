@@ -2,11 +2,11 @@
 
 Complementa `docs/PASSAGEM.md`. Levantado a pedido do Caio, dos documentos, do Backlog e da conversa. Ao terminar ou recusar um item, tire daqui.
 
-## Pronto, esperando o sim para publicar
+## Publicado em 23/12/2026
 - **v61, do Kenshi:** diário que lembra, cicatrizes e ferida grave, quem te derruba decide. Recusado: encher os vazios do mapa.
 
 ## Em construção (ordem pedida pelo Caio em 23/12/2026)
-1. **O Verde (v62):** ligado e testado em `claude/relaxed-newton-1t0ak7`, espera o sim para publicar. Faltam os desenhos de 16 peças (lista em `design/2026-12-23-verde.md`); até lá o jogo usa peças parecidas.
+1. **O Verde (v62):** no ar. Faltam os desenhos de 16 peças (lista em `design/2026-12-23-verde.md`); até lá o jogo usa peças parecidas.
 2. **Mar de Dunas e norte do Sal Branco** (Farol Tombado, Mina Funda).
 
 ## Esperando resposta
