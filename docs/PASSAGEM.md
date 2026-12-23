@@ -18,8 +18,8 @@ O Caio disse em 23/12/2026: "Depois que terminar o que esta sendo feito, pode fa
 3. **Mar de Dunas e norte do Sal Branco** (Farol Tombado, Mina Funda): autorizados, depois do Verde. Ideias já contadas a ele: as Dunas
    vazias de propósito, o vento que cobre e descobre coisas, um povo que nunca para no mesmo lugar, algo enorme que vive embaixo;
    no sal, a mina por dentro, escura e funda, e subir no farol para ver longe.
-4. **A Torre**, com o mapa maior de novo (ele acha o ideal). Mostrar antes a proposta com a imagem do mapa. Ideia: crescer para leste,
-   até uns 130000 de largura. As cinco perguntas da história já têm resposta: sim para todas (`docs/PENDENCIAS.md`).
+4. **A Torre**, com o mapa maior: plano aprovado em 23/12/2026, em `docs/design/2026-12-23-torre.md` (branch `claude/admiring-cori-8ta7j4`).
+   **Não construir ainda:** esperar o Caio avisar que as Dunas e o norte do sal foram publicados e trazer essa versão para o branch antes.
 
 ## 3. Perguntas feitas ao Caio e ainda sem resposta (pergunte de novo, uma de cada vez)
 1. **Refazer as construções no dobro da resolução?** Ele perguntou se dava, como foi feito com os personagens. Dá. A amostra
