@@ -5,7 +5,7 @@ Complementa `docs/PASSAGEM.md`. Levantado a pedido do Caio, dos documentos, do B
 ## Em construção (ordem pedida pelo Caio em 23/12/2026)
 1. **O Verde (v62):** publicado em 23/12/2026. As 16 peças desenhadas foram ao ar junto com as Dunas.
 2. **A base:** publicada em 23/12/2026. Falta acertar os preços jogando.
-3. **Mar de Dunas e norte do Sal Branco:** plano aprovado em `design/2026-12-23-dunas-e-sal-norte.md`. **Dunas publicadas em 23/12/2026** (save v19), com os desenhos todos ligados. O norte do sal vem depois (save v20).
+3. **Mar de Dunas e norte do Sal Branco:** plano aprovado em `design/2026-12-23-dunas-e-sal-norte.md`. **Dunas publicadas em 23/12/2026** (save v19), com os desenhos todos ligados. O norte do sal (save v20), o dia de 31 minutos e os 28 itens (save v21) foram ao ar no mesmo dia, com o carimbo 64.
 
 ## Esperando resposta
 - **Desempenho:** publicado em 23/12/2026. Falta o Caio dizer o que o F3 mostra no PC dele.

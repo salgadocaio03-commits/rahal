@@ -5,12 +5,12 @@ O trabalho atual é todo no **mini jogo** `experimentos/mvp-deserto/`, no ar em
 https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site sai do branch `main`).
 
 ## 1. Onde está o código (importante)
-- **O `main` tem tudo e está no ar** (carimbo 62, save v18, 23/12/2026): o Verde, as 38 construções nítidas, a base e o jogo mais leve. Comece dele:
+- **O `main` tem tudo e está no ar** (carimbo 64, save v21, 23/12/2026): o Verde, as construções nítidas, a base, o jogo mais leve, as Dunas, o dia de 31 minutos, o norte do sal e os 28 itens. Comece dele:
   `git fetch origin main` e um branch novo a partir de `origin/main`. O `main` só recebe coisa nova com o sim do Caio.
-- **O Mar de Dunas está no ar desde 23/12/2026 (carimbo 63, save v19)**, com as 16 peças do Verde. Fora do `main`: o dia de 31 minutos e o norte do sal (`claude/relaxed-newton-1t0ak7`, save v20), a Entrega 1 da Torre (`claude/admiring-cori-8ta7j4`), os desenhos da Torre (`claude/blissful-archimedes-54l6r4`), os 30 itens desenhados (`claude/vigilant-knuth-y7zfio`) e a música com os efeitos (`claude/gallant-noether-cb7lvv`). Só publicar com o sim do Caio.
-- **Os 28 itens novos estão ligados no jogo** (save v21, `utensilios.js`, `teste_itens.py`), junto com o dia de 31 minutos e o norte do sal. Os outros três da lista esperam a Torre. Ficaram de fora o varal da casa branca (a roupa de criado se compra no Zinco) e a luneta nos destroços da baía (a Marola vende).
+- **O Mar de Dunas está no ar desde 23/12/2026 (carimbo 63, save v19)**, com as 16 peças do Verde. Fora do `main`: a Entrega 1 da Torre (`claude/admiring-cori-8ta7j4`), os desenhos da Torre (`claude/blissful-archimedes-54l6r4`), e a música com os efeitos (`claude/gallant-noether-cb7lvv`). Só publicar com o sim do Caio.
+- **Os 28 itens novos, o dia de 31 minutos e o norte do sal estão no ar desde 23/12/2026** (`utensilios.js`, `teste_itens.py`). O próximo save novo é o v22. Os outros três da lista esperam a Torre. Ficaram de fora o varal da casa branca (a roupa de criado se compra no Zinco) e a luneta nos destroços da baía (a Marola vende).
 - Falta o Caio olhar o F3 (fps e pior travada) no PC dele: aqui não há placa de vídeo. A memória subiu, até uns 2,2 GB em uma hora.
-- Para publicar: `tools/publica_mvp.sh`, que sobe o carimbo. **O 62 já foi ao ar:** publicar sem subir faria o navegador misturar arquivos velhos e novos.
+- Para publicar: `tools/publica_mvp.sh`, que sobe o carimbo. **O 64 já foi ao ar:** um branch antigo pode trazer carimbo menor; confira com o `main` antes. publicar sem subir faria o navegador misturar arquivos velhos e novos.
 
 ## 2. A ordem combinada
 O Caio disse em 23/12/2026: "Depois que terminar o que esta sendo feito, pode fazer o verde e depois o mar de dubas e o sal branco".
