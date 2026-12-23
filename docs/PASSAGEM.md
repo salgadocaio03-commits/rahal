@@ -7,15 +7,15 @@ https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site 
 ## 1. Onde está o código (importante)
 - **O `main` tem tudo e está no ar** (carimbo 62, save v18, 23/12/2026): o Verde, as 38 construções nítidas, a base e o jogo mais leve. Comece dele:
   `git fetch origin main` e um branch novo a partir de `origin/main`. O `main` só recebe coisa nova com o sim do Caio.
-- Fora do `main`: o Mar de Dunas e o plano do norte do sal (`claude/relaxed-newton-1t0ak7`), já com as 16 peças do Verde e com todos os desenhos das Dunas (9 peças e 6 pessoas, feitos em `claude/blissful-archimedes-54l6r4`). Só publicar com o sim do Caio.
+- **O Mar de Dunas está no ar desde 23/12/2026 (carimbo 63, save v19)**, com as 16 peças do Verde. Fora do `main`: o dia de 31 minutos e o norte do sal (`claude/relaxed-newton-1t0ak7`, save v20), a Entrega 1 da Torre (`claude/admiring-cori-8ta7j4`), os desenhos da Torre (`claude/blissful-archimedes-54l6r4`), os 30 itens desenhados (`claude/vigilant-knuth-y7zfio`) e a música com os efeitos (`claude/gallant-noether-cb7lvv`). Só publicar com o sim do Caio.
 - Falta o Caio olhar o F3 (fps e pior travada) no PC dele: aqui não há placa de vídeo. A memória subiu, até uns 2,2 GB em uma hora.
 - Para publicar: `tools/publica_mvp.sh`, que sobe o carimbo. **O 62 já foi ao ar:** publicar sem subir faria o navegador misturar arquivos velhos e novos.
 
 ## 2. A ordem combinada
 O Caio disse em 23/12/2026: "Depois que terminar o que esta sendo feito, pode fazer o verde e depois o mar de dubas e o sal branco".
 1. **v61:** no ar.
-2. **O Verde (v62):** no ar. As 16 peças desenhadas entraram em `claude/relaxed-newton-1t0ak7` e esperam o sim para publicar.
-3. **Mar de Dunas e norte do Sal Branco:** plano aprovado em `docs/design/2026-12-23-dunas-e-sal-norte.md`. As Dunas estão **prontas no código** no branch `claude/relaxed-newton-1t0ak7` (save v19, `dunas.js`, `teste_dunas.py`), com todos os desenhos, esperando só o sim para publicar. Ideias já contadas a ele: as Dunas
+2. **O Verde (v62):** no ar. As 16 peças desenhadas foram ao ar em 23/12/2026, com as Dunas.
+3. **Mar de Dunas e norte do Sal Branco:** plano aprovado em `docs/design/2026-12-23-dunas-e-sal-norte.md`. As Dunas estão **no ar** desde 23/12/2026 (save v19, `dunas.js`, `teste_dunas.py`), com todos os desenhos. Ideias já contadas a ele: as Dunas
    vazias de propósito, o vento que cobre e descobre coisas, um povo que nunca para no mesmo lugar, algo enorme que vive embaixo;
    no sal, a mina por dentro, escura e funda, e subir no farol para ver longe.
 4. **A Torre**, com o mapa maior de novo (ele acha o ideal). Mostrar antes a proposta com a imagem do mapa. Ideia: crescer para leste,
