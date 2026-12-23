@@ -18,6 +18,8 @@ import tempfile
 AQUI = os.path.dirname(os.path.abspath(__file__))
 import fazer_cenario2 as D  # noqa: E402
 import bpy  # noqa: E402
+import fcntl  # noqa: E402
+import numpy as np  # noqa: E402
 from mathutils import Euler  # noqa: E402
 from PIL import Image  # noqa: E402
 
@@ -46,12 +48,14 @@ fs.refaz_paleta()
 PECAS, RAIZ, CONTA = {}, [None], [0]
 
 
-def peca(nome):
-    """Pega o quadro e o pé da peça antiga, para a nova cair no mesmo lugar."""
-    def deco(f):
+def peca(nome, esc=1.0):
+    """Pega o quadro e o pé da peça antiga, para a nova cair no mesmo lugar. esc: a peça antiga foi desenhada pequena e aumentada."""
+    def deco(f0):
+        def f():
+            f0(); RAIZ[0].scale = (esc, esc, esc)
         q = json.load(open(os.path.join(AQUI, 'arte', 'cenario.json')))['pecas'][nome]
         PECAS[nome] = (f, (*q['tam'], *q['pe']), q['raio'])
-        return f
+        return f0
     return deco
 
 
@@ -576,7 +580,7 @@ def casa_cupula():
 def desenha(nome):
     f, q, raio = PECAS[nome]
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    fs.MATS.clear(); fs.DOBRA = None; C.ROCHA = None; CONTA[0] = 0
+    fs.MATS.clear(); fs.DOBRA = None; C.ROCHA = None; CONTA[0] = 0; fs.CAM_D = 400.0
     fs.FW, fs.FH, fs.OX, fs.OY = q
     RAIZ[0] = C.vazio('raiz', (0, 0, 0))
     f(); fs.cena()
@@ -586,13 +590,20 @@ def desenha(nome):
     with tempfile.TemporaryDirectory(prefix='rahal_nitido_') as t:
         for k in ('luz', 'cor', 'prof'):
             fs.render('%s/%s.png' % (t, k), k)
-        im = Image.fromarray(fs.pixelizar(*('%s/%s.png' % (t, k) for k in ('luz', 'cor', 'prof'))))
+        a = fs.pixelizar(*('%s/%s.png' % (t, k) for k in ('luz', 'cor', 'prof')))
+        # a areia amontoada só tem as duas cores que o jogo sabe trocar pela cor do chão de cada região
+        tons = fs.PALETA[fs.NOMES.index('areia')]
+        for i, cor in ((0, (0x9b, 0x64, 0x4d)), (1, (0x9b, 0x64, 0x4d)), (2, (0xd2, 0xa8, 0x72))):
+            a[(a[..., 3] > 0) & (a[..., :3] == np.asarray(tons[i])).all(-1), :3] = cor
+        im = Image.fromarray(a)
     os.makedirs(SAIDA, exist_ok=True)
     im.save(os.path.join(SAIDA, nome + '.png'), optimize=True)
     j = os.path.join(SAIDA, 'cenario.json')
-    d = json.load(open(j)) if os.path.exists(j) else {'pecas': {}}
-    d['pecas'][nome] = {'tam': [q[0] * DENS, q[1] * DENS], 'pe': [q[2] * DENS, q[3] * DENS], 'raio': raio * DENS}
-    json.dump(d, open(j, 'w'), indent=1, ensure_ascii=False)
+    with open(os.path.join(tempfile.gettempdir(), 'rahal_nitido.trava'), 'w') as tr:   # vários programas ao mesmo tempo: um de cada vez na lista
+        fcntl.flock(tr, fcntl.LOCK_EX)
+        d = json.load(open(j)) if os.path.exists(j) else {'pecas': {}}
+        d['pecas'][nome] = {'tam': [q[0] * DENS, q[1] * DENS], 'pe': [q[2] * DENS, q[3] * DENS], 'raio': raio * DENS}
+        json.dump(d, open(j, 'w'), indent=1, ensure_ascii=False)
     print('pronta', nome, im.size, flush=True)
 
 
@@ -603,14 +614,19 @@ def folha(nome):
     a = a.resize(n.size, 0)
     fo = Image.new('RGBA', (n.width * 2 + 20, n.height), (210, 168, 114, 255))
     fo.alpha_composite(a, (0, 0)); fo.alpha_composite(n, (n.width + 20, 0))
-    fo = fo.resize((fo.width * 3 // 2, fo.height * 3 // 2), 0)
+    if fo.width < 1700:
+        fo = fo.resize((fo.width * 3 // 2, fo.height * 3 // 2), 0)
     os.makedirs(os.path.join(SAIDA, 'antes_e_depois'), exist_ok=True)
     fo.convert('RGB').quantize(255, dither=0).save(os.path.join(SAIDA, 'antes_e_depois', nome + '.png'), optimize=True)
 
 
-if __name__ == '__main__':
+def main():
     nomes = [a for a in sys.argv[1:] if not a.startswith('--')] or list(PECAS)
     for nome in nomes:
         if '--folha' not in sys.argv:
             desenha(nome)
         folha(nome)
+
+
+if __name__ == '__main__':
+    main()
