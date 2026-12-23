@@ -17,7 +17,7 @@ from fazer_icones import anel, bola, bpy, caixa, fs, item, r, tubo, vazio, Vecto
 # id: (largura, altura) na grade; deita: ponta para cima; roupa: gola para cima; pe: visto mais de lado
 NOVOS = {
     'funda': (1, 2, ''), 'corrente': (2, 2, ''), 'escudo': (3, 3, 'deita'), 'facasGemeas': (2, 2, 'deita'), 'furador': (1, 3, 'deita'),
-    'gadanha': (2, 5, 'deita'), 'soqueira': (1, 1, ''), 'arpao': (2, 5, 'deita'), 'besta': (3, 4, 'deita'), 'zarabatana': (1, 5, 'deita'),
+    'gadanha': (2, 5, 'deita'), 'soqueira': (1, 1, ''), 'arpao': (2, 5, 'deita'), 'besta': (3, 4, 'deita'), 'zarabatana': (1, 5, 'deita'), 'dardo': (1, 2, 'deita'),
     'boleadeira': (2, 2, ''), 'cajado': (1, 6, 'deita'), 'hasteRaio': (1, 6, 'deita'),
     'panoAzul': (2, 2, 'pe'), 'mascara': (2, 2, 'pe'), 'poncho': (2, 3, 'deita'), 'casacoMuda': (2, 3, 'deita'), 'aventalForja': (2, 3, 'deita'),
     'capaOleado': (2, 3, 'deita'), 'sandaliaDuna': (2, 2, ''), 'botasLastro': (2, 2, 'pe'), 'botasFeltro': (2, 2, 'pe'),
@@ -194,6 +194,15 @@ def zarabatana(raiz):
     for k in range(2):
         haste(raiz, 'dardo%d' % k, 12, 25, 0.6, 'arma_escuro', z=5, x=-1.4 + k * 2.4)
         bola('pluma%d' % k, 1.7, (-1.4 + k * 2.4, 25, 5), 'tinta_vermelha', raiz, seg=8)
+
+
+@item('dardo')
+def dardo(raiz):
+    for k, (x, g) in enumerate(((-3.4, 7), (0.4, 0), (4.2, -8))):
+        v = vazio('d%d' % k, (x, 0, 2 + k), raiz, (0, 0, r(g)))
+        haste(v, 'pau%d' % k, -17, 9, 0.8, 'arma_escuro')
+        cone('ponta%d' % k, 0.9, 0.1, 6, 'arma_metal', v, (0, -17, 2), (r(90), 0, 0), 8)
+        bola('pluma%d' % k, 2.6, (0, 11, 2), 'tinta_vermelha', v, esc=(1, 1.7, 1), seg=10)
 
 
 @item('boleadeira')

@@ -256,6 +256,8 @@ def pano_azul(J, k, raca):
     pano('pa_veu', R - 2.6, R - 2.6, 10, 'indigo_claro', cab, (0, y0 - 0.6 - foc * 0.42, zv), ach=1.04 + foc * 0.036, pregas=7, fundo=0.7)
     bola('pa_nariz', 4.6, (0, -10.6 - foc, zv - 2.4), 'indigo_claro', cab, esc=(1.2, 0.8, 0.85))
     pano('pa_nuca', R - 0.8, R + 1.8, 21, 'indigo', cab, (0, y0 + 0.6, z0 + 5), ach=1.03, abre=(0, 214), pregas=9, fundo=1.5, rasgo=3)
+    if raca == 'andarilho':     # forro: ao rolar, a nuca sem cabelo aparecia dentro do pano
+        bola('pa_forro', 12.6, (0, y0 + 5.4, -7.5), 'indigo', cab, esc=(1.0, 0.78, 0.95), seg=24)
     for q, (z, rr) in enumerate(((49.4, 10.8), (46.4, 13.6))):     # o que se enrola no pescoço
         anel('pa_g%d' % q, rr * k, 3.0, (0, 0.6, z), 'indigo' if q else 'indigo_claro', tr, rot=(r(-10), r(5 - 10 * q), 0), esc=(1.15, 0.86, 1))
     caixa('pa_ponta', (9.4, 2.2, 30), (7.4, 10.8 * k, 32), 'indigo', tr, 1.0, rot=(r(4), r(-7), 0), dobra=0.9)

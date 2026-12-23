@@ -139,7 +139,7 @@ ou servem num lugar só, ou dão muito trabalho para o que devolvem. Sobram 44.
 
 ## Notas para quem programa
 - **Peso:** hoje as folhas nítidas das armas são todas carregadas na abertura. Com as novas, carregar só quando alguém perto usa a arma.
-- Cada camada de roupa ocupa em média uns 0,8 MB por raça no disco e só vai para a memória quando vestida. Chapéus e máscaras vão na folha `extras`.
+- Cada camada de roupa ocupa em média uns 0,8 MB por raça no disco e só vai para a memória quando vestida. A máscara e o pano azul também são camadas, uma por raça (não vão na folha `extras`).
 - Medido nesta máquina: uma camada, numa raça e numa das 8 direções, levou 70 s para desenhar.
 - Escudo, armação e odre mexem em regras que já existem (segunda arma, correr e rolar, mochila): começar por esses antes dos mais simples da leva.
 - Roupas novas entram por `forma`; preços por lugar em `PRECO_LUGAR`.
@@ -173,3 +173,96 @@ ou servem num lugar só, ou dão muito trabalho para o que devolvem. Sobram 44.
 - Armas desenhadas no corpo do Humano, como as de hoje. A camada nova só entra na memória quando vestida.
 - Refazer: `armas3.py NOME,NOME` e `heroi.py RACA --camadas=NOME --previa=../mvp-deserto/arte/heroi/RACA_NOME` (as formas estão em `roupas2.py`); ícones com `fazer_icones2.py NOME --saida=arte/icones`.
 - **Nada disso foi testado dentro do jogo.** As imagens de cada grupo são `docs/design/2026-12-23-itens-*.png`.
+
+---
+
+## Ficha para ligar cada um dos 30 no jogo
+**Nada desta parte foi ligado.** Escrita em 23/12/2026 lendo a versão do branch `claude/relaxed-newton-1t0ak7` (commit `5051a7d`). Os números são ponto de
+partida, na mesma medida dos itens de hoje (espada: 1,6 kg, 1×4 casas, dano 0,17, 70 cunhas), e **precisam ser testados jogando**.
+
+**Regra que vale para todas as armas: cada golpe acerta um alvo só.** `acerta()` já para no primeiro (`a.bateu.size`). Isso vale também para o que voa:
+pedra, dardo, arpão e boleadeira somem ou caem no primeiro corpo. O raio da haste não é golpe: é o tempo, e também cai num ponto só.
+
+**Como ler:** tamanho é largura × altura em casas da mochila. "Todos" quer dizer que o item também precisa do que está em "O que todo item novo pede".
+
+### O que todo item novo pede
+1. `itens.js`: a linha em `ITENS`, o nome em `LOJAS` (onde se vende) e em `PRECO_LUGAR` (onde vale mais). Quase toda loja destas já existe; o Mosteiro não tem loja.
+2. `arte/icones.json`: o ícone (os 30 desenhos já estão em `arte/icones/`, no tamanho da ficha, e mais o `dardo`, que é a munição da zarabatana: 1×2, 0,02 kg).
+3. Arma: o nome na lista das folhas nítidas de `jogo.js` (`NITIDA`). Hoje todas são abertas no começo; as novas devem abrir só quando alguém perto usa.
+4. Roupa: a camada em `vesteEu` (`jogo.js`), e as cores dela.
+5. O save guarda o item pelo nome, então item novo não obriga a mudar a versão. Só muda onde a ficha diz **save** (coisa que o mundo precisa lembrar):
+   juntar tudo numa subida só de `SAVE_V`, com `MIGRA`, em `salvar.js`.
+6. O carimbo de versão (`?v=`) em tudo o que mudar.
+
+**Uma peça de código serve a várias armas.** Hoje a `classe` decide três coisas juntas: o gesto, se sangra e qual habilidade treina. Separar o gesto
+(`gesto: 'lamina'`, usado em `GOLPES[a.gesto || a.classe]`) deixa a soqueira e a corrente cortarem o ar com o gesto da lâmina e baterem como clava.
+E o arco só conhece flecha (`comecaArco`, `soltaFlecha`, `passoFlechas` e o contador da tela): trocar por `municao` no item abre a zarabatana e a funda.
+O dano na tabela é o do golpe simples, na mesma conta do `dano` de hoje.
+
+### Armas (10)
+| Item | Peso | Tam. | Preço | Onde se acha ou compra | O que faz no jogo | Arquivos que mudam |
+|---|---|---|---|---|---|---|
+| Funda | 0,2 kg | 1×2 | 8 | Bento; no corpo de andarilho | Dano 0,05, alcance 420, sem sangue. A pedra sai do chão, sem gastar mochila; nas Dunas e no Sal Branco não há pedra, e aí gasta `pedra`. Onde ela cai, `barulho()` chama quem ouve. Espanta bicho pequeno | todos; `jogo.js` (tiro com munição, `passoFlechas`), `feras.js` |
+| Corrente quebrada | 2,4 kg | 2×2 | não se compra; vende por uns 14 na Mesa da Lua | Na jaula das Correntes, ao sair; ou de quem as carrega | Dano 0,15, velocidade 0,85, alcance 110. `passa`: ignora o bloqueio, mas não quebra a guarda. O golpe forte faz o outro largar a arma, uma vez por briga, menos chefe. Não bloqueia. Guarda das Correntes que vê fica bravo | todos; `jogo.js` (`recebe`), `destino.js` (deixar na jaula) |
+| Soqueira | 0,5 kg | 1×1 | 45 | Zinco | Dano 0,09, velocidade 1,35, alcance 62. Gesto de lâmina, efeito de clava: não sangra, e quem cai fica desacordado, não morto. Contra defesa acima de 0,2, um terço do dano. A Arca não conta como arma à vista | todos; `jogo.js` (`recebe`, `derruba`), `arca.js` |
+| Escudo de escotilha | 4,5 kg | 3×3 | 120 | Marola | Vai na segunda arma. O bloqueio gasta 55% menos fôlego e segura flecha pela frente. Com ele, correr cansa um quarto a mais e o rolamento é mais curto. Não anda com arco, zarabatana nem facas gêmeas: vai para as costas | todos; `itens.js` (tipo `escudo`), `painel.js` (`poeNoSlot`: hoje a segunda arma só aceita arma), `jogo.js` (`recebe`, trocar de arma, `desenhaPessoa` e `desenhaExtras`, que hoje pulam a arma ao rolar e cair) |
+| Furador de trilho | 0,9 kg | 1×3 | 190 | Tenaz | Dano 0,15, alcance 66, estocada. `fura`: conta só 15% da defesa da roupa e das placas dos bichos. Sem armadura do outro lado, perde para a espada | todos; `jogo.js` (`recebe`) |
+| Facas gêmeas | 0,8 kg | 2×2 | 220 | O bando do pedágio; às vezes na Mesa da Lua | Dano 0,09 por corte, e o golpe simples são dois cortes seguidos **no mesmo alvo**. Esquiva custa um terço a menos. Ocupa as duas mãos e não bloqueia | todos; `jogo.js` (`GOLPES`, segunda arma, bloqueio), `emboscada.js` (quem carrega) |
+| Arpão de cabo | 3,0 kg | 2×5 | 160 | Marola | De perto, lança com dano 0,15. Segurar e soltar joga até 300: dano 0,12 e o alvo vem puxado; bicho pesado puxa você. Enquanto preso, os dois estão presos. Pesca como a lança | todos; `jogo.js` (jogar, cabo, puxão), `verde.js` (pesca) |
+| Zarabatana | 0,5 kg | 1×5 | 150; dardos 4 | Os da Folha, com confiança | Dano 0,01, sem barulho. O dardo leva 6 s para fazer dormir; nesse tempo o alvo pode dar o alarme. Dois dardos em bicho grande; nada em Casco, chefe ou máquina. Casco não usa | todos, mais a munição `dardo`; `jogo.js` (tiro, sono do alvo), `verde.js` (só vende com confiança) |
+| Boleadeiras | 1,1 kg | 2×2 | 70 | O povo do pano azul | Joga até 340. Prende as pernas de um só, gente ou bicho pequeno, por 7 s, sem ferir. Cai no chão e precisa ser buscada (`largaChao`) | todos; `jogo.js` (jogar, `presa_boleadeira`), `feras.js` (`presa`), `dunas.js` (venda) |
+| Haste dos raios | 3,4 kg | 1×6 | não se compra | Campo dos Raios, só com tempestade em cima | Na mão, lança ruim (dano 0,11). Fincada, o próximo raio cai nela; na mão, cai em você. Raio em gente derruba | todos; o módulo da Torre (ainda não existe), `terras.js` (a peça no lugar), `base.js` se puder fincar na base; **save** (onde ficou fincada) |
+
+### Roupas e mochilas (10)
+| Item | Peso | Tam. | Preço | Onde se acha ou compra | O que faz no jogo | Arquivos que mudam |
+|---|---|---|---|---|---|---|
+| Máscara de respiro | 0,8 kg | 2×2 | 95 | Nilza | Cabeça. Defesa 0,06, sol 0,1. Fôlego inteiro no ar pesado (o pano dá 0,92). De rosto tapado, a fama não conta: nem inimigo ataca por ela, nem amigo ajuda | todos; `cinzas.js` (`PANO`, `folego`), `verde.js` (`PANO`), `jogo.js` (onde se lê `G.rep`; camada por cima do `topo`) |
+| Poncho | 1,0 kg | 2×3 | 70 | Jandira | Tronco. Defesa 0,05, sol 0,2, frio 0,35. O pedágio cobra 40% menos. A primeira arma demora 0,35 s a sair | todos; `emboscada.js` (o preço), `jogo.js` (sacar) |
+| Casaco de muda | 1,4 kg | 2×3 | 170 | Tesh, nas Fendas, só com confiança 0,6 | Tronco. Defesa 0,26 contra lâmina, lança e flecha, e 0,04 contra pancada. Vestido sem a confiança, a confiança cai um pouco por dia | todos; `itens.js` (`defesa` passa a olhar a classe do golpe), `jogo.js` (`recebe`, `falaFendas`), `painel.js` (mostrar as duas defesas) |
+| Roupa de criado | 0,7 kg | 2×3 | 140 | Zinco; ou o varal da casa branca | Tronco. Na Arca abre a porta e ninguém segue você, desde que não haja arma na mão nem nas costas. Perolino não atende | todos; `arca.js` (`direito`, `malvisto`), `terras.js` (o varal, no fim da lista); **save** (o dia do varal) |
+| Botas de feltro | 0,6 kg | 2×2 | 110 | Perolino | Pés. Andar em pé faz o barulho de andar agachado; correr, metade. Gasta o dobro. Na areia quente queima como chinelo | todos; `jogo.js` (`barulho` dos passos, `gastaRoupa`, clima do chão) |
+| Pano azul | 0,3 kg | 2×2 | 80 | Zaíra; ou presente do povo | Cabeça. Sol 0,55, frio 0,1. A sede anda 15% mais devagar no sol. Quem roubou o povo e aparece com ele não tem conversa | todos; `jogo.js` (sede, `EXTRA_CABECA`), `dunas.js` (fala), `cinzas.js` e `verde.js` (`PANO`) |
+| Sandálias de duna | 0,5 kg | 2×2 | 90 | Mirra ou Zaíra | Pés. Nas Dunas, correr conta como andar para o que vive embaixo. Fora da areia, 12% mais lento e gasta o dobro. Briga continua chamando | todos; `dunas.js` (`corre`, em `passoBicho`), `jogo.js` (velocidade por chão) |
+| Botas de lastro | 6,5 kg | 2×2 | 150 | Mosteiro; ou de quem ficou no caminho | Pés. Defesa 0,14. O vento da Torre não empurra. Anda 15% mais lento, sem rolar. O ferro atrai raio | todos; o módulo da Torre, `jogo.js` (rolar, velocidade), `povo.js` (venda no Mosteiro) |
+| Armação de carga | 4,0 kg | 3×4 | 160 | Odete | Mochila de 12×9 casas e 64 kg. Sem correr nem rolar. Um gesto a larga no chão com tudo dentro, e ela espera ali | todos; `itens.js` (`trocaMochila`), `jogo.js` (correr, rolar, largar), `painel.js`; **save** (a armação largada, com o que tem dentro) |
+| Odre de costas | 1,5 kg vazio, 13 cheio | 2×3 | 130 | Mirra | Vai no lugar da mochila: 3×2 casas e 10 kg, e doze goles de água. Enche em poço, como o cantil | todos; `itens.js`, `jogo.js` (`corpo.agua`, encher e beber), `painel.js`; o save já guarda a água |
+
+### Ferramentas, remédios e mercadorias (10)
+| Item | Peso | Tam. | Preço | Onde se acha ou compra | O que faz no jogo | Arquivos que mudam |
+|---|---|---|---|---|---|---|
+| Pá | 2,2 kg | 1×4 | 38 | Seu Lauro | Cava onde há monte mexido e enterra até 4×4 casas em qualquer chão mole. Nas Dunas, o vento pode desenterrar. Serve de clava fraca (dano 0,11). Cavar chama quem ouve | todos; `jogo.js` (`usaItem`, achados, o buraco), `dunas.js` (o vento); **save** (o que está enterrado) |
+| Luneta | 0,7 kg | 1×2 | 180 | Marola; destroços da Baía | A vista anda até 1400 à frente e o mapa ganha o que você viu (`descobre`). Parado; levar golpe interrompe | todos; `jogo.js` (câmera, `usaItem`, mapa), `terras.js` (na Baía) |
+| Gazuas | 0,1 kg | 1×1, até 5 | 30 | Mesa da Lua; Zinco | Abre jaula, caixote, algema e porta de serviço sem barulho. Mesma conta do arame da cela, com o dobro de chance; quebra. Guarda que revista e acha tira e baixa a fama | todos; `destino.js` (`arame`), `cinzas.js` (as correntes), `jogo.js` (furto, revista) |
+| Corda com gancho | 1,8 kg | 2×2 | 75 | Jandira | Sobe e desce só em pontos marcados: beiral dos Cânions, muro do Forte e da Arca. Não vai com mais de dois terços da carga, nem com a armação | todos; `terras.js` (os pontos, no fim da lista), `cinzas.js`, `arca.js`, `canions.js` |
+| Algemas | 0,6 kg | 2×1 | 35 | De guarda das Correntes; Intendência do Forte | O procurado caído levanta e anda na sua frente, devagar, e pode fugir se você se afasta. Mãos livres | todos; `jogo.js` (`carregar`, `procurado`), `cinzas.js` (venda); **save** (quem está algemado) |
+| Agulha e linha | 0,1 kg | 1×1, até 3 | 28 | Doutora Alva; Dona Íris | Fecha uma ferida grave em 6 s, parado. Tira um pouco de vida na hora e a cicatriz fica. Casco não usa | todos; `jogo.js` (`usaItem`), `destino.js` (curar uma só; hoje `cura` limpa todas) |
+| Chá de acordar | 0,2 kg | 1×1, até 4 | 12 | Dona Celeste; Mosteiro | O sono some por 10 horas do jogo e volta com um quarto a mais. Dois seguidos não somam | todos; `jogo.js` (`usaItem`, `need.sono`), `povo.js`; **save** (até quando vale) |
+| Muda de árvore | 1,5 kg | 1×2 | 30 | Verde (arrancar baixa a confiança da Folha); vale até 150 na Arca e nas Fendas | Bebe um gole seu por dia. Sem água por dois dias, seca e vale zero. Planta-se na base e vira sombra | todos; `verde.js` (arrancar), `jogo.js` (`amanhecer`), `base.js` (`PECAS`); **save** (a sede de cada muda, junto do item) |
+| Tinta azul | 0,3 kg | 1×1, até 3 | 45 | O povo do pano azul; vale até 110 na Dona Íris e na Arca | A Dona Íris tinge uma peça sua por 15 cunhas. Cair ou levar pancada forte pode quebrar um vidro | todos; `dinheiro.js` (junto do remendo), `jogo.js` (cor por peça, `derruba`), `itens.js` (`serIt` e `desIt` guardarem a cor); **save** |
+| Garrafa do olho | 0,6 kg | 1×2 | não se compra | Uma por viagem, no poço do olho da Torre | Beber mata a sede inteira e mais nada. Cada povo paga ou reage de um jeito. **O jogo não explica nada** | todos; o módulo da Torre, e uma fala em `povo.js`, `arca.js`, `jogo.js` (Fendas) e `dunas.js`; **save** (quem já viu) |
+
+### Em que ordem ligar
+1. **Só lista e desenho:** poncho, roupa de criado, máscara, botas de feltro, pano azul, furador, soqueira. Um efeito pequeno cada.
+2. **Ferramentas:** agulha e linha, chá, gazuas, luneta, algemas, pá, corda com gancho.
+3. **Lutar com jeito novo:** escudo, facas gêmeas, corrente, casaco de muda.
+4. **O que voa:** funda, zarabatana, boleadeiras, arpão (nessa ordem: cada um usa o que o anterior fez).
+5. **Carga e mercadoria:** armação, odre, muda, tinta azul.
+6. **Sandálias de duna**, com o Mar de Dunas publicado. O pano azul, a tinta, o odre e as boleadeiras também só aparecem à venda aí.
+7. **Haste, botas de lastro e garrafa**, junto com a travessia da Torre.
+
+### Como testar quando ligar
+Um `teste_itens.py` novo, em partes: comprar e vender cada um, vestir nas três raças, **dois inimigos juntos e um golpe só acerta um** (para cada arma nova e
+para tudo o que voa), save novo e save antigo. Depois `teste_mvp.py`, `teste_dinheiro.py`, `teste_arca.py`, `teste_cinzas.py`, `teste_verde.py`,
+`teste_dunas.py`, `teste_destino.py` e o `teste_desempenho.py`, por causa das folhas novas.
+
+### Escolhas que fiz na dúvida (o Caio pode mudar)
+- A funda não gasta pedra da mochila: a `pedra` de hoje pesa 1,8 kg e é de construção.
+- O Mosteiro não tem loja: o chá e as botas de lastro são vendidos numa conversa, não numa tela de loja.
+- As facas gêmeas dão dois cortes, mas os dois no mesmo alvo.
+- Preço de venda da corrente (uns 14): pela regra de hoje, arma usada rende um quinto. Para isso o valor dela em `ITENS` fica em 70, sem estar em loja nenhuma.
+- As lojas têm caixa contado: uma muda de 150 pode esvaziar loja pequena. É assim que o jogo já funciona, e fica.
+- Os que não são o protagonista não aparecem de máscara, pano azul, poncho, casaco de muda, armação e odre: os desenhos são do corpo de quem joga.
+
+### Conserto que achei e não fiz
+- A **lança** que já está no jogo tem a ponta cortada na borda do desenho quando bloqueia. O arpão e a haste tinham o mesmo e já foram corrigidos. A dela é
+  só redesenhar com a moldura maior (`armas2.py`), se o Caio quiser.
