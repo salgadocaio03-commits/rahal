@@ -147,7 +147,36 @@ with sync_playwright() as p:
         e("() => { __mvp.novoJogo(); }"); ok(e("__mvp.G.verde.conf === 0 && C.escada.oculto && C.nos.every(b => !b.caido) && C.lacos.every(l => l.f.presa)"), 'jogo novo começa do zero')
         e("""() => { for (let i = 0; i < 40; i++) { __mvp.G.dia++; __mvp.amanhecer(); } pasta(E.x, E.y + 100); roda(3); }"""); ok(True, 'quarenta dias seguidos')
 
-    for n, f in [('lugares', lugares), ('mato', mato), ('folha', folha), ('serra', serra), ('cidade', cidade), ('save', save)]:
+    def encosta():   # anda com as teclas até cada peça desenhada, pelos quatro lados: encosta sem entrar, sem parar longe, e consegue voltar
+        e("""async () => { const V = [...document.scripts].map(s => s.src).join().match(/v=\\d+/)[0]; window.Q = await import('./entrada.js?' + V); const m = __mvp;
+          window.anda = (s, ...t) => { Q.E.usaPad = false; for (let i = 0; i < s * 30; i++) { Q.E.teclas.clear(); for (const k of t) Q.E.teclas.add(k); m.passo(1 / 30); m.eu.need.sede = .1; m.eu.need.fome = .1; m.G.tormenta = null; } Q.E.teclas.clear(); m.eu.vx = m.eu.vy = 0; };
+          window.longe = () => { for (const f of [...m.FERAS, ...m.bandidos]) if (Math.hypot(f.x - m.eu.x, f.y - m.eu.y) < 1500) f.oculto = true; };
+          window.TOCA = (nome, sub, qual) => { const cs = [...new Set([...m.M.coisas, ...m.M.terras.todas])].filter(c => c.nome === nome && !c.oculto && !!sub === (c.y > 68000)), c = cs[qual % cs.length]; if (!c) return null;
+            const cx = c.caixas || (c.raio ? [[-c.raio, -c.raio * .6, c.raio * 2, c.raio * 1.2]] : [[-60, -30, 120, 40]]), a = Math.min(...cx.map(q => q[0])), b = Math.min(...cx.map(q => q[1])), z = Math.max(...cx.map(q => q[0] + q[2])), w = Math.max(...cx.map(q => q[1] + q[3])), mx = c.x + (a + z) / 2, my = c.y + (b + w) / 2, out = { barra: !!(c.caixas || c.raio) };
+            const S = sub && M.CASAS.find(k => c.x > k.sala[0] && c.x < k.sala[0] + k.sala[2] && c.y > k.sala[1] - 40 && c.y < k.sala[1] + k.sala[3]);
+            for (const [n, x, y, vai, volta] of [['baixo', mx, c.y + w + (sub ? 75 : 120), 'KeyW', 'KeyS'], ['cima', mx, c.y + b - 120, 'KeyS', 'KeyW'], ['esquerda', c.x + a - 130, my, 'KeyD', 'KeyA'], ['direita', c.x + z + 130, my, 'KeyA', 'KeyD']]) {
+              if (S && !(x > S.sala[0] + 30 && x < S.sala[0] + S.sala[2] - 30 && y > S.sala[1] + 20 && y < S.sala[1] + S.sala[3] - 20)) { out[n] = 'parede'; continue; }
+              pasta(x, y, { sub: !!sub }); longe(); const x0 = m.eu.x, y0 = m.eu.y; if (Math.hypot(x0 - x, y0 - y) > 25) { out[n] = 'ocupado'; continue; }
+              anda(2.6, vai); const u = m.eu.x, v = m.eu.y, vao = n === 'baixo' ? v - (c.y + w) : n === 'cima' ? c.y + b - v : n === 'esquerda' ? c.x + a - u : u - (c.x + z); window.F = [u, v]; anda(.8, volta); out[n] = [Math.round(vao), Math.round(Math.hypot(m.eu.x - u, m.eu.y - v))]; }
+            return out; }; }""")
+        fora = ['mesa_serra', 'predio_farmacia', 'predio_hotel', 'predio_bomba', 'arvore_mae', 'pedra_troca', 'pilha_toras', 'toco', 'laco', 'mato_alto', 'poca']; dentro = ['rede', 'quadro_chaves', 'estante_frascos', 'bomba_roda']
+        for n in fora + dentro:
+            r = e("([n, s]) => { hora(12); return TOCA(n, s, n === 'pilha_toras' ? 2 : 0); }", [n, n in dentro]); l = {k: v for k, v in (r or {}).items() if isinstance(v, list)}
+            if not r: ok(False, f'{n}: não está no mapa'); continue
+            if r['barra']: ok(l and all(-25 <= v[0] <= 48 for v in l.values()) and all(v[1] > 45 for v in l.values()), f'{n}: encosta e solta {r}')
+            else: ok(l and all(v[1] > 45 for v in l.values()), f'{n}: dá para passar por cima {r}')
+            for lado, tecla in (('baixo', 'KeyW'), ('esquerda', 'KeyD')):
+                if not isinstance(r[lado], list): continue
+                e("([n, s, k]) => { const c = [...__mvp.M.coisas, ...__mvp.M.terras.todas].find(c => c.nome === n && !c.oculto && !!s === (c.y > 68000)), cx = c.caixas || [[-c.raio || -60, -30, 2 * (c.raio || 60), 40]], a = Math.min(...cx.map(q => q[0])), b = Math.min(...cx.map(q => q[1])), w = Math.max(...cx.map(q => q[1] + q[3])); k === 'KeyW' ? pasta(c.x, c.y + w + (s ? 75 : 120), { sub: s }) : pasta(c.x + a - 130, c.y + (b + w) / 2, { sub: s }); longe(); if (!c.caixas && !c.raio) anda(.4, k); else anda(2.6, k); __mvp.cam.x = __mvp.eu.x - 320; __mvp.cam.y = __mvp.eu.y - 220; }", [n, n in dentro, tecla]); foto(f'toca_{n}_{lado}')
+        # as luzes saem de dentro do desenho: em volta de cada uma há cor de fogo na imagem
+        e("() => { __mvp.G.verde.conf = 1; C.mostra(); hora(23); pasta(A.x + 30, A.y + 190); longe(); }")
+        r = e("""() => { const c = __mvp.M.terras.todas.find(c => c.nome === 'arvore_mae'), l = []; C.luzes(l); const v = document.createElement('canvas'); v.width = c.img.width; v.height = c.img.height; const g = v.getContext('2d', { willReadFrequently: true }); g.drawImage(c.img, 0, 0);
+          return l.map(z => { const d = g.getImageData(Math.round(z.x - c.x + c.ox) - 14, Math.round(z.y - c.y + c.oy) - 16, 28, 32).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200 && d[i] > 225 && d[i + 1] > 140 && d[i + 2] < 170) n++; return n; }); }"""); ok(len(r) == 14 and min(r) >= 6, f'as luzes da Trepadeira saem das 5 portas e das 9 cabaças {r}')
+        for n, h in (('noite', 23), ('dia', 12)):
+            for k, dy in (('copa', -560), ('pe', -200)):
+                e("([h, dy]) => { hora(h); pasta(A.x + 30, A.y + 190); longe(); __mvp.passo(1 / 60); __mvp.cam.x = A.x - 320; __mvp.cam.y = A.y + dy - 140; __mvp.desenha(); }", [h, dy]); pg.wait_for_timeout(900); e("dy => { __mvp.cam.x = A.x - 320; __mvp.cam.y = A.y + dy - 140; __mvp.desenha(); }", dy); pg.screenshot(path=f'fotos/verde_trepadeira_{k}_{n}.png')
+
+    for n, f in [('lugares', lugares), ('mato', mato), ('folha', folha), ('serra', serra), ('cidade', cidade), ('save', save), ('encosta', encosta)]:
         if PARTE in (n, 'tudo'): f()
     ok(not erros, f'zero erros no console {erros[:3]}')
     b.close()

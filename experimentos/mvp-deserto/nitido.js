@@ -9,7 +9,8 @@
 export const NO_TAMANHO = ['casa_barro', 'casa_chapa', 'casa_sobrado', 'casa_cupula', 'galpao', 'muro_barro', 'portal'];
 export const NITIDAS = ['caixa_dagua', 'poco', 'cisterna', 'nave', 'estabulo', 'onibus', 'tenda', 'chamine', 'casa_queimada', 'fornalha', 'casa_rocha', 'muro_rombo',
   'muro_forte', 'barraco1', 'barraco2', 'barraco3', 'portao_forte', 'ruina_porta', 'ruina_escada', 'ruina_mao', 'ruina_sino', 'cais',
-  'fonte', 'muro_branco', 'boca_mina', 'maquina_parada', 'farol', 'portao_arca', 'predio_engolido', 'almirante', 'arca_naves'];
+  'fonte', 'muro_branco', 'boca_mina', 'maquina_parada', 'farol', 'portao_arca', 'predio_engolido', 'almirante', 'arca_naves',
+  'mesa_serra', 'predio_farmacia', 'arvore_mae', 'predio_hotel', 'predio_bomba', 'escada_corda', 'pedra_troca', 'laco', 'pilha_toras', 'toco', 'mato_alto', 'poca', 'rede', 'quadro_chaves', 'estante_frascos', 'bomba_roda'];
 
 const V = '?v=62', PASTA = 'arte/nitido/';
 const LONGE = 1400, GUARDA = 20, TETO = 120;   // até onde pedir (além da tela), segundos guardado depois de ficar longe, limite em megas
