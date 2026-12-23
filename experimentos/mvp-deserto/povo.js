@@ -64,7 +64,7 @@ export function criaPovo(C) {
         eu.sangra = 0; eu.vida = 1; for (const k in eu.ferida) eu.ferida[k] = Math.max(0, eu.ferida[k] - 0.6); som.enfaixa(); C.passaHoras(2);
         abreFala(c.nome, ['Mãos frias, pano limpo, cheiro de erva. Ninguém fala. O rádio chia.', '...Pronto. Agora escute um pouco. É só o que pedimos.']);
       } },
-      { txt: 'Encostar o ouvido no rádio', f: () => { som.interferencia(); abreFala('O rádio', [['(Chiado.)', '(Uma voz, muito longe, conta números de trás para frente. Para no sete.)'], ['(Chiado.)', '(Alguém respira. Depois, bem claro: "ainda não".)'], ['(Nada. Nem chiado. Por um instante, nem o vento.)']][G.dia % 3], volta); } },
+      { txt: 'Encostar o ouvido no rádio', f: () => C.radio(volta) },
       prosa, tchau])); }
     if (c.id === 'novica') return abreFala(c.nome, n ? ['Psiu. ...Pode falar. Já passou.'] : ['Ah! Você existe. Desculpa. De costas eu confundo gente com interferência.'], () => escolhas(c.nome, [
       C.conta(corpo.grade, 'vidroRaio') > 0 && { txt: 'Dar um vidro de raio', f: () => {

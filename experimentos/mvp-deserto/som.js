@@ -204,6 +204,8 @@ export const som = {
   cascalho: (v = 1) => { graos({ n: 7 + 6 * v | 0, janela: 0.3, f: 1500, vol: 0.06 * v }); if (v > 1) { sopro({ dur: 0.3, f: 180, tipo: 'lowpass', vol: 0.4, grave: true }); sopro({ dur: 0.16, f: 700, q: 0.8, vol: 0.12 }); } },
   // o rádio do Mosteiro: chiado que sobe e desce, com um apito perdido no meio
   interferencia: () => { for (let i = 0; i < 5; i++) sopro({ dur: 0.5, f: rnd(900, 1600), f2: rnd(2200, 3600), q: 3, vol: 0.06, ataque: 0.1, quando: i * 0.32 }); },
+  // o rádio de perto, baixinho: um fio de chiado e, quando alguém fala, um murmúrio sem palavra
+  radinho: (v = 1, fala = false) => { sopro({ dur: 0.62, f: rnd(1500, 2100), q: 1.4, vol: 0.014 * v, ataque: 0.12 }); if (fala && Math.random() < 0.7) for (let i = 0; i < 2; i++) onda({ f: rnd(150, 210), f2: rnd(130, 170), dur: 0.12, vol: 0.022 * v, tipo: 'sawtooth', corte: 900, ataque: 0.03, quando: i * 0.2 + rnd(0, 0.08) }); },
   // revoada: um bater de asas que vai embora
   revoada: () => { for (let i = 0; i < 9; i++) sopro({ dur: 0.05, f: rnd(700, 1300), q: 1.2, vol: 0.07 * (1 - i / 11), quando: i * 0.07 + rnd(0, 0.02) }); },
   mordida: () => { sopro({ dur: 0.05, f: 2400, q: 2, vol: 0.12 }); onda({ f: 180, f2: 90, dur: 0.08, vol: 0.2 }); },

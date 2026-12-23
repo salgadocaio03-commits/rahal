@@ -19,7 +19,8 @@ O Caio disse em 23/12/2026: "Depois que terminar o que esta sendo feito, pode fa
    vazias de propósito, o vento que cobre e descobre coisas, um povo que nunca para no mesmo lugar, algo enorme que vive embaixo;
    no sal, a mina por dentro, escura e funda, e subir no farol para ver longe.
 4. **A Torre**, com o mapa maior: plano aprovado em 23/12/2026, em `docs/design/2026-12-23-torre.md` (branch `claude/admiring-cori-8ta7j4`).
-   **Não construir ainda:** esperar o Caio avisar que as Dunas e o norte do sal foram publicados e trazer essa versão para o branch antes.
+   **Entrega 1 (o rádio e as vozes) construída** nesse branch, em cima das Dunas (`a780ca2`), a pedido dele em 23/12/2026. Não publicada. O que foi decidido sem ele está no plano, na seção "Entrega 1: como ficou".
+   **As outras três entregas não construir ainda:** esperar o Caio avisar que as Dunas e o norte do sal foram publicados e trazer essa versão para o branch antes.
 
 ## 3. Perguntas feitas ao Caio e ainda sem resposta (pergunte de novo, uma de cada vez)
 1. **Refazer as construções no dobro da resolução?** Ele perguntou se dava, como foi feito com os personagens. Dá. A amostra

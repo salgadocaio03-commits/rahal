@@ -15,7 +15,7 @@ Complementa `docs/PASSAGEM.md`. Levantado a pedido do Caio, dos documentos, do B
   São 117 peças, umas 64 grandes.
 
 ## Grande, na fila
-- **A Torre:** plano aprovado em 23/12/2026 (`design/2026-12-23-torre.md`, branch `claude/admiring-cori-8ta7j4`). Só construir quando o Caio avisar que as Dunas e o norte do sal foram publicados, já com essa versão trazida para o branch.
+- **A Torre:** plano aprovado em 23/12/2026 (`design/2026-12-23-torre.md`, branch `claude/admiring-cori-8ta7j4`). A **Entrega 1 (o rádio e as vozes)** está pronta nesse branch, sem publicar. As outras três: só construir quando o Caio avisar que as Dunas e o norte do sal foram publicados, já com essa versão trazida para o branch.
 - **Três começos** (um por raça) e os companheiros das outras raças. Plano na PASSAGEM. Falta o sim.
 
 ## História: respondida, falta pôr no jogo (`analise/2026-12-22-lore-e-historia.md`, partes 3 a 6)

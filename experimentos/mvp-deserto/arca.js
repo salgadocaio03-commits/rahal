@@ -208,7 +208,7 @@ export function criaArca(C) {
   function fonte() {
     const b = dePe(praca).find(b => ve(b) && dist(b, eu) < 460);
     if (!b || G.rep.imperio >= 0.75) return C.bebe(b ? 'O guarda olha para o outro lado. A água é fria e não tem gosto de nada.' : 'Água fria, limpa, sem gosto de nada. Ninguém viu.');
-    if (Z().fonte !== G.dia) { Z().fonte = G.dia; som.nao(); return abreFala('Guarda Dourado', ['A fonte é para olhar.', 'A água de beber fica lá fora, no carro. Das dez às três.']); }
+    if (Z().fonte !== G.dia) { Z().fonte = G.dia; som.nao(); return abreFala('Guarda Dourado', ['A fonte é para olhar. A água é feita aqui dentro. Não é para qualquer boca.', 'A água de beber fica lá fora, no carro. Das dez às três.']); }
     briga('Eu avisei!');
   }
 
