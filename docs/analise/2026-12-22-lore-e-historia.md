@@ -350,6 +350,9 @@ Para trocar as de hoje. A parte útil continua.
 
 ## 6. O que decidir com o Caio
 
+> **Decidido em 23/12/2026: o Caio disse sim às cinco.** A verdade (3.1) e o que nunca será dito (3.2) valem como lore oficial, só para nós:
+> no jogo, tudo aparece em pedaços, na boca de quem conta, sem missão, lista ou aviso.
+
 **1. Você aceita a verdade da Torre: um turno que nunca foi rendido e um selo que serve para fechar, não para reinar?**
 Recomendo **sim**. Liga rádio, Torre, Arca, Ferrugem, Cascos e Peregrinos sem criar escolhido. É a decisão de que as outras dependem.
 
