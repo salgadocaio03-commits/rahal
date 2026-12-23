@@ -44,7 +44,7 @@ with sync_playwright() as p:
         if k == 1:
             for m in SETE: ok(e(f"J['{m}']") == REAL[m]['tam'] + REAL[m]['pe'], f"{m} entra no tamanho em que foi desenhada: {e(f'J[{m!r}]')}")
         maior = 0
-        for m in [x for x in REAL if x not in SETE][k - 1::n]:
+        for m in [x for x in REAL if x not in SETE and x != 'lombo_duna'][k - 1::n]:   # o lombo anda com o bicho: quem confere é o teste_dunas.py desenho
             c = e(f"(() => {{ const c = TODAS.find(c => c.nome === '{m}' && !c.oculto) || TODAS.find(c => c.nome === '{m}'); return c && [c.x, c.y, c.ox, c.oy, !!c.oculto]; }})()")
             if not c: ok(False, f'{m} não está no mapa'); continue
             vai(c[0] + 40, c[1] + (75 if c[1] > 68000 else 120))
