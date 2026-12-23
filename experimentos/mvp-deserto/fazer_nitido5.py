@@ -229,7 +229,7 @@ def predio_farmacia():
             cx((2.6, 8, 33), (s * 90, 0, 0), 'creme_s', 0.5)
         letras('FARMA   IA', 21, -3.6, 0, 2.55, 'creme')
         with grupo((-70, -4, 0), (0, r(0), 0)):
-            tb(12.5, 12.5, 2, (0, 0, 0), 'creme', (r(90), 0, 0), 24); cx((5.4, 2, 17), (0, -1.6, 0), 'verm_v', 0.4); cx((17, 2, 5.4), (0, -1.6, 0), 'verm_v', 0.4)
+            tb(12.5, 12.5, 2, (0, 0, 0), 'creme', (r(90), 0, 0), 24); cx((5.4, 2, 17), (0, -1.6, 0), 'verm_v', 0.4); cx((17, 2.4, 5.4), (0, -1.6, 0), 'verm_v', 0.4)
         with grupo((48, -6, -2), (0, r(17), 0)):   # a letra que soltou de um prego
             letras('C', 0, 0, 0, 2.55, 'creme')
         for i in range(7):   # ferrugem escorrida

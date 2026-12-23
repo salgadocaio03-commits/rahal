@@ -750,7 +750,7 @@ def predio_engolido(sacadas=((1, 1), (2, 2), (3, 0)), porta=None):
     for x0 in (-122, -30, 34, 104, 126):   # cipós e raízes grossas
         n = sum(livre(x0, H - k * 22) for k in range(12)) - (5 if porta and x0 == 126 else 0); cv([(x0 + math.sin(k * 0.8 + x0) * 8 + 5, F - 5, H - k * 22) for k in range(n)], [2.6 - k * 0.12 for k in range(n)], 'casca_escura', 6)
     for i in range(26):
-        x = rnd.uniform(-124, 128); z = rnd.uniform(40, 250); bl(1.8, (x0 if False else x, F - 9, z), 'flor', (1, 0.7, 1), 6) if min(abs(x - q) for q in (-122, -30, 34, 104, 126)) < 11 else None
+        x = rnd.uniform(-124, 128); z = rnd.uniform(40, 250); bl(1.8, (x0 if False else x, F - 9, z), 'flor', (1, 0.7, 1), 6) if min(abs(x - q) for q in (-122, -30, 34, 104, 126)) < 11 and (porta is None or z > 175) else None
     for i in range(12):
         cx((rnd.uniform(7, 17), rnd.uniform(6, 11), rnd.uniform(5, 9)), (rnd.uniform(-130, 130), F - rnd.uniform(16, 30), 4), ('ruina', 'ruina_escura', 'tijolo_e')[i % 3], 1, (r(rnd.uniform(-20, 20)), r(rnd.uniform(-20, 20)), rnd.random() * 3), 0.6)
 
