@@ -121,6 +121,8 @@ export const ITENS = {
   sal: { nome: 'Bloco de sal', tipo: 'minerio', w: 1, h: 1, kg: 1.5, val: 4, max: 10, desc: 'Sal da salina, cortado em bloco. A Zuleica e a Dona Celeste compram para salgar carne.' },
   cunha: { nome: 'Cunhas', tipo: 'dinheiro', w: 1, h: 1, kg: 0.002, val: 1, max: 500, desc: 'O dinheiro do deserto: cunhas de cobre batido, furadas no meio. Pesam quase nada; dá para guardar no baú.' },
   // v63: a base (base.js)
+  legume: { nome: 'Legumes da horta', tipo: 'comida', w: 1, h: 1, kg: 0.3, val: 3, max: 6, fome: 0.35, sede: -0.06, desc: 'Pimentão miúdo, doce e cheio de água. Nasceu onde não nascia nada.' },
+  couroBom: { nome: 'Couro curtido', tipo: 'material', w: 2, h: 1, kg: 1, val: 24, max: 4, desc: 'Macio, enrolado, cheirando a sal e casca. Quem faz roupa paga bem.' },
   martelo: { nome: 'Martelo', tipo: 'ferramenta', w: 1, h: 2, kg: 1.6, val: 24, desc: 'Cabo gasto por outra mão. Com duas lenhas e um trapo vira uma estaca fincada na areia, e o chão em volta passa a ser de alguém.' },
   lona: { nome: 'Lona', tipo: 'material', w: 2, h: 2, kg: 1.5, val: 14, max: 2, desc: 'Pano grosso encerado, dobrado e amarrado. Vira teto num instante.' },
   pedra: { nome: 'Pedra', tipo: 'material', w: 1, h: 1, kg: 1.8, val: 2, max: 6, desc: 'Pedra de bom tamanho para empilhar. O deserto dá de graça; quem cobra são as costas.' },

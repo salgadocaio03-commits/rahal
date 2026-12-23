@@ -132,6 +132,7 @@ export const CASAS = [
   { id: 'farmacia', nome: 'a farmácia', sala: [35700, 77080, 820, 440], porta: { x: LUGARES_NOVOS.engolida.x - 560, y: LUGARES_NOVOS.engolida.y - 154 }, mata: true },
   { id: 'hotel', nome: 'o Grande Hotel', sala: [37500, 77120, 900, 400], porta: { x: LUGARES_NOVOS.engolida.x - 20, y: LUGARES_NOVOS.engolida.y - 234 }, mata: true },
   { id: 'bomba', nome: 'a casa da bomba', sala: [35900, 72450, 780, 480], porta: { x: LUGARES_NOVOS.engolida.x + 490, y: LUGARES_NOVOS.engolida.y - 134 }, rocha: true },
+  { id: 'base', nome: 'Sua casa', sala: [38700, 74880, 780, 460], porta: null },   // v63: a casa que você levantou (a porta fica onde ela estiver: base.js)
   { id: 'copa', nome: 'a copa da árvore', sala: [35950, 70850, 840, 440], porta: { x: LUGARES_NOVOS.trepadeira.x - 215, y: LUGARES_NOVOS.trepadeira.y + 100 }, mata: true },
 ];
 const SALAS_E_CASAS = [...SALAS, ...CASAS.map(c => c.sala)];
@@ -613,12 +614,13 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   for (const C of CASAS) {
     const [x, y, w, h] = C.sala, mx = x + w / 2, bar_ = C.id === 'bar';
     coisas.push({ tipo: 'ponto', x: mx, y: y + h + 20, usa: 'sair', casa: C.id, alcance: 120 });
-    if (C.id === 'casa') {   // v47: a sua casa por dentro
+    if (C.id === 'casa' || C.id === 'base') {   // v47: a sua casa por dentro (v63: e a que você constrói)
+      const B = C.id === 'base';
       poe('tapete', mx, y + 300, { chao: true });
-      poe('cama', x + 150, y + 140, { caixas: [[-135, -112, 270, 116]], usa: 'cama', alcance: 170 });
-      poe('bau_casa', x + 350, y + 70, { caixas: [[-55, -40, 110, 44]], usa: 'bauCasa', alcance: 120 });
+      poe('cama', x + 150, y + 140, { caixas: [[-135, -112, 270, 116]], usa: B ? 'camaB' : 'cama', alcance: 170 });
+      poe('bau_casa', x + 350, y + 70, { caixas: [[-55, -40, 110, 44]], usa: B ? 'bauB' : 'bauCasa', alcance: 120 });
       poe('prateleira', x + 500, y + 16, { caixas: [[-76, -20, 152, 24]] });
-      poe('bancada', x + w - 130, y + 120, { caixas: [[-110, -50, 220, 54]], usa: 'bancadaCasa', alcance: 150 });
+      if (!B) poe('bancada', x + w - 130, y + 120, { caixas: [[-110, -50, 220, 54]], usa: 'bancadaCasa', alcance: 150 });
       poe('mesa_casa', x + w - 110, y + h - 80, { caixas: [[-65, -40, 130, 44]] });
       poe('barril', x + 40, y + h - 40); poe('caixote', x + 90, y + h - 20);
       luzDeParede(coisas, x + 34, y); luzDeParede(coisas, x + w - 34, y);

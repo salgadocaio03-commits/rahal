@@ -1,5 +1,6 @@
-"""A base (v63): a estaca, a lista, o encaixe (teclado, mouse e controle), a obra, o Acampamento em uso, catar material e o save.
-Uso: python3 teste_base.py [porta] [acampamento|encaixe|obra|uso|save]. Fotos em fotos/base_*.png."""
+"""A base (v63): a estaca, a lista, o encaixe (teclado, mouse e controle), a obra, o Acampamento em uso, catar material e o save;
+a casa, a oficina, a gente e os perigos.
+Uso: python3 teste_base.py [porta] [acampamento|encaixe|obra|uso|save|casa|oficina|gente|perigos]. Fotos em fotos/base_*.png."""
 import sys
 from playwright.sync_api import sync_playwright
 PORTA = sys.argv[1] if len(sys.argv) > 1 else '8000'; PARTE = sys.argv[2] if len(sys.argv) > 2 else 'tudo'; falhas = 0
@@ -33,7 +34,7 @@ with sync_playwright() as p:
       // uma base pronta, com as peças do Acampamento de pé
       window.acampa = async (obra = false) => { pasta(X0, Y0); m.G.base.b = { x: X0, y: Y0, dia: m.G.dia, pecas: [['marco', -330, 60], ['tenda', -120, -60], ['fogo', 170, 90], ['bau', -330, -50], ['cocho', 370, -40]].map(([t, x, y]) => ({ t, g: 0, x: X0 + x, y: Y0 + y, obra: obra ? BA.PECAS[t].h : 0, ...(t === 'bau' ? { grade: I.novaGrade(8, 6) } : {}) })) }; await BA.monta(); pasta(X0, Y0 + 150); roda(.4); };
       window.vaiA = t => { const c = coisa(t); pasta(c.x, c.y + 50); roda(.1); m.empurra && 0; return c; };
-      window.usaPeca = t => { const c = m.interativos().find(c => c.base && c.base.t === t); if (!c) return null; const r = document.getElementById('dicaTexto').textContent; m.usa(c); return r; };
+      window.usaPeca = t => { const c = m.interativos().find(c => c.base && c.base.t === t); if (!c) return null; const r = BA.rotulo(c) || document.getElementById('dicaTexto').textContent; m.usa(c); return r; };
       window.aviso = () => document.getElementById('aviso').textContent; }""")
     for q in ['usaItem', 'interativos', 'usa', 'CARGAS', 'bandidos', 'FERAS']:
         if e(f'typeof __mvp.{q}') == 'undefined': print('FALTA NO __mvp:', q)
@@ -134,7 +135,112 @@ with sync_playwright() as p:
         # o tempo por quadro e a densidade leve
         e('() => pasta(X0, Y0 + 150)'); t = e("() => { roda(.5); const t0 = performance.now(); for (let i = 0; i < 300; i++) m.passo(1 / 60); const a = performance.now(); return (a - t0) / 300; }"); ok(t < 6, f'{t:.2f} ms de conta por passo na base'); e("() => { m.TELA.leve = true; dispatchEvent(new Event('resize')); m.TELA.dens = 1; }"); foto('16_leve', .2)
 
-    partes = {'acampamento': acampamento, 'encaixe': encaixe, 'obra': obra, 'uso': uso, 'save': save}
+    # uma vila inteira, com tudo de pé. [peça, x, y, giro]
+    TUDO = [['marco', 0, 60], ['casa', -560, -240], ['casa', 560, -240], ['tenda', 80, -330], ['fogo', 30, 210], ['bau', -250, 60], ['talha', -300, -60], ['bancada', -760, 150], ['forno', -560, 210], ['poco', 260, 60],
+            ['horta', 640, 160], ['curtume', -500, 420], ['salga', -200, 400], ['torre', 880, 60], ['banca', 330, 400], ['lampiao', 130, 60], ['portao', 0, 560], ['muro', -270, 560], ['muro', -510, 560], ['muro', 270, 560], ['muro', 510, 560], ['cerca', -900, -300, 1], ['cerca', -900, -200, 1]]
+    def vila(so=None):
+        e("""async l => { BA.comeca(null); pasta(X0, Y0 + 130); m.G.base.b = { x: X0, y: Y0, dia: m.G.dia, pecas: l.map(([t, x, y, g]) => ({ t, g: g || 0, x: X0 + x, y: Y0 + y, obra: 0, ...({ bau: { grade: I.novaGrade(8, 6) }, casa: { grade: I.novaGrade(12, 8) }, banca: { grade: I.novaGrade(8, 5) } }[t] || {}) })) };
+          m.G.base.dia = m.G.dia; m.G.base.perigo = { ult: m.G.dia }; await BA.monta(); roda(.3);
+          window.bau = (id, n) => I.guarda(pega('bau').grade, id, n); window.nobau = id => I.conta(pega('bau').grade, id); window.diaBase = () => { m.G.dia++; m.G.amanheceu = m.G.dia; BA.dia(); }; }""", [p for p in TUDO if not so or p[0] in so or p[0] == 'marco']); pg.wait_for_timeout(500); e('roda(.2)')
+
+    def casa():
+        e("() => { hora(10); zera(); }"); vila(); n = e("BA.coisas().filter(c => c.tipo === 'peca').length"); ok(n == len(TUDO), f'as {n} peças do plano ficam de pé')
+        ok(e("Object.keys(BA.PECAS).length") == 19 and e("Object.values(BA.PECAS).every(p => Object.keys(p.custo).every(i => i === 'cunhas' || I.ITENS[i]))"), 'dezenove peças, todas com custo que existe')
+        ruim = e("m.G.base.b.pecas.filter(p => p.t !== 'marco').map(p => [p.t, BA.cabePeca(p.t, p.g, p.x, p.y, p)]).filter(q => q[1])"); ok(not ruim, f'a vila cabe no terreno pela regra do encaixe {ruim}')
+        pg.set_viewport_size({'width': 1920, 'height': 1080}); pg.wait_for_timeout(200); e("() => { pasta(X0, Y0 + 130); m.mudaZoom(-9); roda(1); }"); foto('20_vila', 1.5); e("() => { hora(22); }"); foto('21_vila_noite', 1.5); e('() => { hora(10); m.mudaZoom(1); }'); pg.set_viewport_size({'width': 1280, 'height': 720}); pg.wait_for_timeout(200)
+        ok(e("(() => { const L = BA.coisas().find(c => c.base.t === 'lampiao'); hora(23); roda(.1); const r = m.luzes().some(l => Math.hypot(l.x - L.x, l.y - L.y + 130) < 20); hora(10); return r; })()"), 'o lampião acende de noite')
+        # entrar, sair, dormir, baú
+        e("() => { const c = BA.coisas().find(c => c.tipo === 'ponto' && c.base === BA.minhaCasa()); pasta(c.x, c.y + 30); roda(.1); }"); r = e("usaPeca('casa')"); ok(r and 'Entrar em casa' in r, f'na porta: {r}'); e('roda(.4)')
+        ok(e("m.eu.sub && W.casaEm(m.eu.x, m.eu.y).id === 'base'"), 'entra na casa'); foto('22_casa_dentro', .4)
+        ok(e("['camaB', 'bauB', 'sair'].every(u => m.M.coisas.some(c => c.usa === u && Math.hypot(c.x - m.eu.x, c.y - m.eu.y) < 900))"), 'dentro há cama, baú e saída')
+        e("() => { const c = m.M.coisas.find(c => c.usa === 'bauB'); m.usa(c); }"); ok(e('m.PN.aberto'), 'o baú da casa abre'); e("() => { limpa(); I.guarda(BA.minhaCasa().grade, 'aco', 2); }")
+        e("() => { hora(22); m.eu.need.sono = .8; m.eu.vida = .5; m.usa(m.M.coisas.find(c => c.usa === 'camaB')); }"); d = e('m.G.dia'); e('roda(6)'); ok(e('m.G.dia') == d + 1 and e('m.eu.sub && m.eu.vida > .9'), 'dorme na própria cama e acorda melhor: ' + e('aviso()'))
+        e("() => { m.usa(m.M.coisas.find(c => c.usa === 'sair' && c.casa === 'base')); roda(.3); }"); ok(e("!m.eu.sub && BA.noTerreno() && Math.hypot(m.eu.x - BA.minhaCasa().x, m.eu.y - BA.minhaCasa().y) < 260"), 'sai na porta da casa, no terreno'); ok(e("BA.tenho('aco')") == 2, 'o que está no baú da casa conta para construir')
+        x0 = e('m.eu.y'); e("() => { const p = BA.minhaCasa(); pasta(p.x + 60, p.y + 100); segura('KeyW', 1.2); }"); ok(e("m.eu.y > BA.minhaCasa().y + 40"), 'a parede segura o passo')
+        # a segunda casa é de quem trabalha
+        ok(e("(() => { const c = BA.coisas().filter(c => c.tipo === 'ponto' && c.base.t === 'casa')[1]; pasta(c.x, c.y + 30); roda(.1); return BA.rotulo(c); })()") == 'A casa de quem trabalha aqui', 'a segunda casa é de quem trabalha')
+        # talha e cercas em fila
+        e("() => { m.eu.corpo.eq.mochila = null; da('cantil', 1); m.eu.corpo.agua = 4; pega('talha').agua = 0; vaiA('talha'); usaPeca('talha'); }"); ok(escolhe('Despejar'), 'despeja o cantil na talha'); ok(e("pega('talha').agua") > .5, 'e ela guarda'); e("() => { m.eu.need.sede = .7; usaPeca('talha'); }"); escolhe('Beber'); e('roda(3)'); ok(e('m.eu.need.sede') < .1 and e('m.eu.corpo.agua') == 4, 'bebe e enche o cantil')
+        vila(['bau']); e("() => { zera(); da('lenha', 9); pasta(X0, Y0 + 250); BA.pega('cerca', {}); m.G.monta.x = X0 - 400; m.G.monta.y = Y0 - 200; }"); 
+        for _ in range(3): e("() => { roda(.3); aperta('KeyE'); }")
+        r = e("m.G.base.b.pecas.filter(p => p.t === 'cerca').map(p => p.x)"); ok(len(r) == 3 and r[1] - r[0] == 180 and r[2] - r[1] == 180 and not e('BA.encaixando()'), f'cerca: um trecho puxa o outro, encostado, até acabar a lenha {r}')
+        e("() => { rico(); da('barro', 40); da('pedra', 20); da('madeira', 6); pasta(X0, Y0 + 200); aperta('KeyB'); }"); 
+        for a, k in enumerate(['Casa', 'Oficina', 'Posto'], 1): e("aperta('KeyE', .3)"); pg.wait_for_timeout(250); ok(e("document.querySelector('#base .abas .sel').textContent") == k, 'aba ' + k); foto(f'23_aba_{a}', 0)
+        e('limpa()')
+
+    def oficina():
+        e("() => { hora(10); zera(); }"); vila()
+        e("() => { da('ferro', 7); da('lenha', 6); da('carneBicho', 3); da('peixe', 2); vaiA('forno'); usaPeca('forno'); }"); foto('24_forno', .3); ok(escolhe('Fazer 2 barras'), 'o forno faz duas barras'); ok(e("tem('aco') === 2 && tem('ferro') === 1 && tem('lenha') === 2"), 'e gasta o certo')
+        e("usaPeca('forno')"); escolhe('Assar tudo'); ok(e("tem('carneBichoAssada') === 3 && tem('peixeAssado') === 2 && !tem('carneBicho')"), 'assa tudo de uma vez'); e("usaPeca('forno')"); ok(not escolhe('Fazer uma barra'), 'sem ferro, não faz aço'); e('limpa()')
+        e("() => { zera(); m.eu.corpo.eq.arma1 = I.novoItem('espada'); m.eu.corpo.eq.arma1.gasto = .8; m.eu.corpo.eq.tronco = I.novoItem('jaqueta'); m.eu.corpo.eq.tronco.gasto = .6; da('sucata', 5); da('trapos', 3); vaiA('bancada'); usaPeca('bancada'); }"); print('     ', op())
+        ok(escolhe('Remendar jaqueta') and e('m.eu.corpo.eq.tronco.gasto === 0 && tem("trapos") === 1'), 'a bancada remenda roupa'); e("usaPeca('bancada')"); escolhe('Afiar as armas'); ok(escolhe('Afiar espada') and e('!m.eu.corpo.eq.arma1.gasto && tem("sucata") === 3'), 'e afia arma'); pg.wait_for_timeout(100); e('limpa()')
+        # poço, horta
+        e("() => { m.eu.need.sede = .9; vaiA('poco'); usaPeca('poco'); m.eu.need.sede = .9; roda(3); }"); ok(e('m.eu.need.sede') < .1, 'o poço mata a sede'); seco = e("(() => { for (let x = 3000; x < 97000; x += 700) for (let y = 3000; y < 60000; y += 700) if (!BA.aguaEmbaixo(x, y)) { const b = m.G.base.b, o = { ...b, pecas: b.pecas }; b.x = x; b.y = y; b.pecas = []; const r = BA.cabePeca('poco', 0, x, y); Object.assign(b, o); return r; } })()"); ok(seco == 'aqui embaixo está seco', 'poço só com água embaixo')
+        e("() => { for (let i = 0; i < 3; i++) diaBase(); }"); pg.wait_for_timeout(300); ok(e("pega('horta').cresce") == 3, 'com poço, a horta cresce em três dias'); e("() => { zera(); vaiA('horta'); roda(.1); }"); foto('25_horta'); r = e("usaPeca('horta')"); ok('Colher' in (r or '') and e("tem('legume')") == 5 and e("pega('horta').cresce") == 0, 'colhe cinco legumes'); ok(e("['legume', 'couroBom'].every(i => I.ICONE[i] && I.ICONE[i].novo)"), 'ícones dos itens novos')
+        vila(['horta', 'talha', 'bau']); e("() => { diaBase(); diaBase(); }"); ok(not e("pega('horta').cresce"), 'sem água, a horta não cresce'); e("() => { m.eu.corpo.agua = 2; vaiA('horta'); }"); r = e("usaPeca('horta')"); ok('Regar' in (r or '') and e('m.eu.corpo.agua') == 1, 'rega com o cantil'); e('diaBase()'); ok(e("pega('horta').cresce") == 1, 'e ela cresce'); e("() => { pega('talha').agua = 1; diaBase(); }"); ok(e("pega('horta').cresce == 2 && pega('talha').agua < .95"), 'a horta bebe da talha')
+        # curtume e salga
+        vila(); e("() => { zera(); da('couro', 2); da('carneBicho', 4); da('carneCrua', 2); da('sal', 5); vaiA('curtume'); usaPeca('curtume'); }"); ok(e("pega('curtume').n === 2 && tem('couro') === 0 && tem('sal') === 3"), 'estica dois couros'); e("() => { vaiA('salga'); usaPeca('salga'); }"); ok(e("pega('salga').n === 6 && tem('sal') === 1"), 'pendura seis carnes com dois sais'); pg.wait_for_timeout(300); e("() => { const c = coisa('salga'); pasta(c.x - 130, c.y + 60); }"); foto('26_salga')
+        e("() => { m.G.dia++; vaiA('curtume'); usaPeca('curtume'); }"); ok(e("pega('curtume').n === 2"), 'um dia ainda é pouco para o couro'); e("() => { vaiA('salga'); usaPeca('salga'); }"); ok(e("tem('carne') === 6 && !pega('salga').n"), 'a carne seca em um dia'); e("() => { m.G.dia++; vaiA('curtume'); usaPeca('curtume'); }"); ok(e("tem('couroBom') === 2"), 'o couro em dois')
+        # portão
+        e("() => { vaiA('portao'); }"); anda = "() => { const p = pega('portao'); pasta(p.x - 38, p.y + 60); segura('KeyW', 2.4); return m.eu.y < p.y - 25; }"; ok(not e(anda), 'portão fechado segura'); e("() => { vaiA('portao'); usaPeca('portao'); }"); pg.wait_for_timeout(300); ok(e("pega('portao').aberto") and e(anda), 'aberto, dá passagem'); foto('27_portao')
+
+    def gente():
+        e("() => { hora(12); zera(); }"); vila(); e("() => { m.eu.corpo.cunhas = 200; const t = m.cidadaos.find(c => c.id === 'tonha'); window.falaT = () => { limpa(); m.falaCidadao(t); let n = 0; while (m.G.fala && n++ < 30) m.avanca ? m.avanca() : N.E.apertou.add('KeyE') && (m.passo(1/60), N.limpa()); }; falaT(); }")
+        def anda_fala():
+            for _ in range(24):
+                if e('!m.G.fala'): break
+                e("aperta('KeyE', .4)")
+        anda_fala(); ok(any('trabalhar no seu lugar' in o for o in op()), f'a Tonha indica gente: {[o for o in op() if "lugar" in o]}'); escolhe('trabalhar no seu lugar'); anda_fala(); print('     ', op()); ok(escolhe('Dito, cavador'), 'contrata o cavador'); ok(e("m.eu.corpo.cunhas") == 193, 'o primeiro dia é pago na hora'); e('limpa()')
+        ok(e("BA.pessoas.filter(p => !p.oculto).length") == 1, 'ele aparece na base')
+        e("() => { for (const k of ['horta', 'banca', 'vigia']) m.G.base.b.gente[k] = { falta: 0 }; m.eu.corpo.cunhas = 0; bau('cunha', 300); bau('pao', 15); bau('tamaras', 12); pasta(X0, Y0 + 130); diaBase(); roda(1); }"); pg.wait_for_timeout(600); ok(e("BA.pessoas.filter(p => !p.oculto).length") == 4, 'os quatro trabalham'); ok(e("nobau('cunha')") == 264, f"a diária sai do baú ({e('nobau(\"cunha\")')})"); ok(e("BA.tenho('barro')") == 7, 'o cavador traz barro'); foto('28_gente', 1.5)
+        ok(e("BA.pessoas.every(p => BA.noTerreno(p, 300))"), 'e ficam no terreno'); p0 = e("BA.pessoas.map(p => p.x)"); e('roda(20)'); ok(sum(abs(a - b) > 5 for a, b in zip(p0, e("BA.pessoas.map(p => p.x)"))) >= 2, 'andam enquanto trabalham')
+        # cada um faz o seu
+        e("() => { I.guarda(pega('banca').grade, 'pao', 5); I.guarda(pega('banca').grade, 'couroBom', 2); pega('horta').obra = 3; diaBase(); }"); pg.wait_for_timeout(300); ok(e("pega('banca').gaveta > 0"), f"a banca vende ({e('pega(\"banca\").gaveta')})"); ok(e("pega('horta').obra") == 0, 'o cavador termina a obra'); e("() => { vaiA('banca'); usaPeca('banca'); }"); c0 = e('m.eu.corpo.cunhas'); foto('29_banca', .2); ok(escolhe('Receber') and e('m.eu.corpo.cunhas') > c0 and e("pega('banca').gaveta") == 0, 'e o dinheiro é seu')
+        c = "BA.pessoas.find(p => p.daBase === 'cavador')"; e(f"() => {{ limpa(); pasta({c}.x + 40, {c}.y); m.falaCidadao({c}); }}"); anda_fala(); ok(escolhe('Juntar pedra'), 'dá para pedir pedra'); e("() => { limpa(); diaBase(); }"); ok(e("BA.tenho('pedra')") == 5, 'e ele junta')
+        # sem pagamento
+        e("() => { limpa(); pega('bau').grade.l.length = 0; BA.minhaCasa().grade.l.length = 0; m.eu.corpo.cunhas = 0; pasta(X0, Y0 + 130); diaBase(); }"); ok(e("Object.keys(m.G.base.b.gente).length") == 4, 'um dia sem pagamento, eles reclamam'); e('() => { m.G.fala = null; roda(1.5); }'); print('     ', e('aviso()')); e('diaBase()'); ok(e("Object.keys(m.G.base.b.gente).length === 0 && BA.pessoas.every(p => p.oculto)"), 'dois dias, vão embora')
+        e("() => { m.eu.corpo.cunhas = 200; }"); vila(['bau']); e("() => { m.eu.corpo.cunhas = 200; m.falaCidadao(m.cidadaos.find(c => c.id === 'tonha')); }"); anda_fala(); escolhe('trabalhar no seu lugar'); anda_fala(); ok(not escolhe('Dito'), 'sem teto, ninguém vem'); e('limpa()')
+        # a Guilda entrega
+        e("() => { m.G.rep.guilda = 0; m.eu.corpo.cunhas = 200; m.falaGuilda(m.odete); }"); anda_fala(); ok(escolhe('Mandar material'), 'a Odete manda material para a base'); anda_fala(); print('     ', op()); ok(escolhe('12 barros') and e('m.eu.corpo.cunhas') == 170, 'doze barros, um quarto a mais'); anda_fala(); e("() => { limpa(); diaBase(); }"); ok(e("nobau('barro')") == 12 and not e("m.G.base.carreto.length"), 'no outro dia está nos baús')
+        # noite e save
+        vila(); e("() => { m.G.base.b.gente = { cavador: {}, vigia: {} }; bau('cunha', 90); bau('pao', 9); diaBase(); hora(23); pasta(X0, Y0 + 130); roda(1); }"); ok(e("BA.pessoas.find(p => p.daBase === 'cavador').oculto && BA.guardas().length === 1"), 'de noite o cavador se recolhe e o vigia fica')
+        e("() => { window.D = JSON.parse(JSON.stringify(m.dadosSave())); m.novoJogo(); roda(.1); }"); ok(e("BA.pessoas.every(p => p.oculto)"), 'jogo novo, ninguém sobrando'); e("m.aplicaSave(D)"); pg.wait_for_timeout(600); ok(e("BA.guardas().length === 1 && BA.coisas().length > 20"), 'carregar traz a base e a gente')
+
+    def perigos():
+        e("() => { hora(12); zera(); }"); vila(); enche = "() => { pega('bau').grade.l.length = 0; bau('cunha', 200); bau('aco', 4); bau('couroBom', 4); I.guarda(BA.minhaCasa().grade, 'aco', 4); }"; e(enche)
+        # o sinal antes, e a regra dos dias
+        r = e("() => { const g = m.G; g.base.perigo = { ult: g.dia }; let n = []; for (let i = 0; i < 90; i++) { g.dia++; BA.dia(); const p = g.base.perigo; if (p.sinal) { n.push(g.dia); p.sinal = 0; p.ult = g.dia; } g.base.imposto = { prox: g.dia + 99 }; } return n; }"); d = [b - a for a, b in zip(r, r[1:])]; ok(3 <= len(r) <= 15 and min(d) >= 6, f'em 90 dias, {len(r)} visitas, nunca com menos de seis dias (menor {min(d)})')
+        e("() => { m.G.base.perigo = { ult: m.G.dia, sinal: m.G.dia, viu: 0 }; m.G.base.recados = []; pasta(X0, Y0 + 130); roda(1); }"); pg.wait_for_timeout(200); ok('Rastro' in e('aviso()') and e('!BA.visita()'), 'primeiro o rastro: ' + e('aviso()'))
+        # o ataque, e ganhar dele
+        e("() => { hora(17.5); for (let i = 0; i < 20 && !BA.visita(); i++) BA.ataca(); }"); ok(e("!!BA.visita() && BA.visita().l.every(b => !b.oculto && Math.hypot(b.x - m.eu.x, b.y - m.eu.y) > 700)"), 'chegam a pé, de fora da tela'); e("() => { for (let i = 0; i < 90 && BA.visita() && !BA.visita().l.some(b => b.ia === 'luta'); i++) { m.eu.vida = 1; roda(1); } }"); ok(e("BA.visita() && BA.visita().l.some(b => b.ia === 'luta')"), 'te veem e vêm para cima'); foto('30_ataque', .1); ok(e("!BA.pode()"), 'com briga, a lista não abre')
+        e("() => { BA.visita().l.forEach(b => { b.caido = true; b.vida = 0; }); m.eu.vida = 1; roda(1.5); }"); ok(e("!BA.visita() || BA.visita().vai") and e("m.G.base.venceu"), 'todos no chão: acabou. ' + e('aviso()')); ok(e("nobau('aco')") == 4, 'e nada sumiu'); e('roda(2)'); ok(e("!BA.visita()"), 'o ataque termina')
+        # ninguém reage: levam até um quarto e quebram uma peça
+        e("() => { for (const b of m.bandidos) if (b.grupo === 'estrada') { b.caido = false; b.oculto = true; } }"); e(enche); v0 = e('BA.riqueza()'); casa0 = e("I.conta(BA.minhaCasa().grade, 'aco')"); e("() => { for (let i = 0; i < 20 && !BA.visita(); i++) BA.ataca(); m.eu.furtivo = 999; for (let i = 0; i < 90 && BA.visita() && !BA.visita().vai; i++) { m.eu.furtivo = 999; m.eu.vida = 1; roda(1); } }"); v1 = e('BA.riqueza()')
+        q = e("m.G.base.b.pecas.filter(p => p.quebrou).map(p => p.t)"); ok(v0 > v1 >= v0 * .7, f'levam até um quarto ({v0:.0f} para {v1:.0f})'); ok(len(q) == 1 and q[0] not in ('casa', 'marco'), f'quebram uma peça {q}: ' + e('aviso()')); ok(e("I.conta(BA.minhaCasa().grade, 'aco')") == casa0, 'o baú da casa tranca')
+        e("() => { m.eu.furtivo = 0; for (let i = 0; i < 60 && BA.visita(); i++) { roda(1); m.eu.vida = 1; } }"); ok(e("!BA.visita()"), 'e vão embora'); pg.wait_for_timeout(300); r = e(f"() => {{ const p = m.G.base.b.pecas.find(p => p.quebrou), c = BA.coisas().find(c => c.base === p); return [BA.rotulo(c), p.obra <= Math.ceil(BA.PECAS[p.t].h / 3)]; }}"); ok('Consertar' in r[0] and r[1], f'a peça quebrada tem conserto: {r[0]}')
+        # tudo cercado: eles desistem
+        vila(['bau']); e(enche.replace("I.guarda(BA.minhaCasa().grade, 'aco', 4);", '')); e("""async () => { const b = m.G.base.b, p = (t, x, y, g) => b.pecas.push({ t, g, x: X0 + x, y: Y0 + y, obra: 0 }); for (let x = -480; x <= 480; x += 240) { p('muro', x, -260, 0); p('muro', x, 380, 0); } for (let y = -160; y <= 320; y += 120) { p('muro', -600, y, 1); p('muro', 600, y, 1); } for (const f of m.bandidos) if (f.grupo === 'estrada') { f.oculto = true; f.cobra = false; f.caido = false; }
+          await BA.monta(); m.eu.furtivo = 999; pasta(X0, Y0 + 130); m.eu.furtivo = 999; for (let i = 0; i < 20 && !BA.visita(); i++) BA.ataca(); for (let i = 0; i < 125 && BA.visita() && !BA.visita().vai; i++) { m.eu.furtivo = 999; m.eu.vida = 1; roda(1); } }"""); ok(e("nobau('aco') === 4 && !m.G.base.b.pecas.some(p => p.quebrou)"), 'com muro em volta de tudo, eles desistem: ' + e('aviso()')); e("() => { m.eu.furtivo = 0; for (const f of m.bandidos) if (f.grupo === 'estrada') { f.oculto = true; f.cobra = false; } for (let i = 0; i < 70 && BA.visita(); i++) roda(1); }")
+        # longe: a conta
+        def longe(k): return e("k => { let n = 0; for (let i = 0; i < 200; i++) { m.G.base.recados = []; n += BA.resolve() ? 1 : 0; for (const p of m.G.base.b.pecas) { p.obra = 0; p.quebrou = false; } } return n / 200; }", k)
+        vila(['bau', 'horta']); a = longe(0); vila(); e("m.G.base.b.gente = { vigia: {} }"); b2 = longe(1); ok(a < .05 and b2 > .45, f'longe de casa, o muro e o vigia seguram ({a:.0%} sem nada, {b2:.0%} com tudo)')
+        e("() => { m.G.base.recados = []; }"); e(enche); e("() => { m.G.base.perigo = { ult: 0, sinal: m.G.dia - 1 }; pasta(X0 + 9000, Y0); diaBase(); }"); ok(e("m.G.base.recados.length") >= 1 and not e('BA.visita()'), 'com você longe, resolve sozinho'); e("() => { pasta(X0, Y0 + 130); m.G.base.perigo.sinal = 0; roda(1); }"); print('     ', e('aviso()')); ok(e('aviso()') != '', 'e você descobre ao voltar')
+        # dormir com gente rondando
+        e("() => { m.G.base.recados = []; m.G.base.perigo = { ult: 0, sinal: m.G.dia, viu: 1 }; hora(22); const c = coisa('tenda'); vaiA('tenda'); m.eu.need.sono = .8; m.usa(c); }"); ok(e("!!BA.visita() && !m.G.evento"), 'com gente rondando, não dá para dormir: ' + e('aviso()')); e("() => { for (const b of m.bandidos) if (b.grupo === 'estrada') { b.oculto = true; b.cobra = false; } roda(1); }")
+        # tempestade
+        vila(); e("() => { m.G.base.recados = []; for (let i = 0; i < 6; i++) { m.G.tormenta = { dia: m.G.dia, em: 0, dur: 1, passou: 1 }; m.G.dia++; BA.dia(); m.G.tormenta = null; } }"); q = e("m.G.base.b.pecas.filter(p => p.quebrou).map(p => p.t)"); ok(q and set(q) <= {'tenda', 'horta', 'banca'}, f'tempestades gastam só pano e planta {q}')
+        # hienas
+        vila(); e("() => { hora(23); m.G.base.hiena = -9; pega('salga').n = 4; pasta(X0, Y0 + 130); const de = m.FERAS.filter(f => f.fera === 'hiena' && !f.caido).length; }"); ok(e("BA.chamaHienas()"), 'as hienas sentem a carne'); e("() => { for (let i = 0; i < 70 && pega('salga').n; i++) { m.eu.furtivo = 99; m.eu.vida = 1; roda(1); if (i === 20) m.desenha(); } }"); ok(e("!pega('salga').n"), 'e levam se ninguém fizer nada: ' + e('aviso()')); e("() => { m.eu.furtivo = 0; }")
+        vila(); e("() => { hora(23); pega('salga').n = 4; pasta(X0, Y0 + 130); BA.chamaHienas(); pega('fogo').fim = m.G.dia * 1440 + m.G.min + 200; roda(2); }"); ok(e("!BA.hienas() && pega('salga').n === 4"), 'o fogo aceso afasta: ' + e('aviso()'))
+        # quem manda na região
+        vila(); e("() => { hora(11); m.eu.corpo.cunhas = 0; bau('cunha', 200); m.G.rep.ferrugem = 0; m.G.base.imposto = { prox: m.G.dia }; pasta(X0, Y0 + 130); }"); q = e("BA.quemManda() && BA.quemManda().nome"); print('      quem manda aqui:', q, '; semana:', e('BA.taxa()'))
+        ok(40 <= e('BA.taxa()') <= 150, 'cobra entre 40 e 150'); e("() => { if (!BA.quemManda()) { m.G.base.b.x = W.LUGAR.ferrugem.x + 6000; } for (let i = 0; i < 20 && !BA.cobrando(); i++) BA.vemCobrar(); }"); ok(e('!!BA.cobrando()'), 'o cobrador vem a pé'); e("() => { for (let i = 0; i < 60 && !m.G.fala; i++) roda(1); }"); foto('31_cobrador', 0); ok(e('!!m.G.fala'), 'chega e fala com você'); anda_f = [e("aperta('KeyE', .4)") for _ in range(8) if e('!!m.G.fala')]; print('     ', op()); v = e('BA.taxa()')
+        ok(not escolhe('Lembrar o que'), 'sem fama, não tem favor'); ok(escolhe('Pagar a semana') and e("nobau('cunha')") == 200 - v and e('m.G.base.imposto.prox > m.G.dia + 6'), 'pagar vale uma semana'); e("() => { for (let i = 0; i < 40 && BA.cobrando(); i++) roda(1); }"); ok(e('!BA.cobrando()'), 'e ele vai embora')
+        e("() => { limpa(); m.G.rep.ferrugem = .6; BA.vemCobrar(); BA.conversaCobranca(); }"); [e("aperta('KeyE', .4)") for _ in range(8) if e('!!m.G.fala')]; ok(escolhe('Lembrar o que') and e('m.G.base.imposto.acerto === 1'), 'com fama, dá para se acertar')
+        e("() => { limpa(); m.G.base.imposto = { prox: m.G.dia }; BA.conversaCobranca(); }"); [e("aperta('KeyE', .4)") for _ in range(8) if e('!!m.G.fala')]; ok(escolhe('Dizer que não') and e('m.G.base.perigo.sinal === m.G.dia && !!m.G.base.perigo.quem'), 'dizer não tem troco')
+        ok(e("(() => { const d = JSON.parse(JSON.stringify(m.dadosSave())); m.aplicaSave(d); roda(.5); return m.G.base.perigo.sinal > 0 && !BA.visita(); })()"), 'o save guarda o que está por vir')
+
+    partes = {'acampamento': acampamento, 'encaixe': encaixe, 'obra': obra, 'uso': uso, 'save': save, 'casa': casa, 'oficina': oficina, 'gente': gente, 'perigos': perigos}
     for n, f in partes.items():
         if PARTE in ('tudo', n): f()
     ok(not erros, 'zero erros no console ' + ' | '.join(erros[:3])); b.close()

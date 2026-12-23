@@ -885,6 +885,19 @@ def chapa(raiz):
     caixa('mc', (12, 5, .6), (6, 0, 6.8), 'ferrugem', raiz, .2, rot=(0, 0, r(20)))
 
 
+@item('legume')
+def legume(raiz):   # três pimentões da horta, amarrados pelo cabo
+    for k, (x, y, z, c) in enumerate(((-8, 3, 7, 'tinta_x'), (8, 3, 7, 'latao'), (0, -5, 7.5, 'tinta_x'))):
+        bola('p%d' % k, 1, (x, y, z), c, raiz, (6.8, 6.8, 8.4)); tubo('c%d' % k, 1.5, .9, 7, (x + 1, y, z + 10), 'folha', raiz, rot=(0, r(14), 0), lados=8)
+
+
+@item('couroBom')
+def couro_bom(raiz):   # o couro curtido: enrolado, com uma correia
+    tubo('ro', 9, 9, 38, (0, 3, 9), 'couro', raiz, rot=(0, r(90), 0), lados=22); tubo('mi', 5.5, 5.5, 38.6, (0, 3, 9), 'arma_corda', raiz, rot=(0, r(90), 0), lados=18); tubo('m2', 3.6, 3.6, 39, (0, 3, 9), 'couro', raiz, rot=(0, r(90), 0), lados=18)
+    caixa('ab', (38, 17, 2.4), (0, -8, 1.6), 'couro', raiz, 1, dobra=.8)
+    for x in (-10, 10): anel('co%d' % x, 9.4, 1.1, (x, 3, 9), 'arma_corda', raiz, rot=(0, r(90), 0))
+
+
 def encaixa(raiz, fw, fh, folga=2.5):
     """Escala e centraliza o modelo para ocupar o quadro, com folga para o contorno."""
     sc = bpy.context.scene
