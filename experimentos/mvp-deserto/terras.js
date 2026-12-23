@@ -71,17 +71,17 @@ const SEM_BARRAR = ['capim_alto', 'moita'];
 
 // v60: a casa de barro vira casa da Arca: a cúpula e os panos ficam azuis, as paredes de barro ficam caiadas (o resto não muda)
 const mistura = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), AZUIS = [[22, 38, 62], [56, 100, 140], [120, 176, 190]], CAL = [[92, 84, 88], [214, 206, 190], [252, 248, 238]];
-const doBarro = sobrado => (g, w, h) => {
-  const im = g.getImageData(0, 0, w, h), d = im.data;
+const doBarro = sobrado => (g, w, h, y0 = 0, y1 = h) => {   // y0 e y1: só uma faixa (as nítidas são tratadas aos poucos)
+  const im = g.getImageData(0, y0, w, y1 - y0), d = im.data;
   for (let i = 0; i < d.length; i += 4) {
     const r = d[i], v = d[i + 1], b = d[i + 2], mx = Math.max(r, v, b), mn = Math.min(r, v, b); if (!d[i + 3] || mx < 74 || r < v || v < b || (mx - mn) / mx < 0.24) continue;
-    const y = Math.floor(i / 4 / w), l = (r * 0.3 + v * 0.59 + b * 0.11) / 255, teto = sobrado ? y < h * 0.29 : y < h * 0.62, P = teto ? AZUIS : CAL, t = Math.min(1, l * 1.35);
+    const y = y0 + Math.floor(i / 4 / w), l = (r * 0.3 + v * 0.59 + b * 0.11) / 255, teto = sobrado ? y < h * 0.29 : y < h * 0.62, P = teto ? AZUIS : CAL, t = Math.min(1, l * 1.35);
     const c = t < 0.5 ? mistura(P[0], P[1], t * 2) : mistura(P[1], P[2], t * 2 - 1); d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2];
   }
-  g.putImageData(im, 0, 0);
+  g.putImageData(im, 0, y0);
 };
 // peças que são outra com a cor trocada: [de onde, filtro]
-const TINGE = { veio_enxofre: ['veio_cobre', 'hue-rotate(-95deg) saturate(1.9) brightness(1.25)'], veio_bronze: ['veio_ferro', 'hue-rotate(14deg) saturate(1.5) brightness(1.2)'], veio_ceu: ['veio_ferro', 'saturate(.25) brightness(.62) contrast(1.35)'], laje_rosa: ['laje_sal', 'sepia(.55) hue-rotate(-48deg) saturate(1.9)'],
+export const TINGE = { veio_enxofre: ['veio_cobre', 'hue-rotate(-95deg) saturate(1.9) brightness(1.25)'], veio_bronze: ['veio_ferro', 'hue-rotate(14deg) saturate(1.5) brightness(1.2)'], veio_ceu: ['veio_ferro', 'saturate(.25) brightness(.62) contrast(1.35)'], laje_rosa: ['laje_sal', 'sepia(.55) hue-rotate(-48deg) saturate(1.9)'],
   casa_azul: ['casa_cupula', doBarro(false)], casa_branca: ['casa_sobrado', doBarro(true)],   // v60: as casas da Arca
   muro_lado_branco: ['muro_lado', 'saturate(.18) brightness(1.62)'], muro_lado_ferro: ['muro_lado', 'saturate(.35) brightness(.62)'] };
 export function tingePecas(cen, IMG) {
@@ -91,18 +91,23 @@ export function tingePecas(cen, IMG) {
     IMG[n] = c; cen.pecas[n] = { ...q };
   }
 }
+const CHAO = { sal: [[238, 234, 224], [178, 168, 160]] };
+for (const R of REGIOES) CHAO[R.id] = [R.t[4], R.t[1]];
+export function pintaRegiao(g, W, y0, y1, R) {   // a areia do pé, nas linhas de y0 a y1; devolve quantos pontos mudou
+  const d = g.getImageData(0, y0, W, y1 - y0), a = d.data, [luz, som] = CHAO[R]; let n = 0;
+  for (let i = 0; i < a.length; i += 4) { const q = a[i] === 0xd2 && a[i + 1] === 0xa8 && a[i + 2] === 0x72 ? luz : a[i] === 0x9b && a[i + 1] === 0x64 && a[i + 2] === 0x4d ? som : null; if (q) { a[i] = q[0]; a[i + 1] = q[1]; a[i + 2] = q[2]; n++; } }
+  if (n) g.putImageData(d, 0, y0); return n;
+}
 export function montaTerras({ cen, IMG, MONTES, veios, MINERIO, W0, H0, noBranco }) {
   const l = [];
   // a areia em volta do pé das peças foi desenhada amarela: aqui ela pega a cor do chão de cada região (uma cópia por região)
-  const TINTAS = new Map(), CHAO = { sal: [[238, 234, 224], [178, 168, 160]] };
-  for (const R of REGIOES) CHAO[R.id] = [R.t[4], R.t[1]];
+  const TINTAS = new Map();
   const tinge = (nome, x, y) => {
     const im = IMG[nome], R = im && (noBranco(x, y, 1) ? 'sal' : (regiaoEm(x, y, 1) || {}).id); if (!R || R === 'dunas') return im;
     const k = nome + '#' + R; if (TINTAS.has(k)) return TINTAS.get(k);
     const c = document.createElement('canvas'), W = c.width = im.width, H = c.height = im.height, g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
-    const d = g.getImageData(0, 0, W, H), a = d.data, [luz, som] = CHAO[R]; let n = 0;
-    for (let i = 0; i < a.length; i += 4) { const q = a[i] === 0xd2 && a[i + 1] === 0xa8 && a[i + 2] === 0x72 ? luz : a[i] === 0x9b && a[i + 1] === 0x64 && a[i + 2] === 0x4d ? som : null; if (q) { a[i] = q[0]; a[i + 1] = q[1]; a[i + 2] = q[2]; n++; } }
-    let r = im; if (n > 40) { g.putImageData(d, 0, 0); c.src = k; r = c; }   // src: o nome que o jogo usa para lembrar da sombra de cada desenho
+    const n = pintaRegiao(g, W, 0, H, R);
+    let r = im; if (n > 40) { c.src = k; r = c; }   // src: o nome que o jogo usa para lembrar da sombra de cada desenho
     TINTAS.set(k, r); return r;
   };
   const p = (nome, x, y, extra = {}) => {
