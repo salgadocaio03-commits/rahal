@@ -9,6 +9,10 @@ São **58 itens em 7 levas**, mais dois tipos de munição que vêm com a arma d
 
 ![As peças principais](2026-12-23-itens-novos.png)
 
+**Os 30 desenhados, numa folha só, para aprovar:**
+
+![Os 30 itens desenhados](2026-12-23-itens-30.png)
+
 ## O que falta hoje
 São 110 itens, mas só 7 armas de luta, 3 calçados, 5 calças, 3 mochilas e 2 ferramentas (o martelo e a pederneira). Os lugares novos têm gente,
 bicho e perigo próprios, e quase nada para levar embora de lá.

@@ -211,8 +211,8 @@ def boleadeira(raiz):
         cordel(raiz, 'c%d' % k, [(0, -1, 1.4), (x * 0.5 + (4 if k == 2 else 0), y * 0.45 + 3, 1.4), (x * 0.9, y * 0.9, 2.4)], 1.0, 'arma_couro')
         bola('b%d' % k, 5.4, (x, y, 4.4), 'pedra_isca', raiz, seg=14)
         for g in (0, 90):
-            anel('t%d%d' % (k, g), 5.4, 0.8, (x, y, 4.4), 'indigo_c', raiz, rot=(r(70), 0, r(g + 30)))
-    anel('no', 2.2, 1.1, (0, -1, 1.6), 'indigo', raiz)
+            anel('t%d%d' % (k, g), 5.4, 0.8, (x, y, 4.4), 'arma_couro', raiz, rot=(r(70), 0, r(g + 30)))
+    anel('no', 2.2, 1.1, (0, -1, 1.6), 'arma_couro', raiz)
 
 
 @item('cajado')
