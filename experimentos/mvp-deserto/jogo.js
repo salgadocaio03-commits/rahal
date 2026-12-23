@@ -8,6 +8,7 @@ import { FERA_NOVA, gruposNovos, jeito, quadroNovo } from './feras.js?v=62';
 import { PARADAS, LAGO, LUGARES_NOVOS, TINGE, pintaRegiao, naLaje } from './terras.js?v=62';
 import { criaNitido, NO_TAMANHO } from './nitido.js?v=62';
 import { REGIOES, naRegiao, regiaoEm } from './regioes.js?v=62';
+import { ritmo, segundos, soma } from './relogio.js?v=62';
 import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=62';
 import { volumes, ligaSom, som as somBase, ambiente, musica, lado, estadoMusica, agua as somAgua, ecoa, abafa, vozDe, estadoSom } from './som.js?v=62';
 import { MW, MH, VW0, VH0, descobreSub, folhaDoMapa, GWS, GHS, LUGAR, montaMundo, empurra, contaPasso, descobre, CEL, GW, GH, entre, MINERIO, estica, K, TUNEL, dentroTunel, CASAS, casaEm, MURALHA, noBranco, naFenda, fendaN, fendaS, BRANCO } from './mundo.js?v=62';
@@ -4312,7 +4313,8 @@ function amanhecer(dia = G.dia) {
 function tempestadeDoDia() {
   const T = G.tormenta;
   if (T && T.dia === G.dia) return;
-  G.tormenta = G.dia > 1 && R() < 0.33 ? { dia: G.dia, em: Math.round(entre(9.5 * 60, 18 * 60)), dur: Math.round(entre(80, 150)), avisou: 0, passou: 0 } : null;
+  const em = Math.round(entre(9.5 * 60, 18 * 60));   // dura de 80 a 150 segundos de verdade, a qualquer hora
+  G.tormenta = G.dia > 1 && R() < 0.33 ? { dia: G.dia, em, dur: Math.round(soma(em, entre(80, 150)) - em), avisou: 0, passou: 0 } : null;
 }
 function forcaTormenta() {
   const T = G.tormenta;
@@ -4346,7 +4348,7 @@ const visTorm = () => eu.sub ? 1 : (1 - 0.55 * G.torm) * VER.visao();   // bicho
 function passoTormenta(dt) {
   const T = G.tormenta, f = Math.max(forcaTormenta(), venta()), antes = G.torm || 0; ventoDaTorre(dt);
   G.torm = f;
-  if (T && T.dia === G.dia && !T.avisou && G.min > T.em - 25 && G.min < T.em) { T.avisou = 1; IMS.sinal('vespera', 'O horizonte do oeste ficou marrom. Vem tempestade de areia: procure uma pedra grande ou uma casa.', eu, null, null, 5); }
+  if (T && T.dia === G.dia && !T.avisou && G.min < T.em && segundos(T.em) - segundos(G.min) < 25) { T.avisou = 1; IMS.sinal('vespera', 'O horizonte do oeste ficou marrom. Vem tempestade de areia: procure uma pedra grande ou uma casa.', eu, null, null, 5); }
   if (f > 0.3 && antes <= 0.3 && !eu.sub) { if (abrigado()) IMS.sinal('abrigo', 'A areia passa por cima. Aqui atrás você está abrigado.', eu, null, null); else IMS.sinal('areia', 'A areia corta a pele e tapa a vista. Abrigue-se atrás de uma pedra grande ou de uma casa.', eu, 'Cof... cof', raca().maquina ? null : 'tosse', 4); }
   if (f > 0.5) { const ab = abrigado(); if (ab !== G.avisou.abrigo) { G.avisou.abrigo = ab; if (ab && !eu.sub) IMS.sinal('abrigo', 'A areia passa por cima. Aqui atrás você está abrigado.', eu, null, null); } }
   if (T && T.dia === G.dia && !T.passou && G.min >= T.em + T.dur) { T.passou = 1; G.avisou.abrigo = null; areiaMexe(); }
@@ -4920,7 +4922,7 @@ function passoJogador(dt) {
     botao('dicaBotao', 'usar'); $('dica').classList.add('on');
   } else $('dica').classList.remove('on');
 
-  // fome, sede e sono (1 segundo = 1 minuto do mundo)
+  // fome, sede e sono: sempre no tempo de verdade, mesmo com o dia claro mais comprido
   const C = G.clima = clima();
   passoClima(C, dt);
   const maq = raca().maquina;
@@ -5015,7 +5017,7 @@ function passo(dt) {
     if (A.zoomLonge() && !mudaZoom(-1) && E.pad.aperta.has(7)) { abrePainel(ctxPainel, 'mapa'); return; }
   }
   if (G.parada > 0) { G.parada -= dt; efeitos(dt); return; }   // parada curta no impacto do golpe
-  G.min += dt;
+  G.min += dt * ritmo(G.min);
   if (G.min >= 1440) { G.min -= 1440; G.dia++; }
   if (G.min >= 360 && G.amanheceu < G.dia) amanhecer();
   efeitosTreino();
