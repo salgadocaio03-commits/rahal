@@ -7,7 +7,7 @@ Nada disto está ligado ainda. Peças: `experimentos/mvp-deserto/fazer_nitido8.p
 |---|---|---|---|---|
 | `lamparina_farol` | A luz do farol, apagada: vidro em anéis, um lado quebrado, máquina de girar, óleo e caderno no chão | 240×320 | 120,262 | espera o sim do Caio |
 | `lamparina_acesa` | A mesma, acesa. Mesmo quadro e mesmo pé: uma troca pela outra sem pulo | 240×320 | 120,262 | espera o sim do Caio |
-| `parede_rosa` | Parede do fundo da mina: sal em camadas, veio de cubos, picareta cravada, lamparina no prego, 27 riscos de conta | 500×330 | 250,270 | espera o sim do Caio |
+| `parede_rosa` | Parede do fundo da mina: sal em camadas, veio de cubos, picareta cravada, lamparina no prego, 27 riscos de conta | 524×330 | 262,270 | espera o sim do Caio |
 | `preso_sal` (pessoa) | O preso que não quer subir: parado, andando, agachado e caído | 440×512 por quadro | igual aos outros | espera o sim do Caio |
 
 Faltam: o farol por dentro, a escada de mina, a escora e o vagonete.

@@ -13,7 +13,7 @@ from fazer_nitido3 import engrenagem
 from fazer_nitido5 import C, an, bl, cv, cx, fs, grupo, malha, monte, peca, r, rocha, suave, tb  # noqa: F401
 
 # quadro (largura, altura, pé x, pé y) e raio de cada uma
-for _nome, _q in {'lamparina_farol': (240, 320, 120, 262, 0), 'lamparina_acesa': (240, 320, 120, 262, 0), 'parede_rosa': (500, 330, 250, 270, 0)}.items():
+for _nome, _q in {'lamparina_farol': (240, 320, 120, 262, 0), 'lamparina_acesa': (240, 320, 120, 262, 0), 'parede_rosa': (524, 330, 262, 270, 0)}.items():
     C.PECAS[_nome] = (None, *_q, 1)
 fs.COR.update({'rs': '#c8787c', 'rs_e': '#a05664', 'rs_f': '#6c3448', 'rs_c': '#e2a09a', 'rs_b': '#f6d2c2', 'rs_l': '#fff0e4', 'rs_o': '#d88c74', 'veu': '#8a4658', 'pedra_m': '#54464e', 'pedra_me': '#3a3038', 'pedra_mc': '#75646a', 'veio_f': '#40202f',
                'vd': '#5a8c92', 'vd_e': '#38606c', 'vd_c': '#92bcba', 'vd_b': '#d8ece2', 'vd_f': '#24404c', 'lt': '#b88438', 'lt_e': '#84582c', 'lt_c': '#e4bc68', 'fer': '#4e4a50', 'fer_e': '#343038', 'fer_c': '#7c7678', 'ferr': '#8c4c30', 'ver_f': '#8a3c34',
