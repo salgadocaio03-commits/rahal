@@ -51,6 +51,8 @@ export function abafa(k) { k = Math.round(k * 20) / 20; if (AC && abafaF && k !=
 export const estadoSom = () => ({ abafa: abafaV, eco: ecoV, lugar: lugarV, musica: MUS.alvo });   // só para os testes
 let ecoG = null, ecoV = 0;
 export function ecoa(v) { if (AC && ecoG && v !== ecoV) { ecoV = v; ecoG.gain.setTargetAtTime(0.12 + 0.5 * v, AC.currentTime, 0.8); } }
+// as peças básicas emprestadas para efeitos.js (ligaEfeitos(pecas()), depois do ligaSom). Nada no jogo chama ainda
+export const pecas = () => AC && { AC, busEf, busAmb, ruido, marrom, onda, metal, graos, lado: () => PAN };
 export function volumes(v) { Object.assign(VOL, v); aplicaVolumes(); }
 function aplicaVolumes() {
   if (!AC) return;

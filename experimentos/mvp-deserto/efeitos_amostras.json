@@ -1,0 +1,456 @@
+{
+"mina": [
+[
+"Passos na madeira velha",
+3.6,
+0.3,
+"em(0.00,()=>E.passoMadeiraVelha()); em(0.45,()=>E.passoMadeiraVelha()); em(0.90,()=>E.passoMadeiraVelha()); em(1.35,()=>E.passoMadeiraVelha()); em(1.80,()=>E.passoMadeiraVelha()); em(2.25,()=>E.passoMadeiraVelha()); em(2.70,()=>E.passoMadeiraVelha());"
+],
+[
+"Descendo a escada de madeira",
+3.4,
+0.4,
+"em(0.00,()=>E.degrau()); em(0.50,()=>E.degrau()); em(1.00,()=>E.degrau()); em(1.50,()=>E.degrau()); em(2.00,()=>E.degrau()); em(2.50,()=>E.degrau());"
+],
+[
+"Passos no sal duro, andando e correndo",
+4.2,
+0.4,
+"em(0.00,()=>E.passoSalDuro()); em(0.45,()=>E.passoSalDuro()); em(0.90,()=>E.passoSalDuro()); em(1.35,()=>E.passoSalDuro()); em(1.80,()=>E.passoSalDuro()); em(2.50,()=>E.passoSalDuro(true)); em(2.77,()=>E.passoSalDuro(true)); em(3.04,()=>E.passoSalDuro(true)); em(3.31,()=>E.passoSalDuro(true)); em(3.58,()=>E.passoSalDuro(true));"
+],
+[
+"Gotas: perto da entrada e lá no fundo",
+5.5,
+0.6,
+"em(.1,()=>E.gota(1,0));em(1.2,()=>E.gota(1,.3));em(2.3,()=>E.gota(1,.7));em(3.7,()=>E.gota(1,1));"
+],
+[
+"Pedra soltando do teto (o aviso)",
+2.6,
+0.5,
+"em(.1,()=>E.pedraSolta(1));"
+],
+[
+"A escora geme e estala",
+2.4,
+0.5,
+"em(.1,()=>E.escoraEstala());"
+],
+[
+"Desabamento",
+8.5,
+0.5,
+"em(.1,()=>E.desabamento());"
+],
+[
+"Vagonete: empurra, pega velocidade, freia",
+9.5,
+0.4,
+"C.vagonete(t<.3||t>7?0:Math.min(1,(t-.3)/4)*(t>6?Math.max(0,7-t):1),t/9-.4);em(6,()=>E.vagoneteFreia());"
+],
+[
+"Vagonete bate no fim da linha",
+2.4,
+0.4,
+"C.vagonete(t<1?.7:0);em(1,()=>E.vagoneteBate());"
+],
+[
+"Nada-sal passando debaixo do chão",
+3,
+0.4,
+"em(.1,()=>E.nadaSal());"
+]
+],
+"farol": [
+[
+"Lamparina acendendo",
+2.4,
+0.2,
+"em(.1,()=>E.lamparinaAcende());"
+],
+[
+"Lamparina que não pega (sem óleo)",
+1.8,
+0.2,
+"em(.1,()=>E.lamparinaFalha());"
+],
+[
+"Lamparina apagando",
+1.4,
+0.2,
+"em(.1,()=>E.lamparinaApaga());"
+],
+[
+"Acendendo a luz grande do farol",
+4.4,
+0.3,
+"em(.1,()=>E.farolAcende());"
+],
+[
+"O casco rangendo, três vezes",
+11,
+0.5,
+"em(.1,()=>E.cascoRange());em(3.8,()=>{S.lado(.5);E.cascoRange(.8);S.lado(0)});em(7.4,()=>{S.lado(-.5);E.cascoRange();S.lado(0)});"
+]
+],
+"armas": [
+[
+"Escudo segura um corte",
+1.6,
+0,
+"em(.1,()=>E.escudoBloqueia(.3,'corte'));"
+],
+[
+"Escudo segura uma pancada pesada",
+1.6,
+0,
+"em(.1,()=>E.escudoBloqueia(1,'pancada'));"
+],
+[
+"Escudo segura flecha",
+1.4,
+0,
+"em(.1,()=>E.escudoBloqueia(.2,'flecha'));"
+],
+[
+"Escudo sobe, e vai para as costas",
+2,
+0,
+"em(.1,()=>E.escudoSobe());em(.9,()=>E.escudoCostas());"
+],
+[
+"O braço cansa e o escudo abre",
+1.8,
+0,
+"em(.1,()=>E.escudoAbre());"
+],
+[
+"Corrente: golpe no ar e golpe que pega",
+2.4,
+0,
+"em(.1,()=>E.correnteGolpe());em(1,()=>E.correnteGolpe());em(1.25,()=>E.correnteAcerta());"
+],
+[
+"Corrente passa por cima do bloqueio",
+1.6,
+0,
+"em(.1,()=>E.correnteGolpe());em(.35,()=>E.correnteEnrosca());"
+],
+[
+"Corrente arranca a arma da mão",
+2.2,
+0,
+"em(.1,()=>E.correnteDesarma());"
+],
+[
+"Corrente na cintura, andando",
+2.2,
+0,
+"em(0.00,()=>{S.som.passo();E.correnteMexe()}); em(0.45,()=>{S.som.passo();E.correnteMexe()}); em(0.90,()=>{S.som.passo();E.correnteMexe()}); em(1.35,()=>{S.som.passo();E.correnteMexe()});"
+],
+[
+"Soqueira: no corpo e na armadura",
+2,
+0,
+"em(.1,()=>E.soqueiraAcerta());em(1,()=>E.soqueiraAcerta(true));"
+],
+[
+"Furador: no ar, no corpo e na junta da armadura",
+2.6,
+0,
+"em(.1,()=>E.furadorAr());em(.8,()=>E.furadorAcerta());em(1.6,()=>{E.furadorAr()});em(1.7,()=>E.furadorAcerta(true));"
+],
+[
+"Facas gêmeas: no ar, no corpo, na armadura",
+2.8,
+0,
+"em(.1,()=>E.facasGolpe());em(.9,()=>{E.facasGolpe();E.facasAcertam()});em(1.8,()=>{E.facasGolpe();E.facasAcertam(true)});"
+],
+[
+"Funda: gira, solta e a pedra bate longe",
+2.4,
+0.1,
+"em(.1,()=>E.fundaGira());em(.8,()=>E.fundaSolta());em(1.4,()=>{S.lado(.6);E.pedraBate('pedra',.7);S.lado(0)});"
+],
+[
+"A pedra da funda na areia, madeira, metal e corpo",
+4,
+0,
+"em(.1,()=>E.pedraBate('areia'));em(1,()=>E.pedraBate('madeira'));em(1.9,()=>E.pedraBate('metal'));em(3,()=>E.pedraBate('corpo'));"
+],
+[
+"Arpão: lança, prende, puxa e o cabo solta",
+5,
+0,
+"em(.1,()=>E.arpaoLanca());em(.55,()=>E.arpaoPrende());C.cabo(t>1.1&&t<3.7?.2+.3*(t-1.1):0);em(3.8,()=>E.caboSolta());"
+],
+[
+"Zarabatana e o dardo que pega",
+1.4,
+0,
+"em(.1,()=>E.zarabatana());em(.5,()=>E.dardoAcerta());"
+],
+[
+"Boleadeiras: giram, voam e enrolam",
+3.2,
+0,
+"em(.1,()=>E.boleadeiraGira());em(1,()=>E.boleadeiraVoa());em(1.55,()=>E.boleadeiraEnrola());"
+],
+[
+"Haste dos raios: golpe, e fincada na areia",
+3.6,
+0,
+"em(.1,()=>E.hasteGolpe());em(.9,()=>E.hasteFinca());"
+]
+],
+"roupas": [
+[
+"Vestir pano (poncho, criado, pano azul)",
+1.2,
+0,
+"em(.1,()=>E.veste('pano'));"
+],
+[
+"Vestir o casaco de muda",
+1.4,
+0,
+"em(.1,()=>E.veste('muda'));"
+],
+[
+"Pôr a máscara, e respirar com ela",
+5.2,
+0,
+"em(.1,()=>E.veste('mascara'));em(2.8,()=>E.respiraMascara());"
+],
+[
+"Passos: bota comum e depois bota de feltro",
+4.2,
+0,
+"em(0.00,()=>S.som.passo(false,\"pedra\")); em(0.45,()=>S.som.passo(false,\"pedra\")); em(0.90,()=>S.som.passo(false,\"pedra\")); em(1.35,()=>S.som.passo(false,\"pedra\"));em(2.00,()=>E.passoFeltro()); em(2.45,()=>E.passoFeltro()); em(2.90,()=>E.passoFeltro()); em(3.35,()=>E.passoFeltro());"
+],
+[
+"Sandálias de duna: na areia e na pedra",
+4.2,
+0,
+"em(0.00,()=>E.passoDuna()); em(0.45,()=>E.passoDuna()); em(0.90,()=>E.passoDuna()); em(1.35,()=>E.passoDuna());em(2.00,()=>E.passoDuna(false,\"pedra\")); em(2.45,()=>E.passoDuna(false,\"pedra\")); em(2.90,()=>E.passoDuna(false,\"pedra\")); em(3.35,()=>E.passoDuna(false,\"pedra\"));"
+],
+[
+"Botas de lastro: calçar e andar",
+4.4,
+0,
+"em(.1,()=>E.veste('lastro'));em(1.60,()=>E.passoLastro()); em(2.20,()=>E.passoLastro()); em(2.80,()=>E.passoLastro()); em(3.40,()=>E.passoLastro());"
+],
+[
+"Armação de carga: pôr nas costas e andar",
+4.2,
+0,
+"em(.1,()=>E.veste('armacao'));em(1.50,()=>{S.som.passo();E.armacaoRange()}); em(2.00,()=>{S.som.passo();}); em(2.50,()=>{S.som.passo();E.armacaoRange()}); em(3.00,()=>{S.som.passo();}); em(3.50,()=>{S.som.passo();E.armacaoRange()});"
+],
+[
+"Odre de costas: pôr e andar",
+4.2,
+0,
+"em(.1,()=>E.veste('odre'));em(1.40,()=>{S.som.passo();E.odreBalanca()}); em(1.90,()=>{S.som.passo();E.odreBalanca()}); em(2.40,()=>{S.som.passo();E.odreBalanca()}); em(2.90,()=>{S.som.passo();E.odreBalanca()}); em(3.40,()=>{S.som.passo();E.odreBalanca()});"
+]
+],
+"ferramentas": [
+[
+"Pá: cavando areia",
+2.8,
+0,
+"em(.1,()=>E.paCava());em(1.35,()=>E.paCava());"
+],
+[
+"Pá: terra, sal e pedra",
+4,
+0,
+"em(.1,()=>E.paCava('terra'));em(1.4,()=>E.paCava('sal'));em(2.8,()=>E.paCava('pedra'));"
+],
+[
+"A pá bate em algo enterrado; depois alisa",
+2.4,
+0,
+"em(.1,()=>E.paAchou());em(1.1,()=>E.paAlisa());"
+],
+[
+"Luneta: abre e fecha",
+1.8,
+0,
+"em(.1,()=>E.lunetaAbre());em(1.1,()=>E.lunetaFecha());"
+],
+[
+"Gazua: mexe, mexe e abre",
+3,
+0,
+"em(.1,()=>E.gazuaMexe());em(1.1,()=>E.gazuaMexe());em(2,()=>E.gazuaAbre());"
+],
+[
+"Gazua quebra",
+1.6,
+0,
+"em(.1,()=>E.gazuaMexe());em(.8,()=>E.gazuaQuebra());"
+],
+[
+"Corda com gancho: gira, prende e sobe",
+4,
+0.1,
+"em(.1,()=>E.ganchoGira());em(1.3,()=>E.ganchoPrende());em(2.3,()=>E.cordaSobe());em(2.95,()=>E.cordaSobe());"
+],
+[
+"O gancho escapa e cai",
+2,
+0.1,
+"em(.1,()=>E.ganchoEscapa());"
+],
+[
+"Algemas: fecham, o preso anda, abrem",
+4,
+0,
+"em(.1,()=>E.algemaFecha());em(1.20,()=>{S.som.passo(false,\"areia\",.5);E.algemaAnda()}); em(1.70,()=>{S.som.passo(false,\"areia\",.5);E.algemaAnda()}); em(2.20,()=>{S.som.passo(false,\"areia\",.5);E.algemaAnda()});em(3,()=>E.algemaAbre());"
+],
+[
+"Agulha e linha: três pontos",
+2.4,
+0,
+"em(0.00,()=>E.costura()); em(0.65,()=>E.costura()); em(1.30,()=>E.costura());"
+],
+[
+"Chá de acordar: serve e bebe",
+3.4,
+0,
+"em(.1,()=>E.cha());"
+],
+[
+"Muda de árvore na mão",
+1.2,
+0,
+"em(.1,()=>E.folhagem());"
+],
+[
+"Tinta azul: tilinta, e depois quebra",
+2,
+0,
+"em(.1,()=>E.vidroTilinta());em(.9,()=>E.tintaQuebra());"
+],
+[
+"Garrafa do olho",
+4.8,
+0,
+"em(.1,()=>E.garrafaOlho());"
+]
+],
+"torre": [
+[
+"O vento que respira: forte, folga e forte de novo",
+26,
+0.1,
+"const f=t<8?1:t<12?1-(t-8)*.2:t<17?.2:t<21?.2+(t-17)*.2:t<24?1:0;C.ventoTorre(f);"
+],
+[
+"O estalo e o raio em cima de você",
+8,
+0.2,
+"em(.1,()=>E.estaloRaio());em(1.6,()=>E.raio(0));"
+],
+[
+"Raio a meia distância",
+7.5,
+0.2,
+"em(.1,()=>{S.lado(.5);E.raio(.45);S.lado(0)});"
+],
+[
+"Raio no horizonte",
+10,
+0.2,
+"em(.1,()=>{S.lado(-.5);E.raio(1);S.lado(0)});"
+],
+[
+"A haste zumbe, e o raio cai nela",
+10,
+0.2,
+"C.haste(t<3?t/3:0);em(1.9,()=>E.estaloRaio(1.3));em(3.2,()=>E.raio(.05));"
+],
+[
+"Roda emperrada: não vai",
+2.6,
+0.4,
+"em(.1,()=>E.rodaPresa());"
+],
+[
+"Roda solta, gira e trava",
+10.5,
+0.4,
+"em(.1,()=>E.rodaSolta());C.roda(t>1.2&&t<7.5?.35+.5*Math.min(1,(t-1.2)/3):0);em(7.7,()=>E.rodaTrava());"
+],
+[
+"As bombas trabalhando",
+9.5,
+0.4,
+"em(.1,()=>E.bombaTorre());em(2.5,()=>E.bombaTorre());em(4.9,()=>E.bombaTorre());em(7.3,()=>E.bombaTorre());"
+]
+],
+"ref": [
+[
+"bloqueio",
+1.4,
+0,
+"em(.1,()=>S.som.bloqueio());"
+],
+[
+"acerto",
+1.2,
+0,
+"em(.1,()=>S.som.acerto(.4));"
+],
+[
+"passo tabua",
+2,
+0,
+"em(0.00,()=>S.som.passo(false,'tabua')); em(0.45,()=>S.som.passo(false,'tabua')); em(0.90,()=>S.som.passo(false,'tabua')); em(1.35,()=>S.som.passo(false,'tabua'));"
+],
+[
+"passo pedra",
+2,
+0,
+"em(0.00,()=>S.som.passo(false,'pedra')); em(0.45,()=>S.som.passo(false,'pedra')); em(0.90,()=>S.som.passo(false,'pedra')); em(1.35,()=>S.som.passo(false,'pedra'));"
+],
+[
+"picareta",
+1.2,
+0,
+"em(.1,()=>S.som.picareta());"
+],
+[
+"critico",
+1.5,
+0,
+"em(.1,()=>S.som.critico());"
+],
+[
+"erupcao",
+1.5,
+0,
+"em(.1,()=>S.som.erupcao());"
+],
+[
+"vento_golpe",
+1,
+0,
+"em(.1,()=>S.som.vento_golpe());"
+],
+[
+"tempestade de hoje",
+10,
+0,
+"S.ambiente(t,.35,0);"
+]
+],
+"prova": [
+[
+"cem golpes em cinco segundos",
+9,
+0,
+"if(t<5){E.escudoBloqueia(Math.random(),'corte');E.correnteGolpe();E.passoLastro()}"
+]
+]
+}
