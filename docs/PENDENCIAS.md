@@ -10,7 +10,7 @@ Complementa `docs/PASSAGEM.md`. Levantado a pedido do Caio, dos documentos, do B
 2. **Mar de Dunas e norte do Sal Branco** (Farol Tombado, Mina Funda).
 
 ## Esperando resposta
-- **Construções no dobro da resolução:** a outra conta desenha (branch `claude/blissful-archimedes-54l6r4`). O jogo já aceita e carrega só as de perto (`nitido.js`); cada nome entra em `NITIDAS` depois do sim do Caio. Amostra em `design/2026-12-23-amostra-casa.png`.
+- **Construções no dobro da resolução:** a outra conta desenha (branch `claude/blissful-archimedes-54l6r4`). O jogo já aceita e carrega só as de perto (`nitido.js`); as 38 primeiras já entraram (estilo aprovado pelo Caio); cada nome novo entra em `NITIDAS`. Amostra em `design/2026-12-23-amostra-casa.png`.
   São 117 peças, umas 64 grandes.
 
 ## Grande, na fila

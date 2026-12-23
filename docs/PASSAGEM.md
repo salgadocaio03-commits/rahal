@@ -27,7 +27,8 @@ O Caio disse em 23/12/2026: "Depois que terminar o que esta sendo feito, pode fa
    aprende a carregar só as construções de perto (tudo no dobro ocupa quatro vezes mais memória), depois as umas 64 peças grandes, com
    variação por casa, e por último as pequenas. **Sugestão feita: fazer antes de terminar o Verde**, para as peças de lá já nascerem assim.
    **Andamento:** uma conta desenha as construções (`claude/blissful-archimedes-54l6r4`), outra cuida do código. O jogo já sabe usar as
-   nítidas (`nitido.js`): carrega as que estão perto e solta as de longe. Nenhuma aparece até o nome entrar em `NITIDAS`.
+   nítidas (`nitido.js`): carrega as que estão perto e solta as de longe. As 38 primeiras já estão no jogo
+   (23/12/2026): sete no tamanho certo desde a abertura (`NO_TAMANHO`) e 31 em `NITIDAS`. O lado das muralhas é pintado em `muros.js`.
 2. **Publicar a v61?**
 3. Mais para frente: as cinco perguntas da história, a base, os três começos, e se o mini jogo vira o jogo de vez (`docs/PENDENCIAS.md`).
 
@@ -125,7 +126,7 @@ O Caio disse em 23/12/2026: "Depois que terminar o que esta sendo feito, pode fa
     bicho que chegue a 560 do posto (`passoGuarda`, `ameacaDoPosto`), revidam e voltam ao posto. Caídos, levantam
     depois da briga. Joca e guardas viram para o alvo antes de golpear (`miraNoGolpe`); com bicho, esperam o bote.
   - Hienas mais fortes. A Presa da Ossada saiu do chão: cai da primeira Couraça derrubada.
-  - **Ponto Final novo:** casas no dobro do tamanho (pixel dobrado em código, `preparaPecas` em `mundo.js`), muralha
+  - **Ponto Final novo:** casas no dobro do tamanho (hoje desenhadas já grandes, em `arte/nitido/`), muralha
     nos quatro lados com o portal ao norte como única entrada, e as três lojas em casas de verdade espalhadas (forja do
     Bento a oeste, Lauro a leste, Íris ao sul), cada uma com balcão na porta e placa pendurada. Ruas sem casas no meio.
 - **v42, Caminho A (mais deserto, 20/12/2026):** Vila do Trilho a leste do portal (Velha Joana com loja e cama,
