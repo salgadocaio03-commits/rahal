@@ -24,7 +24,7 @@ NOVOS = {
     'armacao': (3, 4, 'pe'), 'odre': (2, 3, 'pe'),
     'luneta': (1, 2, 'deita'), 'pa': (1, 4, 'deita'), 'cordaGancho': (2, 2, ''), 'gazuas': (1, 1, ''), 'algemas': (2, 1, ''), 'lanternaCoberta': (1, 2, 'pe'),
     'florSal': (1, 1, 'pe'), 'muda': (1, 2, 'pe'), 'sinoBordo': (2, 2, 'pe'), 'garrafaOlho': (1, 2, 'pe'), 'chapaTurno': (1, 1, ''), 'cadernoDividas': (1, 1, ''),
-    'roupaCriado': (2, 3, 'deita'), 'agulhaLinha': (1, 1, ''), 'chaAcordar': (1, 1, 'pe'),
+    'roupaCriado': (2, 3, 'deita'), 'agulhaLinha': (1, 1, ''), 'tintaAzul': (1, 1, 'pe'), 'chaAcordar': (1, 1, 'pe'),
 }
 fi.ITENS.update({k: {'w': w, 'h': h, 'cor': None} for k, (w, h, _) in NOVOS.items()})
 fi.ARMAS.update(k for k, v in NOVOS.items() if v[2] == 'deita')
@@ -529,6 +529,18 @@ def cha_acordar(raiz):
         bola('lasca%d' % k, 1.7, (x, -8.8, z), 'arma_escuro', raiz, esc=(1.3, 0.4, 0.8), seg=8)
     for s in (-1, 1):
         cordel(raiz, 'vapor%d' % s, [(3 * s, 0, 18), (3 * s + 2.4, 0, 22), (3 * s - 1.6, 0, 26), (3 * s + 1, 0, 30)], 0.7, 'linho')
+
+
+@item('tintaAzul')
+def tinta_azul(raiz):
+    """Vidro baixo de tinta azul, com a rolha manchada e um pingo escorrendo."""
+    tubo('vidro', 9, 9.4, 13, (0, 0, 13), 'indigo', raiz, lados=20)
+    bola('ombro', 9, (0, 0, 13), 'indigo_c', raiz, esc=(1, 1, 0.5))
+    tubo('gargalo', 4.4, 4.8, 5, (0, 0, 20), 'vidro_g', raiz, lados=14)
+    tubo('rolha', 4.4, 4, 5, (0, 0, 24), 'madeira', raiz, lados=12)
+    caixa('etiqueta', (9, 1.4, 6), (0, -9, 6), 'papel', raiz, 0.4)
+    bola('pingo', 2.2, (5.6, -8, 14), 'indigo_c', raiz, esc=(0.8, 0.5, 2.0), seg=8)
+    bola('poca', 5, (7, -5, 0.6), 'indigo_e', raiz, esc=(1.4, 1, 0.2), seg=12)
 
 
 def main():

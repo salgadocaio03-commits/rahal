@@ -27,11 +27,12 @@ COLUNAS = {
     'corrente': LAMINA,
     'soqueira': LAMINA, 'facasGemeas': LAMINA, 'furador': F.QUADROS_CLASSE['lanca'], 'arpao': F.QUADROS_CLASSE['lanca'],
     'funda': F.QUADROS_CLASSE['clava'], 'pa': F.QUADROS_CLASSE['clava'], 'zarabatana': F.QUADROS_CLASSE['arco'],
-    'costas': ['costas_escudo', 'costas_corrente', 'costas_arpao', 'costas_zarabatana', 'costas_pa', 'voa_arpao'],
+    'boleadeira': F.QUADROS_CLASSE['clava'], 'hasteRaio': F.QUADROS_CLASSE['lanca'],
+    'costas': ['costas_escudo', 'costas_corrente', 'costas_arpao', 'costas_zarabatana', 'costas_pa', 'voa_arpao', 'voa_boleadeira', 'presa_boleadeira', 'costas_hasteRaio', 'fincada_hasteRaio'],
 }
 NOVAS = {'arma_escotilha': '#8a4a30', 'arma_escot_clara': '#ac6a44', 'arma_escot_funda': '#5e2e20', 'arma_tinta': '#d8c69c',
          'arma_latao': '#c08a3a', 'arma_latao_claro': '#e0b45c', 'arma_trilho': '#7a5240', 'arma_pedra': '#8f877a', 'arma_canico': '#a8924e', 'arma_canico_claro': '#ccb878',
-         'arma_folha': '#5e9a48', 'arma_indigo': '#4f76b4', 'arma_cabo_claro': '#a8845a', 'arma_terra': '#5a3e2a'}
+         'arma_folha': '#5e9a48', 'arma_indigo': '#4f76b4', 'arma_cabo_claro': '#a8845a', 'arma_terra': '#5a3e2a', 'arma_cobre': '#b0683a', 'arma_zinabre': '#5a9a86', 'arma_raio': '#cfe8ff'}
 
 
 # ---------- escudo de escotilha ----------
@@ -282,6 +283,63 @@ def poe_funda(J, a, q):
     anel('fd_dedo', 3.4, 0.9, (0, -0.4, -6), 'arma_corda', p)
 
 
+def pedra_amarrada(nome, a, p, raio=4.6):
+    bola(nome, raio, p, 'arma_pedra', a, seg=14)
+    for g in (0, 90):
+        anel('%s_t%d' % (nome, g), raio, 0.45, p, 'arma_indigo', a, rot=(r(70), 0, r(g + 30)))
+
+
+# boleadeiras: a mão segura o nó e as três pedras giram (onde cada uma está, a partir da mão)
+BOLAS = {
+    'pancada1': [(26, -8, 30), (-20, 4, 34), (8, 20, 38)],
+    'pancada2': [(6, -30, 0), (-9, -36, -6), (1, -42, 6)],
+    'pancada3': [(5, -10, -26), (-6, -8, -31), (0, -15, -35)],
+    'bloqueio': [(5, -3, -25), (-4, -4, -31), (2, 2, -36)],
+}
+
+
+def poe_boleadeira(J, a, q):
+    for o in list(a.children_recursive):
+        bpy.data.objects.remove(o)
+    pun = J['raiz'].matrix_world.inverted() @ J['punho_dir'].matrix_world
+    ini = pun @ Vector((0, -1, -6))
+    bola('bo_no', 2.0, tuple(ini), 'arma_indigo', a, seg=8)
+    for k, d in enumerate(BOLAS[q]):
+        fim = ini + Vector(d)
+        meio = ini + Vector(d) * 0.5 + Vector((0, 0, 4 if q in ('pancada1', 'pancada2') else 0))
+        fio('bo_c%d' % k, [tuple(ini), tuple(meio), tuple(fim)], 0.9, 'arma_couro', a)
+        pedra_amarrada('bo_p%d' % k, a, tuple(fim))
+
+
+def boleadeira_no_ar(a):
+    bola('bv_no', 2.2, (0, 0, 0), 'arma_indigo', a, seg=8)
+    for k in range(3):
+        g = r(20 + 120 * k)
+        fio('bv_c%d' % k, [(0, 0, 0), (math.cos(g + 0.5) * 12, math.sin(g + 0.5) * 12, 1), (math.cos(g) * 24, math.sin(g) * 24, 0)], 0.9, 'arma_couro', a)
+        pedra_amarrada('bv_p%d' % k, a, (math.cos(g) * 24, math.sin(g) * 24, 0))
+
+
+def boleadeira_presa(a):
+    """Enrolada nas canelas de quem caiu nela."""
+    for k, z in enumerate((-3, 0, 3.4)):
+        anel('bp_v%d' % k, 13.6, 0.95, (0, 0, z), 'arma_couro', a, rot=(r(8 - 8 * k), r(7 * k - 7), 0), esc=(1.25, 0.72, 1))
+    for k, p in enumerate(((-13, -9, -7), (6, -13, -3), (17, 3, -6))):
+        pedra_amarrada('bp_p%d' % k, a, p)
+
+
+def haste_raio(a):
+    """Vara de cobre torcido com zinabre, travessa de latão e três dentes na ponta. Uma lança ruim que chama o raio."""
+    tubo('hr_vara', 1.7, 1.9, 122, (0, 42, 0), 'arma_cobre', a, rot=(r(-90), 0, 0), lados=8)
+    for k in range(9):
+        anel('hr_v%d' % k, 2.1, 0.75, (0, 34 - k * 12, 0), 'arma_zinabre' if k % 3 else 'arma_latao', a, rot=(r(90 + 12 * (-1) ** k), 0, 0))
+    caixa('hr_trava', (3, 3, 17), (0, -74, 0), 'arma_latao', a, 0.7)
+    for s in (-1, 0, 1):
+        cone('hr_d%d' % s, 1.7, 0.1, 21 - abs(s) * 5, 'arma_metal', a, (0, -86 + abs(s) * 3, s * 7), (r(90), 0, 0), 6)
+    for s in (-1, 1):
+        bola('hr_i%d' % s, 2.2, (0, -74, 9.4 * s), 'arma_latao_claro', a, seg=10)
+    fio('hr_fio', [(0, -70, 2), (3, -56, 3), (-2.6, -44, 2), (2.4, -32, 2), (0, -20, 1)], 0.65, 'arma_latao_claro', a)
+
+
 # ---------- encaixes ----------
 def na_mao(nome, J, ang, mao='dir', loc=(0, -1, -6.5)):
     return vazio('arma3_' + nome, loc, J['punho_' + mao], (r(ang), 0, 0))
@@ -313,6 +371,14 @@ def costas(J):
     zarabatana(a)
     a = D['costas_pa'] = vazio('ex2_pa', (8, 31, 26), tr, (r(-66), 0, r(26)))
     pa(a)
+    a = D['voa_boleadeira'] = vazio('ex2_bv', (0, 0, 60), J['raiz'])
+    boleadeira_no_ar(a)
+    a = D['presa_boleadeira'] = vazio('ex2_bp', (0, 0, 20), J['raiz'])
+    boleadeira_presa(a)
+    a = D['costas_hasteRaio'] = vazio('ex2_hr', (-6, 31, 28), tr, (r(-72), 0, r(-22)))
+    haste_raio(a)
+    a = D['fincada_hasteRaio'] = vazio('ex2_hf', (0, 0, 32), J['raiz'], (r(-90), 0, 0))
+    haste_raio(a)
     a = D['voa_arpao'] = vazio('ex2_voa', (0, 0, 60), J['raiz'])
     arpao(a)
     return D
@@ -340,11 +406,11 @@ def main():
             o.hide_render = True
     F.GRUPO[0] = None
     P = {}
-    for nome, faz in (('escudo', escudo), ('corrente', corrente), ('zarabatana', zarabatana), ('funda', lambda a: vazio('fd_x', (0, 0, 0), a))):
+    for nome, faz in (('escudo', escudo), ('corrente', corrente), ('zarabatana', zarabatana), ('funda', lambda a: None), ('boleadeira', lambda a: None)):
         if nome in quais:
             P[nome] = vazio('arma3_' + nome, (0, 0, 0), J['raiz'])
             faz(P[nome])
-    for nome, faz, ang in (('furador', furador, 80), ('arpao', arpao, 84), ('pa', pa, 48)):
+    for nome, faz, ang in (('furador', furador, 80), ('arpao', arpao, 84), ('pa', pa, 48), ('hasteRaio', haste_raio, 84)):
         if nome in quais:
             P[nome] = na_mao(nome, J, ang)
             faz(P[nome])
@@ -369,7 +435,7 @@ def main():
     b = os.path.join(tempfile.mkdtemp(prefix='rahal_armas3_'), 'x')
     dentro = lambda *v: [o for x in v for o in x.children_recursive if o.type in ('MESH', 'CURVE')]
     malhas = {k: dentro(*(G2 if k == 'facasGemeas' else [v])) for k, v in P.items()}
-    poe = {'escudo': poe_escudo, 'corrente': poe_corrente, 'funda': poe_funda, 'zarabatana': poe_zarabatana}
+    poe = {'escudo': poe_escudo, 'corrente': poe_corrente, 'funda': poe_funda, 'boleadeira': poe_boleadeira, 'zarabatana': poe_zarabatana}
 
     tapa = [o for o in bpy.data.objects if o.type in ('MESH', 'CURVE') and not o.hide_render and not any(o in l for l in malhas.values())]
 
@@ -398,10 +464,10 @@ def main():
                     continue      # deitado só tem um desenho
                 N.posiciona(J, 'parado' if nome == 'costas' else q, ang)
                 bpy.context.view_layer.update()
-                corpo_some(nome == 'costas' and q.startswith('voa'))      # no ar, sozinho: ninguém na frente
+                corpo_some(nome == 'costas' and q.startswith(('voa', 'fincada')))      # no ar, sozinho: ninguém na frente
                 if nome in poe:
                     poe[nome](J, P[nome], q)
-                    if nome == 'funda':
+                    if nome in ('funda', 'boleadeira'):
                         malhas[nome] = dentro(P[nome])
                 im = desenha(q if nome == 'costas' else nome)
                 if im:

@@ -9,9 +9,10 @@ import random
 import bmesh
 import bpy
 
+from gente2 import cone
 from gente import LADOS, F, anel, bola, caixa, em_volta, fio, pano, r, tubo
 
-NOVAS = ['poncho', 'muda', 'criado', 'botasFeltro', 'armacao', 'mascara']
+NOVAS = ['poncho', 'muda', 'criado', 'botasFeltro', 'armacao', 'mascara', 'panoAzul', 'sandaliaDuna', 'botasLastro', 'odre']
 
 
 def G(cam):
@@ -239,12 +240,110 @@ def mascara(J, k, raca):
         caixa('ma_tf%d' % q, (3.6, 1.4, 3.4), (4, R + atras + 0.6 - q * 0.8, z + 2), 'metal', cab, 0.5)
 
 
+def pano_azul(J, k, raca):
+    """O pano azul do povo das Dunas: voltas largas na cabeça, véu no rosto, só os olhos de fora, e a ponta que cai nas
+    costas. Substitui o cabelo (a camada 'topo' sai)."""
+    G('panoAzul')
+    cab, tr = J['cabeca'], J['tronco']
+    R, y0, z0 = {'andarilho': (15.4, 0.6, 5.4), 'escamado': (13.6, 1.6, 8.4), 'casco': (16.0, 0.4, 5.6)}[raca]
+    bola('pa_topo', R + 0.2, (0, y0 + 0.8, z0 + 4.6), 'indigo', cab, esc=(1.0, 1.03, 0.76), seg=28)
+    alto = -1.0 if raca == 'escamado' else 0
+    for q in range(3):
+        anel('pa_v%d' % q, R - 0.6 - q * q * 0.9, 2.3, (0, y0 + 0.9, z0 + 5.4 + alto + q * 3.0), 'indigo_claro' if q % 2 else 'indigo', cab, rot=(r(-10 + q * 4), r(8 if q % 2 else -8), 0), esc=(1, 1.05, 1.15))
+    fio('pa_dobra', [(-R * 0.8, -R * 0.3, z0 + 9), (-R * 0.2, -R * 0.55, z0 + 14.4), (R * 0.5, 0, z0 + 16), (R * 0.75, R * 0.5, z0 + 10)], 1.3, 'indigo_claro', cab)
+    foc = 9.5 if raca == 'escamado' else 0
+    zv = {'andarilho': -4.6, 'escamado': -0.8, 'casco': -4.6}[raca]
+    pano('pa_veu', R - 2.6, R - 2.6, 10, 'indigo_claro', cab, (0, y0 - 0.6 - foc * 0.42, zv), ach=1.04 + foc * 0.036, pregas=7, fundo=0.7)
+    bola('pa_nariz', 4.6, (0, -10.6 - foc, zv - 2.4), 'indigo_claro', cab, esc=(1.2, 0.8, 0.85))
+    pano('pa_nuca', R - 0.8, R + 1.8, 21, 'indigo', cab, (0, y0 + 0.6, z0 + 5), ach=1.03, abre=(0, 214), pregas=9, fundo=1.5, rasgo=3)
+    for q, (z, rr) in enumerate(((49.4, 10.8), (46.4, 13.6))):     # o que se enrola no pescoço
+        anel('pa_g%d' % q, rr * k, 3.0, (0, 0.6, z), 'indigo' if q else 'indigo_claro', tr, rot=(r(-10), r(5 - 10 * q), 0), esc=(1.15, 0.86, 1))
+    caixa('pa_ponta', (9.4, 2.2, 30), (7.4, 10.8 * k, 32), 'indigo', tr, 1.0, rot=(r(4), r(-7), 0), dobra=0.9)
+    for q, z in enumerate((21, 24.6)):
+        caixa('pa_lista%d' % q, (9.8, 2.8, 1.3), (8.8 - q * 0.4, 11.6 * k, z), 'osso', tr, 0.4, rot=(r(4), r(-7), 0))
+    for q in range(5):
+        fio('pa_fr%d' % q, [(5.4 + q * 2.0, 11.8 * k, 17.6), (5.0 + q * 2.1, 12.2 * k, 13)], 0.6, 'indigo_claro', tr)
+    bola('pa_broche', 1.8, (6.4, -11.4 * k, 45.6), 'ouro', tr, seg=10)
+
+
+def sandalia_duna(J, k, pk):
+    """Raquetes de capim trançado: espalham o peso na areia. Tiras azuis até o tornozelo."""
+    G('sandaliaDuna')
+    for lado, s in LADOS:
+        jo, to = J['joelho_' + lado], J['tornozelo_' + lado]
+        c = tubo('sn_sola_' + lado, 9.8 * pk, 9.8 * pk, 1.5, (0, -4.8, -7.9), 'capim', to, lados=28)
+        c.scale = (1, 1.62, 1)
+        anel('sn_aro_' + lado, 9.8 * pk, 1.25, (0, -4.8, -8.4), 'couro', to, esc=(1, 1.62, 1))
+        for q in range(7):                     # a trama
+            y = -13.8 + q * 3.1
+            w = 9.2 * pk * math.sqrt(max(0.1, 1 - ((y + 4.8 + 0) / 15.9) ** 2))
+            caixa('sn_tr%s%d' % (lado, q), (2 * w, 1.1, 0.8), (0, y, -7.4), 'capim_claro', to, 0.3)
+        for x in (-4.6, 0, 4.6):
+            caixa('sn_tl%s%d' % (lado, x), (1.0, 26 - abs(x), 0.8), (x, -4.8, -7.1), 'couro', to, 0.3)
+        for q, (y, h) in enumerate(((-8.6, 4.2), (-3.6, 5.6))):
+            anel('sn_t%s%d' % (lado, q), 5.0 * pk, 1.2, (0, y, -5.6 + q), 'bota', to, rot=(r(90 - q * 14), 0, 0), esc=(1, h / 5.4, 1.5))
+        for q, z in enumerate((0.8, 4.6)):
+            anel('sn_c%s%d' % (lado, q), 4.6 * pk + q * 0.4, 1.0, (0, 0.6, -F.CANELA + z + 1), 'bota', jo, rot=(r(10 - 20 * q), r(8 * (-1) ** q), 0), esc=(1, 1.05, 1.3))
+        bola('sn_no_' + lado, 1.6, (4.8 * pk * s, -1, -F.CANELA + 3), 'bota_clara', jo, seg=8)
+
+
+def botas_lastro(J, k, pk):
+    """Botas de lastro da Torre: sola de chumbo com dentes, biqueira de chumbo, cano alto e três tiras grossas."""
+    G('botasLastro')
+    for lado, s in LADOS:
+        jo, to = J['joelho_' + lado], J['tornozelo_' + lado]
+        ch = -F.CANELA
+        tubo('bl_cano_' + lado, 7.4 * k, 6.8 * pk, 23, (0, 0, ch + 23), 'bota', jo, lados=24, dobra=0.3)
+        tubo('bl_dobra_' + lado, 8.4 * k, 8.0 * k, 4.6, (0, 0, ch + 24), 'bota_clara', jo, lados=24)
+        for q, z in enumerate((4.6, 11, 17)):
+            tubo('bl_t%s%d' % (lado, q), 7.9 * k, 7.8 * k, 3.0, (0, 0, ch + z + 1.5), 'bota_escura', jo, lados=24)
+            caixa('bl_f%s%d' % (lado, q), (4.2, 1.8, 4.2), (1.6 * s, -7.9 * k, ch + z), 'metal', jo, 0.5)
+        caixa('bl_pe_' + lado, (13 * pk, 20 * pk, 9), (0, -4.6, -3.4), 'bota', to, 3.0)
+        bola('bl_bico_' + lado, 7.4 * pk, (0, -13.4, -4.0), 'chumbo', to, esc=(1, 0.92, 0.78), seg=22)
+        for sx in (-1, 0, 1):
+            bola('bl_r%s%d' % (lado, sx), 1.0, (4 * sx, -17.6 + abs(sx) * 1.6, -0.6 - abs(sx) * 0.6), 'metal', to, seg=8)
+        caixa('bl_sola_' + lado, (15.4 * pk, 27 * pk, 5.0), (0, -5.6, -8.0), 'chumbo', to, 1.2)
+        caixa('bl_risco_' + lado, (15.8 * pk, 27.4 * pk, 0.9), (0, -5.6, -6.8), 'chumbo_escuro', to, 0.3)
+        for q in range(4):
+            for sx in (-1, 1):
+                caixa('bl_d%s%d%d' % (lado, q, sx), (2.0, 3.6, 3.2), (7.2 * pk * sx, -14.6 + q * 6.2, -9.0), 'chumbo_escuro', to, 0.4)
+
+
+def odre(J, k):
+    """O odre de costas do povo das Dunas: um couro inteiro de cabra cheio de água, costurado, com alças azuis e bica."""
+    G('odre')
+    tr = J['tronco']
+    for s in (-1, 1):
+        caixa('od_alca%d' % s, (4.0, 1.8, 30), (8.4 * s, -10.4 * k, 31), 'indigo', tr, 0.6, rot=(0, r(4 * s), 0))
+        caixa('od_alcao%d' % s, (4.0, 21 * k, 1.8), (8.6 * s, 1, 46.8), 'indigo', tr, 0.7)
+        caixa('od_f%d' % s, (5, 2.2, 3.2), (8.0 * s, -11.0 * k, 22), 'ouro', tr, 0.5)
+    caixa('od_tira', (15, 1.6, 2.6), (0, -11.4 * k, 36), 'indigo_claro', tr, 0.4)
+    bola('od_bojo', 17, (0, 20, 17), 'cabra', tr, esc=(1.02, 0.70, 1.12), seg=30)
+    bola('od_alto', 13, (0, 18.6, 34), 'cabra', tr, esc=(1.05, 0.70, 0.95), seg=26)
+    for s in (-1, 1):                          # as patas amarradas viram as argolas
+        cone('od_pa%d' % s, 4.2, 2.4, 9, 'cabra', tr, (11.6 * s, 18, 42), (0, r(42 * s), 0), 12, True)
+        anel('od_pan%d' % s, 2.8, 0.9, (14 * s, 18, 44.6), 'corda', tr, rot=(0, r(42 * s), 0))
+        cone('od_pb%d' % s, 2.2, 4.4, 9, 'cabra', tr, (13 * s, 20, 3), (0, r(-40 * s), 0), 12, True)
+        anel('od_pbn%d' % s, 2.8, 0.9, (15 * s, 20, 0.8), 'corda', tr, rot=(0, r(-40 * s), 0))
+    tubo('od_garg', 3.6, 4.8, 9, (2, 18, 54), 'cabra_escura', tr, rot=(0, r(8), 0), lados=16)
+    anel('od_gan', 4.1, 1.1, (1.6, 18, 49), 'corda', tr, rot=(0, r(8), 0))
+    tubo('od_rolha', 3.0, 3.0, 4.4, (2.6, 18, 57.6), 'madeira', tr, rot=(0, r(8), 0), lados=12)
+    arco = [(math.sin(r(a)) * 0, 20 + math.cos(r(a)) * 12.2, 17 + math.sin(r(a)) * 19.4) for a in range(-60, 62, 12)]
+    fio('od_cost', arco, 0.7, 'cabra_escura', tr)
+    for q, p in enumerate(arco[1:-1]):
+        caixa('od_pt%d' % q, (5.0, 1.2, 0.9), (p[0], p[1] + 0.3, p[2]), 'corda', tr, 0.3, rot=(0, r(12 if q % 2 else -12), 0))
+    for q, z in enumerate((9, 27)):            # as cintas que seguram o peso
+        anel('od_ci%d' % q, (17.2, 16.2)[q], 1.35, (0, 19.8, z), 'indigo' if q else 'indigo_claro', tr, esc=(1, 0.71, 1.4))
+    tubo('od_bica', 1.6, 1.8, 7, (13, 27, 7), 'metal', tr, rot=(r(-60), 0, r(-40)), lados=10)
+
+
 def veste(J, raca, so=None):
     """so: as camadas pedidas (montar só elas poupa um minuto por vez); None monta todas."""
     k = 1.06 if raca == 'casco' else 1.0
     pk = 1.05 if raca != 'andarilho' else 1.0
     for nome, faz in (('poncho', lambda: poncho(J, k)), ('muda', lambda: muda(J, k)), ('criado', lambda: criado(J, k)),
-                      ('botasFeltro', lambda: botas_feltro(J, k, pk)), ('armacao', lambda: armacao(J, k)), ('mascara', lambda: mascara(J, k, raca))):
+                      ('botasFeltro', lambda: botas_feltro(J, k, pk)), ('armacao', lambda: armacao(J, k)), ('mascara', lambda: mascara(J, k, raca)),
+                      ('panoAzul', lambda: pano_azul(J, k, raca)), ('sandaliaDuna', lambda: sandalia_duna(J, k, pk)), ('botasLastro', lambda: botas_lastro(J, k, pk)), ('odre', lambda: odre(J, k))):
         if so is None or nome in so:
             faz()
     F.GRUPO[0] = None

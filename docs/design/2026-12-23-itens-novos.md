@@ -148,10 +148,28 @@ ou servem num lugar só, ou dão muito trabalho para o que devolvem. Sobram 44.
 ## Desenhos prontos (Etapa 2) e como ligar, quando o Caio avisar
 | Item | Arquivos | Como ligar |
 |---|---|---|
-| Escudo | `arte/armas/escudo`, costas em `arte/armas/extras2` (`costas_escudo`) | Braço esquerdo. Tem parado, andando, correndo, golpes, bloqueio, dano e agachado; não tem rolamento, arco nem caído. Desenhar antes da arma da mão direita |
-| Corrente | `arte/armas/corrente`, costas em `extras2` (`costas_corrente`) | Os mesmos quadros da classe `lamina` |
+| Escudo | `arte/armas/escudo`, costas em `arte/armas/extras2` (`costas_escudo`) | Braço esquerdo. Tem todos os quadros, inclusive rolar e caído (uma direção só). No arco vai para as costas, porque o arco usa as duas mãos. Desenhar antes da arma da mão direita. Hoje `desenhaPessoa` e `desenhaExtras` pulam a arma ao rolar e cair: o escudo precisa ficar fora dessa regra |
+| Corrente | `arte/armas/corrente`, `costas_corrente` | Os mesmos quadros da classe `lamina` |
+| Soqueira, facas gêmeas | `arte/armas/soqueira`, `arte/armas/facasGemeas` | Classe `lamina`. As duas facas estão na mesma folha. Guardadas, não aparecem nas costas |
+| Furador | `arte/armas/furador` | Quadros da classe `lanca` (estocada). Guardado, não aparece |
+| Funda | `arte/armas/funda` | Quadros da classe `clava`. `pancada1` gira, em `pancada2` a pedra já saiu. A pedra voando é por conta do código |
+| Zarabatana | `arte/armas/zarabatana`, `costas_zarabatana` | Quadros da classe `arco`. O dardo voando é por conta do código |
+| Arpão | `arte/armas/arpao`, `costas_arpao`, `voa_arpao` | Classe `lanca` na mão. `voa_arpao` é ele no ar, um desenho por direção, com o meio 60 pontos acima do chão |
+| Boleadeiras | `arte/armas/boleadeira`, `voa_boleadeira`, `presa_boleadeira` | Classe `clava`. `voa_` é no ar (girar entre as direções); `presa_` vai por cima das canelas de quem foi pego, em pé |
+| Haste dos raios | `arte/armas/hasteRaio`, `costas_hasteRaio`, `fincada_hasteRaio` | Classe `lanca`. `fincada_` é ela em pé no chão |
+| Pá | `arte/armas/pa`, `costas_pa` | Classe `clava`; para cavar, `pancada2` e `pancada3` |
 | Poncho | `arte/heroi/{andarilho,escamado,casco}_poncho` | `forma: 'poncho'` no item, `cor: '#a4643c'`. As listras claras não mudam com a cor |
+| Casaco de muda | `arte/heroi/RACA_muda` | `forma: 'muda'`, `cor: '#b6b48a'` |
+| Roupa de criado | `arte/heroi/RACA_criado` | `forma: 'criado'`, `cor: '#7f8a90'`. O avental é sempre claro |
+| Máscara de respiro | `arte/heroi/RACA_mascara` | Camada por cima do `topo` (o cabelo continua), uma por raça por causa do focinho. Não está na folha `extras`: em quem não é protagonista, não aparece |
+| Pano azul | `arte/heroi/RACA_panoAzul` | Camada no lugar do `topo`, como os chapéus que escondem o cabelo |
+| Botas de feltro, botas de lastro | `arte/heroi/RACA_botasFeltro`, `RACA_botasLastro` | No lugar de `botas`. Cores `#6a6a72` e `#4a3a2c` |
+| Sandálias de duna | `arte/heroi/RACA_sandaliaDuna` | No lugar de `sandalia`. Tiras na cor do item, `#4f76b4` |
+| Armação de carga, odre de costas | `arte/heroi/RACA_armacao`, `RACA_odre` | No lugar da camada `mochila` |
+| Pá, luneta, gazuas, corda com gancho, algemas, agulha e linha, chá de acordar, muda de árvore, tinta azul, garrafa do olho | só o ícone | `luneta`, `gazuas`, `cordaGancho`, `algemas`, `agulhaLinha`, `chaAcordar`, `muda`, `tintaAzul`, `garrafaOlho` |
 
-- Ícones em `arte/icones/`. As folhas têm o mesmo formato das de hoje. `extras2` é separada para não mexer na `extras`.
-- Escudo e corrente não têm o recorte da mochila (as armas antigas têm): de costas, com mochila, o escudo deve ser desenhado antes dela.
-- Refazer: `armas3.py escudo,corrente,costas` e `heroi.py RACA --camadas=poncho --previa=ARQUIVO` (a forma está em `roupas2.py`).
+- Ícones em `arte/icones/`; faltam entrar em `arte/icones.json` e em `itens.js`. As folhas têm o mesmo formato das de hoje. `extras2` é separada para não mexer na `extras`.
+- As armas novas não têm o recorte da mochila (as antigas têm): de costas, com mochila, o escudo deve ser desenhado antes dela.
+- Armas desenhadas no corpo do Humano, como as de hoje. A camada nova só entra na memória quando vestida.
+- Refazer: `armas3.py NOME,NOME` e `heroi.py RACA --camadas=NOME --previa=../mvp-deserto/arte/heroi/RACA_NOME` (as formas estão em `roupas2.py`); ícones com `fazer_icones2.py NOME --saida=arte/icones`.
+- **Nada disso foi testado dentro do jogo.** As imagens de cada grupo são `docs/design/2026-12-23-itens-*.png`.
