@@ -6,7 +6,7 @@ Complementa `docs/PASSAGEM.md`. Levantado a pedido do Caio, dos documentos, do B
 - **v61, do Kenshi:** diário que lembra, cicatrizes e ferida grave, quem te derruba decide. Recusado: encher os vazios do mapa.
 
 ## Em construção (ordem pedida pelo Caio em 23/12/2026)
-1. **O Verde (v62):** plano em `design/2026-12-23-verde.md`. `verde.js` (escrito, ainda não ligado), `gente10.py`, `fazer_cenario5.py`.
+1. **O Verde (v62):** plano em `design/2026-12-23-verde.md`. `verde.js` (escrito, ainda não ligado), `gente10.py` (nove desenhos prontos), `fazer_cenario5.py`.
 2. **Mar de Dunas e norte do Sal Branco** (Farol Tombado, Mina Funda).
 
 ## Esperando resposta

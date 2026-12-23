@@ -14,8 +14,7 @@ https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site 
 ## 2. A ordem combinada
 O Caio disse em 23/12/2026: "Depois que terminar o que esta sendo feito, pode fazer o verde e depois o mar de dubas e o sal branco".
 1. **v61:** terminada. Falta só o sim para publicar.
-2. **O Verde (v62):** autorizado, em construção. O chat antigo ainda estava desenhando as folhas das nove pessoas e as manda para este
-   branch quando terminam: faça `git fetch` de novo antes de desenhar alguma. O que está pronto e o que falta, passo a passo: `docs/design/2026-12-23-verde.md`.
+2. **O Verde (v62):** autorizado, em construção. As nove pessoas já estão desenhadas, em `arte/gente/`. O que está pronto e o que falta, passo a passo: `docs/design/2026-12-23-verde.md`.
 3. **Mar de Dunas e norte do Sal Branco** (Farol Tombado, Mina Funda): autorizados, depois do Verde. Ideias já contadas a ele: as Dunas
    vazias de propósito, o vento que cobre e descobre coisas, um povo que nunca para no mesmo lugar, algo enorme que vive embaixo;
    no sal, a mina por dentro, escura e funda, e subir no farol para ver longe.
