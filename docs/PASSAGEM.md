@@ -1,9 +1,65 @@
-# Passagem: onde paramos (21/12/2026)
+# Passagem: onde paramos (23/12/2026)
 
-Leia isto e o `CLAUDE.md` antes de tudo. O trabalho atual é todo no **mini jogo** `experimentos/mvp-deserto/`,
-publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site sai do branch `main`).
+Leia esta parte inteira, o `CLAUDE.md`, `docs/PENDENCIAS.md` e, para continuar a obra, `docs/design/2026-12-23-verde.md`.
+O trabalho atual é todo no **mini jogo** `experimentos/mvp-deserto/`, no ar em
+https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site sai do branch `main`).
 
-## Onde paramos (fim do chat de 21/12/2026)
+## 1. Onde está o código (importante)
+- **O trabalho mais novo está no branch `claude/charming-dirac-fggq08`**, à frente do `main`. Um chat novo costuma abrir no `main` e
+  não vê a v61 nem o Verde. Antes de tudo: `git fetch origin claude/charming-dirac-fggq08` e continue a partir dele
+  (`git merge --ff-only FETCH_HEAD` no branch do chat novo, ou `git checkout` nele).
+- **No ar: v60** (save v15). **Pronta e testada, fora do ar: v61** (save v16). O `main` só recebe coisa nova com o sim do Caio.
+- Para publicar a v61 como está: `git push origin HEAD:main` (o carimbo já é 61). O `tools/publica_mvp.sh` sobe o carimbo mais um.
+
+## 2. A ordem combinada
+O Caio disse em 23/12/2026: "Depois que terminar o que esta sendo feito, pode fazer o verde e depois o mar de dubas e o sal branco".
+1. **v61:** terminada. Falta só o sim para publicar.
+2. **O Verde (v62):** autorizado, em construção. O chat antigo ainda estava desenhando as folhas das nove pessoas e as manda para este
+   branch quando terminam: faça `git fetch` de novo antes de desenhar alguma. O que está pronto e o que falta, passo a passo: `docs/design/2026-12-23-verde.md`.
+3. **Mar de Dunas e norte do Sal Branco** (Farol Tombado, Mina Funda): autorizados, depois do Verde. Ideias já contadas a ele: as Dunas
+   vazias de propósito, o vento que cobre e descobre coisas, um povo que nunca para no mesmo lugar, algo enorme que vive embaixo;
+   no sal, a mina por dentro, escura e funda, e subir no farol para ver longe.
+4. **A Torre**, com o mapa maior de novo (ele acha o ideal). Mostrar antes a proposta com a imagem do mapa. Ideia: crescer para leste,
+   até uns 130000 de largura. Depende das cinco respostas sobre a história.
+
+## 3. Perguntas feitas ao Caio e ainda sem resposta (pergunte de novo, uma de cada vez)
+1. **Refazer as construções no dobro da resolução?** Ele perguntou se dava, como foi feito com os personagens. Dá. A amostra
+   (`docs/design/2026-12-23-amostra-casa.png`, feita por `fazer_casa_amostra.py`) foi mostrada; ele ainda não disse sim. Proposta: o jogo
+   aprende a carregar só as construções de perto (tudo no dobro ocupa quatro vezes mais memória), depois as umas 64 peças grandes, com
+   variação por casa, e por último as pequenas. **Sugestão feita: fazer antes de terminar o Verde**, para as peças de lá já nascerem assim.
+   Enquanto não houver resposta, não desenhe as peças de `fazer_cenario5.py`; o resto do Verde pode andar.
+2. **Publicar a v61?**
+3. Mais para frente: as cinco perguntas da história, a base, os três começos, e se o mini jogo vira o jogo de vez (`docs/PENDENCIAS.md`).
+
+## 4. O que o Caio gosta, não gosta e já decidiu
+- **Conversa:** português do Brasil, simples, sem jargão, frases curtas. Ele não usa terminal e muitas vezes está no celular. Nunca a
+  palavra "SaaS". Em trabalho longo, uma linha de aviso de vez em quando. Em toda entrega: o link, o que foi testado e o que não foi.
+- **Sandbox, nunca linear.** Missão só sutil, descoberta no mundo; nada de lista, aviso ou trava. "Elas não devem definir a gameplay."
+- **Plano antes de fase grande.** Mostrar o resumo (de preferência com imagem) e esperar o sim. Quando ele diz "pode seguir", siga sem
+  perguntar a cada passo. Correção pequena entra direto. **Publicar sempre precisa do sim.**
+- **Tudo pronto antes de avançar:** revisão e teste de verdade a cada entrega.
+- **Visual:** quer mais pixels e mais detalhe, com capricho, mas sem um destoar do resto. Cada pessoa é única, nada de sprite repetido.
+  Os protagonistas merecem mais cuidado. Animais criativos, mas "com o pé no chão": partir de bicho real daquele bioma.
+- **Mundo:** gostou muito do mundo que muda sozinho e do jeito vivo do Kenshi. Quis o mapa seis vezes maior, com deserto entre as regiões.
+  Quer perigo com motivo: rota visada, caminho longo e seguro, riqueza em lugar ruim.
+- **Dinheiro:** com mais usos, mesmo que o começo fique mais difícil e caro.
+- **O jogo não tem final.** Roda no navegador; baixar foi só conversa.
+- **Recusado, não propor de novo:** noite mais clara, sede mais lenta, pausa na mochila e nas lojas, salvar sozinho, dicas dos comandos,
+  começo mais fácil, encher os vazios do mapa.
+- **Ideia que ele não pediu** vai para o Backlog do `CLAUDE.md`, não para o jogo. Não gastar crédito pago nem disparar agentes sem ele pedir.
+- Para decidir, ele costuma pedir para ver: print do mapa, amostra de alguns personagens antes de fazer todos.
+
+## 5. Como testar (o computador da nuvem tem 4 núcleos)
+- `bash tools/testa_mvp.sh`: todos os testes do mini jogo, três por vez, menos o geral. `bash tools/testa_mvp.sh "sal teste_sal.py" "mapa_gente teste_mapa.py 8000 gente"`: só esses.
+- `bash tools/testa_mvp.sh mvp`: o teste geral, **sozinho** e sem Blender rodando (uns 10 minutos; ocupado, ele erra tempos). Se uma falha
+  for de tempo (corrida, fogo da Brasa Viva), repita antes de mexer.
+- `python3 tests/test_versao.py`. Depois de publicar, abra o site e veja o carimbo e zero erros no console.
+- Os testes refazem as fotos. Antes do commit: `git checkout -- $(git ls-files -m | grep -E '/(fotos|prints)/')`.
+- Save novo: suba `SAVE_V`, ponha a conversão em `MIGRA` e acerte o número em `teste_mvp`, `teste_mundo`, `teste_estradas` e `teste_arca`.
+- Blender é o `python3` com `bpy`: até quatro processos, `--amostras=11`. Olhe cada desenho antes de aceitar.
+- **v61:** todos passaram. No geral, "Shift corre" falhou uma vez e passou na repetição. Não testado: PC do Caio, Xbox de verdade, som de ouvido.
+
+## Histórico das entregas (o mais velho pode estar superado; o que vale é o que está acima)
 - **Personagens únicos (22/12/2026): no ar desde a v55.** Cada pessoa tem o desenho dela
   (`gente.py` a `gente6.py`) e os três protagonistas são montados em camadas com mais detalhe (`heroi.py`). Como funciona e como
   fazer um novo: linha do `experimentos/` no `CLAUDE.md`. Se faltar alguma folha em `arte/gente/` ou `arte/heroi/`, é só rodar o
@@ -17,8 +73,7 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
 - **Revisão geral (22/12/2026, pedido do Caio: tudo pronto antes de avançar).** No ar (v54) desde 22/12/2026. Feito: menus com altura fixa, Treino cabendo na tela, nomes
   inteiros, lista do Mundo que acompanha o controle, 15 ícones refeitos no Blender, mochila que se arruma antes de recusar, estrada longe
   do acampamento, sem aviso de "nova tarefa". Também: volume de música e sons, menus maiores em 1920x1080, mapa no
-  painel inteiro, a loja de armas sem arma no dia (dava erro ao amanhecer) e o laço que não congela mais quando algo dá erro. Pendente: retrato do Casco refeito com o robô novo, ainda em pixel (os outros são pintura), personagens novos
-  (14 folhas prontas, 9 na fila, uns 22 por modelar) ainda fora do jogo; o Cobrador precisa ser desenhado de novo (a fila parou no meio).
+  painel inteiro, a loja de armas sem arma no dia (dava erro ao amanhecer) e o laço que não congela mais quando algo dá erro.
 - **v55 no ar (22/12/2026, com o sim do Caio):** personagens únicos, protagonistas, 8 animais refeitos, o mundo que muda.
 - **O mapa maior (v56, save v12): no ar desde 22/12/2026, com o sim do Caio.** Plano em `docs/design/2026-12-22-mapa-maior.md`.
 - **O dinheiro (v57, save v13): no ar desde 22/12/2026, com o sim do Caio.** Plano em `2026-12-22-dinheiro-e-base.md`, código em
@@ -29,17 +84,14 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
   `cinzas.js`, teste em `teste_cinzas.py`. **A v58, a v59 e a v60 estão no ar desde 23/12/2026, com o sim dele.** O que falta: `docs/PENDENCIAS.md`.
 - **Revisão geral de 22/12/2026:** menus que enchem a tela grande, com letra maior; `teste_conversas.py`; a medida do vazio do mapa
   (em `2026-12-22-ideias-do-kenshi.md`). Próximas regiões: Torre e Verde (a Torre espera a resposta sobre a história).
-- **Três análises pedidas pelo Caio em 22/12/2026, a de imersão foi aplicada; as outras duas ESPERAM A ESCOLHA DELE**, em `docs/analise/`:
-  `2026-12-22-imersao.md` (12 melhorias), `2026-12-22-lore-e-historia.md` (a verdade da Torre, 5 perguntas) e
-  `2026-12-22-avaliacoes-do-kenshi.md` (o que os jogadores mais elogiam; só trechos, a Steam não abriu daqui).
+- **Três análises de 22/12/2026**, em `docs/analise/`: imersão (aplicada toda, v58), Kenshi (aplicados os pontos 1, 3 e 4 na v61; o 2,
+  encher os vazios, recusado) e história (`2026-12-22-lore-e-historia.md`, 5 perguntas ainda sem resposta).
 - **APROVADAS em 22/12/2026 (animais: estilo aprovado, os 25 modelados, os 8 de hoje ligados no jogo; base só depois do dinheiro):** `docs/design/2026-12-22-animais.md` (refazer os 8 e criar novos),
   `2026-12-22-rotas-e-riquezas.md` (entra com o mapa) e `2026-12-22-dinheiro-e-base.md` (preços, gastos, dívida; a base depois).
 - **O que cada queda deixa (v61, save v16): pronta em 23/12/2026, na branch de trabalho, falta o sim para publicar.** Código em `destino.js`,
   teste em `teste_destino.py`. Depois vem o Verde (v62): veja `docs/PENDENCIAS.md`.
 - **A Arca (v60, save v15): construída em 23/12/2026.** Plano em `design/2026-12-23-arca.md`, código em `arca.js`, teste em
   `teste_arca.py`. De onde vem a água, a voz do rádio e quem manda lá ficaram de fora: esperam a resposta dele sobre a Torre.
-- **Depois das Estradas:** Cânions Vermelhos (se ele aceitar separar), A Arca e
-  A Torre, uma de cada vez, cada uma testada antes de publicar.
 - **Ideia nova do Caio, plano mostrado e ESPERANDO A RESPOSTA DELE ("Três começos"):**
   - Cada raça com começo e história própria. Humano: como hoje, fugido das Correntes perto do Poço/Posto 7 (era
     carregador de caravana vendido por dívida). Escamado: nas planícies de sal, fugindo de uma turma das Correntes que
@@ -52,11 +104,11 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
     existe). O Joca continua à parte. Saves antigos mantêm o começo de hoje (subir o save com `MIGRA`).
   - Sugestão feita: fazer o Sal Branco primeiro e o Escamado começar na Vila das Fendas; se o Caio quiser agora, o
     Escamado começa na Salina e muda depois. Os nomes dos três seriam inventados, se o Caio não escolher.
-  - Pergunta pendente ao Caio: "Faço o Sal Branco primeiro e depois os três começos?"
+  - O Sal Branco já foi feito, então o Escamado pode começar lá. Falta o sim dele para os três começos.
 - Opcional pendente: refazer `arte/casco.png` (folha vestida dos Cascos selvagens) com a placa da coxa nova (~25 min).
 
-## Estado
-- Versão no ar: carimbo `?v=52` (antes `?v=51`: (v50, Carga e máquinas, mais a revisão de 21/12, abaixo, save continua 8 com campos novos opcionais). Save na versão 8 (v46: lugares espalhados, `MIGRA[7]`). Antes, versão 7 (`SAVE_V` em `experimentos/mvp-deserto/salvar.js`, com `MIGRA`;
+## Como cada parte funciona (da v42 à v55)
+- (Antigo) carimbo `?v=52` (antes `?v=51`: (v50, Carga e máquinas, mais a revisão de 21/12, abaixo, save continua 8 com campos novos opcionais). Save na versão 8 (v46: lugares espalhados, `MIGRA[7]`). Antes, versão 7 (`SAVE_V` em `experimentos/mvp-deserto/salvar.js`, com `MIGRA`;
   a v7 trouxe `treino`, os atributos e habilidades).
 - Última entrega (19/12/2026, pedidos do Caio):
   - Sem vídeos: menu, abertura, sono e diário só com imagens com zoom lento. Título com **Carregar jogo**.
@@ -308,6 +360,4 @@ Dicas: o teste do fogo da Brasa Viva às vezes falha por tempo; rode de novo ant
 
 ## O mundo que muda (v55, save v11), 22/12/2026
 - Aprovado pelo Caio e construído: `donos.js`, `montaDonos` em `mundo.js`, teste em `teste_mundo.py`. Plano em `docs/design/2026-12-22-mundo-que-muda.md`.
-- **Ainda não publicado** (o site está na v54): junto vão as correções da análise cega. Precisa do sim dele.
-- Próximo: plano do mapa maior, já com dono por região.
-- Junto vão os personagens próprios (veja no começo deste arquivo).
+- No ar desde 22/12/2026.

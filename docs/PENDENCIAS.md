@@ -1,6 +1,6 @@
 # O que está pendente (23/12/2026)
 
-Levantado a pedido do Caio, dos documentos, do Backlog e da conversa. Ao terminar ou recusar um item, tire daqui.
+Complementa `docs/PASSAGEM.md`. Levantado a pedido do Caio, dos documentos, do Backlog e da conversa. Ao terminar ou recusar um item, tire daqui.
 
 ## Pronto, esperando o sim para publicar
 - **v61, do Kenshi:** diário que lembra, cicatrizes e ferida grave, quem te derruba decide. Recusado: encher os vazios do mapa.
@@ -29,6 +29,8 @@ não a verdade. 4. O rádio do ônibus que funciona. 5. "Rahal" como nome do of�
 - Perder um membro e usar um braço de peça (o Kenshi tem; ficou para depois das cicatrizes).
 - Retrato do Casco pintado (os outros dois são pintura); folha vestida dos Cascos selvagens com a coxa nova.
 - Backlog do `CLAUDE.md`: marcar pontos no mapa, Joca de armadura e com limite de peso, pegar tudo de um corpo de uma vez, bonequinho do corpo na tela.
+
+- Escrever a tempestade da Torre como lugar de verdade: hoje ela faz voltar (entra com a Torre).
 
 ## Só o Caio pode conferir
 - O jogo no PC dele (60 fps), no controle de Xbox de verdade, o som de ouvido, e se o começo e os preços estão no ponto.

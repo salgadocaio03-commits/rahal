@@ -1,0 +1,15 @@
+#!/bin/bash
+# Testes do mini jogo. Sobe o próprio servidor e desliga no fim. Saídas em tests/out/mvp/ (fora do git).
+#   bash tools/testa_mvp.sh                                   tudo, três por vez, menos o teste geral
+#   bash tools/testa_mvp.sh mvp                               o teste geral, sozinho (uns 10 minutos)
+#   bash tools/testa_mvp.sh "gente teste_mapa.py 8000 gente"  só esses: "nome arquivo argumentos"
+cd "$(dirname "$0")/.."; export S="$PWD/tests/out/mvp" URL=http://localhost:8000/experimentos/mvp-deserto/; mkdir -p "$S"
+python3 -m http.server 8000 >/dev/null 2>&1 & SRV=$!; trap 'kill $SRV' EXIT; sleep 0.7; cd experimentos/mvp-deserto
+um(){ set -- $1; n=$1; shift; timeout ${LIMITE:-600} python3 "$@" > "$S/$n.txt" 2>&1; r=$?; echo "== $n: $(grep -c '^OK' "$S/$n.txt") OK, saída $r"; grep -E "^FALHA |Error" "$S/$n.txt" | cut -c1-300; }; export -f um
+if [ "$1" = mvp ]; then LIMITE=1500; export LIMITE; um "mvp teste_mvp.py"; exit; fi
+{ if [ $# -gt 0 ]; then printf '%s\n' "$@"; else
+echo "dias teste_dias.py 8000"; echo "sal teste_sal.py"; echo "estradas teste_estradas.py"; echo "analise teste_analise.py"
+for x in dinheiro bichos imersao cinzas arca conversas destino; do echo "$x teste_$x.py 8000"; done
+for x in lugares gente ruinas; do echo "mundo_$x teste_mundo.py 8000 $x"; done
+for x in estradas gente canions bandos encarar esconde viagem abrigo riquezas feras save; do echo "mapa_$x teste_mapa.py 8000 $x"; done
+for x in arquivos rua luta heroi memoria; do echo "gente_$x teste_gente.py 8000 $x"; done; fi; } | xargs -d '\n' -P3 -I{} bash -c 'um "{}"'

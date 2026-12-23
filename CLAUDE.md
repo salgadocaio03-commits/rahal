@@ -1,6 +1,6 @@
 # Rahal: regras de trabalho
 
-**Continuando em outra conta? Leia `docs/PASSAGEM.md` primeiro.**
+**Começando um chat novo ou outra conta? Leia `docs/PASSAGEM.md` primeiro.** O trabalho mais novo pode estar num branch à frente do `main`: a passagem diz qual.
 
 Jogo do Caio. Deserto em pixel art visto de cima, que roda no navegador (PixiJS 8, sem etapa de compilação).
 O design completo está em `docs/design/2026-12-16-rahal-design.md`. A referência visual é `docs/design/prototipo-terra-firme.html`.
