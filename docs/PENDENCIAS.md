@@ -7,7 +7,7 @@ Complementa `docs/PASSAGEM.md`. Levantado a pedido do Caio, dos documentos, do B
 
 ## Em construção (ordem pedida pelo Caio em 23/12/2026)
 1. **O Verde (v62):** no ar. Faltam os desenhos de 16 peças (lista em `design/2026-12-23-verde.md`); até lá o jogo usa peças parecidas.
-2. **Mar de Dunas e norte do Sal Branco** (Farol Tombado, Mina Funda).
+2. **Mar de Dunas e norte do Sal Branco:** proposta em `design/2026-12-23-dunas-e-sal-norte.md`. Falta o sim do Caio.
 
 ## Esperando resposta
 - **Construções no dobro da resolução:** a outra conta desenha (branch `claude/blissful-archimedes-54l6r4`). O jogo já aceita e carrega só as de perto (`nitido.js`); as 38 primeiras já entraram (estilo aprovado pelo Caio); cada nome novo entra em `NITIDAS`. Amostra em `design/2026-12-23-amostra-casa.png`.
