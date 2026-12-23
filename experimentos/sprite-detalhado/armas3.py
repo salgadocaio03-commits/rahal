@@ -17,16 +17,21 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import armas2 as A  # noqa: E402
 import gente as N  # noqa: E402
 import heroi as H  # noqa: E402
-from gente import F, anel, bola, caixa, r, tubo, vazio  # noqa: E402
+from gente import F, anel, bola, caixa, fio, r, tubo, vazio  # noqa: E402
+from gente2 import cone  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 
 LAMINA = F.QUADROS_CLASSE['lamina']
 COLUNAS = {
-    'escudo': [q for q in F.QUADROS if q != 'caido' and not q.startswith(('rola', 'arco'))],
+    'escudo': [q for q in F.QUADROS if not q.startswith('arco')],
     'corrente': LAMINA,
-    'costas': ['costas_escudo', 'costas_corrente'],
+    'soqueira': LAMINA, 'facasGemeas': LAMINA, 'furador': F.QUADROS_CLASSE['lanca'], 'arpao': F.QUADROS_CLASSE['lanca'],
+    'funda': F.QUADROS_CLASSE['clava'], 'pa': F.QUADROS_CLASSE['clava'], 'zarabatana': F.QUADROS_CLASSE['arco'],
+    'costas': ['costas_escudo', 'costas_corrente', 'costas_arpao', 'costas_zarabatana', 'costas_pa', 'voa_arpao'],
 }
-NOVAS = {'arma_escotilha': '#8a4a30', 'arma_escot_clara': '#ac6a44', 'arma_escot_funda': '#5e2e20', 'arma_tinta': '#d8c69c'}
+NOVAS = {'arma_escotilha': '#8a4a30', 'arma_escot_clara': '#ac6a44', 'arma_escot_funda': '#5e2e20', 'arma_tinta': '#d8c69c',
+         'arma_latao': '#c08a3a', 'arma_latao_claro': '#e0b45c', 'arma_trilho': '#7a5240', 'arma_pedra': '#8f877a', 'arma_canico': '#a8924e', 'arma_canico_claro': '#ccb878',
+         'arma_folha': '#5e9a48', 'arma_indigo': '#4f76b4', 'arma_cabo_claro': '#a8845a', 'arma_terra': '#5a3e2a'}
 
 
 # ---------- escudo de escotilha ----------
@@ -56,17 +61,19 @@ def escudo(a):
         caixa('es_tira%d' % s, (3.4, 12, 1.6), (6.4 * s, 0, -4.4), 'arma_couro', a, 0.6)
 
 
-NORMAL = {'parado': (-0.86, -0.5, 0.10), 'passo': (-0.86, -0.5, 0.10), 'corre': (-0.88, -0.46, 0.08), 'bloqueio': (-0.10, -1, 0.10),
-          'dano': (-0.9, -0.3, 0.3), 'agachado': (-0.55, -0.82, 0.14), 'forte1': (-0.8, -0.5, 0.5)}
+NORMAL = {'parado': (-0.86, -0.5, 0.10), 'passo': (-0.86, -0.5, 0.10), 'corre': (-0.88, -0.46, 0.08), 'bloqueio': (-0.14, -1, -0.02),
+          'dano': (-0.9, -0.3, 0.3), 'agachado': (-0.55, -0.82, 0.14), 'forte1': (-1, -0.12, 0.12), 'rola': (-1, -0.2, 0.1), 'caido': (-0.42, -1, 0.05)}
 GOLPE = (-0.62, -0.78, 0.10)
 
 
 def poe_escudo(J, a, q):
     n = Vector(NORMAL.get(q.rstrip('12345678'), NORMAL.get(q, GOLPE))).normalized()
     cot, raiz = J['cotovelo_esq'], J['raiz']
-    p = raiz.matrix_world.inverted() @ (cot.matrix_world @ Vector((0, 0, -12)))
+    p = raiz.matrix_world.inverted() @ (cot.matrix_world @ Vector((0, 0, {'bloqueio': -17, 'forte1': 0}.get(q, -12))))
     if q == 'bloqueio':
-        p = Vector((-1, p.y - 2, p.z - 9))      # na frente do peito e do queixo
+        p += Vector((5, 0, 0))          # preso no antebraço erguido: cobre a mão, o ombro e o queixo
+    if q == 'forte1':
+        p += Vector((-1, -5, -11))      # o braço sobe e o escudo desce para o cotovelo: o rosto fica livre
     z = n
     x = Vector((0, 0, 1)).cross(z).normalized()
     a.matrix_basis = Matrix.Translation(p + n * (13 if q == 'agachado' else 10 if q.startswith('corre') else 7.5)) @ Matrix((x, z.cross(x), z)).transposed().to_4x4()
@@ -146,6 +153,149 @@ def poe_corrente(J, a, q, chao=True, pontos=None, mao=True):
         o.matrix_basis = Matrix.Translation(p) @ (-d).to_track_quat('Z', 'Y').to_matrix().to_4x4()
 
 
+# ---------- armas de perto ----------
+def cordao(nome, a, y0, y1, n, raio, mat):
+    A.cordao(nome, y0, y1, n, raio, mat, a)
+
+
+def soqueira(a):
+    """Um soco de latão: a barra por cima dos dedos, quatro pontas e a tira de couro na palma. No punho direito."""
+    caixa('so_barra', (6.2, 9.8, 4.6), (0, -0.2, -8.8), 'arma_latao', a, 1.4)
+    for k in range(4):
+        y = -3.8 + k * 2.4
+        bola('so_no%d' % k, 1.9, (0, y, -11.0), 'arma_latao_claro', a, seg=10)
+        cone('so_p%d' % k, 1.25, 0.15, 4.2, 'arma_fio', a, (0, y, -14.0), (r(180), 0, 0), 6)
+    caixa('so_couro', (5.4, 8.8, 3.6), (0, -0.3, -4.4), 'arma_couro', a, 1.0)
+    anel('so_pulso', 3.9, 1.0, (0, 0, -0.4), 'arma_couro', a)
+    caixa('so_fiv', (1.6, 2.4, 2.4), (4.0, 0, -0.4), 'arma_metal', a, 0.4)
+
+
+def faca_curva(a, p):
+    """Uma das facas gêmeas: lâmina que entorta para a frente, cabo de osso com cordão azul e argola no fim."""
+    caixa(p + 'cabo', (2.6, 9, 2.9), (0, 2.4, 0), 'arma_osso', a, 0.9)
+    for k in range(3):
+        anel('%sam%d' % (p, k), 1.9, 0.55, (0, 0.2 + k * 2.2, 0), 'arma_indigo' if k == 1 else 'arma_corda', a, rot=(r(90), 0, 0))
+    anel(p + 'arg', 2.2, 0.8, (0, 8.6, 0), 'arma_latao', a, rot=(0, r(90), 0))
+    caixa(p + 'gd', (3.4, 1.9, 7.4), (0, -2.6, 0), 'arma_latao', a, 0.6)
+    seg = vazio(p + 's0', (0, -3.2, 0), a)
+    for k in range(4):
+        w = 4.7 - k * 0.8
+        caixa('%sl%d' % (p, k), (1.2, 6.8, w), (0, -3.2, 0), 'arma_metal', seg, 0.3)
+        caixa('%sf%d' % (p, k), (0.8, 6.9, 0.9), (0, -3.2, -w / 2), 'arma_fio', seg, 0.2)
+        seg = vazio('%ss%d' % (p, k + 1), (0, -6.0, 0), seg, (r(13), 0, 0))
+    cone(p + 'pt', 1.2, 0.1, 4.4, 'arma_fio', seg, (0, -1.6, 0), (r(90), 0, 0), 4).scale = (0.5, 1, 1)
+
+
+def furador(a):
+    """Um prego de trilho limado, de quatro quinas, com batente de ferro e cabo de couro."""
+    tubo('fu_cabo', 1.9, 2.1, 11, (0, 8, 0), 'arma_couro', a, rot=(r(-90), 0, 0), lados=10)
+    cordao('fu_c', a, -1, 6, 5, 2.1, 'arma_corda')
+    bola('fu_pomo', 2.9, (0, 8.6, 0), 'arma_trilho', a, seg=12)
+    caixa('fu_bat', (6.4, 3.2, 8.6), (0, -3.6, 0), 'arma_trilho', a, 0.9)
+    caixa('fu_bat2', (4.6, 2.2, 5.0), (0, -5.8, 0), 'arma_ferro', a, 0.6)
+    cone('fu_prego', 2.9, 0.15, 27, 'arma_metal', a, (0, -19.8, 0), (r(90), r(45), 0), 4)
+    for q in range(2):
+        caixa('fu_fio%d' % q, (0.7, 17, 0.7), (0, -15.6, 1.9 - 3.8 * q), 'arma_fio', a, 0.2, rot=(r(5 - 10 * q), 0, 0))
+
+
+# ---------- de longe ----------
+def arpao(a):
+    """O arpão da Baía: haste comprida, ferro com duas farpas e o cabo enrolado perto da mão."""
+    tubo('ar_haste', 1.7, 1.9, 104, (0, 42, 0), 'arma_madeira', a, rot=(r(-90), 0, 0), lados=8)
+    tubo('ar_ferro', 1.5, 1.2, 15, (0, -60, 0), 'arma_ferro', a, rot=(r(-90), 0, 0), lados=8)
+    cone('ar_ponta', 4.4, 0.1, 15, 'arma_metal', a, (0, -81, 0), (r(90), 0, 0), 4).scale = (0.45, 1, 1)
+    caixa('ar_fio', (0.8, 12, 1.0), (0, -80, 0), 'arma_fio', a, 0.2)
+    for s in (-1, 1):
+        cone('ar_farpa%d' % s, 1.7, 0.1, 11, 'arma_metal', a, (0, -68.6, 4.4 * s), (r(-90 + 24 * s), 0, 0), 4)
+    for k in range(5):
+        anel('ar_am%d' % k, 2.3, 0.7, (0, -56 + k * 1.7, 0), 'arma_corda', a, rot=(r(90), 0, 0))
+    for y in (36, -20):
+        anel('ar_an%d' % y, 2.2, 0.6, (0, y, 0), 'arma_ferro', a, rot=(r(90), 0, 0))
+
+
+def cabo_do_arpao(a):
+    fio('ar_cabo', [(0, -55, -1.6), (1.4, -44, -5), (1.0, -30, -7), (0.6, -17, -4.4), (0, -10, -2.6)], 0.8, 'arma_corda', a)
+    for k in range(4):
+        anel('ar_rolo%d' % k, 6.4 - k * 0.4, 1.0, (0.6 - k * 0.9, 15 + k * 0.7, -5.6), 'arma_corda' if k % 2 else 'arma_pano', a, rot=(r(8 * k), r(90), 0), esc=(1.2, 1, 1))
+
+
+def zarabatana(a):
+    """Caniço comprido com nós, bocal de couro, folhas e dois dardos presos. O bocal fica em y = 0, a ponta em -Y."""
+    tubo('za_cano', 1.6, 1.9, 78, (0, 0, 0), 'arma_canico', a, rot=(r(-90), 0, 0), lados=10)
+    for y in (-14, -30, -46, -62, -77):
+        anel('za_no%d' % -y, 1.9, 0.6, (0, y, 0), 'arma_canico_claro', a, rot=(r(90), 0, 0))
+    cone('za_boca', 1.9, 3.0, 5, 'arma_couro', a, (0, 0.6, 0), (r(-90), 0, 0), 12, True)
+    for k in range(4):
+        anel('za_am%d' % k, 2.0, 0.6, (0, -34 - k * 1.5, 0), 'arma_corda' if k % 2 else 'arma_verm', a, rot=(r(90), 0, 0))
+    for k in range(3):
+        caixa('za_folha%d' % k, (1.8, 0.7, 7.6), (1.4 * (k - 1), -41 + k * 1.6, -4.6), 'arma_folha', a, 0.3, rot=(r(16 - 14 * k), r(14 * (k - 1)), 0))
+    for k in range(2):
+        tubo('za_dardo%d' % k, 0.5, 0.5, 11, (1.6 - 3.2 * k, -20, 2.0), 'arma_escuro', a, rot=(r(-90), 0, 0), lados=6)
+        bola('za_pluma%d' % k, 1.4, (1.6 - 3.2 * k, -20, 2.0), 'arma_verm', a, seg=8)
+
+
+def pa(a):
+    """A pá do Seu Lauro: cabo de madeira com pega, folha de ferro gasta com terra na ponta."""
+    tubo('pa_cabo', 1.7, 1.9, 44, (0, 14, 0), 'arma_madeira', a, rot=(r(-90), 0, 0), lados=8)
+    caixa('pa_pega', (9.4, 2.4, 2.6), (0, 14.6, 0), 'arma_cabo_claro', a, 0.9)
+    tubo('pa_colo', 2.4, 2.0, 11, (0, -26, 0), 'arma_ferro', a, rot=(r(-90), 0, 0), lados=10)
+    caixa('pa_folha', (13.4, 13, 1.8), (0, -41, 0), 'arma_metal', a, 0.8, rot=(r(-6), 0, 0))
+    c = cone('pa_bico', 6.7, 0.8, 8, 'arma_metal', a, (0, -51, 0.6), (r(84), 0, 0), 16)
+    c.scale = (1, 0.14, 1)
+    caixa('pa_nervo', (2.0, 12, 2.6), (0, -39.4, 0.4), 'arma_ferro', a, 0.6)
+    for s in (-1, 1):
+        caixa('pa_ombro%d' % s, (5, 1.8, 2.6), (4.2 * s, -34.6, 0), 'arma_ferro', a, 0.5)
+        bola('pa_terra%d' % s, 2.2, (3.2 * s, -49 + s, 0.9), 'arma_terra', a, esc=(1.2, 1, 0.5), seg=8)
+
+
+# a funda: duas tiras da mão até a bolsa (na pancada1 gira por cima da cabeça, na pancada2 uma ponta solta e a pedra já foi)
+FUNDA = {
+    'pancada1': [(0, 0, 0), (7, 0, 16), (17, -3, 29), (29, -5, 36)],
+    'pancada2': [(0, 0, 0), (1, -12, 4), (0, -26, 2), (-2, -38, -6)],
+    'pancada3': [(0, 0, 0), (-1, -8, -8), (-3, -13, -20), (-6, -14, -32)],
+    'bloqueio': [(0, 0, 0), (2, -2, -9), (3, -2, -20), (3, -1, -30)],
+}
+
+
+def poe_funda(J, a, q):
+    for o in list(a.children_recursive):
+        bpy.data.objects.remove(o)
+    pun = J['raiz'].matrix_world.inverted() @ J['punho_dir'].matrix_world
+    ini = pun @ Vector((0, -1, -6))
+    ps = [ini + Vector(p) for p in FUNDA[q]]
+    d = (ps[-1] - ps[-2]).normalized()
+    lado = d.cross(Vector((0, 0, 1))).normalized()
+    fim, solta = ps[-1], q == 'pancada2'
+    for s in (-1, 1):
+        if solta and s > 0:                 # a tira que os dedos largaram balança atrás da bolsa
+            pts = [fim + d * 2 + lado * 3, fim + d * 9 + Vector((3, 0, 3)), fim + d * 15 + Vector((8, 0, 0)), fim + d * 20 + Vector((9, 0, -7))]
+        else:
+            pts = [ps[0], ps[1] + lado * 1.6 * s, ps[2] + lado * 2.6 * s, ps[3] + lado * 3.4 * s]
+        fio('fd_t%d' % s, [tuple(p) for p in pts], 0.95, 'arma_corda', a)
+    b = vazio('fd_b', (0, 0, 0), a)
+    b.matrix_basis = Matrix.Translation(fim + d * 2) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4()
+    bola('fd_bolsa', 5.0, (0, 0, 0), 'arma_couro', b, esc=(1.15, 0.8, 0.6))
+    if not solta:
+        bola('fd_pedra', 3.7, (0, 0, -1.2 if q != 'pancada1' else 0.4), 'arma_pedra', b, esc=(1.1, 1, 0.95), seg=9)
+    p = vazio('fd_p', (0, 0, 0), a)
+    p.matrix_basis = pun
+    anel('fd_dedo', 3.4, 0.9, (0, -0.4, -6), 'arma_corda', p)
+
+
+# ---------- encaixes ----------
+def na_mao(nome, J, ang, mao='dir', loc=(0, -1, -6.5)):
+    return vazio('arma3_' + nome, loc, J['punho_' + mao], (r(ang), 0, 0))
+
+
+def poe_zarabatana(J, a, q):
+    """Do queixo até a mão esquerda, que segura o caniço no meio."""
+    inv = J['raiz'].matrix_world.inverted()
+    boca = inv @ (J['cabeca'].matrix_world @ Vector((0, -16.5, -7)))
+    m = inv @ (J['punho_esq'].matrix_world @ Vector((0, 0, -5)))
+    d = (m - boca).normalized()
+    a.matrix_basis = Matrix.Translation(boca) @ (-d).to_track_quat('Y', 'Z').to_matrix().to_4x4()
+
+
 # ---------- nas costas ----------
 def costas(J):
     tr, D = J['tronco'], {}
@@ -157,6 +307,14 @@ def costas(J):
     poe_corrente(J, a, None, False, volta[:7], False)
     for o in [o for o in a.children_recursive if o.name.startswith('co_v')]:
         bpy.data.objects.remove(o)
+    a = D['costas_arpao'] = vazio('ex2_arpao', (-6, 31, 30), tr, (r(-72), 0, r(-22)))
+    arpao(a)
+    a = D['costas_zarabatana'] = vazio('ex2_zara', (13, 30, 62), tr, (r(76), 0, r(20)))
+    zarabatana(a)
+    a = D['costas_pa'] = vazio('ex2_pa', (8, 31, 26), tr, (r(-66), 0, r(26)))
+    pa(a)
+    a = D['voa_arpao'] = vazio('ex2_voa', (0, 0, 60), J['raiz'])
+    arpao(a)
     return D
 
 
@@ -182,10 +340,25 @@ def main():
             o.hide_render = True
     F.GRUPO[0] = None
     P = {}
-    for nome, faz in (('escudo', escudo), ('corrente', corrente)):
+    for nome, faz in (('escudo', escudo), ('corrente', corrente), ('zarabatana', zarabatana), ('funda', lambda a: vazio('fd_x', (0, 0, 0), a))):
         if nome in quais:
             P[nome] = vazio('arma3_' + nome, (0, 0, 0), J['raiz'])
             faz(P[nome])
+    for nome, faz, ang in (('furador', furador, 80), ('arpao', arpao, 84), ('pa', pa, 48)):
+        if nome in quais:
+            P[nome] = na_mao(nome, J, ang)
+            faz(P[nome])
+    if 'arpao' in quais:
+        cabo_do_arpao(P['arpao'])
+    if 'soqueira' in quais:
+        P['soqueira'] = vazio('arma3_soqueira', (0, 0, 0), J['punho_dir'])
+        soqueira(P['soqueira'])
+    if 'facasGemeas' in quais:
+        P['facasGemeas'] = vazio('arma3_gemeas', (0, 0, 0), J['raiz'])
+        G2 = []
+        for mao, p in (('dir', 'gd_'), ('esq', 'ge_')):
+            G2.append(na_mao(p, J, 56, mao))
+            faca_curva(G2[-1], p)
     if 'costas' in quais:
         P.update(costas(J))
     F.animar(J)
@@ -194,7 +367,15 @@ def main():
     F.enquadra(*Q)
     N.adensa(Q)
     b = os.path.join(tempfile.mkdtemp(prefix='rahal_armas3_'), 'x')
-    malhas = {k: [o for o in v.children_recursive if o.type in ('MESH', 'CURVE')] for k, v in P.items()}
+    dentro = lambda *v: [o for x in v for o in x.children_recursive if o.type in ('MESH', 'CURVE')]
+    malhas = {k: dentro(*(G2 if k == 'facasGemeas' else [v])) for k, v in P.items()}
+    poe = {'escudo': poe_escudo, 'corrente': poe_corrente, 'funda': poe_funda, 'zarabatana': poe_zarabatana}
+
+    tapa = [o for o in bpy.data.objects if o.type in ('MESH', 'CURVE') and not o.hide_render and not any(o in l for l in malhas.values())]
+
+    def corpo_some(sim):
+        for o in tapa:
+            o.hide_render = sim
 
     def desenha(nome):
         for k, l in malhas.items():
@@ -213,10 +394,15 @@ def main():
             for ci, q in enumerate(colunas):
                 if op('colunas') and q not in op('colunas').split(','):
                     continue
+                if q == 'caido' and li:
+                    continue      # deitado só tem um desenho
                 N.posiciona(J, 'parado' if nome == 'costas' else q, ang)
                 bpy.context.view_layer.update()
-                if nome != 'costas':
-                    {'escudo': poe_escudo, 'corrente': poe_corrente}[nome](J, P[nome], q)
+                corpo_some(nome == 'costas' and q.startswith('voa'))      # no ar, sozinho: ninguém na frente
+                if nome in poe:
+                    poe[nome](J, P[nome], q)
+                    if nome == 'funda':
+                        malhas[nome] = dentro(P[nome])
                 im = desenha(q if nome == 'costas' else nome)
                 if im:
                     pecas['%d,%d' % (li, ci)] = im

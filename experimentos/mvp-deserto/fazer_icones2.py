@@ -24,6 +24,7 @@ NOVOS = {
     'armacao': (3, 4, 'pe'), 'odre': (2, 3, 'pe'),
     'luneta': (1, 2, 'deita'), 'pa': (1, 4, 'deita'), 'cordaGancho': (2, 2, ''), 'gazuas': (1, 1, ''), 'algemas': (2, 1, ''), 'lanternaCoberta': (1, 2, 'pe'),
     'florSal': (1, 1, 'pe'), 'muda': (1, 2, 'pe'), 'sinoBordo': (2, 2, 'pe'), 'garrafaOlho': (1, 2, 'pe'), 'chapaTurno': (1, 1, ''), 'cadernoDividas': (1, 1, ''),
+    'roupaCriado': (2, 3, 'deita'), 'agulhaLinha': (1, 1, ''), 'chaAcordar': (1, 1, 'pe'),
 }
 fi.ITENS.update({k: {'w': w, 'h': h, 'cor': None} for k, (w, h, _) in NOVOS.items()})
 fi.ARMAS.update(k for k, v in NOVOS.items() if v[2] == 'deita')
@@ -33,6 +34,7 @@ fs.COR.update({
     'oleado': '#c8982e', 'oleado_e': '#8e6418', 'feltro': '#6a6a72', 'feltro_c': '#8c8c94', 'chumbo': '#5a6068', 'chumbo_c': '#7e868e', 'avental': '#5e3a26', 'avental_c': '#80543a',
     'sal_flor': '#f4f0ea', 'sal_flor_c': '#e2c8d4', 'broto': '#5e9a48', 'broto_c': '#8cc466', 'terra': '#5a3e2a', 'agua_olho': '#7ad0d4', 'vidro_g': '#a8c8bc', 'raio_az': '#8cc8f0',
     'osso_p': '#e0d4b4', 'trilho': '#7a5240', 'papel': '#d8c69c', 'tinta_p': '#1e1a18',
+    'criado': '#7f8a90', 'linho': '#e4dcc8', 'linho_s': '#c4b89c', 'cha': '#8a3c1e', 'cha_c': '#b85c2c', 'esmalte': '#c8d0cc', 'linha_v': '#9c2e2a',
 })
 fs.METAL.update({'chumbo', 'chumbo_c', 'trilho'})
 fs.refaz_paleta()
@@ -488,6 +490,45 @@ def caderno_dividas(raiz):
         caixa('capa%d' % z, (18, 22, 1.2), (0, 0, z), 'olho' if z > 1 else 'arma_escuro', raiz, 0.6, rot=(0, 0, r(12)))
     caixa('etiqueta', (9, 6, 0.8), (0, 3, 5.7), 'papel', raiz, 0.3, rot=(0, 0, r(12)))
     caixa('tira', (3, 22.6, 6.4), (5, 1, 2.9), 'arma_ferrugem', raiz, 0.5, rot=(0, 0, r(12)))
+
+
+@item('roupaCriado')
+def roupa_criado(raiz):
+    fi._camisa(raiz, 'criado', comp=32, manga=17, larg=24)
+    caixa('peito', (17, 13, 2.4), (0, -5, 3.4), 'linho', raiz, 1.4, dobra=0.3)
+    caixa('saia', (25, 22, 2.4), (0, 14, 3.4), 'linho', raiz, 2.0, dobra=0.7)
+    caixa('faixa', (28, 4, 3.4), (0, 2.6, 3.8), 'linho_s', raiz, 0.9)
+    caixa('bolso', (12, 8, 1.4), (0, 14, 5.2), 'linho_s', raiz, 0.8)
+    for s in (-1, 1):
+        caixa('alca%d' % s, (2.8, 9, 1.8), (s * 6.4, -14, 3.6), 'linho', raiz, 0.5, rot=(0, 0, r(-8 * s)))
+        bola('bot%d' % s, 1.0, (s * 6.4, -9.4, 5.2), 'latao', raiz, seg=8)
+    anel('gola', 5.4, 1.6, (0, -15.4, 3.4), 'linho', raiz, esc=(1.1, 0.7, 1))
+    anel('argola', 2.8, 0.7, (11, 6.6, 6.4), 'latao', raiz)
+    for k in range(3):
+        caixa('chave%d' % k, (1.3, 6.4, 1.0), (9.6 + k * 1.8, 11.4 - abs(k - 1), 6.4), 'latao', raiz, 0.3, rot=(0, 0, r(12 - 12 * k)))
+
+
+@item('agulhaLinha')
+def agulha_linha(raiz):
+    """Uma agulha grossa atravessada e a linha vermelha saindo do furo em voltas."""
+    v = vazio('agulha', (0, 0, 5), raiz, (0, 0, r(-45)))
+    tubo('corpo', 1.7, 1.7, 22, (0, -10, 0), 'arma_metal', v, rot=(r(90), 0, 0), lados=8)
+    cone('ponta', 1.7, 0.1, 7, 'arma_metal', v, (0, -13.4, 0), (r(90), 0, 0), 8)
+    anel('olho', 2.7, 1.2, (0, 14, 0), 'arma_metal', v, esc=(0.9, 1.4, 1))
+    cordel(raiz, 'linha', [(10, 10, 6), (2, 16, 3), (-10, 12, 2), (-12, 2, 2), (-3, 1, 2), (-4, 9, 2)], 1.7, 'linha_v')
+
+
+@item('chaAcordar')
+def cha_acordar(raiz):
+    """Caneca de ágata lascada com chá vermelho forte, folha amarga e vapor."""
+    tubo('caneca', 9, 9.4, 15, (0, 0, 15), 'esmalte', raiz, lados=22)
+    anel('borda', 9, 1.0, (0, 0, 15), 'indigo', raiz)
+    tubo('cha', 8.2, 8.2, 0.9, (0, 0, 15.3), 'cha', raiz, lados=20)
+    anel('asa', 4.6, 1.4, (10.6, 0, 8), 'esmalte', raiz, rot=(r(90), 0, 0))
+    for k, (x, z) in enumerate(((-4, 4), (3, 10))):
+        bola('lasca%d' % k, 1.7, (x, -8.8, z), 'arma_escuro', raiz, esc=(1.3, 0.4, 0.8), seg=8)
+    for s in (-1, 1):
+        cordel(raiz, 'vapor%d' % s, [(3 * s, 0, 18), (3 * s + 2.4, 0, 22), (3 * s - 1.6, 0, 26), (3 * s + 1, 0, 30)], 0.7, 'linho')
 
 
 def main():

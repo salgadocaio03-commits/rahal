@@ -9,9 +9,9 @@ import random
 import bmesh
 import bpy
 
-from gente import LADOS, F, anel, bola, caixa, fio, pano, r
+from gente import LADOS, F, anel, bola, caixa, em_volta, fio, pano, r, tubo
 
-NOVAS = ['poncho']
+NOVAS = ['poncho', 'muda', 'criado', 'botasFeltro', 'armacao', 'mascara']
 
 
 def G(cam):
@@ -79,7 +79,172 @@ def poncho(J, k):
             fio('pon_bf%s%d' % (lado, q), [(x, y, -23.6), (x * 1.02, y * 1.02, -24 - rnd.uniform(2.6, 4.0))], 0.6, 'osso' if q % 2 else 'camisa_clara', om)
 
 
-def veste(J, raca):
+def muda(J, k):
+    """Casaco de muda das Fendas: pele de escama que caiu sozinha, costurada em fileiras que descem como telha. Gola em
+    pé, presilhas de osso, manga até o cotovelo com braçadeira."""
+    G('muda')
+    tr = J['tronco']
+    caixa('mu_base', (29.6 * k, 18.6 * k, 40), (0, 0, 26.6), 'camisa_escura', tr, 7.2)
+    for fila in range(8):                      # de baixo para cima: cada fileira cobre a raiz da de baixo
+        z, n = 6.5 + fila * 5.2, 17
+        for q in range(n):
+            g = (q + 0.5 * (fila % 2)) * 360 / n
+            if abs((g + 180) % 360 - 180) < 9:
+                continue
+            x, y = em_volta(15.4 * k, g, 0.66)
+            m = 'camisa_clara' if (q * 5 + fila * 3) % 7 == 0 else 'camisa_escura' if (q + fila * 2) % 5 == 0 else 'camisa'
+            bola('mu_e%d_%d' % (fila, q), 3.7, (x, y, z), m, tr, esc=(0.95, 0.34, 1.06), rot=(r(-14), 0, r(g)), seg=10)
+    for s in (-1, 1):
+        caixa('mu_vista%d' % s, (2.6, 1.8, 37), (2.0 * s, -10.6 * k, 26), 'camisa_clara', tr, 0.7)
+        caixa('mu_gola%d' % s, (7.4, 14, 7.6), (5.6 * s, 0.2, 47.6), 'camisa_clara', tr, 2.0, rot=(r(-8), r(-12 * s), 0))
+    for q in range(4):                         # presilhas de osso com laço de couro
+        z = 13 + q * 8.4
+        caixa('mu_osso%d' % q, (8.6, 2.2, 2.5), (0, -13.0 * k, z), 'osso', tr, 0.8, rot=(0, r(6 if q % 2 else -6), 0))
+        for s in (-1, 1):
+            anel('mu_l%d%d' % (q, s), 1.7, 0.5, (1.5 * s, -12.8 * k, z), 'couro', tr, rot=(0, r(90), 0))
+    for lado, s in LADOS:
+        om, co = J['ombro_' + lado], J['cotovelo_' + lado]
+        bola('mu_o_' + lado, 7.6 * k, (-0.2 * s, 0, -1), 'camisa', om)
+        tubo('mu_m_' + lado, 7.2 * k, 6.7 * k, 25, (0, 0, 0), 'camisa_escura', om, lados=20)
+        for fila in range(5):
+            for q in range(9):
+                g = (q + 0.5 * (fila % 2)) * 40
+                x, y = em_volta((7.3 - fila * 0.12) * k, g)
+                m = 'camisa_clara' if (q * 2 + fila * 3) % 7 == 0 else 'camisa_escura' if (q + fila) % 5 == 0 else 'camisa'
+                bola('mu_s%s%d_%d' % (lado, fila, q), 3.2, (x, y, -1.5 - (4 - fila) * 5), m, om, esc=(0.95, 0.34, 1.05), rot=(r(-12), 0, r(g)), seg=8)
+        bola('mu_c_' + lado, 6.4 * k, (0, 0, 0), 'camisa', co)
+        tubo('mu_a_' + lado, 6.2 * k, 5.4 * k, 14, (0, 0, 0), 'camisa', co, lados=20, dobra=0.4)
+        for q, z in enumerate((-5, -9, -13)):
+            anel('mu_f%s%d' % (lado, q), 6.0 * k - q * 0.25, 0.75, (0, 0, z), 'couro', co)
+
+
+def criado(J, k):
+    """A roupa de quem serve na Arca: blusa cinza lisa de gola fechada, avental claro até o joelho, faixa e punhos brancos.
+    O chaveiro na cintura é o que faz os guardas nem olharem."""
+    G('criado')
+    tr, pel = J['tronco'], J['pelve']
+    caixa('cr_blusa', (30 * k, 18.8 * k, 39), (0, 0, 27), 'camisa', tr, 7.6, dobra=0.7)
+    anel('cr_gola', 6.8, 1.9, (0, -0.4, 47.4), 'osso', tr, rot=(r(-8), 0, 0))
+    pano('cr_peito', 14.9 * k, 15.3 * k, 27, 'osso', tr, (0, -0.4, 39), ach=0.66, abre=(180, 266))
+    for s in (-1, 1):                          # as alças cruzam nas costas
+        fio('cr_alca%d' % s, [(8.0 * s, -9.4 * k, 38.6), (8.6 * s, -7.6 * k, 45.6), (8.4 * s, 1, 47.8), (6 * s, 9.8 * k, 42), (-3 * s, 10.4 * k, 28), (-9 * s, 9.6 * k, 14)], 1.35, 'osso', tr)
+        bola('cr_bot%d' % s, 1.1, (7.8 * s, -10.6 * k, 36.8), 'ouro', tr, seg=8)
+    pano('cr_saia', 14.4 * k, 16.4 * k, 15, 'camisa', pel, (0, 0, 7), ach=0.74, pregas=9, fundo=0.8)
+    c = tubo('cr_faixa', 15.4 * k, 15.4 * k, 5.2, (0, 0, 12), 'osso', pel, lados=34)
+    c.scale = (1, 0.71, 1)
+    pano('cr_av', 15.4 * k, 18.6 * k, 29, 'osso', pel, (0, -0.5, 8), ach=0.76, abre=(180, 236), pregas=6, fundo=0.9)
+    pano('cr_avb', 18.1 * k, 18.5 * k, 1.6, 'camisa_clara', pel, (0, -0.7, -16.6), ach=0.76, abre=(180, 236), pregas=6, fundo=0.9)
+    caixa('cr_bolso', (13, 1.4, 8), (0, -15.4 * k, -2.5), 'camisa_clara', pel, 0.8, rot=(r(-6), 0, 0))
+    bola('cr_no', 2.8, (0, 11.8 * k, 9.4), 'osso', pel, esc=(1.2, 0.7, 0.9))
+    for s in (-1, 1):                          # o laço atrás
+        bola('cr_lb%d' % s, 4.2, (4.6 * s, 12.0 * k, 10), 'osso', pel, esc=(1.1, 0.4, 0.7), rot=(0, r(18 * s), 0))
+        caixa('cr_lp%d' % s, (3.4, 1.1, 14), (2.8 * s, 12.6 * k, 1.6), 'osso', pel, 0.5, rot=(r(5), r(-9 * s), 0))
+    anel('cr_chav', 2.6, 0.6, (11.6 * k, -8.4 * k, 6), 'ouro', pel, rot=(r(90), 0, r(40)))
+    for q in range(3):
+        caixa('cr_ch%d' % q, (1.1, 0.8, 5.4), (10.6 * k + q * 1.3, -9.2 * k + q * 0.8, 1.6), 'ouro', pel, 0.3, rot=(0, r(-10 + 10 * q), 0))
+    for lado, s in LADOS:
+        om, co, cx = J['ombro_' + lado], J['cotovelo_' + lado], J['coxa_' + lado]
+        pano('cr_aba_' + lado, 8.4 * k, 9.4 * k, 15, 'camisa', cx, (0.8 * s, 0, 1), ach=1.02, pregas=6, fundo=0.6)
+        pano('cr_avc_' + lado, 9.2 * k, 11.0 * k, 24, 'osso', cx, (0.8 * s, -0.6, -1), ach=1.02, abre=(180, 214), pregas=5, fundo=0.6)
+        bola('cr_o_' + lado, 7.4 * k, (-0.2 * s, 0, -1), 'camisa', om)
+        tubo('cr_m_' + lado, 7.3 * k, 6.8 * k, 26, (0, 0, 0), 'camisa', om, lados=20, dobra=0.8)
+        bola('cr_c_' + lado, 6.5 * k, (0, 0, 0), 'camisa', co)
+        tubo('cr_a_' + lado, 6.4 * k, 5.4 * k, 16, (0, 0, 0), 'camisa', co, lados=20, dobra=0.7)
+        tubo('cr_p_' + lado, 5.9 * k, 5.7 * k, 4.6, (0, 0, -14), 'osso', co, lados=20)
+        bola('cr_pb_' + lado, 0.8, (5.9 * k * s, -1, -16), 'ouro', co, seg=6)
+
+
+def botas_feltro(J, k, pk):
+    """Botas de feltro da Arca: sem salto nem ferro, sola macia, cano mole com pelo na boca e corda enrolada."""
+    G('botasFeltro')
+    for lado, s in LADOS:
+        jo, to = J['joelho_' + lado], J['tornozelo_' + lado]
+        ch = -F.CANELA
+        tubo('bf_cano_' + lado, 7.0 * k, 6.6 * pk, 19, (0, 0, ch + 19), 'bota', jo, lados=24, dobra=0.9)
+        anel('bf_pelo_' + lado, 6.9 * k, 2.1, (0, 0, ch + 19.4), 'bota_clara', jo)
+        for q in range(9):
+            x, y = em_volta(7.6 * k, q * 40 + 8)
+            bola('bf_tufo%s%d' % (lado, q), 1.7, (x, y, ch + 18.6 + (q % 2) * 1.6), 'bota_clara', jo, seg=8)
+        for q, z in enumerate((14, 10.4, 6.8, 3.2)):
+            anel('bf_corda%s%d' % (lado, q), 6.9 * k, 0.7, (0, 0, ch + z), 'cadarco', jo, rot=(r(9 if q % 2 else -9), r(7 if q % 2 else -7), 0))
+        bola('bf_pe_' + lado, 7.2 * pk, (0, -4.6, -4.2), 'bota', to, esc=(0.92, 1.66, 0.78), seg=22)
+        bola('bf_ponta_' + lado, 5.6 * pk, (0, -12.6, -4.0), 'bota', to, esc=(0.98, 1, 0.84))
+        for sx in (-1, 1):                     # a emenda pespontada por cima do pé
+            fio('bf_c%s%d' % (lado, sx), [(3.4 * sx, 0, 1.8), (3.6 * sx, -7, 1.0), (2.0 * sx, -13.8, 0.4)], 0.55, 'bota_escura', to)
+        caixa('bf_sola_' + lado, (12.4 * pk, 23.4 * pk, 2.2), (0, -5.6, -8.8), 'bota_escura', to, 1.0)
+
+
+def armacao(J, k):
+    """Armação de carga: escada de madeira nas costas com prateleira embaixo, caixote, fardo de lona, rolo e panela."""
+    G('armacao')
+    tr = J['tronco']
+    for s in (-1, 1):
+        caixa('af_alca%d' % s, (4.2, 1.8, 30), (8.4 * s, -10.4 * k, 31), 'couro', tr, 0.6, rot=(0, r(4 * s), 0))
+        caixa('af_alcao%d' % s, (4.2, 21 * k, 1.8), (8.6 * s, 1, 46.8), 'couro', tr, 0.7)
+        caixa('af_fiv%d' % s, (5.2, 2.2, 3.4), (8.0 * s, -11.0 * k, 23), 'metal', tr, 0.5)
+        tubo('af_mastro%d' % s, 1.7, 1.7, 80, (14 * s, 12.5, 74), 'madeira', tr, lados=8)
+        tubo('af_braco%d' % s, 1.5, 1.5, 20, (14 * s, 12.5, -3), 'madeira', tr, rot=(r(90), 0, 0), lados=8)
+        tubo('af_escora%d' % s, 1.1, 1.1, 22, (14 * s, 13, 12), 'madeira', tr, rot=(r(42), 0, 0), lados=8)
+    caixa('af_tira', (15, 1.6, 2.6), (0, -11.4 * k, 37), 'couro', tr, 0.4)
+    for z in (4, 30, 52, 70):
+        tubo('af_trav%d' % z, 1.4, 1.4, 33, (16.5, 12.5, z), 'madeira', tr, rot=(0, r(90), 0), lados=8)
+        for s in (-1, 1):
+            anel('af_am%d%d' % (z, s), 2.4, 0.7, (14 * s, 12.5, z), 'corda', tr, rot=(r(30), r(40 * s), 0))
+    for q in range(4):
+        caixa('af_prat%d' % q, (31, 4, 1.6), (0, 15.5 + q * 4.8, -1.6), 'madeira', tr, 0.4)
+    caixa('af_caixote', (27, 17, 20), (0, 23.4, 9.6), 'tabua', tr, 0.9)      # caixote de tábuas
+    for z in (3.4, 9.6, 15.8):
+        caixa('af_ripa%d' % z, (27.6, 17.6, 0.8), (0, 23.4, z), 'madeira', tr, 0.2)
+    for s in (-1, 1):
+        caixa('af_canto%d' % s, (2.6, 18.2, 20.6), (12.6 * s, 23.4, 9.6), 'madeira', tr, 0.4)
+    caixa('af_fardo', (30, 18, 21), (0, 23, 30.6), 'mochila', tr, 6.4, dobra=1.4)
+    caixa('af_fardo2', (24, 15, 13), (1.4, 22, 46), 'lona', tr, 4.6, rot=(0, r(5), 0), dobra=1.1)
+    tubo('af_rolo', 6.0, 6.0, 35, (17.5, 21.4, 58), 'rolo', tr, rot=(0, r(90), 0), lados=22, dobra=0.7)
+    for s in (-1, 1):
+        for q in range(3):
+            anel('af_re%d%d' % (s, q), 4.8 - q * 1.7, 0.65, (17.6 * s, 21.4, 58), 'lona', tr, rot=(0, r(90), 0))
+        fio('af_corda%d' % s, [(8 * s, 12, 0), (8.4 * s, 33, 0), (8.4 * s, 34, 20), (8.4 * s, 33.4, 38), (8 * s, 30, 53), (8 * s, 21, 65), (8 * s, 12, 63)], 1.0, 'corda', tr)
+    fio('af_cordah', [(-16, 14, 30), (-15.6, 31, 30.4), (0, 33.6, 29.6), (15.6, 31, 30.4), (16, 14, 30)], 1.0, 'corda', tr)
+    tubo('af_panela', 6.6, 5.6, 6.4, (-17, 24, 47), 'ferro', tr, rot=(0, r(-78), 0), lados=20)
+    anel('af_panelab', 6.6, 0.8, (-17, 24, 47), 'metal', tr, rot=(0, r(-78), 0))
+    tubo('af_cantil', 4.8, 5.0, 13, (18.6, 22, 26), 'cantil', tr, lados=18)
+    tubo('af_cantilg', 2, 2.2, 3, (18.6, 22, 28.6), 'metal', tr, lados=12)
+
+
+def mascara(J, k, raca):
+    """Máscara de respiro da Vila Queimada: couro escuro, duas lentes redondas e dois filtros de lata. O focinho do
+    Escamado pede uma mais comprida."""
+    G('mascara')
+    cab = J['cabeca']
+    fr, z0, foc = {'andarilho': (-11.2, -4.2, 0), 'escamado': (-12.6, -1.4, 9.5), 'casco': (-12.0, -4.0, 0)}[raca]
+    lx, lz, ly = {'andarilho': (5.3, 2.4, -13.0), 'escamado': (9.6, 6.2, -10.4), 'casco': (5.6, 2.8, -13.8)}[raca]
+    bola('ma_corpo', 9.4, (0, fr + 3.6 - foc * 0.5, z0), 'couro_escuro', cab, esc=(1.16, 0.92 + foc * 0.075, 0.98), seg=26)
+    for s in (-1, 1):
+        g = 12 * s if raca != 'escamado' else 40 * s
+        tubo('ma_aro%d' % s, 4.7, 4.9, 3.0, (lx * s, ly - 1.8, lz), 'metal', cab, rot=(r(-90), 0, r(g)), lados=20)
+        tubo('ma_len%d' % s, 3.6, 3.6, 0.9, (lx * s * (1 + foc * 0.035), ly - 4.3, lz), 'lente', cab, rot=(r(-90), 0, r(g)), lados=18)
+        bola('ma_bri%d' % s, 0.9, ((lx - 1.2) * s * (1 + foc * 0.035), ly - 5.4, lz + 1.4), 'osso', cab, esc=(1, 0.4, 1), seg=8)
+        fx, fy, fz = 7.6 * s, fr - 2.2 - foc * 0.6, z0 - 5.0
+        tubo('ma_fil%d' % s, 4.4, 4.8, 6.4, (fx, fy + 1.4, fz), 'ferro', cab, rot=(r(-74), 0, r(30 * s)), lados=18)
+        anel('ma_fila%d' % s, 4.6, 0.8, (fx + 2.4 * s, fy - 3.4, fz - 1.4), 'ouro', cab, rot=(r(-74), 0, r(30 * s)))
+        tubo('ma_filt%d' % s, 3.6, 3.6, 0.8, (fx + 2.5 * s, fy - 3.6, fz - 1.4), 'couro_escuro', cab, rot=(r(-74), 0, r(30 * s)), lados=14)
+    bola('ma_bico', 3.9, (0, fr - 4.6 - foc, z0 - 1.6), 'couro', cab, esc=(1, 1, 0.95))
+    for q in range(3):
+        caixa('ma_gr%d' % q, (4.8, 1.1, 0.8), (0, fr - 8.2 - foc, z0 - 3.6 + q * 1.9), 'metal', cab, 0.2)
+    if raca != 'escamado':
+        caixa('ma_ponte', (3.6, 2, 2), (0, ly - 1.6, lz), 'couro', cab, 0.5)
+    R, atras, baixa = {'andarilho': (14.6, 0.6, z0 - 2.4), 'escamado': (12.4, 2.2, lz - 5.0), 'casco': (14.2, 0.6, lz - 5.4)}[raca]
+    for q, z in enumerate((lz, baixa)):     # duas tiras em volta da cabeça, com fivela atrás
+        anel('ma_tira%d' % q, R - q * 1.6, 1.0, (0, atras + q, z + 1), 'couro', cab, rot=(r(-6), 0, 0), esc=(1, 1.0, 1.5))
+        caixa('ma_tf%d' % q, (3.6, 1.4, 3.4), (4, R + atras + 0.6 - q * 0.8, z + 2), 'metal', cab, 0.5)
+
+
+def veste(J, raca, so=None):
+    """so: as camadas pedidas (montar só elas poupa um minuto por vez); None monta todas."""
     k = 1.06 if raca == 'casco' else 1.0
-    poncho(J, k)
+    pk = 1.05 if raca != 'andarilho' else 1.0
+    for nome, faz in (('poncho', lambda: poncho(J, k)), ('muda', lambda: muda(J, k)), ('criado', lambda: criado(J, k)),
+                      ('botasFeltro', lambda: botas_feltro(J, k, pk)), ('armacao', lambda: armacao(J, k)), ('mascara', lambda: mascara(J, k, raca))):
+        if so is None or nome in so:
+            faz()
     F.GRUPO[0] = None
