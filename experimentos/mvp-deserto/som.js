@@ -40,7 +40,7 @@ export function ligaSom() {
   const a = ruido.getChannelData(0), b = marrom.getChannelData(0);
   let ult = 0;
   for (let i = 0; i < len; i++) { a[i] = Math.random() * 2 - 1; ult = (ult + 0.02 * a[i]) / 1.02; b[i] = ult * 3.5; }
-  novoPalco(0); ligaTemas({ AC: () => AC, onda, sopro, metal, ney, tambor, oud: tocaOud, hz, nota });
+  novoPalco(0); ligaTemas({ AC: () => AC, ruido: () => ruido, onda, sopro, metal, ney, tambor, oud: tocaOud, hz, nota });
   montaAmbiente();
   setInterval(agenda, 90);
 }
@@ -289,7 +289,7 @@ function ligaBordao() {
 // hijaz em ré: ré, mi bemol, fá sustenido, sol, lá, si bemol, dó
 const ESCALA = [0, 1, 4, 5, 7, 8, 10];
 const nota = (grau, base = 62) => base + 12 * Math.floor(grau / 7) + ESCALA[((grau % 7) + 7) % 7];
-const MUS = { modo: 'silencio', alvo: 'dia', proxFrase: 0, proxBatida: 0, batida: 0, pausaAte: 0, frase: [], grau: 0, bpm: 72, ligada: true, contaFrases: 0, noite: 0, falas: 0, falaAte: 0, quis: '', quisEm: 0 };
+const MUS = { modo: 'silencio', alvo: 'dia', proxFrase: 0, proxBatida: 0, batida: 0, pausaAte: 0, frase: [], grau: 0, bpm: 72, ligada: true, contaFrases: 0, noite: 0, fundo: 0, falas: 0, falaAte: 0, quis: '', quisEm: 0 };
 // o palco: onde a melodia do momento toca. Na troca, o velho some devagar com as notas que ainda faltavam, e entra um novo
 let palco = null; const saindo = [];
 function novoPalco(some) {
@@ -304,7 +304,8 @@ const RITMO = {
   chefe: ['dum', '', 'dum', 'tek', '', 'tek', 'dum', '', 'dum', '', 'dum', 'tek', '', 'tek', 'dum', 'ka'],
 };
 // modo: dia, noite, menu, sal, luta, chefe ou o nome de um tema de temas.js. noite (0 a 1) só vale para os temas
-export function musica(modo, ligada = true, noite = 0) { MUS.alvo = modo; MUS.ligada = ligada; MUS.noite = noite; }
+// fundo (0 a 1): o quanto se está dentro (a descida da Mina Funda; o olho da Torre)
+export function musica(modo, ligada = true, noite = 0, fundo = 0) { MUS.alvo = modo; MUS.ligada = ligada; MUS.noite = noite; MUS.fundo = fundo; }
 export const estadoMusica = () => MUS.modo;
 function novaFrase(modo) {
   // uma frase: anda por graus vizinhos, às vezes salta, e termina descansando no ré ou no lá
@@ -338,7 +339,7 @@ function agenda() {
   }
   const m = MUS.modo, batida = 60 / MUS.bpm, tema = TEMAS[m];
   // bordão: forte à noite e no menu, presente na luta, leve de dia
-  const bv = tema ? (agora < MUS.falaAte ? tema.bordao(MUS.noite) : 0) : { dia: 0.05, noite: 0.09, luta: 0.08, chefe: 0.11, menu: 0.08, sal: 0.035, silencio: 0 }[m] || 0;
+  const bv = tema ? (agora < MUS.falaAte ? tema.bordao(MUS.noite, MUS.fundo) : 0) : { dia: 0.05, noite: 0.09, luta: 0.08, chefe: 0.11, menu: 0.08, sal: 0.035, silencio: 0 }[m] || 0;
   bordao.gain.setTargetAtTime(bv, agora, tema ? 2.5 : 1.5);   // nos temas, o bordão chega e vai embora com a fala: no silêncio só sobra o vento
   if (m === 'silencio') return;
   // percussão na luta, com o alaúde batendo um ostinato
@@ -355,7 +356,8 @@ function agenda() {
   // melodia: frases com respiro; entre as músicas, silêncio de verdade
   if (agora < MUS.pausaAte || agora < MUS.proxFrase) return;
   if (tema) {   // a região compõe a fala inteira; depois dela, silêncio, e um bem comprido a cada três
-    const dura = tema.fala(palco, MUS.noite, MUS.falas++);
+    const cena = AC.createGain(); cena.gain.value = tema.volume ? tema.volume(MUS.noite, MUS.fundo) : 1; cena.connect(palco);
+    const dura = tema.fala(cena, MUS.noite, MUS.falas++, MUS.fundo);
     MUS.falaAte = agora + dura - 1;
     MUS.proxFrase = agora + dura + rnd(...(MUS.falas % 3 ? tema.pausa : tema.respiro));
     return;

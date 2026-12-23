@@ -1,6 +1,6 @@
 """Grava e mede a música do jogo sem abrir o jogo: usa o som.js de verdade, com o relógio acelerado (AudioContext de mentira).
 Uso: python3 grava_musica.py PASTA nome:roteiro:segundos:semente[:seco] ...
-roteiro = trechos "modo/noite/lugar@inicio" separados por vírgula. Ex.: verde_dia:verde/0/verde@0:42:7
+roteiro = trechos "modo/noite/lugar[/fundo]@inicio" separados por vírgula. Ex.: verde_dia:verde/0/verde@0:42:7
 seco = só a música, sem vento nem bichos (para medir). Escreve WAV e imprime o tempo gasto para calcular."""
 import sys, pathlib, base64, http.server, threading, functools
 from playwright.sync_api import sync_playwright
@@ -14,7 +14,7 @@ JS = """async ([roteiro, dura, semente, seco]) => {
   let i = 0, js = 0; const troca = [];
   const passo = t => {
     while (i + 1 < roteiro.length && roteiro[i + 1].t <= t) i++;
-    const r = roteiro[i], a = performance.now(); S.musica(r.modo, true, r.noite);
+    const r = roteiro[i], a = performance.now(); S.musica(r.modo, true, r.noite, r.fundo);
     if (!seco) S.ambiente(t, 0.03 + 0.02 * (1 - r.noite), 0, r.noite, 0, r.lugar, 1);
     const antes = S.estadoMusica(); agenda(); js += performance.now() - a; if (S.estadoMusica() !== antes) troca.push(antes + '>' + S.estadoMusica() + '@' + t.toFixed(1));
   };
@@ -37,7 +37,7 @@ def main():
         for a in sys.argv[2:]:
             nome, rot, dura, sem, *resto = a.split(':'); r = []
             for x in rot.split(','):
-                c, t = x.split('@'); m, n, l = c.split('/'); r.append(dict(modo=m, noite=float(n), lugar=l, t=float(t)))
+                c, t = x.split('@'); m, n, l, *f = c.split('/'); r.append(dict(modo=m, noite=float(n), lugar=l, fundo=float(f[0]) if f else 0, t=float(t)))
             pg = nav.new_page(); pg.on('pageerror', lambda e: erros.append(str(e))); pg.on('console', lambda m: m.type in ('error', 'warning') and 'favicon' not in m.text and '404' not in m.text and erros.append(m.text))
             pg.goto(f'http://127.0.0.1:{srv.server_port}/LEIAME.md'); v = pg.evaluate(JS, [r, float(dura), int(sem), bool(resto)]); pg.close()
             with wave.open(str(pasta / (nome + '.wav')), 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(44100); w.writeframes(base64.b64decode(v['pcm']))
