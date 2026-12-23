@@ -2120,7 +2120,7 @@ const BAS = criaBase({ G, M, eu, dist, entre, som, aviso, escolhas, serGrade: g 
   dormir: msg => { if (eu.need.sono < 0.3) aviso('Você não está com sono.', 2); else comecaEvento('sono', { seguro: true, casa: !!msg, msg }); }, abreBau: (nome, grade) => abrePainel(ctxPainel, 'inventario', { nome, grade, bau: true }) });
 // v64: o Mar de Dunas (o vento que muda o lugar, o povo que não para, o que vive embaixo)
 const DUN = criaDunas({ G, eu, gente, cidadaos, dist, R, entre, som, balao, abreFala, escolhas, aviso, conta, tira, guarda, guardaIt, largaChao, prosa, abreLoja, dormir, casaEm, CASAS, ITENS, cid, chapeu, serIt, desIt, apagaRastros, pecas: M.terras.todas, fogos: M.fogos, entraCasa: id => entraCasa(id),
-  fera: (tipo, x, y, ex) => { const f = fera(tipo, x, y, ex); FERAS.push(f); gente.push(f); return f; }, pecaDe: n => ({ get img() { return IMG[n]; } }), escuro: () => escuridao() > 0.55, vibra: (f, t) => vibra(f, t), bebe: txt => bebe(txt), lembra: txt => DES.lembra(txt), sinal: (k, txt) => IMS.sinal(k, txt, eu, null, null),
+  fera: (tipo, x, y, ex) => { const f = fera(tipo, x, y, ex); FERAS.push(f); gente.push(f); return f; }, pecaDe: n => ({ get img() { return IMG[n]; } }), nitida: img => NIT.da(img), escuro: () => escuridao() > 0.55, vibra: (f, t) => vibra(f, t), bebe: txt => bebe(txt), lembra: txt => DES.lembra(txt), sinal: (k, txt) => IMS.sinal(k, txt, eu, null, null),
   descobre: (x, y) => descobre(G.visto, x, y, 520), barra: (x, y) => M.terras.barra(x, y), brigando: () => [...bandidos, ...FERAS].some(b => b.ia === 'luta' && !b.caido && !b.oculto && dist(b, eu) < 700), outros: () => [...bandidos, ...FERAS, ...amigos()], derrubaOutro: o => derruba(o, { duna: true }), engole: () => derruba(eu, { duna: true }),
   quebra: (c, dur, fim) => { eu.estado = 'abre'; eu.acao = { c, t: 0, dur, prox: 0.3, fim, quieto: true }; eu.vx = eu.vy = 0; } });
 const doPortao = b => CIN.tira(b) || ARC.tira(b) || VER.tira(b);   // guarda de cidade fechada: não é bandido
@@ -2132,7 +2132,7 @@ const IMS = criaImersao({ G, M, IMG, eu, R, entre, dist, som, balao, naTela, cas
   temBicho: () => amigos().some(a => a.fera && dist(a, eu) < 300), vista: () => ({ x: cam.x, y: cam.y, w: VW, h: VH }), cao: () => CAO, aberto: id => !cidadao(id).oculto, marcado: () => !(eu.corpo.eq.cabeca && ['veuB', 'elmoD', 'capaceteF'].includes(eu.corpo.eq.cabeca.id)) && G.dest.marcas.some(m => m.l === 'rosto') });
 // todo morador com folha própria usa a dele (os mestres das caravanas têm o nome no lugar da rota)
 {
-  const DE_QUEM = { zaira: 'tecela', sadi: 'peregrino', mirra: 'carregadora', uba: 'caravaneiro', tome: 'catador', nur: 'fuligem', /* v64: caras emprestadas até as do povo das dunas chegarem */ sobrevivente: 'ferido', mestre_oeste: 'ubaldo', mestre_sal: 'cidalia', mestre_sul: 'quirino', guardaPF: 'guarda_pf', caravana: 'mestre_caravana' };
+  const DE_QUEM = { sadi: 'peregrino', mirra: 'carregadora', uba: 'caravaneiro', tome: 'catador', nur: 'fuligem', /* v64: caras emprestadas até as do povo das dunas chegarem */ sobrevivente: 'ferido', mestre_oeste: 'ubaldo', mestre_sal: 'cidalia', mestre_sul: 'quirino', guardaPF: 'guarda_pf', caravana: 'mestre_caravana' };
   for (const c of gente) { const id = DE_QUEM[c.id] || c.id; if (ARTE.COM_ARTE.has(id)) c.arte = id; }
   for (const c of gente) if (!c.arte && (c.fardo || c.id === 'caravaneiro')) c.arte = c.folha === 'escamado' ? 'caravaneiro' : c.folha === 'zuleica' ? 'carregadora' : 'carregador';
   for (const c of gente) if (c.guarda && / da Ferrugem$|do Forte$/.test(c.nome)) c.arte = 'guarda_ferrugem';
@@ -5304,7 +5304,7 @@ function poeCoisa(c, img = c.img) {
   if (N) g.drawImage(im, c.x - N.ox, c.y - N.oy, N.w, N.h); else g.drawImage(im, c.x - c.ox, c.y - c.oy);
 }
 function desenha() {
-  preparaArte(); NIT.passo(M.coisas, cam, VW, VH);
+  preparaArte(); NIT.passo(M.coisas, cam, VW, VH, DUN.solta());
   if (G.modo === 'inicio') {   // no título, a câmera passeia devagar pelo deserto
     const t = performance.now() / 1000;
     cam.x = clamp(LUGAR.poco.x + 600 + Math.sin(t * 0.021) * 900 - VW / 2, 0, MW - VW); cam.y = clamp(LUGAR.poco.y + Math.sin(t * 0.013 + 1) * 700 - VH / 2, 0, MH - VH);
@@ -5362,8 +5362,10 @@ function desenha() {
     for (const a of EST.fogos()) if (visivel(a)) lista.push({ acamp: a, y: a.y, x: a.x });
     for (const d of G.estradas.destrocos) if (visivel(d)) lista.push({ destroco: d, y: d.y, x: d.x });
   }
+  const lombo = DUN.lombo(); if (lombo) lista.push(lombo);   // v64: o bicho das Dunas entra na fila: quem está mais perto da câmera aparece na frente dele
   lista.sort((a, b) => (a.ordem ?? a.y) - (b.ordem ?? b.y));
   for (const c of lista) {
+    if (c.duna === 'lombo') { DUN.desenha(g); continue; }
     if (c.folha) { desenhaPessoa(c); if (c.preso) gradesDaJaula(c.jaula); else if (c === eu && DES.preso()) gradesDaJaula(DES.jaulas[DES.preso().onde]); continue; }
     if (c.calango) { desenhaCalango(c.calango); continue; }
     if (c.carcaca) { desenhaCarcaca(c.carcaca); continue; }
@@ -5404,7 +5406,7 @@ function desenha() {
   g.globalAlpha = 1;
   desenhaUrubus(ox, oy);
   desenhaBalao();
-  CAN.desenha(g); CIN.desenha(g, ox, oy, VW, VH); VER.desenha(g, visivel); DUN.desenha(g);
+  CAN.desenha(g); CIN.desenha(g, ox, oy, VW, VH); VER.desenha(g, visivel);
   for (const a of G.aneis) {   // anel de impacto que se abre (aparo, guarda quebrada, crítico)
     const k = a.t / a.v, r = a.raio * (0.3 + k * 0.9);
     g.globalAlpha = (1 - k) * 0.9; g.strokeStyle = a.cor; g.lineWidth = Math.max(1, Math.round(4 * (1 - k)));

@@ -74,7 +74,7 @@ const CX = {
   muro_branco: [[-272, -44, 544, 84]], portao_arca: [[-262, -58, 524, 112]], muro_forte: [[-242, -44, 484, 100]], muro_rombo: [[-242, -44, 484, 100]], fornalha: [[-104, -70, 208, 110]], pilha_trilhos: [[-130, -40, 260, 66]], pilha_ferro: [[-66, -36, 132, 56]], bigorna: [[-40, -24, 80, 40]], beliche: [[-72, -110, 144, 116]], cadeira_ferro: [[-90, -60, 180, 70]], vagoneta: [[-72, -34, 144, 62]], canteiro: [[-84, -30, 168, 50]], portao_forte: [[-222, -48, 444, 96]],
   predio_engolido: [[-134, -78, 268, 154]], predio_farmacia: [[-134, -78, 268, 154]], predio_hotel: [[-134, -78, 268, 154]], predio_bomba: [[-134, -78, 268, 154], [130, 16, 42, 50]],
   arvore_mae: [[-150, -80, 300, 130], [-215, -40, 430, 66]], pilha_toras: [[-160, -46, 320, 70]], mesa_serra: [[-180, -50, 360, 88]], pedra_troca: [[-84, -34, 168, 56]],
-  carroca: [[-84, -34, 172, 66]], costela: [], carroca_enterrada: [[-84, -30, 172, 46]], tenda_povo: [[-150, -96, 300, 100]], ninho: [[-150, 30, 300, 74], [-158, -70, 50, 150], [108, -70, 50, 150]],
+  carroca: [[-84, -34, 172, 66]], costela: [], carroca_enterrada: [[-84, -30, 172, 46]], tenda_povo: [[-166, -96, 332, 104]], ninho: [[-150, 30, 300, 74], [-158, -70, 50, 150], [108, -70, 50, 150]],
 };
 const SEM_BARRAR = ['estaca_azul', 'laje_duna', 'bau_duna', 'ferro_duna', 'lombo_duna', 'capim_alto', 'moita', 'mato_alto', 'poca', 'laco', 'escada_corda'];
 

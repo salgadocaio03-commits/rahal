@@ -288,11 +288,13 @@ export function criaDunas(C) {
     for (const r of B.rastro) { const k = 1 - r.t / 5; if (k > 0) monte(g, r.x, r.y, 50 + 34 * k, 6 + 9 * k, 0.4 * k, 6); }
     const k = B.fase === 'sobe' ? 1 + 0.35 * Math.sin(B.t * 40) * B.t : B.fase === 'vem' ? 1 : B.fase === 'passa' ? 0.8 : 0.45 + 0.45 * B.at; monte(g, B.x, B.y, 150 * k, 46 * k);
   }
-  function desenha(g) {   // o lombo, só o pedaço que sai da areia
-    if (eu.sub || B.fase !== 'passa' || !LOMBO.img) return;
-    const k = Math.sin(Math.min(1, B.t / 1.9) * Math.PI), alto = Math.round(LOMBO.img.height * 0.72 * k), w = LOMBO.img.width; if (alto < 4) return;
-    const e = 1, x = Math.round(B.x - w * e / 2), y = Math.round(B.y + 12); g.drawImage(LOMBO.img, 0, 0, w, Math.min(LOMBO.img.height, alto), x, y - alto, w * e, alto);
-    monte(g, B.x, B.y + 16, w * 0.36, 20);
+  // o lombo entra na fila de desenho com as pessoas e as peças; a versão nítida é pedida desde a ronda, para já estar pronta quando ele sair
+  const PECA = { tipo: 'peca', nome: 'lombo_duna', get img() { return LOMBO.img; }, get x() { return B.x; }, get y() { return B.y; } }, FILA = { duna: 'lombo', x: 0, y: 0 };
+  const solta = () => (eu.sub || B.fase === 'longe' ? null : PECA), lombo = () => (eu.sub || B.fase !== 'passa' || !LOMBO.img ? null : Object.assign(FILA, { x: B.x, y: B.y + 30 }));
+  function desenha(g) {   // só o pedaço que sai da areia, com o monte na frente tapando o corte
+    const im = LOMBO.img, w = im.width, alto = Math.min(im.height, Math.round(im.height * 0.72 * Math.sin(Math.min(1, B.t / 1.9) * Math.PI))); if (alto < 4) return;
+    const N = C.nitida(im), d = N ? N.d : 1; g.drawImage(N ? N.img : im, 0, 0, w * d, alto * d, Math.round(B.x - w / 2), Math.round(B.y + 12) - alto, w, alto);
+    monte(g, B.x, B.y + 30, w * 0.56, 46);
   }
   function desenhaCeu(g, ox, oy, VW, VH) {   // de noite a fogueira do povo aparece de longe, como um calor na beira da tela
     if (Z().foram || !naAreia() || !C.escuro()) return;
@@ -300,5 +302,5 @@ export function criaDunas(C) {
     const k = Math.min(VW / 2 / Math.abs(dx || 1), VH / 2 / Math.abs(dy || 1)), px = VW / 2 + dx * k, py = VH / 2 + dy * k, r = 210 * (1.15 - d / 11000), a = 0.34 * (1 - d / 9800) * (0.9 + 0.1 * Math.sin(G.t * 7));
     const gr = g.createRadialGradient(px, py, 0, px, py, r); gr.addColorStop(0, `rgba(255,150,60,${a})`); gr.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = gr; g.fillRect(px - r, py - r, r * 2, r * 2);
   }
-  return { comeca, dia, vento, passo, fala, usa, rotulo, boato, noChao, semMapa, sombra, desenha, desenhaChao, desenhaCeu, mostra, poePovo, naPedra, magoados, B, COISAS, povo, bichos, BARRACAS, zaira, sadi, mirra, uba, tome, nur };
+  return { comeca, dia, vento, passo, fala, usa, rotulo, boato, noChao, semMapa, sombra, desenha, desenhaChao, desenhaCeu, solta, lombo, mostra, poePovo, naPedra, magoados, B, COISAS, povo, bichos, BARRACAS, zaira, sadi, mirra, uba, tome, nur };
 }

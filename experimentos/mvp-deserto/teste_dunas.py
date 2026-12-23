@@ -86,8 +86,9 @@ with sync_playwright() as p:
         e("() => { zera(); const c = D.BARRACAS.find(c => c.usa === 'fardoD' && !c.oculto); pasta(c.x, c.y + 45); }"); ok(usa('fardoD', 150), 'dá para mexer nos fardos'); e('roda(3)'); ok(tem('moringa') == 2 and tem('ferroCeu') == 1, 'leva água e ferro do céu')
         e("() => { limpa(); D.fala(D.zaira); }"); l = passa_fala(); ok(l == ['...'], 'ninguém mais fala com você'); r = e("() => { pasta(20000, 20000); roda(1.5); G.dia += 4; roda(1.5); return [Z().foram, D.povo.every(p => p.oculto), D.BARRACAS.every(c => c.oculto && !c.fogo)]; }"); ok(r == [1, True, True], f'e não são mais vistos {r}')
 
+    ANDA = "window.calma = () => { for (const f of [...__mvp.bandidos, ...__mvp.FERAS || []]) if (Math.hypot(f.x - F.x, f.y - F.y) < 6000 && !f.doPovo) f.oculto = true; }; window.corre = (s, ...t) => { let r = 0; for (let i = 0; i < s * 30; i++) { eu.fol = 1; eu.cansado = false; anda(...t); __mvp.passo(1 / 30); if (G.evento) { r = 1; break; } } anda(); return r; };"
     def bicho():
-        e("() => { window.calma = () => { for (const f of [...__mvp.bandidos, ...__mvp.FERAS || []]) if (Math.hypot(f.x - F.x, f.y - F.y) < 6000 && !f.doPovo) f.oculto = true; }; window.corre = (s, ...t) => { let r = 0; for (let i = 0; i < s * 30; i++) { eu.fol = 1; eu.cansado = false; anda(...t); __mvp.passo(1 / 30); if (G.evento) { r = 1; break; } } anda(); return r; }; calma(); hora(9); pasta(F.x, F.y); D.B.at = 0; D.B.fase = 'longe'; }")
+        e("() => { " + ANDA + " calma(); hora(9); pasta(F.x, F.y); D.B.at = 0; D.B.fase = 'longe'; }")
         ok(e("() => { corre(12, 'KeyD'); return D.B.at === 0 && D.B.fase === 'longe'; }"), 'andar não chama nada')
         t = e("() => { pasta(F.x - 1500, F.y); let s = 0; while (D.B.fase === 'longe' && s < 30) { corre(.5, 'KeyD', 'ShiftLeft'); s += .5; } return s; }"); ok(3 <= t <= 12, f'correr {t} s faz uma duna andar'); e('() => { D.B.x = eu.x + 330; D.B.y = eu.y - 120; }'); foto('duna_anda')
         ok(e("() => { let s = 0; while (D.B.fase !== 'longe' && s < 60) { corre(.5, 'KeyA'); s += .5; } return s; }") < 25, 'andar devagar o faz desistir')
@@ -105,6 +106,29 @@ with sync_playwright() as p:
         ok(e("() => { pasta(20000, 20000); corre(14, 'KeyD', 'ShiftLeft'); return D.B.fase === 'longe' && D.B.at === 0; }"), 'fora das dunas, nada')
         r = e("() => { const h = __mvp.fera ? 0 : 0, b = __mvp.bandidos.find(b => !b.chefe && b.vida); Object.assign(b, { oculto: false, caido: false, sub: false, x: F.x + 40, y: F.y }); pasta(F.x + 700, F.y); Object.assign(D.B, { fase: 'sobe', x: F.x + 40, y: F.y, t: .8, at: 1 }); roda(.3); return b.caido; }"); ok(r, 'ele não escolhe: leva o bandido também')
 
+    def desenho():   # o lombo na frente e atrás da pessoa, com a versão pequena e com a nítida; a tenda e a Zaíra
+        e("() => { " + ANDA + " }")
+        e("""() => { window.LB = (dy, com = 1) => { hora(12); G.tormenta = null; G.poeira.length = 0; Object.assign(D.B, { fase: com ? 'passa' : 'ronda', at: 1, x: eu.x, y: eu.y + dy, t: .95, lado: 1, foi: 1, rastro: [] }); __mvp.cam.x = eu.x - 320; __mvp.cam.y = eu.y - 250; __mvp.desenha(); };
+          window.COR = (dx, dy) => { const v = document.querySelector('canvas'), k = v.width / 640, d = v.getContext('2d').getImageData(Math.round((320 + dx) * k), Math.round((250 + dy) * k), 8, 8).data; let a = [0, 0, 0]; for (let i = 0; i < d.length; i++) if (i % 4 < 3) a[i % 4] += d[i] / 64; return a; };
+          window.DIF = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i]))); pasta(F.x, F.y); roda(.2); for (const f of [...__mvp.bandidos, ...__mvp.FERAS]) if (!f.doPovo && Math.hypot(f.x - F.x, f.y - F.y) < 2500) f.oculto = true; }""")
+        medir = "() => { LB(-60, 0); const p0 = COR(-4, -100), l0 = COR(90, -100); LB(-60); const p1 = COR(-4, -100), l1 = COR(90, -100); LB(70); const p2 = COR(-4, -100); return [DIF(p0, p1), DIF(l0, l1), DIF(p0, p2)].map(Math.round); }"
+        e("() => { Object.assign(D.B, { fase: 'longe' }); }"); r = e("() => { const m = " + medir + "; const l = m(); return [...l, __mvp.NIT.prontas().includes('lombo_duna')]; }")
+        ok(not r[3] and r[0] < 12 and r[1] > 40 and r[2] > 25, f'antes de a nítida chegar: a pequena, na frente e atrás certos {r}')
+        for _ in range(12): e('LB(-60)'); pg.wait_for_timeout(200)
+        r = e(medir); ok(e("__mvp.NIT.prontas().includes('lombo_duna')") and r[0] < 12 and r[1] > 40 and r[2] > 25, f'com a nítida: igual {r}'); e('LB(-60)'); pg.screenshot(path='fotos/dunas_lombo_perto.png'); e('LB(70)'); pg.screenshot(path='fotos/dunas_lombo_atras.png')
+        # a base do lombo, no meio e nas pontas, não mostra corte: embaixo do monte só há areia
+        r = e("() => { LB(-60, 0); const l0 = [-190, -100, 100, 190].map(x => COR(x, -14)); LB(-60); return [-190, -100, 100, 190].map((x, i) => { const c = COR(x, -14); return Math.round(c[0] - c[2]); }); }"); ok(min(r) > 50, f'o monte tapa o corte de ponta a ponta {r}')
+        e("() => { Object.assign(D.B, { fase: 'longe', at: 0 }); }")
+        # a tenda: anda até ela pelos quatro lados
+        r = e("""() => { const p = T.PARADAS_POVO[Z().parada]; hora(12); pasta(p[0], p[1] + 260); roda(1.2); const ts = __mvp.M.terras.todas.filter(c => c.nome === 'tenda_povo' && !c.oculto && Math.hypot(c.x - p[0], c.y - p[1]) < 900), t = ts.sort((a, b) => a.x - b.x)[0], out = {};
+          for (const [n, x, y, k, v] of [['frente', t.x, t.y + 110, 'KeyW', 'KeyS'], ['fundo', t.x, t.y - 210, 'KeyS', 'KeyW'], ['esquerda', t.x - 280, t.y - 40, 'KeyD', 'KeyA'], ['direita', t.x + 280, t.y - 40, 'KeyA', 'KeyD']]) { pasta(x, y); corre(2, k); const u = eu.x, w = eu.y; corre(.8, v); out[n] = [Math.round(u - t.x), Math.round(w - t.y), Math.round(Math.hypot(eu.x - u, eu.y - w))]; }
+          return [ts.length, out]; }"""); q = r[1]
+        ok(r[0] == 3 and 0 < q['frente'][1] < 50 and -140 < q['fundo'][1] < -90 and -210 < q['esquerda'][0] < -160 and 160 < q['direita'][0] < 210 and all(v[2] > 45 for v in q.values()), f'a tenda: encosta e solta {r}')
+        for n, o in (('tenda', "(() => { const p = T.PARADAS_POVO[Z().parada]; return __mvp.M.terras.todas.filter(c => c.nome === 'tenda_povo' && !c.oculto && Math.hypot(c.x - p[0], c.y - p[1]) < 900).sort((a, b) => a.x - b.x)[0]; })()"), ('zaira', 'D.zaira')):
+            for _ in range(8): e("o => { const c = (0, eval)(o); hora(12); if (eu.alvoF !== o) { pasta(c.x + 60, c.y + 70); eu.alvoF = o; } __mvp.cam.x = c.x - 320; __mvp.cam.y = c.y - 230; __mvp.desenha(); }", o); pg.wait_for_timeout(200)
+            pg.screenshot(path=f'fotos/dunas_{n}.png')
+        ok(e("D.zaira.arte === 'zaira' && __mvp.NIT.prontas().includes('tenda_povo')"), 'a Zaíra com a cara dela, a tenda nítida')
+
     def save():
         r = e("""() => { pasta(F.x, F.y); D.vento(); D.vento(); Z().tirou.push(3, 9); Z().pag = 4; Z().engoliu = [[1, I.serIt(I.novoItem('faca'))]]; const d = JSON.parse(JSON.stringify(__mvp.dadosSave())), on = D.COISAS.map(c => +!c.oculto).join(''); window.g0 = d; __mvp.novoJogo(); const n = [Z().vento, Z().pag]; __mvp.aplicaSave(d); return [n, Z().vento, Z().tirou, Z().pag, Z().engoliu.length, on === D.COISAS.map(c => +!c.oculto).join(''), JSON.stringify(d.dunas).length]; }""")
         ok(r[0] == [0, 0] and r[1:6] == [2, [3, 9], 4, 1, True], f'guarda e volta igual {r}'); ok(r[6] < 700, f'pesa {r[6]} letras no save'); ok(e('S.SAVE_V') == 19, 'versão 19')
@@ -117,7 +141,7 @@ with sync_playwright() as p:
             ms = e("ex => { (0, eval)(ex); const l = []; for (let i = 0; i < 60; i++) { eu.vida = 1; const t = performance.now(); __mvp.passo(1 / 60); __mvp.desenha(); l.push(performance.now() - t); } l.sort((a, b) => a - b); return l[30]; }", ex); ok(ms < 14, f'{n}: {ms:.1f} ms por quadro')
             if 'vento' in n: foto('vento')
 
-    partes = dict(lugares=lugares, vento=vento, povo=povo, bicho=bicho, save=save, peso=peso)
+    partes = dict(lugares=lugares, vento=vento, povo=povo, bicho=bicho, desenho=desenho, save=save, peso=peso)
     for k, f in partes.items():
         if PARTE in ('tudo', k): e('() => { __mvp.novoJogo(); __mvp.G.modo = "jogo"; limpa(); }') ; print('--', k); f()
     ok(not erros, f'sem erros no console {erros[:3]}'); b.close()
