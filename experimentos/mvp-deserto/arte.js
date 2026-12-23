@@ -8,6 +8,7 @@ export const COM_ARTE = new Set(['anselmo', 'bento', 'celeste', 'cobrador', 'dim
   'mirela', 'odete', 'osha', 'ruco', 'rukh', 'sira', 'tesh', 'tobias', 'tonha', 'vela', 'zuleica',
   'cravo', 'soldado', 'quiteria', 'tenaz', 'nilza', 'fuligem', 'devedor', 'parafuso',   // as Cinzas (gente8.py)
   'seiva', 'cipo', 'tari', 'broto', 'remanso', 'zelador', 'serra', 'serrador_a', 'serrador_b',   // o Verde (gente10.py)
+  'zaira', 'sadi', 'mirra', 'uba', 'tome', 'nur',   // o povo do pano azul, nas Dunas (gente11.py)
   'dourado', 'aurea', 'alva', 'perolino', 'jacinta', 'nobre_a', 'nobre_b', 'cota', 'marola', 'quilha', 'baixo_a', 'baixo_b', 'baixo_c',   // a Arca (gente9.py)
   'cobra_estrada', 'cascalho', 'jandira', 'tibo', 'irani', 'abade', 'novica', 'zinco',   // as terras novas (gente7.py)
   'sesh', 'varo', 'nila', 'oru', 'nair', 'onofre', 'ruk', 'dalva', 'jari', 'ubaldo', 'cidalia', 'quirino', 'poupado',

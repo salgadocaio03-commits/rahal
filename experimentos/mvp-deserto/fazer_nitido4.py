@@ -702,8 +702,10 @@ def almirante():
 
 
 @peca('predio_engolido')
-def predio_engolido():
-    """Prédio da cidade velha comido pela mata: janelas com caixilho, tijolo à mostra, sacadas tortas e raiz descendo."""
+def predio_engolido(sacadas=((1, 1), (2, 2), (3, 0)), porta=None):
+    """Prédio da cidade velha comido pela mata: janelas com caixilho, tijolo à mostra, sacadas tortas e raiz descendo.
+    porta=(x0, x1): os prédios que abrem (fazer_nitido5.py) deixam o térreo e esse vão livres para o que vem por cima."""
+    livre = lambda x, z: porta is None or z > 152 or not porta[0] < x < porta[1]
     rnd = random.Random(163); L, P, H = 260, 150, 270; F = -P / 2
     cx((L, P, H), (0, 0, H / 2), 'ruina_m', 4, dobra=1.4); cx((120, P * 0.8, 70), (-70, 6, H + 30), 'ruina', 4, (0, r(4), 0), 3)
     cx((L + 6, 8, 14), (0, F - 1, 7), 'ruina_escura', 1.6, dobra=0.7)
@@ -718,6 +720,8 @@ def predio_engolido():
     for i in range(4):
         for k in range(3):
             x, z = -94 + i * 62, 62 + k * 80
+            if porta and k == 0:
+                continue
             cx((42, 5, 52), (x, F - 0.6, z), 'ruina_escura', 0.8); cx((34, 4, 44), (x, F - 2.4, z), 'porta_escura', 0.5); cx((46, 9, 4), (x, F - 4, z - 27), 'ruina', 0.9, dobra=0.5)
             for q in (0, 1):   # caixilho torto
                 if rnd.random() < 0.8:
@@ -726,7 +730,7 @@ def predio_engolido():
             for q in range(3):   # caco de vidro que ficou
                 if rnd.random() < 0.6:
                     s = rnd.choice((-1, 1)); zz = z + rnd.choice((-20, 20)); malha([(x + s * 16, F - 4.8, zz), (x + s * 16, F - 4.8, zz - math.copysign(14, zz - z)), (x + s * rnd.uniform(2, 9), F - 4.8, zz)], [(0, 1, 2), (0, 2, 1)], ('vidro', 'vidro_raio')[q % 2], liso=False)
-            if (i, k) in ((1, 1), (2, 2), (3, 0)):   # sacada de ferro
+            if (i, k) in sacadas:   # sacada de ferro
                 cx((48, 17, 4), (x, F - 9, z - 26), 'ruina', 1, (0, r((i - 2) * 3), 0), 0.6)
                 for q in range(8):
                     if q != 3:
@@ -734,18 +738,19 @@ def predio_engolido():
                 cv([(x - 23, F - 16, z - 5), (x, F - 17, z - 6), (x + 23, F - 16, z - 5)], [1.3] * 3, 'ferrugem', 6)
             if (i, k) in ((0, 2), (2, 0)):
                 cv([(x - 13, F - 4, z + 21), (x - 14, F - 5, z), (x - 10, F - 5, z - 17)], [3, 4, 2], 'pano', 6)
-    for x, y, h in ((-120, F, 30), (-90, F, 38), (-40, F, 34), (-20, F, 20), (110, F, 14)):   # ferro torcido saindo da quebra
+    for x, y, h in ((-120, F, 30), (-90, F, 38), (-40, F, 34), (-20, F, 20), (110, F, 14))[4 if porta else 0:]:   # ferro torcido saindo da quebra
         cv([(x, y + 6, H + 30), (x + 2, y + 2, H + 30 + h), (x + rnd.uniform(-7, 7), y - 3, H + 40 + h)], [1.3, 1.1, 0.8], 'ferrugem', 5)
     copas = [(rnd.uniform(-112, 122), rnd.uniform(-50, 40), H + 10, rnd.uniform(28, 42), 0.62) for _ in range(9)]
     for x0, comp in ((-122, 250), (-96, 110), (-32, 80), (34, 140), (72, 50), (104, 226), (126, 180)):
         for k in range(int(comp / 14)):
             copas.append((x0 + math.sin(k * 0.8 + x0) * 9, F - 3, H - 4 - k * 14, max(7, 17 - k * 0.7), 0.8))
     copas += [(-128 + i * 28, F - 8, 8, rnd.uniform(12, 19), 0.7) for i in range(10)]
+    copas = [c for c in copas if livre(c[0], c[2])]
     D.folhagem('mata', RAIZ[0], copas, 520, 7, 7)
     for x0 in (-122, -30, 34, 104, 126):   # cipós e raízes grossas
-        cv([(x0 + math.sin(k * 0.8 + x0) * 8 + 5, F - 5, H - k * 22) for k in range(12)], [2.6 - k * 0.12 for k in range(12)], 'casca_escura', 6)
+        n = sum(livre(x0, H - k * 22) for k in range(12)) - (5 if porta and x0 == 126 else 0); cv([(x0 + math.sin(k * 0.8 + x0) * 8 + 5, F - 5, H - k * 22) for k in range(n)], [2.6 - k * 0.12 for k in range(n)], 'casca_escura', 6)
     for i in range(26):
-        x = rnd.uniform(-124, 128); z = rnd.uniform(40, 250); bl(1.8, (x0 if False else x, F - 9, z), 'flor', (1, 0.7, 1), 6) if min(abs(x - q) for q in (-122, -30, 34, 104, 126)) < 11 else None
+        x = rnd.uniform(-124, 128); z = rnd.uniform(40, 250); bl(1.8, (x0 if False else x, F - 9, z), 'flor', (1, 0.7, 1), 6) if min(abs(x - q) for q in (-122, -30, 34, 104, 126)) < 11 and (porta is None or z > 175) else None
     for i in range(12):
         cx((rnd.uniform(7, 17), rnd.uniform(6, 11), rnd.uniform(5, 9)), (rnd.uniform(-130, 130), F - rnd.uniform(16, 30), 4), ('ruina', 'ruina_escura', 'tijolo_e')[i % 3], 1, (r(rnd.uniform(-20, 20)), r(rnd.uniform(-20, 20)), rnd.random() * 3), 0.6)
 

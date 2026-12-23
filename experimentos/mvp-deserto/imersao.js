@@ -1,6 +1,7 @@
 // Rahal, mini jogo: v58, a imersão. O que o mundo faz para você sentir o lugar sem uma caixa de texto: o chão soa diferente,
 // as pessoas entram pela porta, reparam em você e se escondem da tempestade, o vento balança as folhas e o corpo dá sinais.
 import { regiaoEm } from './regioes.js?v=62';
+import { naLaje } from './terras.js?v=62';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -15,7 +16,7 @@ export function criaImersao(C) {
     if (casa) return casa.rocha ? { tipo: 'pedra', po: CINZENTO, marca: null } : { tipo: 'tabua', po: null, marca: null };
     if (sub) return { tipo: 'pedra', po: CINZENTO, marca: null };
     if (C.noSal(x, y)) return { tipo: 'sal', po: [228, 226, 214], marca: 'sal' };
-    if (C.naFenda(x, y)) return { tipo: 'pedra', po: CINZENTO, marca: null };
+    if (naLaje(x, y) || C.naFenda(x, y)) return { tipo: 'pedra', po: CINZENTO, marca: null };
     const r = regiaoEm(x, y, 0.97), tipo = r && CHAO_REG[r.id] || 'areia';
     return { tipo, po: r ? r.t[4] : null, marca: tipo === 'pedra' ? null : r ? r.t : 'areia' };
   }

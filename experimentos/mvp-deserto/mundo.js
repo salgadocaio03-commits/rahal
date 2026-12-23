@@ -133,6 +133,7 @@ export const CASAS = [
   { id: 'farmacia', nome: 'a farmácia', sala: [35700, 77080, 820, 440], porta: { x: LUGARES_NOVOS.engolida.x - 560, y: LUGARES_NOVOS.engolida.y - 154 }, mata: true },
   { id: 'hotel', nome: 'o Grande Hotel', sala: [37500, 77120, 900, 400], porta: { x: LUGARES_NOVOS.engolida.x - 20, y: LUGARES_NOVOS.engolida.y - 234 }, mata: true },
   { id: 'bomba', nome: 'a casa da bomba', sala: [35900, 72450, 780, 480], porta: { x: LUGARES_NOVOS.engolida.x + 490, y: LUGARES_NOVOS.engolida.y - 134 }, rocha: true },
+  { id: 'postoD', nome: 'o posto abandonado', sala: [31000, 72240, 800, 400], porta: { x: LUGARES_NOVOS.abandonado.x + 7, y: LUGARES_NOVOS.abandonado.y + 60 } },   // v64: o único abrigo certo do Mar de Dunas
   { id: 'base', nome: 'Sua casa', sala: [38700, 74880, 780, 460], porta: null },   // v63: a casa que você levantou (a porta fica onde ela estiver: base.js)
   { id: 'copa', nome: 'a copa da árvore', sala: [35950, 70850, 840, 440], porta: { x: LUGARES_NOVOS.trepadeira.x - 215, y: LUGARES_NOVOS.trepadeira.y + 100 }, mata: true },
 ];
@@ -649,6 +650,11 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
       luzDeParede(coisas, x + 34, y); luzDeParede(coisas, x + w - 34, y); if (C.id === 'copa') luzDeParede(coisas, mx, y);
       continue;
     }
+    if (C.id === 'postoD') {   // v64: o posto que a areia tenta engolir. Alguém deixa um lampião aceso
+      poe('balcao', mx + 40, y + 160, { caixas: [[-210, -40, 420, 44]], usa: 'livroD', alcance: 150 }); poe('prateleira', x + 90, y + 16, { caixas: [[-76, -20, 152, 24]], usa: 'latasD', alcance: 120 });
+      poe('cama', x + w - 145, y + 330, { caixas: [[-135, -112, 270, 116]], usa: 'camaD', alcance: 170 }); poe('barril', x + 44, y + h - 40); poe('caixote', x + 100, y + h - 24);
+      luzDeParede(coisas, x + w - 40, y); continue;
+    }
     if (C.rocha) { dentroDaRocha(C, poe, coisas); continue; }
     poe(bar_ ? 'balcao_bar' : 'balcao', bar_ ? x + 330 : mx, y + 170, { caixas: [[bar_ ? -320 : -210, -40, bar_ ? 640 : 420, 44]] });
     velaNaMesa(coisas, bar_ ? x + 560 : mx - 150, y + 170, 72, 320); velaNaMesa(coisas, bar_ ? x + 110 : mx + 150, y + 170, 72, 320);
@@ -891,6 +897,10 @@ function pintaCasas(g) {   // parede de reboco com viga, rodapé, chão de tábu
     g.fillStyle = '#e8c890'; g.fillRect(px - 50, y + h + 54, 100, 22);                          // a porta aberta: luz de fora
     g.fillStyle = '#f8e4b4'; g.fillRect(px - 42, y + h + 58, 84, 14);
     g.fillStyle = '#7a4a2e'; g.fillRect(px - 60, y + h + 20, 120, 34); g.fillStyle = '#9a5e3a'; g.fillRect(px - 56, y + h + 24, 112, 26);   // o capacho
+    if (C.id === 'postoD') {   // a areia que entrou por baixo da porta e pelas frestas, em montes de canto
+      for (const [mx, my, mw, mh] of [[px, y + h + 50, 250, 78], [x - 30, y + 150, 130, 74], [x + w + 30, y + 90, 150, 60], [x + 250, y + 6, 120, 24]]) for (let q = -mh; q <= mh; q += 4) { const L = Math.round(mw * Math.sqrt(1 - (q / mh) ** 2) * (0.94 + 0.1 * hash(q, mx))), a = Math.max(X, mx - L), b = Math.min(X + W, mx + L), yy = my + q; if (yy < Y + 120 || yy > y + h + 56 || b <= a) continue; g.fillStyle = q < -mh * 0.3 ? '#deaa66' : q < mh * 0.4 ? '#d29a58' : '#c08448'; g.fillRect(a, yy, b - a, 4); }
+      g.fillStyle = '#f4cd90'; for (let i = 0; i < 70; i++) g.fillRect(Math.round(X + 10 + hash(i, 5) * (W - 20)), Math.round(y + 40 + hash(5, i) * (h + 8)), 3, 1);
+    }
     if (C.id === 'casa') {   // o buraco do telhado: um quadrado de sol no chão, com poeira
       g.fillStyle = 'rgba(255,226,160,.16)'; g.fillRect(x + 250, y + 150, 150, 100); g.fillStyle = 'rgba(255,236,190,.14)'; g.fillRect(x + 268, y + 164, 114, 72);
     }

@@ -654,7 +654,7 @@ export function criaBase(C) {
     const l = []; for (let i = bom; i !== ini; i = de[i]) l.push(px(i)); return l.reverse();
   }
   // para onde ir agora: em linha reta, ou pelo caminho em volta quando o muro segura
-  function contorna(o, alvo, dt, i = 0, chega = 150) {
+  function contorna(o, alvo, dt, i = 0, chega = 75) {   // chega: menor que o alcance da mão menos o quanto o alvo fica na frente da peça
     const q = o.desvia || (o.desvia = { x: o.x, y: o.y, t: 0, l: [], ate: null }), longe = Math.hypot(alvo.x - o.x, alvo.y - o.y);
     if (q.l.length && (longe < chega || Math.hypot(alvo.x - q.ate.x, alvo.y - q.ate.y) > 220)) q.l = [];
     if ((q.t += dt) > 1) { const parado = Math.hypot(o.x - q.x, o.y - q.y) < 22; Object.assign(q, { x: o.x, y: o.y, t: 0 }); if (parado && longe > chega) { q.l = rota(o, alvo); q.ate = { ...alvo }; } }
@@ -682,7 +682,7 @@ export function criaBase(C) {
   function soltaHienas() { bando.l.forEach((f, i) => { f.casa = bando.de[i]; if (!f.caido) { f.ia = 'volta'; if (!C.naTela(f)) { f.x = f.casa.x; f.y = f.casa.y; f.ia = 'ronda'; } } }); bando = null; }
   function passoHienas(dt) {
     const h = bando, vivas = h.l.filter(f => !f.caido); h.t += dt; if (!vivas.length || !C.escuro() || aceso() || h.t > 240 || eu.sub) { if (vivas.length && aceso() && !eu.sub) aviso('O fogo pega. Os olhos no escuro recuam.', 3); soltaHienas(); return; }
-    vivas.forEach((f, i) => { if (f.ia !== 'luta') { f.ia = 'volta'; f.casa = { ...contorna(f, { x: h.alvo.x + (i - 1) * 60, y: h.alvo.y + 46 }, dt, i, 170) }; } });
+    vivas.forEach((f, i) => { if (f.ia !== 'luta') { f.ia = 'volta'; f.casa = { ...contorna(f, { x: h.alvo.x + (i - 1) * 60, y: h.alvo.y + 46 }, dt, i, 115) }; } });
     if (h.alvo.n && vivas.some(f => f.ia !== 'luta' && Math.hypot(f.x - h.alvo.x, f.y - h.alvo.y) < 170)) { if ((h.perto += dt) > 6) { h.alvo.n = 0; monta(); aviso('As hienas arrancam a carne e somem com ela.', 3); soltaHienas(); } }
   }
   // quem manda na região cobra por semana, conforme o tamanho do lugar

@@ -9,7 +9,9 @@
 export const NO_TAMANHO = ['casa_barro', 'casa_chapa', 'casa_sobrado', 'casa_cupula', 'galpao', 'muro_barro', 'portal'];
 export const NITIDAS = ['caixa_dagua', 'poco', 'cisterna', 'nave', 'estabulo', 'onibus', 'tenda', 'chamine', 'casa_queimada', 'fornalha', 'casa_rocha', 'muro_rombo',
   'muro_forte', 'barraco1', 'barraco2', 'barraco3', 'portao_forte', 'ruina_porta', 'ruina_escada', 'ruina_mao', 'ruina_sino', 'cais',
-  'fonte', 'muro_branco', 'boca_mina', 'maquina_parada', 'farol', 'portao_arca', 'predio_engolido', 'almirante', 'arca_naves'];
+  'fonte', 'muro_branco', 'boca_mina', 'maquina_parada', 'farol', 'portao_arca', 'predio_engolido', 'almirante', 'arca_naves',
+  'mesa_serra', 'predio_farmacia', 'arvore_mae', 'predio_hotel', 'predio_bomba', 'escada_corda', 'pedra_troca', 'laco', 'pilha_toras', 'toco', 'mato_alto', 'poca', 'rede', 'quadro_chaves', 'estante_frascos', 'bomba_roda',
+  'tenda_povo', 'lombo_duna', 'estaca_azul', 'laje_duna', 'carroca_enterrada', 'bau_duna', 'ferro_duna', 'fardo_povo', 'poco_seco'];
 
 const V = '?v=62', PASTA = 'arte/nitido/';
 const LONGE = 1400, GUARDA = 20, TETO = 120;   // até onde pedir (além da tela), segundos guardado depois de ficar longe, limite em megas
@@ -49,18 +51,20 @@ export function criaNitido({ cen, IMG, TINGE, pintaRegiao, tela }) {
   function larga(k, e) { PRONTAS.delete(k); if (e.img) e.img.close(); }
 
   // duas vezes por segundo: pede as que estão chegando perto e solta as que ficaram para trás
-  function passo(coisas, cam, VW, VH) {
+  function passo(coisas, cam, VW, VH, solta = null) {   // solta: uma peça que anda (o lombo do bicho das Dunas), fora da lista do mapa
     if (!info) return; const t = performance.now() / 1000; if (t - t0 < 0.5) return; t0 = t;
     const cx = cam.x + VW / 2, cy = cam.y + VH / 2, quer = new Map();
-    for (const c of coisas) {
-      if (c.tipo !== 'peca' || c.oculto || !c.img) continue; const k = nomeDe(c.img), nome = k && k.split('#')[0]; if (!k || !origem(nome) || densidade(nome) > Math.max(1, tela.dens)) continue;
+    const ve = c => {
+      if (c.tipo !== 'peca' || c.oculto || !c.img) return; const k = nomeDe(c.img), nome = k && k.split('#')[0]; if (!k || !origem(nome) || densidade(nome) > Math.max(1, tela.dens)) return;
       const v = c.vao || 0, dx = Math.abs(c.x - cx) - VW / 2 - v, dy = Math.abs(c.y - cy) - VH / 2 - v, d = Math.max(dx, dy); if (d < LONGE && !(quer.get(k) <= d)) quer.set(k, d);
-    }
+    };
+    for (const c of coisas) ve(c); if (solta) ve(solta);
     for (const [k, e] of PRONTAS) { if (quer.has(k)) { e.visto = t; e.dist = quer.get(k); } else { e.dist = Infinity; if (t - e.visto > GUARDA) larga(k, e); } }
     let peso = mega();
     if (peso > TETO) for (const [k, e] of [...PRONTAS].sort((a, b) => b[1].dist - a[1].dist)) { if (peso <= TETO || e.dist < 200) break; if (e.img) { peso -= e.mb + (e.extra || 0); larga(k, e); } }
     for (const [k, d] of [...quer].sort((a, b) => a[1] - b[1])) if (!PRONTAS.has(k)) {
       const q = info[origem(k.split('#')[0])[0]]; peso += q.tam[0] * q.tam[1] * 4e-6; if (peso > TETO && d >= 200) break;   // não cabe: fica a pequena
+      if (peso > TETO) for (const [k2, e2] of [...PRONTAS].sort((a, b) => b[1].dist - a[1].dist)) { if (peso <= TETO || e2.dist < 200) break; if (e2.img) { peso -= e2.mb + (e2.extra || 0); larga(k2, e2); } }   // abre lugar antes: a mais longe sai
       const e = { visto: t, dist: d }; PRONTAS.set(k, e);
       fila = fila.then(() => PRONTAS.get(k) === e && prepara(k, e)).catch(() => { e.falhou = true; });   // uma de cada vez
     }

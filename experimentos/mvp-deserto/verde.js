@@ -329,7 +329,9 @@ export function criaVerde(C) {
     }
     if (escondido) { const gr = g.createLinearGradient(0, VH, 0, VH * 0.72); gr.addColorStop(0, 'rgba(24,44,20,.5)'); gr.addColorStop(1, 'rgba(24,44,20,0)'); g.fillStyle = gr; g.fillRect(0, 0, VW, VH); }
   }
-  function luzes(l) { if (naT() < 1700 && C.escuro()) for (const [x, y] of [[-205, -400], [214, -474], [-40, -624], [372, -690], [-392, -630]]) l.push({ x: T.x + x, y: T.y - 40 + y, r: 170, cor: [255, 196, 110] }); }
+  // cada clarão sai de onde a luz está no desenho (arte/arvore_mae.png, contado do pé): as cinco portas e as nove cabaças
+  const PORTAS = [[-203, -252], [209, -325], [-42, -443], [372, -541], [-393, -487]], CABACAS = [[-62, -223], [76, -250], [96, -327], [-222, -402], [413, -554], [-349, -502], [270, -338], [11, -455], [-143, -266]];
+  function luzes(l) { if (naT() > 1700 || !C.escuro()) return; for (const [x, y] of PORTAS) l.push({ x: T.x + x, y: T.y - 40 + y, r: 92, cor: [255, 188, 100] }); for (const [x, y] of CABACAS) l.push({ x: T.x + x, y: T.y - 40 + y, r: 74, cor: [255, 200, 112] }); }
   return { comeca, passo, dia, caiu, bateu, deles, tira: tiraDoDia, interativos, rotulo, usa, fala, boato, desenha, desenhaCeu, luzes, some, noChao, cortou, matou, cura, febril, dormiu, chove, falta, confia, mostra, pega, amigo, verde, noMato,
     escondido: () => escondido, visao: () => 1 - 0.4 * chove(), nos, dona, povo, lacos, oncas, seiva, cipo, tari, broto, remanso, zelador, escada, falaSerra, pedra, gotas };
 }
