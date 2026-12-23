@@ -11,7 +11,7 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
 - **Sal Branco (v53): publicado em 21/12/2026, com o sim do Caio.** Plano em
   `docs/design/2026-12-21-sal-branco.md`, teste em `teste_sal.py`.
 - **Regra nova do Caio:** o jogo é sandbox; missões só sutis, nunca definindo o jogo.
-- **No ar: carimbo `?v=57`.** Na v53: Teste completo com FALHAS: 0 no computador e no site.
+- **No ar: carimbo `?v=60`.** Na v53: Teste completo com FALHAS: 0 no computador e no site.
 - **Estradas (v54, save v10): no ar.** Plano em
   `docs/design/2026-12-22-estradas.md`. Código em `estradas.js`, teste em `teste_estradas.py`.
 - **Revisão geral (22/12/2026, pedido do Caio: tudo pronto antes de avançar).** No ar (v54) desde 22/12/2026. Feito: menus com altura fixa, Treino cabendo na tela, nomes
@@ -26,7 +26,7 @@ publicado em https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-dese
   base, que é só proposta. Depois: base e a parte grande das regiões (Cinzas, Arca, Torre, Verde), uma por entrega.
 - **Imersão (v58): pronta em 22/12/2026** (o Caio disse "pode aplicar tudo"). Código em `imersao.js`, teste em `teste_imersao.py`.
 - **As Cinzas (v59, save v14): pronta em 22/12/2026** (o Caio mandou seguir sem perguntar). Plano em `2026-12-22-cinzas.md`, código em
-  `cinzas.js`, teste em `teste_cinzas.py`. **A v58, a v59 e a v60 estão só no ramo de trabalho: publicar no site (`main`) espera o sim dele.**
+  `cinzas.js`, teste em `teste_cinzas.py`. **A v58, a v59 e a v60 estão no ar desde 23/12/2026, com o sim dele.** O que falta: `docs/PENDENCIAS.md`.
 - **Revisão geral de 22/12/2026:** menus que enchem a tela grande, com letra maior; `teste_conversas.py`; a medida do vazio do mapa
   (em `2026-12-22-ideias-do-kenshi.md`). Próximas regiões: Torre e Verde (a Torre espera a resposta sobre a história).
 - **Três análises pedidas pelo Caio em 22/12/2026, a de imersão foi aplicada; as outras duas ESPERAM A ESCOLHA DELE**, em `docs/analise/`:

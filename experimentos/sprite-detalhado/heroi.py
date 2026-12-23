@@ -25,7 +25,8 @@ from gente2 import cone, lagarto  # noqa: E402
 from gente4 import CAB  # noqa: E402
 
 SAIDA = os.path.join(F.AQUI, '..', 'mvp-deserto', 'arte', 'heroi')
-CAMADAS = ['base', 'topo', 'trapo', 'calca', 'grevas', 'botas', 'botasAltas', 'sandalia', 'camisa', 'colete', 'jaqueta', 'placas', 'tunica', 'sobretudo', 'mochila']
+CAMADAS = ['base', 'topo', 'trapo', 'calca', 'grevas', 'botas', 'botasAltas', 'sandalia', 'camisa', 'colete', 'jaqueta', 'placas', 'tunica', 'sobretudo', 'mochila',
+           'marca_rosto', 'marca_tronco', 'marca_braco', 'marca_perna_e', 'marca_perna_d']      # v61: o que cada queda deixa no corpo
 
 
 def G(cam):
@@ -594,8 +595,44 @@ CORES = {
     'escamado': {**COMUM, 'pele': '#7e8e56', 'escamas': '#5a6a3c', 'ventre': '#c8bc84', 'crista': '#a8502e', 'crista_clara': '#d07a44', 'olho_reptil': '#e8bc38', 'boca': '#4a2a24', 'garra': '#ded0b0'},
     'casco': {**COMUM, 'pele': '#8a8478', 'chapa': '#a88a5a', 'ferrugem_casco': '#7a4a2c', 'junta_escura': '#34302e', 'olho_casco': '#ffb43a', 'olho_casco_claro': '#fff0b8', 'mostrador': '#e8dcc0', 'olho': '#1e1c1a'},
 }
+for _r, _c in {'andarilho': ('#d8937c', '#7e3a30'), 'escamado': ('#d6c89a', '#5c3a2c'), 'casco': ('#c9c2b0', '#5a3a28')}.items():
+    CORES[_r].update(cicatriz=_c[0], cicatriz_ponto=_c[1])
 CORPOS = {'andarilho': corpo_humano, 'escamado': corpo_escamado, 'casco': corpo_casco}
 QUADRO = (240, 260, 120, 208)
+
+
+def marcas(J, raca):
+    """As cicatrizes, uma camada por lugar do corpo. No Casco, um amassado com o cordão da solda."""
+    tr, cab = J['tronco'], J['cabeca']
+    casco = raca == 'casco'
+
+    def risco(nome, pontos, pai, raio=0.85, n=4, lado=(1, 0, 0.35), folga=0.35):
+        fio(nome, pontos, raio, 'cicatriz', pai)
+        for k in range(n):      # os pontos da costura (ou os pingos da solda), atravessados no risco
+            t = (k + 0.7) / (n + 0.4) * (len(pontos) - 1)
+            i = min(int(t), len(pontos) - 2)
+            f = t - i
+            x, y, z = (pontos[i][q] + (pontos[i + 1][q] - pontos[i][q]) * f for q in range(3))
+            if casco:
+                bola('%s_p%d' % (nome, k), 1.25, (x, y - 0.1, z), 'cicatriz_ponto', pai, seg=8)
+            else:
+                m = 1.9
+                fio('%s_p%d' % (nome, k), [(x - m * lado[0], y - folga - m * lado[1], z - m * lado[2]), (x, y - folga - 0.35, z), (x + m * lado[0], y - folga + m * lado[1], z + m * lado[2])], 0.42, 'cicatriz_ponto', pai)
+    G('marca_rosto')
+    risco('mr', {'andarilho': [(8.8, -10.0, 9.4), (7.6, -11.6, 3.6), (8.2, -11.0, -2.0), (5.8, -11.7, -7.4)],
+                 'escamado': [(10.4, -10.8, 10.0), (11.9, -10.4, 3.2), (9.9, -12.6, -3.6)],
+                 'casco': [(9.4, -9.6, 11.4), (11.6, -8.6, 6.0), (12.0, -9.0, -1.0), (8.2, -10.6, -9.0)]}[raca], cab, 0.8, 3)
+    G('marca_tronco')
+    y = {'andarilho': 0, 'escamado': -0.5, 'casco': -1.0}[raca]
+    risco('mt', [(-11, -9.4, 42), (-7.4, -9.6, 34), (-3.6, -9.4, 27.6)] if casco else [(-9.4, -7.4 + y, 42.6), (-4.6, -8.7 + y, 36), (2.6, -8.0 + y, 28.6), (8.6, -6.4 + y, 21)], tr, 0.95, 5)
+    G('marca_braco')
+    k = 1.12 if casco else 1.0
+    risco('mb', [(1.2, -5.3 * k, -6.5), (3.7 * k, -4.3 * k, -11), (4.9 * k, -1.6, -16)], J['ombro_esq'] if LADOS[0][1] > 0 else J['ombro_dir'], 0.8, 3, (0.7, 0.7, 0.3))
+    for lado, s in LADOS:
+        G('marca_perna_' + ('e' if lado == 'esq' else 'd'))
+        yy = -1.4 if casco else -0.6 if raca == 'escamado' else 0
+        risco('mp_' + lado, [(2.8 * s, -4.3 + yy, -4.5), (0.4 * s, -4.8 + yy, -10), (-1.6 * s, -4.2 + yy, -18)], J['joelho_' + lado], 0.85, 4)
+    G('base')
 
 
 def main():
@@ -622,6 +659,7 @@ def main():
     G('base')
     CORPOS[raca](J)
     roupas(J, raca)
+    marcas(J, raca)
     F.animar(J)
     pose0 = {}
     if 'cauda' in J:      # a cauda balança com o passo
