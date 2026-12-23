@@ -628,13 +628,13 @@ def cama(m, m_e, m_c, ferro):
     cx((28, 58, 14), (-L + 24, 2, 54), 'len', 6, (0, r(-8), 0)); cx((26, 40, 1.6), (-L + 27, 1, 61.4), 'len', 0.6, (0, r(-8), 0))
     cx((30, 50, 7), (L - 26, 0, 51.5), m_e, 2.6, dobra=0.3); cx((29, 48, 6), (L - 26, 0, 57.6), m_c, 2.4, dobra=0.3)      # outra manta, dobrada no pé
     if ferro:      # as botas no lugar e o número raspado
-        for x in (40, 56):
-            tb(5.4, 5, 16, (x, -W - 14, 9), 'cas_e', lados=14); cx((10, 19, 7), (x, -W - 19, 3.6), 'cas_e', 2.4)
+        for x in (38, 56):
+            tb(5.6, 6, 19, (x, -W - 12, 10), 'cas', lados=16); tb(4.6, 4.6, 0.8, (x, -W - 12, 19.8), 'escuro', lados=14); an(5.8, 1.2, (x, -W - 12, 19), 'cas_c'); cx((11, 21, 7), (x, -W - 19, 4.6), 'cas', 3); cx((12, 23, 2.4), (x, -W - 19, 1.2), 'escuro', 0.8)
         cx((22, 2, 9), (-L + 48, -W - 3.4, 27), 'lt_e', 0.6)
     else:      # sandálias e a tigela
         for x in (34, 48):
             cx((9, 21, 3), (x, -W - 16, 1.8), 'cr_e', 1.2); cv([(x - 5, -W - 16, 3), (x, -W - 19, 7), (x + 5, -W - 16, 3)], [1.3] * 3, 'cas', 6)
-        tb(9, 5, 7, (-48, -W - 16, 3.6), 'cr', lados=20); tb(7.6, 7.6, 1, (-48, -W - 16, 7), 'ag', lados=18)
+        tb(5, 10, 8, (-48, -W - 16, 4), 'cr', lados=22); tb(8.6, 8.6, 1, (-48, -W - 16, 7.8), 'ag', lados=20); an(9.6, 1.2, (-48, -W - 16, 8), 'len')
 
 
 @peca('cama_turno')
