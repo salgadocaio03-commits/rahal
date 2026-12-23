@@ -12,7 +12,7 @@ https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site 
 - **O mais completo agora é `claude/adoring-brahmagupta-qbwsl8`**: junta os dois branches acima (Verde, construções nítidas e a base, save v18) e deixa o
   jogo mais leve, sem mudar visual nem regra. Quem for continuar parte dele. Falta ele olhar o F3 (fps e pior travada) no PC dele: aqui não há placa de vídeo.
 - **No ar: tudo até o Verde (v62)** (save v17), publicado em 23/12/2026. **Fora do ar: a base** (save v18) e o desempenho. O `main` só recebe coisa nova com o sim do Caio.
-- Para publicar tudo como está: `git push origin HEAD:main` (o carimbo é 61, que nunca foi ao ar). O `tools/publica_mvp.sh` sobe o carimbo mais um.
+- Para publicar: `tools/publica_mvp.sh`, que sobe o carimbo. **O 61 já foi ao ar com o Verde:** publicar sem subir faria o navegador misturar arquivos velhos e novos.
 
 ## 2. A ordem combinada
 O Caio disse em 23/12/2026: "Depois que terminar o que esta sendo feito, pode fazer o verde e depois o mar de dubas e o sal branco".

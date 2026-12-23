@@ -346,7 +346,7 @@ function entraCasa(id) {
   som.passo(false, false);
 }
 function saiCasa(id) {
-  const p = CASA(id).porta;
+  const p = CASA(id).porta || (G.base && G.base.b) || LUGAR.poco;   // a casa da base pode ter sido desmontada
   $('escuro').classList.add('on'); setTimeout(() => $('escuro').classList.remove('on'), 120);
   Object.assign(eu, { sub: false, x: p.x, y: p.y + 30, vx: 0, vy: 0, trava: null, dir: 0, ang: 0 }); cam.x = eu.x - VW / 2; cam.y = eu.y - VH / 2;
 }
