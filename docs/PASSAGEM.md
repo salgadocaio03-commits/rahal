@@ -5,16 +5,16 @@ O trabalho atual é todo no **mini jogo** `experimentos/mvp-deserto/`, no ar em
 https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site sai do branch `main`).
 
 ## 1. Onde está o código (importante)
-- **O trabalho mais novo está no branch `claude/charming-dirac-fggq08`**, à frente do `main`. Um chat novo costuma abrir no `main` e
-  não vê a v61 nem o Verde. Antes de tudo: `git fetch origin claude/charming-dirac-fggq08` e continue a partir dele
+- **O trabalho mais novo está no branch `claude/relaxed-newton-1t0ak7`** (v61, construções nítidas e o Verde), à frente do `main`. Um chat
+  novo costuma abrir no `main` e não vê nada disso. Antes de tudo: `git fetch origin claude/relaxed-newton-1t0ak7` e continue a partir dele
   (`git merge --ff-only FETCH_HEAD` no branch do chat novo, ou `git checkout` nele).
-- **No ar: v60** (save v15). **Pronta e testada, fora do ar: v61** (save v16). O `main` só recebe coisa nova com o sim do Caio.
-- Para publicar a v61 como está: `git push origin HEAD:main` (o carimbo já é 61). O `tools/publica_mvp.sh` sobe o carimbo mais um.
+- **No ar: v60** (save v15). **Fora do ar: v61** (save v16) **e v62, o Verde** (save v17). O `main` só recebe coisa nova com o sim do Caio.
+- Para publicar tudo como está: `git push origin HEAD:main` (o carimbo é 61, que nunca foi ao ar). O `tools/publica_mvp.sh` sobe o carimbo mais um.
 
 ## 2. A ordem combinada
 O Caio disse em 23/12/2026: "Depois que terminar o que esta sendo feito, pode fazer o verde e depois o mar de dubas e o sal branco".
 1. **v61:** terminada. Falta só o sim para publicar.
-2. **O Verde (v62):** autorizado, em construção. As nove pessoas já estão desenhadas, em `arte/gente/`. O que está pronto e o que falta, passo a passo: `docs/design/2026-12-23-verde.md`.
+2. **O Verde (v62):** ligado e testado, no branch `claude/relaxed-newton-1t0ak7` (que tem tudo do anterior). Espera o sim para publicar e os desenhos de 16 peças do cenário: `docs/design/2026-12-23-verde.md`.
 3. **Mar de Dunas e norte do Sal Branco** (Farol Tombado, Mina Funda): autorizados, depois do Verde. Ideias já contadas a ele: as Dunas
    vazias de propósito, o vento que cobre e descobre coisas, um povo que nunca para no mesmo lugar, algo enorme que vive embaixo;
    no sal, a mina por dentro, escura e funda, e subir no farol para ver longe.
@@ -26,7 +26,8 @@ O Caio disse em 23/12/2026: "Depois que terminar o que esta sendo feito, pode fa
    (`docs/design/2026-12-23-amostra-casa.png`, feita por `fazer_casa_amostra.py`) foi mostrada; ele ainda não disse sim. Proposta: o jogo
    aprende a carregar só as construções de perto (tudo no dobro ocupa quatro vezes mais memória), depois as umas 64 peças grandes, com
    variação por casa, e por último as pequenas. **Sugestão feita: fazer antes de terminar o Verde**, para as peças de lá já nascerem assim.
-   Enquanto não houver resposta, não desenhe as peças de `fazer_cenario5.py`; o resto do Verde pode andar.
+   **Andamento:** uma conta desenha as construções (`claude/blissful-archimedes-54l6r4`), outra cuida do código. O jogo já sabe usar as
+   nítidas (`nitido.js`): carrega as que estão perto e solta as de longe. Nenhuma aparece até o nome entrar em `NITIDAS`.
 2. **Publicar a v61?**
 3. Mais para frente: as cinco perguntas da história, a base, os três começos, e se o mini jogo vira o jogo de vez (`docs/PENDENCIAS.md`).
 

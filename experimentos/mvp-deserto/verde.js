@@ -101,7 +101,7 @@ export function criaVerde(C) {
     forca = 0; alvoT = 0; escondido = false;
     for (const b of nos) if (perdidos()) sai(b); else if (!d || !b.caido) ergue(b);
     for (const c of povo) Object.assign(c, c.casaP, { caido: false, alvo: null, espera: 1 });
-    lacos.forEach(({ f }, i) => { Object.assign(f, f.casa0, { caido: false, morto: false, presa: !z.solto[i], oculto: !!z.solto[i], vida: 1, ia: 'anda' }); });
+    lacos.forEach(({ f }, i) => { Object.assign(f, f.casa0, { casa: { ...f.casa0 }, caido: false, morto: false, presa: !z.solto[i], oculto: !!z.solto[i], vida: 1, ia: 'anda' }); });
     for (const f of oncas) { const m = matos.filter(c => c.nome === 'mato_alto').sort((a, b) => Math.hypot(a.x - f.casa.x, a.y - f.casa.y) - Math.hypot(b.x - f.casa.x, b.y - f.casa.y))[0]; if (m) { f.casa = { x: m.x, y: m.y - 6 }; if (!f.morto) { f.x = m.x; f.y = m.y - 6; } } }
     mostra();
   }
@@ -203,7 +203,7 @@ export function criaVerde(C) {
 
   // ---------- os laços ----------
   function solta(l) {
-    C.quebra(l.c, 1.6, () => { const i = l.f.laco; Z().solto[i] = G.dia; Object.assign(l.f, { presa: false, ia: 'foge', espera: 0 }); l.f.alvoFuga = null; som.achou(); confia(0.13); aviso('A corda afrouxa. A capivara olha para você um segundo inteiro, e some.', 3.5); if (naT(l.c) < 5000) setTimeout(assobia, 1600); });
+    C.quebra(l.c, 1.6, () => { const i = l.f.laco; Z().solto[i] = G.dia; Object.assign(l.f, { presa: false, ia: 'foge', de: eu, espera: 2.5, casa: { x: l.f.x + (l.f.x < eu.x ? -1100 : 1100), y: l.f.y + 200 } }); l.f.alvoFuga = null; som.achou(); confia(0.13); aviso('A corda afrouxa. A capivara olha para você um segundo inteiro, e some.', 3.5); if (naT(l.c) < 5000) setTimeout(assobia, 1600); });
   }
 
   // ---------- pescar ----------
@@ -289,9 +289,9 @@ export function criaVerde(C) {
   // ---------- dia e passo ----------
   function dia() {
     Z().chuva = R() < 0.5 ? { dia: G.dia, em: Math.round(entre(6 * 60, 20 * 60)), dur: Math.round(entre(120, 260)) } : null;
-    if (!perdidos() && Math.hypot(S.x - eu.x, S.y - eu.y) > 2400) for (const b of nos) if (b.caido || b.oculto) ergue(b); else { b.vida = 1; b.irritado = false; }
+    if (Math.hypot(S.x - eu.x, S.y - eu.y) > 2400) for (const b of nos) if (perdidos()) sai(b); else if (b.caido || b.oculto) ergue(b); else { b.vida = 1; b.irritado = false; }
     lacos.forEach(({ c, f }, i) => {   // a serra arma de novo; sem a serra, ninguém arma
-      if (dist(c, eu) < 2200) return; if (Z().solto[i]) { Object.assign(f, { oculto: true, presa: false }); if (!perdidos() && G.dia - Z().solto[i] >= 4 && R() < 0.5) { delete Z().solto[i]; Object.assign(f, f.casa0, { presa: true, oculto: false, caido: false, morto: false, vida: 1, ia: 'anda' }); } }
+      if (dist(c, eu) < 2200) return; if (Z().solto[i]) { Object.assign(f, { oculto: true, presa: false }); if (!perdidos() && G.dia - Z().solto[i] >= 4 && R() < 0.5) { delete Z().solto[i]; Object.assign(f, f.casa0, { casa: { ...f.casa0 }, presa: true, oculto: false, caido: false, morto: false, vida: 1, ia: 'anda' }); } }
       else if (perdidos()) { Z().solto[i] = G.dia; Object.assign(f, { oculto: true, presa: false }); }
     });
     if (Z().conf < 0) Z().conf = Math.min(0, Z().conf + 0.03);   // o mato esquece devagar

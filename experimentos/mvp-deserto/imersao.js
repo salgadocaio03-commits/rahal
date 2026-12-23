@@ -211,34 +211,38 @@ export function criaImersao(C) {
   const QUADROS = new Map(); let pesoV = 0;
   const NIV = [-1, 0, 1, 2, 3, 4], FASES = 6;
   const tela = im => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; pesoV += im.width * im.height * 4e-6; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; };
+  // c = { img, ox, oy, d }: a peça pequena, ou a nítida com d pontos do desenho por ponto do mundo
   function inclina(c, n, px) {   // cada linha anda para o lado, mais no alto que no pé
     const [cv, g] = tela(c.img), w = c.img.width, h = c.img.height; let i = 0;
-    const desl = y => y >= c.oy ? 0 : Math.round(n * px * Math.pow((c.oy - y) / c.oy, 1.7));
+    const desl = y => y >= c.oy ? 0 : Math.round(n * px * c.d * Math.pow((c.oy - y) / c.oy, 1.7));
     while (i < h) { const d = desl(i); let j = i + 1; while (j < h && desl(j) === d) j++; g.drawImage(c.img, 0, i, w, j - i, d, i, w, j - i); i = j; }
     return cv;
   }
   function ondula(c, f, folga) {   // o mastro fica; o pano sobe e desce em onda, mais na ponta
-    const [cv, g] = tela(c.img), w = c.img.width, h = c.img.height, x0 = Math.min(w, Math.round(c.ox + folga + 4)), alto = Math.round(c.oy * 0.55);
+    const [cv, g] = tela(c.img), w = c.img.width, h = c.img.height, x0 = Math.min(w, Math.round(c.ox + (folga + 4) * c.d)), alto = Math.round(c.oy * 0.55);
     g.drawImage(c.img, 0, 0, x0, h, 0, 0, x0, h); g.drawImage(c.img, x0, alto, w - x0, h - alto, x0, alto, w - x0, h - alto);
-    for (let x = x0; x < w; x++) { const d = x - x0; g.drawImage(c.img, x, 0, 1, alto, x, Math.round(Math.sin(d * 0.13 - f / FASES * 6.283) * Math.min(4, d * 0.09)), 1, alto); }
+    for (let x = x0; x < w; x++) { const d = (x - x0) / c.d; g.drawImage(c.img, x, 0, 1, alto, x, Math.round(Math.sin(d * 0.13 - f / FASES * 6.283) * Math.min(4, d * 0.09) * c.d), 1, alto); }
     return cv;
   }
   function estende(c, n) {   // varal: as roupas balançam penduradas na corda; os paus e a bacia ficam
-    const [cv, g] = tela(c.img), w = c.img.width, h = c.img.height, a = Math.round(c.ox - 66), b = Math.round(c.ox + 64), yl = Math.round(c.oy - 70), yb = Math.round(c.oy - 22);
+    const [cv, g] = tela(c.img), w = c.img.width, h = c.img.height, a = Math.round(c.ox - 66 * c.d), b = Math.round(c.ox + 64 * c.d), yl = Math.round(c.oy - 70 * c.d), yb = Math.round(c.oy - 22 * c.d);
     g.drawImage(c.img, 0, 0); g.clearRect(a, yl, b - a, yb - yl);
-    for (let y = yl; y < yb; y++) g.drawImage(c.img, a, y, b - a, 1, a + Math.round(n * 1.9 * Math.pow((y - yl) / 40, 1.2)), y, b - a, 1);
+    for (let y = yl; y < yb; y++) g.drawImage(c.img, a, y, b - a, 1, a + Math.round(n * 1.9 * c.d * Math.pow((y - yl) / 40 / c.d, 1.2)), y, b - a, 1);
     return cv;
   }
-  const guardado = (c, k, faz) => { let q = QUADROS.get(c.nome); if (!q) QUADROS.set(c.nome, q = {}); return q[k] || (q[k] = faz()); };
+  // os quadros da peça nítida ficam guardados nela, e vão embora junto quando ela é solta
+  const guardado = (c, k, N, faz) => { let q = N ? N.vento : QUADROS.get(c.nome); if (!q) { q = {}; if (N) N.vento = q; else QUADROS.set(c.nome, q); }
+    if (!q[k]) { const antes = pesoV; q[k] = faz(N ? { img: N.img, ox: N.px, oy: N.py, d: N.d } : { img: c.img, ox: c.ox, oy: c.oy, d: 1 }); if (N) { N.extra = (N.extra || 0) + pesoV - antes; pesoV = antes; } }
+    return q[k]; };
   function forcaVento() { return clamp(0.22 + 0.4 * (G.vesp || 0) + 0.85 * (G.torm || 0), 0, 1); }
-  function vento(c) {
-    if (eu.sub || !(c.nome in COPA || c.nome in PANO || c.nome === 'varal') || c.usa === 'mural') return c.img;
+  function vento(c, N = null) {   // N: a versão nítida desta peça (nitido.js), se já chegou
+    if (eu.sub || !(c.nome in COPA || c.nome in PANO || c.nome === 'varal') || c.usa === 'mural') return (N || c).img;
     const v = forcaVento(), t = G.t;
-    if (c.nome in PANO) { const f = Math.floor(t * (3.5 + 7 * v) + c.x * 0.01) % FASES; return guardado(c, 'f' + f, () => ondula(c, f, PANO[c.nome])); }
+    if (c.nome in PANO) { const f = Math.floor(t * (3.5 + 7 * v) + c.x * 0.01) % FASES; return guardado(c, 'f' + f, N, q => ondula(q, f, PANO[c.nome])); }
     const s = Math.sin(t * (0.9 + 1.7 * v) + c.x * 0.007 + c.y * 0.004) * 0.7 + Math.sin(t * (2.1 + 2 * v) + c.x * 0.02) * 0.3;
     const n = clamp(Math.round(v * 2.6 - 0.35 + s * (0.55 + 0.9 * v)), -1, 4);
-    if (!n) return c.img;
-    return guardado(c, n, () => c.nome === 'varal' ? estende(c, n) : inclina(c, n, COPA[c.nome]));
+    if (!n) return (N || c).img;
+    return guardado(c, n, N, q => c.nome === 'varal' ? estende(q, n) : inclina(q, n, COPA[c.nome]));
   }
 
   let minA = -1, diaA = -1, pula = false;

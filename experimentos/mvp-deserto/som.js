@@ -174,6 +174,10 @@ export const som = {
   treme: () => { for (let i = 0; i < 6; i++) sopro({ dur: 0.05, f: rnd(1300, 1800), q: 2.5, vol: 0.045, quando: i * 0.075 }); },
   chia: () => sopro({ dur: 0.35, f: 5200, f2: 3000, q: 1.2, vol: 0.05, ataque: 0.02 }),   // pele no sol, chapa quente
   range: () => { rangido(0.03, busEf); setTimeout(() => AC && rangido(0.022, busEf), 260); },
+  // v62: o Verde. O assobio dos da Folha (duas notas, a segunda sobe), a chuva (um pedaço de meio segundo que se emenda no outro) e a serra
+  assobio: () => { onda({ f: 1500, f2: 1900, dur: 0.22, vol: 0.045, ataque: 0.05 }); onda({ f: 1750, f2: 2500, dur: 0.34, vol: 0.05, ataque: 0.06, quando: 0.26 }); sopro({ dur: 0.5, f: 2200, q: 6, vol: 0.012, ataque: 0.08 }); },
+  chuva: (f = 1) => { sopro({ dur: 0.95, f: 3400, q: 0.5, vol: 0.05 * f, ataque: 0.4, pan: 0 }); sopro({ dur: 0.95, f: 700, tipo: 'lowpass', vol: 0.07 * f, ataque: 0.4, pan: 0, grave: true }); graos({ n: Math.round(7 * f), janela: 0.45, f: 2600, vol: 0.03 * f, pan: 0 }); },
+  serrote: () => { for (let i = 0; i < 5; i++) { sopro({ dur: 0.3, f: i % 2 ? 1500 : 2100, f2: i % 2 ? 2100 : 1500, q: 2.4, vol: 0.05, ataque: 0.08, quando: i * 0.36 }); onda({ f: i % 2 ? 150 : 190, dur: 0.28, vol: 0.03, tipo: 'sawtooth', corte: 700, ataque: 0.06, quando: i * 0.36 }); } },
   sino: () => { for (let i = 0; i < 3; i++) metal({ f: 520, dur: 2.2, vol: 0.09, brilho: 0.4, quando: i * 0.9 }); },
   lapis: () => { for (let i = 0; i < 4; i++) sopro({ dur: rnd(0.07, 0.13), f: rnd(3000, 3800), f2: 2500, q: 2.2, vol: 0.05, ataque: 0.02, quando: i * 0.12 }); },
   sussurro: () => { for (let i = 0; i < 5; i++) sopro({ dur: 0.07, f: rnd(1400, 2400), q: 4, vol: 0.025, quando: i * 0.09 }); },

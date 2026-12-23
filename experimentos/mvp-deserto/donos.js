@@ -64,14 +64,14 @@ export function criaDonos(C) {
   }
 
   // ---------- quem fica no chão ----------
-  const minha = b => b.grupo !== 'quartel' && b.grupo !== 'arca' && (b.n < 4 || correntes.includes(b) || !!b.papel);   // os do Forte são do cinzas.js
+  const minha = b => b.grupo !== 'quartel' && b.grupo !== 'arca' && b.grupo !== 'serra' && (b.n < 4 || correntes.includes(b) || !!b.papel);   // os do Forte são do cinzas.js
   function fica(b) {   // true: este não levanta mais (ou não agora)
     if (!G.donos) return !!b.papel;
     if (b === brasa) return !!D().brasaCaiu;
     if (b.n < 3) return !['brasa', 'bando'].includes(L('acampamento').dono);
     if (b === herdeiro) return L('acampamento').dono !== 'bando';
     if (b.papel === 'piquete') return L('encruzilhada').dono !== 'bando';
-    if (b.papel) return b.grupo !== 'quartel' && b.grupo !== 'arca';
+    if (b.papel) return b.grupo !== 'quartel' && b.grupo !== 'arca' && b.grupo !== 'serra';
     if (correntes.includes(b)) return !['correntes', 'correntes2'].includes(L('tuneis').dono);
     return false;
   }

@@ -13,7 +13,7 @@ const CELA = {
 };
 const PARTES = ['cabeca', 'tronco', 'pernas'], PISO = { cabeca: 0.45, tronco: 0.5, pernas: 0.5 };
 const NOME_MARCA = { rosto: 'No rosto', tronco: 'No peito', braco: 'No braço', perna_e: 'Na perna esquerda', perna_d: 'Na perna direita' };
-const DE_QUEM = { bandido: 'de um bandido', bicho: 'de um bicho', casco: 'de um Casco selvagem', quartel: 'dos soldados do Forte', arca: 'da guarda da Arca', correntes: 'das Correntes', corpo: 'de um tombo feio' };
+const DE_QUEM = { bandido: 'de um bandido', bicho: 'de um bicho', casco: 'de um Casco selvagem', quartel: 'dos soldados do Forte', arca: 'da guarda da Arca', serra: 'dos serradores', correntes: 'das Correntes', corpo: 'de um tombo feio' };
 
 export function criaDestino(C) {
   const { G, M, IMG, eu, dist, entre, som, aviso, balao, abreFala, escolhas, guarda, tem, tira } = C;
