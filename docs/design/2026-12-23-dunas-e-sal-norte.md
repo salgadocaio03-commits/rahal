@@ -1,6 +1,6 @@
 # Mar de Dunas (v63) e norte do Sal Branco (v64)
 
-**Plano APROVADO pelo Caio em 23/12/2026, mas NÃO construir ainda.** Esperar ele avisar que a versão otimizada foi publicada; antes de construir, trazer essa versão (`main`) para o branch de trabalho. Nada vai ao ar sem o sim dele. Mapa em `2026-12-23-dunas-e-sal-norte.png`. Nada aqui é tarefa: sem aviso, sem lista, sem trancar nada.
+**Plano APROVADO pelo Caio em 23/12/2026.** Dunas em construção (ele avisou que a versão leve foi publicada). Save v19. Peças novas no dobro da resolução. Nada vai ao ar sem o sim dele. Mapa em `2026-12-23-dunas-e-sal-norte.png`. Nada aqui é tarefa: sem aviso, sem lista, sem trancar nada.
 O Caio recusou encher os vazios do mapa: as Dunas continuam vazias.
 
 ## Entrega 1: Mar de Dunas. O lugar onde o chão muda
@@ -27,7 +27,7 @@ O Caio recusou encher os vazios do mapa: as Dunas continuam vazias.
 O que a Torre é, de onde vem a água da Arca e por que a Guilda queria a rota: dependem das respostas do Caio sobre a história.
 
 ## Como construir
-- Um arquivo por entrega (`dunas.js`, `salnorte.js`), estado em `G.dunas` e `G.funda`, saves v18 e v19 com conversão dos antigos.
+- Um arquivo por entrega (`dunas.js`, `salnorte.js`), estado em `G.dunas` e `G.funda`, saves v19 e v20 com conversão dos antigos.
 - O que o vento move sai de uma lista fixa de lugares e do dia: não pesa e não enche o save. Nada muda perto do jogador.
 - Mina, farol e posto usam o interior que já existe (`CASAS`, camada `eu.sub`). Peças novas no fim da lista de `terras.js`.
 - Povo e bicho fora do `donos.js`. Medir 60 fps nas Dunas com vento forte. Teste próprio para cada entrega.

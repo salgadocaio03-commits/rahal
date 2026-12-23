@@ -3,7 +3,7 @@
 // não existe nela, como um golpe de quem só conversa), quem chama desenha a folha comum da raça.
 // Quem luta tem a folha repartida (sprite-detalhado/repartir.py): a de andar vem primeiro, e a de correr e as de golpe só
 // quando são usadas. Assim um bandido parado ocupa 14 MB em vez de 60.
-const PASTA = 'arte/gente/', V = '?v=61', MAX = 20, ESPERA = 20;   // quantas folhas guardar, e segundos sem ver antes de soltar
+const PASTA = 'arte/gente/', V = '?v=62', MAX = 20, ESPERA = 20;   // quantas folhas guardar, e segundos sem ver antes de soltar
 export const COM_ARTE = new Set(['anselmo', 'bento', 'celeste', 'cobrador', 'dimas', 'iris', 'ishka', 'joana', 'joca', 'kesh', 'lauro', 'lua',
   'mirela', 'odete', 'osha', 'ruco', 'rukh', 'sira', 'tesh', 'tobias', 'tonha', 'vela', 'zuleica',
   'cravo', 'soldado', 'quiteria', 'tenaz', 'nilza', 'fuligem', 'devedor', 'parafuso',   // as Cinzas (gente8.py)
@@ -15,9 +15,14 @@ export const COM_ARTE = new Set(['anselmo', 'bento', 'celeste', 'cobrador', 'dim
   'cao_velho', 'mao_torta', 'viuva', 'ilario', 'ze_faisca', 'ticao', 'riscado', 'ferreiro', 'tecela', 'benzedeira', 'aguadeiro', 'oleiro', 'cantora', 'catador', 'anciao', 'ferido', 'fagulha', 'borralho', 'cinza', 'carvao', 'rato', 'selvagem', 'mascate', 'peregrino', 'mestre_caravana', 'carregador', 'carregadora', 'caravaneiro']);
 // Os animais novos (sprite-detalhado/bichos*.py) usam o mesmo caminho, na pasta deles. passo: quanto o pé apoiado anda por
 // quadro andando e correndo (medido na pose do Blender); a Couraça e a Mãe têm três direções espelhadas para pesar menos.
-import { PASSOS_NOVOS } from './feras.js?v=61';
+import { PASSOS_NOVOS } from './feras.js?v=62';
 export const BICHOS = { hiena: [4.4, 14.6], couraca: [8.9, 28.9], raposa: [3.2, 11.8], fucador: [4.4, 15.3], cao: [4.4, 15.3], corcunda: [9.3, 26.4], garapa: [5.8, 12], calango: [1.8, 3.3], ...PASSOS_NOVOS };
 const caminho = n => (n in BICHOS ? 'arte/bichos/' : PASTA) + n;
+// a imagem já aberta (descomprimida fora do jogo, em vez de na hora do primeiro desenho, que travava). src: o nome, para a sombra.
+// Pelo arrayBuffer, e não por r.blob(): esse fica guardado no navegador e a memória sobe a cada folha
+export async function abreImagem(src) { const r = await fetch(src); if (!r.ok) throw new Error(src); const b = await createImageBitmap(new Blob([await r.arrayBuffer()], { type: 'image/png' })); b.src = new URL(src, location.href).href; return b; }
+// devolve a memória da imagem que ninguém mais usa (sem isto o navegador só devolve quando quer). Espera um pouco: o quadro de agora ainda pode estar desenhando com ela
+export const fechaImagem = img => { if (img && img.close) setTimeout(() => img.close(), 3000); };
 const FOLHAS = new Map();   // nome -> { pronta, img, info..., vista }
 export const estado = () => [...FOLHAS].map(([n, a]) => [n, !!a.pronta]);
 export const falhou = n => !!(FOLHAS.get(n) || {}).falhou;
@@ -27,8 +32,7 @@ export function pede(nome, agora) {   // devolve a folha se já chegou; senão m
   let a = FOLHAS.get(nome);
   if (!a) {
     a = { nome, pronta: false, vista: agora }; FOLHAS.set(nome, a);
-    const img = new Image(); img.src = caminho(nome) + '.png' + V;
-    Promise.all([fetch(caminho(nome) + '.json' + V).then(r => r.json()), img.decode()]).then(([info]) => {
+    Promise.all([fetch(caminho(nome) + '.json' + V).then(r => r.json()), abreImagem(caminho(nome) + '.png' + V)]).then(([info, img]) => {
       if (info.grupos) a.partes = Object.fromEntries([...new Set(info.grupos)].map(g => [g, g ? null : { img, vista: Infinity }]));
       Object.assign(a, { img, info, d: info.dens, ox: info.pes[0], oy: info.pes[1], linhas: info.linhas, pronta: true, col: Object.fromEntries(info.colunas.map((c, i) => [c, i])) });
     }).catch(() => { a.falhou = true; });   // sem a folha, fica o desenho comum
@@ -40,15 +44,15 @@ export function pede(nome, agora) {   // devolve a folha se já chegou; senão m
 export function parte(nome, g, agora) {
   const a = FOLHAS.get(nome); if (!a || !a.partes || !(g in a.partes)) return null;
   let p = a.partes[g];
-  if (!p) { p = a.partes[g] = { img: null }; const img = new Image(); img.src = caminho(nome) + '_' + g + '.png' + V; img.decode().then(() => { p.img = img; }).catch(() => { p.falhou = true; }); }
+  if (!p) { p = a.partes[g] = { img: null }; abreImagem(caminho(nome) + '_' + g + '.png' + V).then(img => { p.img = img; }).catch(() => { p.falhou = true; }); }
   if (g) p.vista = agora;
   return p;
 }
 export function solta(agora) {   // esquece quem ficou para trás
-  for (const [, a] of FOLHAS) if (a.partes) for (const g in a.partes) { const p = a.partes[g]; if (p && g && (p.img || p.falhou) && Math.abs(agora - p.vista) > ESPERA) a.partes[g] = null; }
+  for (const [, a] of FOLHAS) if (a.partes) for (const g in a.partes) { const p = a.partes[g]; if (p && g && (p.img || p.falhou) && Math.abs(agora - p.vista) > ESPERA) { a.partes[g] = null; fechaImagem(p.img); } }
   if (FOLHAS.size <= MAX) return;
   const velhas = [...FOLHAS].filter(([, a]) => (a.pronta || a.falhou) && Math.abs(agora - a.vista) > (FOLHAS.size > MAX * 1.8 ? 2 : FOLHAS.size > MAX * 1.5 ? 4 : ESPERA)).sort((x, y) => x[1].vista - y[1].vista);
-  for (const [n] of velhas.slice(0, FOLHAS.size - MAX)) FOLHAS.delete(n);
+  for (const [n, a] of velhas.slice(0, FOLHAS.size - MAX)) { FOLHAS.delete(n); fechaImagem(a.img); if (a.partes) for (const g in a.partes) if (g && a.partes[g]) fechaImagem(a.partes[g].img); }
 }
 // quem só anda e conversa não tem todos os quadros: correr usa o passo, e o susto usa o parado
 export function quadro(a, q, linha) {

@@ -100,7 +100,7 @@ with sync_playwright() as p:
     n = e('__mvp.G.lemb.length'); e('() => { limpa(); roda(5); }'); ok(e('__mvp.G.lemb.length') == n, 'nada se repete')
     # save antigo
     e("""() => { const m = __mvp, d = JSON.parse(JSON.stringify(m.dadosSave())); delete d.dest; delete d.lemb; d.v = 15; S.MIGRA[15](d); novo(); m.aplicaSave(d); m.G.modo = 'jogo'; roda(1.2); }""")
-    ok(e("S.SAVE_V") == 17 and e("__mvp.G.lemb.some(l => l.d === 0 && l.t.includes('cinco pedaços'))"), 'save antigo: o que já foi feito entra como lembrança de antes')
+    ok(e("S.SAVE_V") == 18 and e("__mvp.G.lemb.some(l => l.d === 0 && l.t.includes('cinco pedaços'))"), 'save antigo: o que já foi feito entra como lembrança de antes')
     # Ferrugem
     e("() => { novo(); const m = __mvp; Object.assign(m.eu, { x: L.ferrugem.x, y: L.ferrugem.y + 100 }); m.eu.corpo.cunhas = 10; m.jogaFora(); roda(.3); }"); ok(e('Math.hypot(__mvp.eu.x - L.ferrugem.x, __mvp.eu.y - L.ferrugem.y)') > 900, 'pego furtando, a Ferrugem larga você longe do posto')
     ok(not erros, f'sem erros no console: {erros[:3]}'); b.close()

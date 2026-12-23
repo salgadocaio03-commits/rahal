@@ -5,15 +5,17 @@ O trabalho atual é todo no **mini jogo** `experimentos/mvp-deserto/`, no ar em
 https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site sai do branch `main`).
 
 ## 1. Onde está o código (importante)
-- **No ar desde 23/12/2026, com o sim do Caio: v61, o Verde e as 38 construções nítidas** (carimbo 61, save v17). O `main` e o branch
-  `claude/relaxed-newton-1t0ak7` têm o mesmo jogo. O `main` só recebe coisa nova com o sim do Caio.
-- Para publicar: `tools/publica_mvp.sh` sobe o carimbo e envia ao `main`. O carimbo 61 já foi ao ar: a próxima entrega precisa do 62.
+- **O `main` tem tudo e está no ar** (carimbo 62, save v18, 23/12/2026): o Verde, as 38 construções nítidas, a base e o jogo mais leve. Comece dele:
+  `git fetch origin main` e um branch novo a partir de `origin/main`. O `main` só recebe coisa nova com o sim do Caio.
+- Fora do `main`: o plano aprovado das Dunas e do norte do sal (`claude/relaxed-newton-1t0ak7`) e as peças do Verde que estão sendo desenhadas (`claude/blissful-archimedes-54l6r4`).
+- Falta o Caio olhar o F3 (fps e pior travada) no PC dele: aqui não há placa de vídeo. A memória subiu, até uns 2,2 GB em uma hora.
+- Para publicar: `tools/publica_mvp.sh`, que sobe o carimbo. **O 62 já foi ao ar:** publicar sem subir faria o navegador misturar arquivos velhos e novos.
 
 ## 2. A ordem combinada
 O Caio disse em 23/12/2026: "Depois que terminar o que esta sendo feito, pode fazer o verde e depois o mar de dubas e o sal branco".
-1. **v61:** publicada.
-2. **O Verde (v62):** ligado e testado, no branch `claude/relaxed-newton-1t0ak7` (que tem tudo do anterior). Publicado; espera os desenhos de 16 peças do cenário: `docs/design/2026-12-23-verde.md`.
-3. **Mar de Dunas e norte do Sal Branco** (Farol Tombado, Mina Funda): plano em `docs/design/2026-12-23-dunas-e-sal-norte.md`. **Plano APROVADO pelo Caio em 23/12/2026, mas NÃO construir ainda.** Esperar ele avisar que a versão otimizada foi publicada; antes de construir, trazer essa versão (`main`) para o branch de trabalho. Nada vai ao ar sem o sim dele. Ideias já contadas a ele: as Dunas
+1. **v61:** no ar.
+2. **O Verde (v62):** no ar. Faltam os desenhos de 16 peças do cenário: `docs/design/2026-12-23-verde.md`.
+3. **Mar de Dunas e norte do Sal Branco:** plano aprovado em `docs/design/2026-12-23-dunas-e-sal-norte.md`. As Dunas estão **em construção** desde 23/12/2026 no branch `claude/relaxed-newton-1t0ak7` (save v19). Ideias já contadas a ele: as Dunas
    vazias de propósito, o vento que cobre e descobre coisas, um povo que nunca para no mesmo lugar, algo enorme que vive embaixo;
    no sal, a mina por dentro, escura e funda, e subir no farol para ver longe.
 4. **A Torre**, com o mapa maior de novo (ele acha o ideal). Mostrar antes a proposta com a imagem do mapa. Ideia: crescer para leste,
@@ -27,7 +29,7 @@ O Caio disse em 23/12/2026: "Depois que terminar o que esta sendo feito, pode fa
    **Andamento:** uma conta desenha as construções (`claude/blissful-archimedes-54l6r4`), outra cuida do código. O jogo já sabe usar as
    nítidas (`nitido.js`): carrega as que estão perto e solta as de longe. As 38 primeiras já estão no jogo
    (23/12/2026): sete no tamanho certo desde a abertura (`NO_TAMANHO`) e 31 em `NITIDAS`. O lado das muralhas é pintado em `muros.js`.
-2. ~~Publicar a v61?~~ Publicada em 23/12/2026.
+2. (Respondida: v61, Verde, base e desempenho estão no ar.)
 3. Mais para frente: as cinco perguntas da história, a base, os três começos, e se o mini jogo vira o jogo de vez (`docs/PENDENCIAS.md`).
 
 ## 4. O que o Caio gosta, não gosta e já decidiu
@@ -66,7 +68,7 @@ O Caio disse em 23/12/2026: "Depois que terminar o que esta sendo feito, pode fa
 - **Sal Branco (v53): publicado em 21/12/2026, com o sim do Caio.** Plano em
   `docs/design/2026-12-21-sal-branco.md`, teste em `teste_sal.py`.
 - **Regra nova do Caio:** o jogo é sandbox; missões só sutis, nunca definindo o jogo.
-- **No ar: carimbo `?v=60`.** Na v53: Teste completo com FALHAS: 0 no computador e no site.
+- (Antigo) No ar: carimbo `?v=60`. Na v53: Teste completo com FALHAS: 0 no computador e no site.
 - **Estradas (v54, save v10): no ar.** Plano em
   `docs/design/2026-12-22-estradas.md`. Código em `estradas.js`, teste em `teste_estradas.py`.
 - **Revisão geral (22/12/2026, pedido do Caio: tudo pronto antes de avançar).** No ar (v54) desde 22/12/2026. Feito: menus com altura fixa, Treino cabendo na tela, nomes
@@ -87,7 +89,7 @@ O Caio disse em 23/12/2026: "Depois que terminar o que esta sendo feito, pode fa
   encher os vazios, recusado) e história (`2026-12-22-lore-e-historia.md`, 5 perguntas ainda sem resposta).
 - **APROVADAS em 22/12/2026 (animais: estilo aprovado, os 25 modelados, os 8 de hoje ligados no jogo; base só depois do dinheiro):** `docs/design/2026-12-22-animais.md` (refazer os 8 e criar novos),
   `2026-12-22-rotas-e-riquezas.md` (entra com o mapa) e `2026-12-22-dinheiro-e-base.md` (preços, gastos, dívida; a base depois).
-- **O que cada queda deixa (v61, save v16): pronta em 23/12/2026, publicada no mesmo dia.** Código em `destino.js`,
+- **O que cada queda deixa (v61, save v16): pronta em 23/12/2026, no ar.** Código em `destino.js`,
   teste em `teste_destino.py`. Depois vem o Verde (v62): veja `docs/PENDENCIAS.md`.
 - **A Arca (v60, save v15): construída em 23/12/2026.** Plano em `design/2026-12-23-arca.md`, código em `arca.js`, teste em
   `teste_arca.py`. De onde vem a água, a voz do rádio e quem manda lá ficaram de fora: esperam a resposta dele sobre a Torre.
