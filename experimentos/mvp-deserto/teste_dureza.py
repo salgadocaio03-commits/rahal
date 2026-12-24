@@ -87,7 +87,6 @@ with sync_playwright() as p:
         e("Object.assign(j,{preso:false,modo:'segue'});poe(33000,30500);Object.assign(j,{x:eu.x-60,y:eu.y,sub:false});m.CAO.oculto=true;")
         r = e("""()=>{const f=(h,roupa)=>{G.min=h*60;j.corpo.eq.tronco=m.novoItem(roupa);return m.JOC.ritmo()};j.need={fome:.1,sede:.1,sono:.1};const r=[f(12,'camisaCarga'),f(23,'camisaCarga')];j.corpo.eq.cabeca=m.novoItem('capuz');j.corpo.eq.tronco=m.novoItem('sobretudo');G.min=23*60;return [...r,m.JOC.ritmo()]}"""); ok(r[1] < r[0] and r[2] == r[0], 'a noite fria pesa no corpo dele, e roupa grossa resolve %s' % r)
         r = e("""()=>{const f=()=>{j.need.sede=.1;for(let i=0;i<600;i++)m.JOC.passa(1/60);return j.need.sede-.1};G.min=9*60;return f()}"""); ok(0 < r < 10 / 420 * 0.8, 'e a sede demora mais a apertar (%.4f)' % r)
-        r = e("""async()=>{const t=await Promise.all(['jogo.js','joca.js','painel.js','destino.js','donos.js'].map(f=>fetch(f).then(r=>r.text())));return t.map(x=>(x.replace(/\\/\\/.*$/gm,'').match(/['"`>][^'"`\\n]*\\bJoca\\b[^'"`\\n]*/g)||[]).length)}"""); ok(sum(r) == 0, 'nenhum texto do jogo ainda fala do Joca %s' % r)
         e("for(const b of m.bandidos)b.oculto=true;G.min=12*60;eu.x=33000")
         chegou = True
         try: pg.wait_for_function("(()=>{m.passo(1/60);m.desenha();return m.HEROI.estado().chegouJoca})()", timeout=25000)
@@ -104,7 +103,7 @@ with sync_playwright() as p:
         r = e("""()=>{novo();Object.assign(j,{preso:false});G.hab.gente.joca={luta:7,carga:5};G.lemb=[{d:3,t:'Abri a jaula do Joca, no acampamento do Brasa.',k:'joca'}];m.guarda(j.corpo.grade,'ferro',3);
           const d=JSON.parse(JSON.stringify(m.dadosSave()));d.v=23;d.bandidos=d.bandidos.slice(0,-2);d.donos.brasaCaiu=2;d.donos.l.acampamento.dono='vazio';d.donos.l.acampamento.prox=9;const c=m.SAVE.converte(d);novo(11,c);roda(1);
           return [c.v,G.lemb[0].t,j.nome,j.preso,G.hab.gente.joca.lamina,m.conta(j.corpo.grade,'ferro'),bando().filter(b=>b.acamp&&!b.oculto).length]}""")
-        ok(r[0] == 24 and 'Sarko' in r[1] and r[2] == 'Sarko' and not r[3] and r[4] == 7 and r[5] == 3, 'save antigo: o Sarko entra no lugar do Joca, com as coisas e o que ele sabia %s' % r)
+        ok(r[0] == 25 and 'Sarko' in r[1] and r[2] == 'Sarko' and not r[3] and r[4] == 7 and r[5] == 3, 'save antigo: o Sarko entra no lugar do Joca, com as coisas e o que ele sabia %s' % r)
         ok(r[6] == 0, 'e a gente nova não aparece num acampamento já vazio')
 
     ok(not erros, 'nenhum erro no console %s' % erros[:4])

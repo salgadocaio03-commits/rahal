@@ -127,10 +127,10 @@ with sync_playwright() as p:
 
     def save():
         e('() => { hora(12); zera(); da("martelo"); }'); e('acampa()'); e("() => { I.guarda(pega('bau').grade, 'sucata', 7); pega('fogo').fim = m.G.dia * 1440 + m.G.min + 200; pega('cocho').feno = .5; pega('tenda').g = 1; m.CARGAS[1].dono = true; m.CARGAS[1].cocho = true; m.G.base.catou.p1 = m.G.dia; roda(.1); window.D = JSON.parse(JSON.stringify(m.dadosSave())); D.v = S.SAVE_V; }")
-        ok(e("S.SAVE_V === 24 && D.base.b.pecas.length === 5"), 'save na versão 24 guarda a base'); e("m.novoJogo()"); e('roda(.2)'); ok(e("!m.G.base.b && !BA.coisas().length && !m.M.coisas.some(c => c.base)"), 'jogo novo começa sem base e sem peça sobrando')
+        ok(e("S.SAVE_V === 25 && D.base.b.pecas.length === 5"), 'save na versão 25 guarda a base'); e("m.novoJogo()"); e('roda(.2)'); ok(e("!m.G.base.b && !BA.coisas().length && !m.M.coisas.some(c => c.base)"), 'jogo novo começa sem base e sem peça sobrando')
         e("m.aplicaSave(D)"); pg.wait_for_timeout(500); e('roda(.3)'); r = e("[BA.coisas().length, I.conta(pega('bau').grade, 'sucata'), coisa('fogo').fogo, pega('cocho').feno, pega('tenda').g, m.CARGAS[1].cocho, m.G.base.catou.p1, m.M.fogos.filter(f => f.base).length]"); ok(r[:3] == [5, 7, True] and r[4:6] == [1, True] and r[7] == 1, f'carregar devolve tudo {r}')
         e("m.aplicaSave(D)"); e("m.aplicaSave(D)"); pg.wait_for_timeout(400); ok(e("m.M.coisas.filter(c => c.base).length") == 5, 'carregar várias vezes não repete peça')
-        ok(e("(() => { const d = S.converte({ ...D, v: 17, base: undefined }); m.aplicaSave(d); roda(.2); return d.v === 24 && !m.G.base.b; })()"), 'save antigo (17) converte e abre sem base')
+        ok(e("(() => { const d = S.converte({ ...D, v: 17, base: undefined }); m.aplicaSave(d); roda(.2); return d.v === 25 && !m.G.base.b; })()"), 'save antigo (17) converte e abre sem base')
         e("m.aplicaSave(D)"); pg.wait_for_timeout(300); e("() => { const r = m.G.base.b.pecas.length; m.PN.mapaCentro = null; pasta(X0, Y0 + 150); m.descobre && 0; m.abrePainel('mapa'); m.passo(1/60); }"); pg.wait_for_timeout(300); foto('15_mapa', 0); e('limpa()')
         # o tempo por quadro e a densidade leve
         e('() => pasta(X0, Y0 + 150)'); t = e("() => { roda(.5); const t0 = performance.now(); for (let i = 0; i < 300; i++) m.passo(1 / 60); const a = performance.now(); return (a - t0) / 300; }"); ok(t < 6, f'{t:.2f} ms de conta por passo na base'); e("() => { m.TELA.leve = true; dispatchEvent(new Event('resize')); m.TELA.dens = 1; }"); foto('16_leve', .2)

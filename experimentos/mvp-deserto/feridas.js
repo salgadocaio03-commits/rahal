@@ -11,7 +11,7 @@ export const novaFerida = () => ({ cabeca: 0, tronco: 0, braco: 0, pernas: 0 });
 const DIZ = { pernas: ['Minha perna...', 'Ai, a perna. Pera.'], braco: ['Não sinto a mão.', 'O braço... ai.'], tronco: ['Quebrou alguma coisa aqui dentro.', 'Dói pra respirar.'], cabeca: ['Tá tudo girando.', 'Vi estrela.'] };
 
 export function criaFeridas(C) {
-  const { G, eu, joca, R, HEROI, ARTE, aviso, balao, clamp } = C;
+  const { G, eu, R, HEROI, ARTE, aviso, balao, clamp } = C;
   const F = o => o.ferida || (o.ferida = novaFerida());
   const agora = () => performance.now() / 1000;
   const lado = () => (R() < 0.5 ? 'e' : 'd');
@@ -26,7 +26,7 @@ export function criaFeridas(C) {
     const q = (l, a, b) => (l === 'd' ? a : b), maq = C.maquina(o);
     if (o === eu) aviso(maq ? { pernas: 'O joelho ' + q(f.lado, 'direito', 'esquerdo') + ' travou: você arrasta a perna.', braco: 'O ombro ' + q(f.ladoB, 'direito', 'esquerdo') + ' soltou: o braço pende.', tronco: 'O peito entortou: o fôlego custa a voltar.', cabeca: 'A cabeça saiu do eixo e escurece a vista.' }[parte]
       : { pernas: 'A perna ' + q(f.lado, 'direita', 'esquerda') + ' dói: você manca.', braco: 'O braço ' + q(f.ladoB, 'direito', 'esquerdo') + ' dói: o golpe sai fraco.', tronco: 'Costelas doendo: o fôlego custa a voltar.', cabeca: 'A pancada na cabeça escurece a vista.' }[parte], 3);
-    else if ((o === joca || o.contratado) && C.naTela(o)) balao(o, DIZ[parte][R() * 2 | 0], 2.2, 0.3);
+    else if ((o.nosso || o.contratado) && C.naTela(o)) balao(o, DIZ[parte][R() * 2 | 0], 2.2, 0.3);
   }
   // o lugar que mais dói agora (ou null)
   function tipo(o) {
@@ -37,7 +37,7 @@ export function criaFeridas(C) {
     return m === 'pernas' ? 'manca' + (f.lado || 'e') : m === 'braco' ? 'braco' + (f.ladoB || 'e') : m === 'tronco' ? 'costela' : 'tonto';
   }
   // as folhas deste ferimento já estão aqui? (quem não tem desenho de ferido manca do jeito de antes)
-  const temFolha = (o, t) => (C.camadas(o) ? HEROI.ferido(GRUPO[t], o === joca ? 'joca' : 'eu') : o.arte ? ARTE.ferido(o.arte, GRUPO[t], agora()) : null) === true;
+  const temFolha = (o, t) => (C.camadas(o) ? HEROI.ferido(GRUPO[t], o.nosso || 'eu') : o.arte ? ARTE.ferido(o.arte, GRUPO[t], agora()) : null) === true;
   // de quanto em quanto o corpo anda por quadro, na direção em que ele vai: o pé fica colado no chão
   const PASSO = new Map();
   function passada(o, t = o.ferTipo) {
@@ -75,7 +75,7 @@ export function criaFeridas(C) {
   function passa(o, dt) {
     const f = o.ferida; if (!f) return;
     if (o !== eu && (funda(o, 'cabeca') || o.fera && funda(o, 'tronco'))) o.cd = (o.cd || 0) + dt * 0.3;   // zonzo: demora mais entre um golpe e outro
-    const meu = o === eu || o === joca || o.contratado, r = dt * (meu ? 0.0009 : o.vida >= 0.97 ? 0.08 : 0.003);
+    const meu = o === eu || o.nosso || o.contratado, r = dt * (meu ? 0.0009 : o.vida >= 0.97 ? 0.08 : 0.003);
     for (const p of PARTES) if (f[p]) f[p] = Math.max(0, f[p] - (o.tala && p === naTala(o) ? dt * 0.004 : r));
     if (o.tala && !(f[naTala(o)] > 0.05)) o.tala = false;
     const t = tipo(o); if (!t || !C.maquina(o) || !C.naTela(o)) return;
@@ -85,7 +85,7 @@ export function criaFeridas(C) {
     }
   }
   // chama as folhas antes de precisar delas: quem está perto e já apanhou um pouco
-  function chama(l) { for (const o of l) { const f = o.ferida; if (!f) continue; let m = null, v = 0.2; for (const p of PARTES) if (f[p] > v) { v = f[p]; m = p; } if (!m) continue; const g = o.fera ? { pernas: 'pata', braco: 'pata', tronco: 'corpo', cabeca: 'tonto' }[m] : { pernas: 'manca', braco: 'braco', tronco: 'costela', cabeca: 'tonto' }[m]; if (C.camadas(o)) HEROI.ferido(g, o === joca ? 'joca' : 'eu'); else if (o.arte) ARTE.ferido(o.arte, g, agora()); } }
+  function chama(l) { for (const o of l) { const f = o.ferida; if (!f) continue; let m = null, v = 0.2; for (const p of PARTES) if (f[p] > v) { v = f[p]; m = p; } if (!m) continue; const g = o.fera ? { pernas: 'pata', braco: 'pata', tronco: 'corpo', cabeca: 'tonto' }[m] : { pernas: 'manca', braco: 'braco', tronco: 'costela', cabeca: 'tonto' }[m]; if (C.camadas(o)) HEROI.ferido(g, o.nosso || 'eu'); else if (o.arte) ARTE.ferido(o.arte, g, agora()); } }
   // cura: quanto sai de cada parte (ou só da pior); mul: dormir multiplica o que sobra
   const alivia = (o, k, p) => { const f = F(o); for (const x of p ? [p] : PARTES) f[x] = Math.max(0, (f[x] || 0) - k); };
   const zera = o => { o.ferida = novaFerida(); o.tala = false; };

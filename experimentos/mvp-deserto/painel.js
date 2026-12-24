@@ -15,26 +15,29 @@ export function abrePainel(ctx, aba = 'personagem', loja = null, quem = 'eu') {
   Object.assign(PN, { quem: 'eu', base: ctx, aberto: true, aba, ctx, loja, mao: null, espera: 0.12, cur: { area: 'bolsa', x: 0, y: 0 } });
   if (loja) PN.aba = 'inventario';
   $('painel').classList.add('on');
-  if (quem === 'joca') vai('joca');
+  if (quem !== 'eu') vai(quem);
   desenha();
 }
-// de quem é o menu agora: o seu ou o do Sarko. As abas são as mesmas; na mochila dele, a sua fica ao lado
+// de quem é o menu agora: o seu, o do Sarko ('joca') ou o do Joca ('joca2'). As abas são as mesmas; na mochila deles, a sua fica ao lado
+const deles = () => (PN.base && PN.base.deles ? PN.base.deles() : []), dele = q => deles().find(d => d.quem === q);
 const DELE = ['personagem', 'inventario', 'treino'];
 function vai(quem) {
   if (PN.mao) devolveMao();
-  if (PN.quem === 'joca' && PN.ctx.fechou) PN.ctx.fechou();
-  const J = quem === 'joca' ? PN.base.joca().ctx : null;
+  if (PN.quem !== 'eu' && PN.ctx.fechou) PN.ctx.fechou();
+  const J = quem !== 'eu' ? dele(quem).ctx : null;
   Object.assign(PN, { quem, ctx: J || PN.base, loja: J ? J.outra : null, vidaVista: undefined, cur: { area: 'bolsa', x: 0, y: 0 } }); if (J) J.abriu();
 }
-export function trocaQuem(quem = PN.quem === 'joca' ? 'eu' : 'joca') {
-  const J = PN.base.joca && PN.base.joca(); if (!J || quem === PN.quem || !DELE.includes(PN.aba)) return;
-  if (quem === 'joca' && PN.loja) return aviso('Termine por aqui primeiro.');
-  if (quem === 'joca' && J.porque) { PN.ctx.som('nao'); return aviso(J.porque); }
+// o próximo da roda: você, depois cada um que estiver por perto (se só há um e ele está longe, diz por quê)
+function proximo() { const l = deles(), i = l.findIndex(d => d.quem === PN.quem), r = l.slice(i + 1); return (r.find(d => !d.porque) || (i < 0 ? l[0] : null) || { quem: 'eu' }).quem; }
+export function trocaQuem(quem = proximo()) {
+  const J = dele(quem); if (quem !== 'eu' && !J || quem === PN.quem || !DELE.includes(PN.aba)) return;
+  if (quem !== 'eu' && PN.loja && !PN.loja.minha) return aviso('Termine por aqui primeiro.');
+  if (quem !== 'eu' && J.porque) { PN.ctx.som('nao'); return aviso(J.porque); }
   vai(quem); PN.ctx.som('menu'); desenha();
 }
 export function fechaPainel() {
   if (PN.mao) devolveMao();
-  if (PN.quem === 'joca') vai('eu');
+  if (PN.quem !== 'eu') vai('eu');
   const loja = PN.loja;
   PN.aberto = false; PN.loja = null;
   if (loja && loja.aoFechar) loja.aoFechar();
@@ -50,7 +53,7 @@ export function painelPasso(dt) {
     const caiu = PN.vidaVista !== undefined; PN.vidaVista = PN.ctx.eu.vida; if (caiu && (PN.aba === 'personagem' || PN.aba === 'inventario')) desenha();
   }
   if (AP.fecha()) { if (PN.mao && !E.apertou.has('Escape') && !E.pad.aperta.has(1) && false) devolveMao(); else fechaPainel(); return; }
-  if (PN.quem === 'joca') { const J = PN.base.joca(); if (!J || J.porque) { vai('eu'); desenha(); if (J) aviso(J.porque); } }   // caiu, ou ficou para trás
+  if (PN.quem !== 'eu') { const J = dele(PN.quem); if (!J || J.porque) { vai('eu'); desenha(); if (J) aviso(J.porque); } }   // caiu, ou ficou para trás
   if (PN.aba === 'personagem' && PN.incompleto > 0 && (PN.incompleto -= dt) <= 0 && $('retrato')) PN.incompleto = PN.ctx.desenhaRetrato($('retrato'), PN.dir) === false ? 0.15 : 0;   // o desenho estava chegando
   if (AP.quem()) { trocaQuem(); return; }
   if (AP.abaAnt() || AP.abaProx()) {
@@ -274,8 +277,8 @@ function largaNoChao() {
 // ---------- desenho do painel (HTML) ----------
 export function desenha() {
   if (!PN.aberto) return;
-  const J = PN.base.joca && PN.base.joca();
-  $('painelAbas').innerHTML = (J ? `<span class="quem${DELE.includes(PN.aba) ? '' : ' fora'}"><button data-quem="eu" class="${PN.quem === 'eu' ? 'sel' : ''}">Você</button><button data-quem="joca" class="${PN.quem === 'joca' ? 'sel' : ''}${J.porque ? ' longe' : ''}">Sarko</button><small>${E.usaPad ? 'L3' : 'C'}</small></span>` : '') + ABAS.map(([k, n]) => `<button data-aba="${k}" class="${k === PN.aba ? 'sel' : ''}">${n}</button>`).join('') +
+  const J = deles();
+  $('painelAbas').innerHTML = (J.length ? `<span class="quem${DELE.includes(PN.aba) ? '' : ' fora'}"><button data-quem="eu" class="${PN.quem === 'eu' ? 'sel' : ''}">Você</button>${J.map(d => `<button data-quem="${d.quem}" class="${PN.quem === d.quem ? 'sel' : ''}${d.porque ? ' longe' : ''}">${d.nome}</button>`).join('')}<small>${E.usaPad ? 'L3' : 'C'}</small></span>` : '') + ABAS.map(([k, n]) => `<button data-aba="${k}" class="${k === PN.aba ? 'sel' : ''}">${n}</button>`).join('') +
     `<span class="dicaAbas">${E.usaPad ? 'LB / RB' : 'Q / E'}</span>`;
   $('painelAbas').querySelectorAll('button').forEach(b => (b.onclick = () => (b.dataset.quem ? trocaQuem(b.dataset.quem) : trocaAba(b.dataset.aba))));
   const corpo = PN.ctx.corpo, c = $('painelCorpo');
@@ -411,7 +414,7 @@ function comparaCom(corpo, foco, d) {
   if (Object.values(corpo.eq).includes(foco)) return '';
   if (d.tipo === 'arma' && !d.ferramenta) {
     const a = arma(corpo), dif = pontos(d.dano) - pontos(a.dano);
-    return `Comparado com ${corpo.eq.arma1 ? (PN.quem === 'joca' ? 'a dele, ' : 'sua ') + a.nome : 'as mãos'} (${pontos(a.dano)}): ${sinal(dif, n => n)}`;
+    return `Comparado com ${corpo.eq.arma1 ? (PN.quem !== 'eu' ? 'a dele, ' : 'sua ') + a.nome : 'as mãos'} (${pontos(a.dano)}): ${sinal(dif, n => n)}`;
   }
   if (d.slot && ['cabeca', 'tronco', 'pernas', 'pes'].includes(d.slot)) {
     const atual = corpo.eq[d.slot], dif = Math.round(((d.def || 0) - defesa(corpo, d.slot)) * 100);
@@ -458,7 +461,7 @@ function abaInventario() {
   const loja = PN.loja ? `<div class="col"><h4>${PN.loja.nome}${PN.loja.bau ? '' : ` <small><img src="${ICONE.cunha.url}"> ${PN.loja.cunhas} em caixa</small>`}${PN.loja.peso ? ` <small${PN.loja.cheia() ? ' style="color:#e07a4a"' : ''}>${PN.loja.peso()}${PN.loja.cheia() ? ', pesado demais' : ''}</small>` : ''}</h4>${htmlGrade('loja', PN.loja.grade)}<p class="num">${PN.loja.minha ? 'Arraste para passar de uma mochila para a outra.' : PN.loja.bau ? 'Arraste, ou aperte ' + (E.usaPad ? 'X' : 'U ou o botão direito') + ', para guardar e tirar.' : 'Arraste para a sua mochila para comprar.'}</p></div>` : '';
   return `<div class="inv">
     <div class="col eq"><h4>Corpo</h4>${eq}</div>
-    <div class="col"><h4>${PN.quem === 'joca' ? 'Mochila do Sarko' : 'Mochila'} <button class="organiza" id="btOrganiza">Organizar (${E.usaPad ? 'LT' : 'O'})</button> <small${PN.ctx.pesado && PN.ctx.pesado() ? ' style="color:#e07a4a"' : ''}>${PN.ctx.pesoTxt ? PN.ctx.pesoTxt() + (PN.ctx.pesado() ? ', pesado demais' : '') : `${kg.toFixed(1)} / ${max} kg${nasCostas()}`} · <img src="${ICONE.cunha.url}"> ${corpo.cunhas}</small></h4>${htmlGrade('bolsa', corpo.grade)}
+    <div class="col"><h4>${PN.quem !== 'eu' ? 'Mochila do ' + PN.ctx.eu.nome : 'Mochila'} <button class="organiza" id="btOrganiza">Organizar (${E.usaPad ? 'LT' : 'O'})</button> <small${PN.ctx.pesado && PN.ctx.pesado() ? ' style="color:#e07a4a"' : ''}>${PN.ctx.pesoTxt ? PN.ctx.pesoTxt() + (PN.ctx.pesado() ? ', pesado demais' : '') : `${kg.toFixed(1)} / ${max} kg${nasCostas()}`} · <img src="${ICONE.cunha.url}"> ${corpo.cunhas}</small></h4>${htmlGrade('bolsa', corpo.grade)}
       <div class="det">${det}</div><div id="painelAviso"></div></div>
     ${loja}</div>`;
 }

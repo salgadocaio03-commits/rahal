@@ -1,4 +1,4 @@
-// Rahal, mini teste: quem anda com você (o Sarko e o contratado) segue as mesmas regras de peso e de fôlego que você. Carregado
+// Rahal, mini teste: quem anda com você (o Sarko, o Joca e o contratado) segue as mesmas regras de peso e de fôlego que você. Carregado
 // demais, anda devagar e fica para trás; correr cansa; brigar e rolar com peso custa mais. Ninguém aparece do nada ao seu
 // lado: quem ficou longe vem andando, passa pela mesma porta e chega quando chegar. Na ordem "Andar juntos", o grupo vai no
 // passo de quem está mais lento.
@@ -9,21 +9,22 @@ const PERTO = 700;   // quem está a esta distância atravessa a porta junto com
 export const passoDoPeso = (kg, max) => (kg <= max ? 1 : 0.6 - 0.3 * Math.min(1, kg / max - 1));
 
 export function criaCompanhia(C) {
-  const { G, eu, joca, dist } = C;
+  const { G, eu, nossos, dist } = C;
   const segue = j => !j.preso && !j.caido && !j.oculto && j.modo === 'segue';
-  const equipe = () => [joca, C.merc()].filter(j => j && !j.preso);
+  const equipe = () => [...nossos, C.merc()].filter(j => j && !j.preso);
 
   // ---------- o peso ----------
-  // perto de você, ele segura até 12 quilos do que passa do seu limite: entram na conta dele
-  const ajuda = () => segue(joca) && !!joca.sub === !!eu.sub && dist(joca, eu) < 600 ? Math.round(Math.max(0, Math.min(12, max(joca) - pesoTotal(joca.corpo)))) : 0;
-  const segura = j => j !== joca || !eu.corpo.ajuda ? 0 : Math.max(0, Math.min(eu.corpo.ajuda, pesoTotal(eu.corpo) - (cargaMax(eu.corpo) - eu.corpo.ajuda)));
+  // perto de você, cada um dos dois segura até 12 quilos do que passa do seu limite: entram na conta dele
+  const braco = j => j.nosso && segue(j) && !!j.sub === !!eu.sub && dist(j, eu) < 600 ? Math.round(Math.max(0, Math.min(12, max(j) - pesoTotal(j.corpo)))) : 0;
+  const ajuda = () => nossos.reduce((s, j) => s + braco(j), 0);
+  const segura = j => { const b = eu.corpo.ajuda ? braco(j) : 0; return b && b / Math.max(b, eu.corpo.ajuda) * Math.max(0, Math.min(eu.corpo.ajuda, pesoTotal(eu.corpo) - (cargaMax(eu.corpo) - eu.corpo.ajuda))); };   // com dois, o peso se divide
   const peso = j => pesoTotal(j.corpo) + segura(j);
   const max = j => cargaMax(j.corpo);
   const pesado = j => peso(j) > max(j) * 0.8;
   // o quanto do passo normal ele consegue agora
   const passo = j => passoDoPeso(peso(j), max(j)) * (1 - lentidao(j.corpo)) * (j.vida < 0.3 ? 0.82 : 1) * C.perna(j);
-  // (4: a roupa e o cantil dele também pesam; carregador de profissão, ele já vinha acostumado)
-  const treinado = () => { joca.corpo.bonusKg = 4 + Math.round((C.nivel(joca, 'carga') - 1) * 0.7); };
+  // (4: a roupa e o cantil também pesam; os dois já carregavam carga antes)
+  const treinado = () => { for (const j of nossos) j.corpo.bonusKg = 4 + Math.round((C.nivel(j, 'carga') - 1) * 0.7); };
 
   // ---------- o fôlego de quem corre ----------
   function corre(j, dt, quer) {   // pode correr agora? (sem fôlego, anda até recuperar metade)
@@ -73,7 +74,7 @@ export function criaCompanhia(C) {
   let fala = 0;
   function reclama(j, dt) {
     if ((fala -= dt) > 0 || !segue(j) || C.briga() || !C.naTela(j)) return;
-    if (peso(j) > max(j)) { fala = 40; C.balao(j, C.um(j === joca ? ['Isso pesa mais que sal.', 'Na fila pelo menos paravam.', 'Vai indo. Eu alcanço.'] : ['Pera... isso pesa.', 'Tá muita coisa aqui nas costas.', 'Vai indo. Eu alcanço.']), 2.2, 0); }
+    if (peso(j) > max(j)) { fala = 40; C.balao(j, C.um(j.nosso === 'joca' ? ['Isso pesa mais que sal.', 'Na fila pelo menos paravam.', 'Vai indo. Eu alcanço.'] : ['Pera... isso pesa.', 'Tá muita coisa aqui nas costas.', 'Vai indo. Eu alcanço.']), 2.2, 0); }
     else if (j.ofega && dist(j, eu) > 420) { fala = 40; C.balao(j, C.um(['Espera... deixa eu respirar.', 'Calma, não some.']), 2.2, 0); }
   }
   const conta = j => `${peso(j).toFixed(1).replace('.', ',')} / ${max(j)} kg`;

@@ -72,6 +72,29 @@ export function criaEmboscada(C) {
     for (const b of so || dePe()) Object.assign(b, { irritado: true, ia: 'luta', viu: 1.4, dorme: false }); som.alerta();
   }
   function irritaCovil() { for (const b of covil) if (!b.caido && !b.oculto) Object.assign(b, { irritado: true, ia: 'luta', viu: 1.4, dorme: false }); }
+  // ---------- a jaula do Covil (o Joca) ----------
+  // conhecido do bando entra e fala com o Cascalho: paga o resgate, ou mexe no cadeado e compra a briga. Devolve true se a conversa tomou conta.
+  // Quem entrou escondido não passa por aqui: abre com a gazua, com ferro (faz barulho), ou derruba todo mundo antes.
+  const RESGATE = 180;
+  const acordados = () => covil.filter(b => !b.caido && !b.oculto && !b.dorme && !(b.apagado > G.t) && !(b.amarrado > G.t));
+  function jaula(c) {
+    if (Math.hypot(c.x - COVIL.x, c.y - COVIL.y) > 900) return false;
+    const v = acordados().filter(b => b.ia !== 'luta' && deles(b) && dist(b, eu) < 700); if (!v.length || acordados().some(b => b.ia === 'luta')) return false;
+    const manda = v.includes(cascalho) ? cascalho : v[0], nome = manda === cascalho ? 'Cascalho' : 'Bandido', briga = () => { irritaCovil(); C.mudaFama('bandidos', -0.2); };
+    manda.ang = Math.atan2(eu.x - manda.x, eu.y - manda.y);
+    abreFala(nome, ['Gostou da mercadoria? É carregador da Guilda. Fala muito e come pouco.', 'A Guilda não quis pagar. ' + extenso(RESGATE)[0].toUpperCase() + extenso(RESGATE).slice(1) + ' cunhas e ele é problema seu.'], () => escolhas(nome, [
+      { txt: 'Pagar ' + extenso(RESGATE) + ' cunhas', off: eu.corpo.cunhas < RESGATE, porque: 'Faltam cunhas.', f: () => { eu.corpo.cunhas -= RESGATE; som.moeda(); C.soltaDaJaula(c, true); } },
+      { txt: 'Mexer no cadeado assim mesmo', info: 'eles estão olhando', f: () => { briga(); balao(manda, 'Tira a mão daí!', 2.5, 0); C.arromba(c); } },
+      { txt: 'Deixar', f: () => {} }]));
+    return true;
+  }
+  // o preso chama quem passa perto, baixinho
+  let chama = 3;
+  function presoChama(dt) {
+    if (!C.preso() || eu.sub || Math.hypot(eu.x - COVIL.x - 210, eu.y - COVIL.y - 90) > 520 || (chama -= dt) > 0) return; chama = 16 + R() * 8;
+    const l = covil.every(b => b.caido || b.oculto) ? ['Eles foram embora. A chave também.', 'Oi! Aqui! Ainda tem gente aqui!'] : ['Psiu. Aqui.', 'Se é para me comprar, sai caro. Se é para me soltar, sai barulhento.', 'Tem um gole de água aí?'];
+    balao(C.presoP(), l[R() * l.length | 0], 2.8, 0);
+  }
   function bateu(b) { if (b.grupo === 'pedagio') irrita(); else irritaCovil(); C.mudaFama('bandidos', -0.12); }
 
   // quanto eles pedem: um tanto pela passagem e um dízimo do que se vê (o saco de cunhas, a mochila cheia, bicho de carga)
@@ -158,12 +181,13 @@ export function criaEmboscada(C) {
       if (Math.hypot(gd.x - eu.x, gd.y - eu.y) > 2200 && Math.hypot(gd.posto.x - gd.x, gd.posto.y - gd.y) > 200) { gd.x = gd.posto.x; gd.y = gd.posto.y; }
     });
   }
-  function passo(dt) { passoBando(dt); passoPatrulha(); }
+  function passo(dt) { passoBando(dt); passoPatrulha(); presoChama(dt); }
   function boato() {   // o que se fala da estrada, sem mandar ninguém para lá
+    if (C.preso() && R() < 0.35) return ['O bando do sul levou um carregador da Guilda, com caravana e tudo. Pediram resgate.', 'A Guilda respondeu que carregador tem muito.'];
     if (E().covil > G.dia) return ['Faz dias que ninguém cobra nada na estrada do sul.', 'Alguém entrou no covil do Cascalho e saiu andando. Dizem.'];
     if (E().t.some(t => t.dono === 'ferrugem') && R() < 0.6) return ['A Ferrugem fincou bandeira num pedaço da estrada do sul.', 'Não cobram nada. Só olham a sua mochila com muita calma.'];
     const i = E().t.findIndex(t => t.dono === 'bando' && t.f > 0.8 && t.livre <= G.dia);
     return i >= 0 ? ['A estrada do sul tem dono. Quem paga leva um cordão vermelho no pulso.', 'E quem não paga volta sem mochila. Mas de noite eles enxergam pouco.'] : null;
   }
-  return { comeca, passo, dia, caiu, deles, tira, bateu, boato, patrulha, bando, covil, est: () => est, onde: () => onde };
+  return { comeca, passo, dia, caiu, deles, tira, bateu, boato, jaula, patrulha, bando, covil, est: () => est, onde: () => onde };
 }

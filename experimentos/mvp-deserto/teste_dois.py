@@ -1,0 +1,104 @@
+"""O Joca no Covil do pedágio e os dois companheiros ao mesmo tempo (o Sarko é `joca`, o Joca é `joca2`).
+    python3 teste_dois.py [http://localhost:8000] [preso soltar juntos menu save desenho]"""
+import json
+import os
+import sys
+from playwright.sync_api import sync_playwright
+
+A = sys.argv[1:]
+BASE = next((a for a in A if a.startswith('http')), 'http://localhost:8000')
+PARTES = [a for a in A if not a.startswith('http')] or ['preso', 'soltar', 'juntos', 'menu', 'save', 'desenho']
+falhas = 0
+
+
+def ok(c, m):
+    global falhas
+    print(('OK     ' if c else 'FALHA  ') + m, flush=True)
+    falhas += (not c)
+
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path='/opt/pw-browsers/chromium')
+    pg = b.new_page(viewport={'width': 1280, 'height': 720})
+    erros = []
+    pg.on('console', lambda m: m.type == 'error' and erros.append(m.text))
+    pg.on('pageerror', lambda x: erros.append(str(x)))
+    pg.goto(BASE + '/experimentos/mvp-deserto/')
+    pg.wait_for_function('window.__mvp', timeout=20000)
+    e = pg.evaluate
+    e("""()=>{const m=__mvp; m.pausaTeste=true; window.d0=JSON.stringify(m.dadosSave());
+      Object.assign(window,{m,G:m.G,eu:m.eu,j:m.joca,z:m.joca2,cv:m.LUGAR.covil,jz:m.joca2.jaula,A:m.LUGAR.acampamento,brasa:m.bandidos[3],vigia:m.bandidos.find(b=>b.vigia)});
+      window.novo=(h=11,d=JSON.parse(d0))=>{m.aplicaSave(d);G.modo='jogo';G.min=h*60;G.dia=3;G.torm=0;G.menu=null;G.evento=null;m.fechaFala();for(const i of ['inicio','abertura']){const x=document.getElementById(i);if(x)x.classList.remove('on')}
+        for(const f of m.FERAS) if(f!==m.CAO) f.oculto=true; eu.corpo.eq.arma1=m.novoItem('lanca');};
+      window.roda=(s,cada)=>{for(let i=0;i<s*60;i++){eu.vida=1;eu.sangra=0;eu.need={fome:.1,sede:.1,sono:.1};if(cada&&cada(i/60)===false)break;m.passo(1/60);if(G.fala)m.fechaFala();}};
+      window.poe=(x,y)=>Object.assign(eu,{x,y,vx:0,vy:0,sub:false,estado:'livre',acao:null,caido:false,agachado:false,fol:1});
+      window.covil=()=>m.bandidos.filter(b=>b.grupo==='covil');window.dupla=(x=33000,y=30500)=>{poe(x,y);for(const b of m.bandidos)b.oculto=true;for(const [o,k] of [[j,-60],[z,60]]){Object.assign(o,{preso:false,modo:'segue',agachado:false,x:x+k,y,sub:false,need:{fome:.1,sede:.1,sono:.1}})}};
+      window.bando=()=>m.bandidos.filter(b=>b.n<4||b.acamp);}""")
+
+    FORA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tests', 'out', 'mvp'); os.makedirs(FORA, exist_ok=True)
+
+    if 'preso' in PARTES:
+        e("novo()"); r = e("[z.nome,z.preso,Math.round(Math.hypot(z.x-cv.x,z.y-cv.y)),Math.round(Math.hypot(z.x-3600,z.y-4600)),Math.round(Math.hypot(j.x-3600,j.y-4600)),jz.usa]")
+        ok(r[0] == 'Joca' and r[1] and r[2] < 400 and r[3] > 45000 and r[3] > r[4] * 5 and r[5] == 'jaula', 'o Joca está preso no Covil, bem mais longe do começo que o Sarko %s' % r)
+        e("novo(14);covil().forEach(b=>b.oculto=true);poe(jz.x+200,jz.y+80);G.baloes=[]"); r = e("(()=>{const v=new Set();roda(40,()=>{for(const o of G.baloes||[])if(o.p===z)v.add(o.txt)});return [...v]})()"); ok(len(r) >= 1, 'quem passa perto ouve ele chamar %s' % r)
+        ok(e("(()=>{const l=new Set();for(let i=0;i<60;i++){const x=m.EMB.boato();if(x)l.add(x[0])}return [...l].some(t=>t.includes('carregador'))})()"), 'e há boato de um carregador levado na estrada do sul')
+        r = e("(()=>{poe(jz.x,jz.y+60);const q=m.interativos().filter(c=>c.usa==='jaula'&&Math.hypot(c.x-eu.x,c.y-eu.y)<200);return [q.length,q[0]===jz]})()"); ok(r == [1, True], 'a jaula dele pode ser mexida %s' % r)
+        ok(e("(()=>{roda(1);return !m.soltos0&&z.preso&&j.preso&&!m.dadosSave().joca2.eq.x})()"), 'e nada disso solta ninguém sozinho')
+
+    if 'soltar' in PARTES:
+        e("novo(14);covil().forEach(b=>{b.oculto=true;b.caido=true});poe(jz.x,jz.y+60);m.guarda(eu.corpo.grade,'picareta',1);m.usa(jz);roda(4)"); r = e("[z.preso,j.preso,jz.usa,z.modo,G.rep.guilda>0]"); ok(r == [False, True, None, 'segue', True], 'com o Covil vazio, a picareta abre a jaula certa (o Sarko continua preso) %s' % r)
+        e("novo(14);poe(jz.x-150,jz.y+140);roda(1.5)"); r = e("[covil().some(b=>b.ia==='luta'),z.preso]"); ok(r == [True, True], 'de dia, o Covil ataca quem não conhece')
+        r = e("""()=>{novo(14);G.rep.bandidos=.4;poe(jz.x,jz.y+60);roda(1);eu.corpo.cunhas=0;m.guarda(eu.corpo.grade,'cunha',300);const c0=eu.corpo.cunhas;m.usa(jz);return [covil().some(b=>b.ia==='luta'),!!G.fala,G.fala&&G.fala.quem,c0]}"""); ok(not r[0] and r[1] and r[2] == 'Cascalho', 'conhecido do bando entra, e a jaula é assunto do Cascalho %s' % r)
+        pg.screenshot(path=os.path.join(FORA, 'dois_resgate.png'))
+        r = e("""()=>{for(let i=0;i<40&&!(G.menu&&G.menu.opcoes);i++){m.proximaFala?m.proximaFala():0;m.passo(1/60)}return !!G.menu}""")
+        if not r:
+            for _ in range(8):
+                e("m.pausaTeste=false"); pg.keyboard.press('KeyE'); pg.wait_for_timeout(250)
+                if e("!!G.menu"): break
+            e("m.pausaTeste=true")
+        r = e("(()=>{const l=G.menu.opcoes.map(o=>o.txt),c0=eu.corpo.cunhas,o=G.menu.opcoes[0];const n=G.menu;m.fechaMenu&&m.fechaMenu();o.f();roda(1);return [l,c0-eu.corpo.cunhas,z.preso,covil().some(b=>b.ia==='luta')]})()"); ok(r[1] == 180 and not r[2] and not r[3], 'pagando o resgate ele sai e ninguém briga %s' % r)
+        r = e("""()=>{novo(2.5);poe(cv.x-3000,cv.y);roda(40);const d=covil().filter(b=>b.dorme).length;poe(jz.x,jz.y+60);eu.agachado=true;m.guarda(eu.corpo.grade,'gazuas',9);const R0=Math.random;for(let k=0;k<12&&z.preso;k++){m.usa(jz);roda(3)}return [d,z.preso,covil().filter(b=>b.ia==='luta').length]}"""); ok(not r[1], 'de noite, agachado, com a gazua %s' % r)
+
+    if 'juntos' in PARTES:
+        e("novo();dupla()"); r = e("""()=>{roda(1);const x=eu.x;let perto=1e9;roda(12,()=>{eu.x+=98/60;eu.anda=true;eu.estado='livre'});return [Math.round(Math.hypot(j.x-eu.x,j.y-eu.y)),Math.round(Math.hypot(z.x-eu.x,z.y-eu.y)),Math.round(Math.hypot(z.x-j.x,z.y-j.y)),m.COM.equipe().length]}"""); ok(r[0] < 320 and r[1] < 320 and r[2] > 30 and r[3] == 2, 'os dois seguem você, cada um no seu canto %s' % r)
+        r = e("""()=>{roda(.2);const a=eu.corpo.ajuda;j.modo='espera';roda(.2);const b=eu.corpo.ajuda;j.modo='segue';roda(.2);m.guarda(eu.corpo.grade,'ferro',40);m.guarda(eu.corpo.grade,'ferro',40);roda(.2);const s=[j,z].map(o=>Math.round(m.COM.segura?m.COM.segura(o):-1));return [a,b,m.COM.peso(j)>0,s]}"""); ok(r[0] > r[1] > 0, 'cada um ajuda com um tanto do peso %s' % r)
+        r = e("""()=>{novo();dupla();z.need.sede=.99999;roda(1);return [z.caido,j.caido]}"""); ok(r == [True, False], 'a sede de um não é a do outro %s' % r)
+        r = e("""()=>{novo();dupla();m.HAB.treinaDele(z,'forca',2);m.FER.machuca(j,'pernas',.7);return [m.HAB.nivelDele(z,'forca')>1,m.HAB.nivelDele(j,'forca'),(z.ferida.pernas||0)<.1,m.HAB.outros().map(o=>o.nome)]}"""); ok(r[0] and r[1] == 1 and r[2] and r[3][:2] == ['Sarko', 'Joca'], 'treino e ferida são de cada um %s' % r)
+        r = e("""()=>{novo();dupla();const f=o=>{G.min=23*60;o.corpo.eq.tronco=m.novoItem('camisaCarga');return o.J.ritmo()};return [f(j),f(z)]}"""); ok(r[1] == 1 and r[0] < 1, 'a noite fria só pesa no Escamado %s' % r)
+        r = e("""()=>{novo();dupla();const b=m.bandidos[0];Object.assign(b,{oculto:false,caido:false,ia:'luta',viu:1.4,x:eu.x+160,y:eu.y,vida:1,vidaMax:6,dorme:false,acordado:true});for(const o of [j,z])o.corpo.eq.arma1=m.novoItem('espada');const g=new Set();roda(14,()=>{b.ia='luta';b.viu=1.4;for(const o of [j,z])if(o.estado==='golpe')g.add(o.nome);return !b.caido});return [[...g],b.caido||b.vida<1]}"""); ok(len(r[0]) == 2 and r[1], 'os dois brigam do seu lado %s' % r)
+        r = e("""()=>{novo();dupla();G.baloes=[];G.balao=null;const v=new Set();for(let k=0;k<40;k++){G.t+=20;G.balao=null;m.joca_diz('luta');if(G.balao)v.add(G.balao.p.nome)}return [...v]}"""); ok(len(r) == 2, 'os dois comentam %s' % r)
+
+    if 'menu' in PARTES:
+        e("novo();dupla();roda(.5);m.pausaTeste=false"); t = lambda k: (pg.keyboard.press(k), pg.wait_for_timeout(300)); quem = lambda: e("m.PN.quem")
+        t('Tab'); e("document.querySelector('#painelAbas [data-aba=inventario]').click()"); v = [quem()]
+        for _ in range(3): t('KeyC'); v.append(quem())
+        ok(v == ['eu', 'joca', 'joca2', 'eu'], 'o botão roda entre você, o Sarko e o Joca %s' % v)
+        r = e("[...document.querySelectorAll('#painelAbas [data-quem]')].map(b=>b.textContent)"); ok(r == ['Você', 'Sarko', 'Joca'], 'e os três nomes aparecem %s' % r)
+        pg.click('#painelAbas [data-quem=joca2]'); pg.wait_for_timeout(300); ok(quem() == 'joca2' and 'Mochila do Joca' in e("document.getElementById('painel').textContent"), 'clicar no Joca abre a mochila dele'); pg.screenshot(path=os.path.join(FORA, 'dois_menu.png'))
+        e("m.PN.aba='personagem'"); t('KeyC'); t('KeyC'); t('KeyC'); pg.wait_for_timeout(1500); pg.screenshot(path=os.path.join(FORA, 'dois_boneco.png'))
+        t('Escape'); e("z.x+=4000"); t('Tab'); t('KeyC'); a = quem(); t('KeyC'); ok(a == 'joca' and quem() == 'eu', 'quem ficou longe é pulado (%s, %s)' % (a, quem())); t('Escape'); e("z.x=eu.x+60;z.y=eu.y")
+        t('KeyO'); r = e("G.menu&&G.menu.opcoes.map(o=>o.txt)"); ok(r and r[:3] == ['Sarko', 'Joca', 'Todos'], 'as ordens valem para cada um %s' % r); t('Escape'); e("m.pausaTeste=true")
+
+    if 'save' in PARTES:
+        r = e("""()=>{novo();dupla();m.guarda(z.corpo.grade,'ferro',3);m.guarda(j.corpo.grade,'sal',2);z.corpo.eq.arma1=m.novoItem('espada');z.modo='espera';z.need.fome=.4;G.hab.gente.joca2={forca:6};const d=JSON.parse(JSON.stringify(m.dadosSave()));novo();const antes=z.preso;novo(11,d);
+          return [d.v||m.SAVE.SAVE_V,antes,z.preso,z.modo,m.conta(z.corpo.grade,'ferro'),m.conta(j.corpo.grade,'sal'),m.conta(z.corpo.grade,'sal'),z.corpo.eq.arma1&&z.corpo.eq.arma1.id,+z.need.fome.toFixed(2),m.HAB.nivelDele(z,'forca'),jz.usa]}""")
+        ok(r == [25, True, False, 'espera', 3, 2, 0, 'espada', 0.4, 6, None], 'guarda e volta igual, cada um com as suas coisas %s' % r)
+        r = e("""()=>{novo();dupla();const d=JSON.parse(JSON.stringify(m.dadosSave()));d.v=24;delete d.joca2;const c=m.SAVE.converte(d);novo(11,c);return [c.v,j.preso,z.preso,jz.usa]}"""); ok(r == [25, False, True, 'jaula'], 'save de antes: o Sarko segue com você e o Joca está preso no Covil %s' % r)
+
+    if 'desenho' in PARTES:
+        e("novo(12);dupla()"); certo = True
+        try: pg.wait_for_function("(()=>{m.passo(1/60);m.desenha();const s=m.HEROI.estado();return s.chegouJoca&&s.chegouJoca2&&s.chegou})()", timeout=30000)
+        except Exception: certo = False
+        ok(certo, 'os dois chegam desenhados, cada um com o corpo dele'); r = e("(()=>{for(const [o,k,d] of [[j,-90,0],[z,90,0]])Object.assign(o,{x:eu.x+k,y:eu.y+10,dir:d,ang:0,modo:'espera'});m.desenha();return m.HEROI.estado().camadas})()"); ok('joca_base' in r and 'sarko_base' in r and 'andarilho_calca' in r and 'escamado_calca' in r, 'a roupa segue a raça de cada um')
+        pg.screenshot(path=os.path.join(FORA, 'dois_juntos.png'))
+        try: pg.wait_for_function("(()=>{for(const o of [j,z]){m.FER.zera(o);m.FER.machuca(o,'pernas',.7)}m.passo(1/60);m.desenha();const c=m.HEROI.estado().camadas;return c.includes('joca_base_manca')&&c.includes('sarko_base_manca')})()", timeout=30000); certo = True
+        except Exception: certo = False
+        ok(certo, 'machucados, os dois mancam com o corpo certo'); e("for(const o of [j,z])m.FER.zera(o)")
+        e("novo(12);poe(jz.x+150,jz.y+110);covil().forEach(b=>b.oculto=true)")
+        for _ in range(12): e("roda(.2);m.desenha()"); pg.wait_for_timeout(250)
+        pg.screenshot(path=os.path.join(FORA, 'dois_jaula.png'))
+
+    ok(not erros, 'nenhum erro no console %s' % erros[:4])
+    print('FALHAS:', falhas)
+    b.close()
+sys.exit(bool(falhas))

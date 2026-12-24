@@ -94,7 +94,7 @@ export function criaImersao(C) {
     return l[u.pop()];
   }
   const grupoDe = p => p.guarda ? 'ferrugem' : p.fendas ? 'fendas' : 'moradores';
-  const daPaz = p => !p.inimigo && !p.fera && !p.caido && !p.oculto && p !== eu && !p.preso && !p.dorme && !p.contratado && !p.amigo && p.nome !== 'Sarko' && !p.carregado && p.estado === 'livre' && !p.alvoLuta && !p.indo && !!p.sub === !!eu.sub;
+  const daPaz = p => !p.inimigo && !p.fera && !p.caido && !p.oculto && p !== eu && !p.preso && !p.dorme && !p.contratado && !p.amigo && !p.nosso && !p.carregado && p.estado === 'livre' && !p.alvoLuta && !p.indo && !!p.sub === !!eu.sub;
   const emBriga = () => C.brigando().length > 0;
   function motivo(p) {
     const eq = eu.corpo.eq, rep = G.rep[grupoDe(p)] || 0, tr = eq.tronco && eq.tronco.id;
@@ -159,7 +159,7 @@ export function criaImersao(C) {
     if (G.vesp > 0.25 && G.t > correuT) {   // o Biscoito choraminga e alguém na rua olha para o oeste
       correuT = G.t + entre(7, 11); const cao = C.cao();
       if (cao.dono && !cao.caido && !cao.sub && naTela(cao)) { som.em(cao.x).ganido(); balao(cao, 'Hmmm...', 1.8, 0); }
-      const p = C.gente().filter(q => !q.inimigo && !q.fera && !q.oculto && !q.caido && !q.sub && !q.contratado && !q.amigo && q !== eu && q.nome !== 'Sarko' && naTela(q) && dist(q, eu) < 700)[0];
+      const p = C.gente().filter(q => !q.inimigo && !q.fera && !q.oculto && !q.caido && !q.sub && !q.contratado && !q.amigo && q !== eu && !q.nosso && naTela(q) && dist(q, eu) < 700)[0];
       if (p) balao(p, frase('ceu'), 2.8, 0.3);
     }
   }

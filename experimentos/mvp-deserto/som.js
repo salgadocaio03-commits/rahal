@@ -217,7 +217,7 @@ const VOZ_PADRAO = { tom: 150, dur: 0.06, ar: 0.5, cada: 3 };
 const VOZES = {
   'Mestre Ruço': { tom: 84, dur: 0.1, ar: 0.35, cada: 4, forca: 1.3 }, 'Zuleica': { tom: 232, dur: 0.042, ar: 0.4, cada: 2 }, 'Zuleica, lá de dentro': { tom: 232, dur: 0.042, ar: 0.7, cada: 2 },
   'Dona Celeste': { tom: 188, dur: 0.08, ar: 0.6, cada: 4 }, 'Tonha': { tom: 158, dur: 0.07, ar: 0.3, cada: 3, forca: 1.2 }, 'Ferreiro Bento': { tom: 92, dur: 0.09, ar: 0.3, cada: 4, forca: 1.2 },
-  'Velho Anselmo': { tom: 122, dur: 0.1, ar: 0.95, cada: 4 }, 'Lua, a atravessadora': { tom: 176, dur: 0.075, ar: 1, cada: 3, forca: 0.6 }, 'Sarko': { tom: 102, dur: 0.085, ar: 1.15, cada: 4 },
+  'Velho Anselmo': { tom: 122, dur: 0.1, ar: 0.95, cada: 4 }, 'Lua, a atravessadora': { tom: 176, dur: 0.075, ar: 1, cada: 3, forca: 0.6 }, 'Joca': { tom: 168, dur: 0.05, ar: 0.4, cada: 2 }, 'Sarko': { tom: 102, dur: 0.085, ar: 1.15, cada: 4 },
   'Velha Joana': { tom: 196, dur: 0.09, ar: 0.9, cada: 4 }, 'Dona Íris': { tom: 214, dur: 0.06, ar: 0.5, cada: 3 }, 'Seu Lauro': { tom: 134, dur: 0.055, ar: 0.6, cada: 3 },
   'O Capataz': { tom: 70, dur: 0.11, ar: 0.4, cada: 4, forca: 1.5 }, 'O Cobrador do Dízimo': { tom: 112, dur: 0.05, ar: 0.2, cada: 3 },
 };

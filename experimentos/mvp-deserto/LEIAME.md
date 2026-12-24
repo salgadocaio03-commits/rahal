@@ -108,6 +108,9 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
   recebe a melhor arma da sua mochila se você der. Os bandidos brigam com quem estiver mais perto, você ou ele. Quando
   cai, ele se levanta zonzo depois que a luta acaba. Dá para mandar esperar e chamar de novo. Ele comenta o que acontece num
   balão em cima da cabeça (luta, bandido derrubado, mineração, calango, sangue, noite chegando), de vez em quando.
+- **O Joca, o segundo companheiro:** carregador da Guilda, preso no Covil do bando do pedágio, longe no sul. Dá para
+  abrir a jaula de noite com a gazua, no ferro (faz barulho), derrubando o bando, ou pagando 180 cunhas se os bandidos
+  já conhecem você. Ele e o Sarko andam juntos, cada um com corpo, mochila, treino e ordens próprios.
 - **Calangos:** lagartos (feitos no Blender, 8 direções, correndo em rajadas) espalhados pelo deserto. Fogem quando
   você chega perto (de longe se estiver correndo, quase nada se vier agachado). Um golpe ou uma flecha pega; sobra
   carne crua, que mata pouca fome e pode virar a barriga. A Dona Celeste assa (uma cunha cada) e a fogueira do

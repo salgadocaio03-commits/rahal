@@ -44,7 +44,9 @@ O Caio disse sim às cinco em 23/12/2026. O jogador nunca lê a verdade pronta: 
 ## O companheiro igual a você (aprovado em 24/12/2026, três entregas; o Joca virou o Sarko)
 1. Peso e ritmo: no ar desde 24/12/2026 (carimbo 66).
 2. Corpo e menu iguais: feito em 24/12/2026 (`joca.js`), junto com as feridas desenhadas de todo mundo (`feridas.js`). Ele só não treina o que ainda não tem como fazer sozinho (minerar, vender, construir, cozinhar, forjar, arremessar): isso vem quando der para jogar com ele.
-3. Jogar com o Sarko: um botão troca quem você controla.
+3. Jogar com o Sarko ou com o Joca: um botão troca quem você controla.
+
+O Joca voltou em 24/12/2026, preso no Covil do pedágio, e anda junto com o Sarko (`teste_dois.py`).
 
 ## Pequeno
 - Escolta paga da Guilda.
