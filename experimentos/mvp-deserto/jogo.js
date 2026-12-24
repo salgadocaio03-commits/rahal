@@ -1490,7 +1490,7 @@ function passoBandido(b, dt) {
     const al = b.alvoLuta;
     const bravo = G.t < (b.raiva || 0);   // apanhou há pouco: persegue mais longe
     if (!al || G.evento || Math.hypot(al.x - b.casa.x, al.y - b.casa.y) > (bravo ? 3200 : 2200) && dist(b, al) > 700) { b.ia = 'volta'; b.alvoLuta = null; move(b, dt); return; }
-    if (b.boss === 'brasa' && b.estado === 'livre' && !al.guarda && (Math.hypot(al.x - b.casa.x, al.y - b.casa.y) > 1750 || comGuarda(al) || comGuarda(b))) {   // o Brasa não briga longe do que é dele, nem na porta dos guardas
+    if (b.boss === 'brasa' && b.estado === 'livre' && (Math.hypot(b.x - b.casa.x, b.y - b.casa.y) > 1750 || !al.guarda && (Math.hypot(al.x - b.casa.x, al.y - b.casa.y) > 1750 || comGuarda(al) || comGuarda(b)))) {   // o Brasa não briga longe do que é dele, nem na porta dos guardas
       const ja = b.cansou > G.t; b.ia = 'volta'; b.cansou = G.t + 14; b.raiva = 0; b.alvoLuta = null; if (naTela(b) && !ja) balao(b, comGuarda(al) ? 'Se esconde atrás deles, vai. Eu sei esperar.' : 'Já correu demais. Na minha casa a gente termina.', 3.4, 0);
       for (const o of bandidos) if (o !== b && !o.caido && o.ia === 'luta' && (o.n < 4 || o.acamp)) { o.ia = 'volta'; o.cansou = G.t + 14; o.raiva = 0; o.alvoLuta = null; }
       move(b, dt); return;
@@ -2205,7 +2205,7 @@ const DON = criaDonos({ deixaCorpo: b => deixaCorpo(b), G, eu, M, bandidos, cida
   ergue: EST.ergue, lendaria: novaLendaria, armaDe0: b => BANDIDOS[b.n].arma, jocaPreso: () => joca.preso });
 const poeirinha = (x, y, n) => { for (let i = 0; i < n; i++) G.poeira.push({ x: x + entre(-14, 14), y: y - 2, vx: entre(-60, 60), vy: entre(-70, -10), t: 0, v: entre(0.35, 0.7), tam: 2 + (R() * 2 | 0), c: AREIA[3] }); };
 // quem anda com você: peso, fôlego e passo iguais aos seus (companhia.js)
-const FER = criaFeridas({ G, eu, joca, R, HEROI, ARTE, aviso, balao, clamp, maquina: o => ehMaquina(o), naTela: o => naTela(o) && !!o.sub === !!eu.sub, camadas: o => (o === eu ? (RACAS_HEROI.includes(eu.folha) ? eu.folha : null) : o === joca ? 'joca' : null), faisca: (...a) => faisca(...a) });
+const FER = criaFeridas({ G, eu, joca, R, HEROI, ARTE, aviso, balao, clamp, maquina: o => ehMaquina(o), naTela: o => naTela(o) && !!o.sub === !!eu.sub, camadas: o => (o === eu ? (RACAS_HEROI.includes(eu.folha) ? eu.folha : null) : o === joca ? 'sarko' : null), faisca: (...a) => faisca(...a) });
 const JOC = criaJoca({ G, eu, joca, som, aviso, balao, dist, clamp, FER, HAB, R, naTela: o => naTela(o) && !!o.sub === !!eu.sub, calor: () => !joca.sub && hora() >= 10 && hora() < 16, noite: () => ehNoite(), aoFogo: o => M.fogos.some(f => f && f.fogo !== false && dist(f, o) < (f.r || 260)), briga: () => [...bandidos, ...ferasBravas()].some(o => !o.caido && o.ia === 'luta' && dist(o, joca) < 700),
   aguas: () => [...AGUAS.map(k => LUGAR[k]), ...AGUAS_NOVAS()], redesenha: () => { if (PN.aberto && PN.quem === 'joca') desenhaPainel(); } });
 const COM = criaCompanhia({ perna: j => FER.passo(j) * (j === joca ? JOC.ritmo() : 1), podeCorrer: j => !(j.ferida && j.ferida.pernas >= 0.75), G, eu, joca, dist, balao, naTela: o => naTela(o) && !!o.sub === !!eu.sub, merc: () => merc(), nivel: (j, k) => HAB.deles(j, k), um: l => l[R() * l.length | 0], briga: () => [...bandidos, ...ferasBravas()].some(o => !o.caido && !o.oculto && o.ia === 'luta' && !!o.sub === !!eu.sub && dist(o, eu) < 800) });
