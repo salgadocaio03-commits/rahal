@@ -57,7 +57,7 @@ export const soltaCarga = () => solta('_carga'), soltaCava = () => solta('_cava'
 function solta(s) { for (const k of Object.keys(CAMADA)) if (k.endsWith(s) && CAMADA[k].img) { fechaImagem(CAMADA[k].img); delete CAMADA[k]; } }
 export const passosDaCarga = raca => RACA[raca] && RACA[raca]._carga || null;
 export const tem = (u, q) => u.R.col[q] !== undefined;
-export const ancora = (u, q, linha) => { const l = (folhaDe(q) ? u.R[folhaDe(q)] : u.R.info).ancoras[u.R.info.linhas[linha]]; return l[q] || l.parado; };
+export const ancora = (u, q, linha) => { const l = (folhaDe(q) && u.R[folhaDe(q)] || u.R.info).ancoras[u.R.info.linhas[linha]]; return l[q] || l.parado; };
 
 // ainda chegando? (se o arquivo falhou, o jogo desenha a folha comum da raça)
 export const vindo = raca => !(RACA[raca] && RACA[raca].falhou || Object.keys(CAMADA).some(k => k.startsWith(raca + '_') && !SEPARADAS.some(s => k.endsWith(s)) && CAMADA[k].falhou));
@@ -75,6 +75,8 @@ export function soCamada(raca, cam, q, linha) {
 }
 // monta um quadro: { img, k } no mesmo jeito das folhas de arte.js
 export function quadro(u, q, linha, mapaDeCores) {
+  const sep = folhaDe(q);   // trocou de roupa bem agora e a folha do gesto ainda não veio: um instante parado, nunca pela metade
+  if (sep && !(u.R[sep] && u.camadas.every(c => { const f = CAMADA[u.raca + '_' + c + sep]; return f && (f.img || f.falhou); }))) q = 'parado';
   const chave = u.chave + '|' + q + linha, ja = QUADROS.get(chave);
   if (ja) { QUADROS.delete(chave); QUADROS.set(chave, ja); return ja.a; }
   const cg = folhaDe(q), { info } = u.R, col = cg ? u.R[cg + 'Col'] : u.R.col, lc = linha + ',' + (col[q] ?? 0), ps = [];

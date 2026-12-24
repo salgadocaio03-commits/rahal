@@ -41,13 +41,18 @@ O Caio disse sim às cinco em 23/12/2026. O jogador nunca lê a verdade pronta: 
 4. O rádio do ônibus da Zuleica funciona: uma voz distante, em pedaços.
 5. "Rahal" foi o nome do ofício de quem ia a pé render a Torre: uma única pista, nunca explicada.
 
+## O Joca igual a você (aprovado em 24/12/2026, três entregas)
+1. Peso e ritmo: feita no branch, falta publicar.
+2. Corpo e menu iguais (roupa, fome, ferimentos, treino). O corpo dele em camadas já tem código em `heroi.py joca`, com as roupas do Humano; falta desenhar as folhas.
+3. Jogar com o Joca: um botão troca quem você controla.
+
 ## Pequeno
 - Escolta paga da Guilda.
 - Uma ou duas ruínas sem explicação por região nova.
 - O mundo nota que você ficou forte (bandido fraco desiste, gente cumprimenta).
 - Perder um membro e usar um braço de peça (o Kenshi tem; ficou para depois das cicatrizes).
 - Retrato do Casco pintado (os outros dois são pintura); folha vestida dos Cascos selvagens com a coxa nova.
-- Backlog do `CLAUDE.md`: marcar pontos no mapa, Joca de armadura e com limite de peso, pegar tudo de um corpo de uma vez, bonequinho do corpo na tela.
+- Backlog do `CLAUDE.md`: marcar pontos no mapa, Joca de armadura (o limite de peso já está feito), pegar tudo de um corpo de uma vez, bonequinho do corpo na tela.
 
 - Escrever a tempestade da Torre como lugar de verdade: hoje ela faz voltar (entra com a Torre).
 
