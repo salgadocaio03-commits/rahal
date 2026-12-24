@@ -67,7 +67,7 @@ with sync_playwright() as p:
             e("r=>{novo(r==='joca'?'humano':r);window.o=r==='joca'?j:eu;Object.assign(o.corpo.eq,{arma1:m.novoItem('espada')});}", raca)
             for g, part in (('manca', 'pernas'), ('braco', 'braco'), ('costela', 'tronco'), ('tonto', 'cabeca')):
                 e("p=>{F.zera(o);F.machuca(o,p,.6);roda(.1)}", part)
-                try: pg.wait_for_function("(()=>{o.ferida[%s]=.6;m.desenha();F.quadro(o);return !!o.ferTipo})()" % json.dumps(part), timeout=20000); certo = True
+                try: pg.wait_for_function("(()=>{o.ferida[%s]=.6;m.desenha();F.quadro(o);return !!o.ferTipo&&!!F.passada(o)})()" % json.dumps(part), timeout=20000); certo = True
                 except Exception: certo = False
                 ok(certo, '%s: o corpo mostra %s' % (raca, part))
             r = e("""()=>{const l=[];for(const [p,k,q] of [['pernas','lado','manca'],['braco','ladoB','braco'],['tronco','','costela'],['cabeca','','tonto']])for(const s of k?['e','d']:['']){F.zera(o);o.ferida[p]=.6;if(k)o.ferida[k]=s;for(let d=0;d<8;d++){o.dir=d;o.anda=false;const a=F.quadro(o);o.anda=true;o.correndo=false;o.vx=60;o.vy=0;const z=F.quadro(o),P=F.passada(o);
