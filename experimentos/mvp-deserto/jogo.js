@@ -1060,7 +1060,7 @@ function move(f, dt) {
     // (com o desenho do ferido na tela, a passada já é a dele)
     const W = FER.passada(f), lado = !W && f.ferida && !f.fera && f.ferida.pernas > 0.4 && !f.correndo ? (f.ferida.lado === 'd' ? 'pd' : 'pe') : null;
     let falta = dt * Math.hypot(f.vx, f.vy);
-    if (W && !W.d) { f.ph += falta / W.med; falta = 0; }
+    if (W && !W.d) { f.ph += falta / FER.passoDoBicho(f, W); falta = 0; }
     if (f.fera && falta) {   // bicho: passo por igual, no tamanho da perna de cada um
       const a = f.dir * Math.PI / 4, N = arteDe(f) && ARTE.BICHOS[f.arte], p = PASSADA[f.dir] || { passo: 14, corre: 22 };
       f.ph += falta / (N ? N[f.correndo ? 1 : 0] * Math.hypot(Math.sin(a), 0.5 * Math.cos(a)) : f.correndo ? p.corre : p.passo); falta = 0;

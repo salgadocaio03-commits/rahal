@@ -46,12 +46,14 @@ export function criaFeridas(C) {
     const a = o.dir * Math.PI / 4, e = Math.hypot(Math.sin(a), 0.5 * Math.cos(a)), r = typeof T[t] === 'number' ? { med: T[t] * e } : { d: T[t].d.map(v => Math.max(1.5, v * e)), apoio: T[t].apoio };
     if (r.d) r.med = r.d.reduce((s, v) => s + v, 0) / 8; PASSO.set(k, r); return r;
   }
+  // bicho em disparada não troca de perna mais rápido que isto: a passada estica
+  const passoDoBicho = (o, W) => Math.max(W.med, Math.hypot(o.vx, o.vy) / 28);
   // o quadro do corpo ferido, parado (0) ou andando (1 a 8); null: usa o de sempre. Correndo, só a perna muda o jeito
   function quadro(o) {
     const t = tipo(o); o.ferTipo = null; if (!t) return null;
     if (o.anda && o.correndo && !['mancae', 'mancad', 'pata'].includes(t)) return null;
     if (!temFolha(o, t)) return null;
-    if (o.anda) { const p = passada(o, t); if (!p || Math.hypot(o.vx, o.vy) / p.med > 42) return null; }
+    if (o.anda) { const p = passada(o, t); if (!p || !o.fera && Math.hypot(o.vx, o.vy) / p.med > 42) return null; }
     o.ferTipo = t; return t + (o.anda ? 1 + Math.floor(o.ph) % 8 : 0);
   }
   // as armas e o escudo foram desenhados para o boneco de sempre: no corpo ferido usam o quadro parado, na mão de agora
@@ -91,5 +93,5 @@ export function criaFeridas(C) {
   const pior = o => { const f = F(o); return PARTES.slice().sort((a, b) => (f[b] || 0) - (f[a] || 0))[0]; };
   const soma = o => { const f = F(o); return PARTES.reduce((s, p) => s + (f[p] || 0), 0); };
   const le = d => { const n = novaFerida(); if (d && typeof d === 'object') { for (const p of PARTES) if (d[p] > 0) n[p] = clamp(+d[p], 0, 1); for (const k of ['lado', 'ladoB']) if (d[k] === 'e' || d[k] === 'd') n[k] = d[k]; } return n; };
-  return { F, machuca, tipo, temFolha, quadro, passada, doArmado, funda, passo, golpe, guarda, folego, tala, naTala, passa, chama, alivia, zera, dorme, pior, soma, le, PASSO };
+  return { F, machuca, tipo, temFolha, quadro, passada, passoDoBicho, doArmado, funda, passo, golpe, guarda, folego, tala, naTala, passa, chama, alivia, zera, dorme, pior, soma, le, PASSO };
 }

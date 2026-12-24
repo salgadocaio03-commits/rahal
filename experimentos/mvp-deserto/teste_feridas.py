@@ -78,10 +78,11 @@ with sync_playwright() as p:
         for nome in lista[1]:
             fera = nome in fere
             if fera and 'bichos' not in PARTES or not fera and 'gente' not in PARTES: continue
+            if not os.path.exists(os.path.join(AQUI, 'arte', 'bichos' if fera else 'gente', nome + '_ferido.json')): ok(False, '%s ainda sem desenho' % nome); continue
             info = json.load(open(os.path.join(AQUI, 'arte', 'bichos' if fera else 'gente', nome + '_ferido.json')))
-            r = e("""async([n,gs,fera])=>{const o=LV.get(n),l=[];for(const g of gs){for(let i=0;i<150&&m.ARTE.ferido(n,g,m.G.t)!==true;i++)await new Promise(r=>setTimeout(r,60));if(m.ARTE.ferido(n,g,m.G.t)!==true)l.push('nao veio '+g);}
+            r = e("""async([n,gs,fera])=>{const o=LV.get(n),l=[];let FO=null;for(let i=0;i<150&&!(FO=m.ARTE.pede(n,performance.now()/1000));i++)await new Promise(r=>setTimeout(r,60));for(const g of gs){for(let i=0;i<150&&m.ARTE.ferido(n,g,performance.now()/1000)!==true;i++)await new Promise(r=>setTimeout(r,60));if(m.ARTE.ferido(n,g,performance.now()/1000)!==true)l.push('nao veio '+g);}
               const guarda={dir:o.dir,anda:o.anda,vx:o.vx,vy:o.vy,correndo:o.correndo,ferida:o.ferida,oculto:o.oculto,caido:o.caido};let n2=0;
-              for(const [part,g] of fera?[['pernas','pata'],['tronco','corpo'],['cabeca','tonto']]:[['pernas','manca'],['braco','braco'],['tronco','costela'],['cabeca','tonto']]){if(!gs.includes(g))continue;for(let d=0;d<8;d++){F.zera(o);o.ferida[part]=.7;o.ferida.lado=o.ferida.ladoB=d%2?'e':'d';o.dir=d;o.anda=false;o.correndo=false;const a=F.quadro(o);o.anda=true;o.vx=60;o.vy=0;const z=F.quadro(o),q=m.ARTE.quadro(m.ARTE.arte(n),z||'x',d);n2++;if(!a||!z||!a.startsWith(g)||!q)l.push([g,d,a,z,!!q]);}}
+              for(const [part,g] of fera?[['pernas','pata'],['tronco','corpo'],['cabeca','tonto']]:[['pernas','manca'],['braco','braco'],['tronco','costela'],['cabeca','tonto']]){if(!gs.includes(g))continue;for(let d=0;d<8;d++){F.zera(o);o.ferida[part]=.7;o.ferida.lado=o.ferida.ladoB=d%2?'e':'d';o.dir=d;o.anda=false;o.correndo=false;const a=F.quadro(o);o.anda=true;o.vx=60;o.vy=0;const z=F.quadro(o),q=m.ARTE.quadro(FO,z||'x',d);n2++;if(!a||!z||!a.startsWith(g)||!q)l.push([g,d,a,z,!!q]);}}
               Object.assign(o,guarda);return [l,n2]}""", [nome, sorted(set(info['grupos']) if isinstance(info['grupos'], list) else set(info['grupos'].values())), fera])
             ok(not r[0], '%s: %d poses %s' % (nome, r[1], r[0][:3]))
 
