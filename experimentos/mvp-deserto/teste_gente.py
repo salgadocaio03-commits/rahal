@@ -1,6 +1,7 @@
 """Personagens com desenho próprio (arte/gente), o herói em camadas (arte/heroi) e as armas nítidas (arte/armas).
 Uso: python3 teste_gente.py [porta] [arquivos|rua|luta|heroi|memoria]   (sem a parte, roda todas). Fotos em fotos/."""
 import json, os, sys
+TMP = 'fotos/_t%d.png' % os.getpid()   # um por processo: duas partes podem rodar juntas
 from PIL import Image
 from playwright.sync_api import sync_playwright
 AQUI = os.path.dirname(os.path.abspath(__file__)); os.chdir(AQUI); os.makedirs('fotos', exist_ok=True)
@@ -61,7 +62,7 @@ with sync_playwright() as p:
             pg.wait_for_timeout(120)
             q = e("(() => { const m = __mvp, c = C0, k = innerWidth / (innerWidth / m.TELA.esc); return [(c.x - m.cam.x) * k, (c.y - m.cam.y) * k, k, !!m.desenhoDe(c, 'parado', 0)]; })()")
             if not q[3]: ok(False, f'{n} não desenhou com a folha própria')
-            f = 'fotos/_t.png'; pg.screenshot(path=f); im = Image.open(f).convert('RGB'); x, y = int(q[0]), int(q[1]); tiras.append((n, im.crop((x - 75, y - 150, x + 75, y + 30))))
+            f = TMP; pg.screenshot(path=f); im = Image.open(f).convert('RGB'); x, y = int(q[0]), int(q[1]); tiras.append((n, im.crop((x - 75, y - 150, x + 75, y + 30))))
         m = Image.new('RGB', (150 * 12, 180 * ((len(tiras) + 11) // 12)))
         for i, (n, t) in enumerate(tiras): m.paste(t, (150 * (i % 12), 180 * (i // 12)))
         m.save('fotos/gente_rua.png'); ok(len(tiras) >= 50, f'{len(tiras)} personagens diferentes fotografados (fotos/gente_rua.png)'); print('     ordem:', ' '.join(n for n, _ in tiras))
@@ -104,5 +105,5 @@ with sync_playwright() as p:
     ruins = [x for x in erros if 'favicon' not in x]
     ok(not ruins, f'zero erros no console {ruins[:4]}')
     b.close()
-if os.path.exists('fotos/_t.png'): os.remove('fotos/_t.png')
+if os.path.exists(TMP): os.remove(TMP)
 print('FALHAS:', falhas); sys.exit(1 if falhas else 0)
