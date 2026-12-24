@@ -87,9 +87,13 @@ with sync_playwright() as p:
     e("() => { __mvp.G.dia += 5; __mvp.eu.tala = true; roda(.2); }"); ok(e('!__mvp.G.dest.grave.pernas'), 'com tala fecha em metade do tempo'); ok(e('__mvp.G.dest.marcas.length') == 1, 'a cicatriz fica')
     e("() => { novo(); cai('bicho', { cabeca: .9 }); limpa(); __mvp.eu.corpo.cunhas = 200; D.cura(); __mvp.eu.ferida.cabeca = 0; roda(.2); }"); ok(e('__mvp.eu.ferida.cabeca') == 0, 'curada, não volta')
     e("() => { novo(); cai('bicho', { pernas: .2, tronco: .1 }); }"); ok(e('__mvp.G.dest.marcas.length') == 0, 'queda leve não deixa marca')
+    def esperaMarcas():   # com a máquina ocupada as folhas demoram: espera chegar, até 20 segundos
+        try: pg.wait_for_function("() => { __mvp.desenha(); const H = __mvp.HEROI.estado(); return H.chegou && H.camadas.filter(c => /_marca_(rosto|tronco|braco|perna_[de])$/.test(c)).length === 5 }", timeout=20000)
+        except Exception: pass
+        pg.wait_for_timeout(500)
     for r in ('humano', 'escamado', 'casco'):
-        e("r => { novo(r); limpa(); const m = __mvp; m.G.dest.marcas = ['rosto', 'tronco', 'braco', 'perna_e', 'perna_d'].map(l => ({ l, dia: 1, de: 'de um bicho' })); m.G.min = 720; m.eu.dir = 0; m.eu.ang = 0; roda(.2); m.desenha(); }", r); pg.wait_for_timeout(2500); foto('marcas_' + r, .1)
-        ok(e('__mvp.HEROI.estado().chegou && __mvp.HEROI.estado().camadas.filter(c => c.includes("marca_")).length') == 5, f'as cinco marcas aparecem no corpo ({r})')
+        e("r => { novo(r); limpa(); const m = __mvp; m.G.dest.marcas = ['rosto', 'tronco', 'braco', 'perna_e', 'perna_d'].map(l => ({ l, dia: 1, de: 'de um bicho' })); m.G.min = 720; m.eu.dir = 0; m.eu.ang = 0; roda(.2); m.desenha(); }", r); esperaMarcas(); foto('marcas_' + r, .1)
+        MARCA = "__mvp.HEROI.estado().camadas.filter(c => /_marca_(rosto|tronco|braco|perna_[de])$/.test(c)).length"; ok(e("__mvp.HEROI.estado().chegou") and e(MARCA) == 5, f'as cinco marcas aparecem no corpo ({r})')
     e("() => { novo(); __mvp.G.dest.marcas = [{ l: 'rosto', dia: 1, de: 'de um bandido' }, { l: 'perna_e', dia: 1, de: 'de um bicho' }]; __mvp.G.dest.grave = { pernas: 1.2 }; __mvp.eu.ferida.pernas = .6; roda(.2); __mvp.abrePainel('personagem'); }"); pg.wait_for_timeout(500); pg.screenshot(path='fotos/destino_personagem.png')
     ok('No rosto' in e("document.getElementById('painel').innerText"), 'a aba Personagem conta de onde veio cada marca')
 
