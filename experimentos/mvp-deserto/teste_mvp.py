@@ -327,7 +327,7 @@ with sync_playwright() as p:
     e("""(()=>{const m=__mvp,b=m.bandidos[0]; m.G.flechas.length=0; m.eu.st={}; m.eu.vida=1; m.eu.ifr=0; m.eu.estado='livre'; m.eu.acao=null; m.eu.trava=b; m.eu.fol=1;
        m.bandidos.slice(1).forEach((o,i)=>{o.x=m.eu.x-900-i*60; o.cd=99;}); b.x=m.eu.x+70; b.y=m.eu.y; b.vx=0; b.vy=0; b.ia='luta'; b.estado='livre'; b.acao=null; b.fol=1;
        m.eu.ang=Math.atan2(70,0); b.ang=Math.atan2(-70,0);  b.cd=99; b.plano=0; window.__b0=b;})()""")
-    pg.keyboard.down('KeyL'); e("__mvp.comecaGolpe(__b0,'leve',0); __b0.cd=99"); esp(500); pg.keyboard.up('KeyL')
+    e("__mvp.comecaGolpe(__b0,'leve',0); __b0.cd=99"); pg.keyboard.down('KeyL'); esp(500); pg.keyboard.up('KeyL')
     if not (e("__b0.estado") == 'atordoado' or e("__b0.aberto") > 0):
         print('   diag aparo:', e("[__b0.estado, __b0.acao && __b0.acao.t, __mvp.eu.estado, __mvp.eu.bloqueando, __mvp.eu.blT, __mvp.eu.vida, __mvp.eu.fol, Math.round(__b0.x-__mvp.eu.x), __b0.caido, __mvp.eu.ifr]"))
     ok(e("__b0.estado") == 'atordoado' or e("__b0.aberto") > 0, 'bloquear na hora certa apara e atordoa o bandido')
@@ -681,7 +681,7 @@ with sync_playwright() as p:
     vai(est[0], est[1] + 40); tecla('KeyE', 200); esp(3200)
     h = e("__mvp.G.min/60"); ok(5.9 < h < 6.3 and e("__mvp.eu.need.sono") < 0.01, 'dormir na esteira à noite leva até as seis (%.2f)' % h)
     ok(e("__mvp.bandidos.every(b=>!b.caido || b.oculto)"), 'de manhã os bandidos se levantam (o preso fica na cadeia)')
-    e("__mvp.eu.need.sede = 0.999"); pg.keyboard.down('KeyD'); esp(1500); pg.keyboard.up('KeyD')
+    e("__mvp.eu.need.sede = 0.9999"); pg.keyboard.down('KeyD'); esp(1500); pg.keyboard.up('KeyD')
     pd = e("[__mvp.eu.x, __mvp.eu.y]")
     ok(e("__mvp.G.evento && __mvp.G.evento.tipo") == 'desmaio', 'sem água, desmaia')
     esp(3000)
