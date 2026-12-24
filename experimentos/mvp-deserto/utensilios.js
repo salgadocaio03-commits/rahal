@@ -296,7 +296,7 @@ export function criaUtensilios(C) {
   function usa(c) {
     if (c.usa === 'armacaoC') pegaArmacao(c.ref);
     else if (c.usa === 'algemar') algema(c.ref);
-    else if (c.usa === 'algemado') { const b = c.ref; if (C.guardaPerto()) { solta(b); C.entrega(b); if (guarda(bolsa(), 'algemas', 1)) C.largaChao('algemas', 1); } else { solta(b, true); if (guarda(bolsa(), 'algemas', 1)) C.largaChao('algemas', 1); balao(b, 'Sério? ...Sério!', 2, 0); aviso('Ele não espera você mudar de ideia.', 2.2); } }
+    else if (c.usa === 'algemado') { const b = c.ref; if (C.guardaPerto()) { solta(b); C.entrega(b, C.guardaPerto()); if (guarda(bolsa(), 'algemas', 1)) C.largaChao('algemas', 1); } else { solta(b, true); if (guarda(bolsa(), 'algemas', 1)) C.largaChao('algemas', 1); balao(b, 'Sério? ...Sério!', 2, 0); aviso('Ele não espera você mudar de ideia.', 2.2); } }
     else if (c.usa === 'cavar') cava();
     else if (c.usa === 'escalar') escala(c);
     else if (c.usa === 'jaula' && gazua()) abreQuieto(c, 2.6, C.soltaJoca);

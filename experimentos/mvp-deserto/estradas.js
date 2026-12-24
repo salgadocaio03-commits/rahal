@@ -4,7 +4,7 @@
 // Também moram aqui os destroços, os assaltantes e as patrulhas (a da Ferrugem e a das Correntes).
 // Nada disto é tarefa: não tem aviso, marca no mapa nem lista. Quem quiser, conversa com o mestre.
 // O jogo passa o que este arquivo precisa por C (contexto).
-import { ROTAS, pontoDaRota } from './mundo.js?v=65';
+import { ROTAS, VAGAS, pontoDaRota } from './mundo.js?v=65';
 import { ITENS, guarda, novoItem, tem, conta, tira } from './itens.js?v=65';
 import { segundos } from './relogio.js?v=65';
 
@@ -73,12 +73,38 @@ export function criaEstradas(C) {
   const ergue = (b, x, y, ia = 'ronda') => { Object.assign(b, { x, y, vx: 0, vy: 0, casa: { x, y }, caido: false, oculto: false, revistado: false, irritado: false, vida: 1, sangra: 0, fol: 1, equil: b.equilMax, ia, estado: 'livre', acao: null, st: {}, viu: ia === 'luta' ? 1.4 : 0, dorme: false, morreuT: null, alvoLuta: null, sub: false }); };
 
   // onde fica cada um na fila: o mestre na frente, o bicho no meio, a escolta dos lados
+  // parada num lugar, sai da estrada: cada caravana tem o seu canto, e as que se encontram não ficam umas em cima das outras
+  const RODA = [[0, 0], [104, 34], [-96, 46], [-12, -92]], GUARDA = [[176, -30], [-172, -34]];
+  const canto = (c, lugar) => VAGAS[lugar][c.k];
+  // na estrada, cada uma anda no seu lado: quem vai cruza com quem volta sem se atravessar
+  const FAIXA = 96;
   const FILA = [[0, 0], [150, 34], [215, -30], [80, -6]], LADO = [[40, 62], [130, -66]];
   function lugarNaFila(c, i, escolta) {
     const e = est(c);
     if (e.acampa) { const n = i + (escolta ? 4 : 0), a = n * 1.05 + 0.4, r = escolta ? 190 : i === 3 ? 210 : 92; return { x: e.acampa.x + Math.cos(a) * r, y: e.acampa.y + Math.sin(a) * r * 0.6 }; }
-    const [tras, lado] = escolta ? LADO[i] : FILA[i], p = pontoDaRota(c.rota, e.s - e.dir * tras);
-    return { x: p.x - p.uy * lado * e.dir, y: p.y + p.ux * lado * e.dir * 0.8 };
+    const onde = e.est === 'parada' && c.rota.paradas.find(q => Math.abs(q.s - e.s) < 2);
+    if (onde) { const v = canto(c, onde.lugar), [x, y] = (escolta ? GUARDA : RODA)[i]; return { x: v[0] + x, y: v[1] + y }; }
+    const [tras, lado] = escolta ? LADO[i] : FILA[i], p = pontoDaRota(c.rota, e.s - e.dir * tras), l = (lado + (cruza(c) ? FAIXA : 0)) * e.dir;
+    return { x: p.x - p.uy * l, y: p.y + p.ux * l * 0.8 };
+  }
+  const emPe = c => !['perdida', 'assalto', 'atacada'].includes(est(c).est);
+  const ondeVai = c => { const e = est(c), p = pontoDaRota(c.rota, e.s); return { x: p.x, y: p.y, ux: p.ux * e.dir, uy: p.uy * e.dir }; };
+  // vem outra de frente? cada uma vai para a sua direita
+  function cruza(c) { const a = ondeVai(c); return CARA.some(o => { if (o === c || est(o).est !== 'anda') return false; const b = ondeVai(o); return Math.hypot(a.x - b.x, a.y - b.y) < 900 && a.ux * b.ux + a.uy * b.uy < 0; }); }
+  // outra logo à frente, no mesmo rumo: espera ela abrir distância
+  function espera(c) {
+    const a = ondeVai(c);
+    return CARA.some(o => {
+      if (o === c || est(o).est !== 'anda' || !emPe(o)) return false;
+      const b = ondeVai(o), dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d > 560 || a.ux * b.ux + a.uy * b.uy < 0.3) return false;
+      const frente = dx * a.ux + dy * a.uy; return Math.abs(frente) < 2 ? o.k < c.k : frente > 0;
+    });
+  }
+  function lugarDoFogo(c) {   // o acampamento fica fora da estrada, e longe do fogo da outra
+    const p = pontoDaRota(c.rota, est(c).s), outros = CARA.filter(o => o !== c && est(o).acampa).map(o => est(o).acampa);
+    const em = (l, f) => ({ x: Math.round(p.x - p.uy * l + p.ux * f), y: Math.round(p.y + p.ux * l * 0.88 + p.uy * f) });
+    const L = [em(170, 0), em(-190, 0), em(170, 480), em(170, -480), em(-190, 480), em(-190, -480), em(620, 0), em(-640, 0)];
+    return L.find(l => outros.every(o => Math.hypot(o.x - l.x, o.y - l.y) > 460)) || L[0];
   }
   function aparece(c) {
     const e = est(c); c.visivel = true;
@@ -132,12 +158,14 @@ export function criaEstradas(C) {
     if (e.est === 'assalto' || e.est === 'atacada') return;
     if (e.est === 'parada') {
       if (t < e.ate || h < 5 || h >= 17) return;
-      const P = c.rota.paradas; if (!proxima(c)) e.dir = -e.dir;   // ponta da rota: volta por onde veio
+      const P = c.rota.paradas; if (!proxima(c)) e.dir = -e.dir;
+      if (espera(c)) return;   // outra acabou de sair por ali: deixa ela ir na frente   // ponta da rota: volta por onde veio
       e.est = 'anda'; if (perto && !c.mestre.oculto) balao(c.mestre, 'Vamos! Olho na carga!', 2.6, 0);
       return;
     }
     if (e.est === 'acampa') { if (deDia(h)) { e.est = 'anda'; e.acampa = null; } return; }
-    if (!deDia(h)) { const p = pontoDaRota(c.rota, e.s); Object.assign(e, { est: 'acampa', acampa: { x: Math.round(p.x - p.uy * 170), y: Math.round(p.y + p.ux * 150) } }); return; }
+    if (!deDia(h)) { Object.assign(e, { est: 'acampa', acampa: lugarDoFogo(c) }); return; }
+    if (espera(c)) return;
     const alvo = proxima(c); if (!alvo) { e.est = 'parada'; e.ate = t + 60; return; }
     const passo = Math.min(VEL * s, Math.abs(alvo.s - e.s));
     e.s += e.dir * passo;
@@ -244,7 +272,7 @@ export function criaEstradas(C) {
     }
     const falando = G.fala && [c.mestre, ...c.carr].some(q => q.nome === G.fala.quem) && dist(c.mestre, eu) < 500, pt = pontoDaRota(c.rota, e.s);
     if (e.est === 'atacada') passoAtaque(c, dt); else if (e.est === 'assalto') passoAssalto(c);
-    else if (!falando && !(G.torm > 0.5) && !(e.est === 'anda' && Math.hypot(c.mestre.x - pt.x, c.mestre.y - pt.y) > 140)) avanca(c, t, dt, true);
+    else if (!falando && !(G.torm > 0.5) && !(e.est === 'anda' && Math.hypot(c.mestre.x - pt.x, c.mestre.y - pt.y) > (cruza(c) ? 240 : 140))) avanca(c, t, dt, true);
     const parado = falando || G.torm > 0.5 || e.est === 'atacada' || e.est === 'assalto' || e.est === 'perdida';
     todos(c).forEach((q, i) => {
       if (parado) { C.anda(q, 0, 0, dt); C.move(q, dt); if (e.est === 'atacada' || e.est === 'assalto') q.agachado = q !== c.bicho && q !== c.mestre; return; }

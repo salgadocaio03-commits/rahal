@@ -642,6 +642,10 @@ def main():
     raca = sys.argv[1]
     op = lambda n, d=None: next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--%s=' % n)), d)
     F.AMOSTRAS[0], F.SS = int(op('amostras', 16)), int(op('ss', 2))
+    carga = '--carga' in sys.argv      # as poses de carregar alguém nas costas, em folhas à parte (carga.py)
+    if carga:
+        import carga as CARGA
+        F.QUADROS, F.pose = CARGA.QUADROS, CARGA.pose
     cols = op('colunas').split(',') if op('colunas') else F.QUADROS
     dirs = [d for d in F.DIRS if not op('so') or d[0] in op('so').split(',')]
     # a referência: onde a mão do boneco de sempre fica (as armas foram desenhadas para ela)
@@ -747,10 +751,10 @@ def main():
                 im = tira(meus)
                 if im:
                     pecas['%d,%d' % (li, F.QUADROS.index(q))] = im
-        N.guarda(pecas, op('previa') or os.path.join(SAIDA, '%s_%s' % (raca, cams[0])), F.QUADROS)
+        N.guarda(pecas, op('previa') or os.path.join(SAIDA, '%s_%s%s' % (raca, cams[0], '_carga' if carga else '')), F.QUADROS)
     if not op('previa'):
         pal = {k: ['#%02x%02x%02x' % tuple(int(v) for v in c) for c in F.PALETA[i]] for i, k in enumerate(F.NOMES)}
-        with open(os.path.join(SAIDA, raca + '.json'), 'w') as f:
+        with open(os.path.join(SAIDA, raca + ('_carga' if carga else '') + '.json'), 'w') as f:
             json.dump({'ancoras': anc, 'colunas': F.QUADROS, 'linhas': [d[0] for d in F.DIRS], 'pes': [F.OX, F.OY], 'dens': N.D, 'paleta': pal}, f, separators=(',', ':'))
 
 

@@ -240,6 +240,11 @@ export const ROTAS = [
   { id: 'sul', pts: junta([[19260, 18380]], vira(TRILHAS_R[3].slice(0, 3)), [[22250, 13750]], vira(TRILHAS_R[1].slice(1, 3)), NA_VILA, vira(TRILHAS_R[0].slice(1, -1)), NO_PORTAL) },
 ];
 const PARADA_EM = { ferrugem: [10900, 1720], posto: NO_POSTO[0], pontofinal: NO_PORTAL[0], vila: NA_VILA[0], fendas: [34300, 8650], guilda: [19260, 18380] };
+// onde cada caravana descansa em cada parada (oeste, sal, sul): fora da estrada, longe uma da outra, sem tapar o portal
+export const VAGAS = {
+  ferrugem: [[10660, 1720]], posto: [[7080, 3030]], pontofinal: [[15750, 7350], [16110, 7050], [15690, 6870]],
+  vila: [null, [23690, 8800], [24170, 8800]], fendas: [null, [34060, 8650]], guilda: [null, null, [19440, 18200]],
+};
 for (const r of ROTAS) {   // o comprimento acumulado de cada ponto e a que distância fica cada parada
   r.L = [0]; for (let i = 1; i < r.pts.length; i++) r.L.push(r.L[i - 1] + Math.hypot(r.pts[i][0] - r.pts[i - 1][0], r.pts[i][1] - r.pts[i - 1][1]));
   r.paradas = Object.entries(PARADA_EM).map(([k, [x, y]]) => [k, r.pts.findIndex(p => p[0] === x && p[1] === y)]).filter(([, i]) => i >= 0).map(([k, i]) => ({ lugar: k, s: r.L[i] })).sort((a, b) => a.s - b.s);

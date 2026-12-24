@@ -297,6 +297,9 @@ function abaTreino() {
     <div class="trEsq"><section><h5>Atributos</h5>${l.filter(t => t.tipo === 'atr').map(linha).join('')}</section>${deles.length ? `<section><h5>Quem anda com você</h5>${deles.map(d => `<div class="trD"><h6>${d.nome}</h6>${d.l.map(linha).join('')}</div>`).join('')}</section>` : ''}</div>
     <section class="trHab"><h5>Habilidades</h5>${l.filter(t => t.tipo === 'hab').map(linha).join('')}</section></div>`;
 }
+// quem vai nas costas também pesa
+const levaAlguem = () => PN.ctx.nasCostas && PN.ctx.nasCostas();
+const nasCostas = () => { const l = levaAlguem(); return l ? ' + ' + Math.round(l.kg) + ' kg nas costas (' + l.nome + ')' : ''; };
 function abaPersonagem() {
   const ctx = PN.ctx, corpo = ctx.corpo, eu = ctx.eu, a = arma(corpo), kg = pesoTotal(corpo), max = cargaMax(corpo), r = ctx.raca ? ctx.raca() : null;
   // concorda com a parte: cabeça machucada, tronco machucado, pernas machucadas
@@ -339,7 +342,7 @@ function abaPersonagem() {
         ${ctx.clima && !(r && r.maquina) ? (C => `<p><span>Sol</span>${barra(C.queima, corDe(C.queima))}<small>${C.queima > 0.5 ? 'Queimado' : C.sol > 0.45 ? 'Pele exposta' : C.sol > 0 ? 'Protegido' : 'Sem sol'}</small></p>
         <p><span>Frio</span>${barra(C.frio, corDe(C.frio))}<small>${C.frio > 0.6 ? 'Gelado' : C.frio > 0.25 ? 'Com frio' : C.fogo || C.dentro ? 'Aquecido' : 'Bem'}</small></p>
         <p><span>Pés</span><small>${C.descalco ? (C.chao ? 'Descalço, areia quente' : 'Descalço') : 'Calçado'}</small></p>`)(ctx.clima()) : ''}
-        <p><span>Carga</span>${barra(kg / max, kg > max ? '#d8583e' : kg > max * 0.75 ? '#e2b33a' : '#8ab45e')}<small>${kg.toFixed(1)} de ${max} kg</small></p></section>
+        <p><span>Carga</span>${barra(levaAlguem() ? 1 : kg / max, kg > max || levaAlguem() ? '#d8583e' : kg > max * 0.75 ? '#e2b33a' : '#8ab45e')}<small>${kg.toFixed(1)} de ${max} kg${nasCostas()}</small></p></section>
       <section><h5>Luta</h5>
         <p class="armaL"><b style="color:${corpo.eq.arma1 ? corIt(corpo.eq.arma1) : 'inherit'}">${a.nome}</b>${a.rar ? ' <small>(' + RARIDADE[a.rar].nome + ')</small>' : ''}<br><small>Dano ${pontos(a.dano)} · ${golpes[a.id] || golpes[a.classe]}</small></p>
         <p class="subtit">Proteção da roupa (não é ferimento)</p>
@@ -427,7 +430,7 @@ function abaInventario() {
   const loja = PN.loja ? `<div class="col"><h4>${PN.loja.nome}${PN.loja.bau ? '' : ` <small><img src="${ICONE.cunha.url}"> ${PN.loja.cunhas} em caixa</small>`}</h4>${htmlGrade('loja', PN.loja.grade)}<p class="num">${PN.loja.bau ? 'Arraste, ou aperte ' + (E.usaPad ? 'X' : 'U ou o botão direito') + ', para guardar e tirar.' : 'Arraste para a sua mochila para comprar.'}</p></div>` : '';
   return `<div class="inv">
     <div class="col eq"><h4>Corpo</h4>${eq}</div>
-    <div class="col"><h4>Mochila <button class="organiza" id="btOrganiza">Organizar (${E.usaPad ? 'LT' : 'O'})</button> <small>${kg.toFixed(1)} / ${max} kg · <img src="${ICONE.cunha.url}"> ${corpo.cunhas}</small></h4>${htmlGrade('bolsa', corpo.grade)}
+    <div class="col"><h4>Mochila <button class="organiza" id="btOrganiza">Organizar (${E.usaPad ? 'LT' : 'O'})</button> <small>${kg.toFixed(1)} / ${max} kg${nasCostas()} · <img src="${ICONE.cunha.url}"> ${corpo.cunhas}</small></h4>${htmlGrade('bolsa', corpo.grade)}
       <div class="det">${det}</div><div id="painelAviso"></div></div>
     ${loja}</div>`;
 }
