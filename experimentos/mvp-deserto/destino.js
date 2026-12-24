@@ -30,7 +30,7 @@ export function criaDestino(C) {
     for (const k in jaulas) jaulas[k].img = preso() && preso().onde !== k || !preso() ? IMG.jaula_aberta : IMG.jaula;
     if (preso()) entra();
   }
-  const dados = () => ({ ...G.dest, bau: G.dest.bau && { onde: G.dest.bau.onde, grade: C.serGrade(G.dest.bau.grade) } });
+  const dados = () => ({ ...G.dest, bau: G.dest.bau && { onde: G.dest.bau.onde, maos: G.dest.bau.maos || null, grade: C.serGrade(G.dest.bau.grade) } });
 
   // ---------- a ferida grave e a cicatriz ----------
   function marca(por) {
@@ -68,21 +68,27 @@ export function criaDestino(C) {
   function guardaTudo(onde) {   // armas, mochila e o que tinha dentro vão para o baú; a roupa do corpo fica
     const c = eu.corpo, b = D().bau && D().bau.onde === onde ? D().bau.grade : novaGrade(12, 9), sobra = [];
     if (D().bau && D().bau.onde !== onde) { for (const e of D().bau.grade.l) if (guardaIt(b, e.it) > 0) sobra.push(e.it); }
+    const chave = it => it && { id: it.id, rar: it.rar || 0 }, maos = D().bau && D().bau.onde === onde && D().bau.maos && D().bau.maos.some(Boolean) ? D().bau.maos : [chave(c.eq.arma1), chave(c.eq.arma2)];   // qual arma ia em qual mão
     const l = [c.eq.arma1, c.eq.arma2, ...c.grade.l.map(e => e.it), c.eq.mochila].filter(Boolean).sort((a, z) => ITENS[z.id].w * ITENS[z.id].h - ITENS[a.id].w * ITENS[a.id].h);
     c.eq.arma1 = c.eq.arma2 = c.eq.mochila = null; c.grade = novaGrade(4, 2); c.lampiaoAceso = false; if (eu.carrega) C.soltaCarregado();
     for (const it of l) if (guardaIt(b, it) > 0) sobra.push(it);
     for (const it of sobra) if (guardaIt(c.grade, it) > 0) C.largaChao(it.id, it.q, it, CELA[onde].bau[0] + entre(-60, 60), CELA[onde].bau[1] + entre(30, 60));
-    D().bau = { onde, grade: b };
+    D().bau = { onde, grade: b, maos };
   }
   function prende(onde) {   // acorda na jaula
     const J = CELA[onde];
     guardaTudo(onde);
     const l = C.companheiros().filter(a => (a.modo || 'segue') === 'segue'); D().esperam = l.length ? l.map(a => ({ id: a.id0, modo: 'segue' })) : null;
     l.forEach((a, i) => Object.assign(a, { modo: a === C.cao() ? 'fica' : 'espera', sub: false, x: J.espera.x + i * 70, y: J.espera.y + (i % 2) * 40, vx: 0, vy: 0, caido: false, vida: Math.max(a.vida, 0.4), estado: 'livre', acao: null }));
-    D().preso = { onde, ate: agora() + 3, barra: 0, fingiu: false, palha: -9, socorro: 0 };
+    // quem cai de novo logo depois não cai no mesmo buraco: acorda mais inteiro, a grade já está torta e cansam de você mais cedo
+    const n = D().vezes = (agora() - (D().livre ?? -99) < 4 ? D().vezes || 0 : 0) + 1, k = Math.min(n, 3) - 1;
+    eu.vida = Math.max(eu.vida, [0.35, 0.55, 0.75][k]);
+    if (k) { for (const q of PARTES) eu.ferida[q] = Math.min(eu.ferida[q] || 0, [0, 0.45, 0.3][k]); for (const q of ['fome', 'sede']) eu.need[q] = Math.min(eu.need[q], 0.5); }
+    D().preso = { onde, ate: agora() + [3, 1.5, 0.5][k], barra: [0, 0.34, 0.6][k], fingiu: false, palha: -9, socorro: 0 };
     for (const b of C.bandidos) if (!b.caido && doGrupo[onde](b)) { b.ia = 'volta'; b.vida = Math.max(b.vida, 0.8); b.alvoLuta = null; }
     entra(); jaulas[onde].img = IMG.jaula;
     lembra('As Correntes me levaram. Acordei numa jaula ' + J.nome + ', só com a roupa do corpo.');
+    if (k) return ['', 'De novo a jaula ' + J.nome + '. A barra ainda está torta da outra vez, e alguém enfaixou você. Suas coisas estão no baú.', 'A mesma jaula, o mesmo guarda. "Outra vez você?" Ele suspira e deixa um balde de água. Suas coisas estão no baú.'][k];
     return 'Ferro frio nas costas. Você acorda numa jaula ' + J.nome + ', sem armas e sem mochila. Suas coisas estão num baú, à vista.';
   }
   function entra() {
@@ -90,14 +96,18 @@ export function criaDestino(C) {
     Object.assign(eu, { sub: J.sub, x: J.x + 4, y: J.y + 2, vx: 0, vy: 0, ang: 0, dir: 0, agachado: true, caido: false, estado: 'livre', acao: null, alvoMouse: null, quer: null, trava: null, bloqueando: false });
   }
   function sai(txt, furtivo = 8) {   // fora da jaula, mas ainda lá dentro
-    const P = preso(), J = CELA[P.onde]; D().preso = null; jaulas[P.onde].img = IMG.jaula_aberta;
+    const P = preso(), J = CELA[P.onde]; D().preso = null; D().livre = agora(); jaulas[P.onde].img = IMG.jaula_aberta;
     Object.assign(eu, { x: J.x + 4, y: J.y + 56, agachado: true, furtivo, furtivoEm: { x: J.x, y: J.y } });
     if (txt.startsWith('A barra')) C.largaChao('corrente', 1, null, J.x + 34, J.y + 66);   // v66: o elo da porta vem junto com a barra
     lembra('Saí da jaula ' + J.nome + '. ' + txt);
   }
   function joga(txt) {   // três dias depois, cansam de dar água
-    const P = preso(), J = CELA[P.onde]; D().preso = null; jaulas[P.onde].img = IMG.jaula_aberta;
+    const P = preso(), J = CELA[P.onde], cansou = D().vezes >= 3; D().preso = null; D().livre = agora(); jaulas[P.onde].img = IMG.jaula_aberta;
     Object.assign(eu, { sub: false, ...J.fora, agachado: false, furtivo: 30, furtivoEm: { ...J.fora } }); C.camera();
+    if (cansou && D().bau) {   // da terceira vez em diante, jogam você fora com mochila e tudo (as cunhas ficam)
+      D().bau.grade.l = D().bau.grade.l.filter(e => e.it.id !== 'cunha'); pegaTudo(); lembra('Na terceira vez nem me quiseram mais. Jogaram minha mochila em cima de mim, sem uma cunha dentro.');
+      return aviso('"Esse aí só dá prejuízo." Jogam você na areia e a mochila em cima. As cunhas ficaram com eles.', 5);
+    }
     lembra('Cansaram de me dar água e me largaram na estrada. Minhas coisas ficaram no baú, ' + J.nome + '.'); aviso(txt, 5);
   }
   const passou = P => agora() >= P.ate && (joga('Cansaram de gastar água com você. Quando a venda sai dos olhos, só tem areia. Suas coisas ficaram no baú deles.'), true);
@@ -152,7 +162,7 @@ export function criaDestino(C) {
   }
   function espera() {
     C.passaHoras(4); const P = preso(); if (!P) return;
-    eu.vida = Math.min(1, eu.vida + 0.08);
+    eu.vida = Math.min(1, eu.vida + 0.18); for (const k of PARTES) eu.ferida[k] = Math.max(D().grave[k] ? PISO[k] : 0, (eu.ferida[k] || 0) * 0.8);   // parado, o corpo descansa
     if (passou(P)) return;
     const am = C.companheiros().filter(a => a !== C.cao() && (D().esperam || []).some(e => e.id === a.id0));
     if (am.length && C.escuro() && ++P.socorro && R() < 0.65) {
@@ -182,7 +192,13 @@ export function criaDestino(C) {
     const g = D().bau.grade, c = eu.corpo, sai1 = e => g.l.splice(g.l.indexOf(e), 1), area = e => ITENS[e.it.id].gw * ITENS[e.it.id].gh;
     const m = g.l.filter(e => ITENS[e.it.id].tipo === 'mochila').sort((a, b) => area(b) - area(a))[0];
     if (m && !c.eq.mochila && trocaMochila(c, m.it)) { c.eq.mochila = m.it; sai1(m); }
-    for (const k of ['arma1', 'arma2']) { const a = !c.eq[k] && g.l.find(e => ITENS[e.it.id].tipo === 'arma'); if (a) { c.eq[k] = a.it; sai1(a); } }
+    const maos = D().bau.maos || [];
+    ['arma1', 'arma2'].forEach((k, i) => {   // cada arma na mão em que estava; a que você arranjou lá dentro cede o lugar
+      const m = maos[i], a = m && g.l.find(e => e.it.id === m.id && (e.it.rar || 0) === m.rar); if (!a) return;
+      const tinha = c.eq[k]; c.eq[k] = a.it; sai1(a); if (tinha) { if (!c.eq.arma2 && !maos[1]) c.eq.arma2 = tinha; else if (guardaIt(c.grade, tinha) > 0) C.largaChao(tinha.id, 1, tinha); }
+    });
+    D().bau.maos = null;
+    for (const k of ['arma1', 'arma2']) { const a = !c.eq[k] && !(k === 'arma2' && maos[0] && !maos[1]) && g.l.find(e => ITENS[e.it.id].tipo === 'arma'); if (a) { c.eq[k] = a.it; sai1(a); } }
     for (const e of g.l.slice()) { const n = guardaIt(c.grade, e.it); if (n <= 0) sai1(e); else e.it.q = n; }
     som.cata(); aviso(g.l.length ? 'Quase tudo de volta. O que não coube ficou no baú.' : 'Tudo de volta: cada coisa no seu lugar.', 3);
   }
@@ -228,6 +244,6 @@ export function criaDestino(C) {
     } else if (D().esperam) for (const a of C.companheiros()) if (!!a.sub === !!eu.sub && dist(a, eu) < 520) { solta(a); if (a !== C.cao()) balao(a, 'Você saiu! Eu já ia entrar.', 3, 0.4); }
     if ((relogio -= dt) < 0) { relogio = 1; repara(); }
   }
-  return { sorte, comeca, dados, marca, cura, camadas, recente, marcas, ondePrende, prende, preso, joga, passo, lembra, antigas, html, olha, abreBau, dorme, jaulas, baus, CELA, pegaTudo, forca, palha, arame, finge, paga, espera, bolsa, guardas, saraTempo,
+  return { sorte, sai, comeca, dados, marca, cura, camadas, recente, marcas, ondePrende, prende, preso, joga, passo, lembra, antigas, html, olha, abreBau, dorme, jaulas, baus, CELA, pegaTudo, forca, palha, arame, finge, paga, espera, bolsa, guardas, saraTempo,
     interativo: () => ({ usa: 'cela', x: eu.x, y: eu.y, alcance: 200 })};
 }

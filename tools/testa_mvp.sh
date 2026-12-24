@@ -18,6 +18,7 @@ for x in entrega "peso gesto" desenho caravanas conversa flechas corpos; do echo
 for x in "peso juntos briga" passo portas tela menu corpo save; do echo "joca_${x%% *} teste_joca.py 8000 $x"; done
 for x in estoque troca camera; do echo "vitrine_$x teste_vitrine.py http://localhost:8000 $x"; done
 for x in "preso soltar" juntos "menu save" desenho; do echo "dois_${x%% *} teste_dois.py http://localhost:8000 $x"; done
+for x in "save presos corpos armas" "desmaio falas oleo muro" "mapas fome luta prisao"; do echo "critica_${x%% *} teste_critica.py 8000 $x"; done
 for x in "manha vigia" "brasa lenda" "patrulha sarko save"; do echo "dureza_${x%% *} teste_dureza.py 8000 $x"; done
 for x in regra roupas heroi gente bichos memoria; do echo "feridas_$x teste_feridas.py 8000 $x"; done
 for x in humano escamado casco; do echo "cavar_$x teste_cavar.py 8000 $x"; done

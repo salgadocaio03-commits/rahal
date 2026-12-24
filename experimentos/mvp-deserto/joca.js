@@ -55,8 +55,8 @@ export function criaJoca(C) {
     const N = n(), V = G.clima || {}, longe = dist(joca, eu) > 1500 || !!joca.sub !== !!eu.sub && joca.modo !== 'segue', seVira = joca.modo !== 'segue' && longe;
     const sobe = (k, q, teto = seVira ? 0.6 : 1) => { if (N[k] < teto) N[k] = Math.min(teto, N[k] + q); };
     const tr = c().eq.tronco && ITENS[c().eq.tronco.id], ch = c().eq.cabeca && ITENS[c().eq.cabeca.id], sol = clamp(1 - ((tr && tr.sol) || 0) - ((ch && ch.sol) || 0), 0.4, 1.2);
-    sobe('fome', dt / (14 * 60) * (1 + 0.3 * (V.frio || 0)));
-    sobe('sede', dt / (7 * 60) * EU.sede * (1 - nv('sobrevive') * 0.006) * (C.calor() ? EU.calor * sol : C.noite() ? 0.7 : sol) * (joca.correndo ? 1.8 : 1));
+    sobe('fome', dt / (28 * 60) * (1 + 0.3 * (V.frio || 0)));
+    sobe('sede', dt / (15 * 60) * EU.sede * (1 - nv('sobrevive') * 0.006) * (C.calor() ? EU.calor * sol : C.noite() ? 0.7 : sol) * (joca.correndo ? 1.8 : 1));
     if (joca.modo === 'espera' && joca.estado === 'livre' && !joca.alvoLuta) N.sono = Math.max(0, N.sono - dt / (5 * 60)); else sobe('sono', dt / (18 * 60) * 0.85);
     if (joca.caido) return;
     if (N.fome >= 1 && joca.vida > 0.2) joca.vida -= 0.008 * dt;

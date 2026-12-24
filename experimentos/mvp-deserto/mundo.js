@@ -550,6 +550,11 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   }
   poe('lampiao', 7900 - 175, 3350, { luz: true }); poe('lampiao', 7900 + 175, 3350, { luz: true });
 
+  // os cantos da muralha: o passo das peças não fecha a conta no leste e no sul, então a última encosta no fim, por cima da anterior
+  // (depois das casas, para não mudar o lugar de nada sorteado)
+  for (const x of [7402, 8378]) poe('muro_barro', x, MUR.y0, { caixas: [[-224, -24, 448, 46]] });   // e os dois vãos ao lado do portal
+  for (const y of [MUR.y0, MUR.y1]) poe('muro_barro', MUR.x1 - 224, y, { caixas: [[-224, -24, 448, 46]] });
+  for (const x of [MUR.x0 - 26, MUR.x1 + 26]) poe('muro_lado', x, MUR.y1 + 10, { caixas: [[-26, -226, 52, 228]] });
   // lampiões ao longo das trilhas (acendem à noite)
   const LAMP0 = [[1530, 1440], [2560, 1160], [2990, 1110], [990, 730], [640, 660], [1760, 2430], [3460, 1360]];
   LAMP0.forEach(([x, y]) => poe('lampiao', x, y, { luz: true }));
