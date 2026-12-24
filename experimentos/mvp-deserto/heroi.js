@@ -2,8 +2,8 @@
 // vestida (sprite-detalhado/heroi.py). Só ficam na memória as peças que você está usando. Cada quadro é montado e tingido
 // na hora em que aparece e guardado; os que não aparecem há mais tempo são reaproveitados.
 // Duas pessoas se vestem assim: você ('eu') e o Sarko ('joca'). O corpo e os chifres do Sarko são dele; as roupas são as mesmas do Escamado.
-import { abreImagem, fechaImagem } from './arte.js?v=66';
-const PASTA = 'arte/heroi/', V = '?v=66', MAX = 280;
+import { abreImagem, fechaImagem } from './arte.js?v=67';
+const PASTA = 'arte/heroi/', V = '?v=67', MAX = 280;
 const RACA = {};      // raça -> { info, col }
 const CAMADA = {};    // 'andarilho_base' -> { img, quadros } (ou { falta: true } enquanto não chega)
 const QUADROS = new Map();

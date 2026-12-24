@@ -2,7 +2,7 @@
 // menu ou de trava. Nos níveis 8, 16 e 25 o corpo aprende uma coisa que se sente (MARCOS). Quem anda com você também aprende.
 // Aqui moram a tabela, o ritmo e as regras pequenas; o golpe, a loja e a obra perguntam por HAB.sabe(habilidade, marco).
 // G.treino guarda os níveis (com fração). G.hab guarda o resto: o que os outros aprenderam, o pano pela metade, o prato quente.
-import { ITENS, conta, tira, sorteia, guardaIt } from './itens.js?v=66';
+import { ITENS, conta, tira, sorteia, guardaIt } from './itens.js?v=67';
 
 export const TREINO = {
   forca: ['Força', 'atr', 'Sobe carregando peso perto do limite, minerando e batendo com clava.', 'Mais carga na mochila e golpes mais fortes.'],
