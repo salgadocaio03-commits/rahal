@@ -48,7 +48,7 @@ pessoa; com a cor `bandana`, ganha um lenço no rosto), `--saida=caminho/nome` m
 
 Todos usam os mesmos modelos dos personagens, com `--amostras=11`. Uma folha por gesto, para o jogo só carregar quando precisa.
 
-- `heroi.py RACA` (andarilho, escamado, casco ou joca) faz o corpo em camadas. `joca` só tem `base` e `topo` próprios: a roupa é a do andarilho.
+- `heroi.py RACA` (andarilho, escamado, casco ou sarko) faz o corpo em camadas. `sarko` só tem `base` e `topo` próprios: a roupa é a do escamado. O retrato dele sai de `retrato.py`.
   Com `--carga` faz carregar alguém nas costas; com `--cava`, cavar (`cavar.py`); com `--ferido`, os ferimentos (`ferido.py`).
   `--camadas=nome` faz só uma peça: é o que uma roupa nova precisa, uma vez para cada gesto.
 - `ferido.py NOME` faz os ferimentos de quem luta: perna, braço, costela e cabeça, parado e andando em oito quadros. Humano manca e segura o

@@ -41,10 +41,10 @@ O Caio disse sim às cinco em 23/12/2026. O jogador nunca lê a verdade pronta: 
 4. O rádio do ônibus da Zuleica funciona: uma voz distante, em pedaços.
 5. "Rahal" foi o nome do ofício de quem ia a pé render a Torre: uma única pista, nunca explicada.
 
-## O Joca igual a você (aprovado em 24/12/2026, três entregas)
+## O companheiro igual a você (aprovado em 24/12/2026, três entregas; o Joca virou o Sarko)
 1. Peso e ritmo: no ar desde 24/12/2026 (carimbo 66).
 2. Corpo e menu iguais: feito em 24/12/2026 (`joca.js`), junto com as feridas desenhadas de todo mundo (`feridas.js`). Ele só não treina o que ainda não tem como fazer sozinho (minerar, vender, construir, cozinhar, forjar, arremessar): isso vem quando der para jogar com ele.
-3. Jogar com o Joca: um botão troca quem você controla.
+3. Jogar com o Sarko: um botão troca quem você controla.
 
 ## Pequeno
 - Escolta paga da Guilda.

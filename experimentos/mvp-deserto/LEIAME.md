@@ -38,7 +38,7 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
   tipos (adobe, chapa, sobrado de dois andares, casa branca de cúpula, galpão; só por fora), caixas d'água, palmeiras,
   lampiões nas ruas e moradores andando de esquina em esquina de dia (de noite vão para casa).
 - **Lugares:** o poço (começo), o Posto 7 com o ônibus da Zuleica, a Cisterna da Dona Celeste com a barraca e a
-  esteira, o acampamento dos bandidos com barraca, fogueira e a jaula do Joca, a ossada gigante, o Posto da Ferrugem
+  esteira, o acampamento dos bandidos com barraca, fogueira e a jaula do Sarko, a ossada gigante, o Posto da Ferrugem
   (o armeiro Mestre Ruço, dois guardas e o mural de contratos), a Pedreira ao norte, a Salina com crosta branca no
   sudoeste, trilhas com lampiões, 14 montes de sucata e calangos soltos pelo deserto.
 - **O mapa é grande e quase vazio:** 40000 × 28000 pixels, com os lugares bem afastados uns dos outros (o mapa é desenhado numa planta menor e `estica()` dobra a distância entre os lugares, sem mexer no que cada um tem por dentro). O chão é
@@ -102,7 +102,7 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
   uma mina de ouro. Na oficina do Mestre Ruço: refinar a arma da mão (Comum para Incomum: 3 de ferro e 8 cunhas;
   Incomum para Rara, com um efeito sorteado: 3 de ferro, 2 de cobre e 20 cunhas) e fazer flechas (1 de ferro dá 8).
   No mapa, os veios já vistos aparecem como pontos (apagados quando vazios).
-- **O Joca, companheiro (como no Kenshi):** um carregador de caravana preso numa jaula no acampamento do Brasa.
+- **O Sarko, companheiro (como no Kenshi):** um Escamado fugido da fila de sal das Correntes, preso numa jaula no acampamento do Brasa.
   Forçar o cadeado leva um tempo e faz barulho (com a picareta é mais rápido). Solto, ele anda um pouco atrás de você,
   luta do seu lado (bloqueia e rola também), carrega parte do peso (a sua carga aguenta mais com ele por perto) e
   recebe a melhor arma da sua mochila se você der. Os bandidos brigam com quem estiver mais perto, você ou ele. Quando
@@ -112,8 +112,9 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
   você chega perto (de longe se estiver correndo, quase nada se vier agachado). Um golpe ou uma flecha pega; sobra
   carne crua, que mata pouca fome e pode virar a barriga. A Dona Celeste assa (uma cunha cada) e a fogueira do
   acampamento também assa, se você tiver coragem (ou qualquer fogueira que você montar). Voltam de manhã. Arte: `fazer_bichos.py`.
-- **Os bandidos dormem de madrugada** (da meia-noite às cinco), sentados em volta da fogueira, roncando. Dormindo,
-  quase não veem nada: dá para passar, soltar o Joca ou atacar (o golpe em quem dorme entra inteiro). Correr perto,
+- **Os bandidos dormem de madrugada** (da meia-noite às cinco), sentados em volta da fogueira, roncando. O vigia não:
+  anda em volta, vê longe e, se vir você, assobia e acorda todos. Dormindo,
+  quase não veem nada: dá para passar, soltar o Sarko ou atacar (o golpe em quem dorme entra inteiro). Correr perto,
   minerar ou forçar o cadeado acorda quem estiver por perto.
 - **Procura-se: Dente-de-Ferro (recompensa por cabeça, como no Kenshi):** um bandido de lança que anda sozinho pelas
   pedras do oeste, mais duro que os outros. O cartaz fica no mural. Derrubado, ele desmaia; dá para revistar e
@@ -122,7 +123,7 @@ com `#dev` no fim do endereço, aparecem as áreas de colisão).
   dois dias depois o mural prega o próximo: o **Zé Faísca** (sabre, canto nordeste, cinquenta cunhas) e depois o
   **Rato do Sal** (arco, perto da salina, sessenta).
 - **Mural de contratos (Ferrugem):** três serviços novos por dia, sorteados: levar sal à Zuleica ou à Dona Celeste,
-  ferro, cobre ou carne seca ao Mestre Ruço, ou derrubar alguns bandidos (os que o Joca derruba contam). Dá para
+  ferro, cobre ou carne seca ao Mestre Ruço, ou derrubar alguns bandidos (os que o Sarko derruba contam). Dá para
   carregar dois de cada vez. Pagam bem mais que vender a mesma coisa na loja e dão fama com quem pediu; é o que dá
   sentido ao minério sem deixar a mineração rica demais (são poucos por dia). Ficam no Diário. Na tela do jogo as
   quantidades aparecem por extenso.
