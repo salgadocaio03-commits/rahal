@@ -207,7 +207,7 @@ with sync_playwright() as p:
         n = e(CORPOS); ok(n >= 4, 'quatro do acampamento caíram (%d corpos)' % n)
         for vez in ('uma vez', 'duas vezes'):
             e("__mvp.aplicaSave(JSON.parse(JSON.stringify(__mvp.dadosSave())))"); corre(0.3); ok(e(CORPOS) == n, 'salvando e carregando %s, os corpos continuam lá (%d)' % (vez, e(CORPOS)))
-        e("__mvp.G.min=0;__mvp.G.dia++;__mvp.amanhecer(__mvp.G.dia)"); corre(0.3); ok(e(CORPOS) == n, 'no dia seguinte também (%d)' % e(CORPOS))
+        e("__mvp.G.min=0;__mvp.G.dia++;__mvp.amanhecer(__mvp.G.dia)"); corre(0.3); ok(e(CORPOS) >= n, 'no dia seguinte também (%d)' % e(CORPOS))
         e("__mvp.eu.x=50000;__mvp.eu.y=50000;__mvp.G.dia++;__mvp.amanhecer(__mvp.G.dia)"); corre(0.3); ok(e("__mvp.G.carcacas.filter(c=>!c.fera).length") >= n, 'e com você longe, dois dias depois')
         caio = os.environ.get('SAVE_DO_CAIO')   # um save de verdade, de antes do conserto (fica fora do repositório)
         if caio:

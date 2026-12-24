@@ -61,7 +61,7 @@ with sync_playwright() as p:
               if(a!==q+s+'0'||!z||!z.startsWith(q+s)||!P||!(P.med>1.4)||!P.d||P.d.length!==8||P.d.some(v=>!(v>=1.4&&v<60)))l.push([q+s,d,a,z,P&&P.med]);}}o.anda=false;o.vx=0;F.zera(o);return l}"""); ok(not r, '%s: seis jeitos nas oito direções, com a passada certa %s' % (raca, r[:3]))
         # o pé no chão não desliza: o corpo anda exatamente a passada do quadro
         r = e("""()=>{novo();F.machuca(eu,'pernas',.6);return F.temFolha(eu,F.tipo(eu))}"""); esp(2500)
-        r = e("""()=>{eu.ferida.pernas=.6;let erro=0,n=0,q0=null,x0=0;const P={};m.E.teclas&&0;for(let i=0;i<60*6;i++){eu.ferida.pernas=.6;eu.x+=0;m.passo(1/60);}return [F.quadro(eu),eu.ferTipo]}"""); ok(r[1] and r[1].startswith('manca'), 'mancando de verdade no jogo %s' % r)
+        r = e("""()=>{eu.ferida.pernas=.6;let erro=0,n=0,q0=null,x0=0;const P={};for(let i=0;i<60*6;i++){eu.ferida.pernas=.6;eu.x+=0;m.passo(1/60);}return [F.quadro(eu),eu.ferTipo]}"""); ok(r[1] and r[1].startswith('manca'), 'mancando de verdade no jogo %s' % r)
         pg.keyboard.down('KeyD'); r = e("""()=>{const seg=[];let q=-1,x0=eu.x,soma=0,n=0;for(let i=0;i<60*8;i++){eu.ferida.pernas=.6;eu.need={fome:.1,sede:.1,sono:.1};m.passo(1/60);const c=Math.floor(eu.ph)%8;if(c!==q){if(q>=0&&i>60){const P=F.passada(eu);if(P)seg.push([eu.x-x0,P.d[q]]);}q=c;x0=eu.x;}}return seg}"""); pg.keyboard.up('KeyD')
         d = [abs(a - z) for a, z in r]; ok(len(r) > 12 and max(d) < 3.5, 'mancando, o pé apoiado fica preso no chão (%d passos, erro até %.1f px)' % (len(r), max(d or [99])))
         e("()=>{eu.ferida.pernas=.6}"); v = {}

@@ -1198,7 +1198,7 @@ function arrumaJoca() {
   armaPraTatica(joca);
 }
 // abrir a mochila do Joca: o menu do personagem, já nele, com a sua mochila ao lado para passar as coisas
-function mochilaDoJoca() { const nao = ctxPainel.joca() && ctxPainel.joca().porque; if (nao) { som.nao(); aviso(nao, 2.4); return; } abrePainel(ctxPainel, 'inventario', null, 'joca'); }
+function mochilaDoJoca() { const J = ctxPainel.joca(), nao = J ? J.porque : 'O Joca ainda está preso.'; if (nao) { som.nao(); aviso(nao, 2.4); return; } abrePainel(ctxPainel, 'inventario', null, 'joca'); }
 const FALA_TATICA = {
   junto: ['Do seu lado.', 'Bora junto.'], frente: ['Deixa comigo, vou na frente!', 'Fica atrás de mim.'], longe: ['Vou ficar de longe e atirar.', 'Daqui eu acerto.'],
   protege: ['Ninguém encosta em você.', 'Tô colado.'], recua: ['Tá, fico fora disso.', 'Fico atrás.'],

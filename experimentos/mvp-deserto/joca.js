@@ -82,10 +82,10 @@ export function criaJoca(C) {
 
   // ---------- começar, guardar e ler ----------
   function dinheiro() { delete c().cunhas; Object.defineProperty(c(), 'cunhas', { configurable: true, enumerable: true, get: () => eu.corpo.cunhas, set: v => { eu.corpo.cunhas = v; } }); }   // a bolsa é uma só: a sua
-  function comeca() { joca.need = NEED0(); joca.sangra = 0; joca.st = {}; FER.zera(joca); joca.escolheu = false; Object.assign(c().eq, { arma1: null, arma2: null }, ROUPA0()); c().agua = 4; dinheiro(); if (!tem(c(), 'cantil')) guardaIt(g(), novoItem('cantil')); }
+  function comeca() { c().bonusKg = 4; joca.need = NEED0(); joca.sangra = 0; joca.st = {}; FER.zera(joca); joca.escolheu = false; Object.assign(c().eq, { arma1: null, arma2: null }, ROUPA0()); c().agua = 4; dinheiro(); if (!tem(c(), 'cantil')) guardaIt(g(), novoItem('cantil')); }
   const dados = (serIt) => ({ eq: Object.fromEntries(Object.entries(c().eq).map(([k, it]) => [k, it ? serIt(it) : null])), agua: c().agua || 0, need: n(), ferida: joca.ferida, tala: joca.tala || false, sangra: joca.sangra || 0, escolheu: !!joca.escolheu });
   function le(d, desIt) {
-    const eq = d.eq && typeof d.eq === 'object' ? d.eq : null; comeca0(eq, desIt); c().agua = Math.max(0, +d.agua || 0);
+    const eq = d.eq && typeof d.eq === 'object' ? d.eq : null; comeca0(eq, desIt); c().bonusKg = c().bonusKg || 4; c().agua = Math.max(0, +d.agua || 0);
     joca.need = NEED0(); for (const k in joca.need) if (d.need && d.need[k] >= 0 && d.need[k] <= 1) joca.need[k] = +d.need[k];
     if (!eq) { c().agua = 4; if (!tem(c(), 'cantil')) guardaIt(g(), novoItem('cantil')); }   // save de antes: ganha o cantil
     joca.ferida = FER.le(d.ferida); joca.tala = d.tala || false; joca.sangra = clamp(+d.sangra || 0, 0, 1); joca.escolheu = !!d.escolheu; joca.st = {}; dinheiro();
