@@ -1,5 +1,5 @@
 """Os ferimentos no desenho: cada parte machucada tem o seu jeito de ficar parado e de andar, em cada raça e em cada bicho.
-    python3 teste_feridas.py [http://localhost:8000] [regra heroi gente bichos memoria foto]"""
+    python3 teste_feridas.py [http://localhost:8000] [regra roupas heroi gente bichos memoria foto]"""
 import json
 import os
 import sys
@@ -10,7 +10,7 @@ FOTOS = os.path.join(AQUI, '..', '..', 'tests', 'out', 'mvp')
 os.makedirs(FOTOS, exist_ok=True)
 A = sys.argv[1:]
 BASE = next((a for a in A if a.startswith('http')), 'http://localhost:8000')
-PARTES = [a for a in A if not a.startswith('http') and not a.isdigit()] or ['regra', 'heroi', 'gente', 'bichos', 'memoria', 'foto']
+PARTES = [a for a in A if not a.startswith('http') and not a.isdigit()] or ['regra', 'roupas', 'heroi', 'gente', 'bichos', 'memoria', 'foto']
 falhas = 0
 
 
@@ -35,7 +35,7 @@ with sync_playwright() as p:
     e("""()=>{const m=__mvp;Object.assign(window,{m,eu:m.eu,j:m.joca,F:m.FER});
       window.novo=(raca='humano')=>{const d=JSON.parse(__novo0);d.eu.raca=raca;m.aplicaSave(d);m.G.modo='jogo';m.G.min=11*60;m.G.dia=2;m.G.torm=0;m.G.menu=null;m.fechaFala();for(const i of ['inicio','abertura']){const x=document.getElementById(i);if(x)x.classList.remove('on');}
         for(const o of m.bandidos){o.oculto=true;o.caido=true}for(const f of m.FERAS)f.oculto=true;Object.assign(eu,{x:33000,y:30500,sub:false,estado:'livre',acao:null,vida:1,fol:1,agachado:false});Object.assign(eu.corpo.eq,{tronco:m.novoItem('jaqueta'),pernas:m.novoItem('calca'),pes:m.novoItem('botas')});
-        Object.assign(j,{preso:false,oculto:false,modo:'espera',caido:false,vida:1,x:32800,y:30540,sub:false,estado:'livre',acao:null,alvoLuta:null});F.zera(eu);F.zera(j);};
+        Object.assign(j,{preso:false,oculto:false,modo:'espera',caido:false,vida:1,x:32800,y:30540,sub:false,estado:'livre',acao:null,alvoLuta:null});F.zera(eu);F.zera(j);m.cam.x=eu.x-640;m.cam.y=eu.y-400;m.desenha();};   // sem a câmera em cima, a roupa não é pedida
       window.roda=s=>{for(let i=0;i<s*60;i++){eu.need={fome:.1,sede:.1,sono:.1};j.need={fome:.1,sede:.1,sono:.1};eu.vida=1;eu.sangra=0;m.passo(1/60);}};
       window.olha=(x=eu.x,y=eu.y)=>{m.cam.x=x-640*(m.TELA.w?m.TELA.w/1280:1)/1;m.cam.y=y-400;m.desenha();};}""")
 
@@ -49,6 +49,19 @@ with sync_playwright() as p:
         r = e("(()=>{const l=[];for(const d of [null,'x',{braco:.5},{braco:'a',lado:9}]){try{const q=F.le(d);l.push(q.braco>=0&&q.pernas===0)}catch(x){l.push(String(x))}}return l})()"); ok(r == [True] * 4, 'save antigo, sem o braço, abre')
 
     TIPOS = ['mancae', 'mancad', 'bracoe', 'bracod', 'costela', 'tonto']
+    if 'roupas' in PARTES:   # cada peça de roupa (e cada cicatriz) desenhada em todas as feridas, com os mesmos quadros do corpo
+        H = os.path.join(AQUI, 'arte', 'heroi'); sep = ('manca', 'braco', 'costela', 'tonto', 'carga', 'cava')
+        for raca in ('andarilho', 'escamado', 'casco', 'joca'):
+            pecas = sorted(f[len(raca) + 1:-4] for f in os.listdir(H) if f.startswith(raca + '_') and f.endswith('.png') and f[:-4].split('_')[-1] not in sep)
+            falta, curta = [], []
+            for g in sep[:4]:
+                info = json.load(open(os.path.join(H, '%s_%s.json' % (raca, g)))); n = len(info['colunas'])
+                for c in pecas:
+                    arq = os.path.join(H, '%s_%s_%s' % (raca, c, g))
+                    if not (os.path.exists(arq + '.png') and os.path.exists(arq + '.json')): falta.append(c + '_' + g); continue
+                    q = json.load(open(arq + '.json'))['quadros']
+                    if c in ('base', 'topo', 'calca', 'jaqueta', 'botas') and len(q) != 8 * n: curta.append((c, g, len(q), 8 * n))
+            ok(not falta, '%s: %d peças com as quatro feridas %s' % (raca, len(pecas), falta[:6])); ok(not curta, '%s: nenhum quadro faltando %s' % (raca, curta[:4]))
     if 'heroi' in PARTES:
         for raca, folha in (('humano', 'andarilho'), ('escamado', 'escamado'), ('casco', 'casco'), ('joca', 'joca')):
             e("r=>{novo(r==='joca'?'humano':r);window.o=r==='joca'?j:eu;Object.assign(o.corpo.eq,{arma1:m.novoItem('espada')});}", raca)
