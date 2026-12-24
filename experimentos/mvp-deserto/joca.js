@@ -76,6 +76,10 @@ export function criaJoca(C) {
   // a noite passou (ou a viagem): o mesmo que acontece com você
   function dormiu(mul, vida) { if (joca.preso) return; const N = n(); N.sono = 0; N.fome = clamp(N.fome + 0.18, 0, 0.92); N.sede = clamp(N.sede + 0.22, 0, 0.92); FER.dorme(joca, mul); joca.sangra *= 0.3; joca.vida = Math.min(1, joca.vida + vida); }
 
+  // quem cuida de você cuida dele também, se ele estiver por perto
+  const mal = () => (joca.preso || joca.caido || !perto() ? 0 : FER.soma(joca) + (1 - joca.vida) + (joca.sangra > 0.05 ? 0.2 : 0));   // o estrago dele, para o preço da cura
+  function cuida() { if (joca.preso || joca.caido || !perto()) return; FER.zera(joca); joca.sangra = 0; joca.vida = 1; joca.st = {}; }
+
   // ---------- começar, guardar e ler ----------
   function dinheiro() { delete c().cunhas; Object.defineProperty(c(), 'cunhas', { configurable: true, enumerable: true, get: () => eu.corpo.cunhas, set: v => { eu.corpo.cunhas = v; } }); }   // a bolsa é uma só: a sua
   function comeca() { joca.need = NEED0(); joca.sangra = 0; joca.st = {}; FER.zera(joca); joca.escolheu = false; Object.assign(c().eq, { arma1: null, arma2: null }, ROUPA0()); c().agua = 4; dinheiro(); if (!tem(c(), 'cantil')) guardaIt(g(), novoItem('cantil')); }
@@ -89,5 +93,5 @@ export function criaJoca(C) {
   function comeca0(eq, desIt) { const r = ROUPA0(); for (const k of ['cabeca', 'tronco', 'pernas', 'pes', 'mochila']) { const x = eq && k in eq ? (eq[k] ? desIt(eq[k]) : null) : r[k]; c().eq[k] = x && ITENS[x.id] ? x : null; } }
 
   const estado = () => { const N = n(); return N.sede > 0.7 ? 'Garganta seca, mas tô aqui.' : N.fome > 0.7 ? 'Com fome. Muita.' : N.sono > 0.8 ? 'Caindo de sono, pra falar a verdade.' : joca.vida < 0.5 ? 'Tô inteiro. Mais ou menos.' : { pernas: 'Essa perna tá me matando.', braco: 'O braço não obedece direito.', tronco: 'Só dói quando eu respiro.', cabeca: 'Você tá aí duas vezes, sabia?' }[FER.tipo(joca) ? FER.pior(joca) : ''] || null; };
-  return { usa, passa, passoGesto, ritmo, dormiu, comeca, dados, le, perto, estado, aguaMax, gesto, dinheiro, comidas };
+  return { usa, cuida, mal, passa, passoGesto, ritmo, dormiu, comeca, dados, le, perto, estado, aguaMax, gesto, dinheiro, comidas };
 }

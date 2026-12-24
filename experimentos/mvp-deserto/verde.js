@@ -268,7 +268,7 @@ export function criaVerde(C) {
     const n = G.conversa[c.id] || 0, volta = () => fala(c), prosa = { txt: 'Conversar', f: () => C.prosa(c.id, c.nome, volta) }, corpo = eu.corpo;
     if (c === seiva) {
       if (!Z().subiu) { Z().subiu = G.dia; C.lembra('Subi na Trepadeira. Tem gente morando no alto, e eles já me conheciam.'); }
-      const mal = febril() || eu.sangra > 0.02 || eu.vida < 0.9 || Object.values(eu.ferida).some(v => v > 0.1), maq = C.maquina();
+      const mal = febril() || eu.sangra > 0.02 || eu.vida < 0.9 || Object.values(eu.ferida).some(v => v > 0.1) || C.jocaMal(), maq = C.maquina();
       return abreFala(c.nome, n ? [febril() ? 'Você está verde. Aqui isso é elogio, menos na cara.' : 'Sente. A escada cansa mais do que parece.'] : ['Então é você. Vimos você andar por dias.', 'Você anda fazendo barulho, mas olha onde pisa. É raro. Seiva, me chamam.'], () => escolhas(c.nome, [
         { txt: maq ? 'Pedir para limpar as juntas' : 'Pedir para cuidar de você', off: !mal, porque: 'Você está bem.', f: () => { C.curaTudo(); C.passaHoras(2); abreFala(c.nome, maq ? ['Musgo no joelho, ninho no ombro. O ninho eu deixei. Estava ocupado.'] : ['Casca, seiva e paciência. A paciência é a parte cara.', 'Não me deva nada. Dever pesa, e a ponte é fina.']); } },
         { txt: 'Ver o que eles trocam', f: () => C.abreLoja('seiva') },

@@ -43,3 +43,15 @@ Para gerar de novo (Blender como módulo Python, testado com bpy 5.3.1 no Python
 pessoa; com a cor `bandana`, ganha um lenço no rosto), `--saida=caminho/nome` muda onde a folha é gravada e
 `--colunas=parado,passo1,...` renderiza só alguns quadros. `--armas` renderiza as camadas das armas
 (`--quais=espada,arco` só algumas).
+
+## Os gestos feitos depois, cada um na sua folha
+
+Todos usam os mesmos modelos dos personagens, com `--amostras=11`. Uma folha por gesto, para o jogo só carregar quando precisa.
+
+- `heroi.py RACA` (andarilho, escamado, casco ou joca) faz o corpo em camadas. `joca` só tem `base` e `topo` próprios: a roupa é a do andarilho.
+  Com `--carga` faz carregar alguém nas costas; com `--cava`, cavar (`cavar.py`); com `--ferido`, os ferimentos (`ferido.py`).
+  `--camadas=nome` faz só uma peça: é o que uma roupa nova precisa, uma vez para cada gesto.
+- `ferido.py NOME` faz os ferimentos de quem luta: perna, braço, costela e cabeça, parado e andando em oito quadros. Humano manca e segura o
+  braço; Escamado se apoia no rabo e baixa a cabeça; Casco trava a junta, com o braço pendurado e a cabeça torta.
+- `ferido_bichos.py NOME` faz o mesmo para os animais: pata, corpo e cabeça. Ave, cobra e besouro têm jeitos próprios.
+- Cada folha vem com `NOME_ferido.json`, que diz a passada de cada quadro (para o pé não deslizar) e onde fica a mão.

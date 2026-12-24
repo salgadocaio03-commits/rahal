@@ -15,7 +15,8 @@ for x in lugares mato folha serra cidade save encosta; do echo "verde_$x teste_v
 for x in lugares vento povo bicho desenho encosta save peso; do echo "dunas_$x teste_dunas.py 8000 $x"; done
 for x in ficha vestir golpe tiro controle roupa ferramenta carga lugar save peso desenho; do echo "itens_$x teste_itens.py 8000 $x"; done
 for x in entrega "peso gesto" desenho caravanas conversa flechas corpos; do echo "carregar_${x%% *} teste_carregar.py 8000 $x"; done
-for x in "peso juntos briga" passo portas tela; do echo "joca_${x%% *} teste_joca.py 8000 $x"; done
+for x in "peso juntos briga" passo portas tela menu corpo save; do echo "joca_${x%% *} teste_joca.py 8000 $x"; done
+for x in regra heroi gente bichos memoria; do echo "feridas_$x teste_feridas.py 8000 $x"; done
 for x in humano escamado casco; do echo "cavar_$x teste_cavar.py 8000 $x"; done
 for x in ritmo fontes luta vida deles aba controle save dano; do echo "hab_$x teste_habilidades.py 8000 $x"; done
 for x in farol visita mina fundo queda save desenho; do echo "salnorte_$x teste_salnorte.py 8000 $x"; done

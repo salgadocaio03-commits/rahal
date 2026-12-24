@@ -286,7 +286,7 @@ export function criaArca(C) {
     if (c === perolino && veste('tronco') === 'roupaCriado') { som.nao(); return abreFala(c.nome, ['A entrada de quem serve é pelos fundos.', 'E não encoste em nada.']); }
     if (c === perolino) return abreFala(c.nome, ruim ? ['Pode olhar. Com os olhos.', 'Preço para... viajantes. É outro caderno.'] : n ? ['De volta! Trouxe alguma coisa que brilha?'] : ['Entre, entre! Perolino, da Galeria. Raridades compro, elegância vendo.', 'Esse deserto todo e a senhoria chega assim, inteira. Admirável.'], () => escolhas(c.nome, [loja, prosa, tchau]));
     if (c === alva) {
-      const maq = C.maquina(), mal = eu.sangra > 0.02 || eu.vida < 0.95 || Object.values(eu.ferida).some(v => v > 0.05), p = custa(maq ? 70 : 45);
+      const maq = C.maquina(), mal = eu.sangra > 0.02 || eu.vida < 0.95 || Object.values(eu.ferida).some(v => v > 0.05) || C.jocaMal(), p = custa(maq ? 70 : 45);
       return abreFala(c.nome, maq ? ['Eu estudei gente. Mas parafuso também aperta. Sente.'] : mal ? ['Isso foi faca? Não responda. Sente.'] : n ? ['Inteiro. Bom. Não se acostume.'] : ['Alva. Nome de médica rica, não é? Era do prédio.', 'Aqui se cura tudo, em uma hora. Lá fora, metade disso mata.'], () => escolhas(c.nome, [
         { txt: 'Pedir para tratar tudo (' + C.extenso(p) + ' cunhas)', off: !mal || corpo.cunhas < p, porque: mal ? 'Faltam cunhas.' : 'Você não está machucado.', f: () => { corpo.cunhas -= p; som.moeda(); C.curaTudo(); C.passaHoras(1); abreFala(c.nome, maq ? ['Pronto. Sobrou uma peça. Sempre sobra.'] : ['Pronto. Nem marca fica.', 'É isso que você pagou: a marca.']); } },
         { ...loja, txt: 'Comprar remédio' },
