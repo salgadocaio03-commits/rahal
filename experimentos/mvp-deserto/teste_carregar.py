@@ -9,8 +9,9 @@ FOTOS = os.path.join(AQUI, '..', '..', 'tests', 'out', 'mvp')
 os.makedirs(FOTOS, exist_ok=True)
 A = sys.argv[1:]
 BASE = next((a for a in A if a.startswith('http')), 'http://localhost:8000')
-PARTES = [a for a in A if not a.startswith('http') and not a.isdigit()] or ['entrega', 'peso', 'gesto', 'desenho', 'caravanas']
+PARTES = [a for a in A if not a.startswith('http') and not a.isdigit() and a not in ('humano', 'escamado', 'casco')] or ['entrega', 'peso', 'gesto', 'desenho', 'caravanas']
 falhas = 0
+RACAS = [r for r in ('humano', 'escamado', 'casco') if r in A] or ['humano', 'escamado', 'casco']
 
 
 def ok(c, m):
@@ -124,7 +125,7 @@ with sync_playwright() as p:
     if 'desenho' in PARTES:
         import io
         from PIL import Image
-        for raca in ('humano', 'escamado', 'casco'):
+        for raca in RACAS:
             novo(raca); cai(5000, 6200)
             e("(()=>{const q=__mvp.eu.corpo.eq;q.mochila=__mvp.novoItem('mochCouro');q.arma1=__mvp.novoItem('espada')})()")
             if raca != 'casco': e("__mvp.eu.corpo.eq.cabeca=__mvp.novoItem('chapeu')")
@@ -133,12 +134,12 @@ with sync_playwright() as p:
                 e("__mvp.desenha()"); esp(100)
                 if e("__mvp.CAR.pronto()"): break
             ok(e("__mvp.CAR.pronto()"), raca + ': o desenho novo chegou')
-            folha = Image.new('RGB', (8 * 260, 2 * 300)); vistos = set()
+            folha = Image.new('RGB', (1600, 1760)); vistos = set()
             for d in range(8):
                 for j, anda in enumerate((False, True)):
-                    e("([d,a])=>{const m=__mvp;m.eu.dir=d;m.eu.ang=d*Math.PI/4;m.eu.anda=a;m.eu.ph=d+2;m.eu.x=5000;m.eu.y=6200;__b.x=5000;__b.y=6201;m.cam.x=5000-640;m.cam.y=6200-360;m.desenha()}", [d, anda]); esp(60); e("__mvp.desenha()")
+                    e("([d,a])=>{const m=__mvp;m.eu.dir=d;m.eu.ang=d*Math.PI/4;m.eu.anda=a;m.eu.ph=d+2;m.eu.x=5000;m.eu.y=6200;__b.x=5000;__b.y=6201;const k=m.TELA.esc;m.cam.x=5000-640/k;m.cam.y=6200-440/k;m.desenha()}", [d, anda]); esp(60); e("__mvp.desenha()")
                     vistos.add(e("__mvp.quadroDe(__mvp.eu)")); im = Image.open(io.BytesIO(pg.screenshot()))
-                    folha.paste(im.crop((510, 120, 770, 420)), (d * 260, j * 300))
+                    folha.paste(im.crop((440, 60, 840, 500)), (d % 4 * 400, (d // 4 * 2 + j) * 440))
             folha.save(os.path.join(FOTOS, 'carregar_%s.png' % raca)); ok(any(v.startswith('carrega') and v != 'carrega0' for v in vistos), raca + ': parado e andando têm desenho próprio')
 
     if 'caravanas' in PARTES:
