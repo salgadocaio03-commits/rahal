@@ -92,7 +92,7 @@ with sync_playwright() as p:
         ok(e("pe(b => b.n < 4)") == 0 and e("__mvp.bandidos[3].oculto"), 'o Brasa continua caído ao carregar')
         r = e("""async () => { const S = await import('./salvar.js?v=56'), d = JSON.parse(JSON.stringify(__mvp.dadosSave())); const f = (q, b) => { const x = JSON.parse(JSON.stringify(d)); delete x.donos; x.v = 10; x.q = q; x.fendas = { conf: 0 }; x.bandidos = x.bandidos.slice(0, -6); x.bandidos[3].caido = b; return S.converte(x); };
           const a = f({ chefe: 3 }, false), b = f({ chefe: 1 }, false); __mvp.aplicaSave(a); const v = [a.v, a.donos.l.acampamento.dono, b.donos.l.acampamento.dono, __mvp.bandidos[3].oculto, pe(x => x.papel && !['quartel', 'arca', 'serra'].includes(x.grupo))]; __mvp.aplicaSave(b); return [...v, __mvp.bandidos[3].caido]; }""")
-        ok(r == [24, 'vazio', 'brasa', True, 0, False], f'save antigo convertido {r}')
+        ok(r == [25, 'vazio', 'brasa', True, 0, False], f'save antigo convertido {r}')
     if PARTE in ('', 'ruinas'):
         # ruínas
         R = e('__mvp.M.donos.ruinas'); ok(len(R) == 5, 'cinco ruínas no vazio')

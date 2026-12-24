@@ -1481,7 +1481,7 @@ function passoBandido(b, dt) {
   if (b.ia !== 'luta' && b.ia !== 'foge' && !eu.caido && !G.evento && !(eu.furtivo > 0)) {
     let visao = b.dorme ? (eu.correndo && !sabe('furtivo', 2) ? (UTI.pisaLeve() ? 125 : 250) : 0) : noite ? 250 : 470;
     if (b.vigia) visao = noite ? 430 : 640;
-    if (b.cansou > G.t && d > 190) visao = 0;   // o chefe que acabou de largar a briga não volta atrás
+    if (b.cansou > G.t && (d > 190 || Math.min(Math.hypot(b.x - b.casa.x, b.y - b.casa.y), Math.hypot(eu.x - b.casa.x, eu.y - b.casa.y)) > 1500)) visao = 0;   // o chefe que acabou de largar a briga não volta atrás
     if (eu.agachado) visao *= 0.5 * (1 - tk('furtivo') * 0.012);
     if (eu.corpo.lampiaoAceso && escuridao() > 0.3) visao *= 2;
     visao *= visTorm();
@@ -1493,7 +1493,7 @@ function passoBandido(b, dt) {
     } else if (d < visao && (b.dorme || olha > -0.2 || d < ouve)) {
       if (b.dorme) { b.dorme = false; b.acordado = true; }
       b.ia = 'luta'; b.viu = 1.4; som.alerta(); if (b.vigia) assobia(b); b.leu = 0;
-      for (const o of bandidos) if (o !== b && !o.caido && dist(o, b) < 700 && o.ia !== 'luta' && !amistoso(o)) { o.ia = 'luta'; o.viu = 1.4; }
+      for (const o of bandidos) if (o !== b && !o.caido && !(o.cansou > G.t) && dist(o, b) < 700 && o.ia !== 'luta' && !amistoso(o)) { o.ia = 'luta'; o.viu = 1.4; }
     }
   }
   // um guarda partiu para cima: o bandido revida

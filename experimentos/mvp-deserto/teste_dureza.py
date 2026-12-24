@@ -62,6 +62,8 @@ with sync_playwright() as p:
         r = e("(()=>{brasa.vida=.4;brasa.furia=true;poe(A.x-6000,A.y);roda(16);return [brasa.vida,brasa.furia]})()"); ok(r[0] >= 1 and not r[1], 'e se refaz no caminho: não dá para cansá-lo aos poucos %s' % r)
         r = e("brasa.vidaMax"); ok(r > 2.4, 'e aguenta mais do que antes (%.1f)' % r)
 
+        r = e("""(()=>{novo();for(const b of m.bandidos)if(b!==brasa)b.oculto=true;poe(A.x-1800,A.y);Object.assign(brasa,{ia:'luta',viu:1.4,cansou:0,x:A.x-1700,y:A.y,ang:-Math.PI/2});let p=0;roda(20,()=>{eu.x=brasa.x-70;eu.y=brasa.y;eu.estado='livre';eu.acao=null;p=Math.max(p,Math.hypot(brasa.x-A.x,brasa.y-A.y))});return [Math.round(p),brasa.ia]})()"""); ok(r[0] < 2100, 'nem com você colado nele: longe de casa, ele desiste de verdade %s' % r)
+
     if 'lenda' in PARTES:
         e("novo();G.q.chefe=1;G.rep.ferrugem=0;poe(brasa.x-60,brasa.y)")
         e("(()=>{const g=m.guardas[0];brasa.x=g.x-100;brasa.y=g.y;eu.x=g.x-200;eu.y=g.y+20;brasa.mereceu=null;for(let i=0;i<60&&!brasa.caido;i++){Object.assign(brasa,{estado:'livre',ifr:0,bloqueando:false});m.recebe(brasa,i%5?g:eu,.4,false,{classe:'lamina',alc:90},1,0)}})()")
