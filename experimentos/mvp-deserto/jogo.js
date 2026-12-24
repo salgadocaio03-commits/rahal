@@ -20,6 +20,7 @@ import { criaCompanhia, passoDoPeso } from './companhia.js?v=67';
 import { precoVendaIt, armaDe as armaDoItem, LENDARIAS, ITENS, LOJAS, ICONE, ICONE_P, novoCorpo, novoPreso, trocaMochila, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, frioDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt, fioDe, LUGAR_DA_LOJA, fatorDe, precoIt, aguaMax, veste, escudoNoBraco, semRosto, armasAVista } from './itens.js?v=67';
 import { monteDeTerra, criaUtensilios } from './utensilios.js?v=67';
 import { criaHabilidades } from './habilidades.js?v=67';
+import { criaVitrine, LOJA_POR_DENTRO } from './vitrine.js?v=67';
 import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=67';
 import { criaEstradas, LUTADORES } from './estradas.js?v=67';
 import { criaDonos, LUTA_DONOS } from './donos.js?v=67';
@@ -2223,7 +2224,7 @@ const poeirinha = (x, y, n) => { for (let i = 0; i < n; i++) G.poeira.push({ x: 
 // quem anda com você: peso, fôlego e passo iguais aos seus (companhia.js)
 const FER = criaFeridas({ G, eu, joca, R, HEROI, ARTE, aviso, balao, clamp, maquina: o => ehMaquina(o), naTela: o => naTela(o) && !!o.sub === !!eu.sub, camadas: o => (o === eu ? (RACAS_HEROI.includes(eu.folha) ? eu.folha : null) : o.camada || null), faisca: (...a) => faisca(...a) });
 const corpoDele = joca => criaJoca({ G, eu, joca, som, aviso, balao, dist, clamp, FER, HAB, R, naTela: o => naTela(o) && !!o.sub === !!eu.sub, calor: () => !joca.sub && hora() >= 10 && hora() < 16, noite: () => ehNoite(), aoFogo: o => M.fogos.some(f => f && f.fogo !== false && dist(f, o) < (f.r || 260)), briga: () => [...bandidos, ...ferasBravas()].some(o => !o.caido && o.ia === 'luta' && dist(o, joca) < 700),
-  aguas: () => [...AGUAS.map(k => LUGAR[k]), ...AGUAS_NOVAS()], redesenha: () => { if (PN.aberto && PN.quem?.nosso.nosso) desenhaPainel(); } });
+  aguas: () => [...AGUAS.map(k => LUGAR[k]), ...AGUAS_NOVAS()], redesenha: () => { if (PN.aberto && PN.quem === joca.nosso) desenhaPainel(); } });
 for (const j of NOSSOS) j.J = corpoDele(j);
 const JOC = joca.J, dosDois = f => { for (const j of NOSSOS) f(j.J); }, malDeles = () => NOSSOS.reduce((s, j) => s + j.J.mal(), 0);
 const COM = criaCompanhia({ perna: j => FER.passo(j) * (j.nosso ? j.J.ritmo() : 1), podeCorrer: j => !(j.ferida && j.ferida.pernas >= 0.75), G, eu, nossos: NOSSOS, dist, balao, naTela: o => naTela(o) && !!o.sub === !!eu.sub, merc: () => merc(), nivel: (j, k) => HAB.deles(j, k), um: l => l[R() * l.length | 0], briga: () => [...bandidos, ...ferasBravas()].some(o => !o.caido && !o.oculto && o.ia === 'luta' && !!o.sub === !!eu.sub && dist(o, eu) < 800) });
@@ -5371,6 +5372,8 @@ function efeitos(dt) {
   let cx = eu.x + eu.vx * 0.35, cy = eu.y - 40 + eu.vy * 0.35;
   const foco = BAS.foco() || NOR.foco() || UTI.foco(); if (foco) { cx = foco.x; cy = foco.y; }   // v63: escolhendo onde pôr uma peça
   if (eu.trava) { cx = eu.x * 0.65 + eu.trava.x * 0.35; cy = (eu.y - 40) * 0.65 + (eu.trava.y - 40) * 0.35; }
+  // na loja, a câmera sobe até a prateleira caber, sem você sair por baixo
+  if (eu.sub && !foco) { const C = casaEm(eu.x, eu.y); if (C && LOJA_POR_DENTRO.includes(C.id)) cy = Math.min(cy, Math.max(C.sala[1] - 212 + VH / 2, eu.y + 54 - VH / 2)); }
   cx -= VW / 2; cy -= VH / 2;
   cam.x += (cx - cam.x) * Math.min(1, dt * 5); cam.y += (cy - cam.y) * Math.min(1, dt * 5);
   if (!eu.sub) { const v = UTI.foco() || eu; M.terras.perto(v.x, v.y, M.coisas); }   // pela luneta, monta o que está lá longe
@@ -5617,10 +5620,13 @@ function desenhaChao(ox, oy) {
     M.chao.desenha(g, ox + 2 - o, oy + y, VW, 4, 0, y);
   }
 }
+// 24/12/2026: as prateleiras mostram o estoque de verdade (a pele de muda do Tesh só aparece para quem é de confiança)
+const VIT = criaVitrine({ G, extra: k => DON.extra(k), esconde: (loja, id) => id === 'casacoMuda' && loja === 'fendas' && G.fendas.conf < 0.6 });
 // uma peça do cenário no chão: a nítida, se já chegou, ou a pequena
 function poeCoisa(c, img = c.img) {
   const N = NIT.da(img), im = img === c.img ? IMS.vento(c, N) : N ? N.img : img;
   if (N) g.drawImage(im, c.x - N.ox, c.y - N.oy, N.w, N.h); else g.drawImage(im, c.x - c.ox, c.y - c.oy);
+  if (c.expoe) { const v = VIT.da(c); if (v) g.drawImage(v, c.x - c.ox, c.y - c.oy); }   // a mercadoria na prateleira
 }
 function desenha() {
   preparaArte(); NIT.passo(M.coisas, cam, VW, VH, DUN.solta());
@@ -6094,5 +6100,5 @@ function laco(agora) {
 novoJogo();
 telaInicio();
 requestAnimationFrame(laco);
-window.__mvp = { joca_diz, MANHAS: { DEFENDE, ROLA, RITMO, REVIDA, AFOITO }, assobia, comEscamado, comGuarda, FER, JOC, HEROI, ARTE, arrumaJoca, quadroDe, CAV, COM, usa, comecaViagem, fimDaViagem, empurra: p => empurra(p, M.coisas, []), CAR, limpaToques: () => limpa(), joca, joca2, NOSSOS, HAB, bancada, barulho, comecaRola, UTI, NIT, DUN, NOR, DES, novoJogo, jogaFora, DIN, IMS, estadoSom, vozDe, passantes, luzes, naCadeira, gesto, zuleica, celeste, precoVendaIt, extenso: n => extenso(n), repoeAchados, pausaTeste: false, desenha, moveBicho: move, comecaMordida, passoMordida, quadroFera, QUADROS, comecaFala: abreFala, armaNoCorpo, EST, DON, ARTE, HEROI, NITIDA, OPC, TELA, boato, amanhecer, derruba, levanta, gente, novoContrato, fechaFala, fechaMenu, mudaZoom, passo, patrulhaF, amistoso, protegido, passaTempo, falaCidadao, falaViajante, recebe, dadosSave, confia, confiado, falaFendas, falaJarro, usaNascente, paraBomba, dormePouso, usaCorda, fatorDe, noBranco, naFenda, BRANCO, abasteceLojas, LOJAS, vesteEu, desenhoDe, desenhaExtras, caraDe, falaCarga, CARGAS, CARGA, compraCarga, falaGuilda, revistaNave, consertaCasco, odete, RACAS, LUAS, brilhoLua, duasCheias, noiteBrava, luar, passoMiragem, tocas, trilhaAte, trilhasDoDia, cenaDeBriga, VIAGEM, viajantes, comecaViagem, fimDaViagem, forcaTormenta, tempestadeDoDia, abrigado, areiaMexe, semeiaAchados, abreAchado, poeAchado, lugarAberto, ACH, abreOrdens, ordensDe, daOrdem, mochilaDoJoca, arrumaJoca, TATICAS, merc, passoAmigo, pesoAlvo, armaPraTatica, deixaCarcaca, idadeC, cheira, carcacaPerto, FERA, agoraDia, assalta, passoCao, estadoCao, caoRitmo, estica, MURALHA, MW, MH, clima, trocasDaRoupa, BAR, CASAS, casaEm, ondeNoMapa, entraCasa, saiCasa, dentroTunel, aprende, comecaAbertura, ABERTURA, MIGRA: SAVE.MIGRA, FERAS, CAO, ferasBravas, voltamFeras, aplicaSave, acendeFogueira, passoFogueiras, cen, cidadaos, falaCidadao, boato, eu, G, M, bandidos, zuleica, celeste, armeiro, guardas, cam, LUGAR, SAVE, dadosSave, passaTempo, usaItem, abreLoja, abrePausa, pertoDe, escuridao,
+window.__mvp = { VIT, vista: () => [VW, VH], fechaPainel, abreLoja, joca_diz, MANHAS: { DEFENDE, ROLA, RITMO, REVIDA, AFOITO }, assobia, comEscamado, comGuarda, FER, JOC, HEROI, ARTE, arrumaJoca, quadroDe, CAV, COM, usa, comecaViagem, fimDaViagem, empurra: p => empurra(p, M.coisas, []), CAR, limpaToques: () => limpa(), joca, joca2, NOSSOS, HAB, bancada, barulho, comecaRola, UTI, NIT, DUN, NOR, DES, novoJogo, jogaFora, DIN, IMS, estadoSom, vozDe, passantes, luzes, naCadeira, gesto, zuleica, celeste, precoVendaIt, extenso: n => extenso(n), repoeAchados, pausaTeste: false, desenha, moveBicho: move, comecaMordida, passoMordida, quadroFera, QUADROS, comecaFala: abreFala, armaNoCorpo, EST, DON, ARTE, HEROI, NITIDA, OPC, TELA, boato, amanhecer, derruba, levanta, gente, novoContrato, fechaFala, fechaMenu, mudaZoom, passo, patrulhaF, amistoso, protegido, passaTempo, falaCidadao, falaViajante, recebe, dadosSave, confia, confiado, falaFendas, falaJarro, usaNascente, paraBomba, dormePouso, usaCorda, fatorDe, noBranco, naFenda, BRANCO, abasteceLojas, LOJAS, vesteEu, desenhoDe, desenhaExtras, caraDe, falaCarga, CARGAS, CARGA, compraCarga, falaGuilda, revistaNave, consertaCasco, odete, RACAS, LUAS, brilhoLua, duasCheias, noiteBrava, luar, passoMiragem, tocas, trilhaAte, trilhasDoDia, cenaDeBriga, VIAGEM, viajantes, comecaViagem, fimDaViagem, forcaTormenta, tempestadeDoDia, abrigado, areiaMexe, semeiaAchados, abreAchado, poeAchado, lugarAberto, ACH, abreOrdens, ordensDe, daOrdem, mochilaDoJoca, arrumaJoca, TATICAS, merc, passoAmigo, pesoAlvo, armaPraTatica, deixaCarcaca, idadeC, cheira, carcacaPerto, FERA, agoraDia, assalta, passoCao, estadoCao, caoRitmo, estica, MURALHA, MW, MH, clima, trocasDaRoupa, BAR, CASAS, casaEm, ondeNoMapa, entraCasa, saiCasa, dentroTunel, aprende, comecaAbertura, ABERTURA, MIGRA: SAVE.MIGRA, FERAS, CAO, ferasBravas, voltamFeras, aplicaSave, acendeFogueira, passoFogueiras, cen, cidadaos, falaCidadao, boato, eu, G, M, bandidos, zuleica, celeste, armeiro, guardas, cam, LUGAR, SAVE, dadosSave, passaTempo, usaItem, abreLoja, abrePausa, pertoDe, escuridao,
   interativos, usa, LENDARIAS, EMB, CAN, CIN, ARC, VER, BAS, abreFala, comecaEvento, amanhecer, OPC, TELA, mudaZoom, PN, abrePainel: aba => abrePainel(ctxPainel, aba), ITENS, guarda, tem, conta, novoItem, quadroDe, comecaGolpe, sorteia, nomeIt, novaLendaria, guardaIt, EXTRA, PASSADA, PASSO_Q, MINERIO, oficina, joca, mudaFama, fama, machuca, guardas, abreLoja, renovaMural, textoContrato, CALANGOS, estadoMusica, QUADRO, TUNEL, temCasa, bancada, armasGastas, gastaFio, trocaArma, revistaCobrador, cidadao, derruba };

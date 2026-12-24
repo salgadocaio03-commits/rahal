@@ -347,7 +347,7 @@ function pecasDeDentro(cen, IMG) {
     IMG[nome] = c; cen.pecas[nome] = { tam: [w, 110], pe: [w / 2, 104], raio: 0 };
   };
   balcao('balcao', 420); balcao('balcao_bar', 640);
-  const estante = (nome, enche) => {   // estante encostada na parede, com o que a loja vende
+  const estante = (nome, enche) => {   // estante com potes, sacos e cantis (o arquivo de reserva da estante de frascos parte dela)
     if (cen.pecas[nome]) return;
     const [c, g] = tela(240, 200);
     R(g, '#1a100a', 6, 0, 228, 196); R(g, '#4a2e1a', 10, 4, 220, 188);
@@ -355,25 +355,23 @@ function pecasDeDentro(cen, IMG) {
     enche(g, R);
     IMG[nome] = c; cen.pecas[nome] = { tam: [240, 200], pe: [120, 196], raio: 0 };
   };
-  estante('estante_armas', (g, R) => {
-    for (let i = 0; i < 5; i++) { R(g, '#c8ccd0', 24 + i * 42, 8, 6, 50); R(g, '#5a3a22', 18 + i * 42, 50, 18, 5); R(g, '#8a8e92', 28 + i * 42, 8, 2, 42); }   // espadas em pé
-    for (let i = 0; i < 3; i++) { R(g, '#6a6e72', 22 + i * 70, 84, 50, 30); R(g, '#9a9ea2', 24 + i * 70, 86, 46, 6); }   // placas de ferro
-    for (let i = 0; i < 6; i++) { R(g, '#5a3a22', 18 + i * 34, 136, 6, 40); R(g, '#a8acb0', 14 + i * 34, 132, 14, 10); }   // machadinhas e maças
-  });
+  // a estante vazia: quem enche é a vitrine.js, com o que a loja tem mesmo. Uma de tábua e uma de pedra (a do Tesh)
+  for (const [nome, C] of [['estante_vazia', ['#160d08', '#3a2415', '#432a19', '#6a4629', '#8e6238', '#a87a4a', '#2a1a0e']], ['estante_pedra', ['#3a322a', '#5a5046', '#635a4e', '#7a6e60', '#a0927e', '#b8aa94', '#3a322a']]]) {
+    if (cen.pecas[nome]) continue;
+    const [c, g] = tela(240, 200);
+    R(g, C[0], 2, 0, 236, 198); for (let x = 12; x < 228; x += 27) { R(g, C[1], x, 6, 26, 184); R(g, C[2], x, 6, 2, 184); }   // o fundo, de tábuas em pé
+    for (let i = 0; i < 26; i++) R(g, C[0], 14 + (i * 53) % 210, 10 + (i * 37) % 170, 1, 5 + i % 7);
+    for (const y of [60, 120, 180]) { R(g, 'rgba(0,0,0,.34)', 12, y + 11, 216, 9); R(g, 'rgba(0,0,0,.18)', 12, y + 20, 216, 8); }   // a sombra embaixo de cada tábua
+    R(g, 'rgba(0,0,0,.34)', 12, 6, 216, 9);
+    for (const y of [60, 120, 180]) { R(g, C[6], 10, y, 220, 11); R(g, C[4], 10, y, 220, 7); R(g, C[5], 10, y, 220, 2); for (let i = 0; i < 7; i++) R(g, C[3], 18 + (i * 61 + y) % 200, y + 3, 14, 1); }
+    for (const x of [4, 226]) { R(g, C[3], x, 2, 10, 194); R(g, C[4], x, 2, 3, 194); R(g, C[6], x + 9, 2, 1, 194); for (const y of [64, 124, 184]) R(g, C[0], x + 4, y, 2, 2); }
+    R(g, C[4], 2, 0, 236, 6); R(g, C[5], 2, 0, 236, 2); R(g, C[6], 2, 6, 236, 1);
+    IMG[nome] = c; cen.pecas[nome] = { tam: [240, 200], pe: [120, 196], raio: 0 };
+  }
   estante('estante_util', (g, R) => {
     for (let i = 0; i < 6; i++) { R(g, i % 2 ? '#c8a46a' : '#8a9a6a', 20 + i * 34, 28, 24, 32); R(g, '#3a2a1a', 24 + i * 34, 24, 16, 6); }   // potes
     for (let i = 0; i < 4; i++) { R(g, '#b89a6a', 20 + i * 52, 80, 44, 40); R(g, '#8a6e44', 20 + i * 52, 80, 44, 6); }   // sacos
     for (let i = 0; i < 5; i++) { R(g, '#4a6a8a', 24 + i * 42, 150, 26, 30); R(g, '#7a9aba', 28 + i * 42, 154, 6, 20); }   // cantis
-  });
-  estante('estante_roupa', (g, R) => {
-    const cs = ['#a63c2c', '#3e6a6a', '#c8b894', '#5c405e', '#6a7a4e', '#2e2a36'];
-    for (let i = 0; i < 6; i++) { R(g, cs[i], 18 + i * 36, 14, 28, 44); R(g, cs[(i + 2) % 6], 18 + i * 36, 14, 28, 6); }   // camisas penduradas
-    for (let i = 0; i < 4; i++) { R(g, cs[(i + 3) % 6], 20 + i * 52, 78, 44, 36); R(g, '#00000033', 20 + i * 52, 104, 44, 4); }   // pilhas dobradas
-    for (let i = 0; i < 5; i++) { R(g, '#5a3a22', 22 + i * 42, 150, 30, 28); R(g, '#3a2414', 22 + i * 42, 170, 34, 8); }   // botas
-  });
-  estante('estante_bar', (g, R) => {
-    const cs = ['#3e6a3a', '#7a3a2a', '#c8a046', '#4a4a6a'];
-    for (const y of [16, 76, 136]) for (let i = 0; i < 9; i++) { const k = (i + y) % 4; R(g, cs[k], 18 + i * 23, y + 14, 12, 30); R(g, cs[k], 21 + i * 23, y + 4, 6, 12); R(g, '#ffffff55', 20 + i * 23, y + 18, 2, 18); }
   });
   // v47: os móveis da sua casa
   const peca = (nome, w, h, pe, desenho, raio = 0) => { if (cen.pecas[nome]) return; const [c, g] = tela(w, h); desenho(g); IMG[nome] = c; cen.pecas[nome] = { tam: [w, h], pe, raio }; };
@@ -622,11 +620,11 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
     }
     if (C.branca) {   // v60: a Galeria, a casa de cura e a casa de banhos
       if (C.id === 'galeria') {
-        poe('balcao', mx, y + 170, { caixas: [[-210, -40, 420, 44]] }); velaNaMesa(coisas, mx - 150, y + 170, 72, 320); poe('estante_roupa', mx - 180, y + 8, { caixas: [[-110, -20, 220, 26]] }); poe('estante_util', mx + 180, y + 8, { caixas: [[-110, -20, 220, 26]] });
+        poe('balcao', mx, y + 170, { caixas: [[-210, -40, 420, 44]] }); velaNaMesa(coisas, mx - 150, y + 170, 72, 320); poe('estante_vazia', mx - 180, y + 8, { caixas: [[-110, -20, 220, 26]], expoe: { loja: 'perolino', n: 0, de: 2 } }); poe('estante_vazia', mx + 180, y + 8, { caixas: [[-110, -20, 220, 26]], expoe: { loja: 'perolino', n: 1, de: 2 } });
         poe('vitrine', x + 150, y + 370, { caixas: [[-122, -70, 244, 78]] }); poe('vitrine', x + w - 150, y + 370, { caixas: [[-122, -70, 244, 78]] });
       } else if (C.id === 'cura') {
         for (const dx of [130, w - 130]) { poe('leito', x + dx, y + 150, { caixas: [[-96, -70, 180, 84]] }); poe('leito', x + dx, y + 350, { caixas: [[-96, -70, 180, 84]] }); }
-        poe('estante_util', mx, y + 8, { caixas: [[-110, -20, 220, 26]] });
+        poe('estante_vazia', mx, y + 8, { caixas: [[-110, -20, 220, 26]], expoe: { loja: 'alva', n: 0, de: 1 } });
       } else {
         poe('tanque', x + 260, y + 200, { caixas: [[-172, -126, 344, 160]], usa: 'banho', alcance: 230 }); poe('vitrine', x + w - 150, y + 150, { caixas: [[-122, -70, 244, 78]] });
       }
@@ -636,7 +634,7 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
     }
     if (C.id === 'quartel') {   // v59: a Intendência de um lado, os beliches do outro, e no fundo uma cadeira que ninguém ocupa
       poe('balcao', x + 260, y + 170, { caixas: [[-210, -40, 420, 44]] }); velaNaMesa(coisas, x + 390, y + 170, 72, 320);
-      poe('estante_armas', x + 150, y + 8, { caixas: [[-110, -20, 220, 26]] }); poe('estante_util', x + 390, y + 8, { caixas: [[-110, -20, 220, 26]] });
+      poe('estante_vazia', x + 150, y + 8, { caixas: [[-110, -20, 220, 26]], expoe: { loja: 'quartel', n: 0, de: 2 } }); poe('estante_vazia', x + 390, y + 8, { caixas: [[-110, -20, 220, 26]], expoe: { loja: 'quartel', n: 1, de: 2 } });
       poe('cadeira_ferro', x + 690, y + 150, { usa: 'cadeiraF', alcance: 150 });
       for (const [dx, dy] of [[930, 140], [1130, 140], [930, 400], [1130, 400]]) poe('beliche', x + dx, y + dy);
       poe('mesa_bar', x + 300, y + 440); velaNaMesa(coisas, x + 302, y + 440); poe('barril', x + 40, y + h - 30); poe('caixote', x + 90, y + h - 12);
@@ -667,8 +665,8 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
     if (C.rocha) { dentroDaRocha(C, poe, coisas); continue; }
     poe(bar_ ? 'balcao_bar' : 'balcao', bar_ ? x + 330 : mx, y + 170, { caixas: [[bar_ ? -320 : -210, -40, bar_ ? 640 : 420, 44]] });
     velaNaMesa(coisas, bar_ ? x + 560 : mx - 150, y + 170, 72, 320); velaNaMesa(coisas, bar_ ? x + 110 : mx + 150, y + 170, 72, 320);
-    const est = { armas: 'estante_armas', utilidades: 'estante_util', roupas: 'estante_roupa', bar: 'estante_bar' }[C.id];
-    poe(est, bar_ ? x + 200 : mx - 180, y + 8, { caixas: [[-110, -20, 220, 26]] }); poe(est, bar_ ? x + 460 : mx + 180, y + 8, { caixas: [[-110, -20, 220, 26]] });
+    const loja = { armas: 'bento', utilidades: 'lauro', roupas: 'iris', bar: 'tonha' }[C.id];   // o que está na tábua é o que a loja tem (vitrine.js)
+    poe('estante_vazia', bar_ ? x + 200 : mx - 180, y + 8, { caixas: [[-110, -20, 220, 26]], expoe: { loja: loja, n: 0, de: 2 } }); poe('estante_vazia', bar_ ? x + 460 : mx + 180, y + 8, { caixas: [[-110, -20, 220, 26]], expoe: { loja: loja, n: 1, de: 2 } });
     luzDeParede(coisas, x + 34, y); luzDeParede(coisas, x + w - 34, y);
     if (bar_) {
       for (const [dx, dy] of [[w - 150, 150], [w - 170, 430], [180, 420], [480, 470]]) { poe('mesa_bar', x + dx, y + dy); velaNaMesa(coisas, x + dx + 2, y + dy); }
@@ -1185,13 +1183,6 @@ function pecasDoSal(cen, IMG) {
     for (let i = 0; i < 5; i++) { R(g, '#e8dcc0', 22 + i * 11, 48, 4, 4); R(g, '#e8dcc0', 20 + i * 11, 52, 8, 6); }
     R(g, '#6e4a2a', 60, 0, 4, 16); R(g, '#8a6038', 60, 0, 2, 16);
   }, 30);
-  peca('estante_sal', 240, 200, [120, 196], g => {   // blocos de sal de três cores, saquinhos e conchas, em prateleira de pedra
-    R(g, '#4a4038', 0, 0, 240, 196); R(g, '#6a5e52', 6, 6, 228, 186); for (const y of [60, 120, 180]) { R(g, '#3a322a', 8, y, 224, 10); R(g, '#a0927e', 8, y, 224, 5); }
-    const cs = ['#f0ece2', '#e0a898', '#b8c4cc'];
-    for (let i = 0; i < 6; i++) { R(g, '#8e8478', 16 + i * 35, 28, 28, 32); R(g, cs[i % 3], 18 + i * 35, 30, 24, 30); R(g, '#ffffff', 18 + i * 35, 30, 24, 4); }
-    for (let i = 0; i < 5; i++) { R(g, '#7a5a34', 20 + i * 42, 88, 30, 32); R(g, '#c8a46a', 22 + i * 42, 90, 26, 28); R(g, '#a63c2c', 26 + i * 42, 86, 18, 5); }
-    for (let i = 0; i < 4; i++) { R(g, '#b0683e', 22 + i * 52, 146, 36, 34); R(g, '#d08a58', 24 + i * 52, 148, 8, 30); R(g, '#3e2012', 26 + i * 52, 142, 28, 5); }
-  });
   peca('esteira_sal', 210, 110, [105, 104], g => {   // cama baixa: bloco de sal com pele e manta por cima
     R(g, '#8e8478', 0, 26, 210, 84); R(g, '#e6e0d4', 4, 30, 202, 62); R(g, '#b4aa9e', 4, 92, 202, 14); R(g, '#a08460', 10, 34, 190, 54); R(g, '#c4a67c', 10, 34, 190, 6);
     for (let i = 0; i < 6; i++) R(g, i % 2 ? '#2e6a74' : '#c8b894', 70 + i * 21, 34, 21, 54); R(g, '#f0ece2', 16, 40, 44, 40); R(g, '#c8beb0', 16, 74, 44, 6);
@@ -1335,7 +1326,7 @@ function dentroDaRocha(C, poe, coisas) {
   luzDeParede(coisas, x + 34, y); luzDeParede(coisas, x + w - 34, y);
   if (C.id === 'fendas') {
     poe('balcao', mx, y + 170, { caixas: [[-210, -40, 420, 44]] });
-    for (const d of [-180, 180]) poe('estante_sal', mx + d, y + 8, { caixas: [[-110, -20, 220, 26]] });
+    for (const d of [-180, 180]) poe('estante_pedra', mx + d, y + 8, { caixas: [[-110, -20, 220, 26]], expoe: { loja: 'fendas', n: d > 0 ? 1 : 0, de: 2 } });
     poe('monte_sal', x + 70, y + h - 50); poe('caixote', x + w - 60, y + h - 40); poe('barril', x + w - 110, y + h - 30);
   } else if (C.id === 'bomba') {   // v62: a roda, o cano morno e o baú de quem cuidava
     poe('bomba_roda', x + 300, y + 150, { caixas: [[-150, -70, 300, 104]], usa: 'bombaV', alcance: 200 }); poe('bau_casa', x + 660, y + 90, { caixas: [[-55, -40, 110, 44]], usa: 'bauV', alcance: 125 });
