@@ -1,0 +1,80 @@
+// Rahal, mini teste: quem anda com você (o Joca e o contratado) segue as mesmas regras de peso e de fôlego que você. Carregado
+// demais, anda devagar e fica para trás; correr cansa; brigar e rolar com peso custa mais. Ninguém aparece do nada ao seu
+// lado: quem ficou longe vem andando, passa pela mesma porta e chega quando chegar. Na ordem "Andar juntos", o grupo vai no
+// passo de quem está mais lento.
+import { pesoTotal, cargaMax, lentidao } from './itens.js?v=65';
+
+const PERTO = 700;   // quem está a esta distância atravessa a porta junto com você
+// passou do limite, o passo cai; no dobro do limite, quase se arrasta (vale para você também)
+export const passoDoPeso = (kg, max) => (kg <= max ? 1 : 0.6 - 0.3 * Math.min(1, kg / max - 1));
+
+export function criaCompanhia(C) {
+  const { G, eu, joca, dist } = C;
+  const segue = j => !j.preso && !j.caido && !j.oculto && j.modo === 'segue';
+  const equipe = () => [joca, C.merc()].filter(j => j && !j.preso);
+
+  // ---------- o peso ----------
+  // perto de você, ele segura até 12 quilos do que passa do seu limite: entram na conta dele
+  const ajuda = () => segue(joca) && !!joca.sub === !!eu.sub && dist(joca, eu) < 600 ? Math.round(Math.max(0, Math.min(12, max(joca) - pesoTotal(joca.corpo)))) : 0;
+  const segura = j => j !== joca || !eu.corpo.ajuda ? 0 : Math.max(0, Math.min(eu.corpo.ajuda, pesoTotal(eu.corpo) - (cargaMax(eu.corpo) - eu.corpo.ajuda)));
+  const peso = j => pesoTotal(j.corpo) + segura(j);
+  const max = j => cargaMax(j.corpo);
+  const pesado = j => peso(j) > max(j) * 0.8;
+  // o quanto do passo normal ele consegue agora
+  const passo = j => passoDoPeso(peso(j), max(j)) * (1 - lentidao(j.corpo)) * (j.vida < 0.3 ? 0.82 : 1);
+  const treinado = () => { joca.corpo.bonusKg = Math.round((C.nivel(joca, 'carga') - 1) * 0.7); };
+
+  // ---------- o fôlego de quem corre ----------
+  function corre(j, dt, quer) {   // pode correr agora? (sem fôlego, anda até recuperar metade)
+    if (j.fol < 0.08) j.ofega = true; else if (j.fol > 0.5) j.ofega = false;
+    const vai = quer && !j.ofega && j.vida > 0.15;
+    if (vai) { j.fol = Math.max(0, j.fol - 0.17 * (pesado(j) ? 1.35 : 1) * dt); j.folPausa = 0.4; }
+    return vai;
+  }
+
+  // ---------- andar atrás de você ----------
+  // devolve para onde ele vai: a posição dele na fila, ou a porta por onde você passou
+  function destino(j, fila) { return !!j.sub !== !!eu.sub && j.rastro ? [j.rastro.x, j.rastro.y] : fila; }
+  // longe da tela, o que barra não segura para sempre: depois de um instante empacado, ele acha o caminho
+  function andou(j, x0, y0, quer, dt) {
+    if (quer < 20 || C.naTela(j)) { j.empaca = 0; return; }
+    const ok = Math.hypot(j.x - x0, j.y - y0) > quer * dt * 0.4; j.empaca = Math.max(0, (j.empaca || 0) + (ok ? -dt * 2 : dt));
+    if (j.empaca > 1.2) j.fura = 1.6;
+    if (j.fura > 0) { j.fura -= dt; j.x = x0 + j.vx * dt; j.y = y0 + j.vy * dt; }
+  }
+  // você entrou ou saiu de algum lugar: quem está perto vai junto; quem ficou longe anda até a porta primeiro
+  let antes = null;
+  function portas(lista) {
+    if (antes && antes.sub !== !!eu.sub) for (const o of lista) if (!!o.sub === antes.sub) o.rastro = { x: antes.x, y: antes.y, longe: !o.fera && dist(o, antes) > PERTO };
+    antes = { x: eu.x, y: eu.y, sub: !!eu.sub };
+    for (const o of lista) {
+      if (!!o.sub === !!eu.sub) { o.rastro = null; continue; }
+      if (!o.rastro || !o.rastro.longe || dist(o, o.rastro) < 90) { Object.assign(o, { sub: !!eu.sub, x: eu.x - 60, y: eu.y + 24, vx: 0, vy: 0, rastro: null, empaca: 0 }); }
+    }
+  }
+  // o tempo pulou (dormir, viajar): quem vinha atrás andou esse tempo todo
+  function pula(min) {
+    for (const j of equipe()) { if (!segue(j)) continue;
+      const alvo = !!j.sub !== !!eu.sub && j.rastro ? j.rastro : eu, d = dist(j, alvo), anda = 98 * passo(j) * min;
+      if (d < 260) continue;
+      if (anda >= d) Object.assign(j, { sub: !!eu.sub, x: eu.x - 70, y: eu.y + 26, vx: 0, vy: 0, rastro: null });
+      else { j.x += (alvo.x - j.x) * anda / d; j.y += (alvo.y - j.y) * anda / d; }
+    }
+  }
+
+  // ---------- andar juntos ----------
+  function limite() {   // o passo de quem está mais lento, com você (1: ninguém segura)
+    if (!G.juntos || C.briga()) return 1;
+    return equipe().filter(j => segue(j) && !!j.sub === !!eu.sub && dist(j, eu) < 900).reduce((m, j) => Math.min(m, passo(j) * (dist(j, eu) > 320 ? 0.8 : 1)), 1);
+  }
+
+  // ---------- ele avisa, de vez em quando ----------
+  let fala = 0;
+  function reclama(j, dt) {
+    if ((fala -= dt) > 0 || !segue(j) || C.briga() || !C.naTela(j)) return;
+    if (peso(j) > max(j)) { fala = 40; C.balao(j, C.um(['Pera... isso pesa.', 'Tá muita coisa aqui nas costas.', 'Vai indo. Eu alcanço.']), 2.2, 0); }
+    else if (j.ofega && dist(j, eu) > 420) { fala = 40; C.balao(j, C.um(['Espera... deixa eu respirar.', 'Calma, não some.']), 2.2, 0); }
+  }
+  const conta = j => `${peso(j).toFixed(1).replace('.', ',')} / ${max(j)} kg`;
+  return { segue, equipe, ajuda, peso, max, pesado, passo, treinado, corre, destino, andou, portas, pula, limite, reclama, conta, passoDoPeso };
+}

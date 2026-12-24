@@ -260,7 +260,7 @@ export function criaCinzas(C) {
       const i = devedores.indexOf(c); Z().soltos[i] = G.dia; c.foge = 1; C.mudaFama('moradores', 0.05); som.em(c.x).cata(); const m = C.feras.find(f => f.fera === 'mastim' && !f.guia && !f.caido && !f.oculto && dist(f, c) < 1300);
       if (m && R() < (eu.agachado ? 0.3 : 0.7)) { som.em(m.x).late(); Object.assign(m, { ia: 'luta', raiva: G.t + 25 }); }   // o cachorro dorme de um olho só
       balao(c, ['Doze cunhas...', 'Eu não vou esquecer a sua cara.', 'Para que lado fica o sul?'][i], 3, 0);
-    });
+    }); eu.acao.gesto = 'pica';
   }
   function fala(c) {
     const corpo = eu.corpo, n = G.conversa[c.id] || 0, volta = () => fala(c), prosa = { txt: 'Conversar', f: () => C.prosa(c.id, c.nome, volta) }, loja = { txt: 'Negociar', f: () => C.abreLoja(c.loja) };

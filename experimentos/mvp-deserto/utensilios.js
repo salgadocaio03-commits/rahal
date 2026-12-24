@@ -149,14 +149,14 @@ export function criaUtensilios(C) {
   }
 
   // ================= gestos: um tempo agachado (ou parado), e no fim acontece =================
-  function faz(dur, fim, { cada = 0.5, tique = null } = {}) {
+  function faz(dur, fim, { cada = 0.5, tique = null, gesto = null } = {}) {
     if (eu.estado !== 'livre' || eu.caido || G.evento) { som.nao(); return false; }
-    C.fechaPainel(); eu.estado = 'faz'; eu.vx = eu.vy = 0; eu.alvoMouse = null; eu.bloqueando = false; eu.acao = { t: 0, dur, fim, prox: 0.3, cada, tique }; return true;
+    C.fechaPainel(); eu.estado = 'faz'; eu.vx = eu.vy = 0; eu.alvoMouse = null; eu.bloqueando = false; eu.acao = { t: 0, dur, fim, prox: gesto === 'cava' ? 0.45 : 0.3, cada: gesto === 'cava' ? 1.05 : cada, tique, gesto }; return true;
   }
   function passoGesto(dt, A, mx, my) {
     const a = eu.acao; a.t += dt;
     if (eu.estado === 'olha') return passoLuneta(dt, A, mx, my);
-    if (a.t >= a.prox) { a.prox += a.cada; if (a.tique) a.tique(); }
+    if (a.t >= a.prox) { a.prox += a.cada; a.bateu = a.t; a.jogou = false; if (a.tique) a.tique(); }
     if (a.t >= a.dur) { eu.estado = 'livre'; eu.acao = null; a.fim(); }
   }
   // ---- a luneta: parado, a vista anda sozinha até bem longe e o mapa aprende
@@ -179,16 +179,16 @@ export function criaUtensilios(C) {
 
   // ---- a pá: o que é dos outros e o que é seu
   const mole = () => { if (eu.sub) return false; const r = reg(eu.x, eu.y); return C.chaoEm(eu.x, eu.y, false).tipo !== 'pedra' && r !== 'canions' && !C.barra(eu.x, eu.y); };
-  const cavando = () => { som.cata(); C.barulho(eu.x, eu.y, 380); C.poeira(eu.x + Math.sin(eu.ang) * 30, eu.y + 8, 5); eu.fol = Math.max(0.05, eu.fol - 0.04); eu.folPausa = 0.4; };
+  const cavando = () => { som.cata(); C.barulho(eu.x, eu.y, 380); C.poeira(eu.x + Math.sin(eu.ang) * 30, eu.y + 8, 5); eu.fol = Math.max(0.05, eu.fol - 0.07); eu.folPausa = 0.4; };
   const covaPerto = () => Z().covas.find(c => Math.hypot(c.x - eu.x, (c.y - eu.y) * 1.6) < 95);
   const arvorePerto = () => reg(eu.x, eu.y) === 'verde' && C.coisas.some(c => (c.nome === 'arvore2' || c.nome === 'arvore') && Math.hypot(c.x - eu.x, (c.y - eu.y) * 1.4) < 230);
   function cava() {
     const c = covaPerto();
-    if (c) return faz(2, () => { C.abreGrade('Buraco na areia', c.g, () => { if (!c.g.l.length) Z().covas.splice(Z().covas.indexOf(c), 1); }); }, { tique: cavando });
-    if (arvorePerto()) return faz(3, arranca, { tique: cavando });
+    if (c) return faz(2, () => { C.abreGrade('Buraco na areia', c.g, () => { if (!c.g.l.length) Z().covas.splice(Z().covas.indexOf(c), 1); }); }, { tique: cavando, gesto: 'cava' });
+    if (arvorePerto()) return faz(3, arranca, { tique: cavando, gesto: 'cava' });
     if (Z().covas.length >= 12) { som.nao(); return aviso('Você já não lembra de todos os buracos que cavou. Melhor esvaziar um antes.', 3); }
     faz(2.6, () => { const n = { x: Math.round(eu.x + Math.sin(eu.ang) * 34), y: Math.round(eu.y + 10), g: novaGrade(4, 4), dia: G.dia }; Z().covas.push(n);
-      C.abreGrade('Buraco na areia', n.g, () => { const D = Z().covas, i = D.indexOf(n); if (!n.g.l.length) { if (i >= 0) D.splice(i, 1); } else aviso('Você alisa a terra por cima. Só você sabe.', 2.5); }); }, { tique: cavando });
+      C.abreGrade('Buraco na areia', n.g, () => { const D = Z().covas, i = D.indexOf(n); if (!n.g.l.length) { if (i >= 0) D.splice(i, 1); } else aviso('Você alisa a terra por cima. Só você sabe.', 2.5); }); }, { tique: cavando, gesto: 'cava' });
   }
   function arranca() {
     if (Z().muda[0] !== G.dia) Z().muda = [G.dia, 0];
@@ -201,7 +201,7 @@ export function criaUtensilios(C) {
     if (!b || eu.sub || Math.hypot(b.x - eu.x, b.y - eu.y) > 800) { som.nao(); return aviso('Ela quer chão que tenha dono. Perto da sua estaca, vinga.', 3); }
     if (Z().plantas.length >= 8 || Z().plantas.some(p => Math.hypot(p.x - eu.x, p.y - eu.y) < 150) || C.barra(eu.x, eu.y)) { som.nao(); return aviso('Aqui não tem espaço para a raiz.', 2); }
     if (!(eu.corpo.agua > 0)) { som.nao(); return aviso('Falta água para a primeira rega.', 2); }
-    faz(2.4, () => { const i = bolsa().l.indexOf(e); if (i < 0) return; bolsa().l.splice(i, 1); eu.corpo.agua--; Z().plantas.push({ x: Math.round(eu.x), y: Math.round(eu.y + 16), dia: G.dia }); som.achou(); aviso('Três folhas no meio do nada. Daqui a uns dias, sombra.', 3); }, { tique: () => som.cata() });
+    faz(2.4, () => { const i = bolsa().l.indexOf(e); if (i < 0) return; bolsa().l.splice(i, 1); eu.corpo.agua--; Z().plantas.push({ x: Math.round(eu.x), y: Math.round(eu.y + 16), dia: G.dia }); som.achou(); aviso('Três folhas no meio do nada. Daqui a uns dias, sombra.', 3); }, { tique: () => som.cata(), gesto: 'terra' });
   }
   const idade = p => G.dia - p.dia, sombra = () => !eu.sub && Z().plantas.some(p => idade(p) >= 5 && Math.hypot(p.x - eu.x, (p.y - eu.y) * 1.3) < 120);
 

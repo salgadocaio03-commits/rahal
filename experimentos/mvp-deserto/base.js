@@ -463,7 +463,8 @@ export function criaBase(C) {
     C.quebra(i.c, barro ? 3 : 1.8, () => {
       S().catou[chave(i.c)] = G.dia; const n = barro ? (conta(eu.corpo.grade, 'picareta') ? 8 : 6) : 3, sobra = guarda(eu.corpo.grade, id, n); if (sobra) C.larga(id, sobra); som.achou(); C.treina(0.2); if (barro) C.passaHoras(0.25); tCata = 0;
       aviso(barro ? 'Embaixo da casca seca o barro ainda está úmido. Tem água por aqui.' : 'Pedra boa de empilhar.', 2.2);
-    });
+    }); const tenho = f => conta(eu.corpo.grade, f) || Object.values(eu.corpo.eq).some(e => e && e.id === f);
+    eu.acao.gesto = !barro ? 'terra' : tenho('pa') ? 'cava' : tenho('picareta') ? 'pica' : 'terra'; eu.acao.bate = 0.45;
   }
   // os barreiros: manchas de chão rachado onde a água passa por baixo. O lugar de cada um sai de uma conta fixa.
   const L = 1300;
@@ -485,7 +486,7 @@ export function criaBase(C) {
     if (!S()) return;
     if (T.on && (G.fala || G.menu || G.evento)) fecha();
     if (encaixando() && !C.semMao()) { dica(true); encaixa(dt); }
-    const a = eu.acao; if (a && a.bate !== undefined && a.t >= a.bate) { a.bate += 0.55; som.cata(); if (a.c.base) { poeira(a.c.x, a.c.y, 2); som.bloqueio(0.05); } }
+    const a = eu.acao; if (a && a.bate !== undefined && a.t >= a.bate) { a.bate += { cava: 1.05, pica: 0.75 }[a.gesto] || 0.55; a.bateu = a.t; a.jogou = false; som.cata(); if (a.c.base) { poeira(a.c.x, a.c.y, 2); som.bloqueio(0.05); } }
     if (encaixando() && (briga() || eu.caido || eu.estado === 'dano' || eu.sub || !G.monta.estaca && !noTerreno(eu, 400))) { G.monta = null; dica(false); }
     if ((tCata -= dt) < 0) { tCata = 0.25; poeBarreiros(); olhaPedras(); }
     if (!B()) return;

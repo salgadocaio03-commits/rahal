@@ -441,7 +441,7 @@ with sync_playwright() as p:
     ok(e("__mvp.eu.estado") != 'minera', 'sem picareta não dá para minerar')
     e("__mvp.guarda(__mvp.eu.corpo.grade, 'picareta', 1); __mvp.eu.fol = 1")
     vai(v0[0], v0[1] + 60); tecla('KeyE', 300)
-    ok(e("__mvp.eu.estado") == 'minera' and e("__mvp.quadroDe(__mvp.eu)").startswith('pancada'), 'com a picareta, bate na pedra')
+    ok(e("__mvp.eu.estado") == 'minera' and e("__mvp.quadroDe(__mvp.eu)").startswith(('pancada', 'pica')), 'com a picareta, bate na pedra')
     pg.screenshot(path=os.path.join(FOTOS, 'minerando.png'))
     for _ in range(40):
         if e("__mvp.conta(__mvp.eu.corpo.grade,'ferro')") >= 1: break

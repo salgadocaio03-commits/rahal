@@ -35,7 +35,7 @@ def G(cam):
 
 
 # ---------- os corpos ----------
-def corpo_humano(J):
+def corpo_humano(J, joca=False):
     pel, tr, cab = junta(J, {})
     # tronco: costelas, peito, barriga marcada, clavículas e as costas
     caixa('quadril_nu', (22.5, 13.5, 14), (0, 0, 2), 'pele', pel, 5)
@@ -55,7 +55,7 @@ def corpo_humano(J):
     caixa('linha_b', (0.8, 0.6, 15), (0, -6.6, 21), 'pele_funda', tr, 0.3)
     caixa('umbigo', (1.3, 0.8, 1.9), (0, -6.7, 13.6), 'pele_funda', tr, 0.4)
     caixa('espinha', (1.0, 0.8, 30), (0, 7.4, 27), 'pele_funda', tr, 0.4)
-    for k, (x, z, a, w) in enumerate(((-4, 34, 24, 11), (3, 27, 30, 13), (-2, 21, 18, 9))):      # as marcas do chicote da mina
+    for k, (x, z, a, w) in enumerate(() if joca else ((-4, 34, 24, 11), (3, 27, 30, 13), (-2, 21, 18, 9))):      # as marcas do chicote da mina
         caixa('marca%d' % k, (w, 0.9, 1.1), (x, 8.0 - (0.5 if z < 25 else 0), z), 'pele_clara', tr, 0.4, rot=(0, r(a), 0))
     tubo('pescoco', 5.0, 5.8, 11, (0, 0.5, 54), 'pele', tr)
     for s in (-1, 1):
@@ -88,6 +88,8 @@ def corpo_humano(J):
             y = -11.2 + abs(i - 1) * 0.6
             bola('dedo_pe_%s%d' % (lado, i), q, (-dx * s, y, -7.6), 'pele', to, esc=(1, 1.4, 0.95))
             caixa('unha_pe_%s%d' % (lado, i), (q * 1.1, 0.8, 0.7), (-dx * s, y - q * 1.15, -7.0), 'pele_clara', to, 0.2)
+    if joca:
+        return cabeca_joca(J, pel, tr, cab)
     for k in range(4):                                          # a faixa na mão direita e o que sobrou da algema na esquerda
         anel('faixa_m%d' % k, 3.7 - k * 0.1, 0.95, (0, 0, -14 - k * 1.9), 'bandagem', J['cotovelo_dir'], rot=(r(9 * (-1) ** k), 0, 0))
     caixa('faixa_p', (4.6, 7.4, 3.0), (0, -0.4, -2.2), 'bandagem', J['punho_dir'], 1.2)
@@ -127,6 +129,22 @@ def corpo_humano(J):
         o = cone('tufo%d' % k, 2.0, 0.2, 7.5, CAB[k % 3], cab, tuple(d * 15.2), (0, 0, 0), 8, True)
         o.rotation_mode = 'QUATERNION'
         o.rotation_quaternion = (d + N.Vector((0.5, 0.25, 0))).to_track_quat('Z', 'Y')
+    G('base')
+    return pel, tr, cab
+
+
+def cabeca_joca(J, pel, tr, cab):
+    """O Joca em camadas: o corpo é o do Humano (as roupas dele servem); a cara, o cabelo espetado e o trapo no punho são os dele."""
+    for k in range(3):
+        anel('atadura%d' % k, 3.9, 1.0, (0, 0, -13.5 - k * 2.2), 'pano_claro', J['cotovelo_esq'], rot=(r(8 * (k - 1)), 0, 0))
+    rosto(cab, sobr=1.3, sobr_ang=12, boca='sorriso', nariz=1.1, queixo=(1.08, 1.0, 0.86))
+    caixa('risco', (3.4, 0.9, 1.0), (-7.8, -10.2, -3.6), 'pele_clara', cab, 0.2, rot=(0, r(26), r(-34)))
+    for s in (-1, 1):
+        caixa('costeleta_%d' % s, (1.8, 4, 8), (12.3 * s, -1.8, 0.4), 'cabelo', cab, 0.6)
+    mechas(cab, CAB, 21, raio=13.4, comp=1.0, solto=0.2, voltas=(16, 4, -10))
+    G('topo')
+    mechas(cab, CAB, 22, raio=13.5, comp=1.25, solto=0.75, voltas=(74, 60, 46, 31))
+    franja(cab, CAB, 9, baixo=6.2, lado=-3)
     G('base')
     return pel, tr, cab
 
@@ -600,7 +618,8 @@ CORES = {
 }
 for _r, _c in {'andarilho': ('#d8937c', '#7e3a30'), 'escamado': ('#d6c89a', '#5c3a2c'), 'casco': ('#c9c2b0', '#5a3a28')}.items():
     CORES[_r].update(cicatriz=_c[0], cicatriz_ponto=_c[1])
-CORPOS = {'andarilho': corpo_humano, 'escamado': corpo_escamado, 'casco': corpo_casco}
+CORES['joca'] = {**CORES['andarilho'], 'pele': '#c4865a', 'pele_funda': '#985c3e', 'pele_clara': '#e4ae86', 'iris': '#5a3a1c', 'cabelo': '#2a1e1a', 'cabelo_claro': '#4a342a', 'cabelo_escuro': '#1c1412', 'pano_claro': '#d8c8a4'}
+CORPOS = {'joca': lambda J: corpo_humano(J, True), 'andarilho': corpo_humano, 'escamado': corpo_escamado, 'casco': corpo_casco}
 QUADRO = (240, 260, 120, 208)
 
 
@@ -646,6 +665,11 @@ def main():
     if carga:
         import carga as CARGA
         F.QUADROS, F.pose = CARGA.QUADROS, CARGA.pose
+    cava = '--cava' in sys.argv        # as poses de cavar com a pá, a picareta e as mãos (cavar.py)
+    if cava:
+        import cavar as CAVA
+        F.QUADROS, F.pose = CAVA.QUADROS, CAVA.pose
+    folha = '_carga' if carga else '_cava' if cava else ''
     cols = op('colunas').split(',') if op('colunas') else F.QUADROS
     dirs = [d for d in F.DIRS if not op('so') or d[0] in op('so').split(',')]
     # a referência: onde a mão do boneco de sempre fica (as armas foram desenhadas para ela)
@@ -665,10 +689,11 @@ def main():
     J = {}
     G('base')
     CORPOS[raca](J)
-    roupas(J, raca)
+    raca_roupa = 'andarilho' if raca == 'joca' else raca
+    roupas(J, raca_roupa)
     pedido = op('junta') or op('camadas')
-    roupas2.veste(J, raca, pedido and pedido.split(','))
-    marcas(J, raca)
+    roupas2.veste(J, raca_roupa, pedido and pedido.split(','))
+    marcas(J, raca_roupa)
     F.animar(J)
     pose0 = {}
     if 'cauda' in J:      # a cauda balança com o passo
@@ -751,10 +776,10 @@ def main():
                 im = tira(meus)
                 if im:
                     pecas['%d,%d' % (li, F.QUADROS.index(q))] = im
-        N.guarda(pecas, op('previa') or os.path.join(SAIDA, '%s_%s%s' % (raca, cams[0], '_carga' if carga else '')), F.QUADROS)
+        N.guarda(pecas, op('previa') or os.path.join(SAIDA, '%s_%s%s' % (raca, cams[0], folha)), F.QUADROS)
     if not op('previa'):
         pal = {k: ['#%02x%02x%02x' % tuple(int(v) for v in c) for c in F.PALETA[i]] for i, k in enumerate(F.NOMES)}
-        with open(os.path.join(SAIDA, raca + ('_carga' if carga else '') + '.json'), 'w') as f:
+        with open(os.path.join(SAIDA, raca + folha + '.json'), 'w') as f:
             json.dump({'ancoras': anc, 'colunas': F.QUADROS, 'linhas': [d[0] for d in F.DIRS], 'pes': [F.OX, F.OY], 'dens': N.D, 'paleta': pal}, f, separators=(',', ':'))
 
 

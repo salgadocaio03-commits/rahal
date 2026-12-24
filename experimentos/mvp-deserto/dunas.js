@@ -133,7 +133,7 @@ export function criaDunas(C) {
       const l = c.duna === 'ossada' ? [['cunha', entre(3, 14) | 0], ['trapos', 1], ['turbante', 1], ['faca', 1]] : c.duna === 'bau' ? [['cunha', entre(18, 46) | 0], ['tamaras', 2], ['oculos', 1], ['bronze', 1], ['madreperola', 1], ['erva', 1]] : [['madeira', 2], ['lona', 1], ['cunha', entre(6, 20) | 0], ['moringa', 1]];
       const [a, an] = l[0], [b, bn] = l[1 + (R() * (l.length - 1) | 0)]; poe(a, an); poe(b, bn);
       const nomes = [[a, an], [b, bn]].map(([q, n]) => (q === 'cunha' ? 'umas cunhas' : C.ITENS[q].nome.toLowerCase())); aviso('Debaixo da areia: ' + nomes.join(' e ') + '.', 3);
-    });
+    }); if (c.duna !== 'ferro') eu.acao.gesto = 'terra';
   }
   function folha() {   // o diário da caravana sai em pedaços; o da mestra, só para quem voltou depois de um vento
     const z = Z();
@@ -151,7 +151,7 @@ export function criaDunas(C) {
   // ---------- o posto ----------
   function porta(c) {
     if (!Z().areia) return C.entraCasa('postoD');
-    C.quebra(c, 2.2, () => { Z().areia = 0; som.porta(); C.entraCasa('postoD'); });
+    C.quebra(c, 2.2, () => { Z().areia = 0; som.porta(); C.entraCasa('postoD'); }); eu.acao.gesto = 'terra';
   }
   const livro = () => abreFala('O livro do balcão', [['Entradas do posto. A última coluna diz "destino". Todos escreveram a mesma coisa: "de volta".'], ['Uma página inteira com o carimbo da Guilda: "NÃO CONSTA". Embaixo, a lápis: "mas eu estou aqui".'], ['Contas de água. Cada vez menos litros, cada vez mais cunhas. A última linha: "poço pediu para parar".']][G.dia % 3]);
   function latas() {

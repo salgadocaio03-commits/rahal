@@ -100,7 +100,7 @@ export function criaSalNorte(C) {
   }
   function entulho() {
     if (!C.tem(eu.corpo, 'picareta')) { som.nao(); return aviso('Pedra até o teto. Com as mãos, não. O ar entra por outro lado.', 3.5); }
-    C.cava(ENTULHO, 9, () => { Z().tampa = 0; arruma(); som.cascalho(2); aviso('A última pedra rola. A escada está inteira.', 3); });
+    C.cava(ENTULHO, 9, () => { Z().tampa = 0; arruma(); som.cascalho(2); aviso('A última pedra rola. A escada está inteira.', 3); }); eu.acao.gesto = 'pica';
   }
 
   // onde dão as escadas perto de você, para o chão de lá já estar pintado

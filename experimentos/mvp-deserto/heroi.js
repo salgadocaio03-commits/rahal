@@ -8,6 +8,7 @@ const CAMADA = {};    // 'andarilho_base' -> { img, quadros } (ou { falta: true 
 const QUADROS = new Map();
 let PEDIDA = '';      // a roupa que o corpo está usando agora (pode ainda não ter chegado)
 let ULTIMO = null;    // a última roupa que apareceu inteira: fica no corpo enquanto a peça nova não chega
+const SEPARADAS = ['_carga', '_cava'];   // poses que moram em folhas à parte e só chegam quando são precisas
 const px = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
 
 export const estado = () => ({ camadas: Object.keys(CAMADA).filter(k => CAMADA[k].img), quadros: QUADROS.size, chegou: !!ULTIMO && ULTIMO.chave === PEDIDA });
@@ -35,7 +36,7 @@ export function veste(v) {
   if (R && prontas.every(Boolean)) {
     if (!ULTIMO || ULTIMO.chave !== chave) {
       ULTIMO = { ...v, chave, R, mapa: null };
-      for (const k of Object.keys(CAMADA)) if (CAMADA[k].img && !v.camadas.some(c => v.raca + '_' + c === k || v.raca + '_' + c + '_carga' === k)) { fechaImagem(CAMADA[k].img); delete CAMADA[k]; }   // o que você tirou sai da memória
+      for (const k of Object.keys(CAMADA)) if (CAMADA[k].img && !v.camadas.some(c => v.raca + '_' + c === k || SEPARADAS.some(s => v.raca + '_' + c + s === k))) { fechaImagem(CAMADA[k].img); delete CAMADA[k]; }   // o que você tirou sai da memória
       for (const [k, q] of QUADROS) if (!k.startsWith(chave)) { QUADROS.delete(k); q.c.width = q.c.height = 0; }
     }
     return ULTIMO;
@@ -43,20 +44,23 @@ export function veste(v) {
   return ULTIMO && ULTIMO.raca === v.raca ? ULTIMO : null;
 }
 // as poses de carregar alguém (sprite-detalhado/carga.py) ficam em folhas à parte, que só chegam quando são precisas
-const deCarga = q => q.startsWith('carrega') || q.startsWith('ergue');
-export function carga() {   // pede as da roupa de agora; devolve true quando estão todas aqui
+const folhaDe = q => /^(carrega|ergue)/.test(q) ? '_carga' : /^(cava|pica|terra)/.test(q) ? '_cava' : '';
+// pede as da roupa de agora; devolve true quando estão todas aqui (sem o arquivo, fica o desenho de sempre)
+export const carga = () => separada('_carga'), cava = () => separada('_cava');
+function separada(s) {
   const u = ULTIMO; if (!u) return false;
   const R = u.R;
-  if (!R.carga && !R.cargaIndo) { R.cargaIndo = true; fetch(PASTA + u.raca + '_carga.json' + V).then(r => r.json()).then(i => { R.cargaCol = Object.fromEntries(i.colunas.map((c, n) => [c, n])); R.carga = i; }).catch(() => { /* sem o arquivo, fica o desenho de antes */ }); }
-  return u.camadas.map(c => pedeCamada(u.raca, c + '_carga')).every(Boolean) && !!R.carga;
+  if (!R[s] && !R[s + 'Indo']) { R[s + 'Indo'] = true; fetch(PASTA + u.raca + s + '.json' + V).then(r => r.json()).then(i => { R[s + 'Col'] = Object.fromEntries(i.colunas.map((c, n) => [c, n])); R[s] = i; }).catch(() => {}); }
+  return u.camadas.map(c => pedeCamada(u.raca, c + s)).every(Boolean) && !!R[s];
 }
-export function soltaCarga() { for (const k of Object.keys(CAMADA)) if (k.endsWith('_carga') && CAMADA[k].img) { fechaImagem(CAMADA[k].img); delete CAMADA[k]; } }
-export const passosDaCarga = raca => RACA[raca] && RACA[raca].carga || null;
+export const soltaCarga = () => solta('_carga'), soltaCava = () => solta('_cava');
+function solta(s) { for (const k of Object.keys(CAMADA)) if (k.endsWith(s) && CAMADA[k].img) { fechaImagem(CAMADA[k].img); delete CAMADA[k]; } }
+export const passosDaCarga = raca => RACA[raca] && RACA[raca]._carga || null;
 export const tem = (u, q) => u.R.col[q] !== undefined;
-export const ancora = (u, q, linha) => { const l = (deCarga(q) ? u.R.carga : u.R.info).ancoras[u.R.info.linhas[linha]]; return l[q] || l.parado; };
+export const ancora = (u, q, linha) => { const l = (folhaDe(q) ? u.R[folhaDe(q)] : u.R.info).ancoras[u.R.info.linhas[linha]]; return l[q] || l.parado; };
 
 // ainda chegando? (se o arquivo falhou, o jogo desenha a folha comum da raça)
-export const vindo = raca => !(RACA[raca] && RACA[raca].falhou || Object.keys(CAMADA).some(k => k.startsWith(raca + '_') && !k.endsWith('_carga') && CAMADA[k].falhou));
+export const vindo = raca => !(RACA[raca] && RACA[raca].falhou || Object.keys(CAMADA).some(k => k.startsWith(raca + '_') && !SEPARADAS.some(s => k.endsWith(s)) && CAMADA[k].falhou));
 // uma camada sozinha, já na cor do corpo (a mochila, por cima do escudo de quem está de costas)
 export function soCamada(raca, cam, q, linha) {
   const u = ULTIMO, f = CAMADA[raca + '_' + cam]; if (!u || u.raca !== raca || !u.mapa || !f || !f.quadros) return null;
@@ -73,10 +77,10 @@ export function soCamada(raca, cam, q, linha) {
 export function quadro(u, q, linha, mapaDeCores) {
   const chave = u.chave + '|' + q + linha, ja = QUADROS.get(chave);
   if (ja) { QUADROS.delete(chave); QUADROS.set(chave, ja); return ja.a; }
-  const cg = deCarga(q), { info } = u.R, col = cg ? u.R.cargaCol : u.R.col, lc = linha + ',' + (col[q] ?? 0), ps = [];
+  const cg = folhaDe(q), { info } = u.R, col = cg ? u.R[cg + 'Col'] : u.R.col, lc = linha + ',' + (col[q] ?? 0), ps = [];
   let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
   for (const c of u.camadas) {
-    const f = CAMADA[u.raca + '_' + c + (cg ? '_carga' : '')], r = f && f.quadros && f.quadros[lc]; if (!r) continue;
+    const f = CAMADA[u.raca + '_' + c + cg], r = f && f.quadros && f.quadros[lc]; if (!r) continue;
     ps.push([f.img, r]); x0 = Math.min(x0, r[4]); y0 = Math.min(y0, r[5]); x1 = Math.max(x1, r[4] + r[2]); y1 = Math.max(y1, r[5] + r[3]);
   }
   if (!ps.length) return null;
