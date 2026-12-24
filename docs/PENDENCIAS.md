@@ -42,7 +42,7 @@ O Caio disse sim às cinco em 23/12/2026. O jogador nunca lê a verdade pronta: 
 5. "Rahal" foi o nome do ofício de quem ia a pé render a Torre: uma única pista, nunca explicada.
 
 ## O Joca igual a você (aprovado em 24/12/2026, três entregas)
-1. Peso e ritmo: feita no branch, falta publicar.
+1. Peso e ritmo: no ar desde 24/12/2026 (carimbo 66).
 2. Corpo e menu iguais (roupa, fome, ferimentos, treino). O corpo dele em camadas já tem código em `heroi.py joca`, com as roupas do Humano; falta desenhar as folhas.
 3. Jogar com o Joca: um botão troca quem você controla.
 

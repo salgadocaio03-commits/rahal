@@ -1,7 +1,7 @@
 // Rahal, mini teste: as terras novas do mapa maior (v56). Lugares, estradas, paradas com água e o que cada região espalha.
 // Tudo aqui é sorteado por conta própria (rnd), sem mexer no sorteio do mapa antigo: o que já existia fica onde estava.
 // As peças ficam guardadas em quadras de 2500; só as que estão em volta do jogador entram na lista viva do jogo.
-import { REGIOES, naRegiao, regiaoEm } from './regioes.js?v=65';
+import { REGIOES, naRegiao, regiaoEm } from './regioes.js?v=66';
 
 export const LUGARES_NOVOS = {
   forte: { x: 79500, y: 10500, nome: 'Forte da Ferrugem' }, ferrovelho: { x: 69500, y: 13800, nome: 'Ferro-velho' },
