@@ -87,7 +87,7 @@ def main():
     N.limpa()
     F.TONS, F.LIMIARES = N.TONS7, N.LIMIARES7
     F.COR.clear()
-    F.COR.update({**H.CORES['andarilho'], **G5.G5, **G5.CORES[nome]})
+    F.COR.update({**H.CORES['andarilho'], **G5.GERAL, **G5.G5, **G5.CORES[nome]})
     F.refaz_paleta()
     F.MANCHAS.clear()
     F.MANCHAS.update(N.MANCHAS_DE.get(nome, {}))

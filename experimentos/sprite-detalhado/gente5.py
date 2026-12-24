@@ -15,7 +15,7 @@ import gente as N  # noqa: E402
 from gente import ANDA, LADOS, F, anel, bola, braco, caixa, em_volta, fio, franja, mechas, pano, pontos, r, rosto, tubo, vazio  # noqa: E402
 from gente2 import barba, bracos, cabelao, chapeu, cone, jeito_calca, jeito_saia, lagarto  # noqa: E402
 from gente3 import faixa_cintura, na_mao  # noqa: E402
-from gente4 import CAB, CORES as CORES4, ESC, bolsa, escamado, ferida, humano, lenco_cabeca, registra, tira, turbante  # noqa: E402,F401
+from gente4 import GERAL, CAB, CORES as CORES4, ESC, bolsa, escamado, ferida, humano, lenco_cabeca, registra, tira, turbante  # noqa: E402,F401
 
 
 # ---------- peças de quem briga ----------

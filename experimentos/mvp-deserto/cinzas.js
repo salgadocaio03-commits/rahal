@@ -77,7 +77,7 @@ export function criaCinzas(C) {
   // intendência paga mais; soltos: quem já saiu da corrente e em que dia; revista: último dia em que te pararam
   const nova = () => ({ passe: 0, bravo: 0, com: { dia: 0, s: 0, est: 'espera' }, falta: 0, soltos: {}, revista: 0, rega: 0, agrad: 0 });
   let alarme = null, tMin = 0, rel = 0, tosse = 8, cinza = null; const fogos = [];
-  const sai = b => Object.assign(b, { caido: true, oculto: true, revistado: true, irritado: false, morreuT: null, ia: 'caido', alvoLuta: null });
+  const sai = b => (C.deixaCorpo(b), Object.assign(b, { caido: true, oculto: true, revistado: true, irritado: false, morreuT: null, ia: 'caido', alvoLuta: null }));
   const leva = b => { b.leva = b === cravo ? [C.novoItem('fardaF')] : R() < 0.5 ? [C.novoItem(R() < 0.5 ? 'capaceteF' : 'fardaF')] : []; };
   const ergue = (b, x, y, ia) => { C.ergue(b, x, y, ia); b.corpo.eq.arma1 = C.sorteia(C.armaDe0(b), b === cravo ? 2 : 1); leva(b); };
   function comeca(d) {
@@ -183,7 +183,7 @@ export function criaCinzas(C) {
     }
     if (c.est === 'anda') {
       escolta.forEach((b, i) => { const q = naVia(c.s + (i ? -150 : 140)); if (!b.caido && b.ia !== 'luta') { b.casa = { x: q.x, y: q.y + (i ? 50 : -50) }; b.alvo = { ...b.casa }; b.espera = 9; b.dorme = false; } });
-      if (G.fala && G.fala.quem === carrega.nome) c.s -= dm * PASSO;   // para para conversar
+      if (G.falando(carrega)) c.s -= dm * PASSO;   // para para conversar
       if (!cao.caido) { cao.casa = cao.passeio = { x: p.x - 70, y: p.y + 70 }; cao.espera = 4; cao.ia = dist(cao, cao.casa) > 60 ? 'volta' : 'ronda'; }
     }
     const q = carrega.foge ? { x: carrega.x + (carrega.x - eu.x), y: carrega.y + (carrega.y - eu.y) } : p, dx = q.x - carrega.x, dy = q.y - carrega.y, d = Math.hypot(dx, dy), v = carrega.foge ? (dist(carrega, eu) < 520 ? 150 : 0) : Math.min(120, d * 2);

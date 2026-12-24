@@ -14,7 +14,7 @@ for x in nitido dinheiro bichos imersao cinzas arca conversas destino; do echo "
 for x in lugares mato folha serra cidade save encosta; do echo "verde_$x teste_verde.py 8000 $x"; done
 for x in lugares vento povo bicho desenho encosta save peso; do echo "dunas_$x teste_dunas.py 8000 $x"; done
 for x in ficha vestir golpe tiro controle roupa ferramenta carga lugar save peso desenho; do echo "itens_$x teste_itens.py 8000 $x"; done
-for x in entrega "peso gesto" desenho caravanas; do echo "carregar_${x%% *} teste_carregar.py 8000 $x"; done
+for x in entrega "peso gesto" desenho caravanas conversa flechas corpos; do echo "carregar_${x%% *} teste_carregar.py 8000 $x"; done
 for x in ritmo fontes luta vida deles aba controle save dano; do echo "hab_$x teste_habilidades.py 8000 $x"; done
 for x in farol visita mina fundo queda save desenho; do echo "salnorte_$x teste_salnorte.py 8000 $x"; done
 for x in 1 2 3; do echo "nitido_real_$x teste_nitido.py 8000 de_verdade $x/3"; done

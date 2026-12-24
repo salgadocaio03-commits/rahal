@@ -12,7 +12,7 @@ https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site 
 - O F3 no PC do Caio mostra 144 fps e pior travada de 8 ms (24/12/2026). A memória subiu, até uns 2,2 GB em uma hora.
 - Para publicar: `tools/publica_mvp.sh`, que sobe o carimbo. **O 65 já foi ao ar:** um branch antigo pode trazer carimbo menor; confira com o `main` antes. publicar sem subir faria o navegador misturar arquivos velhos e novos.
 
-- **Carregar nas costas (24/12/2026, `carrega.js`, `teste_carregar.py`):** pedido dele com três prints. Os guardas do portal do Ponto Final também recebem o procurado, o corpo tem desenho próprio nos ombros, o peso dele conta, e as caravanas não ficam mais umas em cima das outras. Só vai ao ar com o sim dele.
+- **Carregar nas costas (24/12/2026, `carrega.js`, `teste_carregar.py`):** pedido dele com três prints. Os guardas do portal do Ponto Final também recebem o procurado, o corpo tem desenho próprio nos ombros, o peso dele conta, e as caravanas não ficam mais umas em cima das outras. Junto: peregrino e mascate esperam a conversa inteira, a flecha que erra fica no chão e aparece no mapa redondo, e os corpos não somem ao carregar o save. Só vai ao ar com o sim dele.
 
 ## 2. A ordem combinada
 O Caio disse em 23/12/2026: "Depois que terminar o que esta sendo feito, pode fazer o verde e depois o mar de dubas e o sal branco".

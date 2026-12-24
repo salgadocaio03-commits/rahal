@@ -82,7 +82,7 @@ export function criaPovo(C) {
       const longe = dist(c, eu) > 2200;
       if (c.roda) { if (c.oculto !== dentro && (longe || !C.naTela(c))) c.oculto = dentro; }
       if (!c.roda || c.oculto || longe) continue;
-      if (G.fala && G.fala.quem === c.nome) { c.alvo = null; c.espera = 2; C.anda(c, 0, 0, dt); C.move(c, dt); continue; }
+      if (G.falando(c)) { c.alvo = null; c.espera = 2; C.anda(c, 0, 0, dt); C.move(c, dt); continue; }
       c.espera = (c.espera || 0) - dt;
       if (!c.alvo) { if (c.espera < 0) { const a = R() * 6.28, d = entre(0.3, 1) * c.roda; c.alvo = { x: c.casaP.x + Math.cos(a) * d, y: c.casaP.y + Math.sin(a) * d * 0.6, t: 9 }; } C.anda(c, 0, 0, dt); C.move(c, dt); continue; }
       const dx = c.alvo.x - c.x, dy = c.alvo.y - c.y, d = Math.hypot(dx, dy); c.alvo.t -= dt;

@@ -1,5 +1,5 @@
 """Carregar alguém nas costas, entregar o procurado na cidade e no posto, o peso dele, e as caravanas que não se embolam mais.
-    python3 teste_carregar.py [http://localhost:8000] [entrega peso gesto desenho caravanas]"""
+    python3 teste_carregar.py [http://localhost:8000] [entrega peso gesto desenho caravanas conversa flechas corpos]"""
 import os
 import sys
 from playwright.sync_api import sync_playwright
@@ -9,7 +9,7 @@ FOTOS = os.path.join(AQUI, '..', '..', 'tests', 'out', 'mvp')
 os.makedirs(FOTOS, exist_ok=True)
 A = sys.argv[1:]
 BASE = next((a for a in A if a.startswith('http')), 'http://localhost:8000')
-PARTES = [a for a in A if not a.startswith('http') and not a.isdigit() and a not in ('humano', 'escamado', 'casco')] or ['entrega', 'peso', 'gesto', 'desenho', 'caravanas']
+PARTES = [a for a in A if not a.startswith('http') and not a.isdigit() and a not in ('humano', 'escamado', 'casco')] or ['entrega', 'peso', 'gesto', 'desenho', 'caravanas', 'conversa', 'flechas', 'corpos']
 falhas = 0
 RACAS = [r for r in ('humano', 'escamado', 'casco') if r in A] or ['humano', 'escamado', 'casco']
 
@@ -167,6 +167,55 @@ with sync_playwright() as p:
         novo(); t = e("""()=>{const m=__mvp;m.eu.x=50000;m.eu.y=60000;const q=m.G.estradas.car,v=[0,0,0],u=[-1,-1,-1];q.forEach(c=>c.calmo=1e12);
           for(let i=0;i<24*24;i++){m.G.min+=60;if(m.G.min>=1440){m.G.min-=1440;m.G.dia++}m.EST.pula(60);q.forEach((c,k)=>{if(c.est==='parada'&&u[k]!==Math.round(c.s)){u[k]=Math.round(c.s);v[k]++}})}return v}""")
         ok(min(t) > 50, 'em 24 dias longe de você, nenhuma fica presa esperando a outra (paradas feitas: %s)' % t)
+
+    if 'conversa' in PARTES:   # quem fala com você espera a conversa inteira
+        novo(); e("__mvp.eu.x=30000;__mvp.eu.y=30000"); PER = "(()=>{const p=__mvp.gente.find(g=>g.viajante===%r);return p})()"
+        for tipo in ('peregrino', 'mascate'):
+            P = "__mvp.gente.find(g=>g.viajante==='%s')" % tipo
+            e("t=>__mvp.comecaViagem(t)", tipo); corre(2)
+            anda0 = e("[%s.x,%s.y]" % (P, P)); corre(2); ok(e("([x,y])=>Math.hypot(%s.x-x,%s.y-y)" % (P, P), anda0) > 60, tipo + ': longe de você, segue viagem')
+            e("(()=>{const p=%s;__mvp.eu.x=p.x+60;__mvp.eu.y=p.y+30})()" % P); corre(0.5); a = e("[%s.x,%s.y]" % (P, P)); corre(4)
+            ok(e("([x,y])=>Math.hypot(%s.x-x,%s.y-y)" % (P, P), a) < 12, tipo + ': você chega perto e ele para')
+            e("__mvp.usa(%s)" % P)
+            for _ in range(12):
+                if not e("!!__mvp.G.fala"): break
+                pg.keyboard.press('KeyE'); corre(0.1); corre(1)
+            ok(e("!!__mvp.G.menu"), tipo + ': aparecem as opções'); corre(40)
+            ok(e("([x,y])=>Math.hypot(%s.x-x,%s.y-y)" % (P, P), a) < 25, tipo + ': 40 segundos nas opções e ele continua ali')
+            if tipo == 'mascate':
+                e("document.querySelectorAll('#menuOpcoes button')[0].click()"); esp(200); ok(e("!!__mvp.PN.aberto"), 'mascate: a loja abre'); corre(40)
+                ok(e("([x,y])=>Math.hypot(%s.x-x,%s.y-y)" % (P, P), a) < 25, 'mascate: 40 segundos negociando e ele continua ali')
+            for _ in range(8):
+                if not e("!!(__mvp.PN.aberto||__mvp.G.menu||__mvp.G.fala)"): break
+                pg.keyboard.press('Escape'); corre(0.05); esp(120)
+            corre(25); ok(e("([x,y])=>Math.hypot(%s.x-x,%s.y-y)" % (P, P), a) > 200, tipo + ': conversa acabou, ele segue viagem'); e("__mvp.fimDaViagem()")
+
+    if 'flechas' in PARTES:
+        novo(); e("(()=>{const m=__mvp;m.eu.x=30000;m.eu.y=30000;m.G.noChao.length=0})()"); tiros = 40
+        e("n=>{const m=__mvp;for(let i=0;i<n;i++){const a=i/n*6.283;m.G.flechas.push({x:30000,y:30000,vx:Math.sin(a)*780,vy:Math.cos(a)*487,dono:m.eu,dano:.1,vida:1.3})}}", tiros); corre(2)
+        n = e("__mvp.G.noChao.filter(c=>c.id==='flecha').reduce((a,c)=>a+c.q,0)"); ok(n == tiros, 'toda flecha que erra fica no chão (%d de %d)' % (n, tiros))
+        e("(()=>{const m=__mvp;m.G.noChao.length=0;m.G.flechas.push({x:30000,y:30000,vx:780,vy:0,dono:m.eu,dano:.1,vida:1.3})})()"); corre(2); f = e("(({x,y})=>[x,y])(__mvp.G.noChao[0])")
+        ok(f[0] - 30000 > 700, 'ela cai fora da tela (%.0f passos de mundo)' % (f[0] - 30000)); e("__mvp.desenha()"); pg.screenshot(path=os.path.join(FOTOS, 'flecha_mapa.png'))
+        e("([x,y])=>{const m=__mvp;m.eu.x=x-30;m.eu.y=y;m.guarda(m.eu.corpo.grade,'arco',1)}", f); corre(0.1); q = e("__mvp.conta(__mvp.eu.corpo.grade,'flecha')"); usa(); ok(e("__mvp.conta(__mvp.eu.corpo.grade,'flecha')") == q + 1 and e("__mvp.G.noChao.length") == 0, 'indo até lá, dá para pegar de volta')
+        r = e('''()=>{const m=__mvp;m.G.noChao.length=0;let n=0;const L=[[16300,7600],[12400,6270],[23200,7900]];for(const [x,y] of L)for(let i=0;i<24;i++){const a=i/24*6.283;m.G.flechas.push({x:x+Math.sin(a)*400,y:y+500+Math.cos(a)*250,vx:Math.sin(a)*700,vy:Math.cos(a)*437,dono:m.eu,dano:0,vida:.9,acertou:0});n++}for(let i=0;i<90;i++)m.passo(1/60);
+          let presas=0;for(const c of m.G.noChao){const p={x:c.x,y:c.y,raio:10,vx:0,vy:0};m.empurra(p);if(Math.hypot(p.x-c.x,p.y-c.y)>40)presas++}return [n,presas]}''')
+        ok(r[1] == 0, 'na cidade, no acampamento e na vila nenhuma fica dentro de parede (%d tiros)' % r[0])
+
+    if 'corpos' in PARTES:
+        CORPOS = "__mvp.G.carcacas.filter(c=>!c.fera).length + __mvp.bandidos.filter(b=>b.caido&&!b.oculto&&!b.procurado).length"
+        novo(); e('''()=>{const m=__mvp;m.G.min=30;for(let i=0;i<4;i++){const b=m.bandidos[i];m.eu.x=b.x+200;m.eu.y=b.y;Object.assign(b,{oculto:false,caido:false,vida:.01});m.derruba(b,{por:m.eu});b.revistado=true}}'''); corre(0.5)
+        n = e(CORPOS); ok(n >= 4, 'quatro do acampamento caíram (%d corpos)' % n)
+        for vez in ('uma vez', 'duas vezes'):
+            e("__mvp.aplicaSave(JSON.parse(JSON.stringify(__mvp.dadosSave())))"); corre(0.3); ok(e(CORPOS) == n, 'salvando e carregando %s, os corpos continuam lá (%d)' % (vez, e(CORPOS)))
+        e("__mvp.G.min=0;__mvp.G.dia++;__mvp.amanhecer(__mvp.G.dia)"); corre(0.3); ok(e(CORPOS) == n, 'no dia seguinte também (%d)' % e(CORPOS))
+        e("__mvp.eu.x=50000;__mvp.eu.y=50000;__mvp.G.dia++;__mvp.amanhecer(__mvp.G.dia)"); corre(0.3); ok(e("__mvp.G.carcacas.filter(c=>!c.fera).length") >= n, 'e com você longe, dois dias depois')
+        caio = os.environ.get('SAVE_DO_CAIO')   # um save de verdade, de antes do conserto (fica fora do repositório)
+        if caio:
+            import json
+            e("d=>{__mvp.aplicaSave(d);__mvp.G.modo='jogo'}", json.load(open(caio))); corre(1); c = e("__mvp.G.carcacas.filter(c=>!c.fera).map(c=>[c.x,c.y,c.arte||''])")
+            print('       corpos no save dele:', c); ok(len(c) >= 5, 'o save dele abre e os corpos que tinham sumido voltam')
+            e("(()=>{const m=__mvp;m.cam.x=m.eu.x-480;m.cam.y=m.eu.y-270;m.desenha()})()"); esp(1500); e("__mvp.desenha()"); pg.screenshot(path=os.path.join(FOTOS, 'save_do_caio.png'))
+            e("__mvp.aplicaSave(JSON.parse(JSON.stringify(__mvp.dadosSave())))"); corre(0.3); ok(e("__mvp.G.carcacas.filter(c=>!c.fera).length") == len(c), 'e não se repetem ao salvar de novo')
 
     ok(not erros, 'zero erros no console' + (': ' + erros[0][:200] if erros else ''))
     b.close()

@@ -59,7 +59,7 @@ export function criaDonos(C) {
     // o Riscado só existe durante a visita dele: ao carregar, ela recomeça outra hora
     if (G.donos.volta) { if (!G.donos.volta.deu) G.donos.fugidos.unshift({ ...G.donos.volta, volta: G.dia + 1 }); G.donos.volta = null; }
     for (const b of [marcado, ...comparsas]) sai(b);
-    for (const b of bandidos) b.caiuDia = 0;
+    for (const b of bandidos) b.caiuDia = b.caido && !b.oculto && b.morreuT != null ? Math.floor(b.morreuT) : 0;
     arruma(true);
   }
 
@@ -77,6 +77,7 @@ export function criaDonos(C) {
   }
   function sai(b) {
     if (b === brasa && !G.lendas.brasaViva && D().brasaCaiu) { G.lendas.brasaViva = 1; C.largaChao('brasaViva', 1, C.lendaria('brasaViva'), b.x + 20, b.y + 12); }   // ninguém revistou: a maça fica na areia
+    C.deixaCorpo(b);
     Object.assign(b, { caido: true, oculto: true, revistado: true, carregado: false, irritado: false, morreuT: null, ia: 'caido', alvoLuta: null, fugiu: 0 }); if (eu.trava === b) eu.trava = null;
   }
   function vesteHerdeiro() { const [nome, arma] = HERDEIROS[Math.min(D().nome, HERDEIROS.length - 1)]; herdeiro.nome = nome; herdeiro.arma0 = arma; }

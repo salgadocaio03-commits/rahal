@@ -191,7 +191,7 @@ export function criaSalNorte(C) {
     if (bando.bom) for (const [i, o] of perdidos.entries()) {
       if (o.oculto) continue; if (Math.hypot(o.x - eu.x, o.y - eu.y) > 2600 && !eu.sub) { o.oculto = true; continue; }
       const t = clareou ? { x: FAROL.x - 2400, y: FAROL.y + 900 + i * 60 } : { x: PORTA.x + 70 + i * 90, y: PORTA.y + 50 + i * 24 }, dx = t.x - o.x, dy = t.y - o.y, d = Math.hypot(dx, dy);
-      if (d > 14 && !(G.fala && G.fala.quem === o.nome)) C.anda(o, dx / d * 74, dy / d * 58, dt); else { C.anda(o, 0, 0, dt); if (!o.chegou && !clareou) { o.chegou = true; if (!i) balao(o, 'Tem gente aí?', 2.6, 0); } } C.move(o, dt);
+      if (d > 14 && !G.falando(o)) C.anda(o, dx / d * 74, dy / d * 58, dt); else { C.anda(o, 0, 0, dt); if (!o.chegou && !clareou) { o.chegou = true; if (!i) balao(o, 'Tem gente aí?', 2.6, 0); } } C.move(o, dt);
       if (clareou && !C.naTela(o)) o.oculto = true;
     } else if (clareou || !eu.sub && dist(eu, FAROL) > 4200) for (const b of bando.l) if (!b.oculto && !b.caido && !C.naTela(b) && b.ia !== 'luta') { C.saiDaqui(b); b.cobra = false; b.irritado = false; }
     if (bando.l.every(o => o.oculto || o.caido)) { if (!bando.bom) for (const b of bando.l) b.cobra = false; bando = null; }

@@ -92,7 +92,7 @@ export function criaVerde(C) {
   const nova = () => ({ conf: 0, febre: 0, chuva: null, troca: null, serra: 0, solto: {}, pesca: { dia: 0, n: 0 }, cartas: 0, frascos: 0, quarto: 0, bomba: 0, bau: 0, manto: 0, subiu: 0, caiu: 0 });
   let forca = 0, somT = 0, tosseT = 20, assobioT = 12, alvoT = 0, escondido = false, aviT = 0;
   const gotas = Array.from({ length: 190 }, () => ({ x: R() * 2400, y: R() * 1400, v: entre(900, 1350), c: entre(16, 34) }));
-  const sai = b => Object.assign(b, { caido: true, oculto: true, revistado: true, irritado: false, morreuT: null, ia: 'caido', alvoLuta: null });
+  const sai = b => (C.deixaCorpo(b), Object.assign(b, { caido: true, oculto: true, revistado: true, irritado: false, morreuT: null, ia: 'caido', alvoLuta: null }));
   const ergue = b => { C.ergue(b, b.casa0.x, b.casa0.y); b.corpo.eq.arma1 = C.sorteia(C.armaDe0(b), b === dona ? 2 : 1); b.leva = b === dona ? [C.novoItem('madeira', 3)] : R() < 0.5 ? [C.novoItem('madeira', 1)] : []; b.irritado = false; };
   const perdidos = () => Z().serra > 0;
   function comeca(d) {

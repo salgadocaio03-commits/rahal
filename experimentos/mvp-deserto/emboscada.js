@@ -23,7 +23,7 @@ export function criaEmboscada(C) {
   const nova = () => ({ t: PEDAGIOS.map((_, i) => ({ f: [0.7, 0.45, 0.9, 0.6][i % 4], livre: 0, dono: 'bando', ate: 0 })), pago: 0, covil: 0, negou: 0 });
   let onde = -1, est = 'some', relogio = 0, saida = 0;
 
-  const guarda = b => Object.assign(b, { caido: true, oculto: true, revistado: true, irritado: false, morreuT: null, ia: 'caido', alvoLuta: null, chamado: false });
+  const guarda = b => (C.deixaCorpo(b), Object.assign(b, { caido: true, oculto: true, revistado: true, irritado: false, morreuT: null, ia: 'caido', alvoLuta: null, chamado: false }));
   function comeca(d) {
     const n = nova(); G.emb = d ? { ...n, ...JSON.parse(JSON.stringify(d)) } : n;
     if (!Array.isArray(G.emb.t) || G.emb.t.length !== PEDAGIOS.length) G.emb.t = n.t;

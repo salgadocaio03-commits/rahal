@@ -67,7 +67,7 @@ export function criaEstradas(C) {
     sobrevivente.oculto = true;
   }
   const est = c => E().car[c.k];
-  const sai = b => Object.assign(b, { caido: true, oculto: true, revistado: true, irritado: false, morreuT: null, ia: 'caido', alvoLuta: null });
+  const sai = b => (C.deixaCorpo(b), Object.assign(b, { caido: true, oculto: true, revistado: true, irritado: false, morreuT: null, ia: 'caido', alvoLuta: null }));
   function some(c) { for (const p of todos(c)) { p.oculto = true; p.foge = 0; } for (const b of c.esc) sai(b); c.visivel = false; }
   // de pé e pronto: usado na escolta, nos assaltantes e na patrulha quando aparecem
   const ergue = (b, x, y, ia = 'ronda') => { Object.assign(b, { x, y, vx: 0, vy: 0, casa: { x, y }, caido: false, oculto: false, revistado: false, irritado: false, vida: 1, sangra: 0, fol: 1, equil: b.equilMax, ia, estado: 'livre', acao: null, st: {}, viu: ia === 'luta' ? 1.4 : 0, dorme: false, morreuT: null, alvoLuta: null, sub: false }); };
@@ -270,7 +270,7 @@ export function criaEstradas(C) {
       if (longe) c.visivel = false;
       return;
     }
-    const falando = G.fala && [c.mestre, ...c.carr].some(q => q.nome === G.fala.quem) && dist(c.mestre, eu) < 500, pt = pontoDaRota(c.rota, e.s);
+    const falando = [c.mestre, ...c.carr].some(q => G.falando(q)) && dist(c.mestre, eu) < 500, pt = pontoDaRota(c.rota, e.s);
     if (e.est === 'atacada') passoAtaque(c, dt); else if (e.est === 'assalto') passoAssalto(c);
     else if (!falando && !(G.torm > 0.5) && !(e.est === 'anda' && Math.hypot(c.mestre.x - pt.x, c.mestre.y - pt.y) > (cruza(c) ? 240 : 140))) avanca(c, t, dt, true);
     const parado = falando || G.torm > 0.5 || e.est === 'atacada' || e.est === 'assalto' || e.est === 'perdida';
