@@ -33,6 +33,7 @@ with sync_playwright() as p:
         for(const f of m.FERAS) if(f!==m.CAO) f.oculto=true; eu.corpo.eq.arma1=m.novoItem('lanca');};
       window.roda=(s,cada)=>{for(let i=0;i<s*60;i++){eu.vida=1;eu.sangra=0;eu.need={fome:.1,sede:.1,sono:.1};if(cada&&cada(i/60)===false)break;m.passo(1/60);if(G.fala)m.fechaFala();}};
       window.poe=(x,y)=>Object.assign(eu,{x,y,vx:0,vy:0,sub:false,estado:'livre',acao:null,caido:false,agachado:false,fol:1});
+      window.casas=m.bandidos.map(b=>({...b.casa}));
       window.bando=()=>m.bandidos.filter(b=>b.n<4||b.acamp);}""")
 
     if 'manha' in PARTES:
@@ -46,6 +47,7 @@ with sync_playwright() as p:
         ok(r[1] < r[0] * 0.8, 'se você para para enfaixar, ele vem mais cedo (%.1f s contra %.1f s)' % (r[1], r[0]))
 
     if 'vigia' in PARTES:
+        e("m.bandidos.forEach((b,i)=>{b.casa=casas[i]?{...casas[i]}:b.casa})")   # a parte 'manha' leva um deles para o campo de treino
         e("novo(2.5);poe(A.x-3000,A.y);bando().forEach(b=>{b.dorme=false;b.acordado=false})"); e("roda(40)")
         r = e("[vigia.dorme||false, vigia.oculto, bando().filter(b=>b.dorme).length, bando().length]"); ok(not r[0] and not r[1] and r[2] >= 4 and r[3] == 6, 'de madrugada o bando dorme e o vigia não (%d de %d dormindo)' % (r[2], r[3]))
         r = e("(()=>{const x=vigia.x,y=vigia.y;roda(45);return Math.round(Math.hypot(vigia.x-x,vigia.y-y))})()"); ok(r > 100, 'ele dá a volta no acampamento (andou %d)' % r)
