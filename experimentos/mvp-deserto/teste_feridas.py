@@ -51,7 +51,7 @@ with sync_playwright() as p:
     TIPOS = ['mancae', 'mancad', 'bracoe', 'bracod', 'costela', 'tonto']
     if 'roupas' in PARTES:   # cada peça de roupa (e cada cicatriz) desenhada em todas as feridas, com os mesmos quadros do corpo
         H = os.path.join(AQUI, 'arte', 'heroi'); sep = ('manca', 'braco', 'costela', 'tonto', 'carga', 'cava')
-        for raca in ('andarilho', 'escamado', 'casco', 'joca'):
+        for raca in ('andarilho', 'escamado', 'casco', 'sarko'):
             pecas = sorted(f[len(raca) + 1:-4] for f in os.listdir(H) if f.startswith(raca + '_') and f.endswith('.png') and f[:-4].split('_')[-1] not in sep)
             falta, curta = [], []
             for g in sep[:4]:
@@ -63,7 +63,7 @@ with sync_playwright() as p:
                     if c in ('base', 'topo', 'calca', 'jaqueta', 'botas') and len(q) != 8 * n: curta.append((c, g, len(q), 8 * n))
             ok(not falta, '%s: %d peças com as quatro feridas %s' % (raca, len(pecas), falta[:6])); ok(not curta, '%s: nenhum quadro faltando %s' % (raca, curta[:4]))
     if 'heroi' in PARTES:
-        for raca, folha in (('humano', 'andarilho'), ('escamado', 'escamado'), ('casco', 'casco'), ('joca', 'joca')):
+        for raca, folha in (('humano', 'andarilho'), ('escamado', 'escamado'), ('casco', 'casco'), ('joca', 'sarko')):
             e("r=>{novo(r==='joca'?'humano':r);window.o=r==='joca'?j:eu;Object.assign(o.corpo.eq,{arma1:m.novoItem('espada')});}", raca)
             for g, part in (('manca', 'pernas'), ('braco', 'braco'), ('costela', 'tronco'), ('tonto', 'cabeca')):
                 e("p=>{F.zera(o);F.machuca(o,p,.6);roda(.1)}", part)

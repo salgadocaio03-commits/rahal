@@ -82,7 +82,7 @@ export function criaHabilidades(C) {
 
   // ---------- quem anda com você ----------
   const idDe = j => (j === C.joca ? 'joca' : j === C.cao() ? 'cao' : j.contratado ? j.id : null);
-  // o Joca aprende as mesmas habilidades que você; para a luta dele valem a arma que está na mão, o bloqueio e a força
+  // o Sarko aprende as mesmas habilidades que você; para a luta dele valem a arma que está na mão, o bloqueio e a força
   const classeDele = () => { const c = C.classe(C.joca); return ARMAS.includes(c) ? c : 'clava'; };
   const real = (j, k) => (j !== C.joca ? k : k === 'luta' ? classeDele() : k === 'defesa' ? 'bloqueio' : k === 'carga' ? 'forca' : k);
   const deles = (j, k) => { const id = idDe(j), g = id && G.hab && G.hab.gente[id]; return g ? Math.max(g[k] || 1, g[real(j, k)] || 1) : 1; };
@@ -95,7 +95,7 @@ export function criaHabilidades(C) {
     dizer.push(C.oNome(j) + ({ luta: [' ganhou mais um golpe, vendo você brigar.', ' já não para para respirar entre um golpe e outro.', ' bate como quem fez isso a vida inteira.'], defesa: [' aprendeu a levantar a guarda na hora.', ' aparou um golpe e riu.', ' apanha de pé.'], carga: [' ajeitou as alças: cabe mais.', ' leva mais sem reclamar.', ' carrega como bicho de caravana.'], faro: [' anda com o nariz no chão.', ' levanta a orelha antes de todo mundo.', ' não perde mais nenhum cheiro.'] })[k][i]);
     if (k === 'carga') mochila(j);
   }
-  // a mochila do Joca cresce uma fileira por marco (nunca encolhe com coisa dentro)
+  // a mochila do Sarko cresce uma fileira por marco (nunca encolhe com coisa dentro)
   function mochila(j) { if (j !== C.joca) return; const g = j.corpo.grade, m = j.corpo.eq.mochila; if (!m || m.id === 'odre') return; const h = Math.max(m.id === 'mochCouro' ? 6 : 0, ITENS[m.id].gh || 0) + NIVEIS.filter(n => deles(j, 'carga') >= n).length; if (g.gh < h) g.gh = h; }
   const vidaDele = j => (j.vida0 || (j.vida0 = j.vidaMax || 1)) * (1 + (deles(j, 'defesa') - 1) * 0.015 + (sabeDele(j, 'defesa', 3) ? 0.2 : 0) + (j === C.joca ? (deles(j, 'resist') - 1) * 0.01 : 0));
   const nivelDele = (j, k) => deles(j, k), treinaDele = (j, k, q) => ensina(j, k, q);
@@ -171,7 +171,7 @@ export function criaHabilidades(C) {
   const lista = j => (j === C.joca ? DO_JOCA.map(k => ({ k, nome: TREINO[k][0], tipo: TREINO[k][1], como: TREINO[k][2], da: TREINO[k][3], v: deles(j, k), marcos: marcosDele(k) })) : Object.entries(TREINO).map(([k, [nome, tipo, como, da]]) => { const c = C.maquina() && EU_CASCO[k]; return { k, nome: c ? c[0] : nome, tipo, como: c ? c[1] : como, da: c ? c[2] : da, v: tv(k), marcos: marcos(k) }; }));
   function outros() {
     const l = [], um = (j, nome, ks) => l.push({ nome, l: ks.map(k => ({ k, nome: DELES[k][0], v: deles(j, k), marcos: DELES[k][1].map((t, i) => (sabeDele(j, k, i + 1) ? t : null)) })) });
-    if (!C.joca.preso) um(C.joca, 'Joca', ['luta', 'defesa', 'carga']);
+    if (!C.joca.preso) um(C.joca, 'Sarko', ['luta', 'defesa', 'carga']);
     const m = C.merc(); if (m) um(m, m.nome, ['luta', 'defesa']);
     if (C.cao().dono) um(C.cao(), 'Biscoito', ['faro']);
     return l;

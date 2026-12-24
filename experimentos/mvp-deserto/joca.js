@@ -1,4 +1,4 @@
-// Rahal, mini jogo: o corpo do Joca, com as mesmas regras do seu. Fome, sede e sono no tempo de verdade; come, bebe e se enfaixa
+// Rahal, mini jogo: o corpo do Sarko, com as mesmas regras do seu. Fome, sede e sono no tempo de verdade; come, bebe e se enfaixa
 // com o que estiver na mochila dele; veste o que você der (a roupa aparece e protege); as feridas são por parte do corpo.
 // Longe de você, ou esperando em algum lugar, ele se vira: as necessidades param antes de apertar.
 import { ITENS, conta, tira, tem, pesoTotal, cargaMax, novoItem, novaGrade, guardaIt } from './itens.js?v=66';
@@ -30,7 +30,7 @@ export function criaJoca(C) {
     if (d.tipo === 'cura') return joca.sangra < 0.03 && joca.vida > 0.97 ? 'Nenhum corte para enfaixar.' : faz('enfaixa', 1.6, x => { gasta(x); HAB.treinaDele(joca, 'cura', 0.3); joca.sangra = 0; joca.vida = Math.min(1, joca.vida + 0.1 + nv('cura') * 0.005); FER.alivia(joca, 0.06, FER.pior(joca)); if (C.naTela(joca)) som.enfaixa(); });
     if (d.tipo === 'remedio') { const p = FER.pior(joca); return joca.sangra < 0.03 && joca.vida > 0.97 && f[p] < 0.1 ? 'Nada doendo nele. Melhor guardar.' : faz('enfaixa', 1.2, x => { gasta(x); HAB.treinaDele(joca, 'cura', 0.3); joca.sangra = 0; joca.vida = Math.min(1, joca.vida + (d.forte ? 0.4 : 0.2)); FER.alivia(joca, d.forte ? 0.7 : 0.4, p); som.enfaixa(); }); }
     if (d.tipo === 'tala') return !joca.tala && !(Math.max(f.pernas || 0, f.braco || 0) >= 0.15) ? 'Nada para imobilizar nele.' : joca.tala ? 'Ele já está com tala.' : faz('enfaixa', 1.6, x => { gasta(x); HAB.treinaDele(joca, 'cura', 0.5); FER.tala(joca); som.enfaixa(); });
-    if (d.tipo === 'oleo' || d.tipo === 'reparo' || d.tipo === 'pecaCasco') return 'Isso é para Casco. O Joca é de carne.';
+    if (d.tipo === 'oleo' || d.tipo === 'reparo' || d.tipo === 'pecaCasco') return 'Isso é para Casco. O Sarko é de carne e escama.';
     return 'Disso cuida você. Passe para a sua mochila.';
   }
 
@@ -43,15 +43,15 @@ export function criaJoca(C) {
     const sobe = (k, q, teto = seVira ? 0.6 : 1) => { if (N[k] < teto) N[k] = Math.min(teto, N[k] + q); };
     const tr = c().eq.tronco && ITENS[c().eq.tronco.id], ch = c().eq.cabeca && ITENS[c().eq.cabeca.id], sol = clamp(1 - ((tr && tr.sol) || 0) - ((ch && ch.sol) || 0), 0.4, 1.2);
     sobe('fome', dt / (14 * 60) * (1 + 0.3 * (V.frio || 0)));
-    sobe('sede', dt / (7 * 60) * (1 - nv('sobrevive') * 0.006) * (C.calor() ? 1.35 * sol : C.noite() ? 0.7 : sol) * (joca.correndo ? 1.8 : 1));
+    sobe('sede', dt / (7 * 60) * 0.7 * (1 - nv('sobrevive') * 0.006) * (C.calor() ? 1.1 * sol : C.noite() ? 0.7 : sol) * (joca.correndo ? 1.8 : 1));
     if (joca.modo === 'espera' && joca.estado === 'livre' && !joca.alvoLuta) N.sono = Math.max(0, N.sono - dt / (5 * 60)); else sobe('sono', dt / (18 * 60) * 0.85);
     if (joca.caido) return;
     if (N.fome >= 1 && joca.vida > 0.2) joca.vida -= 0.008 * dt;
     else if (joca.vida < 1 && N.fome < 0.7 && N.sede < 0.7 && joca.sangra < 0.03 && !joca.alvoLuta) joca.vida = Math.min(1, joca.vida + 0.006 * dt);
     if (joca.correndo) HAB.treinaDele(joca, 'agil', dt * 0.0015);
     if (longe && joca.anda) HAB.treinaDele(joca, 'sobrevive', dt * 0.0012);
-    if (N.sede >= 1) { N.sede = 0.55; return tomba('O Joca cai de sede.'); }
-    if (N.sono >= 1) { N.sono = 0.45; return tomba('O Joca dorme em pé e desaba.'); }
+    if (N.sede >= 1) { N.sede = 0.55; return tomba('O Sarko cai de sede.'); }
+    if (N.sono >= 1) { N.sono = 0.45; return tomba('O Sarko dorme em pé e desaba.'); }
     if ((pensa -= dt) > 0) return; pensa = 1.2;
     if (joca.estado !== 'livre' || joca.alvoLuta || C.briga()) return;
     const id = t => g().l.find(e => ITENS[e.it.id].tipo === t);
@@ -60,13 +60,16 @@ export function criaJoca(C) {
     if (N.sede > 0.3 || c().agua < aguaMax()) if (!joca.sub && C.aguas().some(a => dist(joca, a) < (a.rx || 0) + 420)) { if (N.sede > 0.3 || c().agua < aguaMax()) gesto('bebe', 1.4, () => { N.sede = 0; c().agua = Math.max(c().agua || 0, aguaMax()); }); return; }
     if (N.sede > 0.6 && c().agua > 0) return void usa({ it: { id: tem(c(), 'cantil') ? 'cantil' : 'odre' } , falso: true });
     if (N.fome > 0.62 && comidas().length) return void usa(comidas()[0]);
-    if (N.sede > 0.75) avisa('Sede', ['Minha água acabou.', 'Tem um gole aí?', 'Boca seca feito lixa.']);
-    else if (N.fome > 0.75) avisa('Fome', ['Tem alguma coisa de comer?', 'Minha barriga tá roncando mais que o Biscoito.', 'Eu comeria a bota.']);
-    else if (N.sono > 0.85) avisa('Sono', ['Tô dormindo em pé.', 'Uaaah... a gente não para?']);
+    if (N.sede > 0.75) avisa('Sede', ['Minha água acabou.', 'Tem um gole aí?', 'Até escama racha de sede.']);
+    else if (N.fome > 0.75) avisa('Fome', ['Tem alguma coisa de comer?', 'Na fila davam sopa. Era ruim. Eu aceitaria.', 'Aquele calango lá atrás...']);
+    else if (N.sono > 0.85) avisa('Sono', ['Estou dormindo em pé.', 'Uma pedra quente e uma hora. Só isso.']);
+    else if (friagem()) avisa('Frio', ['O frio me deixa lento.', 'Um pano grosso ia bem. Ou fogo.', 'Meu sangue vira barro de noite.']);
   }
   function tomba(t) { Object.assign(joca, { caido: true, caidoT: 20, estado: 'livre', acao: null, vx: 0, vy: 0, vida: Math.max(joca.vida, 0.35) }); som.desmaio(); aviso(t + ' Já já ele levanta.', 3); }
-  // o passo dele também sente a fome, o sono e a perna
-  const ritmo = () => (n().sono > 0.85 ? 0.82 : 1) * (n().sede > 0.85 ? 0.85 : 1) * (1 + nv('agil') * 0.006);
+  // Escamado: a noite fria pesa no corpo (longe do fogo e sem roupa grossa)
+  const friagem = () => !joca.sub && C.noite() && !C.aoFogo(joca) && ['cabeca', 'tronco', 'pernas'].reduce((s, k) => s + ((c().eq[k] && ITENS[c().eq[k].id].frio) || 0), 0) < 0.45;
+  // o passo dele também sente a fome, o sono, o frio e a perna
+  const ritmo = () => (friagem() ? 0.93 : 1) * (n().sono > 0.85 ? 0.82 : 1) * (n().sede > 0.85 ? 0.85 : 1) * (1 + nv('agil') * 0.006);
   // o gesto anda (chamado antes do resto quando ele está comendo, bebendo ou se enfaixando)
   function passoGesto(dt) {
     const a = joca.acao; if (!['come', 'bebe', 'enfaixa'].includes(joca.estado) || !a) return false;
@@ -92,6 +95,6 @@ export function criaJoca(C) {
   }
   function comeca0(eq, desIt) { const r = ROUPA0(); for (const k of ['cabeca', 'tronco', 'pernas', 'pes', 'mochila']) { const x = eq && k in eq ? (eq[k] ? desIt(eq[k]) : null) : r[k]; c().eq[k] = x && ITENS[x.id] ? x : null; } }
 
-  const estado = () => { const N = n(); return N.sede > 0.7 ? 'Garganta seca, mas tô aqui.' : N.fome > 0.7 ? 'Com fome. Muita.' : N.sono > 0.8 ? 'Caindo de sono, pra falar a verdade.' : joca.vida < 0.5 ? 'Tô inteiro. Mais ou menos.' : { pernas: 'Essa perna tá me matando.', braco: 'O braço não obedece direito.', tronco: 'Só dói quando eu respiro.', cabeca: 'Você tá aí duas vezes, sabia?' }[FER.tipo(joca) ? FER.pior(joca) : ''] || null; };
+  const estado = () => { const N = n(); return N.sede > 0.7 ? 'Garganta seca. Aguento.' : N.fome > 0.7 ? 'Com fome. Muita.' : N.sono > 0.8 ? 'Preciso deitar numa pedra quente.' : joca.vida < 0.5 ? 'Já estive pior. Era na corrente.' : { pernas: 'A perna falha. Eu não.', braco: 'O braço não obedece.', tronco: 'Dói quando respiro. Então respiro pouco.', cabeca: 'Você está aí duas vezes. Curioso.' }[FER.tipo(joca) ? FER.pior(joca) : ''] || null; };
   return { usa, cuida, mal, passa, passoGesto, ritmo, dormiu, comeca, dados, le, perto, estado, aguaMax, gesto, dinheiro, comidas };
 }

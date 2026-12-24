@@ -63,10 +63,10 @@ with sync_playwright() as p:
     # pagar
     cela(); sorte(None); e("() => { for (const b of __mvp.bandidos) b.dorme = false; D.paga(); }"); fala(); ok(escolhe('Fica com tudo') and not preso() and e("conte('cunha')") == 0 and e("conte('pao') === PAO"), 'o guarda aceita a sua própria bolsa')
     # o amigo vem buscar
-    e("() => { novo(); arma(); const m = __mvp; Object.assign(m.joca, { preso: false, modo: 'segue', x: m.eu.x + 60, y: m.eu.y }); m.G.min = 17 * 60; cai('correntes'); limpa(); }"); ok(e("__mvp.joca.modo") == 'espera' and not e('__mvp.joca.sub'), 'o Joca fica do lado de fora')
+    e("() => { novo(); arma(); const m = __mvp; Object.assign(m.joca, { preso: false, modo: 'segue', x: m.eu.x + 60, y: m.eu.y }); m.G.min = 17 * 60; cai('correntes'); limpa(); }"); ok(e("__mvp.joca.modo") == 'espera' and not e('__mvp.joca.sub'), 'o Sarko fica do lado de fora')
     sorte(.3); n = 0
     while preso() and n < 5: e('() => { limpa(); D.espera(); }'); n += 1
-    l = fala(); ok(not preso() and e("__mvp.joca.modo === 'segue' && __mvp.joca.sub"), f'de noite o Joca abre a jaula: {l[:2]}')
+    l = fala(); ok(not preso() and e("__mvp.joca.modo === 'segue' && __mvp.joca.sub"), f'de noite o Sarko abre a jaula: {l[:2]}')
     # ninguém faz nada: depois de três dias
     cela(); sorte(.99); n = 0
     while preso() and n < 30: e('() => { limpa(); D.espera(); }'); n += 1

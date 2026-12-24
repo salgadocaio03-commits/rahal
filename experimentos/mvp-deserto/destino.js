@@ -156,7 +156,7 @@ export function criaDestino(C) {
     if (passou(P)) return;
     const am = C.companheiros().filter(a => a !== C.cao() && (D().esperam || []).some(e => e.id === a.id0));
     if (am.length && C.escuro() && ++P.socorro && R() < 0.65) {
-      const a = am[0], J = CELA[P.onde]; sai((a.nome || 'Joca') + ' veio me buscar.', 14);
+      const a = am[0], J = CELA[P.onde]; sai((a.nome || 'Sarko') + ' veio me buscar.', 14);
       Object.assign(a, { sub: J.sub, x: J.x + 80, y: J.y + 60, modo: 'segue', vx: 0, vy: 0 }); solta(a);
       return abreFala(C.nome(a), ['Shhh. Sou eu.', 'Achou mesmo que eu ia dormir com você aqui dentro? Anda. Devagar.']);
     }
@@ -203,11 +203,11 @@ export function criaDestino(C) {
     if (novo) lembra(C.maquina() ? 'Religuei perto de um poço, com areia até nas juntas e nenhuma mochila.' : 'Fugi com um trapo nas pernas e os pés no chão. Achei um poço antes que a sede me achasse.', 'comeco');
     for (const [k, l] of LUGARES) if (!!eu.sub === (k === 'tuneis') && Math.hypot((eu.sub ? eu.x : p.x) - l.x, (eu.sub ? eu.y : p.y) - l.y) < 620) lembra('Vi pela primeira vez: ' + l.nome + '.', 'l_' + k);
     for (const r of C.recordacoes()) if (r.feita) lembra(r.txt, 'q_' + r.k);
-    if (C.joca().preso === false) lembra('Abri a jaula do Joca, no acampamento do Brasa. Desde então ele anda comigo, e fala.', 'joca');
+    if (C.joca().preso === false) lembra('Abri a jaula do Sarko, no acampamento do Brasa. Desde então ele anda comigo, e fala.', 'joca');
     if (C.cao().dono) lembra('Um cachorro magro resolveu que eu sou dele. Chamo de Biscoito.', 'cao');
   }
   // save de antes da v61: o que já foi feito entra sem dia
-  function antigas() { G.lemb = [{ d: 0, t: 'Muita areia passou antes de eu começar a escrever.', k: 'comeco' }]; const d = G.dia; G.dia = 0; for (const r of C.recordacoes()) if (r.feita) lembra(r.txt, 'q_' + r.k); for (const [k, l] of LUGARES) if (k !== 'tuneis' && C.visto(l)) lembra('Conheço o caminho: ' + l.nome + '.', 'l_' + k); if (!C.joca().preso) lembra('Abri a jaula do Joca. Ele anda comigo.', 'joca'); if (C.cao().dono) lembra('O Biscoito resolveu que eu sou dele.', 'cao'); G.dia = d; }
+  function antigas() { G.lemb = [{ d: 0, t: 'Muita areia passou antes de eu começar a escrever.', k: 'comeco' }]; const d = G.dia; G.dia = 0; for (const r of C.recordacoes()) if (r.feita) lembra(r.txt, 'q_' + r.k); for (const [k, l] of LUGARES) if (k !== 'tuneis' && C.visto(l)) lembra('Conheço o caminho: ' + l.nome + '.', 'l_' + k); if (!C.joca().preso) lembra('Abri a jaula do Sarko. Ele anda comigo.', 'joca'); if (C.cao().dono) lembra('O Biscoito resolveu que eu sou dele.', 'cao'); G.dia = d; }
   function html() {
     const ouvi = C.recordacoes().filter(r => !r.feita), dias = new Map();
     for (const l of G.lemb || []) { if (!dias.has(l.d)) dias.set(l.d, []); dias.get(l.d).push(l.t); }

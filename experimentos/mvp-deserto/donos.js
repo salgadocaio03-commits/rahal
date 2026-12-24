@@ -24,7 +24,7 @@ export function criaDonos(C) {
   const { G, eu, bandidos, cidadaos, gente, dist, R, entre, balao, abreFala, escolhas } = C;
   const D = () => G.donos, L = k => D().l[k], pecas = C.M.donos.pecas;
   const papel = p => bandidos.filter(b => b.papel === p), herdeiro = papel('herdeiro')[0], piquete = papel('piquete'), marcado = papel('marcado')[0], comparsas = papel('comparsa');
-  const doBrasa = bandidos.filter(b => b.n < 3), brasa = bandidos[3], correntes = bandidos.filter(b => b.grupo === 'correntes' && !b.boss && !b.reforco);
+  const doBrasa = bandidos.filter(b => b.n < 3 || b.acamp), brasa = bandidos[3], correntes = bandidos.filter(b => b.grupo === 'correntes' && !b.boss && !b.reforco);
   marcado.cicatriz = true; for (const b of doBrasa) b.casa0 = { ...b.casa };
 
   // ---------- gente nova ----------
@@ -64,11 +64,11 @@ export function criaDonos(C) {
   }
 
   // ---------- quem fica no chão ----------
-  const minha = b => b.grupo !== 'quartel' && b.grupo !== 'arca' && b.grupo !== 'serra' && (b.n < 4 || correntes.includes(b) || !!b.papel);   // os do Forte são do cinzas.js
+  const minha = b => b.grupo !== 'quartel' && b.grupo !== 'arca' && b.grupo !== 'serra' && (b.n < 4 || b.acamp || correntes.includes(b) || !!b.papel);   // os do Forte são do cinzas.js
   function fica(b) {   // true: este não levanta mais (ou não agora)
     if (!G.donos) return !!b.papel;
     if (b === brasa) return !!D().brasaCaiu;
-    if (b.n < 3) return !['brasa', 'bando'].includes(L('acampamento').dono);
+    if (b.n < 3 || b.acamp) return !['brasa', 'bando'].includes(L('acampamento').dono);
     if (b === herdeiro) return L('acampamento').dono !== 'bando';
     if (b.papel === 'piquete') return L('encruzilhada').dono !== 'bando';
     if (b.papel) return b.grupo !== 'quartel' && b.grupo !== 'arca' && b.grupo !== 'serra';
@@ -95,7 +95,7 @@ export function criaDonos(C) {
     for (const n of [...civis, ...guardas]) if (vale(n.terra.lugar)) { const on = L(n.terra.lugar).dono === n.terra.de; if (n.oculto === on) { n.oculto = !on; if (on) Object.assign(n, { x: n.casa0 ? n.casa0.x : n.x, y: n.casa0 ? n.casa0.y : n.y, caido: false, vida: 1, alvoLuta: null }); } n.casa0 = n.casa0 || { x: n.x, y: n.y }; }
     for (const b of bandidos) {
       if (!minha(b) || b === marcado || comparsas.includes(b) || b.ia === 'luta') continue;
-      const k = b.n < 4 || b === herdeiro ? 'acampamento' : b.papel === 'piquete' ? 'encruzilhada' : 'tuneis';
+      const k = b.n < 4 || b.acamp || b === herdeiro ? 'acampamento' : b.papel === 'piquete' ? 'encruzilhada' : 'tuneis';
       if (!vale(k)) continue;
       if (fica(b)) { if (!b.oculto && !(b.caido && (b === brasa ? D().brasaCaiu : b.caiuDia) === G.dia)) sai(b); }   // quem caiu hoje ainda está lá: dá para voltar e revistar
       else if (b.oculto) {   // chegou gente nova
@@ -242,7 +242,7 @@ export function criaDonos(C) {
   function fala(c) {
     if (c === poupado) return falaPoupado();
     const l = FALAS[c.id], i = (G.conversa[c.id] || 0) % l.length, corpo = eu.corpo, dl = G.donos.deu || (G.donos.deu = {}); G.conversa[c.id] = i + 1;
-    const lin = c.id === 'nair' && C.jocaPreso() ? [...l[i], 'O rapaz da jaula? A gente dá água e comida. O cadeado é que não cede. Se você tiver ferro que preste...'] : l[i];
+    const lin = c.id === 'nair' && C.jocaPreso() ? [...l[i], 'O escamado da jaula? A gente dá água e comida. O cadeado é que não cede. Se você tiver ferro que preste...'] : l[i];
     abreFala(c.nome, lin, () => escolhas(c.nome, [
       c.id === 'nair' && { txt: 'Um prato de sopa (duas cunhas)', off: corpo.cunhas < 2, porque: 'Faltam cunhas.', f: () => { corpo.cunhas -= 2; if (guarda(corpo.grade, 'sopa', 1)) C.largaChao('sopa', 1); C.som.moeda(); balao(c, 'Come enquanto está quente.'); } },
       c.id === 'nair' && { txt: 'Dormir perto do fogo', f: () => C.dormir(true) },

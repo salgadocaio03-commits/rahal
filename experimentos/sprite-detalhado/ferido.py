@@ -36,7 +36,7 @@ MODULO = {**{n: 'gente5' for n in ('ravi brita pequi guarda_ferrugem guarda_pf e
                                    'ilario ze_faisca ticao riscado fagulha borralho cinza carvao rato selvagem').split()},
           'cobra_estrada': 'gente7', 'cascalho': 'gente7', 'cravo': 'gente8', 'soldado': 'gente8', 'dourado': 'gente9', 'aurea': 'gente9',
           'serra': 'gente10', 'serrador_a': 'gente10', 'serrador_b': 'gente10'}
-RACA_DE = {'pequi': 'escamado', 'selvagem': 'casco', 'escamado': 'escamado', 'casco': 'casco'}
+RACA_DE = {'pequi': 'escamado', 'selvagem': 'casco', 'escamado': 'escamado', 'sarko': 'escamado', 'casco': 'casco'}
 RACA = ['humano']
 FUNDO = [0]                # quem tem barriga grande: a mão pousa mais para a frente
 BARRIGA = {'ilario': 9, 'brasa': 5, 'capataz': 6, 'cascalho': 6, 'cravo': 3, 'dente': 3, 'serrador_a': 3}
@@ -358,7 +358,7 @@ def de_gente(nome):
 
 def main():
     nome = sys.argv[1]
-    if nome in ('andarilho', 'escamado', 'casco') or nome == 'joca' and '--gente' not in sys.argv:
+    if nome in ('andarilho', 'escamado', 'casco', 'sarko') or nome == 'joca' and '--gente' not in sys.argv:
         import heroi
         sys.argv.append('--ferido')
         heroi.main()

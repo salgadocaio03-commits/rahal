@@ -72,7 +72,7 @@ export const ITENS = {
   mochLona: { nome: 'Mochila de lona', tipo: 'mochila', slot: 'mochila', w: 2, h: 3, kg: 1.0, val: 42, gw: 8, gh: 5, carga: 22, desc: 'Mais espaço e alças largas.' },
   mochCouro: { nome: 'Mochila de couro', tipo: 'mochila', slot: 'mochila', w: 3, h: 3, kg: 1.6, val: 140, gw: 10, gh: 6, carga: 32, desc: 'Grande e firme. Dá para levar uma loja nas costas.' },
   // v66: os itens novos (utensilios.js). gesto: que golpe o corpo faz, quando não é o da classe; tiro: o que sai da mão; qTiro: [armando, soltando]
-  // maos: 2 ocupa as duas mãos (o escudo vai para as costas); soEu: o Joca e os contratados não sabem usar
+  // maos: 2 ocupa as duas mãos (o escudo vai para as costas); soEu: o Sarko e os contratados não sabem usar
   funda: { nome: 'Funda', tipo: 'arma', classe: 'arco', tiro: 'pedra', qTiro: ['pancada1', 'pancada2'], soEu: true, w: 1, h: 2, kg: 0.2, val: 8, dano: 0.05, vel: 1, alc: 420, fol: 0.05, eq: 0.12, arco: 0.5,
     desc: 'Uma tira de couro e uma pedra do chão. Mata pouco, mas o barulho cai onde você quiser.' },
   corrente: { nome: 'Corrente quebrada', tipo: 'arma', classe: 'clava', gesto: 'lamina', passa: true, desarma: true, semBloqueio: true, w: 2, h: 2, kg: 2.4, val: 70, dano: 0.15, vel: 0.85, alc: 110, arco: 0.1, fol: 0.14, eq: 0.16,

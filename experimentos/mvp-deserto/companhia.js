@@ -1,4 +1,4 @@
-// Rahal, mini teste: quem anda com você (o Joca e o contratado) segue as mesmas regras de peso e de fôlego que você. Carregado
+// Rahal, mini teste: quem anda com você (o Sarko e o contratado) segue as mesmas regras de peso e de fôlego que você. Carregado
 // demais, anda devagar e fica para trás; correr cansa; brigar e rolar com peso custa mais. Ninguém aparece do nada ao seu
 // lado: quem ficou longe vem andando, passa pela mesma porta e chega quando chegar. Na ordem "Andar juntos", o grupo vai no
 // passo de quem está mais lento.
@@ -73,7 +73,7 @@ export function criaCompanhia(C) {
   let fala = 0;
   function reclama(j, dt) {
     if ((fala -= dt) > 0 || !segue(j) || C.briga() || !C.naTela(j)) return;
-    if (peso(j) > max(j)) { fala = 40; C.balao(j, C.um(['Pera... isso pesa.', 'Tá muita coisa aqui nas costas.', 'Vai indo. Eu alcanço.']), 2.2, 0); }
+    if (peso(j) > max(j)) { fala = 40; C.balao(j, C.um(j === joca ? ['Isso pesa mais que sal.', 'Na fila pelo menos paravam.', 'Vai indo. Eu alcanço.'] : ['Pera... isso pesa.', 'Tá muita coisa aqui nas costas.', 'Vai indo. Eu alcanço.']), 2.2, 0); }
     else if (j.ofega && dist(j, eu) > 420) { fala = 40; C.balao(j, C.um(['Espera... deixa eu respirar.', 'Calma, não some.']), 2.2, 0); }
   }
   const conta = j => `${peso(j).toFixed(1).replace('.', ',')} / ${max(j)} kg`;

@@ -186,10 +186,11 @@ with sync_playwright() as p:
     ok(erro < 0.5, 'a perna anda no ritmo do chão: o pé apoiado escorrega %.2f px por quadro' % erro)
     # mancar: com a perna esquerda machucada, o passo na perna esquerda é curto e o corpo afunda nele
     e(f"__mvp.eu.x = 20000; __mvp.eu.y = {livre}; __mvp.eu.ferida.pernas = 0.7; __mvp.eu.ferida.lado = 'e'")
-    e("window.__m=[];(function f(){__m.push([__mvp.eu.manca,__mvp.eu.ph,__mvp.eu.anda]); if(__m.length<120) requestAnimationFrame(f)})()")
+    esp(2500)   # a folha do ferido chega
+    e("window.__m=[];(function f(){__m.push([__mvp.FER.quadro(__mvp.eu),__mvp.eu.anda]); if(__m.length<120) requestAnimationFrame(f)})()")
     pg.keyboard.down('KeyD'); esp(2000); pg.keyboard.up('KeyD'); esp(300)
-    afunda = e("__m.filter(m=>m[2]&&m[0]>0).length / Math.max(1,__m.filter(m=>m[2]).length)")
-    ok(0.15 < afunda < 0.85, 'com a perna esquerda machucada ele manca (afunda em %d%% dos passos)' % round(afunda * 100))
+    qs = e("[...new Set(__m.filter(m=>m[1]).map(m=>m[0]))]")
+    ok(len(qs) >= 6 and all(q and q.startswith('mancae') for q in qs), 'com a perna esquerda machucada ele manca, com o desenho próprio (%d quadros do passo)' % len(qs))
     e("__mvp.eu.ferida.pernas = 0")
     ok(e("__mvp.G.pegadas.length") >= 2, 'os pés deixam pegadas na areia')
 
@@ -465,7 +466,7 @@ with sync_playwright() as p:
         ok(e("__mvp.eu.corpo.eq.arma1.rar") == 1 and e("__mvp.conta(__mvp.eu.corpo.grade,'ferro')") == f0 - 3, 'refinar gasta ferro e a espada fica incomum')
     fecha_tudo()
 
-    # ---------- o Joca: soltar da jaula, dar uma arma, brigar junto ----------
+    # ---------- o Sarko: soltar da jaula, dar uma arma, brigar junto ----------
     e("__mvp.G.min = 12*60; __mvp.bandidos.forEach(b=>{b.caido=true; b.revistado=true})")
     jl = e("[__mvp.M.jaula.x, __mvp.M.jaula.y]")
     vai(jl[0] - 10, jl[1] + 52)
@@ -474,20 +475,20 @@ with sync_playwright() as p:
     tecla('KeyE', 200)
     ok(e("__mvp.eu.estado") == 'abre', 'forçar o cadeado leva um tempo e faz barulho')
     esp(4800)
-    ok(e("!__mvp.joca.preso") and e("!!__mvp.G.fala"), 'a jaula abre e o Joca fala')
+    ok(e("!__mvp.joca.preso") and e("!!__mvp.G.fala"), 'a jaula abre e o Sarko fala')
     fala_ate_menu(); fecha_tudo()
     e("__mvp.guardaIt(__mvp.eu.corpo.grade, __mvp.novoItem('espada'))")
     vai(e("__mvp.joca.x"), e("__mvp.joca.y") + 60)
-    ok('Joca' in dica(), 'dá para falar com o Joca')
+    ok('Sarko' in dica(), 'dá para falar com o Sarko')
     tecla('KeyE', 300); fala_ate_menu()
     dar = [o for o in opcoes() if o.startswith('Dar ')]
-    ok(bool(dar), 'dá para entregar uma arma ao Joca')
+    ok(bool(dar), 'dá para entregar uma arma ao Sarko')
     if dar: escolhe(dar[0]); fala_ate_menu()
-    ok(e("__mvp.joca.corpo.eq.arma1 && __mvp.joca.corpo.eq.arma1.id") == 'espada', 'o Joca fica com a espada')
+    ok(e("__mvp.joca.corpo.eq.arma1 && __mvp.joca.corpo.eq.arma1.id") == 'espada', 'o Sarko fica com a espada')
     fecha_tudo()
     vai(3000, 3400); e("Object.assign(__mvp.joca, { x: __mvp.eu.x - 90, y: __mvp.eu.y + 10 })"); pg.keyboard.down('KeyD'); esp(1500); pg.keyboard.up('KeyD'); esp(1200)
-    ok(e("Math.hypot(__mvp.joca.x-__mvp.eu.x, __mvp.joca.y-__mvp.eu.y)") < 260, 'o Joca vem atrás de você')
-    ok(e("__mvp.eu.corpo.ajuda") > 0, 'com o Joca junto, dá para carregar mais peso')
+    ok(e("Math.hypot(__mvp.joca.x-__mvp.eu.x, __mvp.joca.y-__mvp.eu.y)") < 260, 'o Sarko vem atrás de você')
+    ok(e("__mvp.eu.corpo.ajuda") > 0, 'com o Sarko junto, dá para carregar mais peso')
     pg.screenshot(path=os.path.join(FOTOS, 'joca.png'))
     AC = L['acampamento']
     vai(AC['x'] - 380, AC['y'] + 260); e("__mvp.joca.x = __mvp.eu.x - 60; __mvp.joca.y = __mvp.eu.y + 10"); esp(300)
@@ -495,7 +496,7 @@ with sync_playwright() as p:
     for _ in range(30):
         if e("__b0.vida < 0.95 || __b0.fol < 0.85"): break
         esp(200)
-    ok(e("__b0.vida < 0.95 || __b0.fol < 0.85"), 'o Joca briga com o bandido sozinho (acerta ou gasta a guarda dele)')
+    ok(e("__b0.vida < 0.95 || __b0.fol < 0.85"), 'o Sarko briga com o bandido sozinho (acerta ou gasta a guarda dele)')
     if e("__b0.vida >= 0.95 && __b0.fol >= 0.85"): print('   diag joca:', e("[__b0.ia, __b0.estado, __mvp.joca.estado, __mvp.joca.modo, __mvp.joca.caido, __mvp.joca.alvoLuta && __mvp.joca.alvoLuta.nome, Math.round(__b0.x-__mvp.joca.x), Math.round(__b0.y-__mvp.joca.y), !!__mvp.G.fala, !!__mvp.G.evento]"))
     e("__mvp.eu.ifr=0; __b0.caido=true; __b0.ia='ronda'")
     e("__mvp.joca.caidoT=0; __mvp.joca.modo='segue'")
@@ -732,7 +733,7 @@ with sync_playwright() as p:
     ok(e("__mvp.eu.corpo.eq.arma1.lend === 'presa' && __mvp.eu.corpo.eq.arma1.rar === 3"), 'a arma lendária volta com o save')
     ok(e("__mvp.eu.corpo.grade.l.some(x=>x.it.id==='faca' && x.it.rar===1)"), 'a raridade das armas na mochila volta com o save')
     ok(e("JSON.parse(localStorage.getItem('rahal-mvp-espaco1')).veios.length") == e("__mvp.M.veios.length"), 'o save guarda quanto sobrou em cada veio')
-    ok(e("JSON.parse(localStorage.getItem('rahal-mvp-espaco1')).joca.preso") == False, 'o save lembra que o Joca está solto')
+    ok(e("JSON.parse(localStorage.getItem('rahal-mvp-espaco1')).joca.preso") == False, 'o save lembra que o Sarko está solto')
     v1 = {'v': 1, 'min': 600, 'dia': 2, 'amanheceu': 2, 'q': {'cantil': 2, 'ferr': 1, 'eng': 0}, 'tentEng': 0, 'esteiraGratis': False, 'caixaPega': False,
           'conversa': {'zuleica': 0, 'celeste': 0}, 'visto': '0' * 330, 'eu': {'x': 1500, 'y': 1600, 'dir': 0, 'vida': 1, 'sangra': 0,
           'need': {'fome': 0.2, 'sede': 0.2, 'sono': 0.2}, 'mochila': {'itens': {'faca': 1, 'cantil': 1, 'pao': 2, 'trapos': 3}, 'agua': 2, 'sucata': 9, 'lampiaoAceso': False}},

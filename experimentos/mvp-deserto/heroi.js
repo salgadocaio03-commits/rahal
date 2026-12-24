@@ -1,7 +1,7 @@
 // O protagonista (Humano, Escamado ou Casco) com o dobro dos pixels, montado em camadas: o corpo e uma folha para cada peça
 // vestida (sprite-detalhado/heroi.py). Só ficam na memória as peças que você está usando. Cada quadro é montado e tingido
 // na hora em que aparece e guardado; os que não aparecem há mais tempo são reaproveitados.
-// Duas pessoas se vestem assim: você ('eu') e o Joca ('joca'). O corpo e o cabelo do Joca são dele; as roupas são as mesmas do Humano.
+// Duas pessoas se vestem assim: você ('eu') e o Sarko ('joca'). O corpo e os chifres do Sarko são dele; as roupas são as mesmas do Escamado.
 import { abreImagem, fechaImagem } from './arte.js?v=66';
 const PASTA = 'arte/heroi/', V = '?v=66', MAX = 280;
 const RACA = {};      // raça -> { info, col }
@@ -11,7 +11,7 @@ const PEDIDA = {};    // quem -> a roupa que o corpo está usando agora (pode ai
 const ULTIMO = {};    // quem -> a última roupa que apareceu inteira: fica no corpo enquanto a peça nova não chega
 const FERIDO = ['_manca', '_braco', '_costela', '_tonto'];   // o corpo machucado (sprite-detalhado/ferido.py)
 const SEPARADAS = ['_carga', '_cava', ...FERIDO];   // poses que moram em folhas à parte e só chegam quando são precisas
-const nomeDa = (raca, cam) => (raca === 'joca' && cam !== 'base' && cam !== 'topo' ? 'andarilho' : raca) + '_' + cam;
+const nomeDa = (raca, cam) => (raca === 'sarko' && !/^(base|topo)(_|$)/.test(cam) ? 'escamado' : raca) + '_' + cam;
 // as folhas que alguém ainda está usando: a roupa de agora de cada um, com as poses separadas dela
 const emUso = () => { const s = new Set(); for (const q in ULTIMO) if (ULTIMO[q]) for (const c of ULTIMO[q].camadas) { const n = nomeDa(ULTIMO[q].raca, c); s.add(n); for (const x of SEPARADAS) s.add(n + x); } return s; };
 const px = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
@@ -48,7 +48,7 @@ export function veste(v, quem = 'eu') {
   }
   return U && U.raca === v.raca ? U : null;
 }
-// o Joca longe não precisa das folhas dele abertas
+// o Sarko longe não precisa das folhas dele abertas
 export function dispensa(quem) {
   const u = ULTIMO[quem]; if (!u) return; ULTIMO[quem] = null; const usa = emUso(), chaves = Object.values(ULTIMO).filter(Boolean).map(u => u.chave);
   for (const c of u.camadas) for (const s of ['', ...SEPARADAS]) { const k = nomeDa(u.raca, c) + s; if (!usa.has(k) && CAMADA[k] && CAMADA[k].img) { fechaImagem(CAMADA[k].img); delete CAMADA[k]; } }
@@ -75,7 +75,7 @@ export const tem = (u, q) => u.R.col[q] !== undefined;
 export const ancora = (u, q, linha) => { const l = (folhaDe(q) && u.R[folhaDe(q)] || u.R.info).ancoras[u.R.info.linhas[linha]]; return l[q] || l.parado; };
 
 // ainda chegando? (se o arquivo falhou, o jogo desenha a folha comum da raça)
-export const vindo = raca => !(RACA[raca] && RACA[raca].falhou || Object.keys(CAMADA).some(k => (k.startsWith(raca + '_') || raca === 'joca' && k.startsWith('andarilho_')) && !SEPARADAS.some(s => k.endsWith(s)) && CAMADA[k].falhou));
+export const vindo = raca => !(RACA[raca] && RACA[raca].falhou || Object.keys(CAMADA).some(k => (k.startsWith(raca + '_') || raca === 'sarko' && k.startsWith('escamado_')) && !SEPARADAS.some(s => k.endsWith(s)) && CAMADA[k].falhou));
 // uma camada sozinha, já na cor do corpo (a mochila, por cima do escudo de quem está de costas)
 export function soCamada(raca, cam, q, linha, quem = 'eu') {
   const sep = folhaDe(q), u = ULTIMO[quem], f = CAMADA[nomeDa(raca, cam) + sep]; if (!u || u.raca !== raca || !u.mapa || !f || !f.quadros) return null;
@@ -116,7 +116,7 @@ export function quadro(u, q, linha, mapaDeCores) {
   if (QUADROS.size >= MAX) { const [velha, v] = QUADROS.entries().next().value; QUADROS.delete(velha); c = v.c; }
   if (!c) c = document.createElement('canvas');
   c.width = w; c.height = h; c.getContext('2d').putImageData(im, 0, 0);
-  const a = { img: c, d: info.dens, ox: info.pes[0], oy: info.pes[1], k: [0, 0, w, h, x0, y0], u };
+  const a = { img: c, d: info.dens, ox: info.pes[0], oy: info.pes[1], k: [0, 0, w, h, x0, y0], u, q };
   QUADROS.set(chave, { c, a });
   return a;
 }

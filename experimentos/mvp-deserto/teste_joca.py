@@ -1,4 +1,4 @@
-"""O Joca com as mesmas regras de peso e de fôlego que você: quem carrega demais fica para trás e vem andando.
+"""O Sarko com as mesmas regras de peso e de fôlego que você: quem carrega demais fica para trás e vem andando.
     python3 teste_joca.py [http://localhost:8000] [peso passo portas juntos briga tela menu corpo save]"""
 import os
 import sys
@@ -104,7 +104,7 @@ with sync_playwright() as p:
         novo(); e("cena(0)"); corre(.3); e("eu.corpo.grade.gh=8; for(const [i,q] of [['carne',2],['espada',1],['capacete',1],['escudo',1],['funda',1]]) m.guarda(eu.corpo.grade,i,q); m.guarda(j.corpo.grade,'cantil',1)")
         e("m.pausaTeste=false; m.abrePainel('personagem')"); esp(400)
         t = lambda k: (pg.keyboard.press(k), esp(300)); quem = lambda: e("m.PN.quem"); texto = lambda: e("document.getElementById('painel').innerText")
-        t('KeyC'); ok(quem() == 'joca' and 'camisa de carregador' in texto().lower(), 'C passa para o Joca, com a roupa dele'); esp(1500); pg.screenshot(path=os.path.join(FOTOS, 'joca_menu.png'))
+        t('KeyC'); ok(quem() == 'joca' and 'camisa de carregador' in texto().lower(), 'C passa para o Sarko, com a roupa dele'); esp(1500); pg.screenshot(path=os.path.join(FOTOS, 'joca_menu.png'))
         ok('Cabeça' in texto() and 'Sono' in texto() and 'FAMA' not in texto().upper(), 'necessidades e proteção dele, sem a sua fama')
         t('KeyE'); tx = texto().lower(); ok('mochila do joca' in tx and 'sua mochila' in tx, 'as duas mochilas lado a lado')
         poe = lambda i: (e("i=>{const x=eu.corpo.grade.l.find(q=>q.it.id===i);m.PN.cur={area:'loja',x:x.x,y:x.y}}", i), t('KeyU'))
@@ -113,7 +113,7 @@ with sync_playwright() as p:
         n = e("[eu.corpo.grade.l.length, j.corpo.grade.l.length]"); e("(x=>m.PN.cur={area:'bolsa',x:x.x,y:x.y})(j.corpo.grade.l.find(q=>q.it.id==='cantil'))"); t('Enter'); e("m.PN.cur={area:'loja',x:3,y:5}"); t('Enter'); ok(e("[eu.corpo.grade.l.length, j.corpo.grade.l.length]") == [n[0] + 1, n[1] - 1], 'Enter passa da mochila dele para a sua'); pg.screenshot(path=os.path.join(FOTOS, 'joca_duas_mochilas.png'))
         t('KeyE'); ok('Agilidade' in texto() and 'Lanças' in texto() and 'Carregador de caravana' in texto(), 'o treino dele na mesma aba'); pg.screenshot(path=os.path.join(FOTOS, 'joca_treino.png'))
         t('KeyE'); t('KeyC'); ok(quem() == 'joca', 'no mapa o botão não faz nada'); t('KeyQ'); pg.click('#painelAbas [data-quem=eu]'); esp(300); ok(quem() == 'eu', 'clicar em Você volta')
-        pg.click('#painelAbas [data-quem=joca]'); esp(300); ok(quem() == 'joca', 'e clicar em Joca vai'); t('Tab'); ok(e("!m.PN.aberto && m.PN.quem==='eu' && j.escolheu"), 'fechar volta para você, e ele guarda as armas que você escolheu')
+        pg.click('#painelAbas [data-quem=joca]'); esp(300); ok(quem() == 'joca', 'e clicar em Sarko vai'); t('Tab'); ok(e("!m.PN.aberto && m.PN.quem==='eu' && j.escolheu"), 'fechar volta para você, e ele guarda as armas que você escolheu')
         def bt(i): e("i=>{window.__pad.buttons[i]={pressed:true,value:1}}", i); esp(120); e("i=>{window.__pad.buttons[i]={pressed:false,value:0}}", i); esp(250)
         e("window.__usaPad=true; m.abrePainel('inventario')"); esp(400); bt(10); ok(quem() == 'joca' and 'L3' in texto(), 'no Xbox, apertar o analógico esquerdo troca'); bt(10); ok(quem() == 'eu', 'e volta')
         bt(10); bt(4); esp(200); ok(quem() == 'joca' and e("m.PN.aba") == 'personagem', 'LB muda de aba sem trocar de pessoa'); bt(1); ok(not e("m.PN.aberto"), 'B fecha'); e("window.__usaPad=false")

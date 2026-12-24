@@ -150,7 +150,7 @@ def cabeca_joca(J, pel, tr, cab):
     return pel, tr, cab
 
 
-def corpo_escamado(J):
+def corpo_escamado(J, sarko=False):
     pel, tr, cab = junta(J, dict(cab_z=73, cab_y=-3))
     caixa('quadril_nu', (22.5, 14, 14), (0, 0, 2), 'pele', pel, 5)
     caixa('torso', (25.5, 15, 24), (0, 0, 32.5), 'pele', tr, 7)
@@ -195,6 +195,8 @@ def corpo_escamado(J):
             bola('unha_%s%d' % (lado, q), 1.2, (dx, -14.6 - (q == 1) * 1.4, -7.5), 'garra', to, esc=(0.9, 1.7, 0.8))
         cone('esporao_p_' + lado, 1.6, 0.2, 5, 'garra', to, (0, 5.4, -4.6), (r(-100), 0, 0), 7, True)
     lagarto(J, tr, cab, foc=0.86, crista=None, grosso=0.96)
+    if sarko:
+        return cabeca_sarko(J, pel, tr, cab)
     for s in (-1, 1):                                           # escamas do rosto e a barbatana da mandíbula
         for k in range(4):
             cone('barb_%d%d' % (s, k), 2.6, 0.2, 10 - k * 1.4, 'crista' if k % 2 else 'crista_clara', cab, (11.6 * s, 3.4 + k * 1.2, -1 - k * 3.0), (r(-66), r((38 + k * 16) * s), 0), 4).scale = (1, 0.42, 1)
@@ -213,6 +215,45 @@ def corpo_escamado(J):
         if 0 < k < 7:
             for s in (-1, 1):
                 cone('crl%d%d' % (k, s), 1.6, 0.2, 6.0, 'crista', cab, (4.4 * s, 2 + math.sin(a) * 13.4, 1 + math.cos(a) * 12.8), (-a - r(24), r(20 * s), 0), 4)
+    G('base')
+    return pel, tr, cab
+
+
+def cabeca_sarko(J, pel, tr, cab):
+    """O Sarko, preso no acampamento: o corpo é o do Escamado (as roupas dele servem). São dele os chifres virados para trás (o esquerdo
+    quebrado), as placas do queixo, o olho cego cortado, a argola que ficou no pescoço e a corda roída nos punhos."""
+    for s in (-1, 1):
+        for k in range(3):                                      # placas pontudas na mandíbula, no lugar da barbatana
+            cone('placa_q%d%d' % (s, k), 2.7 - k * 0.3, 0.3, 6.6 - k, 'garra' if k == 1 else 'escamas', cab, (11.2 * s, -3.4 + k * 4.4, -5.4 - k * 0.6), (r(-28 - k * 22), r(118 * s), 0), 5)
+        for k in range(4):
+            bola('esc_t%d%d' % (s, k), 2.3 - k * 0.15, (4.4 * s, -6.6 + k * 4.4, 11.6 + min(k, 2) * 0.9), 'escamas', cab, esc=(1.15, 1.2, 0.5), seg=10)
+        caixa('sobr_s%d' % s, (6.4, 3.0, 2.2), (8.4 * s, -9.0, 8.6), 'escamas', cab, 0.8, rot=(r(-8), r(16 * s), r(10 * s)))
+    fio('cic', [(10.6, -10.6, 11.0), (12.0, -10.4, 4.6), (10.8, -12.0, -2.4), (7.6, -13.4, -6.4)], 0.75, 'ventre', cab)
+    bola('olho_cego', 4.3, (8.2, -9.9, 4.7), 'cego', cab, esc=(0.93, 1.0, 0.92), seg=20)
+    for k in range(3):                                          # a argola do pescoço, com um elo pendurado
+        anel('pesco_c%d' % k, 7.2, 0.9, (0, 0.6, 55 - k * 1.5), 'metal', tr)
+    anel('pesco_e', 1.9, 0.6, (0, -8.0, 51), 'metal', tr, rot=(r(90), 0, 0))
+    for lado, _ in LADOS:
+        for k in range(3):
+            anel('faixa_s%s%d' % (lado, k), 3.7, 0.85, (0, 0, -14.4 - k * 1.7), 'corda', J['cotovelo_' + lado], rot=(r(10 * (-1) ** k), 0, 0))
+        fio('faixa_p_' + lado, [(0, 3.6, -16), (1.0, 5.6, -19), (0.4, 5.4, -23)], 0.7, 'corda', J['cotovelo_' + lado])
+    G('topo')
+    for s in (-1, 1):
+        inteiro = s < 0
+        pts = [(7.0 * s, -1.0, 11.6), (9.4 * s, 4.4, 17.6), (10.6 * s, 11.4, 19.6), (10.0 * s, 18.4, 17.0), (8.2 * s, 23.4, 12.4)]
+        for k in range(4 if inteiro else 2):                    # chifre em gomos, cada vez mais fino
+            a, b = N.Vector(pts[k]), N.Vector(pts[k + 1])
+            r0, r1 = 3.6 - k * 0.8, 3.6 - (k + 1) * 0.8 if k < 3 else 0.3
+            o = cone('chifre%d%d' % (s, k), r0, r1, (b - a).length + 1.0, 'chifre' if k % 2 == 0 else 'chifre_claro', cab, tuple((a + b) / 2), (0, 0, 0), 10, True)
+            o.rotation_mode = 'QUATERNION'
+            o.rotation_quaternion = (b - a).to_track_quat('Z', 'Y')
+            anel('gomo%d%d' % (s, k), r0, 0.6, tuple(a), 'chifre', cab).rotation_euler = (b - a).to_track_quat('Z', 'Y').to_euler()
+        if not inteiro:
+            for k, (dx, dy, dz) in enumerate(((0, 0, 0), (1.0, 0.6, -0.6), (-0.8, 0.4, 0.5))):
+                cone('lasca%d' % k, 1.0, 0.2, 3.0, 'chifre_claro', cab, (10.6 * s + dx, 11.4 + dy, 19.6 + dz), (r(-80), r(12 * k), 0), 5)
+    for k in range(4):                                          # nuca: uma crista baixa, de placas largas
+        a = r(40 + k * 22)
+        cone('nuca%d' % k, 3.4 - k * 0.4, 0.3, 6.2 - k * 0.7, 'crista' if k % 2 else 'crista_clara', cab, (0, 2 + math.sin(a) * 14.4, 1 + math.cos(a) * 14.0), (-a - r(30), 0, 0), 4)
     G('base')
     return pel, tr, cab
 
@@ -620,7 +661,9 @@ CORES = {
 for _r, _c in {'andarilho': ('#d8937c', '#7e3a30'), 'escamado': ('#d6c89a', '#5c3a2c'), 'casco': ('#c9c2b0', '#5a3a28')}.items():
     CORES[_r].update(cicatriz=_c[0], cicatriz_ponto=_c[1])
 CORES['joca'] = {**CORES['andarilho'], 'pele': '#c4865a', 'pele_funda': '#985c3e', 'pele_clara': '#e4ae86', 'iris': '#5a3a1c', 'cabelo': '#2a1e1a', 'cabelo_claro': '#4a342a', 'cabelo_escuro': '#1c1412', 'pano_claro': '#d8c8a4'}
-CORPOS = {'joca': lambda J: corpo_humano(J, True), 'andarilho': corpo_humano, 'escamado': corpo_escamado, 'casco': corpo_casco}
+CORES['sarko'] = {**CORES['escamado'], 'pele': '#5c7a86', 'escamas': '#3c545f', 'ventre': '#d2bf98', 'crista': '#7c3f52', 'crista_clara': '#a85e6c', 'olho_reptil': '#f2a53a',
+                  'garra': '#e2d4b2', 'chifre': '#7e6a52', 'chifre_claro': '#b09a78', 'cego': '#d6dcd8'}
+CORPOS = {'sarko': lambda J: corpo_escamado(J, True), 'joca': lambda J: corpo_humano(J, True), 'andarilho': corpo_humano, 'escamado': corpo_escamado, 'casco': corpo_casco}
 QUADRO = (240, 260, 120, 208)
 
 
@@ -686,7 +729,7 @@ def main():
     F.COR.update(CORES[raca])
     F.refaz_paleta()
     F.MANCHAS.clear()
-    if raca == 'escamado':
+    if raca in ('escamado', 'sarko'):
         F.MANCHAS['pele'] = (0.30, [(0.0, 'escamas'), (0.40, 'pele')])
     if raca == 'casco':
         F.MANCHAS['pele'] = (0.16, [(0.0, 'ferrugem_casco'), (0.30, 'pele')])
@@ -696,7 +739,7 @@ def main():
     J = {}
     G('base')
     CORPOS[raca](J)
-    raca_roupa = 'andarilho' if raca == 'joca' else raca
+    raca_roupa = {'joca': 'andarilho', 'sarko': 'escamado'}.get(raca, raca)
     roupas(J, raca_roupa)
     pedido = op('junta') or op('camadas')
     roupas2.veste(J, raca_roupa, pedido and pedido.split(','))
