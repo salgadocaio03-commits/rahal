@@ -1,8 +1,8 @@
 // O protagonista (Humano, Escamado ou Casco) com o dobro dos pixels, montado em camadas: o corpo e uma folha para cada peça
 // vestida (sprite-detalhado/heroi.py). Só ficam na memória as peças que você está usando. Cada quadro é montado e tingido
 // na hora em que aparece e guardado; os que não aparecem há mais tempo são reaproveitados.
-import { abreImagem, fechaImagem } from './arte.js?v=64';
-const PASTA = 'arte/heroi/', V = '?v=64', MAX = 180;
+import { abreImagem, fechaImagem } from './arte.js?v=65';
+const PASTA = 'arte/heroi/', V = '?v=65', MAX = 180;
 const RACA = {};      // raça -> { info, col }
 const CAMADA = {};    // 'andarilho_base' -> { img, quadros } (ou { falta: true } enquanto não chega)
 const QUADROS = new Map();

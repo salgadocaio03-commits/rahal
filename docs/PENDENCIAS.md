@@ -7,7 +7,7 @@ Complementa `docs/PASSAGEM.md`. Levantado a pedido do Caio, dos documentos, do B
 2. **A base:** publicada em 23/12/2026. Falta acertar os preços jogando.
 3. **Mar de Dunas e norte do Sal Branco:** plano aprovado em `design/2026-12-23-dunas-e-sal-norte.md`. **Dunas publicadas em 23/12/2026** (save v19), com os desenhos todos ligados. O norte do sal (save v20), o dia de 31 minutos e os 28 itens (save v21) foram ao ar no mesmo dia, com o carimbo 64.
 
-4. **A evolução do personagem (v67, save v22):** plano aprovado em 23/12/2026 (`design/2026-12-23-habilidades.md`) e construído por inteiro. Falta o sim para publicar e acertar o ritmo jogando.
+4. **A evolução do personagem (v67, save v22):** plano aprovado em 23/12/2026 (`design/2026-12-23-habilidades.md`) e publicado em 24/12/2026 (carimbo 65). Falta acertar o ritmo jogando.
 
 ## Esperando resposta
 - **Desempenho:** publicado em 23/12/2026. Falta o Caio dizer o que o F3 mostra no PC dele.

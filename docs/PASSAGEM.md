@@ -5,12 +5,12 @@ O trabalho atual é todo no **mini jogo** `experimentos/mvp-deserto/`, no ar em
 https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site sai do branch `main`).
 
 ## 1. Onde está o código (importante)
-- **O `main` tem tudo e está no ar** (carimbo 64, save v21, 23/12/2026): o Verde, as construções nítidas, a base, o jogo mais leve, as Dunas, o dia de 31 minutos, o norte do sal e os 28 itens. Comece dele:
+- **O `main` tem tudo e está no ar** (carimbo 65, save v22, 24/12/2026): o Verde, as construções nítidas, a base, o jogo mais leve, as Dunas, o dia de 31 minutos, o norte do sal e os 28 itens. Comece dele:
   `git fetch origin main` e um branch novo a partir de `origin/main`. O `main` só recebe coisa nova com o sim do Caio.
 - **O Mar de Dunas está no ar desde 23/12/2026 (carimbo 63, save v19)**, com as 16 peças do Verde. Fora do `main`: a Entrega 1 da Torre (`claude/admiring-cori-8ta7j4`), os desenhos da Torre (`claude/blissful-archimedes-54l6r4`), e a música com os efeitos (`claude/gallant-noether-cb7lvv`). Só publicar com o sim do Caio.
-- **Os 28 itens novos, o dia de 31 minutos e o norte do sal estão no ar desde 23/12/2026** (`utensilios.js`, `teste_itens.py`). **A evolução do personagem (v67, save v22, `habilidades.js`)** está pronta e testada no branch `claude/charming-dirac-fggq08`, esperando o sim do Caio para publicar. O próximo save novo é o v23. Os outros três da lista esperam a Torre. Ficaram de fora o varal da casa branca (a roupa de criado se compra no Zinco) e a luneta nos destroços da baía (a Marola vende).
+- **Os 28 itens novos, o dia de 31 minutos e o norte do sal estão no ar desde 23/12/2026** (`utensilios.js`, `teste_itens.py`). **A evolução do personagem (v67, save v22, `habilidades.js`)** está no ar desde 24/12/2026 (carimbo 65). O próximo save novo é o v23. Os outros três da lista esperam a Torre. Ficaram de fora o varal da casa branca (a roupa de criado se compra no Zinco) e a luneta nos destroços da baía (a Marola vende).
 - Falta o Caio olhar o F3 (fps e pior travada) no PC dele: aqui não há placa de vídeo. A memória subiu, até uns 2,2 GB em uma hora.
-- Para publicar: `tools/publica_mvp.sh`, que sobe o carimbo. **O 64 já foi ao ar:** um branch antigo pode trazer carimbo menor; confira com o `main` antes. publicar sem subir faria o navegador misturar arquivos velhos e novos.
+- Para publicar: `tools/publica_mvp.sh`, que sobe o carimbo. **O 65 já foi ao ar:** um branch antigo pode trazer carimbo menor; confira com o `main` antes. publicar sem subir faria o navegador misturar arquivos velhos e novos.
 
 ## 2. A ordem combinada
 O Caio disse em 23/12/2026: "Depois que terminar o que esta sendo feito, pode fazer o verde e depois o mar de dubas e o sal branco".
