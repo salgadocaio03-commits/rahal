@@ -1,5 +1,5 @@
 """O Joca com as mesmas regras de peso e de fôlego que você: quem carrega demais fica para trás e vem andando.
-    python3 teste_joca.py [http://localhost:8000] [peso passo portas juntos briga tela]"""
+    python3 teste_joca.py [http://localhost:8000] [peso passo portas juntos briga tela menu corpo save]"""
 import os
 import sys
 from playwright.sync_api import sync_playwright
@@ -9,7 +9,7 @@ FOTOS = os.path.join(AQUI, '..', '..', 'tests', 'out', 'mvp')
 os.makedirs(FOTOS, exist_ok=True)
 A = sys.argv[1:]
 BASE = next((a for a in A if a.startswith('http')), 'http://localhost:8000')
-PARTES = [a for a in A if not a.startswith('http') and not a.isdigit() and a not in ('humano', 'escamado', 'casco')] or ['peso', 'passo', 'portas', 'juntos', 'briga', 'tela']
+PARTES = [a for a in A if not a.startswith('http') and not a.isdigit() and a not in ('humano', 'escamado', 'casco')] or ['peso', 'passo', 'portas', 'juntos', 'briga', 'tela', 'menu', 'corpo', 'save']
 falhas = 0
 RACAS = [r for r in ('humano', 'escamado', 'casco') if r in A] or ['humano', 'escamado', 'casco']
 
@@ -48,7 +48,7 @@ with sync_playwright() as p:
       window.cena=(kg=0,ex={})=>{for(const o of m.bandidos){o.oculto=true;o.caido=true} for(const f of m.FERAS) if(f!==m.CAO) f.oculto=true; const x=33000,y=30500;
         Object.assign(eu,{x,y,vx:0,vy:0,sub:false,estado:'livre',acao:null,agachado:false,fol:1,vida:1});
         Object.assign(j,{preso:false,oculto:false,modo:'segue',tatica:'junto',caido:false,vida:1,fol:1,x:x-80,y:y+10,vx:0,vy:0,sub:false,estado:'livre',acao:null,ofega:false,rastro:null,agachado:false,alvoLuta:null}); m.G.juntos=false; pesa(kg); Object.assign(j,ex);};
-      window.pesa=kg=>{const g=j.corpo.grade;g.l.length=0;g.gh=30;if(kg)m.guarda(g,'ferro',Math.round(kg/m.ITENS.ferro.kg));};
+      window.pesa=kg=>{const g=j.corpo.grade;g.l.length=0;g.gh=30;kg-=C.peso(j);if(kg>0)m.guarda(g,'ferro',Math.round(kg/m.ITENS.ferro.kg));};
       window.dd=()=>Math.round(Math.hypot(j.x-eu.x,j.y-eu.y));}""")
     def anda(seg, *teclas):
         for t in teclas: pg.keyboard.down(t)
@@ -96,9 +96,49 @@ with sync_playwright() as p:
         novo(); r = e("""(()=>{const f=kg=>{cena(kg);j.vx=j.vy=0;m.comecaRola(j,1,0);return [j.acao.vel,j.acao.dur,+j.fol.toFixed(2)]};return [f(0),f(70)]})()"""); ok(r[1][0] < r[0][0] and r[1][1] > r[0][1] and r[1][2] < r[0][2], 'pesado, rola curto, devagar e cansa mais %s' % r)
 
     if 'tela' in PARTES:
-        novo(); e("cena(70)"); e("m.pausaTeste=false; m.mochilaDoJoca()"); esp(400); t = e("document.body.innerText"); ok('/ 42 kg' in t and 'pesado demais' in t, 'a mochila dele mostra o peso')
+        novo(); e("cena(70)"); e("m.pausaTeste=false; m.mochilaDoJoca()"); esp(400); t = e("document.body.innerText"); ok('/ 46 kg' in t and 'pesado demais' in t, 'a mochila dele mostra o peso')
         pg.screenshot(path=os.path.join(FOTOS, 'joca_mochila.png')); pg.keyboard.press('Escape'); esp(300)
         e("j.x=eu.x-2400"); esp(500); pg.screenshot(path=os.path.join(FOTOS, 'joca_longe.png')); e("m.pausaTeste=true")
+
+    if 'menu' in PARTES:
+        novo(); e("cena(0)"); corre(.3); e("eu.corpo.grade.gh=8; for(const [i,q] of [['carne',2],['espada',1],['capacete',1],['escudo',1],['funda',1]]) m.guarda(eu.corpo.grade,i,q); m.guarda(j.corpo.grade,'cantil',1)")
+        e("m.pausaTeste=false; m.abrePainel('personagem')"); esp(400)
+        t = lambda k: (pg.keyboard.press(k), esp(300)); quem = lambda: e("m.PN.quem"); texto = lambda: e("document.getElementById('painel').innerText")
+        t('KeyC'); ok(quem() == 'joca' and 'camisa de carregador' in texto().lower(), 'C passa para o Joca, com a roupa dele'); esp(1500); pg.screenshot(path=os.path.join(FOTOS, 'joca_menu.png'))
+        ok('Cabeça' in texto() and 'Sono' in texto() and 'FAMA' not in texto().upper(), 'necessidades e proteção dele, sem a sua fama')
+        t('KeyE'); tx = texto().lower(); ok('mochila do joca' in tx and 'sua mochila' in tx, 'as duas mochilas lado a lado')
+        poe = lambda i: (e("i=>{const x=eu.corpo.grade.l.find(q=>q.it.id===i);m.PN.cur={area:'loja',x:x.x,y:x.y}}", i), t('KeyU'))
+        poe('espada'); poe('capacete'); ok(e("j.corpo.eq.arma1.id+j.corpo.eq.cabeca.id") == 'espadacapacete', 'U arma e veste ele direto da sua mochila')
+        e("j.need.fome=.8; m.guarda(j.corpo.grade,'carne',1); (x=>m.PN.cur={area:'bolsa',x:x.x,y:x.y})(j.corpo.grade.l.find(q=>q.it.id==='carne'))"); t('KeyU'); ok(e("j.estado") == 'come', 'com o menu aberto ele começa a comer'); esp(2000); ok(e("j.need.fome") < .5, 'e a fome passa')
+        n = e("[eu.corpo.grade.l.length, j.corpo.grade.l.length]"); e("(x=>m.PN.cur={area:'bolsa',x:x.x,y:x.y})(j.corpo.grade.l.find(q=>q.it.id==='cantil'))"); t('Enter'); e("m.PN.cur={area:'loja',x:3,y:5}"); t('Enter'); ok(e("[eu.corpo.grade.l.length, j.corpo.grade.l.length]") == [n[0] + 1, n[1] - 1], 'Enter passa da mochila dele para a sua'); pg.screenshot(path=os.path.join(FOTOS, 'joca_duas_mochilas.png'))
+        t('KeyE'); ok('Agilidade' in texto() and 'Lanças' in texto() and 'Carregador de caravana' in texto(), 'o treino dele na mesma aba'); pg.screenshot(path=os.path.join(FOTOS, 'joca_treino.png'))
+        t('KeyE'); t('KeyC'); ok(quem() == 'joca', 'no mapa o botão não faz nada'); t('KeyQ'); pg.click('#painelAbas [data-quem=eu]'); esp(300); ok(quem() == 'eu', 'clicar em Você volta')
+        pg.click('#painelAbas [data-quem=joca]'); esp(300); ok(quem() == 'joca', 'e clicar em Joca vai'); t('Tab'); ok(e("!m.PN.aberto && m.PN.quem==='eu' && j.escolheu"), 'fechar volta para você, e ele guarda as armas que você escolheu')
+        def bt(i): e("i=>{window.__pad.buttons[i]={pressed:true,value:1}}", i); esp(120); e("i=>{window.__pad.buttons[i]={pressed:false,value:0}}", i); esp(250)
+        e("window.__usaPad=true; m.abrePainel('inventario')"); esp(400); bt(10); ok(quem() == 'joca' and 'L3' in texto(), 'no Xbox, apertar o analógico esquerdo troca'); bt(10); ok(quem() == 'eu', 'e volta')
+        bt(10); bt(4); esp(200); ok(quem() == 'joca' and e("m.PN.aba") == 'personagem', 'LB muda de aba sem trocar de pessoa'); bt(1); ok(not e("m.PN.aberto"), 'B fecha'); e("window.__usaPad=false")
+        e("j.x=eu.x+1500; m.abrePainel('personagem')"); esp(400); t('KeyC'); ok(quem() == 'eu' and 'longe' in texto().lower(), 'longe, não dá, e o menu diz por quê'); t('Tab')
+        e("j.x=eu.x+80;j.y=eu.y; m.abrePainel('personagem')"); esp(300); t('KeyC'); e("j.caido=true;j.caidoT=9"); esp(300); ok(quem() == 'eu', 'se ele cai, o menu volta para você'); t('Tab')
+        e("j.caido=false; j.preso=true; m.abrePainel('personagem')"); esp(300); t('KeyC'); ok(quem() == 'eu' and e("!document.querySelector('#painelAbas .quem')"), 'preso, nem aparece'); t('Tab')
+        e("m.pausaTeste=true")
+
+    if 'corpo' in PARTES:
+        novo(); e("cena(0)"); r = e("""(()=>{const n0={...j.need};for(let i=0;i<60*20;i++)m.JOC.passa(1/60);return [j.need.fome>n0.fome,j.need.sede>n0.sede,j.need.sono>n0.sono]})()"""); ok(all(r), 'fome, sede e sono dele andam %s' % r)
+        e("cena(0);j.need={fome:.1,sede:.65,sono:.1};j.corpo.agua=3"); corre(4); ok(e("j.corpo.agua===2 && j.need.sede<.4"), 'com sede, bebe do cantil dele')
+        e("cena(0);j.need={fome:.7,sede:.1,sono:.1};m.guarda(j.corpo.grade,'carne',1)"); corre(4); ok(e("j.need.fome<.4 && !m.conta(j.corpo.grade,'carne')"), 'com fome, come da mochila dele')
+        e("cena(0);j.need={fome:.1,sede:.1,sono:.1};j.vida=.6;j.sangra=.4;m.guarda(j.corpo.grade,'trapos',1)"); corre(4); ok(e("j.sangra<.03 && j.vida>.6"), 'sangrando, se enfaixa sozinho')
+        e("cena(0);j.need={fome:.1,sede:.99995,sono:.1};j.corpo.agua=0;j.x=eu.x-60"); corre(4); ok(e("j.caido"), 'sem água nenhuma, ele cai'); corre(26); ok(e("!j.caido && j.need.sede<.7"), 'e levanta depois')
+        r = e("""(()=>{const l=[];for(const p of ['cabeca','tronco','braco','pernas']){m.FER.zera(j);m.FER.machuca(j,p,.7);l.push([m.FER.tipo(j).slice(0,4),+m.FER.passo(j).toFixed(2),m.FER.folego(j),+m.FER.golpe(j).toFixed(2)])}m.FER.zera(j);return l})()"""); ok(r[3][1] < 1 and r[1][2] < 1 and r[2][3] < 1 and [x[0] for x in r] == ['tont', 'cost', 'brac', 'manc'], 'cada ferida dele tira uma coisa %s' % r)
+        r = e("""(()=>{const bate=()=>{cena(0);const v=[];for(let i=0;i<40;i++){j.vida=1;j.st={};j.ifr=0;j.estado='livre';j.acao=null;const b=m.bandidos[0];m.recebe(j,b,.1,false,{classe:'lamina',eq:.1,kg:1},1,0);v.push(1-j.vida);j.caido=false}return v.reduce((a,b)=>a+b)/40};
+          Object.assign(j.corpo.eq,{tronco:null,pernas:null,pes:null,cabeca:null});const nu=bate();Object.assign(j.corpo.eq,{tronco:m.novoItem('placas'),pernas:m.novoItem('grevas'),cabeca:m.novoItem('elmoD')});const a=bate();return [nu,a,j.corpo.eq.tronco.gasto]})()"""); ok(r[1] < r[0] * .85 and r[2] > 0, 'armadura protege ele, e gasta %s' % r)
+        r = e("""(()=>{cena(0);j.need.sono=.9;j.ferida.pernas=.6;m.JOC.dormiu(.3,.45);return [j.need.sono,+j.ferida.pernas.toFixed(2)]})()"""); ok(r == [0, .18], 'dormir descansa e sara ele também %s' % r)
+        r = e("""(()=>{cena(0);j.corpo.eq.arma1=m.novoItem('lanca');const a=m.HAB.nivelDele(j,'lanca'),b=m.HAB.nivelDele(j,'lamina');for(let i=0;i<30;i++)m.HAB.ensina(j,'luta',.3);return [m.HAB.nivelDele(j,'lanca')>a,m.HAB.nivelDele(j,'lamina')===b]})()"""); ok(r == [True, True], 'lutar de lança ensina lança')
+
+    if 'save' in PARTES:
+        novo(); e("cena(0)"); e("j.corpo.eq.cabeca=m.novoItem('capacete');j.corpo.eq.tronco=m.novoItem('placas');j.need={fome:.3,sede:.4,sono:.5};m.FER.machuca(j,'braco',.6);j.escolheu=true;j.corpo.agua=2;j.sangra=.1")
+        r = e("""(()=>{const f=()=>[j.corpo.eq.cabeca&&j.corpo.eq.cabeca.id,j.corpo.eq.tronco.id,j.need.sono,j.ferida.braco,j.ferida.ladoB,j.escolheu,j.corpo.agua,j.sangra],a=f(),d=JSON.parse(JSON.stringify(m.dadosSave()));m.novoJogo();const z=f();m.aplicaSave(d);return [a,f(),z]})()"""); ok(r[0] == r[1] and r[2][0] is None and r[2][3] == 0, 'o save guarda o corpo dele; jogo novo zera %s' % r[1])
+        r = e("""(()=>{const d=JSON.parse(JSON.stringify(m.dadosSave()));d.v=22;for(const k of ['eq','need','ferida','agua','tala','sangra','escolheu'])delete d.joca[k];d.joca.arma={id:'faca',q:1};d.joca.grade.l=[];m.aplicaSave(m.SAVE.converte(d));return [j.corpo.eq.tronco.id,j.corpo.eq.arma1.id,j.corpo.agua,m.tem(j.corpo,'cantil'),j.corpo.cunhas===eu.corpo.cunhas]})()"""); ok(r == ['camisaCarga', 'faca', 4, True, True], 'save antigo: ele ganha a roupa de sempre e um cantil %s' % r)
+        r = e("""(()=>{const l=[];for(const x of [{eq:'x'},{eq:{tronco:{id:'nada'}}},{need:5},{ferida:'a'},{ferida:{braco:'x',lado:3}}]){try{const d=JSON.parse(JSON.stringify(m.dadosSave()));Object.assign(d.joca,x);m.aplicaSave(d);m.passo(1/60);l.push(j.need.fome>=0&&j.ferida.braco>=0)}catch(q){l.push(String(q))}}return l})()"""); ok(r == [True] * 5, 'save estragado não derruba %s' % r)
 
     ok(not erros, 'zero erros no console %s' % erros[:3])
     b.close()

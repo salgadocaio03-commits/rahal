@@ -114,6 +114,7 @@ export const AP = {
   larga: () => tem('KeyG') || pa(3),
   gira: () => tem('KeyR') || pa(7),
   organiza: () => tem('KeyO') || pa(6),
+  quem: () => tem('KeyC') || pa(10),
   fecha: () => tem('Escape') || tem('Tab') || tem('KeyI') || pa(1) || pa(8) || pa(9),
   zoomMais: () => tem('Equal') || tem('NumpadAdd') || pa(7),
   zoomMenos: () => tem('Minus') || tem('NumpadSubtract') || pa(6),

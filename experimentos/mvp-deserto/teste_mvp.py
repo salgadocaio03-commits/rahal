@@ -723,7 +723,7 @@ with sync_playwright() as p:
     e("__mvp.eu.corpo.eq.arma1 = __mvp.novaLendaria('presa'); __mvp.guardaIt(__mvp.eu.corpo.grade, __mvp.novoItem('faca',1,{rar:1}))")
     tecla('Escape', 300); escolhe('Salvar'); escolhe('Espaço 1')
     d = e("JSON.parse(localStorage.getItem('rahal-mvp-espaco1'))")
-    ok(d and d['v'] == 22 and 'treino' in d and 'grade' in d['eu']['corpo'] and ',' in d['visto'] and 'vistoSub' in d and 'cunhas' in d['eu']['corpo'], 'salvar grava a versão 11 (mapa maior, cunhas, treino, lugares espalhados), com a mochila em grade')
+    ok(d and d['v'] == 23 and 'treino' in d and 'grade' in d['eu']['corpo'] and ',' in d['visto'] and 'vistoSub' in d and 'cunhas' in d['eu']['corpo'], 'salvar grava a versão 11 (mapa maior, cunhas, treino, lugares espalhados), com a mochila em grade')
     ok(e("(()=>{const d={v:4,eu:{corpo:{sucata:13}}}; return __mvp.MIGRA[4](d).eu.corpo.cunhas === 13 && d.v === 5})()"), 'save antigo (versão 4) converte a sucata em cunhas')
     ok(e("(()=>{const m=__mvp, d={v:5,eu:{x:1440,y:1650,corpo:{}},visto:'1'.repeat(7000)}; m.MIGRA[5](d); m.MIGRA[6](d); m.MIGRA[7](d); return d.v===8 && Math.hypot(d.eu.x-m.LUGAR.poco.x-40, d.eu.y-m.LUGAR.poco.y-150)<1 && d.visto.length===28000})()"), 'save da versão 5 vai junto com o mapa maior (perto do poço continua perto do poço)')
     xs = e("__mvp.eu.x"); e("__mvp.eu.x += 400; __mvp.eu.corpo.cunhas = 99")

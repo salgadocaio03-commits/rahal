@@ -61,7 +61,7 @@ export function criaPovo(C) {
       } }, prosa, tchau]));
     if (c.id === 'abade') { const mal = eu.sangra > 0.02 || eu.vida < 0.9 || Object.values(eu.ferida).some(v => v > 0.1), r = C.torre(); return abreFala(c.nome, n ? [r ? 'O vento está alto. Fique do lado de dentro do sino.' : 'O rádio falou de madrugada. Chegue. Escute.'] : ['Aqui ninguém pergunta quem você é. Só se quer ouvir.', 'O Mosteiro cura de graça. Sempre curou.'], () => escolhas(c.nome, [
       { txt: 'Pedir que cuidem dos seus ferimentos', off: !mal, porque: 'Você não está machucado.', f: () => {
-        eu.sangra = 0; eu.vida = 1; for (const k in eu.ferida) eu.ferida[k] = Math.max(0, eu.ferida[k] - 0.6); som.enfaixa(); C.passaHoras(2);
+        eu.sangra = 0; eu.vida = 1; for (const k in eu.ferida) if (typeof eu.ferida[k] === 'number') eu.ferida[k] = Math.max(0, eu.ferida[k] - 0.6); som.enfaixa(); C.passaHoras(2);
         abreFala(c.nome, ['Mãos frias, pano limpo, cheiro de erva. Ninguém fala. O rádio chia.', '...Pronto. Agora escute um pouco. É só o que pedimos.']);
       } },
       { txt: 'Pedir chá de acordar (doze cunhas)', off: corpo.cunhas < 12, porque: 'Faltam cunhas.', f: () => { corpo.cunhas -= 12; som.moeda(); C.da('chaAcordar'); abreFala(c.nome, ['É o que nos mantém de pé na vigília. Depois ele cobra.'], volta); } },

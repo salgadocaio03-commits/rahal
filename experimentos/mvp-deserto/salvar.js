@@ -1,7 +1,7 @@
 // Rahal, mini teste: saves com número de versão desde o primeiro dia, 3 espaços, exportar e importar como texto.
 // Quando o formato mudar, suba SAVE_V e escreva em MIGRA[v] a conversão da versão v para a v+1.
 import { esticaVelha as estica, migraV46, MUDOU, CEL, GW as GWN, GH as GHN, GWS, GHS } from './mundo.js?v=66';
-export const SAVE_V = 22;
+export const SAVE_V = 23;
 const GW = 200, GH = 140;   // o mapa de papel até a v11 (as conversões antigas contam com ele)
 // o que já foi visto, guardado curto: quantas células seguidas cobertas, quantas vistas, quantas cobertas...
 export function encurta(a) { const r = []; let v = 0, n = 0; for (let i = 0; i < a.length; i++) { const b = a[i] ? 1 : 0; if (b === v) n++; else { r.push(n.toString(36)); v = b; n = 1; } } r.push(n.toString(36)); return r.join(','); }
@@ -97,6 +97,8 @@ export const MIGRA = {
   20: d => { d.itn = null; d.v = 21; return d; },   // v66: covas, armações largadas, mudas plantadas, chá e algemado
   // v66 -> v67: as habilidades novas. Nada se perde: Arremesso vinha com o Arco, e o martelo e a bigorna, com a Força
   21: d => { const t = d.treino = d.treino && typeof d.treino === 'object' ? d.treino : {}, meio = k => Math.max(1, (+t[k] || 1) / 2); t.arremesso = meio('arco'); t.constroi = meio('forca'); t.forja = meio('forca'); d.hab = null; d.v = 22; return d; },
+  // v67 -> v68: o Joca com corpo próprio. Save antigo: ele começa com a roupa de sempre e um cantil cheio (joca.js, le)
+  22: d => { if (d.joca && typeof d.joca === 'object') delete d.joca.eq; d.v = 23; return d; },
   17: d => { d.base = null; d.v = 18; return d; },   // v63: a base
     // v59: As Cinzas
 };

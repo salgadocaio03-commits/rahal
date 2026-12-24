@@ -24,10 +24,23 @@ const caminho = n => (n in BICHOS ? 'arte/bichos/' : PASTA) + n;
 export async function abreImagem(src) { const r = await fetch(src); if (!r.ok) throw new Error(src); const b = await createImageBitmap(new Blob([await r.arrayBuffer()], { type: 'image/png' })); b.src = new URL(src, location.href).href; return b; }
 // devolve a memória da imagem que ninguém mais usa (sem isto o navegador só devolve quando quer). Espera um pouco: o quadro de agora ainda pode estar desenhando com ela
 export const fechaImagem = img => { if (img && img.close) setTimeout(() => img.close(), 3000); };
+// o corpo machucado (sprite-detalhado/ferido.py): uma folha por lugar do corpo, que só chega quando alguém perto se fere ali
+export const COM_FERIDO = new Set('aurea bandido1 bandido2 bandido3 borralho brasa brita cabra calango cao cao_velho capataz capivara caranguejo carvao cascalho casuar cinza cobra_estrada corcunda corrente_a corrente_b corticol couraca cravo dente dorminhoco dourado enterradeira escolta fagulha fucador garapa guarda_ferrugem guarda_pf hiena ilario mae mao_torta mastim milhafre nadasal onca orelhapreta pequi pernalta quebraossos raposa raspador rato ravi riscado selvagem serra serrador_a serrador_b soldado ticao vigia viuva ze_faisca'.split(' '));   // quem pode se ferir e já tem o desenho
+const FERIDO = new Map();   // nome -> { info, partes: { grupo: { img, vista } } }
+export function ferido(nome, grupo, agora) {
+  if (!COM_FERIDO.has(nome)) return null;
+    // a folha deste ferimento já está aqui? (null: este desenho não existe)
+  let a = FERIDO.get(nome); if (!a) { a = { partes: {} }; FERIDO.set(nome, a); fetch(caminho(nome) + '_ferido.json' + V).then(r => r.json()).then(i => { a.info = i; a.col = Object.fromEntries(i.colunas.map((c, n) => [c, n])); }).catch(() => { a.falhou = true; }); }
+  if (!a.info) return a.falhou ? null : false; if (!a.info.grupos.includes(grupo)) return null;
+  let p = a.partes[grupo]; if (!p) { p = a.partes[grupo] = {}; abreImagem(caminho(nome) + '_' + grupo + '.png' + V).then(i => { p.img = i; }).catch(() => { p.falhou = true; }); }
+  p.vista = agora; return p.falhou ? null : !!p.img;
+}
+export const passosDoFerido = nome => { const a = FERIDO.get(nome); return a && a.info ? a.info.passos : null; };
+export const EH_FERIDO = /^(manca|braco|costela|tonto|pata|corpo)/;
 const FOLHAS = new Map();   // nome -> { pronta, img, info..., vista }
 export const estado = () => [...FOLHAS].map(([n, a]) => [n, !!a.pronta]);
 export const falhou = n => !!(FOLHAS.get(n) || {}).falhou;
-export const mega = () => { let s = 0; for (const [, a] of FOLHAS) { if (a.img) s += a.img.width * a.img.height * 4e-6; if (a.partes) for (const g in a.partes) { const p = g && a.partes[g]; if (p && p.img) s += p.img.width * p.img.height * 4e-6; } } return s; };   // memória das folhas abertas
+export const mega = () => { let s = 0; for (const [, a] of FOLHAS) { if (a.img) s += a.img.width * a.img.height * 4e-6; if (a.partes) for (const g in a.partes) { const p = g && a.partes[g]; if (p && p.img) s += p.img.width * p.img.height * 4e-6; } } for (const [, a] of FERIDO) for (const g in a.partes) if (a.partes[g].img) s += a.partes[g].img.width * a.partes[g].img.height * 4e-6; return s; };   // memória das folhas abertas
 
 export function pede(nome, agora) {   // devolve a folha se já chegou; senão manda buscar
   let a = FOLHAS.get(nome);
@@ -50,6 +63,7 @@ export function parte(nome, g, agora) {
   return p;
 }
 export function solta(agora) {   // esquece quem ficou para trás
+  for (const [, a] of FERIDO) for (const g in a.partes) { const p = a.partes[g]; if (p.img && Math.abs(agora - p.vista) > ESPERA) { fechaImagem(p.img); delete a.partes[g]; } }
   for (const [, a] of FOLHAS) if (a.partes) for (const g in a.partes) { const p = a.partes[g]; if (p && g && (p.img || p.falhou) && Math.abs(agora - p.vista) > ESPERA) { a.partes[g] = null; fechaImagem(p.img); } }
   if (FOLHAS.size <= MAX) return;
   const velhas = [...FOLHAS].filter(([, a]) => (a.pronta || a.falhou) && Math.abs(agora - a.vista) > (FOLHAS.size > MAX * 1.8 ? 2 : FOLHAS.size > MAX * 1.5 ? 4 : ESPERA)).sort((x, y) => x[1].vista - y[1].vista);
@@ -57,6 +71,11 @@ export function solta(agora) {   // esquece quem ficou para trás
 }
 // quem só anda e conversa não tem todos os quadros: correr usa o passo, e o susto usa o parado
 export function quadro(a, q, linha) {
+  if (EH_FERIDO.test(q)) {
+    const W = FERIDO.get(a.nome), c = W && W.col ? W.col[q] : undefined, p = c === undefined ? null : W.partes[W.info.grupos[c]]; if (!p || !p.img) return quadro(a, 'parado', linha);
+    const vira = W.info.espelho && linha in W.info.espelho, k = W.info.quadros[(vira ? W.info.espelho[linha] : linha) + ',' + c]; if (!k) return quadro(a, 'parado', linha);
+    k.img = p.img; k.vira = !!vira; return k;
+  }
   let c = a.col[q];
   if (c === undefined && q.startsWith('corre')) c = a.col['passo' + q.slice(5)];
   if (c === undefined && (q === 'dano' || q === 'bloqueio')) c = a.col.parado;
@@ -72,7 +91,7 @@ export function quadro(a, q, linha) {
   return k;
 }
 const SEM = { mao: [0, 0], cab: [0, 0], cos: [0, 0] };
-export const ancora = (a, q, linha) => { if (!a.info.ancoras) return SEM; const l = a.info.ancoras[a.linhas[linha]]; return l[q] || l['passo' + q.slice(5)] || l.parado; };
+export const ancora = (a, q, linha) => { if (!a.info.ancoras) return SEM; if (EH_FERIDO.test(q)) { const W = FERIDO.get(a.nome), l = W && W.info && W.info.ancoras && W.info.ancoras[a.linhas[linha]]; if (l && l[q]) return l[q]; } const l = a.info.ancoras[a.linhas[linha]]; return l[q] || l['passo' + q.slice(5)] || l.parado; };
 // sobe: quanto a parte de cima do corpo (da cintura para cima) sai do lugar: -1 respirando, positivo mancando
 export function desenha(g, a, k, x, y, sobe = 0) {
   if (k.vira) { g.save(); g.translate(2 * Math.round(x), 0); g.scale(-1, 1); const k2 = k.slice(0, 6); k2.img = k.img; desenha(g, a, k2, Math.round(x), y, 0); g.restore(); return; }

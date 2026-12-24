@@ -62,6 +62,8 @@ export const ITENS = {
   chapaCasco: { nome: 'Chapa de Casco', tipo: 'material', w: 2, h: 2, kg: 2.5, val: 22, max: 4, desc: 'Chapa rebitada e grossa, tirada de um Casco selvagem. O Bento e a Ferrugem pagam bem.' },
   tanga: { nome: 'Trapo de pano', tipo: 'roupa', slot: 'pernas', w: 1, h: 1, kg: 0.2, val: 0, frio: 0.03, def: 0, cor: '#8a7656', curta: true, desc: 'Um pano de saco amarrado na cintura. Foi o que sobrou da prisão.' },
   bombacha: { nome: 'Bombacha de linho', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 0.5, val: 18, frio: 0.12, def: 0.04, cor: '#c8b894', desc: 'Larga e fresca. Corre-se bem com ela.' },
+  camisaCarga: { nome: 'Camisa de carregador', tipo: 'roupa', slot: 'tronco', w: 2, h: 2, kg: 0.8, val: 14, frio: 0.18, def: 0.05, cor: '#a2452c', sol: 0.15, desc: 'Pano grosso cor de telha, gasto nos ombros onde a alça da mochila passa.' },
+  calcaCarga: { nome: 'Calça de carregador', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 1.0, val: 14, frio: 0.18, def: 0.07, cor: '#5f5f54', desc: 'Lona cinza, joelho remendado. Já andou mais que muita caravana.' },
   calcaAzul: { nome: 'Calça de lona azul', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 1.0, val: 26, frio: 0.2, def: 0.08, cor: '#3c4c66', desc: 'Lona grossa, tingida de azul. Rara por aqui.' },
   sandalias: { nome: 'Sandálias de couro', tipo: 'roupa', slot: 'pes', sola: true, w: 2, h: 1, kg: 0.3, val: 6, frio: 0.02, def: 0.02, cor: '#9a6a3e', desc: 'Leves. Areia quente entra pelos lados.' },
   botasCano: { nome: 'Botas de cano alto', tipo: 'roupa', slot: 'pes', w: 2, h: 2, kg: 1.8, val: 50, frio: 0.15, def: 0.12, cor: '#5c2c1c', desc: 'Couro tingido até o joelho. Bonitas e duras.' },
@@ -482,7 +484,7 @@ const DESENHOS = {
   sucata: ['................', '..........mM....', '...oo....mMm....', '..oOOo..mMm.....', '.oOOOOooMm......', '.oOOOOOOOoo.....', 'ooOOmMMOOOOo....', 'oOOOmMMOOOOOo...', '.ooooooooooo....'],
 };
 // roupas novas: o mesmo desenho de uma peça parecida, com as cores do pano
-const PARECE = { tanga: 'calca', tunica: 'jaqueta', bata: 'jaqueta', manto: 'jaqueta', sobretudo: 'jaqueta', brigantina: 'colete', bombacha: 'calca', calcaAzul: 'calca', sandalias: 'botas', botasCano: 'botas' };
+const PARECE = { tanga: 'calca', camisaCarga: 'jaqueta', calcaCarga: 'calca', tunica: 'jaqueta', bata: 'jaqueta', manto: 'jaqueta', sobretudo: 'jaqueta', brigantina: 'colete', bombacha: 'calca', calcaAzul: 'calca', sandalias: 'botas', botasCano: 'botas' };
 const LETRAS = { jaqueta: ['s', 'S'], colete: ['c', 'C'], calca: ['c', 'C'], botas: ['f', 'F'] };
 export const ICONE = {};
 for (const [id, linhas] of Object.entries(DESENHOS)) {

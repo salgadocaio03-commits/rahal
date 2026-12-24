@@ -16,6 +16,7 @@ import tempfile
 
 import bpy  # noqa: F401  (antes do bmesh)
 import numpy as np
+from mathutils import Vector
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -669,6 +670,12 @@ def main():
     if cava:
         import cavar as CAVA
         F.QUADROS, F.pose = CAVA.QUADROS, CAVA.pose
+    ferido = '--ferido' in sys.argv    # as poses de quem está machucado, uma folha por lugar do corpo (ferido.py)
+    pose0 = F.pose
+    if ferido:
+        import ferido as FE
+        FE.RACA[0] = FE.RACA_DE.get(raca, 'humano')
+        F.QUADROS, F.pose = FE.QUADROS, FE.pose
     folha = '_carga' if carga else '_cava' if cava else ''
     cols = op('colunas').split(',') if op('colunas') else F.QUADROS
     dirs = [d for d in F.DIRS if not op('so') or d[0] in op('so').split(',')]
@@ -695,18 +702,33 @@ def main():
     roupas2.veste(J, raca_roupa, pedido and pedido.split(','))
     marcas(J, raca_roupa)
     F.animar(J)
-    pose0 = {}
-    if 'cauda' in J:      # a cauda balança com o passo
+    if ferido:
+        for i, q in enumerate(F.QUADROS):
+            if 'cauda' in J:
+                FE.cauda(J, q)
+                J['cauda'].keyframe_insert('rotation_euler', frame=i + 1)
+        passos = FE.passos(J, FE.TIPOS)
+    elif 'cauda' in J:      # a cauda balança com o passo
         for i, q in enumerate(F.QUADROS):
             a = math.sin(2 * math.pi * (int(q[-1]) - 1) / 8) if q[:5] in ('passo', 'corre') else 0
             J['cauda'].rotation_euler = (r(-138 + (10 if q.startswith('corre') else 0)), 0, r(13 * a))
             J['cauda'].keyframe_insert('rotation_euler', frame=i + 1)
     F.cena()
     F.enquadra(*QUADRO)
+    if ferido:              # onde a mão da arma fica com o boneco parado (a arma do jogo foi desenhada para lá)
+        pose0(J, 'parado')
+        from bpy_extras.object_utils import world_to_camera_view
+        MAO0 = {}
+        for dn, ang in F.DIRS:
+            J['raiz'].rotation_euler = (0, 0, r(ang))
+            bpy.context.view_layer.update()
+            p = world_to_camera_view(bpy.context.scene, bpy.context.scene.camera, J['punho_dir'].matrix_world @ Vector((0, 0, -5)))
+            MAO0[dn] = (p.x * F.FW - F.OX, (1 - p.y) * F.FH - F.OY)
     anc = N.medidas(J, N.posiciona, F.QUADROS)
     for d in anc:
         for q in anc[d]:
-            anc[d][q]['mao'] = [0, 0]      # o esqueleto é o mesmo: a mão já está onde a arma espera
+            m, m0 = anc[d][q]['mao'], MAO0[d] if ferido else (0, 0)
+            anc[d][q]['mao'] = [round(m[0] - m0[0]), round(m[1] - m0[1])] if ferido else [0, 0]      # o esqueleto é o mesmo: a mão já está onde a arma espera
     N.adensa(QUADRO)
     sc = bpy.context.scene
     malhas = [o for o in bpy.data.objects if o.type in ('MESH', 'CURVE') and o.data.materials]
@@ -776,8 +798,25 @@ def main():
                 im = tira(meus)
                 if im:
                     pecas['%d,%d' % (li, F.QUADROS.index(q))] = im
+        if ferido and not op('previa'):      # uma folha por lugar machucado: andarilho_<camada>_manca.png...
+            for g in dict.fromkeys(FE.GRUPO.values()):
+                doG = {k: p for k, p in pecas.items() if FE.GRUPO[F.QUADROS[int(k.split(',')[1])][:-1]] == g}
+                if not doG:
+                    continue
+                ini = min(i for i, q in enumerate(F.QUADROS) if FE.GRUPO[q[:-1]] == g)
+                doG = {'%s,%d' % (k.split(',')[0], int(k.split(',')[1]) - ini): p for k, p in doG.items()}
+                fim = os.path.join(SAIDA, '%s_%s_%s' % (raca, cams[0], g))
+                pos = FE.salva(doG, fim, [])
+                with open(fim + '.json', 'w') as f:
+                    json.dump({'quadros': pos}, f, separators=(',', ':'))
+            continue
         N.guarda(pecas, op('previa') or os.path.join(SAIDA, '%s_%s%s' % (raca, cams[0], folha)), F.QUADROS)
-    if not op('previa'):
+    if ferido and not op('previa'):
+        for g in ('manca', 'braco', 'costela', 'tonto'):
+            cs = [q for q in F.QUADROS if FE.GRUPO[q[:-1]] == g]
+            with open(os.path.join(SAIDA, '%s_%s.json' % (raca, g)), 'w') as f:
+                json.dump({'ancoras': {d: {q: anc[d][q] for q in cs} for d in anc}, 'colunas': cs, 'passos': {t: v for t, v in passos.items() if FE.GRUPO[t] == g}}, f, separators=(',', ':'))
+    elif not op('previa'):
         pal = {k: ['#%02x%02x%02x' % tuple(int(v) for v in c) for c in F.PALETA[i]] for i, k in enumerate(F.NOMES)}
         with open(os.path.join(SAIDA, raca + folha + '.json'), 'w') as f:
             json.dump({'ancoras': anc, 'colunas': F.QUADROS, 'linhas': [d[0] for d in F.DIRS], 'pes': [F.OX, F.OY], 'dens': N.D, 'paleta': pal}, f, separators=(',', ':'))

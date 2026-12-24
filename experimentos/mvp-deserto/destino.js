@@ -11,7 +11,7 @@ const CELA = {
   tuneis: { x: 34420, y: 71010, sub: true, bau: [34190, 70985], fora: { x: TUNEL.boca.x, y: TUNEL.boca.y + 160 }, espera: { x: TUNEL.boca.x + 330, y: TUNEL.boca.y + 330 }, nome: 'nos túneis da Estação Velha' },
   raspagem: { x: W.x + 520, y: W.y - 160, sub: false, bau: [W.x + 700, W.y - 150], fora: { x: W.x - 900, y: W.y + 1300 }, espera: { x: W.x - 700, y: W.y + 1100 }, nome: 'na Raspagem' },
 };
-const PARTES = ['cabeca', 'tronco', 'pernas'], PISO = { cabeca: 0.45, tronco: 0.5, pernas: 0.5 };
+const PARTES = ['cabeca', 'tronco', 'braco', 'pernas'], PISO = { cabeca: 0.45, tronco: 0.5, braco: 0.5, pernas: 0.5 };
 const NOME_MARCA = { rosto: 'No rosto', tronco: 'No peito', braco: 'No braço', perna_e: 'Na perna esquerda', perna_d: 'Na perna direita' };
 const DE_QUEM = { bandido: 'de um bandido', bicho: 'de um bicho', casco: 'de um Casco selvagem', quartel: 'dos soldados do Forte', arca: 'da guarda da Arca', serra: 'dos serradores', correntes: 'das Correntes', corpo: 'de um tombo feio' };
 
@@ -34,21 +34,21 @@ export function criaDestino(C) {
 
   // ---------- a ferida grave e a cicatriz ----------
   function marca(por) {
-    const f = eu.ferida, pior = PARTES.slice().sort((a, b) => f[b] - f[a])[0], maq = C.maquina();
+    const f = eu.ferida, pior = PARTES.slice().sort((a, b) => (f[b] || 0) - (f[a] || 0))[0], maq = C.maquina();
     if (f[pior] < 0.55 || D().grave[pior]) return '';
     D().grave[pior] = agora();
-    const lugar = pior === 'cabeca' ? 'rosto' : pior === 'tronco' ? (R() < 0.6 ? 'tronco' : 'braco') : f.lado === 'd' ? 'perna_d' : 'perna_e';
+    const lugar = pior === 'cabeca' ? 'rosto' : pior === 'tronco' || pior === 'braco' ? pior : f.lado === 'd' ? 'perna_d' : 'perna_e';
     const ja = D().marcas.find(m => m.l === lugar), txt = DE_QUEM[por] || DE_QUEM.corpo;
     if (ja) Object.assign(ja, { dia: G.dia, de: txt }); else D().marcas.push({ l: lugar, dia: G.dia, de: txt });
     lembra((maq ? 'Um amassado que não volta ao lugar: ' : 'Essa vai ficar marcada: ') + NOME_MARCA[lugar].toLowerCase() + ', ' + txt + '.');
-    return ' ' + (maq ? { cabeca: 'A chapa da cabeça amassou fundo.', tronco: 'A chapa do peito rachou.', pernas: 'O joelho saiu do eixo.' } : { cabeca: 'O corte na cabeça é fundo.', tronco: 'Tem costela quebrada aí.', pernas: 'A perna não ficou boa.' })[pior] + (maq ? ' Isso pede kit de reparo.' : ' Isso pede mão de quem sabe.');
+    return ' ' + (maq ? { cabeca: 'A chapa da cabeça amassou fundo.', tronco: 'A chapa do peito rachou.', braco: 'O ombro soltou do encaixe.', pernas: 'O joelho saiu do eixo.' } : { cabeca: 'O corte na cabeça é fundo.', tronco: 'Tem costela quebrada aí.', braco: 'O braço está quebrado.', pernas: 'A perna não ficou boa.' })[pior] + (maq ? ' Isso pede kit de reparo.' : ' Isso pede mão de quem sabe.');
   }
   function saraTempo() {
     const g = D().grave;
     for (const k of PARTES) if (g[k]) {
-      const dias = (k === 'pernas' && eu.tala ? 4 : 8) * (C.sabe('cura', 3) ? 0.5 : 1);
+      const dias = (eu.tala && k === (eu.tala === 'braco' ? 'braco' : 'pernas') ? 4 : 8) * (C.sabe('cura', 3) ? 0.5 : 1);
       if (agora() - g[k] >= dias) { delete g[k]; aviso(C.maquina() ? 'A peça assentou sozinha. Torta, mas firme.' : 'Hoje dói menos. O pior fechou sozinho, do jeito dele.', 3.5); }
-      else if (eu.ferida[k] < PISO[k]) eu.ferida[k] = PISO[k];
+      else if (!(eu.ferida[k] >= PISO[k])) eu.ferida[k] = PISO[k];
     }
   }
   const cura = k => { if (k) delete D().grave[k]; else D().grave = {}; };   // v66: a agulha fecha uma só

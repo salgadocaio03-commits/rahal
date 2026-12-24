@@ -21,13 +21,14 @@ export function criaCompanhia(C) {
   const max = j => cargaMax(j.corpo);
   const pesado = j => peso(j) > max(j) * 0.8;
   // o quanto do passo normal ele consegue agora
-  const passo = j => passoDoPeso(peso(j), max(j)) * (1 - lentidao(j.corpo)) * (j.vida < 0.3 ? 0.82 : 1);
-  const treinado = () => { joca.corpo.bonusKg = Math.round((C.nivel(joca, 'carga') - 1) * 0.7); };
+  const passo = j => passoDoPeso(peso(j), max(j)) * (1 - lentidao(j.corpo)) * (j.vida < 0.3 ? 0.82 : 1) * C.perna(j);
+  // (4: a roupa e o cantil dele também pesam; carregador de profissão, ele já vinha acostumado)
+  const treinado = () => { joca.corpo.bonusKg = 4 + Math.round((C.nivel(joca, 'carga') - 1) * 0.7); };
 
   // ---------- o fôlego de quem corre ----------
   function corre(j, dt, quer) {   // pode correr agora? (sem fôlego, anda até recuperar metade)
     if (j.fol < 0.08) j.ofega = true; else if (j.fol > 0.5) j.ofega = false;
-    const vai = quer && !j.ofega && j.vida > 0.15;
+    const vai = quer && !j.ofega && j.vida > 0.15 && C.podeCorrer(j);
     if (vai) { j.fol = Math.max(0, j.fol - 0.17 * (pesado(j) ? 1.35 : 1) * dt); j.folPausa = 0.4; }
     return vai;
   }
