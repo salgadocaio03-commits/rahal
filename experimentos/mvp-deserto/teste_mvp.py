@@ -635,6 +635,7 @@ with sync_playwright() as p:
 
     # ---------- de madrugada os bandidos dormem em volta da fogueira ----------
     e("""(()=>{const m=__mvp, f=m.M.fogueira; m.G.min=2*60; m.G.flechas.length=0;
+      m.bandidos.filter(b=>b.acamp).forEach(b=>{b.caido=true;b.ia="caido";b.dorme=false});   // sem o vigia: quem acorda todo mundo está no teste_dureza.py
       m.bandidos.slice(0,4).forEach((b,n)=>{Object.assign(b,{caido:false,oculto:false,vida:1,ia:'ronda',estado:'livre',acao:null,st:{},dorme:false,acordado:false,viu:0}); b.x=f.x+[-70,70,0,-20][n]; b.y=f.y+[30,30,70,-40][n];});})()""")
     esp(1200)
     ok(e("__mvp.bandidos.slice(0,4).every(b=>b.dorme)"), 'de madrugada os bandidos dormem na fogueira')
