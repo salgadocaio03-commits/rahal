@@ -14,6 +14,7 @@ import { volumes, ligaSom, som as somBase, ambiente, musica, lado, estadoMusica,
 import { MW, MH, VW0, VH0, descobreSub, folhaDoMapa, GWS, GHS, LUGAR, montaMundo, empurra, contaPasso, descobre, CEL, GW, GH, entre, MINERIO, estica, K, TUNEL, dentroTunel, CASAS, casaEm, MURALHA, noBranco, naFenda, fendaN, fendaS, BRANCO } from './mundo.js?v=64';
 import { precoVendaIt, armaDe as armaDoItem, LENDARIAS, ITENS, LOJAS, ICONE, ICONE_P, novoCorpo, novoPreso, trocaMochila, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, frioDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt, fioDe, LUGAR_DA_LOJA, fatorDe, precoIt, aguaMax, veste, escudoNoBraco, semRosto, armasAVista } from './itens.js?v=64';
 import { monteDeTerra, criaUtensilios } from './utensilios.js?v=64';
+import { criaHabilidades } from './habilidades.js?v=64';
 import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=64';
 import { criaEstradas, LUTADORES } from './estradas.js?v=64';
 import { criaDonos, LUTA_DONOS } from './donos.js?v=64';
@@ -507,7 +508,7 @@ function novoJogo(rc = 'humano') {
   M.caixaF.oculto = false;
   G.pecasCasco = {}; G.naveVista = {};
   G.mercado = {}; G.fendas = { conf: 0 }; G.ofusca = 0; M.bomba.parada = false;   // v53
-  EST.comeca(); DON.comeca(); EMB.comeca(); CAN.comeca(); DIN.comeca(); CIN.comeca(); ARC.comeca(); VER.comeca(); BAS.comeca(); DUN.comeca(); NOR.comeca(); UTI.comeca(); G.lemb = []; DES.comeca();   // v54 a v62
+  EST.comeca(); DON.comeca(); EMB.comeca(); CAN.comeca(); DIN.comeca(); CIN.comeca(); ARC.comeca(); VER.comeca(); BAS.comeca(); DUN.comeca(); NOR.comeca(); UTI.comeca(); G.lemb = []; DES.comeca(); HAB.comeca();   // v54 a v67
   if (raca().maquina) { G.rep.imperio = -0.3; G.rep.ferrugem = 0.15; }   // v49: o Império quer as máquinas de volta; a Ferrugem respeita quem é de ferro
   abasteceLojas();
   cam.x = eu.x - VW / 2; cam.y = eu.y - VH / 2;
@@ -615,6 +616,12 @@ const GOLPES = {
   },
 };
 const armaDe = f => arma(f.corpo);
+// v67: o golpe a mais, que o corpo aprende com o uso
+GOLPES.lamina.mais = [...GOLPES.lamina.leve, { q: ['corteb1', 'corteb2', 'corteb3'], p: [0.3, 0.62], dur: 0.46, ativo: [0.3, 0.58], passo: 190, mul: 1.5 }];
+GOLPES.gemeas.mais = [...GOLPES.gemeas.leve, { ...GOLPES.gemeas.leve[0], passo: 160, mul: 1.3 }];
+GOLPES.lanca.mais = [...GOLPES.lanca.leve, { q: ['estoca1', 'estoca2', 'estoca3'], p: [0.32, 0.62], dur: 0.52, ativo: [0.32, 0.6], passo: 220, mul: 1.4, alc: 1.1 }];
+GOLPES.clava.mais = [...GOLPES.clava.leve, { q: ['pancada1', 'pancada2', 'pancada3'], p: [0.44, 0.66], dur: 0.7, ativo: [0.44, 0.64], passo: 130, mul: 1.45 }];
+const levesDe = f => { const ar = armaDe(f), set = golpesDe(ar); return f === eu && set.mais && sabe(ar.classe, 1) ? set.mais : set.leve; };
 const golpesDe = ar => GOLPES[ar.gesto || ar.classe] || GOLPES.lamina;
 const pesoDe = ar => clamp((ar.kg || 0.6) / 3.4, 0.15, 1);
 // o golpe deixa um rastro no ar: o caminho da ponta da arma durante a parte que acerta
@@ -636,7 +643,7 @@ function comecaGolpe(f, tipo, n = 0) {
   if (f.caido || f.estado === 'atordoado' || f.estado === 'dano') return false;
   if (a.classe === 'arco' || a.tiro === 'arpao' && tipo === 'forte' && f === eu) return comecaArco(f);
   if (f.fol <= 0.02) { if (f === eu) aviso('Sem fôlego.', 1); return false; }
-  const set = golpesDe(a), g0 = tipo === 'forte' ? set.forte : tipo === 'corrida' ? set.corrida : set.leve[n % set.leve.length];
+  const set = golpesDe(a), g0 = tipo === 'forte' ? set.forte : tipo === 'corrida' ? set.corrida : levesDe(f)[n % levesDe(f).length];
   f.fol -= a.fol * (g0.fol || 1); f.folPausa = 0.7;
   f.estado = 'golpe'; f.bloqueando = false;
   f.acao = { g: g0, tipo, n, t: 0, dur: g0.dur / a.vel / (f.furia ? 1.22 : 1) + (f === eu ? UTI.saque() : 0), bateu: new Set(), carga: 0, segura: tipo === 'forte' };
@@ -663,7 +670,7 @@ function soltaFlecha(f) {
   const o = f.trava || f.alvoLuta;
   if (o) { const t = dist(f, o) / 640; a = angDe(o.x + o.vx * t - f.x, o.y + o.vy * t - f.y); }
   const v = 460 + p * 320;
-  G.flechas.push({ x: f.x + Math.sin(a) * 30, y: f.y + Math.cos(a) * 30 / 1.6, vx: Math.sin(a) * v, vy: Math.cos(a) * v / 1.6, dono: f, dano: armaDe(f).dano * (0.5 + p * 0.8), ef: armaDe(f).ef, vida: 1.3 });
+  G.flechas.push({ x: f.x + Math.sin(a) * 30, y: f.y + Math.cos(a) * 30 / 1.6, vx: Math.sin(a) * v, vy: Math.cos(a) * v / 1.6, dono: f, dano: armaDe(f).dano * (0.5 + p * 0.8), ef: armaDe(f).ef, vida: f === eu && sabe('arco', 3) ? 1.9 : 1.3 });
   som.vento_golpe(0.2);
 }
 // quadro da folha de cada um
@@ -681,7 +688,7 @@ function quadroDe(p) {
   if (p.estado === 'solta') return p === eu && UTI.gestoTiro(1) || 'arco2';
   if (p.estado === 'rola' && a) return 'rola' + (1 + Math.min(3, Math.floor(a.t / a.dur * 4)));
   if (p.estado === 'olha') return 'parado';
-  if (['cata', 'enfaixa', 'abre', 'furta', 'assa', 'bebe', 'come', 'faz'].includes(p.estado)) return 'agachado';
+  if (['cata', 'enfaixa', 'abre', 'furta', 'assa', 'bebe', 'come', 'faz'].includes(p.estado) && !(p.estado === 'enfaixa' && p.anda)) return 'agachado';
   if (p.preso || p.dorme) return 'agachado';
   if (p.estado === 'minera' && a) { const k = (a.t % 0.75) / 0.75; return k < 0.5 ? 'pancada1' : k < 0.68 ? 'pancada2' : 'pancada3'; }
   if (p.bloqueando) return 'bloqueio';
@@ -711,7 +718,7 @@ function acerta(at) {
   if (m) {
     a.bateu.add(m);
     let mul = 1;
-    if (at === eu) { gastaFio(eu.corpo.eq.arma1); UTI.golpeou(m, ar); mul = treinoMulDano(ar.classe) * (raca().maquina ? (G.pecasCasco && G.pecasCasco.braco ? 1.25 : 1.1) : 1); if (m.inimigo) { treina(ar.classe, 0.05); if (ar.classe === 'clava') treina('forca', 0.03); } }
+    if (at === eu) { gastaFio(eu.corpo.eq.arma1); UTI.golpeou(m, ar); mul = treinoMulDano(ar.classe) * (raca().maquina ? (G.pecasCasco && G.pecasCasco.braco ? 1.25 : 1.1) : 1); if (m.inimigo) { const q = HAB.aula(m); treina(ar.classe, 0.05 * q); if (ar.classe === 'clava') treina('forca', 0.03 * q); } }
     a.alvo = m; a.forca = ar.dano * mul * a.g.mul;   // o segundo corte das facas gêmeas vai no mesmo
     recebe(m, at, ar.dano * mul * a.g.mul * (1 + a.carga * 0.7), a.tipo === 'forte' || a.tipo === 'corrida', ar, mux, muy); return; }
   if (at === eu || at === joca) for (const c of CALANGOS) {   // ninguém na frente: pode ser um calango
@@ -728,21 +735,27 @@ function segundoCorte(at, a) {
 }
 // alguém leva um golpe (ou uma flecha)
 function recebe(o, at, dano, forte, ar, ux, uy, flecha = false) {
-  if (o.ifr > 0) { if (o === eu && at && at.inimigo) treina('esquiva', 0.1); return; }   // rolando: o golpe passa
+  if (o.ifr > 0) { if (o === eu && at && at.inimigo) treina('esquiva', 0.1); return; }
+  if (at !== eu && !at.inimigo) { dano *= HAB.danoDele(at); if (o.inimigo) HAB.ensina(at, 'luta', 0.05 * HAB.aula(o)); }   // v67: quem anda com você também aprende
+  const lancaCorrida = at === eu && ar.classe === 'lanca' && !flecha && eu.acao && eu.acao.tipo === 'corrida' && sabe('lanca', 3);
+  if (o !== eu && !o.inimigo) HAB.ensina(o, 'defesa', 0.06);   // rolando: o golpe passa
   const dirAt = angDe(at.x - o.x, at.y - o.y), deFrente = Math.abs(difAng(o.ang, dirAt)) < 1.3;
   const escudo = o === eu && escudoNoBraco(eu.corpo);
-  if (o.bloqueando && deFrente && !ar.passa) {
+  if (o.bloqueando && deFrente && !ar.passa && !lancaCorrida) {
     if (escudo && flecha) { som.em(o.x).bloqueio(0.3); faisca(o.x - ux * 16, o.y - 95, '#ffe8a0', 6); treina('bloqueio', 0.05); return; }   // no escudo, flecha não passa
+    if (o !== eu && !flecha && HAB.sabeDele(o, 'defesa', 2) && R() < 0.35) { at.estado = 'atordoado'; at.acao = { t: 0, dur: 1.1 }; at.aberto = 1.1; at.bloqueando = false; som.em(o.x).bloqueio(0.6); faisca(o.x - ux * 20, o.y - 90, '#fff6c0', 14); return; }
+    if (o === eu && o.blT < 0.18 + tk('bloqueio') * 0.002 && flecha && sabe('bloqueio', 3)) { treina('bloqueio', 0.12); som.aparo(); faisca(o.x - ux * 20, o.y - 95, '#fff6c0', 14); return; }
     if (o === eu && o.blT < 0.18 + tk('bloqueio') * 0.002 && !flecha) {   // aparo: bloqueio no tempo certo (a janela cresce com o Bloqueio)
-      treina('bloqueio', 0.12);
-      at.estado = 'atordoado'; at.acao = { t: 0, dur: 1.3 }; at.aberto = 1.3; at.bloqueando = false;
+      treina('bloqueio', 0.12 * HAB.aula(at));
+      const ab = sabe('bloqueio', 3) ? 1.9 : 1.3; at.estado = 'atordoado'; at.acao = { t: 0, dur: ab }; at.aberto = ab; at.bloqueando = false;
+      if (sabe('bloqueio', 2)) for (const x of [...bandidos, ...ferasBravas()]) if (x !== at && !x.caido && !x.oculto && x.inimigo && !x.chefe && !(x.fera && FERA[x.fera].grande) && dist(x, eu) < 170) { const d = dist(x, eu) || 1; x.vx += (x.x - eu.x) / d * 420; x.vy += (x.y - eu.y) / d * 260; if (x.estado !== 'atordoado') { x.estado = 'dano'; x.acao = { t: 0, dur: 0.45 }; x.bloqueando = false; } }
       som.aparo(); G.parada = 0.12; G.tremor = 0.2; vibra(0.6, 150); anel(o.x - ux * 20, o.y - 95, '#fff6c0', 70, 0.4);
       faisca(o.x + ux * -20, o.y - 90, '#fff6c0', 18);
       if (!G.avisou.aparo) { G.avisou.aparo = 1; aviso('Aparou! Golpeie agora para um contragolpe.', 3); }
       return;
     }
-    const custo = dano * (ar.classe === 'clava' ? 4 : 2.6) * (forte ? 1.4 : 1) * (o === eu ? 1 - tk('bloqueio') * 0.012 : 1) * (escudo ? 0.45 : 1);
-    if (o === eu) treina('bloqueio', 0.06);
+    const custo = dano * (ar.classe === 'clava' ? 4 : 2.6) * (forte ? 1.4 : 1) * (o === eu ? 1 - tk('bloqueio') * 0.012 : 1) * (escudo ? 0.45 : 1) * (flecha && o === eu && sabe('bloqueio', 1) ? 0.2 : 1) * (at === eu && ar.classe === 'clava' && sabe('clava', 2) ? 1.7 : 1);
+    if (o === eu) treina('bloqueio', 0.06 * HAB.aula(at));
     o.fol -= custo; o.folPausa = 0.9;
     som.em(o.x).bloqueio(pesoDe(ar)); faisca(o.x - ux * 16, o.y - 95, '#ffe8a0', 8 + pesoDe(ar) * 8); G.parada = Math.max(G.parada, 0.05 + pesoDe(ar) * 0.04);
     o.vx += ux * 60 * (0.5 + pesoDe(ar)); o.vy += uy * 40 * (0.5 + pesoDe(ar));
@@ -768,8 +781,10 @@ function recebe(o, at, dano, forte, ar, ux, uy, flecha = false) {
   if (o === eu) machuca(parte === 'pes' ? 'pernas' : parte, dano * (forte ? 3 : 2.2));
   if (o === eu) treina('resist', dano * 1.5);
   o.vida -= dano / (o.vidaMax || 1);
-  if (ar.classe !== 'clava' && !ehMaquina(o)) o.sangra = clamp(o.sangra + (forte ? 0.28 : 0.15) * (1 - dfs), 0, 1);
+  if (ar.classe !== 'clava' && !ehMaquina(o)) o.sangra = clamp(o.sangra + (forte ? 0.28 : 0.15) * (1 - dfs) + (forte && at === eu && ar.classe === 'lamina' && sabe('lamina', 3) ? 0.25 : 0), 0, 1);
   o.equil -= (ar.eq || 0.1) * (forte ? 1.8 : 1) * (critico ? 3 : 1);
+  if (forte && at === eu && ar.classe === 'clava' && sabe('clava', 3) && !o.chefe && !(o.fera && FERA[o.fera].grande) && (o.vidaMax || 1) <= 2.4) o.equil = 0;
+  if (flecha && at === eu && ar.tonto && !o.chefe && !(o.fera && FERA[o.fera].grande)) o.equil = 0;
   const peso = pesoDe(ar), emp = (forte ? 240 : 130) * (0.6 + peso * 0.8) * (critico ? 1.4 : 1);
   o.vx += ux * emp; o.vy += uy * emp / 1.6;
   if (emp > 190) { const a0 = o.ang; o.ang = angDe(-ux, -uy); arrasta(o, 0.8); o.ang = a0; }   // empurrado: os pés riscam a areia
@@ -902,41 +917,19 @@ function derruba(o, por) {
   else if (o.cacado) aviso(o.nome + ' cai. Reviste os bolsos: o Quadro paga pela prova.', 3.5);
   else aviso(o.boss === 'brasa' ? 'O Brasa cai de joelhos e desaba.' : VER.tira(o) ? (o === VER.dona ? 'A Dona Serra senta devagar no chão, olhando a própria mão.' : 'O serrador cai em cima da serragem.') : ARC.tira(o) ? 'O elmo dourado rola pelo chão, tinindo.' : CIN.tira(o) ? 'O soldado cai, e a chapa dele bate no chão feito panela.' : o.grupo === 'patrulha' ? 'O caçador das Correntes cai na areia.' : o.grupo === 'correntes' ? 'O homem das Correntes cai e a corrente da cintura tilinta na laje.' : o.grupo === 'raspagem' ? 'O raspador cai, e o sal range debaixo dele.' : o.grupo === 'cascos' ? 'O Casco desaba numa chuva de faíscas e fica estalando no chão.' : 'O bandido cai e não levanta.', 2.5);
 }
-// ---------- treino: atributos e habilidades sobem fazendo, como no Kenshi ----------
-// Cada um vai do nível 1 ao 30. Sobe rápido no começo e devagar depois. Os efeitos são pequenos por nível e somam.
-const TREINO = {
-  forca: ['Força', 'atr', 'Sobe carregando peso perto do limite, minerando e batendo com clava.', 'Mais carga na mochila e golpes mais fortes.'],
-  agil: ['Agilidade', 'atr', 'Sobe rolando e correndo.', 'Anda mais rápido e rolar cansa menos.'],
-  resist: ['Resistência', 'atr', 'Sobe apanhando e correndo sem fôlego.', 'Mais vida e o fôlego volta mais rápido.'],
-  lamina: ['Lâminas', 'hab', 'Sobe acertando com faca, facão ou espada.', 'Mais dano com lâminas.'],
-  lanca: ['Lanças', 'hab', 'Sobe acertando com lança.', 'Mais dano com lanças.'],
-  clava: ['Clavas', 'hab', 'Sobe acertando com porrete ou marreta.', 'Mais dano com clavas.'],
-  arco: ['Arco', 'hab', 'Sobe acertando flechas.', 'Flechas mais fortes.'],
-  bloqueio: ['Bloqueio', 'hab', 'Sobe segurando golpes no bloqueio e aparando.', 'Bloquear cansa menos e a janela do aparo cresce.'],
-  esquiva: ['Esquiva', 'hab', 'Sobe rolando por baixo de um golpe.', 'Rolar cansa menos.'],
-  furtivo: ['Furtividade', 'hab', 'Sobe andando agachado perto de quem não te viu e batendo pelas costas.', 'Agachado, demoram mais para te ver.'],
-  mineracao: ['Mineração', 'hab', 'Sobe batendo nos veios com a picareta.', 'Cada batida sai mais rápido.'],
-  comercio: ['Comércio', 'hab', 'Sobe comprando e vendendo.', 'Compra mais barato e vende mais caro.'],
-};
-const tv = k => (G.treino && G.treino[k]) || 1;
-const tk = k => tv(k) - 1;   // níveis ganhos (0 a 29)
-function treina(k, q) {
-  if (!G.treino || !TREINO[k] || !(q > 0)) return;
-  const v = tv(k); if (v >= 30) return;
-  const nv = Math.min(30, v + q / (1 + (v - 1) * 0.35));
-  G.treino[k] = nv;
-  if (Math.floor(nv) > Math.floor(v)) {   // subiu de nível: um aviso curto, sem número
-    som.achou && som.achou();
-    aviso(`${TREINO[k][0]} melhorou.`, 2);
-  }
-}
+// ---------- a evolução do personagem (v67): a tabela, o ritmo e o que o corpo aprende moram em habilidades.js ----------
+const HAB = criaHabilidades({ G, eu, R, som, aviso, balao, dist, joca, bandidos, cao: () => CAO, merc: () => merc(), amigos: () => amigos(), oNome, protegido, maquinaE: b => ehMaquina(b), maquina: () => raca().maquina, get LOJAS() { return LOJAS; }, LUGAR,
+  vibra: () => vibra(0.4, 90), clima: () => G.clima, briga: () => [...bandidos, ...ferasBravas()].some(o => !o.caido && o.ia === 'luta' && dist(o, eu) < 700), pesoDe: j => pesoTotal({ grade: j.corpo.grade, eq: {} }), passaHoras: h => passaTempo(h * 60),
+  aguas: () => [...AGUAS.map(k => LUGAR[k]), ...AGUAS_NOVAS()], temMapa: (x, y) => { const g = regiaoEm(x, y, 1); return !(g && g.id === 'dunas') && !DUN.semMapa(); }, visto: (x, y) => G.visto[Math.floor(y / CEL) * GW + Math.floor(x / CEL)], descobre: (x, y, r) => descobre(G.visto, x, y, r),
+  rumo: p => ['para o leste', 'para o sudeste', 'para o sul', 'para o sudoeste', 'para o oeste', 'para o noroeste', 'para o norte', 'para o nordeste'][(Math.round(Math.atan2(p.y - eu.y, p.x - eu.x) * 4 / Math.PI) + 8) % 8] });
+const { tv, tk, treina, sabe } = HAB;
 // os efeitos que valem sempre (chamado a cada passo do jogador)
 function efeitosTreino() {
-  eu.corpo.bonusKg = Math.round(tk('forca') * 0.5) + (raca().maquina ? 14 : 0);   // o Casco carrega mais
-  const vm = 1 + tk('resist') * 0.015;
+  eu.corpo.bonusKg = Math.round(tk('forca') * 0.7) + (raca().maquina ? 14 : 0);   // o Casco carrega mais
+  const vm = 1 + tk('resist') * 0.02;
   if (eu.vidaMax !== vm) eu.vidaMax = vm;
 }
-const treinoMulDano = classe => 1 + tk(classe) * 0.012 + tk('forca') * (classe === 'clava' ? 0.006 : 0.003);
+const treinoMulDano = HAB.dano;
 // cada passo, um pouco: peso, corrida e passos furtivos
 function passoTreino(dt) {
   if (eu.caido || eu.estado !== 'livre') return;
@@ -956,7 +949,7 @@ function passoLutador(f, dt) {
   f.ifr = Math.max(0, f.ifr - dt); f.aberto = Math.max(0, f.aberto - dt);
   f.folPausa -= dt;
   const pesado = f === eu && pesoTotal(eu.corpo) > cargaMax(eu.corpo) * 0.8;
-  if (f.folPausa <= 0 && f.estado !== 'golpe' && f.estado !== 'rola' && !f.correndo) f.fol = Math.min(1, f.fol + (f.bloqueando ? 0.12 : pesado ? 0.3 : 0.46) * dt * (f === eu ? (1 + tk('resist') * 0.01) * (G.clima && G.clima.reg === 'cinzas' ? CIN.folego() : 1) : 1) * (f === eu && eu.ferida.tronco > 0.4 ? 0.6 : 1) * (f === eu ? 1 - 0.5 * (G.clima ? G.clima.frio : 0) : 1));
+  if (f.folPausa <= 0 && f.estado !== 'golpe' && f.estado !== 'rola' && !f.correndo) f.fol = Math.min(1, f.fol + (f.bloqueando ? 0.12 : pesado ? 0.3 : 0.46) * dt * (f === eu ? (1 + tk('resist') * 0.015) * (G.clima && G.clima.reg === 'cinzas' ? CIN.folego() : 1) : 1) * (f === eu && eu.ferida.tronco > 0.4 ? 0.6 : 1) * (f === eu ? 1 - 0.5 * (G.clima ? G.clima.frio : 0) : 1));
   if (f.estado !== 'golpe') f.equil = Math.min(f.equilMax, f.equil + 0.25 * dt);
   if (f.bloqueando) f.blT += dt; else f.blT = 0;
   const a = f.acao;
@@ -968,6 +961,7 @@ function passoLutador(f, dt) {
     } else a.t += dt;
     const k = a.t / a.dur;
     if (k < a.g.ativo[1]) { const v = a.g.passo * (1 - k / a.g.ativo[1]) * (1 + a.carga * 0.3); f.vx = Math.sin(f.ang) * v; f.vy = Math.cos(f.ang) * v / 1.6; }
+    else if (f === eu && a.tipo === 'leve' && !f.buffer && k < 0.85 && armaDe(f).classe === 'lanca' && sabe('lanca', 2)) { f.vx = -Math.sin(f.ang) * 150; f.vy = -Math.cos(f.ang) * 150 / 1.6; }   // v67: fura e volta
     else { f.vx *= Math.pow(0.001, dt); f.vy *= Math.pow(0.001, dt); }
     if (k >= a.g.ativo[0] && k <= a.g.ativo[1]) { acerta(f); rastro(f, a, k); }
     if (a.g.dois && !a.dois && k >= a.g.dois) { a.dois = true; som.em(f.x).vento_golpe(0.15); segundoCorte(f, a); }
@@ -984,25 +978,24 @@ function passoLutador(f, dt) {
     }
     if (f.buffer && k >= 0.78) {   // golpe guardado: emenda no combo
       const b = f.buffer; f.buffer = null;
-      const set = golpesDe(armaDe(f));
       f.estado = 'livre'; f.acao = null;
       if (b === 'rola') { comecaRola(f, ...(f.rolaDir || [])); return; }
       if (b === 'forte') { comecaGolpe(f, 'forte'); return; }
-      comecaGolpe(f, 'leve', a.tipo === 'leve' && a.n + 1 < set.leve.length ? a.n + 1 : 0); return;
+      comecaGolpe(f, 'leve', a.tipo === 'leve' && a.n + 1 < levesDe(f).length ? a.n + 1 : 0); return;
     }
     if (k >= 1) { f.estado = 'livre'; f.acao = null; }
   } else if (f.estado === 'rola') {
     a.t += dt;
-    const k = a.t / a.dur, v = a.vel * (k < 0.7 ? 1 : Math.max(0, 1 - (k - 0.7) / 0.3));
+    const k = a.t / a.dur, v = a.vel * (k < 0.7 || f === eu && sabe('esquiva', 1) ? 1 : Math.max(0, 1 - (k - 0.7) / 0.3));
     f.vx = a.dx * v; f.vy = a.dy * v * 0.78;
     f.ifr = k > 0.06 && k < (pesado ? 0.4 : 0.62) ? 0.02 : 0;
-    if (f.buffer === 'golpe' && k >= 0.82) { f.buffer = null; f.estado = 'livre'; f.acao = null; comecaGolpe(f, 'leve', 0); return; }
+    if (f.buffer === 'golpe' && k >= (f === eu && sabe(armaDe(eu).classe === 'lamina' ? 'lamina' : '', 2) ? 0.6 : 0.82)) { f.buffer = null; f.estado = 'livre'; f.acao = null; comecaGolpe(f, 'leve', 0); return; }
     if (k >= 1) { f.estado = 'livre'; f.acao = null; }
   } else if (f.estado === 'dano' || f.estado === 'atordoado') {
     a.t += dt; f.vx *= Math.pow(0.002, dt); f.vy *= Math.pow(0.002, dt);
     if (a.t >= a.dur) { f.estado = 'livre'; f.acao = null; }
   } else if (f.estado === 'puxa') {
-    a.t += dt; a.puxa = Math.min(1, a.t / 0.8);
+    a.t += dt; a.puxa = Math.min(1, a.t / (f === eu && sabe(armaDe(eu).tiro ? 'arremesso' : 'arco', 2) ? 0.55 : 0.8));
     const segura = f === eu ? !G.semMao && (A.golpeSegura() || A.forteSegura()) : a.t < (f.puxarAte || 0.8);
     if (!segura) soltaFlecha(f);
   } else if (f.estado === 'solta') {
@@ -1011,11 +1004,11 @@ function passoLutador(f, dt) {
   sangramento(f, dt);
 }
 function comecaRola(f, dx, dy) {
-  if (f.fol <= 0.02 || f.caido || f.amarrado > G.t || f.estado === 'atordoado' || f.estado === 'dano') return false;
+  if (f.fol <= 0.02 || f.caido || f.amarrado > G.t || f.estado === 'atordoado' || f.estado === 'dano' && !(f === eu && sabe('esquiva', 3))) return false;
   if (!dx && !dy) { dx = -Math.sin(f.ang); dy = -Math.cos(f.ang) / 1.6; }   // sem direção: rola para trás
   const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
   const pesado = f === eu && pesoTotal(eu.corpo) > cargaMax(eu.corpo) * 0.8;
-  f.fol -= (pesado ? 0.3 : 0.2) * (f === eu ? 1 - tk('agil') * 0.006 - tk('esquiva') * 0.006 : 1) * (ehMaquina(f) ? 1.5 : 1) * (f === eu && armaDe(eu).leve ? 0.67 : 1); f.folPausa = 0.6;   // Casco rola mal
+  f.fol -= (pesado ? 0.3 : 0.2) * (f === eu ? 1 - tk('agil') * 0.008 - tk('esquiva') * 0.006 : 1) * (ehMaquina(f) ? 1.5 : 1) * (f === eu && armaDe(eu).leve ? 0.67 : 1); f.folPausa = f === eu && sabe('esquiva', 1) ? 0.35 : 0.6;   // Casco rola mal
   if (f === eu) treina('agil', 0.04);
   f.estado = 'rola'; f.bloqueando = false; f.agachado = false;
   f.acao = { t: 0, dur: pesado ? 0.7 : 0.55, vel: pesado ? 230 : f === eu && escudoNoBraco(eu.corpo) ? 265 : 330, dx, dy };
@@ -1054,7 +1047,7 @@ function move(f, dt) {
   if (f.bloqT > 0.35 && !(f.desvio > 0)) { f.desvio = 0.6; f.ladoDesvio = R() < 0.5 ? -1 : 1; f.bloqT = 0; }
   if (f.desvio > 0) f.desvio -= dt;
   const v = Math.hypot(f.vx, f.vy / 0.78);
-  f.anda = f.estado === 'livre' && v > 14;
+  f.anda = (f.estado === 'livre' || f === eu && f.estado === 'enfaixa') && v > 14;
   f.correndo = f.anda && v > 130;
   const antes = Math.floor(f.ph) % 8;
   if (f.anda) {
@@ -1245,9 +1238,10 @@ function passoAmigo(j, dt) {
     if (j.caidoT <= 0 && ![...bandidos, ...ferasBravas()].some(b => !b.caido && b.ia === 'luta' && dist(b, j) < 500)) { Object.assign(j, { caido: false, vida: 0.35, estado: 'livre', acao: null, st: {} }); aviso(oNome(j) + ' se levanta, ' + (j.ela ? 'zonza.' : 'zonzo.'), 2.5); }
     return;
   }
+  j.vidaMax = HAB.vidaDele(j);
   passoLutador(j, dt);
   if (j.caido) return;
-  j.cd -= dt; j.ladoT -= dt;
+  j.cd -= dt * (HAB.sabeDele(j, 'luta', 2) ? 1.35 : 1); j.ladoT -= dt;
   const t = j.tatica || 'junto';
   armaPraTatica(j);
   let alvo = null, md = 1e9, mn = 1e9;
@@ -1275,7 +1269,7 @@ function passoAmigo(j, dt) {
       const [tx, ty] = lugarNaFila(j);
       const dx = tx - j.x, dy = ty - j.y, dd = Math.hypot(dx, dy);
       if (dd > 1400 && !naTela(j)) { j.x = eu.x - 70; j.y = eu.y + 20; }
-      const v = dd > 240 ? 220 : dd > 40 ? (eu.correndo ? 210 : eu.agachado ? 44 : 98) : 0;
+      const v = dd > 240 ? 220 : dd > 40 ? (eu.correndo ? 210 : eu.agachado ? (sabe('furtivo', 1) ? 64 : 44) : 98) : 0;
       j.agachado = eu.agachado;
       anda(j, v ? dx / dd * v : 0, v ? dy / dd * v * 0.78 : 0, dt);
     } else anda(j, 0, 0, dt);
@@ -1306,7 +1300,7 @@ function brigaPasso(j, alvo, md, dt) {
     const guarda = j.estilo === 'guarda' || j.tatica === 'frente' || j.tatica === 'protege', frente = j.tatica === 'frente';
     if (alvo.estado === 'golpe' && alvo.alvoLuta === j && alvo.acao.t < alvo.acao.dur * alvo.acao.g.ativo[0] && !j.reagiu && d < ar.alc + 90) {
       j.reagiu = 1;
-      if (R() < (guarda ? 0.85 : 0.4)) j.blTempo = guarda ? 0.8 : 0.6; else if (R() < 0.5 && j.fol > 0.4) { comecaRola(j, -ux + entre(-0.5, 0.5), (-uy + entre(-0.5, 0.5)) / 1.6); move(j, dt); return; }
+      if (R() < (guarda ? 0.85 : 0.4) + (HAB.sabeDele(j, 'defesa', 1) ? 0.2 : 0)) j.blTempo = guarda ? 0.8 : 0.6; else if (R() < 0.5 && j.fol > 0.4) { comecaRola(j, -ux + entre(-0.5, 0.5), (-uy + entre(-0.5, 0.5)) / 1.6); move(j, dt); return; }
     }
     if (alvo.estado !== 'golpe') j.reagiu = 0;
     j.blTempo = Math.max(0, (j.blTempo || 0) - dt); j.bloqueando = j.blTempo > 0;
@@ -1314,7 +1308,7 @@ function brigaPasso(j, alvo, md, dt) {
     else if (j.cd <= 0 && j.fol > 0.3) {
       if (d > longe) ir(ux, uy, 165);
       else if (Math.abs(difAng(j.ang, angDe(alvo.x - j.x, alvo.y - j.y))) > 0.5) anda(j, 0, 0, dt);   // vira primeiro, depois golpeia
-      else { const forte = R() < (frente ? 0.3 : 0.2); comecaGolpe(j, forte ? 'forte' : 'leve', 0); j.plano = forte ? 0 : 1 + (R() * 2 | 0); j.cd = (frente ? 0.7 : 0.9) + R() * (frente ? 0.7 : 1.0); }
+      else { const forte = R() < (frente ? 0.3 : 0.2); comecaGolpe(j, forte ? 'forte' : 'leve', 0); j.plano = forte ? 0 : 1 + (R() * 2 | 0) + (HAB.sabeDele(j, 'luta', 1) ? 1 : 0); j.cd = (frente ? 0.7 : 0.9) + R() * (frente ? 0.7 : 1.0); }
     } else if (bicho) { anda(j, 0, 0, dt); j.blTempo = Math.max(j.blTempo, d < 200 ? 0.15 : 0); j.bloqueando = j.blTempo > 0; }   // bicho: firme, de guarda alta, esperando o bote
     else if (d < longe * 1.1) ir(-ux, -uy, 70);
     else if (d > longe * 2) ir(ux, uy, 150);
@@ -1401,7 +1395,7 @@ function passoBandido(b, dt) {
   if (b.dorme && (hora() >= 5 || b.ia === 'luta')) b.dorme = false;
   if (hora() >= 5 && hora() < 6) b.acordado = false;
   if (b.ia !== 'luta' && b.ia !== 'foge' && !eu.caido && !G.evento && !(eu.furtivo > 0)) {
-    let visao = b.dorme ? (eu.correndo ? (UTI.pisaLeve() ? 125 : 250) : 0) : noite ? 250 : 470;
+    let visao = b.dorme ? (eu.correndo && !sabe('furtivo', 2) ? (UTI.pisaLeve() ? 125 : 250) : 0) : noite ? 250 : 470;
     if (eu.agachado) visao *= 0.5 * (1 - tk('furtivo') * 0.012);
     if (eu.corpo.lampiaoAceso && escuridao() > 0.3) visao *= 2;
     visao *= visTorm();
@@ -1502,8 +1496,8 @@ function passoFlechas(dt) {
       if (Math.hypot(o.x - f.x, (o.y - f.y) * 1.6) < 26) {
         const d = Math.hypot(f.vx, f.vy * 1.6);
         if (f.tiro) { f.vida = -1; f.acertou = 1; UTI.acertou(f, o, f.vx / d, f.vy * 1.6 / d); continue; }
-        if (f.dono === eu && o.inimigo) treina('arco', 0.06);
-        recebe(o, f.dono, f.dano * (f.dono === eu ? 1 + tk('arco') * 0.012 : 1), false, { classe: 'arco', eq: 0.15, ef: f.ef }, f.vx / d, f.vy * 1.6 / d, true);
+        if (f.dono === eu && o.inimigo) treina('arco', 0.06 * HAB.aula(o));
+        recebe(o, f.dono, f.dano * (f.dono === eu ? 1 + tk('arco') * 0.015 + (sabe('arco', 3) ? 0.12 : 0) : 1), false, { classe: 'arco', eq: 0.15, ef: f.ef }, f.vx / d, f.vy * 1.6 / d, true);
         f.vida = -1; f.acertou = 1;
         if (f.dono === eu && R() < 0.65) o.cravadas = (o.cravadas || 0) + 1;   // a flecha fica cravada e cai junto quando ele cai
       }
@@ -1873,7 +1867,7 @@ function passoFera(f, dt) {
   } else if (f === CAO && f.dono && f.modo === 'segue' && !caoFraco() && CAO.ferido < 0.7) {   // o Biscoito briga com o que ameaça você (fraco ou muito ferido, não)
     let md = 460;
     for (const o of [...ferasBravas().filter(b => b.ia === 'luta'), ...bandidos.filter(b => !b.caido && b.ia === 'luta')]) { const d = Math.min(dist(o, eu), dist(o, f)); if (d < md) { md = d; alvo = o; } }
-    if (!alvo && f.espera <= 0 && [...ferasBravas(), ...bandidos.filter(b => !b.caido && !b.dorme)].some(o => dist(o, eu) < 520)) { f.espera = 6; som.em(f.x).late(); balao(f, 'Au! Au!', 1.6, 0); }
+    if (!alvo && f.espera <= 0 && [...ferasBravas(), ...bandidos.filter(b => !b.caido && !b.dorme)].some(o => dist(o, eu) < HAB.ouveCao())) { f.espera = 6; som.em(f.x).late(); balao(f, 'Au! Au!', 1.6, 0); }
   }
   f.alvoLuta = alvo;
   if (alvo) {
@@ -2154,7 +2148,7 @@ const ARC = criaArca({ G, eu, bandidos, gente, cidadaos, dist, R, entre, som, ba
   curaTudo: () => { VER.cura(); eu.sangra = 0; eu.vida = 1; eu.tala = false; eu.st = {}; DES.cura(); for (const k of ['cabeca', 'tronco', 'pernas']) eu.ferida[k] = 0; if (raca().maquina) som.achou(); else som.enfaixa(); } });
 // v61: o que cada queda deixa: quem derrubou decide, a ferida grave, a cicatriz e o diário que lembra
 joca.id0 = 'joca'; CAO.id0 = 'cao';
-const DES = criaDestino({ G, M, IMG, eu, R, dist, entre, som, aviso, balao, abreFala, escolhas, guarda, tem, tira, bandidos, machuca, tk, treina, largaChao, soltaCarregado: () => soltaCarregado(), serGrade: g => serGrade(g), desGrade: g => desGrade(g), ondeNoMapa,
+const DES = criaDestino({ G, M, IMG, eu, R, dist, entre, som, aviso, balao, abreFala, escolhas, guarda, tem, tira, bandidos, machuca, tk, treina, sabe, largaChao, soltaCarregado: () => soltaCarregado(), serGrade: g => serGrade(g), desGrade: g => desGrade(g), ondeNoMapa,
   companheiros: () => { const m = merc(); if (m) m.id0 = 'merc'; return [...(joca.preso ? [] : [joca]), ...(m ? [m] : []), ...(CAO.dono ? [CAO] : [])]; }, joca: () => joca, cao: () => CAO, nome: a => a === joca ? 'Joca' : a.nome,
   maquina: () => raca().maquina, escuro: () => escuridao() > 0.55, passaHoras: h => passaTempo(h * 60), camera: () => { cam.x = eu.x - VW / 2; cam.y = eu.y - VH / 2; }, recordacoes: () => recordacoes(), visto: l => !!G.visto[Math.floor(l.y / CEL) * GW + Math.floor(l.x / CEL)],
   quebra: (c, dur, fim) => { eu.estado = 'abre'; eu.acao = { c, t: 0, dur, prox: 0.3, fim }; }, quieto: (dur, fim) => { eu.estado = 'abre'; eu.acao = { c: { x: eu.x, y: eu.y + 30 }, t: 0, dur, prox: 0.4, fim, quieto: true }; },
@@ -2169,7 +2163,7 @@ const VER = criaVerde({ G, eu, bandidos, gente, cidadaos, dist, R, entre, som, b
 const BAS = criaBase({ G, M, eu, dist, entre, som, aviso, escolhas, serGrade: g => serGrade(g), desGrade: g => desGrade(g), CARGAS, TELA, bandidos, gente, bravas: () => ferasBravas(), cam: () => cam, vista: () => ({ x: cam.x, y: cam.y, w: VW, h: VH }), semMao: () => G.semMao, temCru: () => temCru(), COZIDO, R, CASAS, entraCasa: id => entraCasa(id), cid, cidadaos, anda, move, naTela, balao, abreFala, hora, bebe: txt => bebe(txt), escuro: () => escuridao() > 0.55, bancada: () => bancada('casa'), mudouRoupa: () => vesteEu(), corpoDeGuarda, lugarAberto,
   ladroes: () => EST.ladroes, ergue: EST.ergue, sai: DON.sai, feras: FERAS, visitaDaLua: () => DIN.visita(), sorteia, mudaFama: (q, d) => mudaFama(q, d), fala: () => !!G.fala || !!G.menu || PN.aberto,
   larga: (id, n) => largaChao(id, n), largaIt: (it, x, y) => largaChao(it.id, it.q, it, x + entre(-40, 40), y + entre(0, 40)), vibra: () => vibra(0.3, 80), descobre: (x, y) => descobre(G.visto, x, y, 700), lembra: txt => DES.lembra(txt), maquina: () => raca().maquina, chuva: () => VER.chove(),
-  quebra: (c, dur, fim) => { eu.estado = 'abre'; eu.acao = { c, t: 0, dur, prox: 1e9, bate: 0.3, fim }; eu.vx = eu.vy = 0; }, passaHoras: h => passaTempo(h * 60), treina: h => treina('forca', 0.12 * h), empurra: () => empurra(eu, M.coisas, []),
+  quebra: (c, dur, fim) => { eu.estado = 'abre'; eu.acao = { c, t: 0, dur, prox: 1e9, bate: 0.3, fim }; eu.vx = eu.vy = 0; }, passaHoras: h => passaTempo(h * 60), treina: h => treina('forca', 0.12 * h), aprende: (k, q) => treina(k, q), sabe, tk, empurra: () => empurra(eu, M.coisas, []),
   dormir: msg => { if (eu.need.sono < 0.3) aviso('Você não está com sono.', 2); else comecaEvento('sono', { seguro: true, casa: !!msg, msg }); }, abreBau: (nome, grade) => abrePainel(ctxPainel, 'inventario', { nome, grade, bau: true }) });
 // v64: o Mar de Dunas (o vento que muda o lugar, o povo que não para, o que vive embaixo)
 const DUN = criaDunas({ pisaMacio: () => UTI.patas(), G, eu, gente, cidadaos, dist, R, entre, som, balao, abreFala, escolhas, aviso, conta, tira, guarda, guardaIt, largaChao, prosa, abreLoja, dormir, casaEm, CASAS, ITENS, cid, chapeu, serIt, desIt, apagaRastros, pecas: M.terras.todas, fogos: M.fogos, entraCasa: id => entraCasa(id),
@@ -2186,7 +2180,7 @@ const NOR = criaSalNorte({ G, eu, gente, cidadaos, coisas: M.coisas, dist, R, en
   descobre: (x, y, r) => descobre(G.visto, x, y, r), zoom: z => { const a = TELA.zoom; TELA.zoom = z; ajusta(); return a; }, camera: (x, y) => { cam.x = x - VW / 2; cam.y = y - 40 - VH / 2; },
   ladroes: () => EST.ladroes, ergue: (...a) => EST.ergue(...a), saiDaqui: b => DON.sai(b), ocupado: () => !!DIN.visita() || !!BAS.visita() || EST.ladroes.some(b => !b.oculto && !b.caido) });
 // v66: os itens novos (o que voa, o que cava, o que sobe muro: tudo mora em utensilios.js)
-const UTI = criaUtensilios({ comecaArco, soltaFlecha, G, eu, R, dist, entre, som, aviso, balao, escolhas, abreFala, serGrade: g => serGrade(g), desGrade: g => desGrade(g), bandidos, feras: FERAS, FERA, cao: CAO, vesteProcurado: vestePronto, chaoEm: (x, y, sub) => IMS.chaoEm(x, y, sub), maquina: () => raca().maquina, angDe, dirDe, tk, treina, recebe, barulho, naTela, ehMaquina,
+const UTI = criaUtensilios({ sabe, aula: o => HAB.aula(o), comecaArco, soltaFlecha, G, eu, R, dist, entre, som, aviso, balao, escolhas, abreFala, serGrade: g => serGrade(g), desGrade: g => desGrade(g), bandidos, feras: FERAS, FERA, cao: CAO, vesteProcurado: vestePronto, chaoEm: (x, y, sub) => IMS.chaoEm(x, y, sub), maquina: () => raca().maquina, angDe, dirDe, tk, treina, recebe, barulho, naTela, ehMaquina,
   balaoDe: (o, txt) => { if (!o.fera && naTela(o)) balao(o, txt, 1.8, 0.1); }, largaChao, faisca, poeira: (x, y, n) => { for (let i = 0; i < n; i++) G.poeira.push({ x: x + entre(-14, 14), y: y - 2, vx: entre(-60, 60), vy: entre(-70, -10), t: 0, v: entre(0.35, 0.7), tam: 2 + (R() * 2 | 0), c: AREIA[3] }); },
   querCorrer: () => A.corre(), abreGrade: (nome, grade, aoFechar) => abrePainel(ctxPainel, 'inventario', { nome, grade, bau: true, aoFechar }), mudouRoupa: () => vesteEu(), fechaPainel: () => { if (PN.aberto) fechaPainel(); }, escuro: () => escuridao() > 0.55, descobre: (x, y, r) => descobre(G.visto, x, y, r),
   quieto: (c, dur, fim) => { eu.estado = 'abre'; eu.acao = { c, t: 0, dur, prox: 0.3, fim, quieto: true }; eu.vx = eu.vy = 0; }, barra: (x, y) => M.terras.barra(x, y), coisas: M.coisas, confiaFolha: v => VER.confia(v), confiaFendas: v => confia(v), leva: levaAte, anda, move, gesto,
@@ -2409,6 +2403,7 @@ function barulho(x, y, raio) {
   raio *= 1 - 0.45 * VER.chove();   // v62: a chuva abafa
   CAN.barulho(x, y, raio); NOR.barulho(x, y, raio);
   for (const b of bandidos) if (!b.caido && !b.oculto && !['escolta', 'estrada', 'patrulha'].includes(b.grupo) && b.ia === 'ronda' && Math.hypot(b.x - x, b.y - y) < raio) {
+    if (b.dorme && sabe('furtivo', 2) && Math.hypot(eu.x - x, eu.y - y) < 200) continue;   // v67: o seu barulho não acorda ninguém
     if (b.dorme) { b.dorme = false; b.acordado = true; if (!G.avisou.acordou) { G.avisou.acordou = 1; aviso('O barulho acordou alguém!', 2.5); } }
     b.alvo = { x: x + entre(-60, 60), y: y + entre(30, 70) }; b.espera = 6;
   }
@@ -2425,7 +2420,7 @@ function interativos() {
   const l = [];
   for (const c of M.coisas) if (c.usa && !c.oculto && !(c.usa === 'sucata' && c.vazioDia >= 0) && !(c.usa === 'veio' && c.carga <= 0) && !(c.usa === 'jaula' && !joca.preso) && !(c.usa === 'furto' && (escuridao() < 0.55 || c.furtadoDia === G.dia)) && !(c.usa === 'galho' && c.galhoDia === G.dia) && !(c.usa === 'colhe' && (G.colheu[c.x + ',' + c.y] || 0) > G.dia) && !(c.usa === 'tamareira' && c.colheuDia === G.dia) && !(c.usa === 'esqueleto' && G.q.chave) && !(c.usa === 'jaulaT' && G.q.escamados === 2) && !(c.usa === 'lenhaFogo' && (temCru() || !conta(eu.corpo.grade, 'lenha'))) && !(c.usa === 'bomba' && c.parada)) l.push(c);
   if (temCru()) for (const f of M.fogos) if (f.fogo !== false) l.push({ x: f.x, y: f.y, usa: 'fogueira', alcance: 100 });
-  l.push(...achadosPerto(), ...EST.interativos(), ...ARC.interativos(), ...VER.interativos(), ...BAS.interativos(), ...UTI.interativos());
+  l.push(...achadosPerto(), ...EST.interativos(), ...ARC.interativos(), ...VER.interativos(), ...BAS.interativos(), ...UTI.interativos(), ...HAB.interativos());
   for (const n of [zuleica, celeste, armeiro, ...guardas, ...patrulhaF, ...EMB.patrulha.filter(g => !g.oculto), ...DON.guardas, ...cidadaos]) if (!n.oculto && !n.caido) l.push(n);
   if (!CAO.caido) l.push(CAO);
   for (const f of CARGAS) if (!f.caido && !f.oculto && !!f.sub === !!eu.sub) l.push(f);
@@ -2455,7 +2450,7 @@ function textoDica(c) {
     case 'fonteA': return 'Beber da fonte';
     case 'carroA': return 'Beber da torneira';
     case 'banho': return 'Entrar na água';
-    case 'nuca': return 'Uma pancada na nuca';
+    case 'nuca': case 'nucaH': return 'Uma pancada na nuca';
     case 'portao': return c.qual === 'forte' && CIN.noPatio() || c.qual === 'arca' && ARC.noArca() ? 'Sair pelo portão' : 'Bater no portão';
     case 'rombo': return eu.agachado ? 'Passar pelo buraco' : 'O buraco no muro (só dá para passar agachado)';
     case 'cadeiraF': return 'Encostar a mão na cadeira';
@@ -2524,6 +2519,7 @@ function usa(c) {
   if (c.usa === 'carroA') return ARC.agua();
   if (c.usa === 'banho') return ARC.banho();
   if (c.usa === 'nuca') return ARC.nuca(c.ref);
+  if (c.usa === 'nucaH') return HAB.nuca(c.ref);
   if (c.usa === 'portao') return ARC.portao();
   if (c.seco) { som.nao(); aviso('Só areia lá no fundo.', 2); }
   else if (c.usa === 'poco' || c.usa === 'torneira' || c.usa === 'lago') {
@@ -2575,6 +2571,7 @@ function usa(c) {
   }
   else if (c.usa === 'colhe') colhe(c);
   else if (c.usa === 'lenhaFogo') { tira(corpo.grade, 'lenha', 1); c.fim = Math.min(agoraMin() + 16 * 60, c.fim + 5 * 60); som.achou(); aviso('A lenha pega. A fogueira vai durar mais.', 2); }
+  else if (c.usa === 'fogueira' && HAB.temEnsopado()) escolhas('O fogo', [{ txt: 'Fazer um ensopado', f: HAB.ensopado }, { txt: 'Só assar', f: () => { if (temCru()) { eu.estado = 'assa'; eu.acao = { c, t: 0, dur: 2.4 }; eu.vx = eu.vy = 0; } } }]);
   else if (c.usa === 'fogueira') { eu.estado = 'assa'; eu.acao = { c, t: 0, dur: 2.4 }; eu.vx = eu.vy = 0; }
   else if (c.usa === 'furto') {
     eu.estado = 'furta'; eu.acao = { c, t: 0, dur: UTI.gazua() ? 1.4 : 2.6, prox: 0.4 }; eu.vx = eu.vy = 0;
@@ -2678,7 +2675,7 @@ function colhe(c) {
   if (c.oque === 'madeira') { eu.fol = Math.max(0, eu.fol - 0.35); som.em(c.x).acerto(0.5, false); barulho(c.x, c.y, 420); VER.cortou(c); }
   if (R() > K.chance) { som.passo(false, false); aviso(K.nao, 1.8); return; }
   const sobra = guarda(corpo.grade, c.oque, 1); if (sobra) largaChao(c.oque, sobra);
-  som.achou(); aviso(sobra ? 'Não cabe na mochila. Ficou no chão.' : K.sim, 2.2);
+  som.achou(); treina('sobrevive', 0.12); aviso(sobra ? 'Não cabe na mochila. Ficou no chão.' : K.sim, 2.2);
 }
 function catou(c) {
   const corpo = eu.corpo; c.vazioDia = G.dia;
@@ -3702,7 +3699,7 @@ function armasGastas() {
 }
 function gastaFio(it) {
   if (!it || ITENS[it.id].classe === 'arco') return;
-  const antes = it.gasto || 0; it.gasto = Math.min(1, antes + 0.005);
+  const antes = it.gasto || 0; it.gasto = Math.min(1, antes + 0.005 * (1 - tk('forja') * 0.01) * (sabe('forja', 1) ? 0.75 : 1));
   if (antes < 0.4 && it.gasto >= 0.4 && !G.avisou.fio) { G.avisou.fio = 1; aviso('A lâmina perdeu o fio e bate mais fraco. Uma bancada, ou o Bento, resolvem.', 4); }
   if (antes < 0.75 && it.gasto >= 0.75) aviso(nomeItem(it) + ' está cega.', 3);
 }
@@ -3721,15 +3718,23 @@ function bancada(onde) {
     const daMochila = Math.min(3, conta(corpo.grade, 'sucata')); tira(corpo.grade, 'sucata', daMochila); tira(G.bau, 'sucata', 3 - daMochila);
     passaTempo(60); consertaCasco(0.8); aviso('Uma hora de chave e solda. A chapa fica torta, mas inteira.', 3);
   } };
-  if (!l.length && conserto) { escolhas('Bancada', [conserto, { txt: 'Pronto', f: () => {} }]); return; }
+  // v67: quem sabe de forja melhora a própria arma na bancada de casa
+  const mao = corpo.eq.arma1, rar = mao && mao.rar || 0, acos = rar ? 4 : 2, temAco = () => conta(corpo.grade, 'aco') + conta(G.bau, 'aco');
+  const bate = casa && mao && ITENS[mao.id].tipo === 'arma' && !ITENS[mao.id].ferramenta && !mao.lend && ITENS[mao.id].classe !== 'arco' && (rar === 0 && sabe('forja', 2) || rar === 1 && sabe('forja', 3)) && { txt: 'Bater aço na arma da mão (' + (rar ? 'quatro' : 'dois') + ' aços)', off: temAco() < acos, porque: 'Falta aço.', f: () => {
+    const daMochila = Math.min(acos, conta(corpo.grade, 'aco')); tira(corpo.grade, 'aco', daMochila); tira(G.bau, 'aco', acos - daMochila);
+    mao.rar = rar + 1; mao.gasto = 0; if (mao.rar === 2) { const efs = Object.keys(EFEITOS); mao.ef = efs[R() * efs.length | 0]; }
+    passaTempo(rar ? 180 : 120); treina('forja', 0.8); som.forja(); G.flash = 0.25; aviso(rar ? 'O ferro canta diferente na última batida. Saiu ' + nomeIt(mao).toLowerCase() + '.' : 'Mais fio, mais peso no lugar certo. E foi você que fez.', 3.5);
+  } };
+  if (!l.length && (conserto || bate)) { escolhas('Bancada', [bate, conserto, { txt: 'Pronto', f: () => {} }].filter(Boolean)); return; }
   if (!l.length) { abreFala(casa ? 'Bancada' : 'Ferreiro Bento', [casa ? 'Suas armas estão com o fio bom.' : 'Essas aí ainda cortam. Volta quando estiverem cegas.']); return; }
-  const custo = it => casa ? (it.gasto >= 0.75 ? 2 : 1) : Math.round(clamp(ITENS[it.id].val * (it.gasto >= 0.75 ? 0.16 : 0.09), 3, 18));
+  const custo = it => casa ? (it.gasto >= 0.75 && !sabe('forja', 1) ? 2 : 1) : Math.round(clamp(ITENS[it.id].val * (it.gasto >= 0.75 ? 0.16 : 0.09), 3, 18));
   const sucatas = () => conta(corpo.grade, 'sucata') + conta(G.bau, 'sucata');   // em casa, a sucata do baú também serve
   const pode = it => casa ? sucatas() >= custo(it) : corpo.cunhas >= custo(it);
   escolhas(casa ? 'Bancada' : 'Ferreiro Bento', [
-    ...(conserto ? [conserto] : []),
+    ...(bate ? [bate] : []), ...(conserto ? [conserto] : []),
     ...l.map(it => ({ txt: 'Afiar ' + ITENS[it.id].nome.toLowerCase() + ' (' + fioDe(it) + ', ' + custo(it) + (casa ? (custo(it) > 1 ? ' sucatas' : ' sucata') : ' cunhas') + ')', off: !pode(it), f: () => {
       if (casa) { const k = custo(it), daMochila = Math.min(k, conta(corpo.grade, 'sucata')); tira(corpo.grade, 'sucata', daMochila); tira(G.bau, 'sucata', k - daMochila); } else corpo.cunhas -= custo(it);
+      if (casa) treina('forja', 0.15 + 0.35 * it.gasto);
       it.gasto = 0; som.em(eu.x).acerto(0.5, false); passaTempo(casa ? 20 : 10);
       aviso(casa && !eu.sub ? 'Pedra no fio, devagar. Afiada de novo.' : casa ? 'Pedra no fio, devagar, como o falecido da Tonha fazia. Afiada de novo.' : '"Pronto. Corta até pensamento."', 3);
       setTimeout(() => { if (!G.fala && !G.menu && armasGastas().length) bancada(onde); }, 50);
@@ -3941,7 +3946,7 @@ const ctxPainel = {
     (joca.modo === 'espera' ? ', esperando onde você deixou' : ', andando com você') + ' · ' + (joca.corpo.eq.arma1 ? nomeIt(joca.corpo.eq.arma1).toLowerCase() : 'de mãos vazias')].filter(Boolean).join(' · '),
   usaItem: e => usaItem(e), diarioHTML: () => DES.html(), marcas: () => DES.marcas(), graves: () => Object.keys(G.dest.grave).map(k => (raca().maquina ? { cabeca: 'chapa da cabeça amassada', tronco: 'peito rachado', pernas: 'joelho fora do eixo' } : { cabeca: 'corte fundo na cabeça', tronco: 'costela quebrada', pernas: 'perna em mau estado' })[k]), mundoHTML, mundoN: () => paginasAbertas().length, controlesHTML: () => CONTROLES, desenhaRetrato, desenhaMapa: desenhaMapaEm,
   aoFechar: () => { if (G.cunhasLoja !== undefined) { treina('comercio', Math.abs(eu.corpo.cunhas - G.cunhasLoja) * 0.004); G.cunhasLoja = undefined; } },
-  treino: () => Object.entries(TREINO).map(([k, [nome, tipo, como, da]]) => ({ k, nome, tipo, como, da, v: tv(k) })),
+  treino: () => HAB.lista(), treinoDeles: () => HAB.outros(),
 };
 function usaItem(e) {
   const corpo = eu.corpo, d = ITENS[e.it.id], maq = raca().maquina;
@@ -3961,7 +3966,7 @@ function usaItem(e) {
     if (!maq) { som.nao(); aviso('É para consertar Casco. Em gente de carne não serve.', 2.5); return; }
     if (eu.vida > 0.97 && !['cabeca', 'tronco', 'pernas'].some(p => eu.ferida[p] > 0.1)) { som.nao(); aviso('Nada solto para apertar.', 2); return; }
     if (conta(corpo.grade, 'sucata') < 1) { som.nao(); aviso('Precisa de um pedaço de sucata para remendar a chapa.', 2.5); return; }
-    tira(corpo.grade, 'sucata', 1); gasta(); consertaCasco(0.4); aviso('Rebite, arame e um pedaço de chapa. Segura.', 2.5);
+    tira(corpo.grade, 'sucata', 1); gasta(); treina('cura', 0.35); consertaCasco(0.4 + tk('cura') * 0.008); aviso('Rebite, arame e um pedaço de chapa. Segura.', 2.5);
   } else if (d.tipo === 'pecaCasco') {
     if (!maq) { som.nao(); aviso('Só serve num Casco. Para você, vale como sucata cara.', 2.5); return; }
     G.pecasCasco = G.pecasCasco || {};
@@ -3973,22 +3978,22 @@ function usaItem(e) {
     if (corpo.agua <= 0) { som.nao(); aviso('O cantil está vazio.', 2); return; }
     leva('bebe', () => { if (corpo.agua <= 0) return; corpo.agua--; eu.need.sede = Math.max(0, eu.need.sede - 0.35); });
   } else if (d.tipo === 'comida') {
-    leva('come', () => { eu.need.fome = Math.max(0, eu.need.fome - d.fome); eu.need.sede = clamp(eu.need.sede + (d.sede || 0), 0, 1);
+    leva('come', () => { eu.need.fome = Math.max(0, eu.need.fome - d.fome * HAB.mataFome(e.it.id)); HAB.comeu(e.it.id); eu.need.sede = clamp(eu.need.sede + (d.sede || 0), 0, 1);
     if (d.cru && R() < 0.35) { eu.need.sede = clamp(eu.need.sede + 0.15, 0, 1); eu.fol = Math.max(0, eu.fol - 0.3); aviso('A carne crua revira a barriga. Dá uma sede danada.', 3); }
     gasta(); });
   } else if (d.tipo === 'cura') {
     if (eu.sangra < 0.03 && eu.vida > 0.97) { som.nao(); aviso('Nenhum corte para enfaixar.', 2); return; }
     if (PN.aberto) fechaPainel();
-    eu.estado = 'enfaixa'; eu.acao = { t: 0, dur: 1.6 }; eu.vx = eu.vy = 0;
+    eu.estado = 'enfaixa'; eu.acao = { t: 0, dur: 1.6 * (1 - tk('cura') * 0.012) }; eu.vx = eu.vy = 0;
   } else if (d.tipo === 'remedio') {
     const pior = ['cabeca', 'tronco', 'pernas'].sort((a, b) => eu.ferida[b] - eu.ferida[a])[0];
     if (eu.sangra < 0.03 && eu.vida > 0.97 && eu.ferida[pior] < 0.1 && !VER.febril()) { som.nao(); aviso('Nada doendo. Melhor guardar.', 2); return; }
-    eu.sangra = 0; eu.vida = Math.min(1, eu.vida + (d.forte ? 0.4 : 0.2)); eu.ferida[pior] = Math.max(0, eu.ferida[pior] - (d.forte ? 0.7 : 0.4)); gasta(); som.enfaixa();
+    treina('cura', 0.3); eu.sangra = 0; eu.vida = Math.min(1, eu.vida + (d.forte ? 0.4 : 0.2)); eu.ferida[pior] = Math.max(0, eu.ferida[pior] - (d.forte ? 0.7 : 0.4)); gasta(); som.enfaixa();
     aviso(VER.cura() ? 'Você sua frio, treme uma última vez, e o verde sai da vista.' : d.forte ? 'Doce, grossa. O corte fecha feito casca.' : 'Amarga de fechar o olho. O machucado esfria.', 2.5);
   } else if (d.tipo === 'tala') {
     if (eu.ferida.pernas < 0.15) { som.nao(); aviso('Nada para imobilizar agora.', 2); return; }
     if (eu.tala) { som.nao(); aviso('A perna já está com tala.', 2); return; }
-    eu.tala = true; eu.ferida.pernas = Math.max(0, eu.ferida.pernas - 0.35);
+    treina('cura', 0.5); eu.tala = true; eu.ferida.pernas = Math.max(0, eu.ferida.pernas - 0.35);
     e.it.q--; if (e.it.q <= 0) corpo.grade.l.splice(corpo.grade.l.indexOf(e), 1);
     som.enfaixa(); aviso('A tala segura a perna. Vai sarar bem mais rápido.', 3);
   } else if (UTI.usaItem(e, gasta)) return;
@@ -4033,6 +4038,7 @@ function abreLoja(quem) {
     l.somaNivel = (id, n) => Math.min(1, n + 0.03 + (ITENS[id].val || 0) / 400);
     l.nivel = id => merc0[id] || 0; l.vendeu = id => { merc0[id] = l.somaNivel(id, merc0[id] || 0); };
   }
+  l.entende = sabe('comercio', 1); l.raro = sabe('comercio', 3); HAB.guardada(quem, l);   // v67
   G.cunhasLoja = eu.corpo.cunhas;
   abrePainel(ctxPainel, 'inventario', l);
 }
@@ -4104,7 +4110,7 @@ function dadosSave() {
     montes: M.MONTES.map(m => m.vazioDia),
     lore: G.lore, disse: G.disse || {}, esgotou: G.esgotou || {}, pecasCasco: G.pecasCasco || {}, naveVista: G.naveVista || {},
     cargas: CARGAS.map(c => ({ dono: c.dono, modo: c.modo, x: Math.round(c.x), y: Math.round(c.y), fome: c.fome, sede: c.sede, ferido: c.ferido, sub: !!c.sub, grade: serGrade(c.grade) })),
-    treino: G.treino, queima: G.queima || 0,
+    treino: G.treino, hab: G.hab, queima: G.queima || 0,
     tormenta: G.tormenta || null, achados: G.achados || [],
     carcacas: (G.carcacas || []).map(c => ({ ...c, t0: +c.t0.toFixed(4), comido: +c.comido.toFixed(4) })),
     feras: FERAS.map(f => (f.morto ? f.morreuDia : -1)), cao: { dono: CAO.dono, modo: CAO.modo, confia: CAO.confia, x: Math.round(CAO.x), y: Math.round(CAO.y), fome: CAO.fome, sede: CAO.sede, ferido: CAO.ferido },
@@ -4159,7 +4165,7 @@ function aplicaSave(d) {
   if (d.merc && cidadao(d.merc.id)) { const c = cidadao(d.merc.id); G.merc = { id: c.id, ate: d.merc.ate };
     Object.assign(c, { contratado: true, modo: d.merc.modo || 'segue', tatica: d.merc.tatica || 'junto', sub: !!d.merc.sub, x: d.merc.x, y: d.merc.y, vida: d.merc.vida || 1, caidoT: 0, cd: 1, lado: 1, ladoT: 0 }); }
   M.caixaF.oculto = G.caixaPega;
-  G.lemb = d.lemb ? d.lemb.map(l => ({ ...l })) : null; DES.comeca(d.dest); if (!d.lemb) DES.antigas();   // v61
+  G.lemb = d.lemb ? d.lemb.map(l => ({ ...l })) : null; DES.comeca(d.dest); if (!d.lemb) DES.antigas(); HAB.comeca(d.hab);   // v61
   cam.x = eu.x - VW / 2; cam.y = eu.y - VH / 2;
 }
 function carregaEspaco(n) {
@@ -4852,6 +4858,8 @@ function pedeRola(mx, my) {
   if (UTI.largaArmacao()) return;   // com a armação nas costas não se rola: ela vai para o chão
   if (eu.carrega) return;
   if (eu.estado === 'livre' || eu.estado === 'puxa') { eu.estado = 'livre'; eu.acao = null; comecaRola(eu, mx, my); }
+  else if (eu.estado === 'dano') { if (sabe('esquiva', 3)) comecaRola(eu, mx, my); }
+  else if (eu.estado === 'rola') { if (sabe('esquiva', 2) && !eu.acao.dupla && eu.acao.t / eu.acao.dur > 0.5 && comecaRola(eu, mx, my)) eu.acao.dupla = true; }
   else if (eu.estado === 'golpe') {   // cancela o fim do golpe (depois da parte que acerta)
     const k = eu.acao.t / eu.acao.dur;
     if (k > eu.acao.g.ativo[1]) { eu.estado = 'livre'; eu.acao = null; comecaRola(eu, mx, my); }
@@ -4891,7 +4899,7 @@ function passoJogador(dt) {
   }
   const forca = Math.min(1, Math.hypot(mx, my)), olhava = UTI.olhando();
   // catar e enfaixar levam um tempo, agachado; andar cancela
-  if (['cata', 'enfaixa', 'minera', 'abre', 'furta', 'assa', 'bebe', 'come', 'faz'].includes(eu.estado) && forca > 0.1) { eu.estado = 'livre'; eu.acao = null; }
+  if (['cata', 'enfaixa', 'minera', 'abre', 'furta', 'assa', 'bebe', 'come', 'faz'].includes(eu.estado) && forca > 0.1 && !(eu.estado === 'enfaixa' && sabe('cura', 1))) { eu.estado = 'livre'; eu.acao = null; }
   if (eu.estado === 'cata') {
     const a = eu.acao; a.t += dt;
     if (Math.floor(a.t * 6) !== Math.floor((a.t - dt) * 6)) { som.cata(); G.poeira.push({ x: a.c.x + entre(-30, 30), y: a.c.y - entre(10, 40), vx: entre(-40, 40), vy: entre(-60, -20), t: 0, v: 0.6, tam: 2, c: [120, 70, 40] }); }
@@ -4905,7 +4913,7 @@ function passoJogador(dt) {
       eu.estado = 'livre'; eu.acao = null;
       const cru = Object.keys(COZIDO).find(id => conta(corpo.grade, id) > 0);
       if (cru && tira(corpo.grade, cru, 1)) {
-        const fica = COZIDO[cru]; if (guarda(corpo.grade, fica, 1)) largaChao(fica, 1); som.achou();
+        treina('cozinha', 0.2); const fica = COZIDO[cru]; if (guarda(corpo.grade, fica, 1)) largaChao(fica, 1); som.achou();
         aviso('A carne chia na brasa. Pronto: ' + ITENS[fica].nome.toLowerCase() + '.', 2.5);
         if (temCru()) { eu.estado = 'assa'; eu.acao = { c: a.c, t: 0, dur: 2.4 }; }   // tem mais: continua assando
       }
@@ -4938,12 +4946,13 @@ function passoJogador(dt) {
       for (let i = 0; i < 8; i++) G.poeira.push({ x: bx, y: by, vx: entre(-110, 110), vy: entre(-170, -40), t: 0, v: entre(0.35, 0.7), tam: 1 + (R() * 3 | 0), c: i % 2 ? cor : [150, 134, 112], cai: true });
       if (c.min !== 'sal') faisca(bx, by, '#fff2c0', 4);
       som.picareta(c.min); G.tremor = Math.max(G.tremor, 0.08); vibra(0.25, 50); if (a.batida === 2) joca_diz('minera', 0.4);
-      barulho(c.x, c.y, c.min === 'sal' ? 380 : 620);
+      barulho(c.x, c.y, (c.min === 'sal' ? 380 : 620) * (sabe('mineracao', 2) ? 0.5 : 1));
       if (a.t >= m.tempo) {   // saiu um pedaço
         a.t = 0; a.prox = 0.55;
         if (guarda(corpo.grade, c.min, 1) > 0) { eu.estado = 'livre'; eu.acao = null; som.nao(); aviso('A mochila não tem lugar para mais minério.', 2.5); }
         else {
-          c.carga--; som.achou(); NOR.cavou(c);
+          c.carga--; som.achou(); NOR.cavou(c); if (sabe('mineracao', 1) && R() < 0.25) guarda(corpo.grade, c.min, 1);
+          if (c.carga <= 0 && c.atras !== G.dia && sabe('mineracao', 3) && R() < 0.4) { c.carga = 2; c.atras = G.dia; aviso('A laje cai e mostra outra por trás. Ainda tem.', 2.6); }
           G.brilhos.push({ x: c.x, y: c.y - 60, t: 0, v: 0.6 });
           if (c.carga <= 0) { eu.estado = 'livre'; eu.acao = null; aviso(c.min === 'sal' ? 'A laje acabou. O sal volta a crescer com os dias.' : 'O veio acabou. Leva dias para a pedra mostrar mais.', 3); }
         }
@@ -4957,16 +4966,16 @@ function passoJogador(dt) {
   } else if (eu.estado === 'faz' || eu.estado === 'olha') UTI.passoGesto(dt, A, mx, my);
   else if (eu.estado === 'enfaixa') {
     const a = eu.acao; a.t += dt;
-    if (a.t >= a.dur) { eu.estado = 'livre'; eu.acao = null; tira(corpo.grade, 'trapos'); eu.sangra = 0; eu.vida = Math.min(1, eu.vida + 0.1); som.enfaixa(); aviso('Você aperta o pano no corte. O sangue para.', 2.5); }
+    if (a.t >= a.dur) { eu.estado = 'livre'; eu.acao = null; treina('cura', eu.sangra > 0.05 || eu.vida < 0.9 ? 0.35 : 0.1); HAB.gastaPano(); eu.sangra = 0; eu.vida = Math.min(1, eu.vida + 0.1 + tk('cura') * 0.005); som.enfaixa(); aviso('Você aperta o pano no corte. O sangue para.', 2.5); }
   }
   // andar: aceleração suave; travado num alvo, anda de lado olhando para ele
   eu.bloqueando = A.bloqueia() && eu.estado === 'livre' && !eu.agachado && (!armaDe(eu).semBloqueio || escudoNoBraco(corpo));
-  if (eu.estado === 'livre' || eu.estado === 'puxa') {
+  if (eu.estado === 'livre' || eu.estado === 'puxa' || eu.estado === 'enfaixa' && sabe('cura', 1)) {
     if (eu.fol < 0.05) eu.cansado = true; else if (eu.fol > 0.35) eu.cansado = false;
     if (eu.cansado && G.t > (eu.proxOfego || 0)) { eu.proxOfego = G.t + 0.75; som.ofego(); }
     const corre = !eu.carrega && !UTI.naoCorre() && A.corre() && !eu.cansado && !eu.agachado && !eu.bloqueando && forca > 0.5 && eu.estado === 'livre' && eu.ferida.pernas < 0.75;
     if (A.corre() && eu.ferida.pernas >= 0.75 && !G.avisou.naoCorre) { G.avisou.naoCorre = 1; aviso('A perna não aguenta correr. Uma tala ajuda.', 2.5); }
-    let vel = eu.estado === 'puxa' ? 34 : eu.bloqueando ? 44 : eu.agachado ? 44 : corre ? 210 : eu.trava ? 82 : 98;
+    let vel = eu.estado === 'enfaixa' ? 52 : eu.estado === 'puxa' ? (sabe(armaDe(eu).tiro ? '' : 'arco', 1) ? 66 : 34) : eu.bloqueando ? 44 : eu.agachado ? (sabe('furtivo', 1) ? 64 : 44) : corre ? 210 : eu.trava ? 82 : 98;
     if (n.sono > 0.85) vel *= 0.82;
     if (eu.vida < 0.3) vel *= 0.82;
     if (eu.carrega) vel *= 0.55;
@@ -4976,7 +4985,7 @@ function passoJogador(dt) {
     const kg = pesoTotal(corpo), max = cargaMax(corpo);
     if (kg > max) { vel *= 0.6; if (!G.avisou.peso) { G.avisou.peso = 1; aviso('Pesado demais: você anda devagar. Largue alguma coisa no menu.', 3.5); } } else G.avisou.peso = 0;
     vel *= (1 - lentidao(corpo)) * UTI.passada();
-    vel *= 1 + tk('agil') * 0.004;
+    vel *= 1 + tk('agil') * 0.006;
     const dd = Math.hypot(mx, my) || 1;
     const encara = (eu.trava || eu.estado === 'puxa') && !corre;
     anda(eu, mx / dd * vel * forca, my / dd * vel * forca * 0.78, dt, !encara);
@@ -5020,11 +5029,11 @@ function passoJogador(dt) {
   const calor = (hora() >= 10 && hora() < 16 && !eu.sub ? 1.35 : ehNoite() ? 0.7 : 1) * clamp(1 - solDe(corpo), 0.4, 1.2) * (G.queima > 0.5 ? 1.2 : 1) * (C.branco ? 1.25 : 1) * (C.sombraR < 1 ? 0.6 + 0.4 * C.sombraR : 1);
   if (maq) {   // v49, o Casco: óleo no lugar da fome, calor no lugar da sede, descanso no lugar do sono
     n.fome = Math.min(1, n.fome + dt / (20 * 60) * (eu.correndo ? 1.4 : 1));
-    n.sede = clamp(n.sede + (C.ferve > 0.5 ? dt / (2.6 * 60) * C.ferve * (eu.correndo ? 1.6 : 1) : -dt / (1.4 * 60) * (C.fogo ? 0.6 : 1)), 0, 1);
+    n.sede = clamp(n.sede + (C.ferve > 0.5 ? dt / (2.6 * 60) * HAB.sede() * C.ferve * (eu.correndo ? 1.6 : 1) : -dt / (1.4 * 60) * (C.fogo ? 0.6 : 1)), 0, 1);
     n.sono = Math.min(1, n.sono + dt / (18 * 60) * raca().sono);
   } else {
     n.fome = Math.min(1, n.fome + dt / (14 * 60) * (1 + 0.3 * C.frio));
-    n.sede = Math.min(1, n.sede + dt / (7 * 60) * calor * (eu.correndo ? 1.8 : 1) * raca().sede * (veste(corpo, 'cabeca') === 'panoAzul' && !eu.sub && !ehNoite() ? 0.85 : 1) * (noVento() ? 1 + 0.7 * G.torm : 1));
+    n.sede = Math.min(1, n.sede + dt / (7 * 60) * HAB.sede() * calor * (eu.correndo ? 1.8 : 1) * raca().sede * (veste(corpo, 'cabeca') === 'panoAzul' && !eu.sub && !ehNoite() ? 0.85 : 1) * (noVento() ? 1 + 0.7 * G.torm : 1));
     n.sono = Math.min(1, n.sono + dt / (18 * 60) * raca().sono * (1 + 0.6 * C.frio));
   }
   passoCao(dt); passoCargas(dt);
@@ -5051,7 +5060,7 @@ function clima() {
   const reg = dentro ? null : regiaoEm(eu.x, eu.y, 0.95), id = reg && reg.id, sombraR = id === 'canions' ? (h > 11 && h < 13.5 ? 0.7 : 0.35) : id === 'verde' ? 0.45 : id === 'cinzas' ? 0.7 : (id === 'dunas' ? 1.15 * DUN.sombra() : 1) * (UTI.sombra() ? 0.4 : 1);   // v56: o paredão, a copa e a fumaça tapam o sol
   const sol = forte * sombraR * (fenda ? 0.3 : 1) * clamp((branco ? 1.3 : 1) - solDe(eu.corpo) * 1.4, 0, 1);
   const noite = h >= 20 || h < 5.5 ? 1 : h >= 18.5 ? (h - 18.5) / 1.5 : h < 7 ? (7 - h) / 1.5 : 0;
-  const frio = dentro || fogo ? 0 : clamp(noite * (1 - frioDe(eu.corpo) / 0.55) * (2 - raca().folNoite) * (branco ? 1.4 : fenda ? 0.6 : 1), 0, 1);
+  const frio = dentro || fogo ? 0 : clamp(noite * (1 - frioDe(eu.corpo) / 0.55) * (2 - raca().folNoite) * (branco ? 1.4 : fenda ? 0.6 : 1) * HAB.frio(), 0, 1);
   const chao = !dentro && (!eu.corpo.eq.pes || eu.corpo.eq.pes.id === 'botasFeltro') && h >= 11 && h < 15.5;
   // v49: o Casco não tem pele nem sente frio; a chapa esquenta no sol forte (um manto ou chapéu fazem sombra nela)
   if (raca().maquina) return { sol: 0, frio: 0, chao: false, dentro, fogo, branco, reg: id, sombraR, ferve: forte * sombraR * (fenda ? 0.3 : 1) * clamp((branco ? 1.25 : 1) - solDe(eu.corpo) * 0.9, 0.3, 1) };
@@ -5113,7 +5122,7 @@ function passo(dt) {
   if (G.min >= 360 && G.amanheceu < G.dia) amanhecer();
   efeitosTreino();
   passoJogador(dt);
-  passoTreino(dt);
+  passoTreino(dt); HAB.passo(dt);
   for (const b of bandidos) passoBandido(b, dt);
   passoAmigo(joca, dt);
   { const m = merc(); if (m) passoAmigo(m, dt); }
@@ -5867,5 +5876,5 @@ function laco(agora) {
 novoJogo();
 telaInicio();
 requestAnimationFrame(laco);
-window.__mvp = { UTI, NIT, DUN, NOR, DES, novoJogo, jogaFora, DIN, IMS, estadoSom, vozDe, passantes, luzes, naCadeira, gesto, zuleica, celeste, precoVendaIt, extenso: n => extenso(n), repoeAchados, pausaTeste: false, desenha, moveBicho: move, comecaMordida, passoMordida, quadroFera, QUADROS, comecaFala: abreFala, armaNoCorpo, EST, DON, ARTE, HEROI, NITIDA, OPC, TELA, boato, amanhecer, derruba, levanta, gente, novoContrato, fechaFala, fechaMenu, mudaZoom, passo, patrulhaF, amistoso, protegido, passaTempo, falaCidadao, falaViajante, recebe, dadosSave, confia, confiado, falaFendas, falaJarro, usaNascente, paraBomba, dormePouso, usaCorda, fatorDe, noBranco, naFenda, BRANCO, abasteceLojas, LOJAS, vesteEu, desenhoDe, desenhaExtras, caraDe, falaCarga, CARGAS, CARGA, compraCarga, falaGuilda, revistaNave, consertaCasco, odete, RACAS, LUAS, brilhoLua, duasCheias, noiteBrava, luar, passoMiragem, tocas, trilhaAte, trilhasDoDia, cenaDeBriga, VIAGEM, viajantes, comecaViagem, fimDaViagem, forcaTormenta, tempestadeDoDia, abrigado, areiaMexe, semeiaAchados, abreAchado, poeAchado, lugarAberto, ACH, abreOrdens, ordensDe, daOrdem, mochilaDoJoca, arrumaJoca, TATICAS, merc, passoAmigo, pesoAlvo, armaPraTatica, deixaCarcaca, idadeC, cheira, carcacaPerto, FERA, agoraDia, assalta, passoCao, estadoCao, caoRitmo, estica, MURALHA, MW, MH, clima, trocasDaRoupa, BAR, CASAS, casaEm, ondeNoMapa, entraCasa, saiCasa, dentroTunel, aprende, comecaAbertura, ABERTURA, MIGRA: SAVE.MIGRA, FERAS, CAO, ferasBravas, voltamFeras, aplicaSave, acendeFogueira, passoFogueiras, cen, cidadaos, falaCidadao, boato, eu, G, M, bandidos, zuleica, celeste, armeiro, guardas, cam, LUGAR, SAVE, dadosSave, passaTempo, usaItem, abreLoja, abrePausa, pertoDe, escuridao,
+window.__mvp = { joca, HAB, bancada, barulho, comecaRola, UTI, NIT, DUN, NOR, DES, novoJogo, jogaFora, DIN, IMS, estadoSom, vozDe, passantes, luzes, naCadeira, gesto, zuleica, celeste, precoVendaIt, extenso: n => extenso(n), repoeAchados, pausaTeste: false, desenha, moveBicho: move, comecaMordida, passoMordida, quadroFera, QUADROS, comecaFala: abreFala, armaNoCorpo, EST, DON, ARTE, HEROI, NITIDA, OPC, TELA, boato, amanhecer, derruba, levanta, gente, novoContrato, fechaFala, fechaMenu, mudaZoom, passo, patrulhaF, amistoso, protegido, passaTempo, falaCidadao, falaViajante, recebe, dadosSave, confia, confiado, falaFendas, falaJarro, usaNascente, paraBomba, dormePouso, usaCorda, fatorDe, noBranco, naFenda, BRANCO, abasteceLojas, LOJAS, vesteEu, desenhoDe, desenhaExtras, caraDe, falaCarga, CARGAS, CARGA, compraCarga, falaGuilda, revistaNave, consertaCasco, odete, RACAS, LUAS, brilhoLua, duasCheias, noiteBrava, luar, passoMiragem, tocas, trilhaAte, trilhasDoDia, cenaDeBriga, VIAGEM, viajantes, comecaViagem, fimDaViagem, forcaTormenta, tempestadeDoDia, abrigado, areiaMexe, semeiaAchados, abreAchado, poeAchado, lugarAberto, ACH, abreOrdens, ordensDe, daOrdem, mochilaDoJoca, arrumaJoca, TATICAS, merc, passoAmigo, pesoAlvo, armaPraTatica, deixaCarcaca, idadeC, cheira, carcacaPerto, FERA, agoraDia, assalta, passoCao, estadoCao, caoRitmo, estica, MURALHA, MW, MH, clima, trocasDaRoupa, BAR, CASAS, casaEm, ondeNoMapa, entraCasa, saiCasa, dentroTunel, aprende, comecaAbertura, ABERTURA, MIGRA: SAVE.MIGRA, FERAS, CAO, ferasBravas, voltamFeras, aplicaSave, acendeFogueira, passoFogueiras, cen, cidadaos, falaCidadao, boato, eu, G, M, bandidos, zuleica, celeste, armeiro, guardas, cam, LUGAR, SAVE, dadosSave, passaTempo, usaItem, abreLoja, abrePausa, pertoDe, escuridao,
   interativos, usa, LENDARIAS, EMB, CAN, CIN, ARC, VER, BAS, abreFala, comecaEvento, amanhecer, OPC, TELA, mudaZoom, PN, abrePainel: aba => abrePainel(ctxPainel, aba), ITENS, guarda, tem, conta, novoItem, quadroDe, comecaGolpe, sorteia, nomeIt, novaLendaria, guardaIt, EXTRA, PASSADA, PASSO_Q, MINERIO, oficina, joca, mudaFama, fama, machuca, guardas, abreLoja, renovaMural, textoContrato, CALANGOS, estadoMusica, QUADRO, TUNEL, temCasa, bancada, armasGastas, gastaFio, trocaArma, revistaCobrador, cidadao, derruba };

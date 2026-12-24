@@ -46,7 +46,7 @@ export function criaDestino(C) {
   function saraTempo() {
     const g = D().grave;
     for (const k of PARTES) if (g[k]) {
-      const dias = k === 'pernas' && eu.tala ? 4 : 8;
+      const dias = (k === 'pernas' && eu.tala ? 4 : 8) * (C.sabe('cura', 3) ? 0.5 : 1);
       if (agora() - g[k] >= dias) { delete g[k]; aviso(C.maquina() ? 'A peça assentou sozinha. Torta, mas firme.' : 'Hoje dói menos. O pior fechou sozinho, do jeito dele.', 3.5); }
       else if (eu.ferida[k] < PISO[k]) eu.ferida[k] = PISO[k];
     }

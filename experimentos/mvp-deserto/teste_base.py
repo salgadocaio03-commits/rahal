@@ -127,10 +127,10 @@ with sync_playwright() as p:
 
     def save():
         e('() => { hora(12); zera(); da("martelo"); }'); e('acampa()'); e("() => { I.guarda(pega('bau').grade, 'sucata', 7); pega('fogo').fim = m.G.dia * 1440 + m.G.min + 200; pega('cocho').feno = .5; pega('tenda').g = 1; m.CARGAS[1].dono = true; m.CARGAS[1].cocho = true; m.G.base.catou.p1 = m.G.dia; roda(.1); window.D = JSON.parse(JSON.stringify(m.dadosSave())); D.v = S.SAVE_V; }")
-        ok(e("S.SAVE_V === 21 && D.base.b.pecas.length === 5"), 'save na versão 21 guarda a base'); e("m.novoJogo()"); e('roda(.2)'); ok(e("!m.G.base.b && !BA.coisas().length && !m.M.coisas.some(c => c.base)"), 'jogo novo começa sem base e sem peça sobrando')
+        ok(e("S.SAVE_V === 22 && D.base.b.pecas.length === 5"), 'save na versão 22 guarda a base'); e("m.novoJogo()"); e('roda(.2)'); ok(e("!m.G.base.b && !BA.coisas().length && !m.M.coisas.some(c => c.base)"), 'jogo novo começa sem base e sem peça sobrando')
         e("m.aplicaSave(D)"); pg.wait_for_timeout(500); e('roda(.3)'); r = e("[BA.coisas().length, I.conta(pega('bau').grade, 'sucata'), coisa('fogo').fogo, pega('cocho').feno, pega('tenda').g, m.CARGAS[1].cocho, m.G.base.catou.p1, m.M.fogos.filter(f => f.base).length]"); ok(r[:3] == [5, 7, True] and r[4:6] == [1, True] and r[7] == 1, f'carregar devolve tudo {r}')
         e("m.aplicaSave(D)"); e("m.aplicaSave(D)"); pg.wait_for_timeout(400); ok(e("m.M.coisas.filter(c => c.base).length") == 5, 'carregar várias vezes não repete peça')
-        ok(e("(() => { const d = S.converte({ ...D, v: 17, base: undefined }); m.aplicaSave(d); roda(.2); return d.v === 21 && !m.G.base.b; })()"), 'save antigo (17) converte e abre sem base')
+        ok(e("(() => { const d = S.converte({ ...D, v: 17, base: undefined }); m.aplicaSave(d); roda(.2); return d.v === 22 && !m.G.base.b; })()"), 'save antigo (17) converte e abre sem base')
         e("m.aplicaSave(D)"); pg.wait_for_timeout(300); e("() => { const r = m.G.base.b.pecas.length; m.PN.mapaCentro = null; pasta(X0, Y0 + 150); m.descobre && 0; m.abrePainel('mapa'); m.passo(1/60); }"); pg.wait_for_timeout(300); foto('15_mapa', 0); e('limpa()')
         # o tempo por quadro e a densidade leve
         e('() => pasta(X0, Y0 + 150)'); t = e("() => { roda(.5); const t0 = performance.now(); for (let i = 0; i < 300; i++) m.passo(1 / 60); const a = performance.now(); return (a - t0) / 300; }"); ok(t < 6, f'{t:.2f} ms de conta por passo na base'); e("() => { m.TELA.leve = true; dispatchEvent(new Event('resize')); m.TELA.dens = 1; }"); foto('16_leve', .2)
@@ -242,7 +242,21 @@ with sync_playwright() as p:
         e("() => { limpa(); m.G.base.imposto = { prox: m.G.dia }; BA.conversaCobranca(); }"); [e("aperta('KeyE', .4)") for _ in range(8) if e('!!m.G.fala')]; ok(escolhe('Dizer que não') and e('m.G.base.perigo.sinal === m.G.dia && !!m.G.base.perigo.quem'), 'dizer não tem troco')
         ok(e("(() => { const d = JSON.parse(JSON.stringify(m.dadosSave())); m.aplicaSave(d); roda(.5); return m.G.base.perigo.sinal > 0 && !BA.visita(); })()"), 'o save guarda o que está por vir')
 
-    partes = {'acampamento': acampamento, 'encaixe': encaixe, 'obra': obra, 'uso': uso, 'save': save, 'casa': casa, 'oficina': oficina, 'gente': gente, 'perigos': perigos}
+    def aprende():   # v67: a habilidade Construção
+        for v, js in ((1, ''), (8, '')):
+            e('v => { hora(9); zera(); da("martelo"); m.G.treino = { constroi: v }; }', v); e('acampa(true)'); e('() => { const c = coisa("tenda"); pasta(c.x + 20, c.y + 40); m.eu.need = { fome: .1, sede: .1, sono: .1 }; roda(.2); window.h0 = m.G.min; usaPeca("tenda"); let n = 0; while (pega("tenda").obra && n++ < 60) roda(.1); }')
+            r = e("[pega('tenda').obra, Math.round(m.G.min - h0), m.HAB.tv('constroi')]"); print('     nível', v, r)
+            if v == 1: a = r
+        ok(a[0] == r[0] == 0 and a[2] > 1 and r[1] < a[1] * .85, f'trabalhar na obra ensina, e quem sabe termina antes ({a[1]} e {r[1]} min)')
+        def gasta(v):
+            e('v => { hora(9); zera(); da("martelo"); rico(); m.G.treino = { constroi: v }; }', v); e('acampa()')
+            e("() => { pasta(X0 + 100, Y0 + 170); m.G.base.b.pecas = m.G.base.b.pecas.filter(q => q.t !== 'tenda'); roda(.1); BA.abre(); roda(.2); BA.tela.sel = BA.tela.l.findIndex(o => o.t === 'tenda' || o.k === 'tenda'); window.antes = ['lona', 'lenha', 'pedra', 'sucata'].map(tem); aperta('Enter', .3); }")
+            e("() => { m.G.monta.x = X0 - 100; m.G.monta.y = Y0 - 200; roda(.1); aperta('KeyE'); }"); pg.wait_for_timeout(100); g = e("['lona', 'lenha', 'pedra', 'sucata'].map((id, i) => antes[i] - tem(id))")
+            e("() => { BA.abre('Mudar ou desmontar'); }"); return [sum(g), e("!!pega('tenda')")]
+        a, r = gasta(15), gasta(16); ok(a[1] and r[1] and 0 < r[0] < a[0], f'no 16 a mesma peça gasta menos material {a} {r}')
+        r = e("""() => { m.G.menu && m.fechaMenu(); limpa(); const f = v => { m.G.treino = { constroi: v }; let n = 0; for (let i = 0; i < 40; i++) { m.G.base.b.pecas.forEach(p => { p.obra = 0; p.quebrou = false; }); m.BAS.estrago(); n += m.G.base.b.pecas.some(p => p.quebrou); } return n; }; return [f(1), f(25)]; }"""); ok(r[0] == 40 and 6 < r[1] < 34, f'no 25 o que ergue às vezes aguenta a visita {r}')
+
+    partes = {'aprende': aprende, 'acampamento': acampamento, 'encaixe': encaixe, 'obra': obra, 'uso': uso, 'save': save, 'casa': casa, 'oficina': oficina, 'gente': gente, 'perigos': perigos}
     for n, f in partes.items():
         if PARTE in ('tudo', n): f()
     ok(not erros, 'zero erros no console ' + ' | '.join(erros[:3])); b.close()

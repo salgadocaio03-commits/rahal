@@ -1,4 +1,4 @@
-# Plano: a evolução do personagem (proposta de 23/12/2026, esperando o sim do Caio)
+# Plano: a evolução do personagem (aprovado pelo Caio e construído em 24/12/2026)
 
 **Por quê:** as 12 habilidades são de quando o jogo era menor. Muita coisa nova não treina nada, subir quase não se sente (30 níveis = +35% de dano)
 e o Joca nunca muda. **Fica igual:** sobe fazendo, do 1 ao 30, sem pontos, sem número durante o jogo, sem trava, sem missão. O mundo não escala.

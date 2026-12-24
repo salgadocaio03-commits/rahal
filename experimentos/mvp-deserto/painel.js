@@ -51,6 +51,7 @@ export function painelPasso(dt) {
     return;
   }
   if (PN.aba === 'mundo') { const n = PN.ctx.mundoN(); if ((dy || dx) && n) { PN.mundoSel = (PN.mundoSel + (dy || dx) + n) % n; desenha(); } return; }
+  if (PN.aba === 'treino') { const v = dy || (sy && !dy ? sy * dt * 9 : 0); if (v) $('painelCorpo').scrollTop += v * 90; return; }   // v67: a lista cresceu, então o direcional desce
   if (PN.aba !== 'inventario') return;
   if (dx || dy) { moveCursor(dx, dy); desenha(); }
   if (AP.pega()) { pegaSolta(); desenha(); }
@@ -125,9 +126,12 @@ function pegaSolta() {
 // o preço da loja muda com a fama: quem é conhecido paga menos e vende melhor
 // v53: e com o lugar (aqui sobra, aqui falta). Quem vende muito do mesmo no mesmo lugar vê o preço de venda cair.
 const fator = it => (PN.loja && !PN.loja.bau && PN.loja.chave ? fatorDe(PN.loja.chave, it.id) * (PN.loja.estrada ? PN.loja.estrada(it.id) : 1) : 1);
+const raro = (it, k) => (PN.loja && PN.loja.raro && it.rar ? k : 1);   // v67: quem entende de comércio trata melhor a peça rara
+// v67: quem já vendeu muito lê no olho do vendedor se aqui aquilo vale
+const leOlho = it => { if (!PN.loja || !PN.loja.entende || PN.loja.bau || !(ITENS[it.id].val > 0)) return ''; const f = fator(it) * (1 - 0.5 * cheio(it)); return f >= 1.12 ? ' · aqui isto faz falta' : f <= 0.88 ? ' · aqui isto sobra' : ''; };
 const cheio = it => (PN.loja && PN.loja.nivel ? PN.loja.nivel(it.id) : 0);
-const compra = it => Math.max(ITENS[it.id].val > 0 ? 1 : 0, Math.ceil(precoIt(it) * fator(it) * ((PN.loja && PN.loja.mul) || 1)));
-const venda = it => Math.min(compra(it), Math.max(ITENS[it.id].val > 0 ? 1 : 0, Math.floor(precoVendaIt(it) * fator(it) * (1 - 0.5 * cheio(it)) * ((PN.loja && PN.loja.mulV) || 1))));   // nunca mais que o preço de compra: ninguém lucra indo e voltando no mesmo balcão
+const compra = it => Math.max(ITENS[it.id].val > 0 ? 1 : 0, Math.ceil(precoIt(it) * fator(it) * ((PN.loja && PN.loja.mul) || 1) * raro(it, 0.85)));
+const venda = it => Math.min(compra(it), Math.max(ITENS[it.id].val > 0 ? 1 : 0, Math.floor(precoVendaIt(it) * fator(it) * (1 - 0.5 * cheio(it)) * ((PN.loja && PN.loja.mulV) || 1) * raro(it, 1.35))));   // nunca mais que o preço de compra: ninguém lucra indo e voltando no mesmo balcão
 // vender uma pilha: cada peça já sai um pouco mais barata que a anterior
 function vende(it, q) { let v = 0; for (let i = 0; i < q; i++) { v += venda(it); if (PN.loja.vendeu) PN.loja.vendeu(it.id); } return v; }
 function quantoDa(it, q) { if (!PN.loja || !PN.loja.somaNivel) return venda(it) * q; let v = 0; const n0 = PN.loja.nivel; let n = n0(it.id); PN.loja.nivel = () => n; for (let i = 0; i < q; i++) { v += venda(it); n = PN.loja.somaNivel(it.id, n); } PN.loja.nivel = n0; return v; }
@@ -283,12 +287,14 @@ const pct = v => Math.round(v * 100) + '%';
 // atributos e habilidades: o nome, a barra até o nível 30, o nível, como sobe e o que dá
 function abaTreino() {
   const l = PN.ctx.treino ? PN.ctx.treino() : [];
-  const linha = t => `<div class="trL"><b>${t.nome}</b><i class="barra"><i style="width:${Math.round((t.v - 1) / 29 * 100)}%"></i><i class="prox" style="width:${Math.round((t.v % 1) * 100)}%"></i></i><span>nível ${Math.floor(t.v)}</span><small>${t.como} ${t.da}</small></div>`;
+  const marca = t => (t.marcos ? `<em class="trM">${t.marcos.map(m => `<i class="${m ? 'sim' : ''}"></i>`).join('')}</em>` : '');
+  const linha = t => `<div class="trL"><b>${t.nome}</b><i class="barra"><i style="width:${Math.round((t.v - 1) / 29 * 100)}%"></i><i class="prox" style="width:${Math.round((t.v % 1) * 100)}%"></i></i><span>nível ${Math.floor(t.v)}</span><small>${t.como ? t.como + ' ' + t.da : ''}${t.marcos && t.marcos.some(Boolean) ? `<u>${t.marcos.filter(Boolean).join(' ')}</u>` : ''}</small>${marca(t)}</div>`;
+  const deles = PN.ctx.treinoDeles ? PN.ctx.treinoDeles() : [];
   const ctx = PN.ctx, r = ctx.raca ? ctx.raca() : null;
   return `<div class="treino">
     ${r ? `<div class="trRaca">${ctx.retrato ? `<img src="${ctx.retrato()}" alt="">` : ''}<p><b>${r.nome}</b>${r.desc}</p></div>` : ''}
-    <p class="trIntro">Nada aqui se compra. Tudo sobe fazendo: carregar peso deixa você mais forte, apanhar deixa mais resistente, e cada arma melhora com o uso. Sobe rápido no começo e devagar depois, até o nível 30.</p>
-    <section><h5>Atributos</h5>${l.filter(t => t.tipo === 'atr').map(linha).join('')}</section>
+    <p class="trIntro">Nada aqui se compra. Tudo sobe fazendo: carregar peso deixa você mais forte, apanhar deixa mais resistente, e cada arma melhora com o uso. Sobe rápido no começo e devagar depois, até o nível 30. De tempos em tempos o corpo aprende uma coisa nova.</p>
+    <div class="trEsq"><section><h5>Atributos</h5>${l.filter(t => t.tipo === 'atr').map(linha).join('')}</section>${deles.length ? `<section><h5>Quem anda com você</h5>${deles.map(d => `<div class="trD"><h6>${d.nome}</h6>${d.l.map(linha).join('')}</div>`).join('')}</section>` : ''}</div>
     <section class="trHab"><h5>Habilidades</h5>${l.filter(t => t.tipo === 'hab').map(linha).join('')}</section></div>`;
 }
 function abaPersonagem() {
@@ -408,7 +414,7 @@ function abaInventario() {
     if (d.maos === 2) linhas.push('Ocupa as duas mãos: o escudo vai para as costas');
     if (d.gw) linhas.push(`Grade ${d.gw} × ${d.gh} · aguenta mais ${d.carga} kg`);
     const cmp = comparaCom(corpo, foco, d); if (cmp) linhas.push(cmp);
-    linhas.push(`${(d.kg * foco.q).toFixed(1)} kg · vale ${lj && PN.cur.area === 'loja' ? qtCunhas(compra(foco)) : qtCunhas(lj ? venda(foco) : precoVendaIt(foco)) + ' na venda'}`);
+    linhas.push(`${(d.kg * foco.q).toFixed(1)} kg · vale ${lj && PN.cur.area === 'loja' ? qtCunhas(compra(foco)) : qtCunhas(lj ? venda(foco) : precoVendaIt(foco)) + ' na venda'}${leOlho(foco)}`);
     if (lj && d.tipo !== 'dinheiro' && d.tipo !== 'missao') {   // v53: o preço do lugar, em palavras
       const f = fator(foco);
       if (f < 0.85) linhas.push('<b style="color:#8fb0b8">Aqui sobra</b>: vale pouco neste lugar.'); else if (f > 1.2) linhas.push('<b style="color:#e2b33a">Aqui falta</b>: dão mais por isso.');

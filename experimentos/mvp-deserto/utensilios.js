@@ -72,12 +72,12 @@ export function criaUtensilios(C) {
   function assusta(x, y, r) { for (const f of C.feras) if (pequeno(f) && !manso(f) && !f.caido && !f.oculto && !(f.alto > 30) && Math.hypot(f.x - x, f.y - y) < r) { f.ia = 'volta'; f.fugiu = true; f.raiva = 0; if (C.naTela(f)) som.em(f.x).ganido(); } }
   // o que saiu da mão acertou alguém (um só, sempre)
   function acertou(f, o, ux, uy) {
-    if (o.inimigo && f.tiro !== 'arpao') C.treina('arco', 0.05);
+    if (o.inimigo) C.treina('arremesso', 0.06 * C.aula(o));
     if (f.tiro === 'pedra') {
-      C.recebe(o, eu, f.dano * (1 + C.tk('arco') * 0.012), false, { classe: 'clava', eq: 0.12, kg: 0.3 }, ux, uy, true);
+      C.recebe(o, eu, f.dano * (1 + C.tk('arremesso') * 0.015), false, { classe: 'clava', eq: 0.12, kg: 0.3, tonto: C.sabe('arremesso', 3) && R() < 0.35 }, ux, uy, true);
       C.barulho(f.x, f.y, 300); assusta(f.x, f.y, 260);
     } else if (f.tiro === 'arpao') {
-      C.recebe(o, eu, f.dano, false, { classe: 'lanca', eq: 0.2, kg: 1.6, ef: f.ef }, ux, uy, true);
+      C.recebe(o, eu, f.dano * (1 + C.tk('arremesso') * 0.015), false, { classe: 'lanca', eq: 0.2, kg: 1.6, ef: f.ef }, ux, uy, true);
       if (o.caido || o.ifr > 0) return;
       cabo = { o, t: 0, grande: o.fera && C.FERA[o.fera].grande || o.vidaMax > 2.2 };
       if (eu.estado !== 'solta') { cabo = null; return; }
@@ -89,14 +89,14 @@ export function criaUtensilios(C) {
       C.balaoDe(o, 'Ai! ...Que bicho foi esse?');
     } else if (f.tiro === 'boleadeira') {
       if (o.fera && !pequeno(o)) { som.em(o.x).bloqueio(0.3); C.largaChao('boleadeira', 1, f.it, o.x + entre(-20, 20), o.y + 16); return aviso('Nem deu a volta na perna. Bicho grande demais.', 2.4); }
-      presas.push({ o, it: f.it, t: o.chefe ? 3 : 7 }); o.amarrado = G.t + (o.chefe ? 3 : 7); o.vx = o.vy = 0; o.estado = 'dano'; o.acao = { t: 0, dur: 0.5 }; som.em(o.x).acerto(0.3, false); C.poeira(o.x, o.y, 8);
+      const seg = o.chefe ? 3 : C.sabe('arremesso', 3) ? 11 : 7; presas.push({ o, it: f.it, t: seg }); o.amarrado = G.t + seg; o.vx = o.vy = 0; o.estado = 'dano'; o.acao = { t: 0, dur: 0.5 }; som.em(o.x).acerto(0.3, false); C.poeira(o.x, o.y, 8);
       if (o.ia !== 'luta' && o.inimigo) { o.ia = 'luta'; o.viu = 1.2; o.raiva = G.t + 9; o.raivaDe = eu; }
     }
   }
   function caiuTiro(f) {   // não acertou ninguém: cai no chão
     if (f.acertou) return;
-    if (f.tiro === 'pedra') { C.poeira(f.x, f.y, 5); som.em(f.x).bloqueio(0.12); C.barulho(f.x, f.y, 460); assusta(f.x, f.y, 260); if (f.minha && R() < 0.7) C.largaChao('pedra', 1, null, f.x, f.y); }
-    if (f.tiro === 'dardo' && R() < 0.5) C.largaChao('dardo', 1, null, f.x, f.y);
+    if (f.tiro === 'pedra') { C.poeira(f.x, f.y, 5); som.em(f.x).bloqueio(0.12); C.barulho(f.x, f.y, 460); assusta(f.x, f.y, 260); if (f.minha && R() < (C.sabe('arremesso', 1) ? 1 : 0.7)) C.largaChao('pedra', 1, null, f.x, f.y); }
+    if (f.tiro === 'dardo' && R() < (C.sabe('arremesso', 1) ? 0.85 : 0.5)) C.largaChao('dardo', 1, null, f.x, f.y);
     if (f.tiro === 'boleadeira') { C.poeira(f.x, f.y, 5); C.largaChao('boleadeira', 1, f.it, f.x, f.y); }
     if (f.tiro === 'arpao' && eu.estado === 'solta') eu.acao.dur = Math.min(eu.acao.dur, eu.acao.t + 0.35);   // puxa de volta pelo cabo
   }
@@ -249,7 +249,7 @@ export function criaUtensilios(C) {
       if (maq) return nao('Linha não segura chapa. Isso é serviço de rebite.');
       const g = Object.keys(G.dest.grave); if (!g.length) return nao('Nenhum corte que precise de ponto.');
       const p = g.sort((a, b) => eu.ferida[b] - eu.ferida[a])[0];
-      faz(6, () => { if (!conta(bolsa(), 'agulhaLinha')) return; tira(bolsa(), 'agulhaLinha', 1); C.curaGrave(p); eu.sangra = 0; eu.vida = Math.max(0.06, eu.vida - 0.07); som.enfaixa(); aviso('O último nó. Está fechado, e vai ficar a marca.', 3.2); }, { cada: 1.1, tique: () => { som.enfaixa(); C.pingo(); } });
+      faz(6, () => { if (!conta(bolsa(), 'agulhaLinha')) return; tira(bolsa(), 'agulhaLinha', 1); C.curaGrave(p); C.treina('cura', 0.7); eu.sangra = 0; eu.vida = Math.max(0.06, eu.vida - 0.07); som.enfaixa(); aviso('O último nó. Está fechado, e vai ficar a marca.', 3.2); }, { cada: 1.1, tique: () => { som.enfaixa(); C.pingo(); } });
       return true;
     }
     if (id === 'chaAcordar') {
