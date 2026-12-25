@@ -908,7 +908,7 @@ with sync_playwright() as p:
     ok(fases.get('apito') == 2, 'abaixo de dois terços o Capataz apita e chegam dois reforços')
     ok(fases.get('furia') == 1, 'abaixo de um terço o Capataz se enfurece (porrete com raio)')
     ok(e("__cap.caido") and e("__mvp.G.q.capataz") == 1, 'dá para derrubar o Capataz')
-    e("__mvp.bandidos.filter(b=>b.reforco).forEach(b=>{b.x+=900})")
+    e("__mvp.bandidos.filter(b=>b.reforco).forEach(b=>{b.x+=900;b.oculto=true})")   # fora do caminho: um corpo ao lado do cofre seria revistado antes
     vai(e("__cap.x") + 20, e("__cap.y") + 50); e("__mvp.eu.sub=true; __mvp.G.parada = 0; __mvp.G.lento = 0"); esp(300)
     tecla('KeyE', 400); fala_ate_menu(); fecha_tudo()
     ok(e("__mvp.G.q.capataz") == 2, 'revistar o Capataz dá a chave das jaulas')
