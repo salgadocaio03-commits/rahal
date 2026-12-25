@@ -3,7 +3,7 @@
 // o mapa é grande e quase vazio: a região do começo fica no canto noroeste, e o resto é deserto de verdade
 // O mapa foi desenhado menor e depois esticado: cada lugar (com tudo o que tem em volta) fica igual por dentro, mas a
 // distância entre os lugares dobra. As posições escritas aqui são da planta antiga; estica() leva para o mapa de verdade.
-import { REGIOES } from './regioes.js?v=73';
+import { REGIOES, VAZIO } from './regioes.js?v=73';
 import { CH, hash, criaPintor } from './chao.js?v=73';
 import { pintaLados } from './muros.js?v=73';
 import { CASAS_FUNDO, FUNDO, mobiliaFundo, pintaFundo } from './fundo.js?v=73';
@@ -979,7 +979,7 @@ function criaChao(sais, AREIA, SAL) {
   const mist = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
   const T = [mist(AREIA[1], AREIA[2], 0.35), mist(AREIA[1], AREIA[2], 0.72), mist(AREIA[1], AREIA[2], 0.86), AREIA[2], mist(AREIA[2], AREIA[3], 0.4), mist(AREIA[2], AREIA[3], 0.7)];
   // as contas da areia ficam em chao.js; o ajudante recebe os mesmos números e pinta igual
-  const DADOS = { gw, gh, g1, g2, T, SAL, SALINAS, B1: BRANCO, B2: BRANCO2, REGIOES, MW, MH }, P = criaPintor(DADOS), { linha, ruido } = P;
+  const DADOS = { gw, gh, g1, g2, T, SAL, SALINAS, B1: BRANCO, B2: BRANCO2, REGIOES, MW, MH, VZ: VAZIO }, P = criaPintor(DADOS), { linha, ruido } = P;
   const SEG = [];   // trechos das trilhas, com a caixa de cada um (para achar só os que passam perto de um pedaço)
   for (const Tr of [...TRILHAS, ...ESTRADAS_NOVAS.map(e => e.pts), COMBOIO]) for (let i = 0; i < Tr.length - 1; i++) { const [ax, ay] = Tr[i], [bx, by] = Tr[i + 1]; SEG.push({ ax, ay, bx, by, x0: Math.min(ax, bx) - 140, x1: Math.max(ax, bx) + 140, y0: Math.min(ay, by) - 140, y1: Math.max(ay, by) + 140 }); }
   const ESEG = [];   // v54: os trechos com marca de roda
@@ -1019,7 +1019,7 @@ function criaChao(sais, AREIA, SAL) {
     const perto = P => noOval(P, Math.max(x0, Math.min(x0 + CH, P.x)), Math.max(y0, Math.min(y0 + CH, P.y)), P.id === 'verde' ? 1.56 : 1.1);
     const reg = y0 < MH ? REGIOES.map((r, i) => i).filter(i => perto(REGIOES[i])) : [], baia = reg.some(i => REGIOES[i].id === 'baia');
     const bra = perto(BRANCO) || perto(BRANCO2), fen = x0 < FENDA.x1 + 200 && x0 + CH > FENDA.x0 - 500 && y0 < 8960 && y0 + CH > 8040;
-    return { ci, cj, x0, y0, d: null, segs: tun ? [] : segs, trilha: !tun && segs.length > 0, TG, tw, dt, temSal, tun, fun, oas, lag, fer, bra, reg, bv: bra || baia ? new Uint8Array(CH / 2) : null, fen, py: 0 };
+    return { ci, cj, x0, y0, d: null, segs: tun ? [] : segs, trilha: !tun && segs.length > 0, vaz: !tun && y0 < MH && perto(VAZIO), TG, tw, dt, temSal, tun, fun, oas, lag, fer, bra, reg, bv: bra || baia ? new Uint8Array(CH / 2) : null, fen, py: 0 };
   }
   function termina(J) {
     const { x0, y0, segs } = J, c = document.createElement('canvas'); c.width = CH; c.height = CH; const g = c.getContext('2d');
@@ -1094,6 +1094,7 @@ function criaChao(sais, AREIA, SAL) {
     aj.postMessage({ dados: DADOS }); aj.postMessage({ papel: [PW, PH] });
   } catch (e) { aj = null; fazPapel(); }
   return {
+    fofa: P.fofa,   // v74: o quanto a areia do Vazio está fofa ali
     get mapa() { fazPapel(); return mapa; },   // se alguém precisar antes de o ajudante terminar, faz na hora
     get mapaSub() { fazPapel(); return mapaSub; },
     // um pouco por quadro: guarda um pedaço que ficou pronto e pede os que faltam. alvos: [x, y, raio], do mais importante para o menos
@@ -1107,7 +1108,7 @@ function criaChao(sais, AREIA, SAL) {
           const k = cj * NX + ci; if (agora.has(k)) continue; agora.add(k);
           if (cache.has(k) || pedidos.has(k) || pedidos.size >= 3) continue;
           const J = comeca(ci, cj); pedidos.set(k, J);
-          aj.postMessage({ k, J: { x0: J.x0, y0: J.y0, trilha: J.trilha, TG: J.TG, tw: J.tw, dt: J.dt, temSal: J.temSal, bra: J.bra, reg: J.reg, bv: J.bv, py: 0 } });
+          aj.postMessage({ k, J: { x0: J.x0, y0: J.y0, trilha: J.trilha, TG: J.TG, tw: J.tw, dt: J.dt, temSal: J.temSal, vaz: J.vaz, bra: J.bra, reg: J.reg, bv: J.bv, py: 0 } });
         }
       }
       vivos = agora;

@@ -75,13 +75,17 @@ ESTRADAS_NOVAS.push({ tipo: 'calma', pts: onda([[53300, 87200], [62500, 90800], 
 // onde o bando cobra passagem: um lugar no meio de cada pedaço das estradas do sul, longe das paradas com água
 export const PEDAGIOS = [[1, 0.17], [1, 0.36], [1, 0.62], [1, 0.73], [2, 0.55]].map(([e, k]) => {
   const l = ESTRADAS_NOVAS[e].pts, i = Math.floor(k * (l.length - 1)), [ax, ay] = l[Math.max(0, i - 1)], [bx, by] = l[i + 1], d = Math.hypot(bx - ax, by - ay);
-  return { x: l[i][0], y: l[i][1], nx: -(by - ay) / d, ny: (bx - ax) / d };
+  return { x: l[i][0], y: l[i][1], nx: -(by - ay) / d, ny: (bx - ax) / d, e };
 });
 // a estrada da Vila do Trilho parava um pouco antes da dos Cânions: agora encosta nela
 { const l = ESTRADAS_NOVAS[2].pts, [x, y] = l[l.length - 1], d = p => Math.hypot(p[0] - x, p[1] - y); l.push(ESTRADAS_NOVAS[3].pts.reduce((a, b) => d(b) < d(a) ? b : a)); }
 export const PARADAS0 = [[33000, 1500], [48000, 2600], [60000, 5200], [22500, 25500], [24500, 34500], [29500, 44500], [45500, 42500], [57500, 20500], [68000, 30000], [78500, 21500], [5000, 24000], [7000, 36000], [20000, 54500], [63000, 45500], [72500, 52500]];
 const PARADAS_LONGE = [[90000, 11000], [122000, 10000], [148000, 14600], [5600, 45500], [27500, 51000], [14500, 52000], [84000, 92000], [118000, 91500], [134000, 87500]];
 export const PARADAS = [...daqui(PARADAS0), ...PARADAS_LONGE];
+// v74: o que serve de guia no Vazio, e as três aguadas em que não se confia (vazio.js diz qual tem água)
+export const MARCOS = [['marco_mesa', 100500, 35500, 'A Mesa'], ['marco_irmas', 95500, 56500, 'As Três Irmãs'], ['marco_janela', 119000, 41000, 'A Janela'], ['marco_dedo', 111000, 68500, 'O Dedo'], ['barco', 82500, 38500, 'O Barco'],
+  ['arco_pedra', 134500, 57500, 'O Arco'], ['pedra_vento', 90500, 69500, 'O Chapéu'], ['maquina_parada', 122500, 62000, 'A Máquina'], ['nave', 78500, 56000, 'O Casco Partido']].map(([peca, x, y, nome]) => ({ peca, x, y, nome }));
+export const AGUADAS = [[88000, 46500, 'a Aguada do Poente'], [108500, 54500, 'a Aguada do Meio'], [128000, 48500, 'a Aguada do Nascente']].map(([x, y, nome]) => ({ x, y, nome }));
 
 let sm = 5626;
 const rnd = () => ((sm = (sm * 48271) % 2147483647) / 2147483647), ent = (a, b) => a + rnd() * (b - a);
@@ -106,6 +110,7 @@ const CX = {
   muro_branco: [[-272, -44, 544, 84]], portao_arca: [[-262, -58, 524, 112]], muro_forte: [[-242, -44, 484, 100]], muro_rombo: [[-242, -44, 484, 100]], fornalha: [[-104, -70, 208, 110]], pilha_trilhos: [[-130, -40, 260, 66]], pilha_ferro: [[-66, -36, 132, 56]], bigorna: [[-40, -24, 80, 40]], beliche: [[-72, -110, 144, 116]], cadeira_ferro: [[-90, -60, 180, 70]], vagoneta: [[-72, -34, 144, 62]], canteiro: [[-84, -30, 168, 50]], portao_forte: [[-222, -48, 444, 96]],
   predio_engolido: [[-134, -78, 268, 154]], predio_farmacia: [[-134, -78, 268, 154]], predio_hotel: [[-134, -78, 268, 154]], predio_bomba: [[-134, -78, 268, 154], [130, 16, 42, 50]],
   arvore_mae: [[-150, -80, 300, 130], [-215, -40, 430, 66]], pilha_toras: [[-160, -46, 320, 70]], mesa_serra: [[-180, -50, 360, 88]], pedra_troca: [[-84, -34, 168, 56]],
+  marco_mesa: [[-290, -86, 580, 170]], marco_irmas: [[-216, -34, 136, 104], [-34, -48, 118, 92], [130, -30, 104, 84]], marco_janela: [[-262, -56, 172, 106], [100, -48, 156, 100], [-100, -44, 206, 84]], marco_dedo: [[-112, -60, 224, 116]],
   carroca: [[-84, -34, 172, 66]], costela: [], carroca_enterrada: [[-98, -34, 240, 50]], estaca_azul: [[-13, -9, 26, 16]], bau_duna: [[-52, -26, 106, 32]], ferro_duna: [[-88, -26, 176, 30]], fardo_povo: [[-62, -34, 126, 44]], tenda_povo: [[-166, -96, 332, 104]], ninho: [[-150, 30, 300, 74], [-158, -70, 50, 150], [108, -70, 50, 150]],
 };
 const SEM_BARRAR = ['laje_duna', 'lombo_duna', 'capim_alto', 'capim_seco', 'moita', 'mato_alto', 'poca', 'laco', 'escada_corda'];
@@ -390,7 +395,13 @@ export function montaTerras({ cen, IMG, MONTES, veios, MINERIO, W0, H0, noBranco
     for (let i = 0; i < 7000; i++) { const x = ent(300, 199700), y = ent(400, 119800); if (solto(x, y) && !(((x - VAZIO.x) / VAZIO.rx) ** 2 + ((y - VAZIO.y) / VAZIO.ry) ** 2 < 1 && rnd() < 0.55)) joga(TAB, x, y); }
     // a beirada do Verde: areia, capim seco, moita, árvore baixa e só então a mata
     const LONGE_V = [['capim_seco', 7, 170], ['arbusto', 3, 200, galho], ['pedra_pequena', 1, 220]], MEIO_V = [['capim_seco', 7, 130], ['moita', 2, 190, { usa: 'colhe', oque: 'remedio', alcance: 95 }], ['arbusto', 2, 170, galho]], PERTO_V = [['capim_alto', 5, 120], ['moita', 5, 140, { usa: 'colhe', oque: 'remedio', alcance: 95 }], ['arvore2', 3, 230, { usa: 'colhe', oque: 'madeira', alcance: 100 }]];
-    for (let i = 0; i < 4200; i++) { const a = rnd() * 6.283, k = 1.02 + rnd() * 0.8, x = G.x + Math.cos(a) * G.rx * k, y = G.y + Math.sin(a) * G.ry * k; if (rnd() < 1.25 - (k - 1) * 1.1 && solto(x, y)) joga(k < 1.18 ? PERTO_V : k < 1.45 ? MEIO_V : LONGE_V, x, y); } }
+    for (let i = 0; i < 4200; i++) { const a = rnd() * 6.283, k = 1.02 + rnd() * 0.8, x = G.x + Math.cos(a) * G.rx * k, y = G.y + Math.sin(a) * G.ry * k; if (rnd() < 1.25 - (k - 1) * 1.1 && solto(x, y)) joga(k < 1.18 ? PERTO_V : k < 1.45 ? MEIO_V : LONGE_V, x, y); }
+    // ---------- v74: o Vazio. Por último, para não mudar o lugar de nada do que já foi sorteado ----------
+    const abre = (x, y, r) => { for (let i = l.length - 1; i >= 0; i--) if (miudo.includes(l[i].nome) && Math.hypot(l[i].x - x, (l[i].y - y) * 1.3) < r) l.splice(i, 1); };
+    MARCOS.forEach((m, i) => { abre(m.x, m.y, 620); p(m.peca, m.x, m.y, { marco: i + 1, larg: { marco_mesa: 600, marco_irmas: 470, marco_janela: 520, marco_dedo: 240, arco_pedra: 400, nave: 420 }[m.peca] || 260, ...(m.peca.startsWith('marco') ? { vao: 520 } : {}) }); });
+    AGUADAS.forEach((a, i) => { abre(a.x, a.y, 560);
+      p('aguada', a.x, a.y, { chao: true, raio: 0, aguada: i, usa: 'poco', alcance: 205 }); p('aguada_seca', a.x, a.y, { chao: true, raio: 0, aguada: i, usa: 'aguadaS', alcance: 205, oculto: true });
+      for (const [nome, dx, dy] of [['palmeira', -270, -40], ['palmeira', 250, -110], ['capim_seco', -210, 110], ['capim_seco', 230, 90], ['arbusto', 330, 60], ['pedra_pequena', -330, 90], ['ossos_bicho', 60, 240]]) p(nome, a.x + dx * (i % 2 ? -1 : 1), a.y + dy); }); }
   // ---------- as quadras: o jogo só enxerga o que está em volta ----------
   const fim = fechadas.slice();
   const LADO = 2500, quadras = new Map();

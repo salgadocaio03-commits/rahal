@@ -58,7 +58,7 @@ export function criaPovo(C) {
       { txt: 'Dormir na casa fresca (quatro cunhas)', off: corpo.cunhas < 4, porque: 'Faltam cunhas.', f: () => {
         if (eu.need.sono < 0.3) return C.aviso('Você não está com sono.', 2);
         corpo.cunhas -= 4; som.moeda(); C.dormir(true);
-      } }, prosa, tchau]));
+      } }, { txt: 'Perguntar da água do deserto', f: () => abreFala(c.nome, C.daAgua([0, 1]), volta) }, prosa, tchau]));
     if (c.id === 'abade') { const mal = eu.sangra > 0.02 || eu.vida < 0.9 || Object.values(eu.ferida).some(v => v > 0.1), r = C.torre(); return abreFala(c.nome, n ? [r ? 'O vento está alto. Fique do lado de dentro do sino.' : 'O rádio falou de madrugada. Chegue. Escute.'] : ['Aqui ninguém pergunta quem você é. Só se quer ouvir.', 'O Mosteiro cura de graça. Sempre curou.'], () => escolhas(c.nome, [
       { txt: 'Pedir que cuidem dos seus ferimentos', off: !mal, porque: 'Você não está machucado.', f: () => {
         eu.sangra = 0; eu.vida = 1; for (const k in eu.ferida) if (typeof eu.ferida[k] === 'number') eu.ferida[k] = Math.max(0, eu.ferida[k] - 0.6); som.enfaixa(); C.passaHoras(2);

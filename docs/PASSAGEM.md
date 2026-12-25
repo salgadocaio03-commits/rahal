@@ -12,6 +12,7 @@ https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site 
 - O F3 no PC do Caio mostra 144 fps e pior travada de 8 ms (24/12/2026). A memória subiu, até uns 2,2 GB em uma hora.
 - Para publicar: `tools/publica_mvp.sh`, que sobe o carimbo. **O 73 já foi ao ar:** um branch antigo pode trazer carimbo menor; confira com o `main` antes. publicar sem subir faria o navegador misturar arquivos velhos e novos.
 
+- **Pronto no branch `claude/charming-dirac-fggq08`, esperando o sim do Caio (save v29):** O Vazio (`vazio.js`, segunda das três entregas) e as notas nos mapas à venda (viagem, perigos, comércio). Aprovado em 25/12/2026. Ficaram para depois: mapa de minério e mapa velho ou falso.
 - **No ar desde 25/12/2026 (carimbo 73, save v28): o mapa novo e os mapas à venda.** É a primeira de três entregas do plano `docs/design/2026-12-25-o-vazio.md`, já aprovado; depois vêm O Vazio e a base estratégica com a caravana.
 - **No ar desde 25/12/2026 (carimbo 72, save v27): prender gente.** Os desenhos de quem luta estão todos no ar; os dos moradores (`arte/gente/preso` e `carga`) ainda saem no branch `claude/charming-dirac-fggq08` e entram numa segunda publicação, com o sim dele. Plano em `docs/design/2026-12-25-prisioneiros.md`. Quem cai apaga; corrente, amarras e trapos; gaiola na base; entregar, pedir resgate, fazer falar, dar trabalho, vender ou soltar (`cativos.js`, `teste_cativos.py`).
 - **No ar desde 25/12/2026 (carimbo 71, save v26): gente viva.** Plano em `docs/design/2026-12-25-gente-viva.md`, as três partes feitas.

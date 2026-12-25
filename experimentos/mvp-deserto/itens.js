@@ -229,8 +229,8 @@ export const precoVendaIt = it => ehSeca(it) ? 0 : Math.max(ITENS[it.id].val > 0
 // v44: o fio da arma em palavras (gasto vai de 0, nova, a 1, cega)
 export const fioDe = it => { const g = it.gasto || 0; return g < 0.15 ? 'afiada' : g < 0.4 ? 'com fio bom' : g < 0.75 ? 'com o fio gasto' : 'cega'; };
 // para o save: item comum vira só o nome; com raridade, vira um objeto
-export const serIt = it => (it.rar || it.ef || it.lend || it.gasto || it.cor || it.sede || it.agua ? { id: it.id, rar: it.rar || 0, ef: it.ef || null, lend: it.lend || null, ...(it.gasto ? { g: Math.round(it.gasto * 1000) / 1000 } : {}), ...(it.cor ? { c: it.cor } : {}), ...(it.sede ? { s: it.sede } : {}), ...(it.agua ? { a: it.agua } : {}) } : it.id);
-export const desIt = x => (typeof x === 'string' ? novoItem(x) : novoItem(x.id, 1, { rar: x.rar || 0, ...(x.ef ? { ef: x.ef } : {}), ...(x.lend ? { lend: x.lend } : {}), ...(x.g ? { gasto: x.g } : {}), ...(x.c ? { cor: x.c } : {}), ...(x.s ? { sede: x.s } : {}), ...(x.a ? { agua: x.a } : {}) }));
+export const serIt = it => (it.rar || it.ef || it.lend || it.gasto || it.cor || it.sede || it.agua || it.de ? { id: it.id, rar: it.rar || 0, ef: it.ef || null, lend: it.lend || null, ...(it.gasto ? { g: Math.round(it.gasto * 1000) / 1000 } : {}), ...(it.cor ? { c: it.cor } : {}), ...(it.sede ? { s: it.sede } : {}), ...(it.agua ? { a: it.agua } : {}), ...(it.de ? { m: it.de } : {}) } : it.id);
+export const desIt = x => (typeof x === 'string' ? novoItem(x) : novoItem(x.id, 1, { rar: x.rar || 0, ...(x.ef ? { ef: x.ef } : {}), ...(x.lend ? { lend: x.lend } : {}), ...(x.g ? { gasto: x.g } : {}), ...(x.c ? { cor: x.c } : {}), ...(x.s ? { sede: x.s } : {}), ...(x.a ? { agua: x.a } : {}), ...(x.m ? { de: x.m } : {}) }));
 
 export const SLOTS = ['arma1', 'arma2', 'cabeca', 'tronco', 'pernas', 'pes', 'mochila'];
 export const SLOT_NOME = { arma1: 'Mão', arma2: 'Segunda arma', cabeca: 'Cabeça', tronco: 'Tronco', pernas: 'Pernas', pes: 'Pés', mochila: 'Mochila' };
@@ -241,11 +241,11 @@ export const LOJAS = {
   celeste: { nome: 'Barraca da Cisterna', vende: ['tamaras', 'pao', 'carne', 'trapos', 'tala', 'chapeu', 'chaAcordar'] },
   tonha: { nome: 'Bar A Última Gota', vende: ['cerveja', 'moringa', 'sopa', 'espeto', 'boloTamara', 'pao', 'carne', 'tamaras'] },
   bento: { nome: 'Forja do Bento', vende: ['faca', 'espada', 'sabre', 'lanca', 'porrete', 'maca', 'arco', 'flecha', 'capacete', 'funda'], especial: true },
-  lauro: { nome: 'Utilidades do Seu Lauro', vende: ['lenha', 'pederneira', 'picareta', 'cantil', 'trapos', 'tala', 'lampiao', 'flecha', 'mochLona', 'mochCouro', 'mapaGarimpo', 'mapaRabisco', 'martelo', 'lona', 'pedra', 'barro', 'pa', 'amarras'] },
+  lauro: { nome: 'Utilidades do Seu Lauro', vende: ['lenha', 'pederneira', 'picareta', 'cantil', 'trapos', 'tala', 'lampiao', 'flecha', 'mochLona', 'mochCouro', 'mapaGarimpo', 'mapaRabisco', 'martelo', 'lona', 'pedra', 'barro', 'pa', 'amarras', 'barril', 'tendaLevar'] },
   iris: { nome: 'Panos da Dona Íris', vende: ['tunica', 'bata', 'manto', 'sobretudo', 'brigantina', 'jaqueta', 'colete', 'calca', 'bombacha', 'calcaAzul', 'grevas', 'sandalias', 'botas', 'botasCano', 'lenco', 'chapeu', 'turbante', 'capuz', 'oculos', 'agulhaLinha'] },
   lua: { nome: 'Mesa da Lua', vende: ['faca', 'sabre', 'flecha', 'trapos', 'tala', 'lenco', 'jaqueta', 'pederneira', 'erva', 'polvora', 'gazuas', 'facasGemeas', 'algemas', 'amarras'], ilegal: true },
   joana: { nome: 'Despensa da Velha Joana', vende: ['tamaras', 'pao', 'moringa', 'sopa', 'trapos', 'tala', 'lenha', 'flecha', 'lenco'] },
-  guilda: { nome: 'Armazém da Guilda', vende: ['forragem', 'oleo', 'kitReparo', 'cantil', 'trapos', 'tala', 'pao', 'carne', 'lampiao', 'mochLona', 'mochCouro', 'mapaRabisco', 'martelo', 'lona', 'madeira', 'pedra', 'barro', 'armacao', 'amarras'] },
+  guilda: { nome: 'Armazém da Guilda', vende: ['forragem', 'oleo', 'kitReparo', 'cantil', 'trapos', 'tala', 'pao', 'carne', 'lampiao', 'mochLona', 'mochCouro', 'mapaRabisco', 'martelo', 'lona', 'madeira', 'pedra', 'barro', 'armacao', 'amarras', 'barril', 'tendaLevar'] },
   fendas: { nome: 'Sal do Tesh', vende: ['sal', 'oculos', 'turbante', 'lenco', 'tunica', 'moringa', 'tamaras', 'erva', 'picareta', 'lampiao', 'tala', 'casacoMuda'] },
   jandira: { nome: 'Trocas da Jandira', vende: ['tunica', 'manto', 'chapeu', 'sandalias', 'moringa', 'carne', 'erva', 'tala', 'lenha', 'lampiao', 'picareta', 'cobre', 'poncho', 'cordaGancho'] },
   zinco: { nome: 'O que caiu do muro', vende: ['pao', 'boloTamara', 'cantil', 'sobretudo', 'botasCano', 'oculos', 'faca', 'sabre', 'erva', 'polvora', 'ferroArca', 'soqueira', 'roupaCriado', 'gazuas'], ilegal: true },
@@ -258,7 +258,7 @@ export const LOJAS = {
   parafuso: { nome: 'Peças do Parafuso', vende: ['oleo', 'kitReparo', 'bracoCasco', 'pernaCasco', 'chapaCasco', 'sucata', 'lampiao', 'pederneira', 'oculos'], ilegal: true },
   seiva: { nome: 'O que a Folha reparte', vende: ['remedio', 'seivaF', 'erva', 'tamaras', 'peixeAssado', 'flecha', 'arco', 'tala', 'mantoF', 'zarabatana', 'dardo'] },
   remanso: { nome: 'Peixe do Seu Remanso', vende: ['peixe', 'peixeAssado', 'moringa', 'lanca', 'lenha', 'cantil'] },
-  zaira: { nome: 'O pano da Velha Zaíra', vende: ['moringa', 'cantil', 'tamaras', 'turbante', 'tunica', 'manto', 'lenco', 'oculos', 'erva', 'lona', 'boleadeira', 'panoAzul', 'sandaliaDuna', 'tintaAzul'] },
+  zaira: { nome: 'O pano da Velha Zaíra', vende: ['moringa', 'cantil', 'tamaras', 'turbante', 'tunica', 'manto', 'lenco', 'oculos', 'erva', 'lona', 'boleadeira', 'panoAzul', 'sandaliaDuna', 'tintaAzul', 'tendaLevar'] },
   serra: { nome: 'Serraria da Dona Serra', vende: ['madeira', 'lenha', 'tala', 'picareta', 'pao', 'carne', 'oleo'] },
   ferrugem: { nome: 'Armaria da Ferrugem', vende: ['picareta', 'espada', 'sabre', 'lanca', 'maca', 'arco', 'flecha', 'colete', 'placas', 'calca', 'grevas', 'botas', 'capacete', 'mochCouro', 'polvora', 'ferroArca', 'mapaGarimpo', 'algemas', 'amarras'], especial: true, ilegal: true },
 };

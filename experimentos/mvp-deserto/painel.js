@@ -2,6 +2,8 @@
 // a carga e a defesa), Inventário (mochila em grade no estilo Kenshi, com o equipamento ao lado e, na loja, a grade do
 // vendedor para comprar e vender arrastando), Mapa (com zoom), Diário e Controles.
 // Funciona no controle (cursor), no teclado e no mouse (clicar pega e solta, botão direito usa).
+import { anotado } from './cartas.js?v=73';
+import { cheioTxt } from './vazio.js?v=73';
 import { E, AP } from './entrada.js?v=73';
 import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia, fioDe, costuraDe, rearruma, fatorDe } from './itens.js?v=73';
 
@@ -445,6 +447,8 @@ function abaInventario() {
     if (d.frio) linhas.push(d.frio >= 0.25 ? 'Esquenta bem à noite' : 'Esquenta um pouco à noite');
     if (d.slot === 'pes') linhas.push(foco.id === 'botasFeltro' ? 'A areia quente atravessa' : 'Protege os pés da areia quente');
     if (d.agua) linhas.push('Leva doze goles de água');
+    if (foco.id === 'barril') linhas.push(cheioTxt(foco));
+    { const n = anotado(foco); if (n) linhas.push(n); }
     if (d.maos === 2) linhas.push('Ocupa as duas mãos: o escudo vai para as costas');
     if (d.gw) linhas.push(`Grade ${d.gw} × ${d.gh} · aguenta mais ${d.carga} kg`);
     const cmp = comparaCom(corpo, foco, d); if (cmp) linhas.push(cmp);
@@ -488,6 +492,7 @@ export function novaLoja(nome, ids, especial = false, ilegal = false, chave = ''
     // tem dia que não chega arma nenhuma: aí não há peça melhor para sortear
     if (armas.length) for (let k = 0; k < 2; k++) { const it = sorteia(armas[Math.random() * armas.length | 0], 2); if (it.rar) guardaIt(g, it); }
   }
+  for (const e of g.l) if (e.it.id.startsWith('mapaEst')) e.it.de = chave;   // v74: quem desenhou
   return { nome, grade: g, cunhas: CAIXA[nome] || 150, ilegal, chave };
 }
 // quanto cada vendedor tem em caixa por dia (para comprar o que você vende)

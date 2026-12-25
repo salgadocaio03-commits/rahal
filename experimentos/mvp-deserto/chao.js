@@ -8,7 +8,7 @@ const PX = 92, PY = 58, ponto = (i, j) => [(i + 0.5 + (j & 1) * 0.5 + (hash(i, j
 
 // D: { gw, gh, g1, g2, T, SAL, SALINAS, B1, B2, REGIOES, MW, MH }, só números: vai igual para o ajudante
 export function criaPintor(D) {
-  const { gw, gh, g1, g2, T, SAL, SALINAS, B1, B2, REGIOES } = D;
+  const { gw, gh, g1, g2, T, SAL, SALINAS, B1, B2, REGIOES, VZ } = D;
   const ruido = (a, x, y, esc) => {
     const fx = x / esc, fy = y / esc, ix = Math.floor(fx), iy = Math.floor(fy), tx = fx - ix, ty = fy - iy;
     const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
@@ -65,16 +65,20 @@ export function criaPintor(D) {
     }
     return r > 0.9988 ? 5 : r < 0.1 ? Math.max(0, tom - 1) : (y + ruido(g1, x, y, 90) * 60) % 34 < 2 ? 5 : tom;   // a tempestade: areia riscada de vento, com caco de vidro
   }
+  // v74: a areia fofa do Vazio: manchas claras e macias que prendem o pé. De 0 (firme) para cima (fofa)
+  const FOFO = 1100, naBeira = (x, y) => { const a = (x - VZ.x) / VZ.rx, b = (y - VZ.y) / VZ.ry, k = 1 - Math.sqrt(a * a + b * b); return k <= 0 ? -1 : Math.min(0, k * 4 - 0.4); };
+  const fofa = (x, y) => { const k = naBeira(x, y); return k <= -1 ? -1 : ruido(g1, x, y * 1.5, FOFO) * 0.8 + ruido(g2, x, y * 1.3, 260) * 0.2 - 0.6 + k; };
   const BEIRA = 0.5, VD = REGIOES.find(Q => Q.id === 'verde'), SECO = [];
   for (let q = 0; q < 5; q++) for (let t = 0; t < 6; t++) SECO.push(mist(T[t], mist(VD.t[t], [178, 158, 92], 0.45 - q * 0.05), q * 0.17));
-  const l1 = new Float64Array(CH), l2 = new Float64Array(CH), l3 = new Float64Array(CH), l4 = new Float64Array(CH);
+  const l1 = new Float64Array(CH), l2 = new Float64Array(CH), l3 = new Float64Array(CH), l4 = new Float64Array(CH), l5 = new Float64Array(CH), l6 = new Float64Array(CH);
   // J: { x0, y0, d (os pontos), TG, tw, dt (distância até a trilha), trilha, temSal, bra, reg (posições em REGIOES), bv, py }
   function linha(J) {
-    const { x0, y0, d, trilha, TG, tw, dt, temSal, bra, bv } = J, reg = J.reg, py = J.py++, y = y0 + py;
+    const { x0, y0, d, trilha, TG, tw, dt, temSal, bra, bv, vaz } = J, reg = J.reg, py = J.py++, y = y0 + py;
     if (bv && !(py & 1)) placas(bv, x0, y);
     ruidoLinha(g1, x0, y * 1.7, 340, l1); ruidoLinha(g2, x0, y * 1.5, 110, l2);
     if (reg.length) ruidoLinha(g2, x0, y, 700, l3);
     if (bra) ruidoLinha(g2, x0, y, 40, l4);
+    if (vaz) { ruidoLinha(g1, x0, y * 1.5, FOFO, l5); ruidoLinha(g2, x0, y * 1.3, 260, l6); }
     for (let px = 0; px < CH; px++) {
       const x = x0 + px, du = l1[px] * 0.75 + l2[px] * 0.25;
       let tom = du < 0.33 ? 2 : du < 0.6 ? 3 : 4, corTrilha = false;
@@ -87,6 +91,11 @@ export function criaPintor(D) {
         const fx = px / TG, fy = py / TG, ix = fx | 0, iy = fy | 0, kx = fx - ix, ky = fy - iy, k = iy * tw + ix;
         const tr = (dt[k] * (1 - kx) + dt[k + 1] * kx) * (1 - ky) + (dt[k + tw] * (1 - kx) + dt[k + tw + 1] * kx) * ky;
         if (tr < 40 + ruido(g2, x, y, 30) * 18) { tom = r < 0.06 ? 1 : 2; corTrilha = true; }   // trilha batida
+      }
+      if (vaz && !corTrilha) {   // firme: areia mais escura, com pedrisco. Fofa: clara, lisa, com ondinhas largas
+        const b = naBeira(x, y), f = l5[px] * 0.8 + l6[px] * 0.2 - 0.6 + b;
+        if (f > 0 && (f > 0.02 || r < f * 50)) { const o = Math.sin(y * 0.16 + x * 0.018 + l2[px] * 9); tom = o > 0.86 ? 3 : r < 0.03 ? 4 : 5; if (f < 0.012) tom = 1; }
+        else if (b > -1) { if (tom > 2 && r < 0.42 * (1 + b * 2.5)) tom--; else if (r > 0.9965) tom = 0; }
       }
       if (r > 0.9994) tom = 0;                                         // pedrinha escura
       let cor = T[tom];
@@ -129,5 +138,5 @@ export function criaPintor(D) {
     }
     return d;
   }
-  return { linha, papel, ruido };
+  return { linha, papel, ruido, fofa };
 }

@@ -162,7 +162,7 @@ export function criaUtensilios(C) {
     if (eu.acao.t > 0.3 && (A.usar() || A.golpe() || A.rola() || A.agacha())) return guardaLuneta();
     const lim = C.escuro() ? 700 : 1400; L.dx += mx * 720 * dt; L.dy += my * 620 * dt; const d = Math.hypot(L.dx, L.dy); if (d > lim) { L.dx *= lim / d; L.dy *= lim / d; }
     if (d > 60) { eu.ang = C.angDe(L.dx, L.dy); eu.dir = C.dirDe(eu.ang); }
-    if ((L.t -= dt) < 0) { L.t = 0.25; const x = eu.x + L.dx, y = eu.y + L.dy; if (reg(x, y) !== 'dunas') C.descobre(x, y, C.escuro() ? 260 : 430); }
+    if ((L.t -= dt) < 0) { L.t = 0.25; const x = eu.x + L.dx, y = eu.y + L.dy; C.olhou(x, y); if (reg(x, y) !== 'dunas' && !C.papelBranco(x, y)) C.descobre(x, y, C.escuro() ? 260 : 430); }
   }
   function guardaLuneta() { olho = null; eu.estado = 'livre'; eu.acao = null; som.menu(); }
   function foco() { if (!olho) return null; if (eu.estado !== 'olha') { olho = null; return null; } return { x: eu.x + olho.dx, y: eu.y + olho.dy - 40 }; }

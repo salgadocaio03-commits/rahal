@@ -2,7 +2,7 @@
 // Quando o formato mudar, suba SAVE_V e escreva em MIGRA[v] a conversão da versão v para a v+1.
 import { esticaVelha as estica, migraV46, MUDOU, CEL, GW as GW28, GH as GH28, GWS, GHS } from './mundo.js?v=73';
 import { leva } from './regioes.js?v=73';
-export const SAVE_V = 28;
+export const SAVE_V = 29;
 const GW = 200, GH = 140, GWN = 500, GHN = 340;   // o mapa de papel até a v11 e até a v27 (as conversões antigas contam com eles)
 // o que já foi visto, guardado curto: quantas células seguidas cobertas, quantas vistas, quantas cobertas...
 export function encurta(a) { const r = []; let v = 0, n = 0; for (let i = 0; i < a.length; i++) { const b = a[i] ? 1 : 0; if (b === v) n++; else { r.push(n.toString(36)); v = b; n = 1; } } r.push(n.toString(36)); return r.join(','); }
@@ -127,6 +127,8 @@ export const MIGRA = {
     for (let i = 0; i < velho.length; i++) if (velho[i]) { const [x, y] = leva((i % GWN + 0.5) * CEL, (Math.floor(i / GWN) + 0.5) * CEL), cx = Math.floor(x / CEL), cy = Math.floor(y / CEL); if (cx < GW28 && cy < GH28) novo[cy * GW28 + cx] = 1; }
     d.visto = encurta(novo); d.v = 28; return d;
   },
+  // v74: o Vazio e as notas dos mapas. Estrada que você já tinha comprado ganha tudo o que se sabe dela
+  28: d => { d.vaz = null; const c = d.cart; if (c && c.r) { c.n = {}; for (const k in c.r) c.n[k] = 'pbv'; } d.v = 29; return d; },
   17: d => { d.base = null; d.v = 18; return d; },   // v63: a base
     // v59: As Cinzas
 };
