@@ -103,11 +103,7 @@ def main():
     F.QUADROS, F.pose = QUADROS, pose
     K = {}
     N.GENTE[nome][0](K)
-    for k in K:                       # o que a pessoa trazia na mão fica para trás
-        if any(k.startswith(n) for n in preso.NA_MAO):
-            for o in [K[k], *K[k].children_recursive]:
-                if o.type in ('MESH', 'CURVE'):
-                    o.hide_render = True
+    preso.larga(K)                    # o que a pessoa trazia na mão fica para trás
     dele = {o.name for o in bpy.data.objects}
     pose_solto(K, 'carrega0')
     J = {}

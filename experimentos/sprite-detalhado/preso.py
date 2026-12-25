@@ -30,6 +30,7 @@ ANDA = ['atado%d' % i for i in range(9)]
 GAIOLA = ['senta', 'olha', 'grade', 'encolhe']
 QUADROS = ANDA + GAIOLA
 NA_MAO = ('bengala', 'lampiao', 'ramo', 'concha', 'capim', 'mala', 'osso', 'pica', 'leque', 'livro', 'almofada', 'colher', 'vara', 'cajado', 'galao')
+DO_PUNHO = ('martelo', 'caneca', 'chave', 'pecabra', 'livro', 'balde')
 
 
 def modulos():
@@ -106,6 +107,16 @@ def pose(J, q):
     maos((-27, 6) if not funda else (-22, 2), 4, (28, -6, 12))
 
 
+def larga(J):
+    """O que a pessoa trazia na mão fica para trás: os nomes de NA_MAO e o que pende do punho sem ter nome em J."""
+    nos = [J[k] for k in J if any(k.startswith(n) for n in NA_MAO)]
+    nos += [o for lado in ('dir', 'esq') for o in J['punho_' + lado].children if o.name.startswith(DO_PUNHO)]
+    for no in nos:
+        for o in [no, *no.children_recursive]:
+            if o.type in ('MESH', 'CURVE'):
+                o.hide_render = True
+
+
 NOME = ['']
 
 
@@ -127,11 +138,7 @@ def main():
             animar0(J)
             F.pose = pose
             return
-        for k in J:
-            if any(k == n or k.startswith(n) for n in NA_MAO):
-                for o in [J[k], *J[k].children_recursive]:
-                    if o.type in ('MESH', 'CURVE'):
-                        o.hide_render = True
+        larga(J)
         jeito = F.pose
 
         def tudo(J, q):
