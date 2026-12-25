@@ -725,7 +725,7 @@ with sync_playwright() as p:
     e("__mvp.eu.corpo.eq.arma1 = __mvp.novaLendaria('presa'); __mvp.guardaIt(__mvp.eu.corpo.grade, __mvp.novoItem('faca',1,{rar:1}))")
     tecla('Escape', 300); escolhe('Salvar'); escolhe('Espaço 1')
     d = e("JSON.parse(localStorage.getItem('rahal-mvp-espaco1'))")
-    ok(d and d['v'] == 25 and 'treino' in d and 'grade' in d['eu']['corpo'] and ',' in d['visto'] and 'vistoSub' in d and 'cunhas' in d['eu']['corpo'], 'salvar grava a versão 11 (mapa maior, cunhas, treino, lugares espalhados), com a mochila em grade')
+    ok(d and d['v'] == 26 and 'treino' in d and 'grade' in d['eu']['corpo'] and ',' in d['visto'] and 'vistoSub' in d and 'cunhas' in d['eu']['corpo'], 'salvar grava a versão 11 (mapa maior, cunhas, treino, lugares espalhados), com a mochila em grade')
     ok(e("(()=>{const d={v:4,eu:{corpo:{sucata:13}}}; return __mvp.MIGRA[4](d).eu.corpo.cunhas === 13 && d.v === 5})()"), 'save antigo (versão 4) converte a sucata em cunhas')
     ok(e("(()=>{const m=__mvp, d={v:5,eu:{x:1440,y:1650,corpo:{}},visto:'1'.repeat(7000)}; m.MIGRA[5](d); m.MIGRA[6](d); m.MIGRA[7](d); return d.v===8 && Math.hypot(d.eu.x-m.LUGAR.poco.x-40, d.eu.y-m.LUGAR.poco.y-150)<1 && d.visto.length===28000})()"), 'save da versão 5 vai junto com o mapa maior (perto do poço continua perto do poço)')
     xs = e("__mvp.eu.x"); e("__mvp.eu.x += 400; __mvp.eu.corpo.cunhas = 99")
@@ -1181,7 +1181,8 @@ with sync_playwright() as p:
         ok('briga' in texto_jogo(), 'chegando na briga, o jogo conta o que houve')
     ok(e("__mvp.tocas().length") >= 5 and e("(__mvp.G.trilhas||[]).length") > 0, 'as hienas têm tocas e deixam trilha até elas')
     ok(e("__mvp.duasCheias(7) && __mvp.duasCheias(19) && !__mvp.duasCheias(8)"), 'as duas luas ficam cheias juntas a cada doze dias')
-    e("(()=>{const m=__mvp; m.G.min=12*60; m.G.miragem=null; m.G.miragemT=0})()")
+    vai(L['poco']['x'] + 200, L['poco']['y'] + 1900)   # areia aberta: perto dos túneis, ou com tempestade no ar, ela não nasce
+    e("(()=>{const m=__mvp; m.G.min=12*60; m.G.tormenta=null; m.G.torm=0; m.G.miragem=null; m.G.miragemT=0})()")
     for _ in range(40):
         e("__mvp.G.miragemT=0"); esp(80)
         if e("!!__mvp.G.miragem"): break
