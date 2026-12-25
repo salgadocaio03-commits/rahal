@@ -23,9 +23,9 @@ const ONDE = { acampamento: LUGAR.acampamento, encruzilhada: ENCRUZILHADA, tunei
 export function criaDonos(C) {
   const { G, eu, bandidos, cidadaos, gente, dist, R, entre, balao, abreFala, escolhas } = C;
   const D = () => G.donos, L = k => D().l[k], pecas = C.M.donos.pecas;
-  const papel = p => bandidos.filter(b => b.papel === p), herdeiro = papel('herdeiro')[0], piquete = papel('piquete'), marcado = papel('marcado')[0], comparsas = papel('comparsa');
+  const papel = p => bandidos.filter(b => b.papel === p), herdeiro = papel('herdeiro')[0], piquete = papel('piquete'), marcado = papel('marcado')[0], comparsas = papel('comparsa');   // o rival e quem anda com ele: quem manda neles é rivais.js
   const doBrasa = bandidos.filter(b => b.n < 3 || b.acamp), brasa = bandidos[3], correntes = bandidos.filter(b => b.grupo === 'correntes' && !b.boss && !b.reforco);
-  marcado.cicatriz = true; for (const b of doBrasa) b.casa0 = { ...b.casa };
+  for (const b of doBrasa) b.casa0 = { ...b.casa };
 
   // ---------- gente nova ----------
   const A = LUGAR.acampamento, E = ENCRUZILHADA, B = TUNEL.boca, S = LUGAR.raspagem;
@@ -47,7 +47,7 @@ export function criaDonos(C) {
 
   // ---------- o estado (vai no save) ----------
   const nova = () => ({ l: { acampamento: { dono: 'brasa', forca: 0.7, desde: 1, prox: 0 }, encruzilhada: { dono: 'vazio', forca: 0, desde: 1, prox: 6 }, tuneis: { dono: 'correntes', forca: 0.8, desde: 1, prox: 0 }, raspagem: { dono: 'correntes', forca: 0.6, desde: 1, prox: 0 } },
-    brasaCaiu: 0, nome: 0, novas: [], fugidos: [], volta: null, cumpriu: 0 });
+    brasaCaiu: 0, nome: 0, novas: [] });
   function comeca(d) {
     const b = nova(); G.donos = d ? { ...b, ...JSON.parse(JSON.stringify(d)) } : b;
     for (const k in b.l) if (!G.donos.l || !G.donos.l[k]) (G.donos.l = G.donos.l || {})[k] = b.l[k];
@@ -55,10 +55,7 @@ export function criaDonos(C) {
     vesteHerdeiro();
     if (!d) return arruma(true);
     // quem não deve mais estar de pé (e o corpo já revistado) não aparece ao carregar
-    for (const b of bandidos) if (minha(b) && fica(b) && (!b.caido || b.revistado)) sai(b);
-    // o Riscado só existe durante a visita dele: ao carregar, ela recomeça outra hora
-    if (G.donos.volta) { if (!G.donos.volta.deu) G.donos.fugidos.unshift({ ...G.donos.volta, volta: G.dia + 1 }); G.donos.volta = null; }
-    for (const b of [marcado, ...comparsas]) sai(b);
+    for (const b of bandidos) if (minha(b) && b !== marcado && !comparsas.includes(b) && fica(b) && (!b.caido || b.revistado)) sai(b);
     for (const b of bandidos) b.caiuDia = b.caido && !b.oculto && b.morreuT != null ? Math.floor(b.morreuT) : 0;
     arruma(true);
   }
@@ -164,48 +161,17 @@ export function criaDonos(C) {
     else if (o === herdeiro && L('acampamento').dono === 'bando') toma('acampamento', 'vazio');
     else if (o.papel === 'piquete' && piquete.every(b => b.caido)) toma('encruzilhada', 'vazio');
     else if (correntes.includes(o) && L('tuneis').dono === 'correntes2' && correntes.every(b => b.caido)) { toma('tuneis', 'vazio'); L('tuneis').quer = G.q.escamados === 2 ? 'moradores' : null; }
-    else if (o === marcado) { D().volta = null; D().cumpriu++; }   // quem cai, cai
   }
   function fugiu(b) { if (!b.grupo || b.grupo === 'estrada') if (!b.cacado && !b.procurado && !b.chefe && b !== herdeiro && !['marcado', 'comparsa'].includes(b.papel)) b.fugiu = G.dia; }
-  function escapou(b) {
-    b.fugiu = 0; if (D().fugidos.length >= 2) return;
-    D().fugidos.push({ arma: C.armaDe0(b), jeito: R() < 0.35 + Math.max(0, G.rep.bandidos) * 0.4 ? 'grato' : 'raiva', volta: G.dia + 2 + (R() * 3 | 0), vezes: 0 });
-  }
+  function escapou(b) { b.fugiu = 0; C.escapou(b); }   // quem correu pode voltar outro dia: rivais.js
   let T = 0;
   function passo(dt) {
     T -= dt; if (T > 0) return; T = 1;
     if (!eu.sub) for (const k in ONDE) if (dist(eu, ONDE[k]) < 1300) L(k).sabe = L(k).dono;   // o que você viu fica no mapa
     arruma();
     for (const b of bandidos) if (b.fugiu && !b.caido && b.ia !== 'foge' && b.ia !== 'luta') escapou(b);
-    visita();
   }
   const podeVir = () => !eu.sub && !eu.caido && !G.evento && !G.fala && G.torm < 0.3 && C.hora() >= 7 && C.hora() < 18.5 && Object.values(LUGAR).every(l => dist(l, eu) > 1100) && !bandidos.some(b => !b.caido && b.ia === 'luta');
-  function visita(ja = false) {
-    if (D().volta) {   // está por aqui: vem atrás de você até te achar, ou desiste
-      const v = D().volta;
-      if (v.jeito === 'raiva') {
-        if (marcado.caido) { D().volta = null; return; }
-        const d = dist(marcado, eu);
-        if (d < 520 && marcado.ia !== 'luta' && !eu.sub && !eu.caido) {
-          for (const b of [marcado, ...comparsas]) if (!b.caido) { b.ia = 'luta'; b.viu = 1.4; b.irritado = true; b.raiva = G.t + 30; }
-          if (!v.falou) { v.falou = 1; balao(marcado, v.vezes ? 'De novo você. De novo eu.' : ['Lembra de mim? Eu lembro.', 'Olha o que você fez na minha cara.', 'Eu corri. Hoje não corro.'][R() * 3 | 0], 3.5, 0); }
-        } else if (marcado.ia !== 'luta') for (const [i, b] of [marcado, ...comparsas].entries()) if (!b.caido) { b.alvo = { x: eu.x + (i - 1) * 60, y: eu.y + 30 }; b.espera = 9; b.casa = { x: b.x, y: b.y }; }
-        if (!C.naTela(marcado) && (d > 3200 || eu.caido || G.evento || G.dia > v.dia)) {   // te perdeu, ou já te derrubou: some e guarda a raiva
-          for (const b of [marcado, ...comparsas]) sai(b);
-          if (++v.vezes < 3) D().fugidos.push({ arma: v.arma, jeito: 'raiva', volta: G.dia + 4 + (R() * 4 | 0), vezes: v.vezes });
-          D().volta = null;
-        }
-      } else if (!C.naTela(poupado) && (v.deu || dist(poupado, eu) > 2600 || G.dia > v.dia)) { poupado.oculto = true; D().volta = null; }
-      return;
-    }
-    const i = D().fugidos.findIndex(f => G.dia >= f.volta); if (i < 0 || !podeVir() || !ja && R() > 0.04) return;
-    const f = D().fugidos[i], p = C.lugarAberto(eu, f.jeito === 'raiva' ? 1000 : 900, f.jeito === 'raiva' ? 1250 : 1100); if (!p || C.naTela(p)) return;
-    D().fugidos.splice(i, 1); D().volta = { ...f, dia: G.dia };
-    if (f.jeito === 'raiva') { [marcado, ...comparsas.slice(0, 1 + (f.vezes > 0 ? 1 : 0))].forEach((b, k) => { C.ergue(b, p.x + k * 70, p.y + k * 34); }); marcado.corpo.eq.arma1 = C.sorteia(f.arma || 'sabre', 2); }
-    else Object.assign(poupado, { oculto: false, sub: false, x: p.x, y: p.y, vx: 0, vy: 0 });
-  }
-  // o tempo pulou (dormiu, desmaiou): quem estava atrás de você perdeu o rastro
-  function pula() { if (D().volta && D().volta.jeito === 'raiva' && !marcado.caido) { marcado.ia = 'ronda'; } }
 
   // ---------- conversas ----------
   const NOME = { bando: 'o bando', brasa: 'o Brasa', ferrugem: 'a Ferrugem', moradores: 'gente de bem', correntes2: 'as Correntes', correntes: 'as Correntes', fendas: 'os Filhos do Sal' };
@@ -240,7 +206,7 @@ export function criaDonos(C) {
     jari: [['Tira o ferro, a areia fecha sozinha. É só ter paciência.'], ['Escuta. Não, para lá. Ali embaixo. Está mais cheia que ontem.'], ['Cada peça dessa bomba vira panela. A Nila fez a conta: dá para cento e quarenta panelas.']],
   };
   function fala(c) {
-    if (c === poupado) return falaPoupado();
+    if (c === poupado) return C.falaPoupado();
     const l = FALAS[c.id], i = (G.conversa[c.id] || 0) % l.length, corpo = eu.corpo, dl = G.donos.deu || (G.donos.deu = {}); G.conversa[c.id] = i + 1;
     const lin = c.id === 'nair' && C.jocaPreso() ? [...l[i], 'O escamado da jaula? A gente dá água e comida. O cadeado é que não cede. Se você tiver ferro que preste...'] : l[i];
     abreFala(c.nome, lin, () => escolhas(c.nome, [
@@ -250,16 +216,6 @@ export function criaDonos(C) {
       { txt: 'Até mais', f: () => {} },
     ].filter(Boolean)));
   }
-  function falaPoupado() {
-    const v = D().volta || {}, corpo = eu.corpo;
-    if (v.deu) return abreFala(poupado.nome, ['Era só isso. Vai pela sombra.']);
-    abreFala(poupado.nome, ['Abaixa a mão. Eu não vim brigar.', 'Outro dia eu corri de você, sangrando, e você não veio atrás. Fiquei pensando nisso a noite inteira.', 'Larguei o bando. Toma. Não é muito.'], () => {
-      v.deu = 1; const it = [['carneAssada', 2], ['tala', 1], ['trapos', 3]][R() * 3 | 0]; if (guarda(corpo.grade, it[0], it[1])) C.largaChao(it[0], it[1]);
-      corpo.cunhas += 6; C.som.achou();
-      const r = boato() || ['E não anda de noite perto do acampamento. De madrugada, sim: aí todo mundo dorme.']; abreFala(poupado.nome, r);
-    });
-  }
-
   // ---------- o que o resto do jogo pergunta ----------
   const mapa = id => {   // o medalhão do mapa só muda depois que você viu
     const s = L(id) && L(id).sabe; if (!s) return null;
@@ -273,5 +229,5 @@ export function criaDonos(C) {
     for (const f of [C.M.fogueira, C.M.donos.fogo]) if (f.fogo !== false && Math.abs(f.x - eu.x) < 1500 && Math.abs(f.y - eu.y) < 1300 && R() < dt * 13)
       G.poeira.push({ x: f.x + entre(-6, 6), y: f.y - 60, vx: entre(8, 22), vy: entre(-95, -70), t: 0, v: entre(4, 6), tam: 4 + (R() * 5 | 0), c: [148, 132, 118] });
   }
-  return { podeVir, comeca, dia, passo, pula, fica, sai, caiu, fugiu, escapou, visita, fala, falaGuarda, boato, conte, mapa, extra, temBandido, luzes, fumaca, toma, arruma, peso, escolhe, civis, guardas, poupado, marcado, comparsas, herdeiro, piquete, HERDEIROS, longe };
+  return { podeVir, comeca, dia, passo, fica, sai, caiu, fugiu, escapou, fala, falaGuarda, boato, conte, mapa, extra, temBandido, luzes, fumaca, toma, arruma, peso, escolhe, civis, guardas, poupado, marcado, comparsas, herdeiro, piquete, HERDEIROS, longe };
 }

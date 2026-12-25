@@ -111,6 +111,7 @@ export const FATOS = {
   fogo: { joca: { d: 0.05 }, joca2: { d: 0.05 } },
   capataz: { joca: { d: 0.3, b: 'Ele não apita mais.' }, joca2: { d: 0.08 } },
   brasa: { joca: { d: 0.12, b: 'Ele queria me vender de volta.' }, joca2: { d: 0.04 } },
+  executou: { joca: { d: -0.03, b: 'Ele já tinha largado a arma.' }, joca2: { d: -0.12, m: 'você matou quem tinha se rendido', b: 'Ele estava de joelhos. Ele estava de joelhos!', p: 'Aquele homem tinha se rendido. Eu fico vendo ele de joelhos.' } },
   poupou: { joca: { d: 0.06, b: 'Deixou ir. Vamos ver se ele merece.' }, joca2: { d: 0.06, b: 'Ainda bem. Já vi morte demais essa semana.' } },
 };
 

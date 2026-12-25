@@ -38,7 +38,7 @@ export function criaUtensilios(C) {
   }
   // o que está no ar ou nas pernas de alguém na hora de salvar conta como caído no chão
   const soltos = () => [...presas.map(p => ({ id: 'boleadeira', q: 1, x: p.o.x, y: p.o.y, it: p.it })), ...G.flechas.filter(f => f.it).map(f => ({ id: f.it.id, q: 1, x: f.x, y: f.y, it: f.it }))];
-  const dados = () => ({ ...Z(), covas: Z().covas.map(c => ({ ...c, g: C.serGrade(c.g) })), arms: Z().arms.map(c => ({ ...c, g: C.serGrade(c.g) })), alg: algoz ? 1 : null });
+  const dados = () => ({ ...Z(), covas: Z().covas.map(c => ({ ...c, g: C.serGrade(c.g) })), arms: Z().arms.map(c => ({ ...c, g: C.serGrade(c.g) })), alg: algoz && algoz.procurado ? 1 : null });
 
   // ================= o que se atira =================
   const semPedra = () => { const t = C.chaoEm(eu.x, eu.y, eu.sub).tipo; return t === 'sal' || !eu.sub && reg(eu.x, eu.y) === 'dunas'; };   // em volta só há areia ou sal
@@ -225,6 +225,9 @@ export function criaUtensilios(C) {
     algoz = b; fuga = 0; Object.assign(b, { algemado: true, caido: false, oculto: false, vida: Math.max(0.25, b.vida || 0), sangra: 0, estado: 'livre', acao: null, ia: 'algemado', viu: 0, bloqueando: false, acorda: 0, revistado: true });
     if (!calado) { C.fato('algema'); tira(bolsa(), 'algemas', 1); som.aparo(); balao(b, 'Tá, tá. Eu ando.', 2.2, 0); aviso('O ' + b.nome + ' levanta com as mãos presas. Fique por perto.', 3); }
   }
+  // o rival rendido (rivais.js): com algemas ou com trapos, que não voltam
+  function prende(b, comAlgema, deNovo) { b.comTrapo = !comAlgema; algema(b, true); if (comAlgema && !deNovo && conta(bolsa(), 'algemas')) tira(bolsa(), 'algemas', 1); som.aparo(); }
+  const devolveAlgema = b => { if (b.comTrapo) { b.comTrapo = false; return; } if (guarda(bolsa(), 'algemas', 1)) C.largaChao('algemas', 1); };
   function andaPreso(b, dt) {
     const d = dist(b, eu), a = eu.vx || eu.vy ? Math.atan2(eu.vx, eu.vy) : eu.ang, alvo = { x: eu.x + Math.sin(a) * 105, y: eu.y + Math.cos(a) * 65 };
     b.vida = Math.max(b.vida, 0.05);
@@ -296,7 +299,7 @@ export function criaUtensilios(C) {
   function usa(c) {
     if (c.usa === 'armacaoC') pegaArmacao(c.ref);
     else if (c.usa === 'algemar') algema(c.ref);
-    else if (c.usa === 'algemado') { const b = c.ref; if (C.guardaPerto()) { solta(b); C.entrega(b, C.guardaPerto()); if (guarda(bolsa(), 'algemas', 1)) C.largaChao('algemas', 1); } else { solta(b, true); if (guarda(bolsa(), 'algemas', 1)) C.largaChao('algemas', 1); balao(b, 'Sério? ...Sério!', 2, 0); aviso('Ele não espera você mudar de ideia.', 2.2); } }
+    else if (c.usa === 'algemado') { const b = c.ref; if (C.guardaPerto()) { solta(b); C.entrega(b, C.guardaPerto()); devolveAlgema(b); } else { solta(b, true); devolveAlgema(b); balao(b, 'Sério? ...Sério!', 2, 0); aviso('Ele não espera você mudar de ideia.', 2.2); } }
     else if (c.usa === 'cavar') cava();
     else if (c.usa === 'escalar') escala(c);
     else if (c.usa === 'jaula' && gazua() && !C.jaulaDeles(c)) abreQuieto(c, 2.6, () => C.soltaJoca(c));
@@ -307,7 +310,7 @@ export function criaUtensilios(C) {
   // ================= o passo e o dia =================
   function passo(dt) {
     passoCha();
-    if (algoz && (algoz.caido || algoz.oculto)) { const b = algoz; b.algemado = false; algoz = null; if (b.caido && !b.oculto) C.largaChao('algemas', 1, null, b.x, b.y + 12); }
+    if (algoz && (algoz.caido || algoz.oculto)) { const b = algoz; b.algemado = false; algoz = null; if (b.caido && !b.oculto && !b.comTrapo) C.largaChao('algemas', 1, null, b.x, b.y + 12); b.comTrapo = false; }
     if (olho && eu.estado !== 'olha') olho = null;
     for (const s of sono) { s.t -= dt; if (s.o.caido || s.o.oculto) s.fim = 1; else if (s.t <= 0) { if (s.n >= s.quer) dorme(s.o); else if (s.t > -14) continue; s.fim = 1; } }
     sono = sono.filter(s => !s.fim);
@@ -395,5 +398,5 @@ export function criaUtensilios(C) {
   // os testes armam e soltam sem segurar botão
   const testeArma = o => C.comecaArco(o), testeSolta = o => C.soltaFlecha(o);
   return { testeArma, testeSolta, comeca, dados, soltos, podeAtirar, gestoTiro, atira, acertou, caiuTiro, voando, fora, acorda, saque, golpeou, desarma, naoCorre, largaArmacao, pega, passada, mudo, pisaLeve, patas, tranco, faz, passoGesto, foco, olhando: () => !!olho,
-    gazua, gastaGazua, abreQuieto, usaItem, tinge, interativos, rotulo, usa, passo, dia, vento, sombra, lista, peca, desenha, aro, algemado: () => algoz, dorme, FALHAS, BEIRA, presas: () => presas, cabo: () => cabo };
+    prende, gazua, gastaGazua, abreQuieto, usaItem, tinge, interativos, rotulo, usa, passo, dia, vento, sombra, lista, peca, desenha, aro, algemado: () => algoz, dorme, FALHAS, BEIRA, presas: () => presas, cabo: () => cabo };
 }

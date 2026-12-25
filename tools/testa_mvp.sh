@@ -25,6 +25,9 @@ for x in humano escamado casco; do echo "cavar_$x teste_cavar.py 8000 $x"; done
 for x in ritmo fontes luta vida deles aba controle save dano; do echo "hab_$x teste_habilidades.py 8000 $x"; done
 for x in farol visita mina fundo queda save desenho; do echo "salnorte_$x teste_salnorte.py 8000 $x"; done
 for x in 1 2 3; do echo "nitido_real_$x teste_nitido.py 8000 de_verdade $x/3"; done
+for x in "textos estrada fogo" "humor embora rua" "perguntas save controle"; do echo "prosa_${x%% *} teste_prosa.py 8000 $x"; done
+for x in "textos marcas radio" "mundo papeis consertos save"; do echo "segredo_${x%% *} teste_segredo.py 8000 $x"; done
+for x in "nascer volta teto" rende "ajuda ferrugem velho save tela"; do echo "rivais_${x%% *} teste_rivais.py 8000 $x"; done
 for x in lugares gente ruinas; do echo "mundo_$x teste_mundo.py 8000 $x"; done
 for x in estradas gente canions bandos encarar esconde viagem abrigo riquezas feras save; do echo "mapa_$x teste_mapa.py 8000 $x"; done
 for x in abrir portas; do echo "abrir_$x teste_abrir.py 8000 $x"; done
