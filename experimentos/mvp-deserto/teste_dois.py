@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 A = sys.argv[1:]
 BASE = next((a for a in A if a.startswith('http')), 'http://localhost:8000')
-PARTES = [a for a in A if not a.startswith('http')] or ['preso', 'soltar', 'juntos', 'menu', 'save', 'desenho']
+PARTES = [a for a in A if not a.startswith('http')] or ['preso', 'soltar', 'juntos', 'menu', 'save', 'desenho', 'loja']
 falhas = 0
 
 
@@ -44,6 +44,18 @@ with sync_playwright() as p:
         ok(e("(()=>{const l=new Set();for(let i=0;i<60;i++){const x=m.EMB.boato();if(x)l.add(x[0])}return [...l].some(t=>t.includes('carregador'))})()"), 'e há boato de um carregador levado na estrada do sul')
         r = e("(()=>{poe(jz.x,jz.y+60);const q=m.interativos().filter(c=>c.usa==='jaula'&&Math.hypot(c.x-eu.x,c.y-eu.y)<200);return [q.length,q[0]===jz]})()"); ok(r == [1, True], 'a jaula dele pode ser mexida %s' % r)
         ok(e("(()=>{roda(1);return !m.soltos0&&z.preso&&j.preso&&!m.dadosSave().joca2.eq.x})()"), 'e nada disso solta ninguém sozinho')
+
+    if 'loja' in PARTES:   # 25/12/2026: no balcão, L3 (ou C) troca de mochila e vende o que está com eles
+        e("()=>{novo();dupla();window.PAD={on:false,b:new Set()};navigator.getGamepads=()=>PAD.on?[{connected:true,mapping:'standard',id:'Xbox',index:0,axes:[0,0,0,0],buttons:Array.from({length:17},(_,i)=>({pressed:PAD.b.has(i),value:PAD.b.has(i)?1:0}))}]:[];for(const o of [eu,j,z])o.corpo.grade.l.length=0;m.guarda(j.corpo.grade,'faca',1);m.guarda(j.corpo.grade,'couro',4);m.guarda(z.corpo.grade,'couro',2);m.abasteceLojas();eu.corpo.cunhas=50;m.abreLoja('bento');window.lj=m.PN.loja;PAD.on=true;m.pausaTeste=false}"); pg.wait_for_timeout(500)
+        def bt(n): e("n=>PAD.b.add(n)", n); pg.wait_for_timeout(110); e("n=>PAD.b.delete(n)", n); pg.wait_for_timeout(240)
+        S = "[m.PN.quem,m.PN.loja===lj,eu.corpo.cunhas,lj.cunhas,j.corpo.grade.l.map(x=>x.it.id+x.it.q).join(),z.corpo.grade.l.map(x=>x.it.id+x.it.q).join(),eu.corpo.grade.l.map(x=>x.it.id).join()]"
+        a = e(S); bt(10); b1 = e(S); pg.screenshot(path=os.path.join(FORA, 'dois_loja.png')); ok(a[0] == 'eu' and a[1] and b1[0] == 'joca' and b1[1], f'L3 no balcão mostra a mochila do Sarko, com a loja ainda ao lado {b1}')
+        bt(2); c = e(S); ok('faca' not in c[4] and c[2] > b1[2] and c[2] - b1[2] == b1[3] - c[3], f'X vende direto da mochila dele, e as cunhas vão para a sua bolsa {c}')
+        bt(10); d = e(S); ok(d[0] == 'joca2' and d[1], 'L3 de novo: o Joca'); bt(10); d = e(S); ok(d[0] == 'eu' and d[1], 'e de novo: você, com a loja aberta')
+        r = e("()=>{const g=lj.grade.l,it=m.novoItem('atadura')||0;return g.length>0}"); bt(10); n0 = e(S); r = e("()=>{eu.corpo.cunhas=900;const e0=lj.grade.l.find(x=>x.it.id==='faca')||lj.grade.l[0];m.PN.cur={area:'loja',x:e0.x,y:e0.y};window.cp=e0.it.id;return [cp,eu.corpo.grade.l.length]}"); bt(2); d = e(S); ok(r[0] in d[4] and d[2] < 900 and r[0] not in d[6], f'comprar com a mochila dele aberta põe a peça com ele {r[0]} {d[4]}')
+        e("()=>{z.x+=5000;j.x+=5000}"); pg.wait_for_timeout(350); d = e(S); ok(d[0] == 'eu' and d[1], 'se ele fica longe, volta para a sua mochila, sem fechar a loja'); bt(10); ok(e(S)[0] == 'eu', 'e L3 não abre a de quem está longe')
+        bt(1); r = e("[m.PN.aberto,m.PN.loja]"); e("m.G.modo='jogo'"); ok(r == [False, None], 'B fecha tudo'); e("m.abrePainel('inventario')"); pg.wait_for_timeout(200); ok(e("m.PN.loja") is None, 'e a mochila aberta depois não mostra a loja')
+        e("()=>{m.fechaPainel&&m.fechaPainel();PAD.on=false;m.pausaTeste=true}")
 
     if 'soltar' in PARTES:
         e("novo(14);covil().forEach(b=>{b.oculto=true;b.caido=true});poe(jz.x,jz.y+60);m.guarda(eu.corpo.grade,'picareta',1);m.usa(jz);roda(4)"); r = e("[z.preso,j.preso,jz.usa,z.modo,G.rep.guilda>0]"); ok(r == [False, True, None, 'segue', True], 'com o Covil vazio, a picareta abre a jaula certa (o Sarko continua preso) %s' % r)
