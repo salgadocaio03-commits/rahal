@@ -2,29 +2,29 @@
 // Ficam numa caixa só deles (FUNDO), ao lado da caixa dos túneis, longe de tudo: a câmera não sai dela. O que acontece lá é em salnorte.js.
 import { LUGARES_NOVOS as N } from './terras.js?v=72';
 
-export const FUNDO = { box: [41000, 70400, 50300, 77200] };
+export const FUNDO = { box: [41000, 130400, 50300, 137200] };
 export const noFundo = (x, y) => x > FUNDO.box[0] && x < FUNDO.box[2] && y > FUNDO.box[1] && y < FUNDO.box[3];
-export const PE_FAROL = [42200, 71100];   // o ponto do chão que serve de medida para tudo o que está dentro do farol
+export const PE_FAROL = [42200, 131100];   // o ponto do chão que serve de medida para tudo o que está dentro do farol
 const F = PE_FAROL, boca = { x: N.minafunda.x, y: N.minafunda.y + 36 };
 export const FRESTA = { x: N.minafunda.x + 640, y: N.minafunda.y + 430 };   // a outra saída, do lado de fora: uma rachadura na crosta de sal
 // salas: os pedaços de chão de cada andar (cada corredor entra um pouco nas salas que liga); entra: onde você aparece ao chegar de fora
 export const CASAS_FUNDO = [
   { id: 'farolD', nome: 'o farol tombado', fundo: true, sala: [F[0] - 540, F[1] - 90, 1080, 235], porta: { x: N.farol.x - 222, y: N.farol.y + 62 }, entra: [F[0] - 400, F[1] + 120], sai: [F[0] - 400, F[1] + 160] },
-  { id: 'mina1', nome: 'a mina, primeiro andar', fundo: true, mina: 1, sala: [44000, 71000, 1500, 300], porta: boca, entra: [44170, 71130],
-    salas: [[44000, 71000, 1500, 300], [44780, 71270, 240, 480], [44250, 71720, 1250, 320]] },
-  { id: 'mina2', nome: 'a mina, segundo andar', fundo: true, mina: 2, sala: [47000, 71100, 900, 330], porta: boca, entra: [47170, 71230],
-    salas: [[47000, 71100, 900, 330], [47870, 71200, 560, 150], [48400, 71060, 760, 1240], [47050, 71960, 1380, 380]] },
-  { id: 'mina3', nome: 'a mina, terceiro andar', fundo: true, mina: 3, sala: [44000, 74200, 1700, 400], porta: boca, entra: [44170, 74330],
-    salas: [[44000, 74200, 1700, 400], [45000, 74570, 170, 460], [44400, 75000, 1150, 380]] },
+  { id: 'mina1', nome: 'a mina, primeiro andar', fundo: true, mina: 1, sala: [44000, 131000, 1500, 300], porta: boca, entra: [44170, 131130],
+    salas: [[44000, 131000, 1500, 300], [44780, 131270, 240, 480], [44250, 131720, 1250, 320]] },
+  { id: 'mina2', nome: 'a mina, segundo andar', fundo: true, mina: 2, sala: [47000, 131100, 900, 330], porta: boca, entra: [47170, 131230],
+    salas: [[47000, 131100, 900, 330], [47870, 131200, 560, 150], [48400, 131060, 760, 1240], [47050, 131960, 1380, 380]] },
+  { id: 'mina3', nome: 'a mina, terceiro andar', fundo: true, mina: 3, sala: [44000, 134200, 1700, 400], porta: boca, entra: [44170, 134330],
+    salas: [[44000, 134200, 1700, 400], [45000, 134570, 170, 460], [44400, 135000, 1150, 380]] },
 ];
 // as paredes de cavar: andar, minério, onde, e se é a parede grande de sal rosa. A ordem não muda: o save guarda a carga por ela
 export const PAREDES = [
-  [1, 'sal', 44900, 71060], [1, 'sal', 45300, 71780], [2, 'sal', 48900, 71110],
-  [2, 'salRosa', 47380, 72010], [3, 'salRosa', 44640, 74232, true], [3, 'salRosa', 45330, 74232, true], [3, 'salRosa', 45250, 75032, true],
+  [1, 'sal', 44900, 131060], [1, 'sal', 45300, 131780], [2, 'sal', 48900, 131110],
+  [2, 'salRosa', 47380, 132010], [3, 'salRosa', 44640, 134232, true], [3, 'salRosa', 45330, 134232, true], [3, 'salRosa', 45250, 135032, true],
 ];
-export const PRESO = [44660, 75170];
+export const PRESO = [44660, 135170];
 // os recados que ficaram: [andar, x, y, qual]
-const RECADOS = [[44420, 71030, 'turnos'], [44900, 71750, 'ferramentas'], [45440, 71120, 'sino'], [47620, 71130, 'devagar'], [48480, 71330, 'botas'], [47820, 71990, 'conta'], [44980, 74232, 'riscos'], [45600, 74420, 'marmita']];
+const RECADOS = [[44420, 131030, 'turnos'], [44900, 131750, 'ferramentas'], [45440, 131120, 'sino'], [47620, 131130, 'devagar'], [48480, 131330, 'botas'], [47820, 131990, 'conta'], [44980, 134232, 'riscos'], [45600, 134420, 'marmita']];
 
 export function mobiliaFundo(C, poe, coisas) {
   const ponto = (usa, x, y, alcance = 100, ex = {}) => coisas.push({ tipo: 'ponto', x, y, usa, alcance, ...ex });
@@ -41,19 +41,19 @@ export function mobiliaFundo(C, poe, coisas) {
   const n = C.mina, [ex, ey] = C.entra;
   poe('escada_sobe', ex, ey - 60, { caixas: [[-34, -14, 68, 20]], usa: 'sobeM', alcance: 120, de: n });
   if (n === 1) {
-    poe('escada_mina', 45250, 71960, { caixas: [[-92, -52, 184, 74]], usa: 'desceM', alcance: 165, de: n });
-    poe('escora', 44560, 71190, { caixas: [[-118, -14, 34, 22], [88, -14, 34, 22]] }); poe('escora', 44900, 71500, { caixas: [[-118, -14, 34, 22], [88, -14, 34, 22]] });
-    poe('vagonete_sal', 45160, 71210, { caixas: [[-96, -44, 192, 62]] });
-    poe('caixote', 44420, 71800, { usa: 'latasM', alcance: 95 }); poe('barril', 44480, 71790); poe('monte_sal', 44080, 71240); poe('monte_sal', 45420, 71240); poe('caixa_ferramentas', 44850, 71800);
+    poe('escada_mina', 45250, 131960, { caixas: [[-92, -52, 184, 74]], usa: 'desceM', alcance: 165, de: n });
+    poe('escora', 44560, 131190, { caixas: [[-118, -14, 34, 22], [88, -14, 34, 22]] }); poe('escora', 44900, 131500, { caixas: [[-118, -14, 34, 22], [88, -14, 34, 22]] });
+    poe('vagonete_sal', 45160, 131210, { caixas: [[-96, -44, 192, 62]] });
+    poe('caixote', 44420, 131800, { usa: 'latasM', alcance: 95 }); poe('barril', 44480, 131790); poe('monte_sal', 44080, 131240); poe('monte_sal', 45420, 131240); poe('caixa_ferramentas', 44850, 131800);
   } else if (n === 2) {
-    poe('escada_mina', 47250, 72210, { caixas: [[-92, -52, 184, 74]], usa: 'desceM', alcance: 165, de: n });
-    poe('escora', 47700, 71260, { caixas: [[-118, -14, 34, 22], [88, -14, 34, 22]] }); poe('escora', 48760, 71560, { caixas: [[-118, -14, 34, 22], [88, -14, 34, 22]] }); poe('escora', 47980, 72190, { caixas: [[-118, -14, 34, 22], [88, -14, 34, 22]] });
-    poe('monte_sal', 49080, 72220); poe('monte_sal', 47450, 71380); poe('barricada', 49000, 71900, { caixas: [[-92, -26, 176, 40]] });
+    poe('escada_mina', 47250, 132210, { caixas: [[-92, -52, 184, 74]], usa: 'desceM', alcance: 165, de: n });
+    poe('escora', 47700, 131260, { caixas: [[-118, -14, 34, 22], [88, -14, 34, 22]] }); poe('escora', 48760, 131560, { caixas: [[-118, -14, 34, 22], [88, -14, 34, 22]] }); poe('escora', 47980, 132190, { caixas: [[-118, -14, 34, 22], [88, -14, 34, 22]] });
+    poe('monte_sal', 49080, 132220); poe('monte_sal', 47450, 131380); poe('barricada', 49000, 131900, { caixas: [[-92, -26, 176, 40]] });
   } else {
-    poe('escora', 44900, 74400, { caixas: [[-118, -14, 34, 22], [88, -14, 34, 22]] }); poe('vagonete_sal', 45520, 74520, { caixas: [[-96, -44, 192, 62]] });
+    poe('escora', 44900, 134400, { caixas: [[-118, -14, 34, 22], [88, -14, 34, 22]] }); poe('vagonete_sal', 45520, 134520, { caixas: [[-96, -44, 192, 62]] });
     poe('esteira', PRESO[0] - 110, PRESO[1] + 20); poe('caixote', PRESO[0] - 190, PRESO[1] - 60);
     poe('pedra_grande', ex, ey - 24, { usa: 'entulhoM', alcance: 130, oculto: true, vai: true, entulho: true });
-    ponto('frestaM', 45500, 75010, 95);
+    ponto('frestaM', 45500, 135010, 95);
   }
   PAREDES.forEach(([m, min, x, y, grande], i) => { if (m === n) poe(grande ? 'parede_rosa' : min === 'sal' ? 'laje_sal' : 'laje_rosa', x, y, { usa: 'veio', min, funda: i, carga: 3, alcance: grande ? 150 : 110, ...(grande ? { caixas: [[-200, -60, 400, 62]] } : {}) }); });
   for (const [x, y, qual] of RECADOS) if (C.salas.some(([a, b, w, h]) => x >= a && x <= a + w && y >= b && y <= b + h)) ponto('recadoM', x, y, 80, { qual });
@@ -78,7 +78,7 @@ export function pintaFundo(g, x0, y0, CH) {
       for (let j = c; j * 15 < d; j++) for (let i = a; i * 26 < b; i++) { const r = hash(i, j); if (r > 0.62) continue; const qx = i * 26 + ((r * 90) | 0) % 14, qy = j * 15 + ((r * 700) | 0) % 9, L = 8 + ((r * 400) | 0) % 16; if (qx < x || qy < y || qx + L > x + w || qy + 4 > y + h) continue; g.fillStyle = M[((r * 997) | 0) % 3]; g.fillRect(qx, qy, L, 3); }
     }
     if (C.mina === 3) for (let k = 0; k < 22; k++) {   // a rachadura na parede, por onde entra um fio de dia
-      const L = Math.round(26 * Math.sin((k + 2) / 24 * 3.14)) + 2, vx = 45500 + Math.round((hash(k >> 1, 9) - 0.5) * 10), vy = 74890 + k * 4; g.fillStyle = '#140c0e'; g.fillRect(vx - (L >> 1) - 3, vy, L + 6, 4); if (k > 3) { g.fillStyle = k > 12 ? '#c8d8e4' : '#7c8c9c'; g.fillRect(vx - (L >> 2), vy, L >> 1, 4); }
+      const L = Math.round(26 * Math.sin((k + 2) / 24 * 3.14)) + 2, vx = 45500 + Math.round((hash(k >> 1, 9) - 0.5) * 10), vy = 134890 + k * 4; g.fillStyle = '#140c0e'; g.fillRect(vx - (L >> 1) - 3, vy, L + 6, 4); if (k > 3) { g.fillStyle = k > 12 ? '#c8d8e4' : '#7c8c9c'; g.fillRect(vx - (L >> 2), vy, L >> 1, 4); }
     }
     for (const [x, y, w] of l) { g.fillStyle = 'rgba(0,0,0,.3)'; for (let vx = x; vx < x + w; vx += 16) if (!l.some(([a, b, c, d]) => b < y && b + d > y && vx + 8 > a && vx + 8 < a + c)) g.fillRect(vx, y, 16, 14); }
   }

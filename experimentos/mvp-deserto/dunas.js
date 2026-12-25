@@ -245,7 +245,7 @@ export function criaDunas(C) {
     z.engoliu = [...z.engoliu, ...leva.map(it => [it.q || 1, C.serIt(it)])].slice(-12); z.pego = z.vento;
     const m = Math.floor(eu.corpo.cunhas * 0.25); if (m) eu.corpo.cunhas -= m;
     let x = eu.x, y = eu.y, a = Math.atan2((eu.y - r.y) / r.ry, (eu.x - r.x) / r.rx) + (R() < 0.5 ? -1 : 1) * entre(0.7, 1.3);
-    for (let i = 0; i < 24; i++, a += 0.26) { x = r.x + Math.cos(a) * r.rx * 1.02; y = r.y + Math.sin(a) * r.ry * 1.03; if (y < 67000 && !C.barra(x, y)) break; }
+    for (let i = 0; i < 24; i++, a += 0.26) { x = r.x + Math.cos(a) * r.rx * 1.02; y = r.y + Math.sin(a) * r.ry * 1.03; if (y < C.MH - 1000 && !C.barra(x, y)) break; }
     Object.assign(eu, { x: Math.round(x), y: Math.round(y) }); Object.assign(B, { fase: 'longe', at: 0 }); B.rastro.length = 0;
     return 'Escuro, areia, um barulho de forno. Depois, sol. Você acorda na beira das dunas, cuspido, ' + (leva.length || m ? 'com menos coisa do que tinha.' : 'inteiro.');
   }

@@ -696,7 +696,7 @@ export function criaBase(C) {
   // quem manda na região cobra por semana, conforme o tamanho do lugar
   function quemManda() {
     const b = B(), r = regiaoEm(b.x, b.y); if (r && r.id === 'cinzas') return { nome: 'O Forte', homem: 'Homem do Forte', arte: 'soldado', fama: 'imperio' }; if (r && r.id === 'tempestade') return { nome: 'A Arca', homem: 'Homem da Arca', arte: 'guarda_pf', fama: 'imperio' };
-    return (!r || r.id === 'canions') && Math.hypot(b.x - LUGAR.ferrugem.x, b.y - LUGAR.ferrugem.y) < 26000 ? { nome: 'A Ferrugem', homem: 'Homem da Ferrugem', arte: 'guarda_ferrugem', fama: 'ferrugem' } : null;
+    return (!r ? Math.hypot(b.x - LUGAR.ferrugem.x, b.y - LUGAR.ferrugem.y) < 26000 : r.id === 'canions') ? { nome: 'A Ferrugem', homem: 'Homem da Ferrugem', arte: 'guarda_ferrugem', fama: 'ferrugem' } : null;
   }
   const taxa = () => Math.min(150, 40 + Math.max(0, B().pecas.filter(p => !p.obra).length - 7) * 8);
   const naBase = () => eu.corpo.cunhas + bausDaqui().reduce((a, g) => a + conta(g, 'cunha'), 0);

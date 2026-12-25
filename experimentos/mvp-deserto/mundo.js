@@ -12,9 +12,9 @@ import { LUGARES_NOVOS, ESTRADAS_NOVAS, COMBOIO, LAGO, montaTerras, tingePecas, 
 export const K = 2;
 // v56: o mapa ficou seis vezes maior. O de antes (VW0 × VH0) é o canto noroeste, no mesmo lugar; o resto é terra nova
 export const VW0 = 20000 * K, VH0 = 14000 * K;
-export const MW = 100000, MH = 68000;
+export const MW = 200000, MH = 120000;
 // os túneis e o lado de dentro das casas foram para baixo do mapa, fora dele (só se chega pelas portas e pela boca)
-export const DESCE = 50000;
+export const DESCE = 110000;   // v73: mais 60000 (DESCE_MAIS em regioes.js), porque o mapa cresceu para baixo
 const PLANTA = {
   poco: { x: 1400, y: 1500, nome: 'Poço' },
   onibus: { x: 2750, y: 1050, nome: 'Posto 7' },
@@ -85,7 +85,7 @@ Object.assign(LUGAR, {
 });
 Object.assign(LUGAR, LUGARES_NOVOS);   // v56: os lugares do mapa maior
 export const BRANCO = { x: 35200, y: 9000, rx: 4300, ry: 6200 };
-const BRANCO2 = { x: 46500, y: 10200, rx: 9000, ry: 8000 };   // v56: o sal continua para o leste, mais fundo e mais vazio
+export const BRANCO2 = { x: 46500, y: 10200, rx: 9000, ry: 8000 };   // v56: o sal continua para o leste, mais fundo e mais vazio
 const noOval = (P, x, y, k) => ((x - P.x) / (P.rx * k)) ** 2 + ((y - P.y) / (P.ry * k)) ** 2 < 1;
 const noBranco0 = (x, y, k = 1) => noOval(BRANCO, x, y, k);   // só a parte da v53 (as peças de lá são sorteadas com ela)
 export const noBranco = (x, y, k = 1) => noOval(BRANCO, x, y, k) || noOval(BRANCO2, x, y, k);
@@ -105,39 +105,39 @@ export const MURALHA = { x0: 6760, x1: 10040, y0: 3300, y1: 5520, portal: 7900 }
 export const TUNEL = { box: [30400, 20400 + DESCE, 39600, 27600 + DESCE], boca: { x: 28950, y: 12230 }, chega: { x: 31300, y: 21420 + DESCE } };
 // onde os pés podem pisar lá embaixo: salas e corredores (cada corredor entra um pouco nas salas que liga)
 export const SALAS = [
-  [31020, 71060, 1160, 630],    // a entrada, com a escada
-  [32140, 71300, 1420, 150],    // corredor com trilho
-  [33520, 70860, 1660, 1130],   // o salão das Correntes, com as jaulas
-  [34220, 71950, 220, 1420],    // a descida
-  [33320, 73360, 2160, 1430],   // o pátio do Capataz
-  [35440, 73860, 820, 430],     // a sala do cofre
+  [31020, 131060, 1160, 630],    // a entrada, com a escada
+  [32140, 131300, 1420, 150],    // corredor com trilho
+  [33520, 130860, 1660, 1130],   // o salão das Correntes, com as jaulas
+  [34220, 131950, 220, 1420],    // a descida
+  [33320, 133360, 2160, 1430],   // o pátio do Capataz
+  [35440, 133860, 820, 430],     // a sala do cofre
 ];
 // v45: por dentro das lojas e do bar. Ficam no escuro da rocha dos túneis, embaixo e longe das salas de lá e uma da outra
 // (mais de meia tela de distância, para não aparecer a vizinha), na camada eu.sub.
 // sala = o chão onde se anda; porta = onde fica a porta lá fora (preenchida em montaMundo, no mapa de verdade)
 export const CASAS = [
-  { id: 'armas', nome: 'Forja do Bento', sala: [31500, 75900, 820, 480], porta: null },
-  { id: 'utilidades', nome: 'casa do Seu Lauro', sala: [33600, 75900, 820, 480], porta: null },
-  { id: 'roupas', nome: 'casa da Dona Íris', sala: [35700, 75900, 820, 480], porta: null },
-  { id: 'bar', nome: 'A Última Gota', sala: [37700, 75900, 900, 640], porta: null },
+  { id: 'armas', nome: 'Forja do Bento', sala: [31500, 135900, 820, 480], porta: null },
+  { id: 'utilidades', nome: 'casa do Seu Lauro', sala: [33600, 135900, 820, 480], porta: null },
+  { id: 'roupas', nome: 'casa da Dona Íris', sala: [35700, 135900, 820, 480], porta: null },
+  { id: 'bar', nome: 'A Última Gota', sala: [37700, 135900, 900, 640], porta: null },
   // v47: a sua casa (a da porta azul), por dentro: cama, baú, bancada, mesa e o buraco do telhado
-  { id: 'casa', nome: 'Sua casa', sala: [37000, 74500, 720, 460], porta: null },
+  { id: 'casa', nome: 'Sua casa', sala: [37000, 134500, 720, 460], porta: null },
   // v53: a loja de sal, o pouso e a gruta da água, cavados na parede da fenda (rocha em vez de tábua)
-  { id: 'fendas', nome: 'loja do Tesh', sala: [31200, 73100, 820, 480], porta: null, rocha: true },
-  { id: 'pouso', nome: 'Pouso das Fendas', sala: [37600, 70800, 760, 420], porta: null, rocha: true },
-  { id: 'gruta', nome: 'Gruta da água', sala: [37300, 72300, 1300, 800], porta: null, rocha: true },
+  { id: 'fendas', nome: 'loja do Tesh', sala: [31200, 133100, 820, 480], porta: null, rocha: true },
+  { id: 'pouso', nome: 'Pouso das Fendas', sala: [37600, 130800, 760, 420], porta: null, rocha: true },
+  { id: 'gruta', nome: 'Gruta da água', sala: [37300, 132300, 1300, 800], porta: null, rocha: true },
   // v60: por dentro da Arca (parede branca, faixa azul, chão de mármore)
-  { id: 'galeria', nome: 'a Galeria', sala: [31500, 77080, 820, 440], porta: { x: LUGARES_NOVOS.arca.x - 1010, y: LUGARES_NOVOS.arca.y - 350 }, branca: true },
-  { id: 'cura', nome: 'a casa de cura', sala: [33600, 77080, 820, 440], porta: { x: LUGARES_NOVOS.arca.x + 1020, y: LUGARES_NOVOS.arca.y - 350 }, branca: true },
-  { id: 'banhos', nome: 'a casa de banhos', sala: [38700, 73800, 780, 460], porta: { x: LUGARES_NOVOS.arca.x + 1090, y: LUGARES_NOVOS.arca.y - 1080 }, branca: true },
-  { id: 'quartel', nome: 'o quartel', sala: [31000, 74400, 1240, 640], porta: { x: LUGARES_NOVOS.forte.x, y: LUGARES_NOVOS.forte.y - 1400 } },   // v59: por dentro do Forte
+  { id: 'galeria', nome: 'a Galeria', sala: [31500, 137080, 820, 440], porta: { x: LUGARES_NOVOS.arca.x - 1010, y: LUGARES_NOVOS.arca.y - 350 }, branca: true },
+  { id: 'cura', nome: 'a casa de cura', sala: [33600, 137080, 820, 440], porta: { x: LUGARES_NOVOS.arca.x + 1020, y: LUGARES_NOVOS.arca.y - 350 }, branca: true },
+  { id: 'banhos', nome: 'a casa de banhos', sala: [38700, 133800, 780, 460], porta: { x: LUGARES_NOVOS.arca.x + 1090, y: LUGARES_NOVOS.arca.y - 1080 }, branca: true },
+  { id: 'quartel', nome: 'o quartel', sala: [31000, 134400, 1240, 640], porta: { x: LUGARES_NOVOS.forte.x, y: LUGARES_NOVOS.forte.y - 1400 } },   // v59: por dentro do Forte
   // v62: a Cidade engolida por dentro, e a copa da Trepadeira (a escada de corda leva até ela)
-  { id: 'farmacia', nome: 'a farmácia', sala: [35700, 77080, 820, 440], porta: { x: LUGARES_NOVOS.engolida.x - 560, y: LUGARES_NOVOS.engolida.y - 154 }, mata: true },
-  { id: 'hotel', nome: 'o Grande Hotel', sala: [37500, 77120, 900, 400], porta: { x: LUGARES_NOVOS.engolida.x - 20, y: LUGARES_NOVOS.engolida.y - 234 }, mata: true },
-  { id: 'bomba', nome: 'a casa da bomba', sala: [35900, 72450, 780, 480], porta: { x: LUGARES_NOVOS.engolida.x + 490, y: LUGARES_NOVOS.engolida.y - 134 }, rocha: true },
-  { id: 'postoD', nome: 'o posto abandonado', sala: [31000, 72240, 800, 400], porta: { x: LUGARES_NOVOS.abandonado.x + 7, y: LUGARES_NOVOS.abandonado.y + 60 } },   // v64: o único abrigo certo do Mar de Dunas
-  { id: 'base', nome: 'Sua casa', sala: [38700, 74880, 780, 460], porta: null },   // v63: a casa que você levantou (a porta fica onde ela estiver: base.js)
-  { id: 'copa', nome: 'a copa da árvore', sala: [35950, 70850, 840, 440], porta: { x: LUGARES_NOVOS.trepadeira.x - 215, y: LUGARES_NOVOS.trepadeira.y + 100 }, mata: true },
+  { id: 'farmacia', nome: 'a farmácia', sala: [35700, 137080, 820, 440], porta: { x: LUGARES_NOVOS.engolida.x - 560, y: LUGARES_NOVOS.engolida.y - 154 }, mata: true },
+  { id: 'hotel', nome: 'o Grande Hotel', sala: [37500, 137120, 900, 400], porta: { x: LUGARES_NOVOS.engolida.x - 20, y: LUGARES_NOVOS.engolida.y - 234 }, mata: true },
+  { id: 'bomba', nome: 'a casa da bomba', sala: [35900, 132450, 780, 480], porta: { x: LUGARES_NOVOS.engolida.x + 490, y: LUGARES_NOVOS.engolida.y - 134 }, rocha: true },
+  { id: 'postoD', nome: 'o posto abandonado', sala: [31000, 132240, 800, 400], porta: { x: LUGARES_NOVOS.abandonado.x + 7, y: LUGARES_NOVOS.abandonado.y + 60 } },   // v64: o único abrigo certo do Mar de Dunas
+  { id: 'base', nome: 'Sua casa', sala: [38700, 134880, 780, 460], porta: null },   // v63: a casa que você levantou (a porta fica onde ela estiver: base.js)
+  { id: 'copa', nome: 'a copa da árvore', sala: [35950, 130850, 840, 440], porta: { x: LUGARES_NOVOS.trepadeira.x - 215, y: LUGARES_NOVOS.trepadeira.y + 100 }, mata: true },
   ...CASAS_FUNDO,   // v65: por dentro do Farol Tombado e os três andares da Mina Funda (fundo.js), numa caixa só deles
 ];
 const SALAS_E_CASAS = [...SALAS, ...CASAS.flatMap(c => c.salas || [c.sala])];   // salas: quando a casa tem mais de um pedaço de chão
@@ -724,13 +724,13 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   for (const [x, y] of [[16800, 23200], [18700, 23800], [15200, 25300], [17200, 24700]]) poe('mastro', x, y);
   for (const [x, y] of [[NV.x - 900, NV.y - 300], [NV.x + 700, NV.y + 400], [NV.x - 400, NV.y + 1300], [NV.x + 1500, NV.y - 200]]) poe('pedra_grande', x, y);
   // os túneis: escada de volta, o salão das Correntes com duas jaulas, a descida, o pátio do Capataz e o cofre
-  poe('escada', 31130, 71064, { usa: 'subir', alcance: 130, ordem: 71000 });
-  for (const [x, y] of [[31800, 71064], [33620, 70866], [35100, 70866], [34240, 72600], [33420, 73366], [35360, 73366], [36200, 73866]]) poe('lampiao', x, y, { luz: true });
-  const fogoTunel = poe('fogueira', 34300, 71420, { fogo: true });
-  poe('caixote', 33640, 71940); poe('caixote', 33700, 71900); poe('barril', 35120, 71930); poe('barril', 35060, 71960);
-  const jaulasT = [[34800, 71040], [35000, 71520]].map(([x, y], i) => poe('jaula', x, y, { usa: 'jaulaT', n: i, alcance: 115, caixas: [[-54, -40, 108, 46]] }));
-  poe('pedra_grande', 33900, 73900); poe('pedra_grande', 34950, 74350);
-  const cofre = poe('cofre', 35980, 73960, { usa: 'cofre', alcance: 130, caixas: [[-56, -30, 112, 34]] });
+  poe('escada', 31130, 131064, { usa: 'subir', alcance: 130, ordem: 131000 });
+  for (const [x, y] of [[31800, 131064], [33620, 130866], [35100, 130866], [34240, 132600], [33420, 133366], [35360, 133366], [36200, 133866]]) poe('lampiao', x, y, { luz: true });
+  const fogoTunel = poe('fogueira', 34300, 131420, { fogo: true });
+  poe('caixote', 33640, 131940); poe('caixote', 33700, 131900); poe('barril', 35120, 131930); poe('barril', 35060, 131960);
+  const jaulasT = [[34800, 131040], [35000, 131520]].map(([x, y], i) => poe('jaula', x, y, { usa: 'jaulaT', n: i, alcance: 115, caixas: [[-54, -40, 108, 46]] }));
+  poe('pedra_grande', 33900, 133900); poe('pedra_grande', 34950, 134350);
+  const cofre = poe('cofre', 35980, 133960, { usa: 'cofre', alcance: 130, caixas: [[-56, -30, 112, 34]] });
   // o deserto entre os lugares ficou maior: mais pedra, arbusto e sal para ele não ficar vazio (com o mapa de verdade)
   const LUG = Object.values(LUGAR).filter(l => l !== LUGAR.fendas && l !== LUGAR.raspagem), TR = TRILHAS_E().filter(t => t !== TRILHA_SAL), CC = [...estica(CID[0] + 1, CID[1] + 1), ...estica(CID[2] - 1, CID[3] - 1)];
   const longe2 = (x, y, d) => coisas.every(c => Math.abs(c.x - x) > d + 200 || Math.abs(c.y - y) > d + 200 || Math.hypot(c.x - x, c.y - y) > d + (c.raio || 40)) &&
@@ -763,9 +763,9 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   const chao = criaChao(coisas.filter(c => c.nome === 'sal'), AREIA, SAL);
   // v61: a jaula que sobra para você nos túneis, a que já havia na Raspagem, e o baú dos guardas perto de cada uma
   const W61 = LUGAR.raspagem, bauDe = (x, y, onde) => poe('bau_casa', x, y, { caixas: [[-55, -40, 110, 44]], usa: 'bauPreso', alcance: 125, onde });
-  const jaulasEu = { tuneis: poe('jaula', 34420, 71010, { caixas: [[-54, -40, 108, 46]] }), raspagem: coisas.find(c => c.nome === 'jaula' && c.x === W61.x + 520 && c.y === W61.y - 160) };
-  poe('lampiao', 34560, 71000, { luz: true });   // a luz dos guardas, em cima da jaula
-  const bausEu = { tuneis: bauDe(34190, 70985, 'tuneis'), raspagem: bauDe(W61.x + 700, W61.y - 150, 'raspagem') };
+  const jaulasEu = { tuneis: poe('jaula', 34420, 131010, { caixas: [[-54, -40, 108, 46]] }), raspagem: coisas.find(c => c.nome === 'jaula' && c.x === W61.x + 520 && c.y === W61.y - 160) };
+  poe('lampiao', 34560, 131000, { luz: true });   // a luz dos guardas, em cima da jaula
+  const bausEu = { tuneis: bauDe(34190, 130985, 'tuneis'), raspagem: bauDe(W61.x + 700, W61.y - 150, 'raspagem') };
   return { jaulasEu, bausEu, coisas, MONTES, terras, lampioes: coisas.filter(c => c.nome === 'lampiao').concat(terras.lampioes), fogueira, caixaF, chao, get mapa() { return chao.mapa; }, get mapaSub() { return chao.mapaSub; }, veios, jaula, bar, barracas, mesas, fogueiraCidade, fogoVila, fogoTunel, boca, jaulasT, cofre, minhaCasa, placaCasa, donos, estabulo, pocoGuilda, fogoGuilda, naves, montesNaves, ...branco };
 }
 
@@ -1063,7 +1063,7 @@ function criaChao(sais, AREIA, SAL) {
     return c;
   }
   // mapa de papel: a duna, as trilhas e a salina numa amostra grossa do mundo inteiro
-  const PW = 2000, PH = 1360, SB = TUNEL.box, SE = 0.1;   // o mapa tem resolução para o zoom de perto
+  const PW = 2800, PH = 1680, SB = TUNEL.box, SE = 0.1;   // o mapa tem resolução para o zoom de perto
   const mapa = document.createElement('canvas'); mapa.width = PW; mapa.height = PH;
   const mapaSub = document.createElement('canvas'); mapaSub.width = (SB[2] - SB[0]) * SE; mapaSub.height = (SB[3] - SB[1]) * SE;
   let papelFeito = false;

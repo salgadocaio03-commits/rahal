@@ -9,7 +9,7 @@ const $ = id => document.getElementById(id);
 const ABAS = [['personagem', 'Personagem'], ['inventario', 'Inventário'], ['treino', 'Treino'], ['mapa', 'Mapa'], ['diario', 'Diário'], ['mundo', 'Mundo'], ['controles', 'Controles']];
 const CEL = 40;   // tamanho de uma casa da grade, em pixels da tela
 
-export const PN = { aberto: false, aba: 'personagem', cur: { area: 'bolsa', x: 0, y: 0 }, mao: null, loja: null, dir: 0, zoomMapa: 4, mundoSel: 0, ctx: null, espera: 0 };
+export const PN = { aberto: false, aba: 'personagem', cur: { area: 'bolsa', x: 0, y: 0 }, mao: null, loja: null, dir: 0, zoomMapa: 8, mundoSel: 0, ctx: null, espera: 0 };
 
 export function abrePainel(ctx, aba = 'personagem', loja = null, quem = 'eu') {
   Object.assign(PN, { quem: 'eu', base: ctx, aberto: true, aba, ctx, loja, mao: null, espera: 0.12, cur: { area: 'bolsa', x: 0, y: 0 } });
@@ -68,7 +68,7 @@ export function painelPasso(dt) {
   stickAntes = [sx, sy];
   if (PN.aba === 'personagem') { if (dx) { PN.dir = (PN.dir + (dx > 0 ? 7 : 1)) % 8; desenha(); } return; }
   if (PN.aba === 'mapa') {
-    if (AP.zoomMais() || E.mouse.roda < 0) { PN.zoomMapa = Math.min(8, PN.zoomMapa * 2); desenha(); }
+    if (AP.zoomMais() || E.mouse.roda < 0) { PN.zoomMapa = Math.min(16, PN.zoomMapa * 2); desenha(); }
     if (AP.zoomMenos() || E.mouse.roda > 0) { PN.zoomMapa = Math.max(1, PN.zoomMapa / 2); desenha(); }
     return;
   }

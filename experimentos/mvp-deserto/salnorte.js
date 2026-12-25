@@ -42,7 +42,7 @@ export function criaSalNorte(C) {
 
   const firmino = C.cid('firmino', NOME, 'andarilho', PRESO[0], PRESO[1], { funda: true, sub: true, arte: 'preso_sal', roupa: { camisa: ['#c8a8a0', 1], cabelo: ['#e8e0dc', 1] }, corpo: C.chapeu(null) }); cidadaos.push(firmino); gente.push(firmino);
   const perdidos = [['perdida_a', 'Gente da caravana', 'carregadora', 'zuleica'], ['perdido_b', 'Gente da caravana', 'caravaneiro', 'andarilho']].map(([id, nome, arte, folha]) => C.cid(id, nome, folha, FAROL.x, FAROL.y, { funda: true, perdido: true, oculto: true, arte, corpo: C.chapeu('lenco') })); cidadaos.push(...perdidos); gente.push(...perdidos);
-  const nada = C.fera('nadasal', 47900, 72160, { sub: true });
+  const nada = C.fera('nadasal', 47900, 132160, { sub: true });
 
   // ---------- estado (vai no save) ----------
   // oleo: quanto resta no lampião (0 a 1); v: a carga de cada parede; caiu: dia em que cada uma desabou; tampa: dia em que a escada do fundo fechou (0 = aberta);
@@ -84,8 +84,8 @@ export function criaSalNorte(C) {
   const cor = () => (noFarol() ? (C.noite() && !acesa() ? [150, 156, 196] : [240, 226, 204]) : [null, [172, 164, 158], [138, 128, 130], [132, 106, 112]][andar()]);
   function luzes(l) {
     const a = andar(), de = C.dia();   // de: 0 à noite, 1 de dia
-    if (a === 1 && de > 0.1) l.push({ x: 44170, y: 71130, r: 420 * de, cor: [220, 226, 236] }); else if (a) l.push({ x: CASA('mina' + a).entra[0], y: CASA('mina' + a).entra[1] - 60, r: 120, cor: [150, 150, 170] });
-    if (a === 3) l.push({ x: 45500, y: 74950, r: 60 + 130 * de, cor: [210, 220, 236] });   // o fio de dia que entra pela fresta
+    if (a === 1 && de > 0.1) l.push({ x: 44170, y: 131130, r: 420 * de, cor: [220, 226, 236] }); else if (a) l.push({ x: CASA('mina' + a).entra[0], y: CASA('mina' + a).entra[1] - 60, r: 120, cor: [150, 150, 170] });
+    if (a === 3) l.push({ x: 45500, y: 134950, r: 60 + 130 * de, cor: [210, 220, 236] });   // o fio de dia que entra pela fresta
     if (noFarol()) { if (acesa()) l.push({ x: F[0] + 468, y: F[1] - 120, r: 900 + 14 * Math.sin(G.t * 5), cor: [255, 214, 130] }); else if (de > 0.1) for (const dx of [-420, -10, 360]) l.push({ x: F[0] + dx, y: F[1] - 60, r: 300 * de, cor: [230, 226, 210] }); }
     if (!eu.sub && acesa()) l.push({ x: PONTA.x, y: PONTA.y - 40, r: 1000 + 24 * Math.sin(G.t * 3), cor: [255, 210, 120] });
   }
@@ -95,7 +95,7 @@ export function criaSalNorte(C) {
   function sobe(c) { if (c.de === 1) return C.sai('mina1'); const q = coisas.find(o => o.usa === 'desceM' && o.de === c.de - 1); C.vai('mina' + (c.de - 1), [q.x, q.y + 44]); som.range(); }
   function fresta(c) {
     if (!eu.agachado) { som.nao(); return aviso('Só passa agachado.', 2); }
-    if (c.usa === 'frestaM') { C.sai('mina3', FRESTA); if (!Z().sabe) { Z().sabe = 1; C.lembra('Achei uma rachadura que sai da Mina Funda direto no sal.'); } } else C.vai('mina3', [45490, 75060]);
+    if (c.usa === 'frestaM') { C.sai('mina3', FRESTA); if (!Z().sabe) { Z().sabe = 1; C.lembra('Achei uma rachadura que sai da Mina Funda direto no sal.'); } } else C.vai('mina3', [45490, 135060]);
     som.cascalho(1);
   }
   function entulho() {

@@ -8,7 +8,7 @@ import { ITENS, novaGrade, guardaIt, trocaMochila, novoItem } from './itens.js?v
 
 const W = LUGAR.raspagem;
 const CELA = {
-  tuneis: { x: 34420, y: 71010, sub: true, bau: [34190, 70985], fora: { x: TUNEL.boca.x, y: TUNEL.boca.y + 160 }, espera: { x: TUNEL.boca.x + 330, y: TUNEL.boca.y + 330 }, nome: 'nos túneis da Estação Velha' },
+  tuneis: { x: 34420, y: 131010, sub: true, bau: [34190, 130985], fora: { x: TUNEL.boca.x, y: TUNEL.boca.y + 160 }, espera: { x: TUNEL.boca.x + 330, y: TUNEL.boca.y + 330 }, nome: 'nos túneis da Estação Velha' },
   raspagem: { x: W.x + 520, y: W.y - 160, sub: false, bau: [W.x + 700, W.y - 150], fora: { x: W.x - 900, y: W.y + 1300 }, espera: { x: W.x - 700, y: W.y + 1100 }, nome: 'na Raspagem' },
 };
 const PARTES = ['cabeca', 'tronco', 'braco', 'pernas'], PISO = { cabeca: 0.45, tronco: 0.5, braco: 0.5, pernas: 0.5 };

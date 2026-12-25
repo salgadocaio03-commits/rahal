@@ -1,7 +1,7 @@
 // Rahal, mini teste: os animais das terras novas (v56): a ficha de cada um, onde moram e o jeito próprio de cada espécie.
 // O corpo comum (morder, levar golpe, cair, voltar) continua em jogo.js. Aqui fica só o que é diferente.
-import { REGIOES, naRegiao } from './regioes.js?v=72';
-import { LUGARES_NOVOS as N, ESTRADAS_NOVAS, PARADAS, LAGO } from './terras.js?v=72';
+import { PLANTA, REG, naPlanta, leva } from './regioes.js?v=72';
+import { NA_PLANTA as N, ESTRADAS0, ESTRADAS_NOVAS, PARADAS, PARADAS0, LAGO0 as LAGO } from './terras.js?v=72';
 
 const m = (dano, alc, prep, bote, rec, salto, eq, cd, mais = {}) => ({ dano, alc, prep, bote, rec, salto, eq, cd, ...mais });
 // voa: ave que levanta voo · enterra: some na areia · sob: nada debaixo da crosta · finge: parada, parece outra coisa · noturno: de dia mal se mexe
@@ -49,9 +49,10 @@ export const PASSOS_NOVOS = { cabra: [4.4, 15], quebraossos: [3.4, 12], orelhapr
 // ---------- onde moram: [bicho, x, y, quantos, à toa?] ----------
 let sm = 8191;
 const rnd = () => ((sm = (sm * 48271) % 2147483647) / 2147483647);
+// v73: sorteado na planta de sempre e levado com a região (o save guarda os bichos pela ordem; os do mapa novo vêm depois de todos: gruposDeLonge)
 export function gruposNovos() {
   const l = [], p = (b, x, y, n = 1) => l.push([b, Math.round(x), Math.round(y), n]);
-  const em = (id, b, vezes, n, k = 0.85) => { const R = REGIOES.find(r => r.id === id); for (let i = 0; i < vezes; i++) { const a = (i + rnd() * 0.7) / vezes * 6.283, d = Math.sqrt(0.12 + rnd() * 0.88) * k; p(b, R.x + Math.cos(a) * R.rx * d, R.y + Math.sin(a) * R.ry * d, n); } };
+  const em = (id, b, vezes, n, k = 0.85) => { const R = PLANTA.find(r => r.id === id); for (let i = 0; i < vezes; i++) { const a = (i + rnd() * 0.7) / vezes * 6.283, d = Math.sqrt(0.12 + rnd() * 0.88) * k; p(b, R.x + Math.cos(a) * R.rx * d, R.y + Math.sin(a) * R.ry * d, n); } };
   p('mae', N.ninho.x + 60, N.ninho.y + 330);
   em('canions', 'cabra', 5, 4); em('canions', 'orelhapreta', 4, 1); em('canions', 'quebraossos', 3, 1); em('canions', 'enterradeira', 4, 1);
   em('cinzas', 'milhafre', 4, 2); em('cinzas', 'hiena', 2, 3); em('cinzas', 'fucador', 2, 2);
@@ -63,12 +64,22 @@ export function gruposNovos() {
   for (const [x, y] of [[43800, 6200], [47200, 12800], [51500, 11200]]) p('nadasal', x, y);
   for (const [x, y] of [[45800, 7200], [50600, 14600]]) p('pernalta', x, y, 5);
   // o deserto aberto: o cortiçol perto das paradas com água, a enterradeira na beira do caminho, hienas nas estradas de bicho
-  PARADAS.forEach(([x, y], i) => { if (i % 2 === 0) p('corticol', x + 1500 * (i % 4 ? 1 : -1), y + 900, 5); });
-  for (const e of ESTRADAS_NOVAS) {
-    if (e.tipo === 'bichos') for (let i = 6; i < e.pts.length - 4; i += 9) { const [x, y] = e.pts[i]; if (!naRegiao('canions', x, y, 1)) p(i % 2 ? 'hiena' : 'fucador', x + (i % 4 ? 420 : -420), y + 260, i % 2 ? 4 : 2); }
+  PARADAS0.forEach(([x, y], i) => { if (i % 2 === 0) p('corticol', x + 1500 * (i % 4 ? 1 : -1), y + 900, 5); });
+  for (const e of ESTRADAS0) {
+    if (e.tipo === 'bichos') for (let i = 6; i < e.pts.length - 4; i += 9) { const [x, y] = e.pts[i]; if (!naPlanta('canions', x, y, 1)) p(i % 2 ? 'hiena' : 'fucador', x + (i % 4 ? 420 : -420), y + 260, i % 2 ? 4 : 2); }
     else if (e.tipo === 'sol') for (let i = 8; i < e.pts.length - 4; i += 12) p('enterradeira', e.pts[i][0] + 70, e.pts[i][1] + 40);
     else if (e.tipo === 'calma') for (let i = 9; i < e.pts.length - 6; i += 16) p('raposa', e.pts[i][0] + 700, e.pts[i][1] - 300, 2);
   }
+  return l.map(([b, x, y, n]) => [b, ...leva(x, y), n]);
+}
+export function gruposDeLonge() {
+  const l = [], p = (b, x, y, n = 1) => l.push([b, Math.round(x), Math.round(y), n]);
+  PARADAS.slice(PARADAS0.length).forEach(([x, y], i) => { if (i % 2 === 0) p('corticol', x + 1500 * (i % 4 ? 1 : -1), y + 900, 5); });
+  for (const e of ESTRADAS_NOVAS.slice(ESTRADAS0.length + 1)) for (let i = 12; i < e.pts.length - 6; i += 24) if (e.tipo === 'calma') p(i % 48 ? 'raposa' : 'fucador', e.pts[i][0] + 700, e.pts[i][1] - 500, 2);
+  // a beirada do Verde: capivara e casuar também saem para o capim seco
+  for (const [b, a, k, n] of [['capivara', -0.4, 1.12, 3], ['casuar', -1.3, 1.25, 1], ['capivara', -2.1, 1.1, 3], ['casuar', 0.6, 1.3, 1]]) p(b, REG.verde.x + Math.cos(a) * REG.verde.rx * k, REG.verde.y + Math.sin(a) * REG.verde.ry * k, n);
+  // o grande deserto do meio: pouca coisa, e longe uma da outra
+  for (const [b, x, y, n] of [['hiena', 78000, 30000, 4], ['enterradeira', 92000, 60000, 1], ['besouro', 101000, 38000, 3], ['orelhapreta', 116000, 31000, 1], ['enterradeira', 124000, 52000, 1], ['hiena', 131000, 68000, 4], ['dorminhoco', 88000, 74000, 1], ['besouro', 113000, 74000, 3], ['milhafre', 107000, 56000, 2]]) p(b, x, y, n);
   return l;
 }
 

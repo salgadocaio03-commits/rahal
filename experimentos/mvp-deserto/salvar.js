@@ -1,8 +1,9 @@
 // Rahal, mini teste: saves com número de versão desde o primeiro dia, 3 espaços, exportar e importar como texto.
 // Quando o formato mudar, suba SAVE_V e escreva em MIGRA[v] a conversão da versão v para a v+1.
-import { esticaVelha as estica, migraV46, MUDOU, CEL, GW as GWN, GH as GHN, GWS, GHS } from './mundo.js?v=72';
-export const SAVE_V = 27;
-const GW = 200, GH = 140;   // o mapa de papel até a v11 (as conversões antigas contam com ele)
+import { esticaVelha as estica, migraV46, MUDOU, CEL, GW as GW28, GH as GH28, GWS, GHS } from './mundo.js?v=72';
+import { leva } from './regioes.js?v=72';
+export const SAVE_V = 28;
+const GW = 200, GH = 140, GWN = 500, GHN = 340;   // o mapa de papel até a v11 e até a v27 (as conversões antigas contam com eles)
 // o que já foi visto, guardado curto: quantas células seguidas cobertas, quantas vistas, quantas cobertas...
 export function encurta(a) { const r = []; let v = 0, n = 0; for (let i = 0; i < a.length; i++) { const b = a[i] ? 1 : 0; if (b === v) n++; else { r.push(n.toString(36)); v = b; n = 1; } } r.push(n.toString(36)); return r.join(','); }
 export function estende(s, tam) { const a = new Uint8Array(tam); let i = 0, v = 0; for (const p of String(s || '').split(',')) { const n = parseInt(p, 36) || 0; if (v) a.fill(1, i, i + n); i += n; v ^= 1; } return a; }
@@ -111,6 +112,20 @@ export const MIGRA = {
     const v = d.riv && d.riv.visita, r = v && v.preso && Array.isArray(d.riv.l) && d.riv.l.find(r => r.id === v.id);
     if (r) { d.riv.l.splice(d.riv.l.indexOf(r), 1); d.riv.visita = null; c.n = 1; c.l.push({ id: 1, a: 0, o: ['r', r], rank: 'rival', jeito: 'orgulhoso', nome: r.nome, arte: r.arte, folha: 'andarilho', onde: 'mao', no: v.preso === 1 ? 'algemas' : 'trapos', ate: d.dia * 1440 + d.min + 360, dia: d.dia, conf: 0, fome: 0, sede: 0, x: 0, y: 0 }); }
     d.v = 27; return d;
+  },
+  // v72 -> v73: as regiões se afastaram e o deserto cresceu no meio. Tudo o que estava numa região vai com ela, até o que você já viu
+  27: d => {
+    const b = d.base, p0 = b && Number.isFinite(b.x) ? leva(b.x, b.y) : null, bx = p0 && p0[0] - b.x, by = p0 && p0[1] - b.y, naBase = (x, y) => p0 && Math.abs(x - b0.x) < 1500 && Math.abs(y - b0.y) < 1200, b0 = b && { x: b.x, y: b.y };
+    const vai = (x, y) => naBase(x, y) ? [x + bx, y + by] : leva(x, y);   // o acampamento não se parte
+    const move = o => {
+      if (!o || typeof o !== 'object') return;
+      for (const [a, c] of [['x', 'y'], ['gx', 'gy']]) if (Number.isFinite(o[a]) && Number.isFinite(o[c])) [o[a], o[c]] = vai(o[a], o[c]);
+      for (const k of Object.keys(o)) if (typeof o[k] === 'object') move(o[k]); else if (/^\d+,\d+$/.test(k)) { const v = o[k], n = vai(...k.split(',').map(Number)).join(','); if (n !== k) { delete o[k]; o[n] = v; } }
+    };
+    move(d);
+    const velho = estende(d.visto, GWN * GHN), novo = new Uint8Array(GW28 * GH28);
+    for (let i = 0; i < velho.length; i++) if (velho[i]) { const [x, y] = leva((i % GWN + 0.5) * CEL, (Math.floor(i / GWN) + 0.5) * CEL), cx = Math.floor(x / CEL), cy = Math.floor(y / CEL); if (cx < GW28 && cy < GH28) novo[cy * GW28 + cx] = 1; }
+    d.visto = encurta(novo); d.v = 28; return d;
   },
   17: d => { d.base = null; d.v = 18; return d; },   // v63: a base
     // v59: As Cinzas

@@ -185,7 +185,7 @@ export function criaVerde(C) {
       for (const b of nos) if (!b.caido) Object.assign(b, { irritado: false, ia: 'volta', alvoLuta: null, vida: 1 }); Object.assign(eu, { x: S.x + 120, y: S.y - 1150 });
       return 'Você acorda em cima de uma pilha de lenha, na beira do mato.' + (m || t ? ' No bolso, menos do que tinha. E um recado, escrito em casca: "taxa de serraria".' : ' Alguém pôs uma tora embaixo da sua cabeça.');
     }
-    Z().conf = -0.25; Z().caiu = G.dia; Object.assign(eu, { x: 19700, y: 54250, vida: 0.8 });
+    Z().conf = -0.25; Z().caiu = G.dia; Object.assign(eu, { x: REG.verde.x + 10200, y: REG.verde.y + 4750, vida: 0.8 });
     return 'Uma picada no pescoço, e o chão vem devagar. Você acorda na beira da estrada, com folhas dobradas embaixo da cabeça e nenhuma cunha a menos.';
   }
 
