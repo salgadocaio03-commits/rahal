@@ -792,6 +792,7 @@ function recebe(o, at, dano, forte, ar, ux, uy, flecha = false) {
   if (o === eu && eu.susto > 0 && at && at.inimigo) return;   // dois golpes no mesmo instante: conta o primeiro, e dá tempo de reagir
   if (o.ifr > 0) { if (o === eu && at && at.inimigo) treina('esquiva', 0.1); return; }
   if (at !== eu && !at.inimigo) { dano *= HAB.danoDele(at); if (o.inimigo) HAB.ensina(at, 'luta', 0.05 * HAB.aula(o)); }   // v67: quem anda com você também aprende
+  if (!o.inimigo && o !== eu && at && at.inimigo && COM.foge()) { dano *= 0.45; forte = false; }   // recuando com você: o golpe pega de raspão e não derruba
   dano *= FER.golpe(at);   // quem bate com o braço ruim bate mais fraco
   const lancaCorrida = at === eu && ar.classe === 'lanca' && !flecha && eu.acao && eu.acao.tipo === 'corrida' && sabe('lanca', 3);
   if (o !== eu && !o.inimigo) HAB.ensina(o, 'defesa', 0.06);   // rolando: o golpe passa
@@ -875,7 +876,8 @@ function recebe(o, at, dano, forte, ar, ux, uy, flecha = false) {
   if (o.inimigo && !o.fera && o.vida > 0) RIV.bateu(o, at);
   if (o === eu && forte) UTI.tranco();
   if (o.inimigo && at === eu) o.leu = Math.min(0.24, (o.leu || 0) + 0.06);   // apanhou do mesmo jeito: vai aprendendo o seu ritmo nesta briga
-  if (o !== eu) { o.raiva = G.t + 15; o.raivaDe = at; }   // apanhou: briga sem olhar a distância de casa por um tempo
+  if (at && at.cacou > 0) at.cacou = Math.max(0, at.cacou - 3);   // acertou quem fugia: anima a correr mais um pouco
+  if (o !== eu) { o.cacou = 0; o.raiva = G.t + 15; o.raivaDe = at; }   // apanhou: briga sem olhar a distância de casa por um tempo
   if (o.vida <= 0) { o.poupado0 = !!ar.poupa && !o.fera; derruba(o, at); }
   else if (protegido(o) && at === eu) EST.agrediu(o);
   else if (o.inimigo && o.ia !== 'luta' && !o.caido) {
@@ -1335,11 +1337,11 @@ function passoAmigo(j, dt) {
   passoLutador(j, dt);
   if (j.caido) return;
   j.cd -= dt * (HAB.sabeDele(j, 'luta', 2) ? 1.35 : 1); j.ladoT -= dt;
-  const t = j.tatica || 'junto';
+  const t = j.tatica || 'junto', foge = COM.foge() && j.modo !== 'espera';   // foge: você está correndo do perigo, e ele vai junto
   armaPraTatica(j);
   let alvo = null, md = 1e9, mn = 1e9;
   const brigando = [...bandidos, ...ferasBravas()].filter(b => !b.caido && !b.oculto && b.ia === 'luta' && !!b.sub === !!j.sub);
-  if (t !== 'recua') for (const b of brigando) {
+  if (t !== 'recua' && !foge) for (const b of brigando) {
     const d = dist(b, j), de = dist(b, eu), raio = t === 'frente' ? 820 : t === 'longe' ? 900 : 560;
     if (t === 'protege' ? de > 320 && b.alvoLuta !== eu : !(d < raio || de < raio)) continue;
     let nota = t === 'frente' || t === 'protege' ? de * 0.8 + d * 0.3 - (b.alvoLuta === eu ? 320 : 0) : d;
@@ -1347,11 +1349,12 @@ function passoAmigo(j, dt) {
     if (nota < mn) { mn = nota; md = d; alvo = b; }
   }
   j.alvoLuta = alvo;
+  if (foge) { j.plano = 0; j.buffer = null; }
   if (j.estado === 'golpe' && j.plano > 0 && !j.buffer) { j.buffer = 'golpe'; j.plano--; }
-  if (j?.nosso && ['come', 'bebe', 'enfaixa'].includes(j.estado)) { if (alvo) { j.estado = 'livre'; j.acao = null; } else { j.J.passoGesto(dt); move(j, dt); return; } }   // chegou perigo: larga o que estava fazendo
+  if (j?.nosso && ['come', 'bebe', 'enfaixa'].includes(j.estado)) { if (alvo || foge) { j.estado = 'livre'; j.acao = null; } else { j.J.passoGesto(dt); move(j, dt); return; } }   // chegou perigo: larga o que estava fazendo
   if (j.estado !== 'livre') { miraNoGolpe(j, j.alvoLuta, dt); move(j, dt); return; }
   if (alvo && j.modo !== 'espera') brigaPasso(j, alvo, md, dt);
-  else if (t === 'recua' && j.modo !== 'espera' && brigando.some(b => dist(b, eu) < 700)) {   // fora da briga: atrás de você, longe do perigo
+  else if (t === 'recua' && !foge && j.modo !== 'espera' && brigando.some(b => dist(b, eu) < 700)) {   // fora da briga: atrás de você, longe do perigo
     const p = brigando.reduce((a, b) => dist(b, eu) < dist(a, eu) ? b : a), dx = eu.x - p.x, dy = eu.y - p.y, dd = Math.hypot(dx, dy) || 1;
     const tx = eu.x + dx / dd * 170, ty = eu.y + dy / dd * 110, ex = tx - j.x, ey = ty - j.y, de = Math.hypot(ex, ey);
     anda(j, de > 20 ? ex / de * 200 : 0, de > 20 ? ey / de * 200 * 0.78 : 0, dt);
@@ -1359,10 +1362,14 @@ function passoAmigo(j, dt) {
     j.bloqueando = !!ameaca; if (ameaca) { j.ang = angDe(ameaca.x - j.x, ameaca.y - j.y); j.dir = dirDe(j.ang); }
   } else {
     j.bloqueando = false;
+    if (foge) {   // fugindo: só rola para escapar do golpe que vem nele
+      const b = brigando.find(o => o.estado === 'golpe' && o.alvoLuta === j && dist(o, j) < 170), d = Math.hypot(eu.x - j.x, eu.y - j.y) || 1;
+      if (!b) j.reagiu = 0; else if (!j.reagiu) { j.reagiu = 1; if (R() < 0.75 && j.fol > 0.3) { comecaRola(j, (eu.x - j.x) / d, (eu.y - j.y) / d); move(j, dt); return; } }
+    }
     if (j.modo === 'segue') {   // na posição da tática; corre para alcançar
       const recuo = j.nosso ? PRO.atras(j) : 0, [fx, fy] = lugarNaFila(j), [tx, ty] = COM.destino(j, recuo ? [fx - Math.sin(eu.ang) * recuo, fy - Math.cos(eu.ang) * recuo * 0.7] : [fx, fy]);   // de cara fechada, anda mais atrás
       const dx = tx - j.x, dy = ty - j.y, dd = Math.hypot(dx, dy);
-      const longe = dd > 240, correr = COM.corre(j, dt, longe || dd > 40 && eu.correndo);   // o mesmo passo e o mesmo fôlego que você
+      const longe = dd > 240, correr = COM.corre(j, dt, longe || dd > 40 && (eu.correndo || foge));   // o mesmo passo e o mesmo fôlego que você
       const v = COM.passo(j) * (correr ? (longe ? 220 : 210) : dd <= 40 ? 0 : eu.agachado && !longe ? (sabe('furtivo', 1) ? 64 : 44) : 98);
       j.agachado = eu.agachado && !longe; COM.reclama(j, dt);
       anda(j, v ? dx / dd * v : 0, v ? dy / dd * v * 0.78 : 0, dt);
@@ -1480,6 +1487,19 @@ function escolheAlvo(b) {
   for (const o of [eu, ...amigos(), ...guardasNaLuta().filter(gd => gd.alvoLuta === b)]) if (!o.caido && !(o === eu && (G.evento || DES.preso()))) { const d = dist(b, o) * (o === eu ? 0.9 : 1) * pesoAlvo(o, b); if (d < md) { md = d; m = o; } }
   return m;
 }
+// a caçada cansa: quem corre atrás de alguém que foge vai perdendo o passo e uma hora larga. Quem veio atrás de você de
+// propósito (o rival, a cobrança, o alarme do Forte e da Arca, um chefe) aguenta mais
+const FOLEGO_CACA = 9;
+const folegoDeCaca = b => b.papel === 'marcado' || b.papel === 'comparsa' || b.cobra ? 18 : b.chefe ? 16 : doPortao(b) || b.reforco ? 13 : FOLEGO_CACA;
+function cacada(b, al, d, alc, dt) {   // devolve true quando ele desiste
+  const v = Math.hypot(al.vx, al.vy), some = v > 60 && (al.vx * (al.x - b.x) + al.vy * (al.y - b.y)) / (v * (d || 1)) > 0.25;
+  b.cacou = some ? (b.cacou || 0) + dt : Math.max(0, (b.cacou || 0) - dt * (d < alc * 1.6 ? 1 : 0.25));
+  return b.cacou > folegoDeCaca(b) && d > 140;
+}
+function largaCaca(b) {
+  b.ia = 'volta'; b.alvoLuta = null; b.cansou = G.t + 14; b.raiva = 0; b.cacou = 0; b.bloqueando = false;
+  if (!b.fera && naTela(b) && G.t > (G.largou || 0)) { G.largou = G.t + 8; balao(b, ['Deixa... deixa ir.', 'Corre, covarde!', 'Não vale o suor.', 'Da próxima não escapa.'][R() * 4 | 0], 2.2, 0); }
+}
 // a guarda da cidade e dos postos: chefe nenhum briga na porta deles
 const comGuarda = p => todosGuardas().some(gd => !gd.inimigo && !gd.oculto && !gd.caido && !!gd.sub === !!p.sub && dist(gd, p) < 950);
 // o alvo se distraiu: enfaixando, comendo, cavando, sem fôlego ou zonzo. Quem tem manha não espera
@@ -1546,7 +1566,7 @@ function passoBandido(b, dt) {
   if (b.ia === 'luta') {
     const al = b.alvoLuta;
     const bravo = G.t < (b.raiva || 0);   // apanhou há pouco: persegue mais longe
-    if (!al || G.evento || Math.hypot(al.x - b.casa.x, al.y - b.casa.y) > (bravo ? 3200 : 2200) && dist(b, al) > 700) { b.ia = 'volta'; b.alvoLuta = null; move(b, dt); return; }
+    if (!al || G.evento || Math.hypot(al.x - b.casa.x, al.y - b.casa.y) > (bravo ? 3200 : 2200) && dist(b, al) > 320) { b.ia = 'volta'; b.alvoLuta = null; move(b, dt); return; }
     if (b.boss === 'brasa' && b.estado === 'livre' && (Math.hypot(b.x - b.casa.x, b.y - b.casa.y) > 1750 || !al.guarda && (Math.hypot(al.x - b.casa.x, al.y - b.casa.y) > 1750 || comGuarda(al) || comGuarda(b)))) {   // o Brasa não briga longe do que é dele, nem na porta dos guardas
       const ja = b.cansou > G.t; b.ia = 'volta'; b.cansou = G.t + 14; b.raiva = 0; b.alvoLuta = null; if (naTela(b) && !ja) balao(b, comGuarda(al) ? 'Se esconde atrás deles, vai. Eu sei esperar.' : 'Já correu demais. Na minha casa a gente termina.', 3.4, 0);
       for (const o of bandidos) if (o !== b && !o.caido && o.ia === 'luta' && (o.n < 4 || o.acamp)) { o.ia = 'volta'; o.cansou = G.t + 14; o.raiva = 0; o.alvoLuta = null; }
@@ -1555,6 +1575,8 @@ function passoBandido(b, dt) {
     const d = dist(b, al);
     if (b.papel === 'marcado') { if (b.vida < 0.26 && RIV.perdendo(b)) return; }
     else if (b.vida < 0.2 && !b.chefe && b.grupo !== 'cascos' && !doPortao(b)) { b.ia = 'foge'; DON.fugiu(b); aviso(b.papel ? b.nome.replace('bandido', 'O bandido') + ' foge mancando.' : 'O bandido foge mancando.', 2); return; }
+    if (cacada(b, al, d, ar.alc, dt) && b.estado === 'livre') { largaCaca(b); move(b, dt); return; }
+    const folego = b.cacou > folegoDeCaca(b) * 0.55 ? 0.68 : 1;   // já vem ofegando
     const alvoAng = angDe(al.x - b.x, al.y - b.y);
     if (b.pronto > G.t && d > 230 && b.estado === 'livre') { anda(b, 0, 0, dt); b.ang += clamp(difAng(b.ang, alvoAng), -5 * dt, 5 * dt); b.dir = dirDe(b.ang); move(b, dt); return; }   // ainda pegando a arma
     if (b.estado !== 'livre') {
@@ -1591,7 +1613,7 @@ function passoBandido(b, dt) {
       if (b.cd <= 0 && b.fol > 0.3 && !cheio) {   // hora de atacar: chega perto e golpeia
         if (d > longe) {   // às vezes vem correndo e já entra com o golpe de corrida
           if (ar.classe !== 'arco' && d > longe * 1.6 && d < longe * 2.6 && b.fol > 0.5 && R() < 0.02) { comecaGolpe(b, 'corrida', 0); b.cd = 1.6 + R(); }
-          else ir(ux, uy, aberto ? 205 : 185);
+          else ir(ux, uy, (aberto ? 205 : 185) * folego);
         }
         else {
           const forte = R() < (b.chefe ? 0.4 : aberto ? 0.45 : 0.25);
@@ -1600,7 +1622,7 @@ function passoBandido(b, dt) {
           if (forte) b.segurarAte = R() < 0.4 ? 0.6 : 0;
           b.cd = (RITMO[M] + R() * 1.1) * (b.furia ? (b.boss === 'capataz' ? 0.65 : 0.8) : 1);
         }
-      } else if (d > longe * 2) ir(ux, uy, d > 320 ? 190 : 95);
+      } else if (d > longe * 2) ir(ux, uy, d > 320 ? 190 * folego : 95);
       else if (d < longe * 1.1) ir(-ux, -uy, 75);
       else ir(-uy * b.lado, ux * b.lado, 62);   // rodeia, esperando a hora
     }
@@ -1996,6 +2018,7 @@ function passoFera(f, dt) {
       vista *= visTorm();
       if (noiteBrava() && f.fera === 'hiena') vista *= 1.3;
       if (eu.correndo) vista *= 1.2;
+      if (f.cansou > G.t) vista = Math.min(vista, 130);
       const viu = [eu, ...amigos()].find(o => !o.caido && dist(f, o) < vista && (Math.hypot(o.x - f.casa.x, o.y - f.casa.y) < T.territorio * (noiteBrava() && f.fera === 'hiena' ? 1.8 : 1) || dist(f, o) < 200 && !f.fugiu))
         || guardasNaLuta().find(gd => gd.alvoLuta === f && dist(gd, f) < 320);
       if (viu) {
@@ -2012,11 +2035,13 @@ function passoFera(f, dt) {
       // desiste só se você fugiu de verdade (longe dela e longe da casa dela) ou se está quase morta
       const bravo = G.t < (f.raiva || 0), longeCasa = alvo && Math.hypot(alvo.x - f.casa.x, alvo.y - f.casa.y) > T.territorio * (bravo ? 3 : 2);
       const fugiu = alvo && dist(f, alvo) > (bravo ? 1100 : 700);
-      if (!alvo || (longeCasa && fugiu) || Math.hypot(f.x - f.casa.x, f.y - f.casa.y) > T.territorio * 4 || (f.vida < 0.25 && !T.grande)) {
+      const cacou = alvo && !T.sob && COM.foge() && dist(f, alvo) > 110 && Math.hypot(alvo.x - f.casa.x, alvo.y - f.casa.y) > T.territorio * 1.15;   // você correu para fora do território dela
+      if (cacou) f.cansou = G.t + 12;
+      if (!alvo || cacou || (longeCasa && fugiu) || Math.hypot(f.x - f.casa.x, f.y - f.casa.y) > T.territorio * 4 || (f.vida < 0.25 && !T.grande)) {
         f.ia = 'volta'; alvo = null; f.fugiu = f.vida < 0.25; if (f.vida < 0.25 && naTela(f)) som.em(f.x).ganido();
       }
     }
-  } else if (f === CAO && f.dono && f.modo === 'segue' && !caoFraco() && CAO.ferido < 0.7) {   // o Biscoito briga com o que ameaça você (fraco ou muito ferido, não)
+  } else if (f === CAO && f.dono && f.modo === 'segue' && !COM.foge() && !caoFraco() && CAO.ferido < 0.7) {   // o Biscoito briga com o que ameaça você (fraco ou muito ferido, não)
     let md = 460;
     for (const o of [...ferasBravas().filter(b => b.ia === 'luta'), ...bandidos.filter(b => !b.caido && b.ia === 'luta')]) { const d = Math.min(dist(o, eu), dist(o, f)); if (d < md) { md = d; alvo = o; } }
     if (!alvo && f.espera <= 0 && [...ferasBravas(), ...bandidos.filter(b => !b.caido && !b.dorme)].some(o => dist(o, eu) < HAB.ouveCao())) { f.espera = 6; som.em(f.x).late(); balao(f, 'Au! Au!', 1.6, 0); }
@@ -2036,7 +2061,7 @@ function passoFera(f, dt) {
     if (f.modo === 'segue') {
       const d = Math.hypot(eu.x - f.x, eu.y - f.y);
       if (d > 1500) { f.x = eu.x - 60; f.y = eu.y + 30; }
-      else if (d > 110) vai(eu.x - Math.sin(eu.ang) * 70, eu.y - Math.cos(eu.ang) * 40, (d > 320 ? T.corre : eu.correndo ? T.corre * 0.9 : T.anda * 1.4) * caoRitmo());
+      else if (d > 110) vai(eu.x - Math.sin(eu.ang) * 70, eu.y - Math.cos(eu.ang) * 40, (d > 320 || COM.foge() ? T.corre : eu.correndo ? T.corre * 0.9 : T.anda * 1.4) * caoRitmo());
       else anda(f, 0, 0, dt);
     } else anda(f, 0, 0, dt);
   } else if (f.carga) passoCargaAnda(f, dt, vai);
@@ -5546,6 +5571,7 @@ function passo(dt) {
   passoJogador(dt);
   passoTreino(dt); HAB.passo(dt);
   for (const b of bandidos) passoBandido(b, dt);
+  COM.fuga(dt, [...bandidos.filter(b => b.ia === 'luta' && !b.caido && !b.oculto), ...ferasBravas().filter(b => b.ia === 'luta')]);
   for (const j of NOSSOS) passoAmigo(j, dt);
   { const m = merc(); if (m) passoAmigo(m, dt); }
   if (eu.sangra > 0.25 && R() < dt * 0.3) joca_diz('ferido', 0.7);

@@ -70,6 +70,29 @@ export function criaCompanhia(C) {
     return equipe().filter(j => segue(j) && !!j.sub === !!eu.sub && dist(j, eu) < 900).reduce((m, j) => Math.min(m, passo(j) * (dist(j, eu) > 320 ? 0.8 : 1)), 1);
   }
 
+  // ---------- fugir ----------
+  // você corre para longe de quem quer briga: quem anda com você larga a luta e corre junto. Golpear, bloquear ou parar perto
+  // do inimigo traz o grupo de volta para a briga. Quem está com a ordem de esperar não se mexe.
+  const F = { on: false, n: 0, para: 0, golpe: -99, voz: -99 };
+  function fuga(dt, perigos) {
+    const l = perigos.filter(b => !!b.sub === !!eu.sub && dist(b, eu) < 1300);
+    if (!l.length || eu.caido) { F.on = false; F.n = F.para = 0; return; }
+    if (eu.estado === 'golpe' || eu.estado === 'puxa' || eu.bloqueando) { F.golpe = G.t; F.on = false; F.n = F.para = 0; return; }
+    const p = l.reduce((a, b) => dist(b, eu) < dist(a, eu) ? b : a), d = dist(p, eu) || 1, v = Math.hypot(eu.vx, eu.vy);
+    const sai = v > 60 && (eu.vx * (eu.x - p.x) + eu.vy * (eu.y - p.y)) / (v * d) > 0.25;
+    if (F.on) {
+      F.para = sai || eu.estado === 'rola' ? 0 : F.para + dt;
+      if (F.para > 2.5 && d < 420) { F.on = false; F.n = F.para = 0; }
+      return;
+    }
+    F.n = sai && eu.correndo ? F.n + dt : Math.max(0, F.n - dt * 2);
+    if (F.n < (G.t - F.golpe > 6 ? 0.45 : 1.1)) return;   // no meio da luta, uma corrida curta para tomar distância ainda não é fuga
+    F.on = true; F.para = 0;
+    const j = equipe().filter(o => segue(o) && dist(o, eu) < 900).sort((a, b) => dist(a, eu) - dist(b, eu))[0];
+    if (j && G.t - F.voz > 14) { F.voz = G.t; C.balao(j, C.um(j.nosso === 'joca' ? ['Larga. Corre.', 'Essa não é nossa.'] : ['Corre, corre!', 'Pernas pra que te quero!']), 1.8, 0); }
+  }
+  const foge = () => F.on;
+
   // ---------- ele avisa, de vez em quando ----------
   let fala = 0;
   function reclama(j, dt) {
@@ -78,5 +101,5 @@ export function criaCompanhia(C) {
     else if (j.ofega && dist(j, eu) > 420) { fala = 40; C.balao(j, C.um(['Espera... deixa eu respirar.', 'Calma, não some.']), 2.2, 0); }
   }
   const conta = j => `${peso(j).toFixed(1).replace('.', ',')} / ${max(j)} kg`;
-  return { segue, equipe, ajuda, peso, max, pesado, passo, treinado, corre, destino, andou, portas, pula, limite, reclama, conta, passoDoPeso };
+  return { segue, equipe, ajuda, peso, max, pesado, passo, treinado, corre, destino, andou, portas, pula, limite, fuga, foge, reclama, conta, passoDoPeso };
 }

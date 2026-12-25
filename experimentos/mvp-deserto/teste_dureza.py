@@ -1,6 +1,6 @@
 """A luta mais dura e o Sarko: o vigia que assobia, o Brasa que não sai de casa, a lendária de quem derruba, a manha de cada
 lugar, a patrulha atrás de Escamado e o save antigo que troca o Joca pelo Sarko.
-    python3 teste_dureza.py [http://localhost:8000] [manha vigia brasa lenda patrulha sarko save]"""
+    python3 teste_dureza.py [http://localhost:8000] [manha vigia brasa lenda patrulha sarko save fuga larga]"""
 import json
 import os
 import sys
@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 
 A = sys.argv[1:]
 BASE = next((a for a in A if a.startswith('http')), 'http://localhost:8000')
-PARTES = [a for a in A if not a.startswith('http')] or ['manha', 'vigia', 'brasa', 'lenda', 'patrulha', 'sarko', 'save']
+PARTES = [a for a in A if not a.startswith('http')] or ['manha', 'vigia', 'brasa', 'lenda', 'patrulha', 'sarko', 'save', 'fuga', 'larga']
 falhas = 0
 
 
@@ -109,6 +109,43 @@ with sync_playwright() as p:
           return [c.v,G.lemb[0].t,j.nome,j.preso,G.hab.gente.joca.lamina,m.conta(j.corpo.grade,'ferro'),bando().filter(b=>b.acamp&&!b.oculto).length]}""")
         ok(r[0] == 29 and 'Sarko' in r[1] and r[2] == 'Sarko' and not r[3] and r[4] == 7 and r[5] == 3, 'save antigo: o Sarko entra no lugar do Joca, com as coisas e o que ele sabia %s' % r)
         ok(r[6] == 0, 'e a gente nova não aparece num acampamento já vazio')
+
+    if 'fuga' in PARTES:   # 25/12/2026: você corre do perigo, quem anda com você larga a briga e corre junto
+        e("""()=>{window.z=m.joca2;window.cena=(n=3,raio=170)=>{novo();poe(33000,30500);eu.corpo.grade.l.length=0;for(const b of m.bandidos)b.oculto=true;
+            const L=m.bandidos.filter(b=>b.n<4).slice(0,n);window.L=L;L.forEach((b,i)=>Object.assign(b,{oculto:false,caido:false,dorme:false,acordado:true,vida:1,x:eu.x-raio,y:eu.y-70+i*70,sub:false,casa:{x:eu.x-raio,y:eu.y},ia:'luta',viu:1.4,raiva:G.t+99,irritado:true,estado:'livre',acao:null,cd:.5,cansou:0,grupo:null}));
+            [j,z].forEach((o,i)=>Object.assign(o,{preso:false,foi:false,caido:false,oculto:false,modo:'segue',tatica:'junto',vida:1,fol:1,sub:false,x:eu.x-60,y:eu.y-50+i*100,vx:0,vy:0,estado:'livre',acao:null}));
+            Object.assign(m.CAO,{dono:true,modo:'segue',caido:false,oculto:false,vida:.9,x:eu.x+30,y:eu.y+40,sub:false,estado:'livre',acao:null});m.CAO.fome=m.CAO.sede=m.CAO.ferido=0};
+          window.quem=()=>[j,z,m.CAO].map(o=>({d:Math.round(Math.hypot(o.x-eu.x,o.y-eu.y)),luta:!!o.alvoLuta,caido:!!o.caido}))}""")
+        e("cena();roda(1.5)"); r = e("quem()"); ok(all(x['luta'] for x in r), f'parado com o inimigo em cima, os três brigam {r}')
+        pg.keyboard.down('KeyD'); pg.keyboard.down('ShiftLeft'); e("window.x0=eu.x;roda(1.2)"); r = e("quem()"); ok(not any(x['luta'] for x in r), f'você corre e em pouco mais de um segundo os três largam a briga {r}')
+        e("roda(4)"); r = e("quem()"); ok(e("eu.x-x0") > 500 and not any(x['luta'] for x in r) and sum(x['d'] < 420 for x in r) >= 2, f'cinco segundos depois estão correndo com você (você andou {e("Math.round(eu.x-x0)")}) {r}')
+        pg.keyboard.up('KeyD'); pg.keyboard.up('ShiftLeft')
+        r = [0, 0]
+        for k in range(6):
+            e("cena(3);roda(1.5)"); pg.keyboard.down('KeyD'); pg.keyboard.down('ShiftLeft'); e("roda(6)"); q = e("quem()"); pg.keyboard.up('KeyD'); pg.keyboard.up('ShiftLeft'); r[0] += sum(x['caido'] for x in q); r[1] += sum(not x['caido'] and x['d'] < 450 for x in q)
+        ok(r[0] <= 2 and r[1] >= 15, f'em seis fugas de três bandidos, dos 18 companheiros {r[1]} saem correndo com você e {r[0]} caem')
+        # voltou a bater: eles voltam junto
+        e("cena();roda(1)"); pg.keyboard.down('KeyD'); pg.keyboard.down('ShiftLeft'); e("roda(2)"); pg.keyboard.up('KeyD'); pg.keyboard.up('ShiftLeft'); a = e("quem()"); e("L.forEach((b,i)=>Object.assign(b,{x:eu.x-120,y:eu.y-40+i*40,ia:'luta'}));m.comecaGolpe(eu,'leve',0);roda(.4)"); r = e("quem()"); ok(not any(x['luta'] for x in a) and all(x['luta'] for x in r if x['d'] < 460), f'se você vira e bate, eles voltam para a briga {r}')
+        # encurralado: parou, eles defendem
+        e("cena();roda(1)"); pg.keyboard.down('KeyD'); pg.keyboard.down('ShiftLeft'); e("roda(2)"); pg.keyboard.up('KeyD'); pg.keyboard.up('ShiftLeft'); e("roda(3.5,()=>{L.forEach((b,i)=>{b.ia='luta';if(Math.hypot(b.x-eu.x,b.y-eu.y)>300)Object.assign(b,{x:eu.x-200,y:eu.y-40+i*40})})})"); r = e("quem()"); ok(any(x['luta'] for x in r), f'se você para com o inimigo em cima, eles defendem {r}')
+        # corrida curta no meio da luta não é fuga; quem espera fica
+        e("cena();roda(1);m.comecaGolpe(eu,'leve',0);roda(1)"); pg.keyboard.down('KeyD'); pg.keyboard.down('ShiftLeft'); e("roda(.6)"); r = e("quem()"); pg.keyboard.up('KeyD'); pg.keyboard.up('ShiftLeft'); ok(r[0]['luta'] and r[1]['luta'], f'tomar distância por meio segundo depois de bater não chama ninguém {r}')
+        e("cena();j.modo='espera';roda(1)"); q = e("[j.x,j.y]"); pg.keyboard.down('KeyD'); pg.keyboard.down('ShiftLeft'); e("roda(4)"); pg.keyboard.up('KeyD'); pg.keyboard.up('ShiftLeft'); r = e("[j.x-%f, Math.hypot(z.x-eu.x,z.y-eu.y)]" % q[0]); ok(abs(r[0]) < 260, f'quem está com a ordem de esperar não sai atrás de você {r}')
+
+    if 'larga' in PARTES:   # 25/12/2026: quem corre atrás cansa e larga
+        e("""()=>{window.z=m.joca2;window.persegue=(n,raio,extra={})=>{novo();poe(60000,60000);eu.corpo.grade.l.length=0;for(const b of m.bandidos)b.oculto=true;for(const o of [j,z])o.preso=true;m.CAO.dono=false;m.CAO.oculto=true;
+            const L=m.bandidos.filter(b=>b.n<3).slice(0,n);window.L=L;L.forEach((b,i)=>Object.assign(b,{oculto:false,caido:false,dorme:false,acordado:true,vida:1,x:eu.x-raio,y:eu.y-40+i*60,sub:false,casa:{x:eu.x-raio,y:eu.y},ia:'luta',viu:1.4,raiva:0,irritado:true,estado:'livre',acao:null,cd:.5,cansou:0,cacou:0,grupo:null,...extra}))};
+          window.foge=(max)=>{let i=0,golpes=0,v=1;for(;i<max*60;i++){if(eu.vida<v-.001)golpes++;eu.vida=v=1;eu.sangra=0;eu.need={fome:.1,sede:.1,sono:.1};eu.x=Math.min(eu.x,120000);m.passo(1/60);if(L.every(b=>b.ia!=='luta'))break}return {s:+(i/60).toFixed(1),d:L.map(b=>Math.round(Math.hypot(b.x-eu.x,b.y-eu.y))),casa:Math.round(eu.x-L[0].casa.x),golpes,larga:L.every(b=>b.ia!=='luta')}}}""")
+        pg.keyboard.down('KeyD'); pg.keyboard.down('ShiftLeft')
+        for n, raio in ((2, 300), (2, 170), (3, 230)):
+            e(f"persegue({n},{raio})"); r = e("foge(26)"); ok(r['larga'] and r['s'] < 16 and r['casa'] < 2600, f'fugindo a pé, com o seu fôlego de verdade, {n} bandidos a {raio} largam a perseguição {r}')
+        a = e("(()=>{const x=eu.x;roda(4);return L.map(b=>b.ia)})()"); ok(all(x != 'luta' for x in a), f'e não voltam atrás logo em seguida {a}')
+        e("persegue(1,230,{papel:'marcado'})"); r = e("foge(12)"); ok(not r['larga'], f'o rival que veio por você aguenta mais tempo {r}')
+        pg.keyboard.up('KeyD'); pg.keyboard.up('ShiftLeft')
+        pg.keyboard.down('KeyD'); pg.keyboard.down('ShiftLeft')
+        e("""()=>{persegue(0,300);const H=m.FERAS.filter(f=>f.fera==='hiena').slice(0,2);window.L=H;H.forEach((f,i)=>Object.assign(f,{oculto:false,caido:false,vida:f.vidaMax||1,sub:false,x:eu.x-260,y:eu.y-40+i*80,casa:{x:eu.x-260,y:eu.y},ia:'luta',raiva:0,cansou:0,estado:'livre',acao:null}))}"""); r = e("foge(20)"); ok(r['larga'] and r['casa'] < 2400, f'as hienas largam quando você sai correndo do território delas {r}')
+        pg.keyboard.up('KeyD'); pg.keyboard.up('ShiftLeft')
+        e("persegue(2,300)"); e("roda(12)"); r = e("L.map(b=>[b.ia,+(b.cacou||0).toFixed(1)])"); ok(all(x[0] == 'luta' for x in r), f'parado, você não se livra deles {r}')
 
     ok(not erros, 'nenhum erro no console %s' % erros[:4])
     print('FALHAS:', falhas)
