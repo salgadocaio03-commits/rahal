@@ -1567,7 +1567,7 @@ function passoBandido(b, dt) {
   if (b.ia === 'luta') {
     const al = b.alvoLuta;
     const bravo = G.t < (b.raiva || 0);   // apanhou há pouco: persegue mais longe
-    if (!al || G.evento || Math.hypot(al.x - b.casa.x, al.y - b.casa.y) > (bravo ? 3200 : 2200) && dist(b, al) > 320) { b.ia = 'volta'; b.alvoLuta = null; move(b, dt); return; }
+    if (!al || G.evento || Math.hypot(al.x - b.casa.x, al.y - b.casa.y) > (bravo ? 3200 : 2200) && dist(b, al) > (b.cacou > 3 && folegoDeCaca(b) === FOLEGO_CACA ? 320 : 700)) { b.ia = 'volta'; b.alvoLuta = null; move(b, dt); return; }
     if (b.boss === 'brasa' && b.estado === 'livre' && (Math.hypot(b.x - b.casa.x, b.y - b.casa.y) > 1750 || !al.guarda && (Math.hypot(al.x - b.casa.x, al.y - b.casa.y) > 1750 || comGuarda(al) || comGuarda(b)))) {   // o Brasa não briga longe do que é dele, nem na porta dos guardas
       const ja = b.cansou > G.t; b.ia = 'volta'; b.cansou = G.t + 14; b.raiva = 0; b.alvoLuta = null; if (naTela(b) && !ja) balao(b, comGuarda(al) ? 'Se esconde atrás deles, vai. Eu sei esperar.' : 'Já correu demais. Na minha casa a gente termina.', 3.4, 0);
       for (const o of bandidos) if (o !== b && !o.caido && o.ia === 'luta' && (o.n < 4 || o.acamp)) { o.ia = 'volta'; o.cansou = G.t + 14; o.raiva = 0; o.alvoLuta = null; }
