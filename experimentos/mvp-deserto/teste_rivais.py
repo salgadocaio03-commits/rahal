@@ -1,5 +1,5 @@
 """Rivais com nome: quem te derruba ganha apelido, volta, se rende, trai ou ajuda (rivais.js).
-    python3 teste_rivais.py [http://localhost:8000] [nascer volta teto rende ajuda ferrugem velho save tela]"""
+    python3 teste_rivais.py [http://localhost:8000] [nascer volta teto rende ajuda ferrugem velho save tela jogo]"""
 import json
 import os
 import sys
@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 A = sys.argv[1:]
 BASE = next((a for a in A if a.startswith('http')), 'http://localhost:' + next((a for a in A if a.isdigit()), '8000'))
-TODAS = ['nascer', 'volta', 'teto', 'rende', 'ajuda', 'ferrugem', 'velho', 'save', 'tela']
+TODAS = ['nascer', 'volta', 'teto', 'rende', 'ajuda', 'ferrugem', 'velho', 'save', 'tela', 'jogo']
 PARTES = [a for a in A if a in TODAS] or TODAS
 falhas = 0
 
@@ -109,6 +109,15 @@ with sync_playwright() as p:
             if fotos: pg.screenshot(path=fotos + f'/rival_{nome}.png')
             if modo: e("()=>{m.usa(m.interativos().find(o=>o.usa==='rival'));le()}"); pg.wait_for_timeout(300); fotos and pg.screenshot(path=fotos + f'/rival_{nome}_menu.png'); ok(e("op().length") >= 5, f'{nome}: o menu abre')
             e("limpa()")
+
+    if 'jogo' in PARTES:   # sem atalho: apanha parado, os dias passam, ele volta por conta própria e os três brigam
+        r = e("""()=>{no();for(const k of [j,z])k.oculto=true,k.preso=true;m.guarda(eu.corpo.grade,'sabre',1);const b=m.bandidos[1];Object.assign(b,{oculto:false,caido:false,x:eu.x+200,y:eu.y,casa:{x:eu.x+200,y:eu.y},ia:'luta',viu:1.4,irritado:true,vida:1,vidaMax:9});G.riv.ja=1;
+          let q=0;for(let i=0;i<60*90&&!V().l.length;i++){m.passo(1/60);if(G.evento)q=1;eu.need.sede=eu.need.fome=eu.need.sono=.2}const r=V().l[0];return [q,r&&[r.nome,r.como,r.volta-G.dia],eu.caido,Math.round(eu.vida*10)/10]}""")
+        ok(r[0] and r[1], f'apanhou de verdade, e quem bateu ganhou nome {r}')
+        r = e("""()=>{const f=V().l[0];G.dia=f.volta;G.amanheceu=G.dia;G.min=10*60;eu.furtivo=0;V().prox=0;for(const b of m.bandidos)if(!Rv.trio.includes(b))b.oculto=true;Object.assign(eu,{x:14000,y:11000,vida:1});for(const [k,d] of [[j,-60],[z,60]])Object.assign(k,{oculto:false,preso:false,modo:'segue',x:eu.x+d,y:eu.y+40,vida:1,caido:false});
+          let veio=0,luta=0,fim=0,i=0;const falas=new Set();for(;i<60*420;i++){camera();G.min=Math.min(G.min,17*60);eu.vida=1;eu.ifr=1;for(const k of [eu,j,z])k.need={fome:.1,sede:.1,sono:.1};m.passo(1/60);if(!veio&&V().visita)veio=i/60;if(M.ia==='luta'&&j.caido&&z.caido)M.vida-=.0005;if(!luta&&M.ia==='luta')luta=i/60;for(const o of G.baloes||[])if(o.p===M)falas.add(o.txt);if(M.rendido||M.caido&&luta||V().visita&&V().visita.fugiu){fim=i/60;break}}
+          return [Math.round(veio),Math.round(luta),Math.round(fim),M.rendido?'rendeu':M.caido?'caiu':V().visita&&V().visita.fugiu?'fugiu':'nada',[...falas],Math.round(M.vida*100)/100]}""")
+        ok(r[0] and r[1] and r[3] != 'nada' and len(r[4]) > 1, f'ele aparece sozinho, fala, briga com os companheiros e o encontro tem um fim {r}')
 
     ok(not erros, f'zero erros no console {erros[:3]}')
     b.close()

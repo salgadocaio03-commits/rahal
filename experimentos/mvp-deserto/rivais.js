@@ -226,9 +226,9 @@ export function criaRivais(C) {
     if (v.caiu) { if (!naTela(b) && (d > 900 || G.dia > v.dia || b.oculto) && !vivos.some(naTela)) fecha(); return; }
     if (v.fugiu) { if (!vivos.some(naTela)) { if (r && v.fugiu === 1) { r.perdeu++; r.volta = G.dia + 4 + (R() * 4 | 0); r.leva = b.leva.map(C.serIt); r.cunhas = b.bolso; b.leva = []; b.bolso = 0; noticia('correu', r); } fecha(); } return; }
     if (b.rendido || v.tipo === 'socorro') return;
+    if (!v.falou && d < 640 && naTela(b) && !b.caido) { v.falou = 1; balao(b, saudacao(r), 3.8, 0); }
     if (d < 520 && b.ia !== 'luta' && !eu.sub && !eu.caido && !G.evento) {
       for (const c of vivos) Object.assign(c, { ia: 'luta', viu: 1.4, irritado: true, raiva: G.t + 30 });
-      if (!v.falou) { v.falou = 1; balao(b, saudacao(r), 3.8, 0); }
     } else if (b.ia !== 'luta') vivos.forEach((c, i) => { c.alvo = { x: eu.x + (i - 1) * 60, y: eu.y + 30 }; c.espera = 9; c.casa = { x: c.x, y: c.y }; });
     if (!naTela(b) && (d > 3200 || eu.caido || G.dia > v.dia)) { if (++r.falhas >= 4) { r.leva.length || r.minha ? r.volta = G.dia + 6 : tirou(r); } else r.volta = G.dia + 4 + (R() * 4 | 0); b.leva = []; b.bolso = 0; fecha(); }   // te perdeu: guarda a raiva para outro dia
   }

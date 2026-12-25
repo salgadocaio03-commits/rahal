@@ -38,6 +38,7 @@ O Caio disse sim às cinco em 23/12/2026. O jogador nunca lê a verdade pronta: 
 1. A Torre: um turno que nunca foi rendido; fechar mata de sede quem vive do cano, deixar aberta seca os poços. Sem escolhido e sem botão certo.
 2. A água da Arca vem da Torre por um cano; quase ninguém sabe.
 3. A aba Mundo conta o que cada um diz, e uns contradizem os outros. A abertura fica como está.
+- **Entrou em 25/12/2026** (`segredo.js`): a água que vem da Torre, o turno que ninguém rendeu, e as versões de cada um. O que é o bicho de baixo, a quarta batida do sino e o fim da Torre continuam sem resposta.
 4. O rádio do ônibus da Zuleica funciona: uma voz distante, em pedaços.
 5. "Rahal" foi o nome do ofício de quem ia a pé render a Torre: uma única pista, nunca explicada.
 
