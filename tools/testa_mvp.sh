@@ -30,6 +30,7 @@ for x in "textos marcas radio" "mundo papeis consertos save"; do echo "segredo_$
 for x in "nascer volta teto" rende "ajuda ferrugem velho save tela jogo"; do echo "rivais_${x%% *} teste_rivais.py 8000 $x"; done
 for x in "queda menu corrente" "costas entrega gaiola" "morador venda dias" "conversa resgate" "bando chefe rival" "velho save controle desenho"; do echo "cativos_${x%% *} teste_cativos.py 8000 $x"; done
 for x in lugares gente ruinas; do echo "mundo_$x teste_mundo.py 8000 $x"; done
+for x in "planta verde" "save cartas" "tesouro papel"; do echo "mapanovo_${x%% *} teste_mapanovo.py 8000 $x"; done
 for x in estradas gente canions bandos encarar esconde viagem abrigo riquezas feras save; do echo "mapa_$x teste_mapa.py 8000 $x"; done
 for x in abrir portas; do echo "abrir_$x teste_abrir.py 8000 $x"; done
 for x in 1 2 3; do echo "robo_$x teste_sem_travar.py 8000 semente=$x segundos=60 horas=9999"; done
