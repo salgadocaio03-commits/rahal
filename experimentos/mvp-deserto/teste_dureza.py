@@ -120,14 +120,17 @@ with sync_playwright() as p:
         pg.keyboard.down('KeyD'); pg.keyboard.down('ShiftLeft'); e("window.x0=eu.x;roda(1.2)"); r = e("quem()"); ok(not any(x['luta'] for x in r), f'você corre e em pouco mais de um segundo os três largam a briga {r}')
         e("roda(4)"); r = e("quem()"); ok(e("eu.x-x0") > 500 and not any(x['luta'] for x in r) and sum(x['d'] < 420 for x in r) >= 2, f'cinco segundos depois estão correndo com você (você andou {e("Math.round(eu.x-x0)")}) {r}')
         pg.keyboard.up('KeyD'); pg.keyboard.up('ShiftLeft')
-        r = [0, 0]
+        r = [0, 0, 0]
         for k in range(6):
-            e("cena(3);roda(1.5)"); pg.keyboard.down('KeyD'); pg.keyboard.down('ShiftLeft'); e("roda(6)"); q = e("quem()"); pg.keyboard.up('KeyD'); pg.keyboard.up('ShiftLeft'); r[0] += sum(x['caido'] for x in q); r[1] += sum(not x['caido'] and x['d'] < 450 for x in q)
-        ok(r[0] <= 2 and r[1] >= 15, f'em seis fugas de três bandidos, dos 18 companheiros {r[1]} saem correndo com você e {r[0]} caem')
+            e("cena(3);roda(1.5)"); pg.keyboard.down('KeyD'); pg.keyboard.down('ShiftLeft'); e("roda(6)"); q = e("quem()"); pg.keyboard.up('KeyD'); pg.keyboard.up('ShiftLeft'); r[0] += sum(x['caido'] for x in q); r[1] += sum(not x['caido'] and x['d'] < 450 for x in q); r[2] += sum(x['luta'] for x in q)
+        ok(r[0] <= 2 and r[1] >= 13 and r[2] == 0, f'em seis fugas de três bandidos, dos 18 companheiros {r[1]} estão com você, {r[0]} caem e {r[2]} ficam brigando (quem cansa ou se machuca chega um pouco depois)')
         # voltou a bater: eles voltam junto
         e("cena();roda(1)"); pg.keyboard.down('KeyD'); pg.keyboard.down('ShiftLeft'); e("roda(2)"); pg.keyboard.up('KeyD'); pg.keyboard.up('ShiftLeft'); a = e("quem()"); e("L.forEach((b,i)=>Object.assign(b,{x:eu.x-120,y:eu.y-40+i*40,ia:'luta'}));m.comecaGolpe(eu,'leve',0);roda(.4)"); r = e("quem()"); ok(not any(x['luta'] for x in a) and all(x['luta'] for x in r if x['d'] < 460), f'se você vira e bate, eles voltam para a briga {r}')
         # encurralado: parou, eles defendem
-        e("cena();roda(1)"); pg.keyboard.down('KeyD'); pg.keyboard.down('ShiftLeft'); e("roda(2)"); pg.keyboard.up('KeyD'); pg.keyboard.up('ShiftLeft'); e("roda(3.5,()=>{L.forEach((b,i)=>{b.ia='luta';if(Math.hypot(b.x-eu.x,b.y-eu.y)>300)Object.assign(b,{x:eu.x-200,y:eu.y-40+i*40})})})"); r = e("quem()"); ok(any(x['luta'] for x in r), f'se você para com o inimigo em cima, eles defendem {r}')
+        v = []
+        for k in range(6):
+            e("cena();roda(1)"); pg.keyboard.down('KeyD'); pg.keyboard.down('ShiftLeft'); e("roda(2)"); pg.keyboard.up('KeyD'); pg.keyboard.up('ShiftLeft'); e("roda(3.5,()=>{L.forEach((b,i)=>{b.ia='luta';if(Math.hypot(b.x-eu.x,b.y-eu.y)>300)Object.assign(b,{x:eu.x-200,y:eu.y-40+i*40})})})"); r = e("quem()"); v.append(sum(x['luta'] for x in r))
+        ok(all(v), f'se você para com o inimigo em cima, eles defendem, nas seis vezes {v}')
         # corrida curta no meio da luta não é fuga; quem espera fica
         e("cena();roda(1);m.comecaGolpe(eu,'leve',0);roda(1)"); pg.keyboard.down('KeyD'); pg.keyboard.down('ShiftLeft'); e("roda(.6)"); r = e("quem()"); pg.keyboard.up('KeyD'); pg.keyboard.up('ShiftLeft'); ok(r[0]['luta'] and r[1]['luta'], f'tomar distância por meio segundo depois de bater não chama ninguém {r}')
         e("cena();j.modo='espera';roda(1)"); q = e("[j.x,j.y]"); pg.keyboard.down('KeyD'); pg.keyboard.down('ShiftLeft'); e("roda(4)"); pg.keyboard.up('KeyD'); pg.keyboard.up('ShiftLeft'); r = e("[j.x-%f, Math.hypot(z.x-eu.x,z.y-eu.y)]" % q[0]); ok(abs(r[0]) < 260, f'quem está com a ordem de esperar não sai atrás de você {r}')
