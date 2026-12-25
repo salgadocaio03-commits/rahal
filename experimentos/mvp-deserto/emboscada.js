@@ -4,8 +4,8 @@
 // O bando prefere cobrar: dá para pagar, voltar, passar escondido ou brigar. Uma equipe só, que aparece no ponto de estrada
 // de que você chega perto; cada ponto tem a força dele, que muda um pouco por dia e nunca por causa do jogador.
 // Nada disso é avisado: a bandeira, a barricada e a carroça queimada ficam na beira da estrada (terras.js, PEDAGIOS).
-import { LUGARES_NOVOS, ESTRADAS_NOVAS, PEDAGIOS } from './terras.js?v=74';
-import { segundos } from './relogio.js?v=74';
+import { LUGARES_NOVOS, ESTRADAS_NOVAS, PEDAGIOS } from './terras.js?v=75';
+import { segundos } from './relogio.js?v=75';
 
 const COVIL = LUGARES_NOVOS.covil;
 export const LUTA_ESTRADA = [

@@ -1,8 +1,8 @@
 // Rahal, mini MVP: v65, o norte do Sal Branco. O Farol Tombado (entrar, olhar lá de cima, acender a lamparina) e a Mina Funda
 // (três andares cada vez mais escuros, luz que gasta, o que nada debaixo do sal, a parede que cai, quem não quis subir).
 // Nada disto é tarefa: sem aviso, sem lista, sem trancar nada. A planta dos dois lugares está em fundo.js; o estado vai em G.funda.
-import { LUGARES_NOVOS as N } from './terras.js?v=74';
-import { CASAS_FUNDO, PAREDES, PRESO, FRESTA, PE_FAROL } from './fundo.js?v=74';
+import { LUGARES_NOVOS as N } from './terras.js?v=75';
+import { CASAS_FUNDO, PAREDES, PRESO, FRESTA, PE_FAROL } from './fundo.js?v=75';
 
 const NOME = 'Firmino', LATAS = 7, CARGA = { sal: 4, salRosa: 3 }, GRANDE = 5, DURA = 260;   // DURA: segundos de verdade que uma lata de óleo aguenta lá embaixo
 export const PROSA_SALNORTE = {
