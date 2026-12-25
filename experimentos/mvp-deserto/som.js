@@ -327,6 +327,7 @@ function agenda() {
   if (m === 'silencio') return;
   // percussão na luta, com o alaúde batendo um ostinato
   if (m === 'luta' || m === 'chefe') {
+    if (MUS.proxBatida < agora - 0.15) MUS.proxBatida = agora + 0.05;   // o jogo travou ou a aba ficou de lado: segue daqui, sem tocar de uma vez as batidas perdidas
     while (MUS.proxBatida < agora + 0.2) {
       const passo = MUS.batida % 16, golpe = RITMO[m][passo], q = Math.max(0, MUS.proxBatida - agora);
       if (golpe) tambor(golpe, q, passo % 4 === 0 ? 1 : 0.75);

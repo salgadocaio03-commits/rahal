@@ -49,6 +49,10 @@ with sync_playwright() as p:
     sorte(.99); n = 0
     while preso() and n < 6: e("() => { D.forca(); roda(3.8); }"); n += 1
     ok(not preso() and 2 <= n <= 4, f'a barra cede em {n} tentativas'); e('roda(.5)'); ok(e('__mvp.eu.sub && !__mvp.G.evento'), 'e você está solto dentro do túnel')
+    r = e("""() => { const o = {}; for (const k of ['raspagem', 'tuneis']) { const c = D.baus[k], tinha = __mvp.G.dest.bau; __mvp.G.dest.bau = null; Object.assign(__mvp.eu, { x: c.x, y: c.y + 50 }); __mvp.usa(c); __mvp.G.dest.bau = tinha; o[k] = [__mvp.PN.aberto, __mvp.G.dest.junta[k].grade.l.map(e => e.it.id + e.it.q).join(' ')];
+        const g = __mvp.G.dest.junta[k].grade; if (k === 'raspagem') g.l.length = 0; } const d = JSON.parse(JSON.stringify(D.dados())); o.save = [d.junta.raspagem.grade.l.length, d.junta.tuneis.grade.l.length]; return o; }""")
+    ok(r['raspagem'][1].count(' ') == 6 and r['tuneis'][1].count(' ') == 5 and r['raspagem'][0] and r['save'] == [0, 6], f'o baú dos guardas tem o que eles juntaram, e o save guarda o que sobrou {r}');
+    e("limpa()")
     e("() => { const m = __mvp, c = D.baus.tuneis; Object.assign(m.eu, { x: c.x, y: c.y + 50 }); m.usa(c); }"); ok(escolhe('Pegar tudo'), 'abre o baú dos guardas')
     ok(e("(() => { const c = __mvp.eu.corpo; return c.eq.mochila && c.eq.mochila.id === 'mochLona' && c.eq.arma1 && c.eq.arma2 && c.cunhas === 80 && I.conta(c.grade, 'pao') === PAO && !__mvp.G.dest.bau.grade.l.length; })()"), 'pega tudo de volta: mochila, armas, cunhas e pão')
     foto('solto')

@@ -1542,7 +1542,8 @@ function passoBandido(b, dt) {
   };
   if (b.dorme && (hora() >= 5 || b.ia === 'luta')) b.dorme = false;
   if (hora() >= 5 && hora() < 6) b.acordado = false;
-  if (b.ia !== 'luta' && b.ia !== 'foge' && !eu.caido && !G.evento && !(eu.furtivo > 0)) {
+  if (b.fraco && b.vida >= 0.45) b.fraco = false;   // quem fugiu quase morto só compra briga de novo depois de se refazer
+  if (b.ia !== 'luta' && b.ia !== 'foge' && !b.fraco && !eu.caido && !G.evento && !(eu.furtivo > 0)) {
     let visao = b.dorme ? (eu.correndo && !sabe('furtivo', 2) ? (UTI.pisaLeve() ? 125 : 250) : 0) : noite ? 250 : 470;
     if (b.vigia) visao = noite ? 430 : 640;
     if (b.cansou > G.t && (d > 190 || Math.min(Math.hypot(b.x - b.casa.x, b.y - b.casa.y), Math.hypot(eu.x - b.casa.x, eu.y - b.casa.y)) > 1500)) visao = 0;   // o chefe que acabou de largar a briga não volta atrás
@@ -1561,7 +1562,7 @@ function passoBandido(b, dt) {
     }
   }
   // um guarda partiu para cima: o bandido revida
-  if (b.ia !== 'luta' && b.ia !== 'foge' && guardasNaLuta().some(gd => gd.alvoLuta === b && dist(gd, b) < 320)) { b.dorme = false; b.ia = 'luta'; b.viu = 1.4; }
+  if (b.ia !== 'luta' && b.ia !== 'foge' && !b.fraco && guardasNaLuta().some(gd => gd.alvoLuta === b && dist(gd, b) < 320)) { b.dorme = false; b.ia = 'luta'; b.viu = 1.4; }
   b.alvoLuta = b.ia === 'luta' ? escolheAlvo(b) : null;
   if (b.grupo === 'patrulha' && b.ia === 'luta' && b.viu > 1.3 && comEscamado(b) && G.t > (b.saudou || 0)) { b.saudou = G.t + 45; balao(b, ['Esse chifrudo tem dono! Larga ele!', 'Olha a mercadoria fugida ali!', 'O escamado vivo. O outro, tanto faz.'][b.n % 3], 2.8, 0); }
   if (b.ia === 'luta' && b.viu > 1.3) joca_diz('luta', 0.5);
@@ -1578,7 +1579,7 @@ function passoBandido(b, dt) {
     }
     const d = dist(b, al);
     if (b.papel === 'marcado') { if (b.vida < 0.26 && RIV.perdendo(b)) return; }
-    else if (b.vida < 0.2 && !b.chefe && b.grupo !== 'cascos' && !doPortao(b)) { b.ia = 'foge'; DON.fugiu(b); aviso(b.papel ? b.nome.replace('bandido', 'O bandido') + ' foge mancando.' : 'O bandido foge mancando.', 2); return; }
+    else if (b.vida < 0.2 && !b.chefe && b.grupo !== 'cascos' && !doPortao(b)) { b.ia = 'foge'; if (b.fraco) return; b.fraco = true; DON.fugiu(b); aviso(b.papel ? b.nome.replace('bandido', 'O bandido') + ' foge mancando.' : 'O bandido foge mancando.', 2); return; }
     if (cacada(b, al, d, ar.alc, dt) && b.estado === 'livre') { largaCaca(b); move(b, dt); return; }
     const folego = b.cacou > folegoDeCaca(b) * 0.55 ? 0.68 : 1;   // já vem ofegando
     const alvoAng = angDe(al.x - b.x, al.y - b.y);
@@ -1634,7 +1635,8 @@ function passoBandido(b, dt) {
   } else if (b.ia === 'foge' || b.ia === 'volta') {
     b.bloqueando = false;
     if (b.boss === 'brasa') { b.vida = Math.min(1, b.vida + 0.05 * dt); if (b.vida >= 1) { b.mereceu = null; if (b.furia) { b.furia = false; if (b.corpo.eq.arma1) b.corpo.eq.arma1.ef = null; } } }   // em casa ele se refaz: não dá para cansar o Brasa aos pouquinhos
-    if (vai(b.casa, b.ia === 'foge' ? 140 : b.cansou > G.t - 30 ? 125 : 80)) { b.ia = 'ronda'; b.leu = 0; }
+    if (b.fraco && !eu.caido && d < 380) { b.ia = 'foge'; vai({ x: b.x + (b.x - eu.x) / Math.max(d, 1) * 200, y: b.y + (b.y - eu.y) / Math.max(d, 1) * 200 }, 140); }   // com você perto, corre para o outro lado
+    else if (vai(b.casa, b.ia === 'foge' ? 140 : b.cansou > G.t - 30 ? 125 : 80)) { b.ia = 'ronda'; b.leu = 0; }
   } else {   // ronda de dia, perto da fogueira à noite; sara devagar em casa
     b.vida = Math.min(1, b.vida + 0.01 * dt); b.bloqueando = false;
     const fogo = fogoDe(b), lugarFogo = lugarFogoDe(b);
@@ -2007,6 +2009,19 @@ function passoFera(f, dt) {
   const noite = escuridao() > 0.55;
   const vai = (x, y, vel) => { const dx = x - f.x, dy = y - f.y, dd = Math.hypot(dx, dy); if (dd < 10) { anda(f, 0, 0, dt); return true; } anda(f, dx / dd * vel, dy / dd * vel * 0.78, dt); return false; };
   let alvo = null;
+  // quase morto: gane uma vez, larga a briga e foge mancando de quem está perto. Só volta a brigar depois de se refazer (sem esta
+  // folga entre 0,25 e 0,45 ele fugia e voltava a cada quadro, rosnando e ganindo sessenta vezes por segundo)
+  if (f.inimigo && !T.grande && !T.foge && !T.voa) {
+    if (!f.fraco && f.vida < 0.25) { f.fraco = f.fugiu = true; f.raiva = 0; if (naTela(f)) som.em(f.x).ganido(); }
+    if (f.fraco) {
+      f.ia = 'volta'; f.some = false; f.come = null; f.vida += dt * 0.004;
+      if (f.vida >= 0.45) f.fraco = f.fugiu = false;
+      const de = [eu, ...amigos()].filter(o => !o.caido && !o.oculto && dist(f, o) < 600).sort((p, q) => dist(f, p) - dist(f, q))[0];
+      if (de) { const a = angDe(f.x - de.x, f.y - de.y); anda(f, Math.sin(a) * T.corre * 0.6, Math.cos(a) * T.corre * 0.6 * 0.78, dt); }
+      else vai(f.casa.x, f.casa.y, T.anda * 1.6);
+      move(f, dt); return;
+    }
+  }
   if (f.fera in FERA_NOVA && jeito(f, T, dt, { eu, amigos, dist, anda, entre, R, som, naTela, noite, hora: hora(), carcacaPerto, aguaPerto, feras: FERAS, larga: (id, x, y) => largaChao(id, 1, null, x, y) })) { if (f.ia !== 'voa') move(f, dt); return; }
   if (f.inimigo) {
     if (T.foge) {   // a raposa não briga: se alguém chega perto, some correndo (e volta para a carniça depois)
@@ -2041,8 +2056,8 @@ function passoFera(f, dt) {
       const fugiu = alvo && dist(f, alvo) > (bravo ? 1100 : 700);
       const cacou = alvo && !T.sob && COM.foge() && dist(f, alvo) > 110 && Math.hypot(alvo.x - f.casa.x, alvo.y - f.casa.y) > T.territorio * 1.15;   // você correu para fora do território dela
       if (cacou) f.cansou = G.t + 12;
-      if (!alvo || cacou || (longeCasa && fugiu) || Math.hypot(f.x - f.casa.x, f.y - f.casa.y) > T.territorio * 4 || (f.vida < 0.25 && !T.grande)) {
-        f.ia = 'volta'; alvo = null; f.fugiu = f.vida < 0.25; if (f.vida < 0.25 && naTela(f)) som.em(f.x).ganido();
+      if (!alvo || cacou || (longeCasa && fugiu) || Math.hypot(f.x - f.casa.x, f.y - f.casa.y) > T.territorio * 4) {
+        f.ia = 'volta'; alvo = null; f.fugiu = false;
       }
     }
   } else if (f === CAO && f.dono && f.modo === 'segue' && !COM.foge() && !caoFraco() && CAO.ferido < 0.7) {   // o Biscoito briga com o que ameaça você (fraco ou muito ferido, não)

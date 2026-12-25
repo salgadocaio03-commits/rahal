@@ -201,6 +201,7 @@ with sync_playwright() as p:
     tecla('KeyZ', 150); tecla('KeyZ', 150)
     ok(e("__mvp.TELA.esc") == z0 - 1, 'Z afasta')
     pg.screenshot(path=os.path.join(FOTOS, 'zoom_longe.png'))
+    tecla('KeyZ', 150); ok(abs(e("__mvp.TELA.esc") - 2 / 3) < .01, 'e mais um degrau, o mais longe')
     botao(7)
     ok(e("__mvp.PN.aberto && __mvp.PN.aba") == 'mapa', 'RT no zoom mais longe abre o mapa')
     px = e("""(()=>{const B=__mvp.TUNEL.box, U=__mvp.MURALHA, cor=(im,x,y)=>{const c=im.getContext('2d').getImageData(Math.floor(x*im.width/__mvp.MW),Math.floor(y*im.height/__mvp.MH),1,1).data; return c[0]+c[1]+c[2]};
@@ -209,7 +210,7 @@ with sync_playwright() as p:
       return [B[1]>__mvp.MH, Math.round(100*soma[1]/(soma[0]+soma[1])), cor(__mvp.M.mapa,mx,my), cor(__mvp.M.mapa,mx+600,my)]})()""")
     ok(px[0] and 3 < px[1] < 60 and px[2] < px[3] - 60, f'no mapa os túneis só aparecem lá embaixo e a muralha do Ponto Final é desenhada {px}')
     pg.screenshot(path=os.path.join(FOTOS, 'mapa.png'))
-    botao(1); tecla('KeyX', 200)
+    botao(1); tecla('KeyX', 200); tecla('KeyX', 200)
     ok(e("__mvp.TELA.esc") == z0 and not e("__mvp.PN.aberto"), 'B fecha o mapa e o zoom volta')
 
     # ---------- menu do personagem ----------

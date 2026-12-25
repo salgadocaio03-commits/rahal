@@ -27,10 +27,11 @@ export function criaDestino(C) {
   function comeca(d) {
     G.dest = { preso: null, bau: null, grave: {}, marcas: [], esperam: null, ...(d ? JSON.parse(JSON.stringify(d)) : {}) };
     if (G.dest.bau) G.dest.bau.grade = C.desGrade(d.bau.grade);
+    G.dest.junta = {}; for (const k in (d && d.junta) || {}) G.dest.junta[k] = { dia: d.junta[k].dia, grade: C.desGrade(d.junta[k].grade) };
     for (const k in jaulas) jaulas[k].img = preso() && preso().onde !== k || !preso() ? IMG.jaula_aberta : IMG.jaula;
     if (preso()) entra();
   }
-  const dados = () => ({ ...G.dest, bau: G.dest.bau && { onde: G.dest.bau.onde, maos: G.dest.bau.maos || null, grade: C.serGrade(G.dest.bau.grade) } });
+  const dados = () => ({ ...G.dest, bau: G.dest.bau && { onde: G.dest.bau.onde, maos: G.dest.bau.maos || null, grade: C.serGrade(G.dest.bau.grade) }, junta: Object.fromEntries(Object.entries(G.dest.junta || {}).map(([k, j]) => [k, { dia: j.dia, grade: C.serGrade(j.grade) }])) });
 
   // ---------- a ferida grave e a cicatriz ----------
   function marca(por) {
@@ -184,9 +185,20 @@ export function criaDestino(C) {
       { txt: 'Ficar quieto', f: () => {} },
     ]);
   }
+  // o que os guardas juntaram de quem passou: é o que eles vigiam. Enchem de novo em vinte dias, se ainda forem os donos do lugar
+  const JUNTA = {
+    raspagem: [['cunha', 150], ['espada', 1, 1], ['madreperola', 4], ['algemas', 1], ['oleo', 3], ['sopa', 2], ['trapos', 4]],
+    tuneis: [['cunha', 280], ['luneta', 1], ['colete', 1, 1], ['aco', 3], ['algemas', 1], ['tala', 2]],
+  };
+  function juntaDe(onde) {
+    const J = D().junta || (D().junta = {}), dono = G.donos && G.donos.l[onde] && G.donos.l[onde].dono;
+    if (!J[onde] || G.dia - J[onde].dia >= 20 && dono === 'correntes') { const g = novaGrade(8, 6); for (const [id, q, rar] of JUNTA[onde]) guardaIt(g, novoItem(id, q, rar ? { rar } : {})); J[onde] = { dia: G.dia, grade: g }; }
+    return J[onde].grade;
+  }
   function abreBau(c) {
-    if (!D().bau || D().bau.onde !== c.onde || !D().bau.grade.l.length) return aviso('Vazio. Só correntes velhas.', 2);
-    escolhas('O baú dos guardas', [{ txt: 'Pegar tudo de volta', f: pegaTudo }, { txt: 'Olhar o que tem', f: () => C.abreBau(D().bau.grade) }, { txt: 'Fechar', f: () => {} }]);
+    const j = juntaDe(c.onde), meu = D().bau && D().bau.onde === c.onde && D().bau.grade.l.length;
+    if (!meu) return j.l.length ? C.abreBau(j) : aviso('Vazio. Só correntes velhas.', 2);
+    escolhas('O baú dos guardas', [{ txt: 'Pegar tudo de volta', f: pegaTudo }, { txt: 'Olhar o que é meu', f: () => C.abreBau(D().bau.grade) }, ...(j.l.length ? [{ txt: 'Olhar o que é deles', f: () => C.abreBau(j) }] : []), { txt: 'Fechar', f: () => {} }]);
   }
   function pegaTudo() {   // veste a mochila, põe as armas na mão e guarda o resto
     const g = D().bau.grade, c = eu.corpo, sai1 = e => g.l.splice(g.l.indexOf(e), 1), area = e => ITENS[e.it.id].gw * ITENS[e.it.id].gh;
