@@ -3,7 +3,7 @@
 // sempre com o motivo. Se nada mudar, avisa em duas conversas, em dias diferentes, e só então vai embora (dá para achar e fazer as
 // pazes). Os moradores também conversam na rua, e quem mais fala responde perguntas. Os textos moram em conversas.js.
 // Nada disso vira número, barra, tarefa ou aviso: o estado (G.gv) fica escondido.
-import { DUPLA, SOZINHO, FATOS, LEMBRA, NOITES, FOGO, FOGO_DUPLA, EMBURRADO, SERIO, FORA, RUA, PERGUNTAS } from './conversas.js?v=75';
+import { DUPLA, SOZINHO, FATOS, LEMBRA, NOITES, FOGO, FOGO_DUPLA, EMBURRADO, SERIO, FORA, RUA, PERGUNTAS } from './conversas.js?v=76';
 
 const QUEM = ['joca', 'joca2'];
 const MAL = -0.2, GRAVE = -0.45;   // daqui para baixo ele fecha a cara; daqui para baixo ele chama para conversar

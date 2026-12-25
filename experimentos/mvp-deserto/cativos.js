@@ -3,7 +3,7 @@
 // da base, vira conversa, trabalho, resgate ou dinheiro sujo. Vale para bandido, chefe, rival e morador. Criança, não.
 // Quem foi pego vira uma ficha em G.cat.l e aparece num dos atores daqui (A); o original fica guardado até a história acabar.
 // Estado: G.cat = { l: fichas, n, fora: { morador: dia da volta }, magoa: { morador: até que dia }, novas, msg }.
-import { ITENS, conta, tira, guarda } from './itens.js?v=75';
+import { ITENS, conta, tira, guarda } from './itens.js?v=76';
 
 // quem tem desenho de mãos presas (sprite-detalhado/preso.py). As crianças não estão aqui, e por isso ninguém consegue pegá-las
 export const COM_PRESO = new Set(('bento celeste kesh seiva cipo tari remanso zelador serra serrador_a serrador_b zaira sadi mirra uba tome preso_sal zuleica ruco tonha anselmo vela dimas mirela ishka lauro iris cobrador tesh osha rukh sira joana tobias lua odete ' +
