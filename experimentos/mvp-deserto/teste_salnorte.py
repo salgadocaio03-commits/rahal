@@ -14,7 +14,7 @@ with sync_playwright() as p:
         if e('__mvp.G.modo') == 'jogo': break
         pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'Enter'); pg.wait_for_timeout(400)
     e("""async () => { const m = __mvp, V = [...document.scripts].map(s => s.src).join().match(/v=\\d+/)[0]; window.I = await import('./itens.js?' + V); window.T = await import('./terras.js?' + V); window.S = await import('./salvar.js?' + V); window.M = await import('./mundo.js?' + V);
-      window.N = await import('./entrada.js?' + V); window.D = m.NOR; window.L = T.LUGARES_NOVOS; window.F = { x: 78000, y: 58000 }; m.pausaTeste = true;
+      window.N = await import('./entrada.js?' + V); window.D = m.NOR; window.L = T.LUGARES_NOVOS; window.F = { x: 166000, y: 97500 }; m.pausaTeste = true;
       window.limpa = () => { m.fechaFala(); m.fechaMenu(); m.PN.aberto = false; document.getElementById('painel').classList.remove('on'); };
       window.pasta = (x, y, ex = {}) => { limpa(); m.G.evento = null; Object.assign(m.eu, { x, y, sub: false, vida: 1, sangra: 0, caido: false, estado: 'livre', acao: null, vx: 0, vy: 0, agachado: false, correndo: false, furtivo: 0, ...ex }); m.eu.need = { fome: .1, sede: .1, sono: .6 }; m.passo(1 / 60); m.cam.x = eu.x - innerWidth / 4; m.cam.y = eu.y - 40 - innerHeight / 4; };
       window.roda = s => { for (let i = 0; i < s * 30; i++) { m.passo(1 / 30); m.eu.need.sede = Math.min(m.eu.need.sede, .5); m.eu.need.fome = .1; if (m.G.tormenta) m.G.tormenta = null; } };
@@ -36,7 +36,7 @@ with sync_playwright() as p:
 
     e("""() => { window.C = window.M.CASAS; window.casa = () => (M.casaEm(eu.x, eu.y) || {}).id; window.pisa = (x, y) => Object.assign(eu, { x, y, vx: 0, vy: 0, estado: 'livre', acao: null });
       window.dentro = (id, x, y) => { limpa(); pasta(L.farol.x, L.farol.y + 300); __mvp.entraCasa(id); if (x) pisa(x, y); roda(.1); __mvp.cam.x = eu.x - innerWidth / 4; __mvp.cam.y = eu.y - 40 - innerHeight / 4; roda(.5); };
-      window.luz = () => { eu.corpo.lampiaoAceso = false; if (!tem('lampiao')) da('lampiao'); Z().oleo = 1; eu.corpo.lampiaoAceso = true; }; window.PE = [42200, 71100]; }""")
+      window.luz = () => { eu.corpo.lampiaoAceso = false; if (!tem('lampiao')) da('lampiao'); Z().oleo = 1; eu.corpo.lampiaoAceso = true; }; window.PE = [42200, 131100]; }""")
     aviso = lambda: e("document.getElementById('aviso').textContent")
     casa = lambda: e('casa()')
     lamp = "() => { zera(); limpa(); dentro('farolD', PE[0] + 400, PE[1] + 60); }"
@@ -90,25 +90,25 @@ with sync_playwright() as p:
         ok(all(not isinstance(x, str) for x in r), f'tudo se alcança andando {r}')
         ok(e("C.filter(c => c.fundo).every(a => C.every(b => a === b || (a.salas || [a.sala]).every(([x, y, w, h]) => (b.salas || [b.sala]).every(([X, Y, W, H]) => X - x - w > 490 || x - X - W > 490 || Y - y - h > 380 || y - Y - H > 380))))"), 'nenhuma sala aparece na tela da vizinha')
         # descer e subir
-        e("() => { dentro('mina1', 45250, 72010); }"); foto('escada1'); ok(usa('desceM', 220) and casa() == 'mina2', 'desce para o segundo'); usa('sobeM', 220); ok(casa() == 'mina1', 'sobe de volta'); e("() => dentro('mina2', 47250, 72270)"); ok(usa('desceM', 220) and casa() == 'mina3', 'desce para o terceiro'); e("() => dentro('mina1')"); usa('sobeM', 220); ok(not e('eu.sub') and e('Math.hypot(eu.x - L.minafunda.x, eu.y - L.minafunda.y)') < 200, 'e do primeiro sai para o sol')
+        e("() => { dentro('mina1', 45250, 132010); }"); foto('escada1'); ok(usa('desceM', 220) and casa() == 'mina2', 'desce para o segundo'); usa('sobeM', 220); ok(casa() == 'mina1', 'sobe de volta'); e("() => dentro('mina2', 47250, 132270)"); ok(usa('desceM', 220) and casa() == 'mina3', 'desce para o terceiro'); e("() => dentro('mina1')"); usa('sobeM', 220); ok(not e('eu.sub') and e('Math.hypot(eu.x - L.minafunda.x, eu.y - L.minafunda.y)') < 200, 'e do primeiro sai para o sol')
         # os recados
         for q in e("__mvp.M.coisas.filter(c => c.usa === 'recadoM').map(c => c.qual)"):
             e("q => { const c = __mvp.M.coisas.find(c => c.qual === q); dentro(M.casaEm(c.x, c.y).id, c.x, c.y + 50); }", q); usa('recadoM', 130); l = passa_fala(); ok(bool(l), f'{q}: {l[0][:60] if l else None}')
         # a luz que gasta
-        e("() => { zera(); dentro('mina1', 44600, 71140); eu.corpo.lampiaoAceso = false; da('lampiao'); Z().oleo = 1; I; }"); e("() => { eu.corpo.lampiaoAceso = true; roda(60); }"); o = e('Z().oleo'); ok(.7 < o < .82, f'um minuto gasta um quarto da luz ({o:.2f})')
+        e("() => { zera(); dentro('mina1', 44600, 131140); eu.corpo.lampiaoAceso = false; da('lampiao'); Z().oleo = 1; I; }"); e("() => { eu.corpo.lampiaoAceso = true; roda(60); }"); o = e('Z().oleo'); ok(.7 < o < .82, f'um minuto gasta um quarto da luz ({o:.2f})')
         r1 = e('D.raio()'); e("() => { Z().oleo = .05; roda(.1); }"); ok(e('D.raio()') < r1 * .75, f"a luz encolhe ({r1:.0f} para {e('D.raio()'):.0f})"); foto('luz_fraca'); e('roda(20)'); ok(not e('eu.corpo.lampiaoAceso'), 'sem óleo, apaga: ' + aviso())
         e("() => { const l = eu.corpo.grade.l.find(x => x.it.id === 'lampiao'); __mvp.usaItem(l); }"); ok(not e('eu.corpo.lampiaoAceso'), 'vazio não acende: ' + aviso()); e("() => { da('oleo', 2); __mvp.usaItem(eu.corpo.grade.l.find(x => x.it.id === 'lampiao')); }"); ok(e('eu.corpo.lampiaoAceso') and tem('oleo') == 1 and e('Z().oleo') == 1, 'com óleo, volta inteira')
         e("() => { Z().oleo = .01; roda(6); }"); ok(e('eu.corpo.lampiaoAceso') and tem('oleo') == 0, 'acabou no caminho: abre a outra lata sozinho'); e("() => { pasta(L.minafunda.x, L.minafunda.y + 300); eu.corpo.lampiaoAceso = true; const o = Z().oleo; roda(30); window.gastou = o - Z().oleo; }"); ok(e('gastou') == 0, 'fora da mina, nada muda')
         e("() => { zera(); const c = __mvp.M.coisas.find(c => c.usa === 'latasM'); dentro('mina1', c.x, c.y + 60); }"); usa('latasM', 160); e('roda(2.2)'); ok(tem('lampiao') == 1 and tem('oleo') == 2, 'quem desce sem nada acha um lampião e óleo')
         # o que nada
-        N0 = "() => { zera(); luz(); dentro('mina2', 48760, 71900); luz(); Object.assign(D.nada, { x: 48700, y: 72230, ia: 'ronda', ouviu: 0, alvoS: null, vida: 1, caido: false, cd: 1, estado: 'livre' }); eu.furtivo = 0; }"
+        N0 = "() => { zera(); luz(); dentro('mina2', 48760, 131900); luz(); Object.assign(D.nada, { x: 48700, y: 132230, ia: 'ronda', ouviu: 0, alvoS: null, vida: 1, caido: false, cd: 1, estado: 'livre' }); eu.furtivo = 0; }"
         e(N0); e("() => { window.lutou = 0; anda('KeyW'); for (let i = 0; i < 60; i++) { roda(.1); if (D.nada.ia === 'luta') lutou++; eu.vida = 1; } anda(); }"); ok(e('lutou') == 0, 'quem anda passa'); foto('mina2')
         e(N0); e("() => { window.lutou = 0; anda('KeyW', 'ShiftLeft'); for (let i = 0; i < 40; i++) { roda(.1); if (D.nada.ia === 'luta') lutou++; eu.vida = 1; } anda(); }"); ok(e('lutou') > 5, 'quem corre chama'); foto('nadasal')
         e(N0); e("() => { __mvp.eu.corpo.eq.arma1 = null; da('picareta'); const v = D.VEIO.find(c => c.min === 'sal' && M.casaEm(c.x, c.y).mina === 2); pisa(v.x, v.y + 60); Object.assign(D.nada, { x: v.x - 200, y: v.y + 200 }); roda(.1); __mvp.usa(v); window.ouviu = 0; for (let i = 0; i < 30; i++) { roda(.1); eu.vida = 1; ouviu = Math.max(ouviu, D.nada.ouviu); } }"); ok(e('ouviu') > 0, 'e quem cava também')
         ok(e("(() => { const n = D.nada; let ok = true; for (let i = 0; i < 100; i++) { roda(.2); eu.vida = 1; if (!M.casaEm(n.x, n.y) || M.casaEm(n.x, n.y).mina !== 2) ok = false; } return ok; })()"), 'e não sai do andar dele')
 
     def fundo():
-        e("() => { hora(12); zera(); luz(); dentro('mina3', 44800, 75230); }"); luz = e("() => { eu.corpo.lampiaoAceso = true; }"); foto('fundo'); e("() => { pisa(D.firmino.x + 70, D.firmino.y + 40); roda(.3); }"); foto('firmino')
+        e("() => { hora(12); zera(); luz(); dentro('mina3', 44800, 135230); }"); luz = e("() => { eu.corpo.lampiaoAceso = true; }"); foto('fundo'); e("() => { pisa(D.firmino.x + 70, D.firmino.y + 40); roda(.3); }"); foto('firmino')
         ok(usa('firmino', 200), 'fala com o Firmino'); l = passa_fala(); print('     ', l, op()); ok('Vem comigo. Eu te levo para cima.' in op(), 'dá para chamar')
         for t in ('O que aconteceu', 'Vem comigo', 'Tem outra saída', 'Conversar'):
             ok(escolhe(t), t); l = passa_fala(); print('     ', l); 
@@ -116,20 +116,20 @@ with sync_playwright() as p:
         for _ in range(3): escolhe('Vem comigo'); passa_fala()
         ok(e("D.firmino.x === 44660 && !D.firmino.oculto && D.firmino.sub"), 'e ele não sobe'); e("() => { limpa(); da('pao', 2); }"); usa('firmino', 200); passa_fala(); ok(escolhe('Dar comida'), 'aceita comida'); passa_fala(); ok(tem('salRosa') == 1 and tem('pao') == 1, 'e dá uma pedra de sal rosa'); usa('firmino', 200); passa_fala(); ok(not escolhe('Dar comida'), 'uma vez por dia'); e('() => limpa()')
         # a rachadura
-        e("() => { dentro('mina3', 45490, 75060); eu.agachado = false; }"); foto('rachadura'); usa('frestaM', 160); ok(casa() == 'mina3', 'em pé não passa: ' + aviso()); e('() => { eu.agachado = true; }'); usa('frestaM', 160); ok(not e('eu.sub') and e('Math.hypot(eu.x - L.minafunda.x - 640, eu.y - L.minafunda.y - 430)') < 80, 'agachado sai no sal, longe da boca'); foto('rachadura_fora')
+        e("() => { dentro('mina3', 45490, 135060); eu.agachado = false; }"); foto('rachadura'); usa('frestaM', 160); ok(casa() == 'mina3', 'em pé não passa: ' + aviso()); e('() => { eu.agachado = true; }'); usa('frestaM', 160); ok(not e('eu.sub') and e('Math.hypot(eu.x - L.minafunda.x - 640, eu.y - L.minafunda.y - 430)') < 80, 'agachado sai no sal, longe da boca'); foto('rachadura_fora')
         e('() => { roda(.3); eu.agachado = true; }'); usa('frestaF', 160); ok(casa() == 'mina3', 'e entra por ela também')
         # o companheiro desce junto
-        e("() => { const j = __mvp.joca; pasta(L.minafunda.x, L.minafunda.y + 90); Object.assign(j, { preso: false, modo: 'segue', caido: false, vida: 1, sub: false, x: eu.x + 50, y: eu.y }); usaJ = 1; }"); usa('entrar', 200); e('roda(.5)'); e("() => { pisa(45250, 72010); Object.assign(__mvp.joca, { x: 45190, y: 72020 }); }"); usa('desceM', 220); e('roda(.6)'); ok(e("__mvp.joca.sub && casa() === 'mina2' && Math.hypot(__mvp.joca.x - eu.x, __mvp.joca.y - eu.y) < 300"), 'o Sarko desce junto')
+        e("() => { const j = __mvp.joca; pasta(L.minafunda.x, L.minafunda.y + 90); Object.assign(j, { preso: false, modo: 'segue', caido: false, vida: 1, sub: false, x: eu.x + 50, y: eu.y }); usaJ = 1; }"); usa('entrar', 200); e('roda(.5)'); e("() => { pisa(45250, 132010); Object.assign(__mvp.joca, { x: 45190, y: 132020 }); }"); usa('desceM', 220); e('roda(.6)'); ok(e("__mvp.joca.sub && casa() === 'mina2' && Math.hypot(__mvp.joca.x - eu.x, __mvp.joca.y - eu.y) < 300"), 'o Sarko desce junto')
         e("() => { dentro('farolD', PE[0] + 400, PE[1] + 60); roda(.5); }"); usa('lampF', 200); escolhe('Olhar lá'); e('roda(1)'); ok(e('__mvp.joca.sub'), 'e espera dentro do farol enquanto você olha'); passa_fala()
 
     def queda():
         P = "() => { hora(12); G.funda.v = G.funda.v.map(() => 5); __mvp.NOR.VEIO.forEach(c => c.carga = 5); zera(); luz(); da('picareta'); dentro('mina3'); const v = D.VEIO[4]; pisa(v.x, v.y + 70); roda(.1); D.abalo.fill(0); }"
         cava = "() => { const v = D.VEIO[4]; let n = 0; for (let i = 0; i < 900 && !D.queda(); i++) { eu.fol = 1; eu.vida = 1; if (eu.estado === 'livre' && v.carga > 0) { __mvp.usa(v); } roda(1 / 30); } return tem('salRosa'); }"
         e(P); foto('parede'); n = e(cava); ok(n == 4 and e('!!D.queda()'), f'no quarto pedaço o teto cede ({n})'); foto('caindo'); v = e('eu.vida'); e('roda(2.5)'); ok(e('Z().tampa') == e('G.dia') and e('!D.ENTULHO.oculto'), 'a escada fechou: ' + aviso()); ok(e('eu.vida') < v - .2, f"quem fica embaixo apanha ({e('eu.vida'):.2f})"); foto('tampada')
-        ok(not usa('sobeM', 400), 'não dá para subir por ela'); e("() => { pisa(45490, 75060); eu.agachado = true; }"); usa('frestaM', 160); ok(not e('eu.sub'), 'mas a rachadura continua aberta')
-        e("() => { dentro('mina2', 47250, 72270); }"); usa('desceM', 220); ok(casa() == 'mina2', 'de cima também está tampada: ' + aviso())
+        ok(not usa('sobeM', 400), 'não dá para subir por ela'); e("() => { pisa(45490, 135060); eu.agachado = true; }"); usa('frestaM', 160); ok(not e('eu.sub'), 'mas a rachadura continua aberta')
+        e("() => { dentro('mina2', 47250, 132270); }"); usa('desceM', 220); ok(casa() == 'mina2', 'de cima também está tampada: ' + aviso())
         # abrir com a picareta
-        e("() => { dentro('mina3', 44170, 74360); zera(); }"); usa('entulhoM', 200); ok(e('Z().tampa') > 0, 'sem picareta não abre: ' + aviso()); e("() => da('picareta')"); usa('entulhoM', 200); e("() => { for (let i = 0; i < 10; i++) { eu.vida = 1; roda(1); } }"); ok(e('Z().tampa') == 0 and usa('sobeM', 300) and casa() == 'mina2', 'cavando, abre')
+        e("() => { dentro('mina3', 44170, 134360); zera(); }"); usa('entulhoM', 200); ok(e('Z().tampa') > 0, 'sem picareta não abre: ' + aviso()); e("() => da('picareta')"); usa('entulhoM', 200); e("() => { for (let i = 0; i < 10; i++) { eu.vida = 1; roda(1); } }"); ok(e('Z().tampa') == 0 and usa('sobeM', 300) and casa() == 'mina2', 'cavando, abre')
         # fugir a tempo; dar um tempo acalma; a parede volta em quatro dias
         e(P); e(cava); e("() => { const v = D.VEIO[4]; pisa(v.x + 420, v.y + 110); eu.vida = 1; }"); e('roda(2.5)'); ok(e('eu.vida') > .95, 'quem corre a tempo não se machuca')
         e("() => { G.funda.tampa = 0; }"); e(P); ok(e("() => { const v = D.VEIO[4]; let caiu = false; for (let k = 0; k < 4; k++) { const c = v.carga; for (let i = 0; i < 300 && v.carga === c; i++) { eu.fol = 1; if (eu.estado === 'livre') __mvp.usa(v); roda(1 / 30); } eu.estado = 'livre'; eu.acao = null; roda(28); caiu = caiu || !!D.queda() || v.carga === 0 && k < 3; } return !caiu; }"), 'com calma, nada cai')
@@ -138,9 +138,9 @@ with sync_playwright() as p:
         e(P); e(cava); e("() => { eu.vida = .1; roda(1.8); }"); ok(e("(G.evento || {}).tipo") == 'nocaute', 'com pouca vida, desmaia'); e("() => { for (let i = 0; i < 12; i++) roda(1); }"); ok(not e('G.evento') and e('eu.vida') > .2 and casa() == 'mina3', f"e acorda ali mesmo ({casa()})")
 
     def save():
-        r = e("""() => { hora(22); Object.assign(Z(), { oleo: .4, tampa: 3, luz: 7, pres: 1 }); Z().v[4] = 1; dentro('mina3', 44800, 75230); const d = JSON.parse(JSON.stringify(__mvp.dadosSave())); window.g0 = d; __mvp.novoJogo(); roda(.1); const limpo = [Z().oleo, Z().tampa, Z().v[4]]; __mvp.aplicaSave(d); roda(.05); return [limpo, Z().tampa, Z().luz, Z().v[4], Z().oleo, casa(), !D.ENTULHO.oculto, JSON.stringify(d.funda).length]; }""")
-        ok(r[0] == [1, 0, 5] and r[1:4] == [3, 7, 1] and abs(r[4] - .4) < .01 and r[5] == 'mina3' and r[6], f'guarda e volta igual {r}'); ok(r[7] < 400, 'pesa pouco'); ok(e('S.SAVE_V') == 27, 'versão 20')
-        ok(e("() => { const d = S.converte({ ...g0, v: 19, funda: undefined }); __mvp.aplicaSave(d); roda(.2); return d.v === 27 && Z().oleo === 1 && Z().tampa === 0 && Z().v.length === 7; }"), 'save antigo converte')
+        r = e("""() => { hora(22); Object.assign(Z(), { oleo: .4, tampa: 3, luz: 7, pres: 1 }); Z().v[4] = 1; dentro('mina3', 44800, 135230); const d = JSON.parse(JSON.stringify(__mvp.dadosSave())); window.g0 = d; __mvp.novoJogo(); roda(.1); const limpo = [Z().oleo, Z().tampa, Z().v[4]]; __mvp.aplicaSave(d); roda(.05); return [limpo, Z().tampa, Z().luz, Z().v[4], Z().oleo, casa(), !D.ENTULHO.oculto, JSON.stringify(d.funda).length]; }""")
+        ok(r[0] == [1, 0, 5] and r[1:4] == [3, 7, 1] and abs(r[4] - .4) < .01 and r[5] == 'mina3' and r[6], f'guarda e volta igual {r}'); ok(r[7] < 400, 'pesa pouco'); ok(e('S.SAVE_V') == 28, 'versão 20')
+        ok(e("() => { const d = S.converte({ ...g0, v: 19, funda: undefined }); __mvp.aplicaSave(d); roda(.2); return d.v === 28 && Z().oleo === 1 && Z().tampa === 0 && Z().v.length === 7; }"), 'save antigo converte')
         for ruim in ('"nada"', '{ v: 3 }', '{ v: [1], caiu: null, oleo: "x" }'): ok(e("() => { __mvp.aplicaSave({ ...g0, v: 20, funda: %s }); roda(.5); __mvp.desenha(); return Z().v.length === 7 && Z().oleo > 0; }" % ruim), f'save estragado {ruim} não quebra')
         e(lamp); usa('lampF', 200); escolhe('Olhar lá'); z = e('__mvp.TELA.zoom'); e("() => { limpa(); __mvp.novoJogo(); roda(.1); }"); ok(not e('eu.oculto') and not e('D.olhando()') and e('__mvp.TELA.zoom') > z, 'começar outro jogo no meio da vista não deixa nada preso')
 
@@ -149,7 +149,7 @@ with sync_playwright() as p:
         e("() => { hora(12); dentro('farolD'); roda(1); __mvp.desenha(); }"); pg.wait_for_timeout(1500); e("() => { roda(.2); __mvp.desenha(); }")
         ok(e("(() => { const c = __mvp.M.coisas.find(c => c.nome === 'farol_dentro'); return !!__mvp.NIT.da(c.img); })()"), 'por dentro, o farol aparece nítido')
         # a escada: o chão do outro lado já vem pintado
-        for n, (casa_, x, y, q) in enumerate([('mina1', 45250, 72010, 'desceM'), ('mina2', 47250, 72270, 'desceM'), ('mina3', 44170, 74360, 'sobeM'), ('mina2', 47170, 71260, 'sobeM')]):
+        for n, (casa_, x, y, q) in enumerate([('mina1', 45250, 132010, 'desceM'), ('mina2', 47250, 132270, 'desceM'), ('mina3', 44170, 134360, 'sobeM'), ('mina2', 47170, 131260, 'sobeM')]):
             e("([c, x, y]) => { __mvp.M.chao.urgentes(); dentro(c, x, y); }", [casa_, x, y])
             for _ in range(12): e("() => { roda(.05); __mvp.desenha(); }"); pg.wait_for_timeout(80)
             u = e('__mvp.M.chao.urgentes()'); usa(q, 220); e("() => { __mvp.desenha(); }"); u = e('__mvp.M.chao.urgentes()') - u; ok(u <= 1, f'{casa_}, {q}: o chão do outro lado já está pintado ({u} às pressas)')

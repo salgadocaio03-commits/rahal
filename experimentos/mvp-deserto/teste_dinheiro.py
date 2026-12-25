@@ -65,7 +65,7 @@ with sync_playwright() as p:
     # empréstimo e cobrança
     e('() => { limpa(); poe(0); __mvp.G.min = 1200; }'); pg.wait_for_timeout(600); op = fala('lua'); foto('lua'); escolhe('Pedir emprestado'); ate_menu(); foto('emprestimo'); escolhe('Pegar 150'); ok(cun() == 150 and e('__mvp.G.din.divida.deve') == 195, f'pegou 150 e deve 195 {op}')
     r = e("() => { const m = __mvp; limpa(); m.G.dia += 8; m.DIN.dia(); return m.G.din.divida.deve; }"); ok(r > 195, f'atrasou e cresceu: {r}')
-    pos = "() => { const m = __mvp, q = m.lugarAberto ? m.lugarAberto() : { x: 30000, y: 40000 }; limpa(); m.G.min = 660; Object.assign(m.eu, { x: q.x, y: q.y, sub: false, vida: 1, estado: 'livre', acao: null }); for (let i = 0; i < 20 && !m.DIN.visita(); i++) m.DIN.vem(); return !!m.DIN.visita(); }"
+    pos = "() => { const m = __mvp, q = m.lugarAberto ? m.lugarAberto() : { x: 27500, y: 57500 }; limpa(); m.G.min = 660; Object.assign(m.eu, { x: q.x, y: q.y, sub: false, vida: 1, estado: 'livre', acao: null }); for (let i = 0; i < 20 && !m.DIN.visita(); i++) m.DIN.vem(); return !!m.DIN.visita(); }"
     ok(e(pos), 'veio alguém cobrar')
     def espera_cobrar():
         for _ in range(80):

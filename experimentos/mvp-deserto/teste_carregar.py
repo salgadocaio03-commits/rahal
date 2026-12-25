@@ -167,7 +167,7 @@ with sync_playwright() as p:
         corre(14); g = e("(()=>{const q=__mvp.EST.CARA;return Math.hypot(q[1].mestre.x-q[2].mestre.x,q[1].mestre.y-q[2].mestre.y)})()"); ok(g > 420, 'no mesmo rumo, a de trás espera a da frente (%.0f)' % g)
         e("__mvp.G.min=20.5*60"); corre(1); f = e("__mvp.G.estradas.car.slice(1).map(c=>c.acampa)")
         ok(all(f) and ((f[0]['x'] - f[1]['x']) ** 2 + (f[0]['y'] - f[1]['y']) ** 2) ** .5 > 400, 'de noite, cada uma com a sua fogueira')
-        novo(); t = e("""()=>{const m=__mvp;m.eu.x=50000;m.eu.y=60000;const q=m.G.estradas.car,v=[0,0,0],u=[-1,-1,-1];q.forEach(c=>c.calmo=1e12);
+        novo(); t = e("""()=>{const m=__mvp;m.eu.x=66500;m.eu.y=91500;const q=m.G.estradas.car,v=[0,0,0],u=[-1,-1,-1];q.forEach(c=>c.calmo=1e12);
           for(let i=0;i<24*24;i++){m.G.min+=60;if(m.G.min>=1440){m.G.min-=1440;m.G.dia++}m.EST.pula(60);q.forEach((c,k)=>{if(c.est==='parada'&&u[k]!==Math.round(c.s)){u[k]=Math.round(c.s);v[k]++}})}return v}""")
         ok(min(t) > 50, 'em 24 dias longe de você, nenhuma fica presa esperando a outra (paradas feitas: %s)' % t)
 

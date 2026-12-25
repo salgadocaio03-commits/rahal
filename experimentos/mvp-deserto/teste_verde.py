@@ -105,7 +105,7 @@ with sync_playwright() as p:
         for _ in range(30):
             e('() => { __mvp.passo(1 / 30); roda(.5); }')
             if e('!__mvp.G.evento && !__mvp.eu.caido'): break
-        ok(e('Math.hypot(__mvp.eu.x - 19700, __mvp.eu.y - 54250) < 400') and e('__mvp.eu.corpo.cunhas') == 90 and e('__mvp.eu.vida') > .7, f"depois, o espinho: acorda na estrada, com tudo no bolso ({e('[__mvp.eu.x | 0, __mvp.eu.y | 0, __mvp.eu.corpo.cunhas, __mvp.eu.vida]')})")
+        ok(e('Math.hypot(__mvp.eu.x - 20700, __mvp.eu.y - 84750) < 400') and e('__mvp.eu.corpo.cunhas') == 90 and e('__mvp.eu.vida') > .7, f"depois, o espinho: acorda na estrada, com tudo no bolso ({e('[__mvp.eu.x | 0, __mvp.eu.y | 0, __mvp.eu.corpo.cunhas, __mvp.eu.vida]')})")
 
     def serra():
         e("() => { hora(11); seca(); zera(); da('madeira', 2); pasta(C.dona.x, C.dona.y + 90); roda(1); }"); ok(e("C.nos.every(b => b.ia !== 'luta')"), 'os da serra não atacam quem chega'); e('() => pasta(C.dona.x, C.dona.y + 60)'); usa('serraF', 250); l = passa_fala(); ok(bool(l) and 'Negociar' in op(), f'{l[:1]} {op()}'); escolhe('Pedir'); passa_fala(); e('() => { limpa(); C.falaSerra(); }'); passa_fala(); escolhe('Negociar')
@@ -139,7 +139,7 @@ with sync_playwright() as p:
 
     def save():
         e("() => { zera(); pasta(P.x, P.y + 80); Object.assign(__mvp.G.verde, { conf: .5, manto: 3, serra: 2, bomba: 4, febre: __mvp.G.dia * 1440 + __mvp.G.min + 900 }); __mvp.G.verde.solto[1] = __mvp.G.dia; }")
-        r = e("""() => { const d = JSON.parse(JSON.stringify(__mvp.dadosSave())); window.g0 = d; return [d.v || S.SAVE_V, d.verde.conf]; }"""); ok(r[1] == .5 and e('S.SAVE_V') == 27, f'guarda: {r}')
+        r = e("""() => { const d = JSON.parse(JSON.stringify(__mvp.dadosSave())); window.g0 = d; return [d.v || S.SAVE_V, d.verde.conf]; }"""); ok(r[1] == .5 and e('S.SAVE_V') == 28, f'guarda: {r}')
         e("() => { S.grava(2, g0); }"); 
         v = e("""() => { const d = JSON.parse(JSON.stringify(g0)); d.v = 16; delete d.verde; d.feras = (d.feras || []).slice(0, -C.lacos.length); S.grava(3, d); const x = S.le ? S.le(3) : null; return x ? [x.v, x.verde] : Object.keys(S); }"""); print('     save velho convertido:', v)
         for t, esp in [("null", 0), ("{}", 0), ("{ conf: 'x', solto: null, pesca: null, chuva: 4 }", 0)]: ok(e(f"() => {{ C.comeca({t}); return __mvp.G.verde.conf === {esp} && !!__mvp.G.verde.solto && !!__mvp.G.verde.pesca && C.nos.every(b => !b.caido); }}"), f'verde estragado ou vazio: {t}')
@@ -151,7 +151,7 @@ with sync_playwright() as p:
         e("""async () => { const V = [...document.scripts].map(s => s.src).join().match(/v=\\d+/)[0]; window.Q = await import('./entrada.js?' + V); const m = __mvp;
           window.anda = (s, ...t) => { Q.E.usaPad = false; for (let i = 0; i < s * 30; i++) { Q.E.teclas.clear(); for (const k of t) Q.E.teclas.add(k); m.passo(1 / 30); m.eu.need.sede = .1; m.eu.need.fome = .1; m.G.tormenta = null; } Q.E.teclas.clear(); m.eu.vx = m.eu.vy = 0; };
           window.longe = () => { for (const f of [...m.FERAS, ...m.bandidos]) if (Math.hypot(f.x - m.eu.x, f.y - m.eu.y) < 1500) f.oculto = true; };
-          window.TOCA = (nome, sub, qual) => { const cs = [...new Set([...m.M.coisas, ...m.M.terras.todas])].filter(c => c.nome === nome && !c.oculto && !!sub === (c.y > 68000)), c = cs[qual % cs.length]; if (!c) return null;
+          window.TOCA = (nome, sub, qual) => { const cs = [...new Set([...m.M.coisas, ...m.M.terras.todas])].filter(c => c.nome === nome && !c.oculto && !!sub === (c.y > 122000)), c = cs[qual % cs.length]; if (!c) return null;
             const cx = c.caixas || (c.raio ? [[-c.raio, -c.raio * .6, c.raio * 2, c.raio * 1.2]] : [[-60, -30, 120, 40]]), a = Math.min(...cx.map(q => q[0])), b = Math.min(...cx.map(q => q[1])), z = Math.max(...cx.map(q => q[0] + q[2])), w = Math.max(...cx.map(q => q[1] + q[3])), mx = c.x + (a + z) / 2, my = c.y + (b + w) / 2, out = { barra: !!(c.caixas || c.raio) };
             const S = sub && M.CASAS.find(k => c.x > k.sala[0] && c.x < k.sala[0] + k.sala[2] && c.y > k.sala[1] - 40 && c.y < k.sala[1] + k.sala[3]);
             for (const [n, x, y, vai, volta] of [['baixo', mx, c.y + w + (sub ? 75 : 120), 'KeyW', 'KeyS'], ['cima', mx, c.y + b - 120, 'KeyS', 'KeyW'], ['esquerda', c.x + a - 130, my, 'KeyD', 'KeyA'], ['direita', c.x + z + 130, my, 'KeyA', 'KeyD']]) {
@@ -167,7 +167,7 @@ with sync_playwright() as p:
             else: ok(l and all(v[1] > 45 for v in l.values()), f'{n}: dá para passar por cima {r}')
             for lado, tecla in (('baixo', 'KeyW'), ('esquerda', 'KeyD')):
                 if not isinstance(r[lado], list): continue
-                e("([n, s, k]) => { const c = [...__mvp.M.coisas, ...__mvp.M.terras.todas].find(c => c.nome === n && !c.oculto && !!s === (c.y > 68000)), cx = c.caixas || [[-c.raio || -60, -30, 2 * (c.raio || 60), 40]], a = Math.min(...cx.map(q => q[0])), b = Math.min(...cx.map(q => q[1])), w = Math.max(...cx.map(q => q[1] + q[3])); k === 'KeyW' ? pasta(c.x, c.y + w + (s ? 75 : 120), { sub: s }) : pasta(c.x + a - 130, c.y + (b + w) / 2, { sub: s }); longe(); if (!c.caixas && !c.raio) anda(.4, k); else anda(2.6, k); __mvp.cam.x = __mvp.eu.x - 320; __mvp.cam.y = __mvp.eu.y - 220; }", [n, n in dentro, tecla]); foto(f'toca_{n}_{lado}')
+                e("([n, s, k]) => { const c = [...__mvp.M.coisas, ...__mvp.M.terras.todas].find(c => c.nome === n && !c.oculto && !!s === (c.y > 122000)), cx = c.caixas || [[-c.raio || -60, -30, 2 * (c.raio || 60), 40]], a = Math.min(...cx.map(q => q[0])), b = Math.min(...cx.map(q => q[1])), w = Math.max(...cx.map(q => q[1] + q[3])); k === 'KeyW' ? pasta(c.x, c.y + w + (s ? 75 : 120), { sub: s }) : pasta(c.x + a - 130, c.y + (b + w) / 2, { sub: s }); longe(); if (!c.caixas && !c.raio) anda(.4, k); else anda(2.6, k); __mvp.cam.x = __mvp.eu.x - 320; __mvp.cam.y = __mvp.eu.y - 220; }", [n, n in dentro, tecla]); foto(f'toca_{n}_{lado}')
         # as luzes saem de dentro do desenho: em volta de cada uma há cor de fogo na imagem
         e("() => { __mvp.G.verde.conf = 1; C.mostra(); hora(23); pasta(A.x + 30, A.y + 190); longe(); }")
         r = e("""() => { const c = __mvp.M.terras.todas.find(c => c.nome === 'arvore_mae'), l = []; C.luzes(l); const v = document.createElement('canvas'); v.width = c.img.width; v.height = c.img.height; const g = v.getContext('2d', { willReadFrequently: true }); g.drawImage(c.img, 0, 0);

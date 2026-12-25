@@ -14,7 +14,7 @@ with sync_playwright() as p:
         if e('__mvp.G.modo') == 'jogo': break
         pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'Enter'); pg.wait_for_timeout(400)
     e("""async () => { const m = __mvp, V = [...document.scripts].map(s => s.src).join().match(/v=\\d+/)[0]; window.I = await import('./itens.js?' + V); window.T = await import('./terras.js?' + V); window.S = await import('./salvar.js?' + V); window.M = await import('./mundo.js?' + V);
-      window.N = await import('./entrada.js?' + V); window.D = m.DUN; window.L = T.LUGARES_NOVOS; window.F = { x: 78000, y: 58000 }; m.pausaTeste = true;
+      window.N = await import('./entrada.js?' + V); window.D = m.DUN; window.L = T.LUGARES_NOVOS; window.F = { x: 166000, y: 97500 }; m.pausaTeste = true;
       window.limpa = () => { m.fechaFala(); m.fechaMenu(); m.PN.aberto = false; document.getElementById('painel').classList.remove('on'); };
       window.pasta = (x, y, ex = {}) => { limpa(); m.G.evento = null; Object.assign(m.eu, { x, y, sub: false, vida: 1, sangra: 0, caido: false, estado: 'livre', acao: null, vx: 0, vy: 0, agachado: false, correndo: false, furtivo: 0, ...ex }); m.eu.need = { fome: .1, sede: .1, sono: .6 }; m.passo(1 / 60); m.cam.x = eu.x - innerWidth / 4; m.cam.y = eu.y - 40 - innerHeight / 4; };
       window.roda = s => { for (let i = 0; i < s * 30; i++) { m.passo(1 / 30); m.eu.need.sede = Math.min(m.eu.need.sede, .5); m.eu.need.fome = .1; if (m.G.tormenta) m.G.tormenta = null; } };
@@ -168,7 +168,7 @@ with sync_playwright() as p:
     def save():
         nova(); r = e("""() => { poe('mochila', 'armacao'); eu.corpo.grade = I.novaGrade(12, 9); da('couro', 2); U.largaArmacao(); const c = { x: eu.x + 50, y: eu.y, g: I.novaGrade(4, 4), dia: 1 }; I.guarda(c.g, 'pao', 3); Z().covas.push(c); Z().plantas.push({ x: eu.x, y: eu.y + 200, dia: 1 }); poe('tronco', 'tunica'); eu.corpo.eq.tronco.cor = '#2f58a6'; const m = I.novoItem('muda'); m.sede = 1; I.guardaIt(eu.corpo.grade, m); U.presas().push({ o: __mvp.bandidos[0], it: I.novoItem('boleadeira'), t: 5 }); Z().beira = 1;
           const d = JSON.parse(JSON.stringify(__mvp.dadosSave())); window.g0 = d; __mvp.novoJogo(); const v = JSON.stringify([Z().covas.length, Z().arms.length]); __mvp.aplicaSave(JSON.parse(JSON.stringify(d))); return [v, I.conta(Z().covas[0].g, 'pao'), I.conta(Z().arms[0].g, 'couro'), Z().plantas.length, eu.corpo.eq.tronco.cor, eu.corpo.grade.l[0].it.sede, G.noChao.filter(c => c.id === 'boleadeira').length, Z().beira]; }"""); ok(r == ['[0,0]', 3, 2, 1, '#2f58a6', 1, 1, 1], f'guarda e volta igual {r}')
-        ok(e('S.SAVE_V') == 27, 'versão 27'); ok(e("() => { const d = S.converte({ ...g0, v: 20, itn: undefined }); __mvp.aplicaSave(d); roda(.3); return d.v === 27 && Z().covas.length === 0; }"), 'save de antes dos itens converte e abre')
+        ok(e('S.SAVE_V') == 28, 'versão 28'); ok(e("() => { const d = S.converte({ ...g0, v: 20, itn: undefined }); __mvp.aplicaSave(d); roda(.3); return d.v === 28 && Z().covas.length === 0; }"), 'save de antes dos itens converte e abre')
         ok(e("() => { __mvp.aplicaSave({ ...g0, itn: { covas: 'x', arms: null, plantas: 3, cha: 'y' } }); roda(.3); __mvp.desenha(); return true; }"), 'save estragado não quebra o jogo')
 
     def peso():

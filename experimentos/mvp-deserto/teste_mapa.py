@@ -129,7 +129,7 @@ with sync_playwright() as p:
           for (const n in F) { if (!m.ARTE.BICHOS[n]) continue; const f = F[n]; ir(f.x, f.y + 260); m.eu.furtivo = 999; for (let i = 0; i < 30 && !m.ARTE.estado().some(([a, p]) => a === n && p); i++) await new Promise(r => setTimeout(r, 100)); out[n] = m.ARTE.estado().some(([a, p]) => a === n && p); } return out; }""")
         ok(all(r.values()), f"os {len(r)} animais têm desenho no jogo {[k for k, v in r.items() if not v]}")
     if tem('save'):
-        r = e("""() => { const m = __mvp; ir(56540, 34100); m.eu.corpo.cunhas = 77; m.G.can.ovos = 1; const d = JSON.parse(JSON.stringify(m.dadosSave())); ir(3000, 3000); m.eu.corpo.cunhas = 1; m.aplicaSave(d); return [Math.round(m.eu.x), m.eu.corpo.cunhas, m.G.can.ovos, JSON.stringify(d).length]; }""")
-        ok(r[:3] == [56540, 77, 1] and r[3] < 400000, f'salvar e carregar nas terras novas {r}')
+        r = e("""() => { const m = __mvp; ir(54040, 51600); m.eu.corpo.cunhas = 77; m.G.can.ovos = 1; const d = JSON.parse(JSON.stringify(m.dadosSave())); ir(3000, 3000); m.eu.corpo.cunhas = 1; m.aplicaSave(d); return [Math.round(m.eu.x), m.eu.corpo.cunhas, m.G.can.ovos, JSON.stringify(d).length]; }""")
+        ok(r[:3] == [54040, 77, 1] and r[3] < 400000, f'salvar e carregar nas terras novas {r}')
     erros = [x for x in erros if not x.startswith('Failed to load') or '.js' in x]
     ok(not erros, f'zero erros no console {erros[:4]}'); print('FALHAS', falhas); b.close(); sys.exit(1 if falhas else 0)

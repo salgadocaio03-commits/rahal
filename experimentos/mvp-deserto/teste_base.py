@@ -51,7 +51,7 @@ with sync_playwright() as p:
         e('() => { da("lenha", 2); da("trapos", 1); martela(); }'); ok(e('BA.encaixando()'), 'com material, escolhe o ponto da estaca'); e("BA.carrega('marco')"); pg.wait_for_timeout(300)
         nao = {k: e('([x, y]) => BA.porqueNaoAqui(x, y)', v) for k, v in e("({ cidade: [W.LUGAR.poco.x, W.LUGAR.poco.y], portal: [W.MURALHA.portal, W.MURALHA.y0 - 500], estrada: W.TRILHAS[0][2] || W.TRILHAS[0][1], nova: Tr.ESTRADAS_NOVAS[1].pts[20], oasis: [W.OASIS.x + 500, W.OASIS.y], beira: [100, 30000], covil: [Tr.LUGARES_NOVOS.covil.x + 300, Tr.LUGARES_NOVOS.covil.y] })").items()}
         ok(all(nao.values()), 'não finca em cidade, estrada, água, beira do mapa nem covil'); print('     ', nao)
-        livre = e("(() => { let n = 0, t = 0; for (let x = 2000; x < 98000; x += 1700) for (let y = 2000; y < 66000; y += 1700) { t++; n += !BA.porqueNaoAqui(x, y); } return n / t; })()"); ok(livre > .5, f'dá para morar em {livre:.0%} do mapa')
+        livre = e("(() => { let n = 0, t = 0; for (let x = 2000; x < 198000; x += 2900) for (let y = 2000; y < 118000; y += 2900) { t++; n += !BA.porqueNaoAqui(x, y); } return n / t; })()"); ok(livre > .5, f'dá para morar em {livre:.0%} do mapa')
         e('roda(.4)'); foto('1_estaca'); e("aperta('KeyE')"); e('async () => { await BA.monta(); roda(.2); }')
         ok(e("!!m.G.base.b && tem('lenha') === 0 && tem('trapos') === 0 && !!coisa('marco')"), 'a estaca fica de pé e gasta o material'); print('     ', e('aviso()'))
         e("aperta('KeyB')"); ok(e('BA.aberto()'), 'B abre a lista dentro do terreno'); e("Promise.all(Object.keys(BA.PECAS).map(BA.carrega))"); pg.wait_for_timeout(200)
@@ -127,10 +127,10 @@ with sync_playwright() as p:
 
     def save():
         e('() => { hora(12); zera(); da("martelo"); }'); e('acampa()'); e("() => { I.guarda(pega('bau').grade, 'sucata', 7); pega('fogo').fim = m.G.dia * 1440 + m.G.min + 200; pega('cocho').feno = .5; pega('tenda').g = 1; m.CARGAS[1].dono = true; m.CARGAS[1].cocho = true; m.G.base.catou.p1 = m.G.dia; roda(.1); window.D = JSON.parse(JSON.stringify(m.dadosSave())); D.v = S.SAVE_V; }")
-        ok(e("S.SAVE_V === 27 && D.base.b.pecas.length === 5"), 'save na versão 27 guarda a base'); e("m.novoJogo()"); e('roda(.2)'); ok(e("!m.G.base.b && !BA.coisas().length && !m.M.coisas.some(c => c.base)"), 'jogo novo começa sem base e sem peça sobrando')
+        ok(e("S.SAVE_V === 28 && D.base.b.pecas.length === 5"), 'save na versão 28 guarda a base'); e("m.novoJogo()"); e('roda(.2)'); ok(e("!m.G.base.b && !BA.coisas().length && !m.M.coisas.some(c => c.base)"), 'jogo novo começa sem base e sem peça sobrando')
         e("m.aplicaSave(D)"); pg.wait_for_timeout(500); e('roda(.3)'); r = e("[BA.coisas().length, I.conta(pega('bau').grade, 'sucata'), coisa('fogo').fogo, pega('cocho').feno, pega('tenda').g, m.CARGAS[1].cocho, m.G.base.catou.p1, m.M.fogos.filter(f => f.base).length]"); ok(r[:3] == [5, 7, True] and r[4:6] == [1, True] and r[7] == 1, f'carregar devolve tudo {r}')
         e("m.aplicaSave(D)"); e("m.aplicaSave(D)"); pg.wait_for_timeout(400); ok(e("m.M.coisas.filter(c => c.base).length") == 5, 'carregar várias vezes não repete peça')
-        ok(e("(() => { const d = S.converte({ ...D, v: 17, base: undefined }); m.aplicaSave(d); roda(.2); return d.v === 27 && !m.G.base.b; })()"), 'save antigo (17) converte e abre sem base')
+        ok(e("(() => { const d = S.converte({ ...D, v: 17, base: undefined }); m.aplicaSave(d); roda(.2); return d.v === 28 && !m.G.base.b; })()"), 'save antigo (17) converte e abre sem base')
         e("m.aplicaSave(D)"); pg.wait_for_timeout(300); e("() => { const r = m.G.base.b.pecas.length; m.PN.mapaCentro = null; pasta(X0, Y0 + 150); m.descobre && 0; m.abrePainel('mapa'); m.passo(1/60); }"); pg.wait_for_timeout(300); foto('15_mapa', 0); e('limpa()')
         # o tempo por quadro e a densidade leve
         e('() => pasta(X0, Y0 + 150)'); t = e("() => { roda(.5); const t0 = performance.now(); for (let i = 0; i < 300; i++) m.passo(1 / 60); const a = performance.now(); return (a - t0) / 300; }"); ok(t < 6, f'{t:.2f} ms de conta por passo na base'); e("() => { m.TELA.leve = true; dispatchEvent(new Event('resize')); m.TELA.dens = 1; }"); foto('16_leve', .2)

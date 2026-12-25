@@ -65,6 +65,8 @@ export function criaPintor(D) {
     }
     return r > 0.9988 ? 5 : r < 0.1 ? Math.max(0, tom - 1) : (y + ruido(g1, x, y, 90) * 60) % 34 < 2 ? 5 : tom;   // a tempestade: areia riscada de vento, com caco de vidro
   }
+  const BEIRA = 0.5, VD = REGIOES.find(Q => Q.id === 'verde'), SECO = [];
+  for (let q = 0; q < 5; q++) for (let t = 0; t < 6; t++) SECO.push(mist(T[t], mist(VD.t[t], [178, 158, 92], 0.45 - q * 0.05), q * 0.17));
   const l1 = new Float64Array(CH), l2 = new Float64Array(CH), l3 = new Float64Array(CH), l4 = new Float64Array(CH);
   // J: { x0, y0, d (os pontos), TG, tw, dt (distância até a trilha), trilha, temSal, bra, reg (posições em REGIOES), bv, py }
   function linha(J) {
@@ -98,7 +100,10 @@ export function criaPintor(D) {
       }
       for (const n of reg) {   // v56: cada região tem o seu chão, com a beira se desfazendo na areia
         const Q = REGIOES[n], ex = (x - Q.x) / Q.rx, ey = (y - Q.y) / Q.ry, k = 1 - Math.sqrt(ex * ex + ey * ey) + (du - 0.5) * 0.12 + (l3[px] - 0.5) * 0.1;
-        if (k <= 0 || (k < 0.05 && r > k * 20)) continue;
+        if (k <= 0 || (k < 0.05 && r > k * 20)) {   // v73: em volta do Verde a areia vai pegando cor de capim seco, em manchas, antes de virar mato
+          if (Q.id === 'verde' && k > -BEIRA && !corTrilha) { const q = (1 + k / BEIRA) * 4.4 + (l2[px] - 0.5) * 3 + (r - 0.5) * 0.5 | 0; if (q > 0) cor = SECO[Math.min(4, q) * 6 + tom]; }
+          continue;
+        }
         cor = Q.t[tomDaRegiao(Q.id, x, y, tom, du, r, corTrilha, bv && bv[px >> 1])];
       }
       if (bra) {   // v53: o sal cobre tudo, menos a trilha, que fica só encardida
@@ -118,7 +123,7 @@ export function criaPintor(D) {
       const x = (i + 0.5) * kx, y = (j + 0.5) * ky, du = duna(x, y);
       let cor = T[du < 0.33 ? 2 : du < 0.6 ? 3 : 4];
       if (salina(x, y) > 0.2) cor = SAL[2];
-      for (const Q of REGIOES) { const ex = (x - Q.x) / Q.rx, ey = (y - Q.y) / Q.ry; if (ex * ex + ey * ey < 1.3 && 1 - Math.sqrt(ex * ex + ey * ey) + (du - 0.5) * 0.12 + (ruido(g2, x, y, 700) - 0.5) * 0.1 > 0) cor = Q.t[du < 0.33 ? 2 : du < 0.6 ? 3 : 4]; }
+      for (const Q of REGIOES) { const ex = (x - Q.x) / Q.rx, ey = (y - Q.y) / Q.ry; if (ex * ex + ey * ey < 1.3 && 1 - Math.sqrt(ex * ex + ey * ey) + (du - 0.5) * 0.12 + (ruido(g2, x, y, 700) - 0.5) * 0.1 > 0) cor = Q.t[du < 0.33 ? 2 : du < 0.6 ? 3 : 4]; else if (Q.id === 'verde') { const k = 1 - Math.sqrt(ex * ex + ey * ey); if (k > -BEIRA) cor = SECO[Math.max(0, Math.min(4, (1 + k / BEIRA) * 4.4 | 0)) * 6 + (du < 0.33 ? 2 : du < 0.6 ? 3 : 4)]; } }
       { const k = fundoBranco(x, y) + (du - 0.5) * 0.16; if (k > 0.03) cor = BR[k < 0.07 ? 0 : hash(i, j) < 0.2 ? 0 : 1]; }
       const p = (j * PW + i) * 4; d[p] = cor[0]; d[p + 1] = cor[1]; d[p + 2] = cor[2]; d[p + 3] = 255;
     }

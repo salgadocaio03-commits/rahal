@@ -14,7 +14,7 @@ with sync_playwright() as p:
         if e('__mvp.G.modo') == 'jogo': break
         pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'Enter'); pg.wait_for_timeout(400)
     e("""async () => { const m = __mvp, V = [...document.scripts].map(s => s.src).join().match(/v=\\d+/)[0]; window.I = await import('./itens.js?' + V); window.T = await import('./terras.js?' + V); window.S = await import('./salvar.js?' + V); window.M = await import('./mundo.js?' + V);
-      window.N = await import('./entrada.js?' + V); window.D = m.DUN; window.L = T.LUGARES_NOVOS; window.F = { x: 78000, y: 58000 }; m.pausaTeste = true;
+      window.N = await import('./entrada.js?' + V); window.D = m.DUN; window.L = T.LUGARES_NOVOS; window.F = { x: 166000, y: 97500 }; m.pausaTeste = true;
       window.limpa = () => { m.fechaFala(); m.fechaMenu(); m.PN.aberto = false; document.getElementById('painel').classList.remove('on'); };
       window.pasta = (x, y, ex = {}) => { limpa(); m.G.evento = null; Object.assign(m.eu, { x, y, sub: false, vida: 1, sangra: 0, caido: false, estado: 'livre', acao: null, vx: 0, vy: 0, agachado: false, correndo: false, furtivo: 0, ...ex }); m.eu.need = { fome: .1, sede: .1, sono: .6 }; m.passo(1 / 60); m.cam.x = eu.x - innerWidth / 4; m.cam.y = eu.y - 40 - innerHeight / 4; };
       window.roda = s => { for (let i = 0; i < s * 30; i++) { m.passo(1 / 30); m.eu.need.sede = Math.min(m.eu.need.sede, .5); m.eu.need.fome = .1; if (m.G.tormenta) m.G.tormenta = null; } };
@@ -156,8 +156,8 @@ with sync_playwright() as p:
 
     def save():
         r = e("""() => { pasta(F.x, F.y); D.vento(); D.vento(); Z().tirou.push(3, 9); Z().pag = 4; Z().engoliu = [[1, I.serIt(I.novoItem('faca'))]]; const d = JSON.parse(JSON.stringify(__mvp.dadosSave())), on = D.COISAS.map(c => +!c.oculto).join(''); window.g0 = d; __mvp.novoJogo(); const n = [Z().vento, Z().pag]; __mvp.aplicaSave(d); return [n, Z().vento, Z().tirou, Z().pag, Z().engoliu.length, on === D.COISAS.map(c => +!c.oculto).join(''), JSON.stringify(d.dunas).length]; }""")
-        ok(r[0] == [0, 0] and r[1:6] == [2, [3, 9], 4, 1, True], f'guarda e volta igual {r}'); ok(r[6] < 700, f'pesa {r[6]} letras no save'); ok(e('S.SAVE_V') == 27, 'versão 19')
-        ok(e("() => { const d = S.converte({ ...g0, v: 18, dunas: undefined }); __mvp.aplicaSave(d); roda(.2); return d.v === 27 && Z().vento === 0 && Z().on.length === D.COISAS.length; }"), 'save antigo (18) converte e abre')
+        ok(r[0] == [0, 0] and r[1:6] == [2, [3, 9], 4, 1, True], f'guarda e volta igual {r}'); ok(r[6] < 700, f'pesa {r[6]} letras no save'); ok(e('S.SAVE_V') == 28, 'versão 19')
+        ok(e("() => { const d = S.converte({ ...g0, v: 18, dunas: undefined }); __mvp.aplicaSave(d); roda(.2); return d.v === 28 && Z().vento === 0 && Z().on.length === D.COISAS.length; }"), 'save antigo (18) converte e abre')
         ok(e("() => { __mvp.aplicaSave({ ...g0, dunas: { vento: 'x', on: 3, parada: 99, engoliu: null } }); roda(.2); return Z().parada === 0 && Array.isArray(Z().engoliu) && Z().on.length === D.COISAS.length; }"), 'e um save estragado não quebra o jogo')
 
     def peso():

@@ -26,7 +26,7 @@ with sync_playwright() as p:
     ok(r >= 0, 'noite longe da luz desenha')
     # 3 passos
     r = e("""() => { const c = CASAS.find(c => c.id === 'bar').sala, g = CASAS.find(c => c.id === 'gruta').sala, t = (x, y, s) => m.IMS.chaoEm(x, y, s).tipo;
-      return [t(c[0] + 300, c[1] + 300, true), t(g[0] + 100, g[1] + 400, true), t(48500, 32500), t(9500, 49500), t(80000, 12000), t(76000, 58500), t(LUG.poco.x + 200, LUG.poco.y + 300), t(35000, 6500)]; }""")
+      return [t(c[0] + 300, c[1] + 300, true), t(g[0] + 100, g[1] + 400, true), t(46000, 50000), t(10500, 80000), t(170000, 20000), t(164000, 98000), t(LUG.poco.x + 200, LUG.poco.y + 300), t(35000, 6500)]; }""")
     ok(r[:7] == ['tabua', 'pedra', 'pedra', 'mato', 'cinza', 'areia', 'areia'] and r[7] == 'sal', f'cada chão tem o seu som {r}')
     # 4 ninguém some à vista
     r = e("""() => { const P = m.passantes, p = P[0], q = m.IMS.portas.slice().sort((a, b) => Math.hypot(a.x - LUG.cidade.x, a.y - LUG.cidade.y) - Math.hypot(b.x - LUG.cidade.x, b.y - LUG.cidade.y))[0];
@@ -44,7 +44,7 @@ with sync_playwright() as p:
     ok(r['s'] > 1 and abs(r['fim'][0]) < 40 and abs(r['fim'][1]) < 70 and r['volta'] < 3 and not r['oc'], f'Bento fecha a loja saindo pela porta {r}')
     # 5 sons do lugar
     r = e("""() => { const S = CASAS.find(c => c.id === 'bar').sala, v = (x, y, s) => { poe(x, y, s); m.G.torm = 0; m.G.min = 12 * 60; anda(0.6); return m.IMS.ouve(0)[0]; }; const L = LUG;
-      return [v(S[0] + 400, S[1] + 350, true), v(L.oasis.x + 200, L.oasis.y + 300), v(9500, 49500), v(76000, 58500), v(L.tuneis ? L.tuneis.x : 0, 0) && 0, v(L.cidade.x, L.cidade.y + 700)]; }""")
+      return [v(S[0] + 400, S[1] + 350, true), v(L.oasis.x + 200, L.oasis.y + 300), v(10500, 80000), v(164000, 98000), v(L.tuneis ? L.tuneis.x : 0, 0) && 0, v(L.cidade.x, L.cidade.y + 700)]; }""")
     ok(r[0] == 'bar' and r[1] == 'oasis' and r[2] == 'verde' and r[3] == 'dunas' and r[5] == 'cidade', f'cada lugar tem o seu som {r}')
     # 6 reparam em você
     r = e("""() => { m.G.min = 12 * 60; const d = m.cidadao('dimas'); poe(d.x + 90, d.y + 60); m.eu.sangra = .5; m.G.baloes = []; let t = []; for (const p of m.gente) p.reparou = 0; anda(20, () => { m.eu.sangra = .5; m.eu.vida = 1; for (const b of m.G.baloes) if (!t.includes(b.txt)) t.push(b.txt); }); return { t, bate: t.some(x => m.IMS.REPARO.sangue.includes(x)) }; }""")
@@ -79,7 +79,7 @@ with sync_playwright() as p:
     e("() => { const c = m.cidadao('anselmo'); poe(c.x + 230, c.y + 190); m.G.min = 12 * 60; anda(1); }"); pg.wait_for_timeout(1500); foto('bar_fora')
     s = e("['lua','ravi','brita','pequi','anselmo','vela','ishka','kesh','mirela'].map(i => m.naCadeira(m.cidadao(i)))"); ok(all(s), f'os nove fregueses sentados {s}')
     e("() => { const S = CASAS.find(c => c.id === 'bar').sala; poe(S[0] + 470, S[1] + 330, true); anda(.5); }"); pg.wait_for_timeout(1800); foto('bar')
-    r = e("""() => { const t = performance.now(); m.G.torm = .8; for (const [x, y] of [[LUG.cidade.x, LUG.cidade.y], [LUG.oasis.x, LUG.oasis.y + 200], [LUG.cisterna.x, LUG.cisterna.y + 200], [9500, 49500], [LUG.acampamento.x, LUG.acampamento.y]]) { poe(x, y); for (let i = 0; i < 120; i++) { m.passo(1 / 60); if (i % 6 === 0) m.desenha(); } } m.G.torm = 0; return m.IMS.pesoVento(); }""")
+    r = e("""() => { const t = performance.now(); m.G.torm = .8; for (const [x, y] of [[LUG.cidade.x, LUG.cidade.y], [LUG.oasis.x, LUG.oasis.y + 200], [LUG.cisterna.x, LUG.cisterna.y + 200], [10500, 80000], [LUG.acampamento.x, LUG.acampamento.y]]) { poe(x, y); for (let i = 0; i < 120; i++) { m.passo(1 / 60); if (i % 6 === 0) m.desenha(); } } m.G.torm = 0; return m.IMS.pesoVento(); }""")
     ok(0 < r < 60, f'os quadros do vento cabem na memória: {r:.1f} MB')
     ok(not erros, f'sem erros no console {erros[:3]}')
     b.close()

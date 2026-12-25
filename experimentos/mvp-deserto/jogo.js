@@ -4190,7 +4190,7 @@ function desenhaMapaEm(c, zoom = 1) {
   for (const [id, l] of naTela.sort((a, b) => peso(a[0]) - peso(b[0]))) rotuloLivre(mg, l.nome, l.x * k - cx, l.y * k - cy, r, 11 + Math.min(zoom, 4), ocupados, zoom < 2 && peso(id) > 2);
   // os nomes dos biomas e de onde as estradas compradas terminam
   if (!subMapa) {
-    for (const l of CART.regioes()) { const x = l.x * k - cx, y = l.y * k - cy; if (x > 30 && y > 30 && x < W - 30 && y < H - 30) rotuloLivre(mg, l.nome, x, y, 4, 13 + Math.min(zoom, 6), ocupados); }
+    for (const l of CART.regioes()) { const x = l.x * k - cx, y = (l.y - (l.id === 'vazio' ? 0 : l.ry * 0.95)) * k - cy; if (x > 30 && y > 30 && x < W - 30 && y < H - 30) rotuloLivre(mg, l.nome, x, y, 4, 13 + Math.min(zoom, 6), ocupados); }
     for (const id of new Set(CART.rotas().flatMap(r => r.fim))) { const l = LUGAR[id], x = l.x * k - cx, y = l.y * k - cy; if (!visto(l.x, l.y) && x > 14 && y > 14 && x < W - 14 && y < H - 14) rotuloLivre(mg, l.nome, x, y, 5, 11 + Math.min(zoom, 4), ocupados); }
   }
   if (zoom >= 8) for (const co of M.coisas) {   // perto: as lojas, o bar e a casa do Ponto Final

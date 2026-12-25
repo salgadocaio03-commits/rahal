@@ -1016,7 +1016,7 @@ function criaChao(sais, AREIA, SAL) {
     const lag = x0 < LAGO.x + LAGO.rx * 2.2 && x0 + CH > LAGO.x - LAGO.rx * 2.2 && y0 < LAGO.y + LAGO.ry * 2.5 && y0 + CH > LAGO.y - LAGO.ry * 2.5;
     const fer = FERRO.some((p, i) => i && x0 < Math.max(p[0], FERRO[i - 1][0]) + 60 && x0 + CH > Math.min(p[0], FERRO[i - 1][0]) - 60 && y0 < Math.max(p[1], FERRO[i - 1][1]) + 60 && y0 + CH > Math.min(p[1], FERRO[i - 1][1]) - 60);
     // v53: a planície branca. bv guarda o desenho das placas de sal (de dois em dois pixels, uma linha sim, outra não)
-    const perto = P => noOval(P, Math.max(x0, Math.min(x0 + CH, P.x)), Math.max(y0, Math.min(y0 + CH, P.y)), 1.1);
+    const perto = P => noOval(P, Math.max(x0, Math.min(x0 + CH, P.x)), Math.max(y0, Math.min(y0 + CH, P.y)), P.id === 'verde' ? 1.56 : 1.1);
     const reg = y0 < MH ? REGIOES.map((r, i) => i).filter(i => perto(REGIOES[i])) : [], baia = reg.some(i => REGIOES[i].id === 'baia');
     const bra = perto(BRANCO) || perto(BRANCO2), fen = x0 < FENDA.x1 + 200 && x0 + CH > FENDA.x0 - 500 && y0 < 8960 && y0 + CH > 8040;
     return { ci, cj, x0, y0, d: null, segs: tun ? [] : segs, trilha: !tun && segs.length > 0, TG, tw, dt, temSal, tun, fun, oas, lag, fer, bra, reg, bv: bra || baia ? new Uint8Array(CH / 2) : null, fen, py: 0 };

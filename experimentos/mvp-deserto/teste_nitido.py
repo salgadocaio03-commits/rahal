@@ -29,7 +29,7 @@ with sync_playwright() as p:
         if e('__mvp.G.modo') == 'jogo': break
         pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'Enter'); pg.wait_for_timeout(400)
     e("""async () => { const m = __mvp, V = [...document.scripts].map(s => s.src).join().match(/v=\\d+/)[0]; m.pausaTeste = true; window.L = (await import('./terras.js?' + V)).LUGARES_NOVOS;
-      window.vai = (x, y) => { m.fechaFala(); m.fechaMenu(); m.G.evento = null; m.G.min = 660; Object.assign(m.eu, { x, y, vida: 1, sub: y > 68000, caido: false }); m.cam.x = x - m.cam.w / 2 || x - 320; m.cam.y = y - 180; for (let i = 0; i < 6; i++) m.passo(1 / 30); m.desenha(); };
+      window.vai = (x, y) => { m.fechaFala(); m.fechaMenu(); m.G.evento = null; m.G.min = 660; Object.assign(m.eu, { x, y, vida: 1, sub: y > 122000, caido: false }); m.cam.x = x - m.cam.w / 2 || x - 320; m.cam.y = y - 180; for (let i = 0; i < 6; i++) m.passo(1 / 30); m.desenha(); };
       window.tem = n => m.NIT.prontas().some(k => k.split('#')[0] === n); }""")
     def vai(x, y): e('([x, y]) => vai(x, y)', [x, y])
     def espera(f, s=12):
@@ -47,7 +47,7 @@ with sync_playwright() as p:
         for m in [x for x in REAL if x not in SETE and x != 'lombo_duna'][k - 1::n]:   # o lombo anda com o bicho: quem confere é o teste_dunas.py desenho
             c = e(f"(() => {{ const c = TODAS.find(c => c.nome === '{m}' && !c.oculto) || TODAS.find(c => c.nome === '{m}'); return c && [c.x, c.y, c.ox, c.oy, !!c.oculto]; }})()")
             if not c: ok(False, f'{m} não está no mapa'); continue
-            vai(c[0] + 40, c[1] + (75 if c[1] > 68000 else 120))
+            vai(c[0] + 40, c[1] + (75 if c[1] > 122000 else 120))
             if c[4]: print('     (escondida agora)', m); continue
             foi = espera(f"tem('{m}')"); N = e(f"(() => {{ const c = __mvp.M.coisas.filter(c => c.nome === '{m}' && !c.oculto).sort((a, b) => Math.hypot(a.x - __mvp.eu.x, a.y - __mvp.eu.y) - Math.hypot(b.x - __mvp.eu.x, b.y - __mvp.eu.y))[0], N = __mvp.NIT.da(c.img); return N && [N.w, N.h, N.ox, N.oy, N.d]; }})()")
             ok(foi and N == cen[m]['tam'] + cen[m]['pe'] + [2], f'{m}: nítida, no tamanho e no pé da antiga {N}'); maior = max(maior, e('__mvp.NIT.mega()'))
