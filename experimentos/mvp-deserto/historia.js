@@ -14,7 +14,7 @@ export const PAGINAS = [
   { id: 'secagem', titulo: 'A Secagem', video: 'video_intro_secagem', img: 'mundo_02_a_secagem', recorte: [0.45, 0.0, 0.55, 'saturate(.75)'], quando: 'inicio',
     texto: ['O mar ficou salgado demais para beber. O Reino ergueu a Torre, uma máquina que puxava a água e tirava o sal.', 'Ela funcionou bem demais: bebeu o mar inteiro. Em três gerações, o fundo do mar virou deserto. O mundo acabou devagar.'] },
   { id: 'torre', titulo: 'A Torre', video: 'video_torre_loop', img: 'mundo_12_a_torre', recorte: [0.74, 0.0, 0.26, 'contrast(1.1)'], quando: 'inicio',
-    texto: ['Ninguém conseguiu desligar a Torre. O fogo no topo continua aceso, e o sal que ela tirou gira em volta numa tempestade que nunca para.', 'Ninguém que foi até lá voltou.'] },
+    texto: ['Ninguém conseguiu desligar a Torre. O fogo no topo continua aceso, e o sal que ela tirou gira em volta numa tempestade que nunca para.'] },
   { id: 'imperio', titulo: 'O Império da Arca', video: 'video_cidade_branca', img: 'mundo_03_arca_cidade_branca', simbolo: 'simbolo_imperio', rostos: ['almirante', 'guarda_dourada'], recorte: [0.12, 0.0, 0.55, 'sepia(.25) saturate(1.2)'], quando: 'inicio',
     texto: ['A última frota encalhou e as naves foram empilhadas: é a Arca. Em volta dela cresceu a Cidade Branca, talhada em sal, com portas douradas.', 'Lá dentro tem fonte, jardim, seda e médico. O Império guarda a água limpa, bate as cunhas e cobra o Dízimo de todas as cidades.'] },
   { id: 'debaixo', titulo: 'Os dois mundos', img: 'mundo_05_desigualdade', recorte: [0.25, 0.15, 0.6, 'saturate(.6) brightness(.85)'], quando: 'conversa',
@@ -22,7 +22,11 @@ export const PAGINAS = [
   { id: 'correntes', titulo: 'As Correntes', img: 'mundo_14_mina_de_sal', simbolo: 'simbolo_correntes', rostos: ['correntes'], recorte: [0.0, 0.35, 0.6, 'saturate(.5) brightness(.75)'], quando: 'inicio',
     texto: ['Caçadores de gente. Pegam viajantes, devedores e Escamados e vendem para as minas de sal.', 'O sal sustenta a Arca e a Ferrugem. Os dois lados fingem não ver de onde ele vem. Você fugiu de uma dessas minas.'] },
   { id: 'voce', titulo: 'Você', retrato: true, recorte: [0.12, 0.45, 0.22, ''], quando: 'inicio',
-    texto: ['Ninguém. Um escravo fugido, com a roupa do corpo e um rádio velho que era de um morto.', 'Não existe profecia nem escolhido. O rádio fala nomes, às vezes o seu, mas fala o de muita gente. O que muda o mundo é o que você faz.'] },
+    porRaca: {
+      humano: ['Ninguém. Um escravo fugido, com a roupa do corpo. A dívida era do meu pai. Ou do pai dele. Nunca me mostraram o papel.', 'Não existe profecia nem escolhido. O que muda o mundo é o que eu faço.'],
+      escamado: ['Ninguém. Um Filho do Sal pego na estrada e vendido por peso, com a cauda. Fugi com a roupa do corpo.', 'Não existe profecia nem escolhido. O que muda o mundo é o que eu faço.'],
+      casco: ['Ninguém. Um Casco. No papel, propriedade: emprestado à mina, quebrado na mina, jogado fora com a areia em cima. Religuei sozinho.', 'Não existe profecia nem escolhido. Também não chegou ordem nenhuma. O que muda o mundo é o que eu faço.'] },
+    texto: ['Ninguém. Um escravo fugido, com a roupa do corpo.', 'Não existe profecia nem escolhido. O rádio fala nomes, às vezes o seu, mas fala o de muita gente. O que muda o mundo é o que você faz.'] },
   { id: 'ferrugem', titulo: 'A Ferrugem', img: 'mundo_10_ferrugem', simbolo: 'simbolo_ferrugem', rostos: ['senhor_ferrugem'], recorte: [0.5, 0.0, 0.32, 'saturate(.8) contrast(1.15)'], quando: 'conversa',
     texto: ['Um exército de catadores de ferro e de gente com fome. O Senhor da Ferrugem diz ser o herdeiro do Reino e promete abrir a água para todos.', 'Mas onde a Ferrugem passa, ela cobra o próprio dízimo. Talvez seja só outro império, de outra cor.'] },
   { id: 'filhos', titulo: 'Os Filhos do Sal', img: 'mundo_19_filhos_do_sal', simbolo: 'simbolo_filhos_do_sal', rostos: ['kesh', 'ishka'], recorte: [0.45, 0.58, 0.4, 'hue-rotate(-20deg) saturate(.9)'], quando: 'conversa',
@@ -76,6 +80,18 @@ export const PAGINAS = [
   { id: 'calango', titulo: 'Calangos', img: 'bicho_calango', recorte: [0.3, 0.6, 0.4, 'saturate(.8)'], quando: 'conversa',
     texto: ['Lagartos rápidos que correm em rajadas pelas dunas. Fogem de quem chega correndo; agachado, dá para chegar perto.', 'Carne pouca, mas assada na brasa, com sal, vale mais que pão.'] },
 ];
+
+// v68: o que mudou de boca em boca. "longe": o texto de quem ainda não viu o lugar com os próprios olhos
+PAGINAS.push(
+  { id: 'rei', titulo: 'O rei da Arca', img: 'mundo_03_arca_cidade_branca', simbolo: 'simbolo_imperio', recorte: [0.12, 0.0, 0.4, 'sepia(.35)'], quando: 'conversa',
+    texto: ['Dizem que o Império ainda tem um rei, e que ele é uma criança. Quem manda é o Almirante, em nome dele.', 'Dizem também que a criança morreu faz tempo. Ninguém diz isso perto de um elmo dourado.'] },
+  { id: 'queimada', titulo: 'A Vila Queimada', img: 'mundo_26_vila_queimada', recorte: [0.5, 0.0, 0.4, 'saturate(.4) brightness(.6)'], quando: 'lugar', lugar: 'queimada',
+    longe: ['Uma vila que pegou fogo inteira, lá nas Cinzas. Nunca fui.', 'Quem conta tem sempre um cunhado que viu.'],
+    texto: ['Paredes pretas, um poço seco e cinza até o joelho.', 'Não achei panela nenhuma. Nem porta.'] },
+  { id: 'verde', titulo: 'O Verde', img: 'mundo_27_o_verde', recorte: [0.0, 0.55, 0.45, 'hue-rotate(50deg) saturate(.9) brightness(.8)'], quando: 'lugar', lugar: 'engolida',
+    longe: ['Um lugar no oeste, para lá do sul, onde o mato é mais alto do que gente. Nunca fui.', 'Quem fala mal nunca foi. Quem foi não manda recado.'],
+    texto: ['Existe. Chove. O mato passa da minha cabeça e a cidade que havia ali ficou embaixo dele.', 'A água parada adoece. A outra é a melhor que já bebi.'] },
+);
 export const PAGINA = Object.fromEntries(PAGINAS.map(p => [p.id, p]));
 
 // a imagem de uma página: a pintura do Muse, se já chegou; o retrato do jogador; ou o recorte da pintura do menu

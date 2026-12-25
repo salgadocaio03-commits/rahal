@@ -58,6 +58,7 @@ const CARTAS = [
   ['"Doutor, o remédio fez efeito. A febre passou. Mas agora eu escuto a parede."'],
   ['"Filha, eles foram embora de noite, todos do prédio, sem as malas. Eu fiquei por causa do gato."'],
   ['"A quem ler: nós não fugimos. Nós subimos."'],
+  ['O selo é da Arca, e está rompido.', '"Mãe, aqui tem água no chão. NO CHÃO. É a quinta carta. Alguém está lendo antes da senhora."'],
 ];
 const PAREDE = ['Riscos na parede, de cinco em cinco. Passam de quatrocentos.', 'Embaixo, com outra letra: "A água não desceu. Fomos nós que afundamos."', 'E mais embaixo, pequeno, de criança: "a árvore mexe".'];
 // o que a gente da árvore aceita na pedra e o quanto aquilo vale para eles; e o que deixam em troca

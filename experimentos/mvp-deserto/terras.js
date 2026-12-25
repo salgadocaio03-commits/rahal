@@ -1,6 +1,7 @@
 // Rahal, mini teste: as terras novas do mapa maior (v56). Lugares, estradas, paradas com água e o que cada região espalha.
 // Tudo aqui é sorteado por conta própria (rnd), sem mexer no sorteio do mapa antigo: o que já existia fica onde estava.
 // As peças ficam guardadas em quadras de 2500; só as que estão em volta do jogador entram na lista viva do jogo.
+import { pecasDeLonge, sinaisDeLonge } from './segredo.js?v=70';
 import { REGIOES, naRegiao, regiaoEm } from './regioes.js?v=70';
 
 export const LUGARES_NOVOS = {
@@ -333,6 +334,14 @@ export function montaTerras({ cen, IMG, MONTES, veios, MINERIO, W0, H0, noBranco
       const t = TIPOS[ja.length % TIPOS.length]; ja.push([x, y]); p(PECA[t], x, y, { ...vai, chao: false, duna: t, usa: 'dunaV', alcance: t === 'carroca' ? 150 : 115 });
     } }
 
+  { const q = cen.pecas.poco_seco; for (const c of l) if (c.nome === 'poco' && c.seco && Math.hypot(c.x - N.queimada.x, c.y - N.queimada.y) < 700) Object.assign(c, { nome: 'poco_seco', img: IMG.poco_seco, ox: q.pe[0], oy: q.pe[1] }); }   // seco também no desenho
+  // ---------- v68: marcas no cenário (segredo.js) ----------
+  for (const [nome, x, y, ex] of pecasDeLonge(N)) p(nome, x, y, ex);
+  { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 70; c.height = 150;   // o pé do muro da Arca: mancha escura que escorre e capim onde devia ser só sal
+    for (let i = 0; i < 150; i += 2) { const w = 18 + Math.sin(i * 0.09) * 9 + (i * 37 % 11); g.fillStyle = 'rgba(58,62,58,.42)'; g.fillRect(0, i, w, 2); if (i % 6 === 0) { g.fillStyle = 'rgba(90,120,130,.5)'; g.fillRect(4, i, w * 0.5, 2); } }
+    for (let i = 0; i < 26; i++) { const x = 6 + i * 23 % 34, y = 8 + i * 41 % 134; g.fillStyle = ['#4e6a34', '#6e8a44', '#3c5428'][i % 3]; g.fillRect(x, y, 2, 7); g.fillRect(x + 3, y + 2, 2, 5); g.fillRect(x - 3, y + 3, 2, 4); }
+    const m = sinaisDeLonge(N)[0]; l.push({ tipo: 'peca', nome: 'mancha', chao: true, raio: 0, img: c, x: m[1] - 14, y: m[2], ox: 0, oy: 80 }); }
+  for (const [sinal, x, y, alcance, dica, quem] of sinaisDeLonge(N)) l.push({ tipo: 'ponto', x, y, usa: 'sinal', sinal, alcance, dica, quem });
   // ---------- as quadras: o jogo só enxerga o que está em volta ----------
   const fim = fechadas.slice();
   const LADO = 2500, quadras = new Map();

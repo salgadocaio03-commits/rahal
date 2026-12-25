@@ -51,11 +51,11 @@ export const ITENS = {
   // contrabando: só quem vive fora da lei compra e vende (a Lua e a Armaria da Ferrugem). O Cobrador do Império toma o que achar.
   erva: { nome: 'Erva-de-sal', tipo: 'contrabando', ilegal: true, w: 1, h: 1, kg: 0.1, val: 18, max: 8, desc: 'Folha seca que se masca para esquecer a sede. A Arca proíbe: diz que ela amolece o povo.' },
   polvora: { nome: 'Pólvora em saco', tipo: 'contrabando', ilegal: true, w: 1, h: 1, kg: 0.6, val: 26, max: 5, desc: 'Pó preto que cheira a ovo podre. Só o Império pode ter. A Ferrugem paga bem por ela.' },
-  fardo: { nome: 'Fardo da Guilda', tipo: 'contrabando', ilegal: true, w: 2, h: 2, kg: 9, val: 58, desc: 'Lona azul, corda cruzada e um selo de chumbo com a roda da Guilda. Só compra quem não pergunta de onde veio.' },
+  fardo: { nome: 'Fardo da Guilda', tipo: 'contrabando', ilegal: true, w: 2, h: 2, kg: 9, val: 58, desc: 'Lona azul, corda cruzada e um selo de chumbo com uma roda. Só compra quem não pergunta de onde veio. O nó é de gente que amarrava carga em coisa muito mais rápida que um bicho.' },
   ferroArca: { nome: 'Lingote da Arca', tipo: 'contrabando', ilegal: true, w: 1, h: 2, kg: 2.2, val: 40, max: 3, desc: 'Ferro bom, com o selo da Arca batido em cima. Roubado de alguma caravana. Ninguém honesto toca nisso.' },
   // v49: carga e máquinas
   forragem: { nome: 'Forragem', tipo: 'forragem', w: 1, h: 2, kg: 0.8, val: 2, max: 6, desc: 'Feno de capim-do-sal e palma picada. Comida de bicho de carga.' },
-  oleo: { nome: 'Lata de óleo', tipo: 'oleo', w: 1, h: 1, kg: 0.5, val: 6, max: 5, desc: 'Óleo grosso de máquina. Para um Casco, é o que a comida é para os outros: solta as juntas.' },
+  oleo: { nome: 'Lata de óleo', tipo: 'oleo', w: 1, h: 1, kg: 0.5, val: 6, max: 5, desc: 'Óleo grosso de máquina. Para um Casco é comida: solta as juntas. Na tampa, a instrução de fábrica: "Aplicar e aguardar ordem."' },
   kitReparo: { nome: 'Kit de reparo', tipo: 'reparo', w: 2, h: 1, kg: 1.2, val: 22, max: 3, desc: 'Rebites, arame, chapa fina e uma chave torta. Conserta o corpo de um Casco (gasta também um pedaço de sucata).' },
   bracoCasco: { nome: 'Braço de Casco', tipo: 'pecaCasco', parte: 'braco', w: 2, h: 3, kg: 6.0, val: 110, desc: 'Um braço inteiro, de pistão e chapa, arrancado de um porão. Um Casco instala no lugar do dele e bate mais forte.' },
   pernaCasco: { nome: 'Perna de Casco', tipo: 'pecaCasco', parte: 'perna', w: 2, h: 3, kg: 7.0, val: 110, desc: 'Uma perna de mola dura. Um Casco instala no lugar da dele e anda mais ligeiro.' },
@@ -151,8 +151,8 @@ export const ITENS = {
   passeF: { nome: 'Passe com selo do Zinco', tipo: 'missao', w: 1, h: 1, kg: 0.05, val: 0, desc: 'Quase perfeito. O nome é de alguém que nunca nasceu. A tinta ainda cheira.' },
   perfume: { nome: 'Vidro de perfume', tipo: 'material', w: 1, h: 1, kg: 0.2, val: 64, max: 3, desc: 'Cheira a flor que não existe mais. Uma gota já é demais no deserto.' },
   aco: { nome: 'Barra de aço', tipo: 'minerio', w: 1, h: 2, kg: 3.2, val: 22, max: 4, desc: 'Ferro que apanhou na hora certa. Tem a marca da Forja dos Trilhos.' },
-  bronze: { nome: 'Bronze de navio', tipo: 'minerio', w: 1, h: 1, kg: 2.4, val: 20, max: 6, desc: 'Lasca de hélice, ainda verde do mar que não existe mais.' },
-  vidroRaio: { nome: 'Vidro de raio', tipo: 'minerio', w: 1, h: 2, kg: 0.8, val: 42, max: 3, desc: 'Onde o raio cai na areia, a areia vira isto. Os Peregrinos dizem que guarda a luz.' },
+  bronze: { nome: 'Bronze de navio', tipo: 'minerio', w: 1, h: 1, kg: 2.4, val: 20, max: 6, desc: 'Lasca de hélice, verde do mar que não existe mais. Numa ponta há marca de serra: alguém começou a cortar e desistiu.' },
+  vidroRaio: { nome: 'Vidro de raio', tipo: 'minerio', w: 1, h: 2, kg: 0.8, val: 42, max: 3, desc: 'Onde o raio cai na areia, a areia vira isto. Os Peregrinos dizem que guarda a luz. Os Filhos do Sal dizem que guarda a sede.' },
   ferroCeu: { nome: 'Ferro do céu', tipo: 'minerio', w: 1, h: 1, kg: 4, val: 85, max: 3, desc: 'Preto, pesado e frio até ao meio-dia. Caiu de cima. Um bom ferreiro sonha com isto.' },
   pluma: { nome: 'Pluma', tipo: 'material', w: 1, h: 1, kg: 0.05, val: 12, max: 12, desc: 'Comprida e inteira. Na cidade, põem no chapéu; no deserto, serve para calar a flecha.' },
   madreperola: { nome: 'Madrepérola', tipo: 'material', w: 1, h: 1, kg: 0.2, val: 15, max: 6, desc: 'O avesso da concha, com todas as cores do dia dentro. Veio de um mar que ninguém viu.' },
@@ -160,7 +160,7 @@ export const ITENS = {
   remedio: { nome: 'Casca-amarga', tipo: 'remedio', w: 1, h: 1, kg: 0.1, val: 19, max: 4, desc: 'Casca de uma moita do Verde. Mastigada e posta no machucado, fecha o corte e faz o osso doer menos.' },
   ovoMae: { nome: 'Ovo da Mãe-dos-Cânions', tipo: 'material', w: 2, h: 2, kg: 5, val: 140, desc: 'Do tamanho de uma cabeça, morno, com casca de couro. Tem quem pague uma fortuna. Tem quem venha buscar.' },
   sal: { nome: 'Bloco de sal', tipo: 'minerio', w: 1, h: 1, kg: 1.5, val: 4, max: 10, desc: 'Sal da salina, cortado em bloco. A Zuleica e a Dona Celeste compram para salgar carne.' },
-  cunha: { nome: 'Cunhas', tipo: 'dinheiro', w: 1, h: 1, kg: 0.002, val: 1, max: 500, desc: 'O dinheiro do deserto: cunhas de cobre batido, furadas no meio. Pesam quase nada; dá para guardar no baú.' },
+  cunha: { nome: 'Cunhas', tipo: 'dinheiro', w: 1, h: 1, kg: 0.002, val: 1, max: 500, desc: 'Cobre batido, com um furo no meio. Pesam quase nada e guardam-se até no baú. Nas mais velhas, alguém raspou o rosto do rei com um prego.' },
   // v63: a base (base.js)
   legume: { nome: 'Legumes da horta', tipo: 'comida', w: 1, h: 1, kg: 0.3, val: 3, max: 6, fome: 0.35, sede: -0.06, desc: 'Pimentão miúdo, doce e cheio de água. Nasceu onde não nascia nada.' },
   couroBom: { nome: 'Couro curtido', tipo: 'material', w: 2, h: 1, kg: 1, val: 24, max: 4, desc: 'Macio, enrolado, cheirando a sal e casca. Quem faz roupa paga bem.' },
@@ -174,7 +174,7 @@ export const ITENS = {
   engrenagem: { nome: 'Engrenagem boa', tipo: 'missao', w: 1, h: 1, kg: 0.5, val: 0, desc: 'Inteira, sem dente quebrado. A Dona Celeste precisa de uma.' },
   arame: { nome: 'Pedaço de arame', tipo: 'material', w: 1, h: 1, kg: 0.05, val: 0, desc: 'Torto e enferrujado. Já abriu alguma coisa um dia.' },
   chaveEstacao: { nome: 'Chave da estação', tipo: 'missao', w: 1, h: 1, kg: 0.2, val: 0, desc: 'Chave de latão com a âncora do Reino gravada. Estava no bolso de um chefe de estação, morto no oásis.' },
-  meiaAncora: { nome: 'Meia âncora de bronze', tipo: 'missao', w: 1, h: 2, kg: 1.2, val: 0, desc: 'Metade do selo real de Sefar. O Senhor da Ferrugem tem a outra metade, e daria muito por esta.' },
+  meiaAncora: { nome: 'Meia âncora de bronze', tipo: 'missao', w: 1, h: 2, kg: 1.2, val: 0, desc: 'Metade do selo real de Sefar. Pesa mais do que parece. No verso, letras cortadas ao meio pelo próprio bronze: "...AS DEZ". O Senhor da Ferrugem tem a outra metade, e daria muito por esta.' },
   prova: { nome: 'Prova de procurado', tipo: 'missao', w: 1, h: 1, kg: 0.1, val: 0, max: 4, desc: 'O lenço de um procurado do Quadro do Ponto Final. O guarda do portal paga por ela.' },
 };
 // ---------- raridade e efeitos (como no Ilhéu) ----------

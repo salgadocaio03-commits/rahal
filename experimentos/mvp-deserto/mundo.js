@@ -7,6 +7,7 @@ import { REGIOES } from './regioes.js?v=70';
 import { CH, hash, criaPintor } from './chao.js?v=70';
 import { pintaLados } from './muros.js?v=70';
 import { CASAS_FUNDO, FUNDO, mobiliaFundo, pintaFundo } from './fundo.js?v=70';
+import { sinaisDaqui } from './segredo.js?v=70';
 import { LUGARES_NOVOS, ESTRADAS_NOVAS, COMBOIO, LAGO, montaTerras, tingePecas, emprestaPecas, pertoDaEstrada } from './terras.js?v=70';
 export const K = 2;
 // v56: o mapa ficou seis vezes maior. O de antes (VW0 × VH0) é o canto noroeste, no mesmo lugar; o resto é terra nova
@@ -754,6 +755,10 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
   for (const c of coisas) if (['pedra_pequena', 'arbusto', 'pedra_grande', 'sal'].includes(c.nome) && c.y < MH && pertoDaEstrada(c.x, c.y, 110 + (c.raio || 0))) c.oculto = true;
   tingePecas(cen, IMG);
   for (const C of CASAS_FUNDO) mobiliaFundo(C, poe, coisas);   // v65: o farol e a mina por dentro
+  // v68: marcas no cenário (segredo.js): os pregos do pai da Celeste no tanque, o rádio do ônibus, a caderneta do trem
+  for (const [sinal, x, y, alcance, dica, quem] of sinaisDaqui(LUGAR)) coisas.push({ tipo: 'ponto', x, y, usa: 'sinal', sinal, alcance, dica, quem });
+  coisas.push({ tipo: 'peca', nome: 'pregos', raio: 0, img: pinta(5, 54, Array.from({ length: 11 }, (_, i) => [['#2a1c14', 1, i * 5, 3, 3], ['#d8c8a8', 1, i * 5, 2, 1]]).flat()), x: LUGAR.cisterna.x - 74, y: LUGAR.cisterna.y + 1, ox: 2, oy: 126 });
+  coisas.push({ tipo: 'peca', nome: 'caderneta', raio: 0, chao: true, img: pinta(18, 13, [['#1c130b', 0, 2, 18, 11], ['#7a3a26', 1, 3, 16, 9], ['#e8dcc0', 2, 10, 14, 1], ['#c8a060', 8, 3, 1, 8]]), x: LUGAR.estacao.x - 650, y: LUGAR.estacao.y + 462, ox: 9, oy: 7 });
   const terras = montaTerras({ cen, IMG, MONTES, veios, MINERIO, W0: VW0, H0: VH0, noBranco });
   const chao = criaChao(coisas.filter(c => c.nome === 'sal'), AREIA, SAL);
   // v61: a jaula que sobra para você nos túneis, a que já havia na Raspagem, e o baú dos guardas perto de cada uma

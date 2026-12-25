@@ -38,7 +38,7 @@ export function criaProsa(C) {
     if (!fila.length) return;
     const o = fila[0]; if (G.t < o.em) return; fila.shift();
     if (o.p.oculto || o.p.caido) return cala();
-    balao(o.p, o.txt, o.v, 0); G.baloes[G.baloes.length - 1].vivo = true;
+    balao(o.p, o.txt, o.v, 0); if (C.ouve) C.ouve(o.txt); G.baloes[G.baloes.length - 1].vivo = true;
     if (o.jeito && !o.p.anda) { o.p.ang = C.angDe(o.jeito.x - o.p.x, o.jeito.y - o.p.y); o.p.dir = C.dirDe(o.p.ang); }
   }
   const ocupado = () => !!(G.fala || G.menu || G.evento || C.painel() || G.modo !== 'jogo' || eu.caido);
@@ -213,5 +213,7 @@ export function criaProsa(C) {
     fila = []; t = 0; prox = 60; proxRua = 25; proxQueixa = 40; chamando = null; brigouEm = -99; caidoLonge = {}; caidoPerto = {}; sentado = false;
     for (const j of nossos) { j.foi = false; if (!j.preso && G.gv.foi[j.nosso]) aplicaFora(j); }
   }
-  return { comeca, passo, dia, fato, humor, atras, deCostas, noMenu, cumprimenta, oQueFoi, perguntas, falaFora, interativos, rotulo, usa, senta, podeSentar, serio, vai, rua, cala, momento, pega, fila: () => fila, agora: () => { prox = proxRua = proxQueixa = 0; t = 0; }, lembra };
+  // uma troca curta sobre o que vocês acabaram de ver (segredo.js): só com quem está perto e de bem
+  function diz(l) { const f = l.filter(([k]) => junto(deles(k)) && dist(deles(k), eu) < 520 && !humor(deles(k)).n); if (!f.length || C.perigo()) return false; fala(f.map(([k, x]) => [deles(k), x, eu])); for (const o of fila) o.em += 0.7; return true; }
+  return { diz, comeca, passo, dia, fato, humor, atras, deCostas, noMenu, cumprimenta, oQueFoi, perguntas, falaFora, interativos, rotulo, usa, senta, podeSentar, serio, vai, rua, cala, momento, pega, fila: () => fila, agora: () => { prox = proxRua = proxQueixa = 0; t = 0; }, lembra };
 }
