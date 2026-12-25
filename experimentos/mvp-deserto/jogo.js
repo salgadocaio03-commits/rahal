@@ -92,25 +92,24 @@ const PASSO_Q = EXTRAS_INFO.linhas.map((l, li) => {
   }
   return r;
 });
-const EXTRA = { img: null, info: EXTRAS_INFO, fw: EXTRAS_INFO.quadro[0], fh: EXTRAS_INFO.quadro[1], ox: EXTRAS_INFO.pes[0], oy: EXTRAS_INFO.pes[1],
+const EXTRA = { info: EXTRAS_INFO, fw: EXTRAS_INFO.quadro[0], fh: EXTRAS_INFO.quadro[1], ox: EXTRAS_INFO.pes[0], oy: EXTRAS_INFO.pes[1],
   col: Object.fromEntries(EXTRAS_INFO.colunas.map((c, i) => [c, i])) };
+// As folhas antigas (de antes dos desenhos com o dobro dos pixels) são só a reserva: ninguém baixa nem abre uma sem precisar.
+// Quem pede .img antes de ela chegar recebe o VAZIO, um desenho transparente que não se guarda em lugar nenhum.
+const VAZIO = document.createElement('canvas'); VAZIO.width = VAZIO.height = 1;
+function reserva(F, src) { let img = null, indo = false; return Object.defineProperty(F, 'img', { get() { if (!indo) { indo = true; carrega(src).then(i => (img = i)).catch(() => {}); } return img || VAZIO; } }); }
+const NITIDA = {};   // as armas, os chapéus e a capa com o dobro dos pixels
 await Promise.all([
+  ...[...Object.keys(ARMAS_INFO), 'extras'].map(n => Promise.all([fetch('arte/armas/' + n + '.json?v=69').then(r => r.json()), ARTE.abreImagem('arte/armas/' + n + '.png?v=69')])
+    .then(([i, img]) => { NITIDA[n] = { img, d: i.dens, ox: i.pes[0], oy: i.pes[1], q: i.quadros, col: Object.fromEntries(i.colunas.map((c, k) => [c, k])) }; }).catch(() => {})),
   ...Object.keys(cen.pecas).map(n => ARTE.abreImagem('arte/' + (NO_TAMANHO.includes(n) ? 'nitido/' : '') + n + '.png?v=69').then(i => (IMG[n] = i))),
   ...Object.entries(FOLHAS).map(async ([n, cam]) => {
-    const [info, img] = await Promise.all([fetch(cam + '.json?v=69').then(r => r.json()), carrega(cam + '.png?v=69')]);
-    FOLHA[n] = { img, info, fw: info.quadro[0], fh: info.quadro[1], ox: info.pes[0], oy: info.pes[1], col: Object.fromEntries(info.colunas.map((c, i) => [c, i])) };
-  }),
-  carrega('../sprite-detalhado/armas/extras.png?v=69').then(i => (EXTRA.img = i)),
-  ...Object.entries(ARMAS_INFO).map(async ([n, inf]) => {
-    const img = await carrega('../sprite-detalhado/armas/' + n + '.png?v=69');
-    ARMA_IMG[n] = { img, fw: inf.quadro[0], fh: inf.quadro[1], ox: inf.pes[0], oy: inf.pes[1], col: Object.fromEntries(inf.colunas.map((c, i) => [c, i])) };
+    const info = await fetch(cam + '.json?v=69').then(r => r.json());
+    FOLHA[n] = reserva({ info, fw: info.quadro[0], fh: info.quadro[1], ox: info.pes[0], oy: info.pes[1], col: Object.fromEntries(info.colunas.map((c, i) => [c, i])) }, cam + '.png?v=69');
   }),
 ]);
-// as armas, os chapéus e a capa com o dobro dos pixels chegam depois da abertura e tomam o lugar das de cima
-const NITIDA = {};
-for (const n of [...Object.keys(ARMAS_INFO), 'extras'])
-  Promise.all([fetch('arte/armas/' + n + '.json?v=69').then(r => r.json()), ARTE.abreImagem('arte/armas/' + n + '.png?v=69')])
-    .then(([i, img]) => { NITIDA[n] = { img, d: i.dens, ox: i.pes[0], oy: i.pes[1], q: i.quadros, col: Object.fromEntries(i.colunas.map((c, k) => [c, k])) }; }).catch(() => {});
+reserva(EXTRA, '../sprite-detalhado/armas/extras.png?v=69');
+for (const [n, inf] of Object.entries(ARMAS_INFO)) ARMA_IMG[n] = reserva({ fw: inf.quadro[0], fh: inf.quadro[1], ox: inf.pes[0], oy: inf.pes[1], col: Object.fromEntries(inf.colunas.map((c, i) => [c, i])) }, '../sprite-detalhado/armas/' + n + '.png?v=69');
 // v66: as folhas dos itens novos só vêm quando alguém por perto usa um deles
 const ARMA_NOVA = new Set(['funda', 'corrente', 'soqueira', 'furador', 'facasGemeas', 'arpao', 'zarabatana', 'boleadeira', 'pa', 'escudo', 'extras2', 'pa_cava', 'picareta_cava']), PEDIDA_N = new Set();
 function folhaNova(n) {
@@ -127,7 +126,7 @@ function folhaNova(n) {
 const OUTRA_COR = { capaceteF: ['capacete', 'brightness(.62) sepia(.35) saturate(1.3)'], elmoD: ['capacete', 'sepia(1) saturate(3.2) brightness(1.15)'], veuB: ['capuz', 'saturate(.08) brightness(3.2)'] }, TINTO = new Map();
 function pecaTingida(cx, nome, de, filtro, linha, x, y) {
   const N = NITIDA.extras, d = N ? N.d : 1, k = nome + linha + '|' + d; let t = TINTO.get(k);
-  if (!t) { t = document.createElement('canvas'); t.width = t.height = 260 * d; const c2 = t.getContext('2d'); c2.filter = filtro; c2.scale(d, d); poePeca(c2, 'extras', de, linha, 130, 220); if (N || EXTRA.img) TINTO.set(k, t); }
+  if (!t) { t = document.createElement('canvas'); t.width = t.height = 260 * d; const c2 = t.getContext('2d'); c2.filter = filtro; c2.scale(d, d); poePeca(c2, 'extras', de, linha, 130, 220); if (N || EXTRA.img !== VAZIO) TINTO.set(k, t); }
   cx.drawImage(t, x - 130, y - 220, 260, 260);
 }
 function poePeca(cx, nome, q, linha, x, y) {
@@ -135,7 +134,7 @@ function poePeca(cx, nome, q, linha, x, y) {
   const N = NITIDA[nome];
   if (N) { const r = N.q[linha + ',' + N.col[q]]; if (r) cx.drawImage(N.img, r[0], r[1], r[2], r[3], x + (r[4] - N.ox) / N.d, y + (r[5] - N.oy) / N.d, r[2] / N.d, r[3] / N.d); return; }
   const A = nome === 'extras' ? EXTRA : ARMA_IMG[nome];
-  if (A && A.img && A.col[q] !== undefined) cx.drawImage(A.img, A.col[q] * A.fw, linha * A.fh, A.fw, A.fh, x - A.ox, y - A.oy, A.fw, A.fh);
+  if (A && A.col[q] !== undefined) cx.drawImage(A.img, A.col[q] * A.fw, linha * A.fh, A.fw, A.fh, x - A.ox, y - A.oy, A.fw, A.fh);
 }
 const cor = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const AREIA = cen.areia.map(cor), SAL = cen.sal.map(cor);
@@ -194,7 +193,7 @@ function tinge(d, mapa) {
 const QUADROS = new Map(), QUADROS_MAX = 900, MAPAS = new Map();
 let RASCUNHO = null;
 function quadroComRoupa(nome, trocas, col, linha) {
-  const F = FOLHA[nome], pal = F.info.paleta, x = col * F.fw, y = linha * F.fh;
+  const F = FOLHA[nome], pal = F.info.paleta, x = col * F.fw, y = linha * F.fh; if (F.img === VAZIO) return { img: VAZIO, x: 0, y: 0 };
   if (!pal || !Object.keys(trocas).length) return { img: F.img, x, y };
   const roupa = nome + JSON.stringify(trocas), chave = roupa + '|' + col + ',' + linha;
   let q = QUADROS.get(chave);
@@ -1701,6 +1700,7 @@ function desenhaCalango(c) {
   sombra(c.x, c.y + 1, 14, 4);
   const k = A && ARTE.quadro(A, c.corre > 0 ? 'corre' + (1 + Math.floor(c.ph * 2) % 8) : 'parado', c.dir);
   if (k) { ARTE.desenha(g, A, k, Math.round(c.x), Math.round(c.y)); return; }
+  if (!A && !ARTE.falhou('calango')) return;
   g.drawImage(F.img, F.col[q] * F.fw, c.dir * F.fh, F.fw, F.fh, Math.round(c.x) - F.ox, Math.round(c.y) - F.oy, F.fw, F.fh);
 }
 
@@ -2104,6 +2104,7 @@ function quadroPodre(c, fase) {   // o quadro "caído" da folha, já tingido par
   const nomeA = c.arte || (c.fera in ARTE.BICHOS ? c.fera : null), A = nomeA ? ARTE.pede(nomeA, performance.now() / 1000) : null, kA = A && ARTE.quadro(A, 'caido', 0), d = kA ? A.d : 1;
   const F = kA && c.fera ? { ...FOLHA[c.folha], fw: A.info.quadro[0], fh: A.info.quadro[1], ox: A.ox / d, oy: A.oy / d } : FOLHA[c.folha], chave = (kA ? nomeA : c.folha + JSON.stringify(c.roupa)) + fase;
   if (CACHE_PODRE[chave]) return CACHE_PODRE[chave];
+  if (!kA && (nomeA && !A && !ARTE.falhou(nomeA) || F.img === VAZIO)) return null;   // o desenho ainda está chegando
   const cv = document.createElement('canvas'); cv.width = F.fw * d; cv.height = F.fh * d;
   const gg = cv.getContext('2d');
   gg.filter = ['none', 'sepia(.4) hue-rotate(35deg) saturate(.75) brightness(.82)', 'sepia(.6) saturate(.45) brightness(.55)'][fase];
@@ -2112,22 +2113,16 @@ function quadroPodre(c, fase) {   // o quadro "caído" da folha, já tingido par
   cv.F = F;
   return (CACHE_PODRE[chave] = cv);
 }
-const CAIXA_CAIDO = {};
-function caixaCaido(nome) {   // onde o corpo caído ocupa o quadro (x, y, largura, altura), medido uma vez
-  if (CAIXA_CAIDO[nome]) return CAIXA_CAIDO[nome];
-  const F = FOLHA[nome], cv = document.createElement('canvas'); cv.width = F.fw; cv.height = F.fh;
-  const gg = cv.getContext('2d'); gg.drawImage(F.img, F.col.caido * F.fw, 0, F.fw, F.fh, 0, 0, F.fw, F.fh);
-  const d = gg.getImageData(0, 0, F.fw, F.fh).data; let x0 = F.fw, y0 = F.fh, x1 = 0, y1 = 0;
-  for (let y = 0; y < F.fh; y++) for (let x = 0; x < F.fw; x++) if (d[(y * F.fw + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-  return (CAIXA_CAIDO[nome] = x1 > x0 ? [x0, y0, x1 - x0 + 1, y1 - y0 + 1] : [0, 0, F.fw, F.fh]);
-}
+// onde o corpo caído ocupa o quadro de cada folha antiga (x, y, largura, altura): medido fora do jogo, para a ossada ter o tamanho certo sem abrir a folha
+const CAIXA_CAIDO = {cao: [41, 63, 70, 42], hiena: [44, 74, 85, 50], couraca: [77, 115, 217, 144], escamado: [31, 57, 102, 122], andarilho: [31, 57, 102, 101], zuleica: [0, 0, 160, 200], celeste: [0, 0, 160, 200], bandido: [31, 57, 102, 101], raposa: [42, 55, 63, 42], fucador: [56, 71, 94, 62], corcunda: [41, 152, 183, 76], garapa: [79, 54, 65, 92], casco: [31, 55, 102, 103]};
+const caixaCaido = nome => CAIXA_CAIDO[nome] || CAIXA_CAIDO.hiena;
 function desenhaCarcaca(c) {
   const F = FOLHA[c.folha]; if (!F) return;
   const i = idadeC(c), x = Math.round(c.x), y = Math.round(c.y), grande = c.fera && FERA[c.fera] && FERA[c.fera].grande, gente = !c.fera;
   if (i < 4) {
     sombra(x, y - 1, grande ? 70 : 36, 6);
     g.globalAlpha = i < 2 ? 1 : 1 - (i - 2) / 2 * 0.8;
-    const cv = quadroPodre(c, i < 1 ? 0 : i < 2 ? 1 : 2), P = cv.F; g.drawImage(cv, x - P.ox, y - P.oy, P.fw, P.fh);
+    const cv = quadroPodre(c, i < 1 ? 0 : i < 2 ? 1 : 2), P = cv && cv.F; if (cv) g.drawImage(cv, x - P.ox, y - P.oy, P.fw, P.fh);
     g.globalAlpha = 1;
   }
   if (i > 1.6) {   // a ossada, do tamanho do corpo que estava ali
@@ -3770,6 +3765,7 @@ function rosto(quem) {
   const F = FOLHA[P[0]], qd0 = quadroComRoupa(P[0], P[1] || {}, F.col.parado, 0), a = EXTRAS_INFO.ancoras.baixo.parado.cab;
   const cx = F.ox + Math.round(a[0]), cy = F.oy + Math.round(a[1]) + 4;
   r.imageSmoothingEnabled = false; r.clearRect(0, 0, 64, 64);
+  if (qd0.img === VAZIO) { setTimeout(() => { if (G.fala && G.fala.quem === quem) rosto(quem); }, 400); return; }
   r.drawImage(qd0.img, qd0.x + cx - 32, qd0.y + cy - 30, 64, 64, 0, 0, 64, 64);
 }
 function abreFala(quem, linhas, depois) {
@@ -4409,8 +4405,35 @@ function aplicaSave(d) {
 function carregaEspaco(n) {
   const d = SAVE.le(n);
   if (!d) { aviso('Esse espaço está vazio.', 2); return; }
-  aplicaSave(d); G.espaco = n; G.modo = 'jogo'; G.evento = null; $('escuro').classList.remove('on');
-  $('inicio').classList.remove('on'); aviso('Jogo carregado.', 2);
+  aplicaSave(d); G.espaco = n; G.modo = 'jogo'; G.evento = null;
+  $('inicio').classList.remove('on'); esperaTodos();
+}
+// Abrir um save: a tela fica escura e o mundo parado até o desenho de cada um que aparece ter chegado da internet.
+// (Sem isto, você e os companheiros passavam os primeiros segundos invisíveis, só com a sombra.)
+let ESPERA = 0;
+function esperaTodos() {
+  ESPERA = performance.now() + 20000;   // internet muito ruim: abre assim mesmo
+  const e = $('escuro'); e.style.transition = 'none'; e.classList.add('on'); e.textContent = 'Carregando…';
+}
+function todosProntos() {
+  const naTela = p => !p.oculto && !!p.sub === !!eu.sub && Math.abs(p.x - eu.x) < VW / 2 + 80 && Math.abs(p.y - eu.y) < VH / 2 + 130;
+  if (RACAS_HEROI.includes(eu.folha) && HEROI.vindo(eu.folha) && !HEROI.vestida('eu', vesteEu())) return false;
+  for (const j of NOSSOS) if (naTela(j) && HEROI.vindo(j.camada) && !HEROI.vestida(j.nosso, vesteJoca(j))) return false;
+  return !gente.some(p => naTela(p) && p !== eu && !p.nosso && (p.arte && !ARTE.falhou(p.arte) ? !arteDe(p) : FOLHA[p.folha].img === VAZIO));
+}
+function espera() {   // um quadro com o mundo parado; diz se ainda falta alguém
+  if (performance.now() < ESPERA && !todosProntos()) return true;
+  ESPERA = 0; const e = $('escuro'); e.textContent = ''; e.style.transition = ''; e.classList.remove('on'); aviso('Jogo carregado.', 2); return false;
+}
+// na tela de título, já busca os desenhos do último save: quando você clica em Continuar, eles estão aqui
+function adianta(d) {
+  if (!d || !d.eu) return;
+  try {
+    const pede = (raca, corpo, quem) => corpo && HEROI.adianta(raca, vestido(corpo).camadas, quem);
+    pede((RACAS[d.eu.raca] || RACAS.humano).folha, desCorpo(JSON.parse(JSON.stringify(d.eu.corpo))));
+    for (const j of NOSSOS) { const x = d[j.nosso]; if (x && !x.preso && Math.hypot(x.x - d.eu.x, x.y - d.eu.y) < 900) pede(j.camada, j.corpo); }
+    if (d.cao && d.cao.dono) ARTE.pede('cao', performance.now() / 1000);
+  } catch (e) { /* um save estranho não atrapalha o título */ }
 }
 function escolheRaca() {
   const fig = Object.entries(RACAS).map(([k, r], i) => `<figure data-i="${i}"${i ? '' : ' class="sel"'}><img src="arte/retratos/jogador_${k}.jpg?v=69" alt=""><figcaption>${r.nome}</figcaption></figure>`).join('');
@@ -4477,6 +4500,7 @@ function telaInicio() {
   G.min = 17.4 * 60;   // o título fica no fim de tarde, com a luz dourada
   G.modo = 'inicio'; $('inicio').classList.add('on');
   const ult = SAVE.ultimo(), temSave = [1, 2, 3].some(n => SAVE.le(n));
+  if (ult) adianta(SAVE.le(ult));
   abreMenu({ titulo: '', tipo: 'inicio', opcoes: [
     ult && SAVE.le(ult) && { txt: 'Continuar', info: SAVE.resumo(ult), f: () => carregaEspaco(ult) },
     { txt: 'Novo jogo', f: escolheRaca },
@@ -5459,6 +5483,7 @@ function efeitos(dt) {
 // ---------- sombra comprida que acompanha o sol: a silhueta de cada coisa, esticada no chão para longe do sol ----------
 const SIL = new Map();
 function silhueta(img, sx = 0, sy = 0, w = img.width, h = img.height) {   // pedaço da imagem pintado de uma cor só (guardado)
+  if (img === VAZIO) return img;
   if (img.sombra) return img;   // a peça nítida já traz a silhueta pronta
   const chave = img.src || img, k = chave + '|' + sx + '|' + sy;
   let c = SIL.get(k);
@@ -5541,7 +5566,7 @@ function desenhoDe(p, q, linha) {
   const A = arteDe(p), k = A && ARTE.quadro(A, q, linha); return k ? { A, k, anc: ARTE.ancora(A, q, linha) } : null;
 }
 function desenhaExtras(cx, corpo, q, linha, x, y, naMao, A = null, anc2 = null, soCabeca = false) {
-  if (!EXTRA.img || q === 'caido' || q.startsWith('rola')) return;
+  if (q === 'caido' || q.startsWith('rola')) return;
   const anc = EXTRA.info.ancoras[EXTRA.info.linhas[linha]], ref = anc.parado, cur = anc2 || anc[q] || ref;
   const poe = (nome, a, mx = 0, my = 0) => {
     const novo = nome.startsWith('costas_') && ARMA_NOVA.has(nome.slice(7)), N2 = novo && folhaNova('extras2');
@@ -5561,6 +5586,8 @@ function desenhaExtras(cx, corpo, q, linha, x, y, naMao, A = null, anc2 = null, 
 const naCadeira = p => p.sentado !== undefined && !p.contratado && p.estado === 'livre' && !p.anda && !p.caido && !p.alvoLuta && Math.abs(p.x - p.banco.x) < 6 && Math.abs(p.y - p.banco.y) < 6;
 // a folha própria de quem tem uma (null: usa a comum da raça)
 const arteDe = p => p.arte ? ARTE.pede(p.arte, performance.now() / 1000) : null;
+// o desenho próprio dele existe e ainda está a caminho? (se o arquivo falhou, vale a folha antiga)
+const vemAi = p => p === eu ? HEROI.vindo(p.folha) : p.nosso ? HEROI.vindo(p.camada) : p.fera in FERA_NOVA || !!p.arte && !arteDe(p) && !ARTE.falhou(p.arte);
 let ARTE_T = 0;
 const grupoDeLuta = p => { if (p.fera || !p.corpo) return ['corre', 'golpe']; const g = (armaDe(p).classe && golpesDe(armaDe(p)) || {}).forte, q = g ? g.q[0] : 'golpe1'; return ['corre', q.startsWith('estoca') ? 'estoca' : q.startsWith('pancada') ? 'pancada' : armaDe(p).classe === 'arco' ? 'arco' : 'golpe']; };
 let CARGA_T = 0;
@@ -5570,6 +5597,10 @@ function preparaArte() {   // uma vez por segundo: chama as folhas de quem está
   for (const p of gente) if (p.arte && !p.oculto && !!p.sub === !!eu.sub && Math.abs(p.x - eu.x) < 1700 && Math.abs(p.y - eu.y) < 1300) {
     ARTE.pede(p.arte, t);
     if (p.equil !== undefined && Math.abs(p.x - eu.x) < 900 && Math.abs(p.y - eu.y) < 700) for (const g of grupoDeLuta(p)) ARTE.parte(p.arte, g, t);   // pode brigar: já traz os golpes da arma dele
+  }
+  for (const p of gente) if (!p.oculto && p !== eu && !p.nosso && (!p.arte || ARTE.falhou(p.arte)) && Math.abs(p.x - eu.x) < 1700 && Math.abs(p.y - eu.y) < 1300) void FOLHA[p.folha].img;   // quem ainda usa a folha antiga: ela vem antes de a pessoa aparecer
+  for (const [x, y] of chaoQueVem().slice(1)) for (const p of gente) if (p.arte && !p.oculto && !!p.sub !== !!eu.sub && Math.abs(p.x - x) < 800 && Math.abs(p.y - y) < 600) {   // do outro lado da porta: quando ela abre, a cara de cada um já está pronta
+    ARTE.pede(p.arte, t); if (p.sentado !== undefined) ARTE.pede('sentado/' + p.arte, t);
   }
   FER.chama(gente.filter(p => p.ferida && !p.oculto && !p.caido && !!p.sub === !!eu.sub && Math.abs(p.x - eu.x) < 1300 && Math.abs(p.y - eu.y) < 900)); HEROI.soltaFerido();
   for (const j of NOSSOS) if (!!j.sub === !!eu.sub && Math.abs(j.x - eu.x) < 1700 && Math.abs(j.y - eu.y) < 1300 || PN.quem === j.nosso) { j.visto = t; vesteJoca(j); } else if (t - (j.visto || 0) > 20) HEROI.dispensa(j.nosso);
@@ -5589,21 +5620,20 @@ function desenhaPessoa(p) {
     return;
   }
   if (p.carregado) {   // nas costas de quem carrega: deitado de lado, por cima dos ombros
-    const F = FOLHA[p.folha], qd0 = quadroComRoupa(p.folha, p.roupa || (p.corpo ? trocasDaRoupa(p.corpo) : {}), F.col.caido, 0);
+    const F = FOLHA[p.folha];
     g.save(); g.translate(Math.round(eu.x), Math.round(eu.y) - 118 + (eu.anda ? Math.round(Math.sin(eu.ph * Math.PI / 2)) : 0));
     g.rotate((eu.dir >= 4 ? -1 : 1) * Math.PI / 2); g.scale(0.8, 0.8);   // atravessado nos ombros, cabeça para trás
     const D = desenhoDe(p, 'caido', 0);
-    if (D) ARTE.desenha(g, D.A, D.k, F.ox - 81, F.oy - 107); else g.drawImage(qd0.img, qd0.x, qd0.y, F.fw, F.fh, -81, -107, F.fw, F.fh);
+    if (D) ARTE.desenha(g, D.A, D.k, F.ox - 81, F.oy - 107); else if (!vemAi(p)) { const qd0 = quadroComRoupa(p.folha, p.roupa || (p.corpo ? trocasDaRoupa(p.corpo) : {}), F.col.caido, 0); g.drawImage(qd0.img, qd0.x, qd0.y, F.fw, F.fh, -81, -107, F.fw, F.fh); }
     g.restore();
     return;
   }
   const F = FOLHA[p.folha], q = quadroDe(p), col = F.col[q] ?? 0;
-  const linha = p.caido ? 0 : p.dir, roupa = p.roupa || (p.corpo ? trocasDaRoupa(p.corpo) : {}), D = desenhoDe(p, q, linha), A = D && D.A, kA = D && D.k, { img, x: qx, y: qy } = A ? {} : quadroComRoupa(p.folha, roupa, col, linha);
+  const linha = p.caido ? 0 : p.dir, roupa = p.roupa || (p.corpo ? trocasDaRoupa(p.corpo) : {}), D = desenhoDe(p, q, linha), A = D && D.A, kA = D && D.k, vem = !A && vemAi(p), { img, x: qx, y: qy } = A || vem ? {} : quadroComRoupa(p.folha, roupa, col, linha);
   if (p.alto > 0) g.globalAlpha = 1 - p.alto / 340;
   if (!p.some) sombra(p.x, p.y - 1, p.caido ? 40 : 22, 7);
   g.globalAlpha = 1;
-  if (!A && p.fera in FERA_NOVA) return;
-  if ((p === eu && !A && HEROI.vindo(p.folha)) || p.nosso && !A && HEROI.vindo(p.camada)) return;   // as folhas do protagonista ainda estão chegando (menos de um segundo)
+  if (vem) return;   // o desenho dele ainda está chegando: nunca a cara antiga no lugar
   if (p.estado === 'rola' && p.ifr > 0) {
     p.ecos = p.ecos || [];
     if (!p.ecos.length || Math.hypot(p.ecos[p.ecos.length - 1].x - p.x, p.ecos[p.ecos.length - 1].y - p.y) > 26) p.ecos.push({ x: p.x, y: p.y, q, linha: p.caido ? 0 : p.dir });
@@ -5662,7 +5692,7 @@ function desenhaPessoa(p) {
 const ROSTO = {};
 function riscoNoRosto(p, q, linha, x, y, F) {
   if (linha > 2 && linha < 6) return;   // de costas não se vê
-  const k = p.folha + q + linha; let r = ROSTO[k];
+  const k = p.folha + q + linha; let r = ROSTO[k]; if (!r && F.img === VAZIO) return;
   if (!r) {
     const c = document.createElement('canvas'); c.width = F.fw; c.height = F.fh; const cg = c.getContext('2d', { willReadFrequently: true });
     cg.drawImage(F.img, (F.col[q] ?? 0) * F.fw, linha * F.fh, F.fw, F.fh, 0, 0, F.fw, F.fh); const d = cg.getImageData(0, 0, F.fw, F.fh).data; r = ROSTO[k] = { x: F.ox, y: 0 };
@@ -5743,7 +5773,7 @@ function desenha() {
       const F = FOLHA[p.folha], q = quadroDe(p), col = F.col[q] ?? 0, linha = p.caido || p.apagado ? 0 : p.dir;
       const D = desenhoDe(p, q, linha), A = D && D.A, k = D && D.k;
       if (k) { sombraLonga(S, k.img || A.img, k[0], k[1], k[2], k[3], p.x, p.y, (A.ox - k[4]) / A.d, (A.oy - k[5]) / A.d, 1, A.d, k.vira); continue; }
-      sombraLonga(S, F.img, col * F.fw, linha * F.fh, F.fw, F.fh, p.x, p.y, F.ox, F.oy);
+      if (!vemAi(p)) sombraLonga(S, F.img, col * F.fw, linha * F.fh, F.fw, F.fh, p.x, p.y, F.ox, F.oy);
     }
   }
   for (const c of G.noChao) if (visivel(c)) {
@@ -5982,6 +6012,7 @@ const ICJ = {};
 function iconeJoca(joca) {
   if (ICJ[joca.nosso]) return ICJ[joca.nosso];
   { const cv2 = document.createElement('canvas'); cv2.width = cv2.height = 32; if (rostoDaArte(cv2.getContext('2d'), joca, 32)) return (ICJ[joca.nosso] = cv2); }
+  if (vemAi(joca)) return VAZIO;   // o desenho dele está chegando: o rostinho espera
   const F = FOLHA[joca.folha], qd0 = quadroComRoupa(joca.folha, joca.roupa, F.col.parado, 0), a = EXTRAS_INFO.ancoras.baixo.parado.cab;
   const cv2 = document.createElement('canvas'); cv2.width = cv2.height = 16;
   const c = cv2.getContext('2d'); c.imageSmoothingEnabled = false;
@@ -6160,6 +6191,7 @@ function laco(agora) {
   sobra += G.lento > 0 ? dt * 0.3 : dt; G.lento = Math.max(0, G.lento - dt); G.flash = Math.max(0, G.flash - dt);
   if (window.__mvp.pausaTeste) sobra = 0;   // só nos testes: congela o mundo para a foto
   try {
+    if (ESPERA && espera()) { sobra = 0; limpa(); }
     while (sobra >= 1 / 60) { sobra -= 1 / 60; passo(1 / 60); limpa(); }
     desenha();
     M.chao.segue(chaoQueVem());   // pede o chão que vem pela frente

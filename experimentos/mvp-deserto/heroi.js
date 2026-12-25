@@ -51,6 +51,10 @@ export function veste(v, quem = 'eu') {
   }
   return U && U.raca === v.raca ? U : null;
 }
+// a roupa que ele usa agora já está pronta? (u: o que veste() devolveu)
+export const vestida = (quem, u) => !!u && u.chave === PEDIDA[quem];
+// só manda buscar, para já estar aqui quando precisar
+export function adianta(raca, camadas) { pedeRaca(raca); for (const c of camadas) pedeCamada(raca, c); }
 // quem ficou longe não precisa das folhas dele abertas
 export function dispensa(quem) {
   const u = ULTIMO[quem]; if (!u) return; ULTIMO[quem] = null; const usa = emUso(), chaves = Object.values(ULTIMO).filter(Boolean).map(u => u.chave);

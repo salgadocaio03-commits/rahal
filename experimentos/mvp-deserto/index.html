@@ -3,6 +3,52 @@
 <head>
 <meta charset="utf-8">
 <link rel="icon" href="data:,">
+<!-- o navegador busca tudo isto de uma vez, em vez de descobrir um arquivo dentro do outro -->
+<link rel="modulepreload" href="jogo.js?v=69">
+<link rel="modulepreload" href="feridas.js?v=69">
+<link rel="modulepreload" href="joca.js?v=69">
+<link rel="modulepreload" href="feras.js?v=69">
+<link rel="modulepreload" href="nitido.js?v=69">
+<link rel="modulepreload" href="terras.js?v=69">
+<link rel="modulepreload" href="regioes.js?v=69">
+<link rel="modulepreload" href="relogio.js?v=69">
+<link rel="modulepreload" href="entrada.js?v=69">
+<link rel="modulepreload" href="carrega.js?v=69">
+<link rel="modulepreload" href="som.js?v=69">
+<link rel="modulepreload" href="mundo.js?v=69">
+<link rel="modulepreload" href="cavar.js?v=69">
+<link rel="modulepreload" href="companhia.js?v=69">
+<link rel="modulepreload" href="itens.js?v=69">
+<link rel="modulepreload" href="vitrine.js?v=69">
+<link rel="modulepreload" href="habilidades.js?v=69">
+<link rel="modulepreload" href="utensilios.js?v=69">
+<link rel="modulepreload" href="painel.js?v=69">
+<link rel="modulepreload" href="estradas.js?v=69">
+<link rel="modulepreload" href="donos.js?v=69">
+<link rel="modulepreload" href="canions.js?v=69">
+<link rel="modulepreload" href="dinheiro.js?v=69">
+<link rel="modulepreload" href="imersao.js?v=69">
+<link rel="modulepreload" href="povo.js?v=69">
+<link rel="modulepreload" href="cinzas.js?v=69">
+<link rel="modulepreload" href="destino.js?v=69">
+<link rel="modulepreload" href="arca.js?v=69">
+<link rel="modulepreload" href="dunas.js?v=69">
+<link rel="modulepreload" href="verde.js?v=69">
+<link rel="modulepreload" href="salnorte.js?v=69">
+<link rel="modulepreload" href="fundo.js?v=69">
+<link rel="modulepreload" href="emboscada.js?v=69">
+<link rel="modulepreload" href="base.js?v=69">
+<link rel="modulepreload" href="arte.js?v=69">
+<link rel="modulepreload" href="heroi.js?v=69">
+<link rel="modulepreload" href="salvar.js?v=69">
+<link rel="modulepreload" href="historia.js?v=69">
+<link rel="modulepreload" href="chao.js?v=69">
+<link rel="modulepreload" href="muros.js?v=69">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="arte/icones.json?v=69">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="arte/cenario.json?v=69">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="arte/nitido/cenario.json?v=69">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="../sprite-detalhado/armas/armas.json?v=69">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="../sprite-detalhado/armas/extras.json?v=69">
 <title>Rahal: mini teste no deserto</title>
 <style>
   @font-face { font-family: 'Pixelify Sans'; font-weight: 500; src: url('../../fonts/pixelify-sans-latin-500-normal.woff2') format('woff2'); }
@@ -236,7 +282,7 @@
   #painelAviso { color: #ff8a6a; font-size: 16px; min-height: 20px; }
   #mapaPainel { display: block; box-sizing: border-box; width: 100%; height: 100%; object-fit: contain; border: 4px solid #6e4e2e; }
   #escuro { position: absolute; inset: 0; background: #0c0805; opacity: 0; pointer-events: none; transition: opacity 1.1s; }
-  #escuro.on { opacity: 1; }
+  #escuro.on { opacity: 1; display: flex; align-items: center; justify-content: center; color: #cdb078; font: 600 22px 'Cinzel', serif; letter-spacing: 2px; }
   #fps { position: absolute; right: 8px; bottom: 6px; font-size: 16px; color: #fff2cc; text-shadow: 1px 1px 0 #000; display: none; }
   #fps.on { display: block; }
   /* tipografia: Cinzel (letra entalhada) nos títulos, abas e menu; Alegreya Sans no texto */
