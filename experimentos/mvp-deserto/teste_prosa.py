@@ -107,7 +107,7 @@ with sync_playwright() as p:
 
     if 'save' in PARTES:
         r = e("(()=>{novo();P.fato('furto');G.gv.noite.joca=3;const s=JSON.parse(JSON.stringify(m.dadosSave()));m.aplicaSave(s);return [G.gv.op.joca2,G.gv.noite.joca,JSON.stringify(s.gv).length]})()"); ok(r[0] < 0 and r[1] == 3 and r[2] < 4000, f'a opinião e a história ficam no save {r}')
-        r = e("(()=>{const s=JSON.parse(d0);s.v=25;delete s.gv;const c=m.SAVE.converte(s);m.aplicaSave(c);return [c.v,G.gv.op.joca]})()"); ok(r[0] == 28 and r[1] == 0.1, f'save antigo (v25) entra na versão nova {r}')
+        r = e("(()=>{const s=JSON.parse(d0);s.v=25;delete s.gv;const c=m.SAVE.converte(s);m.aplicaSave(c);return [c.v,G.gv.op.joca]})()"); ok(r[0] == 29 and r[1] == 0.1, f'save antigo (v25) entra na versão nova {r}')
         r = e("(()=>{novo();G.gv.foi.joca=1;m.novoJogo();return [!!j.foi,JSON.stringify(G.gv.foi)]})()"); ok(r == [False, '{}'], 'jogo novo começa sem mágoa')
 
     if 'controle' in PARTES:
