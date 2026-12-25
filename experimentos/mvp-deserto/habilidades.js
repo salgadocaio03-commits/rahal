@@ -171,7 +171,7 @@ export function criaHabilidades(C) {
   const lista = j => (j && j.nosso ? DO_JOCA.map(k => ({ k, nome: TREINO[k][0], tipo: TREINO[k][1], como: TREINO[k][2], da: TREINO[k][3], v: deles(j, k), marcos: marcosDele(j, k) })) : Object.entries(TREINO).map(([k, [nome, tipo, como, da]]) => { const c = C.maquina() && EU_CASCO[k]; return { k, nome: c ? c[0] : nome, tipo, como: c ? c[1] : como, da: c ? c[2] : da, v: tv(k), marcos: marcos(k) }; }));
   function outros() {
     const l = [], um = (j, nome, ks) => l.push({ nome, l: ks.map(k => ({ k, nome: DELES[k][0], v: deles(j, k), marcos: DELES[k][1].map((t, i) => (sabeDele(j, k, i + 1) ? t : null)) })) });
-    for (const j of C.nossos) if (!j.preso) um(j, j.nome, ['luta', 'defesa', 'carga']);
+    for (const j of C.nossos) if (!j.preso && !j.foi) um(j, j.nome, ['luta', 'defesa', 'carga']);
     const m = C.merc(); if (m) um(m, m.nome, ['luta', 'defesa']);
     if (C.cao().dono) um(C.cao(), 'Biscoito', ['faro']);
     return l;

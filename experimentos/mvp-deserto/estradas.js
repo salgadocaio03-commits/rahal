@@ -193,7 +193,7 @@ export function criaEstradas(C) {
     eu.corpo.cunhas += n; som.moeda();
     balao(c.mestre, k >= 1 ? 'Chegou tudo! Toma, é seu.' : k > 0.4 ? 'Chegou quase tudo. Toma a sua parte.' : 'Perdemos muita coisa. Mas estamos vivos.', 4, 0);
     aviso(c.q.nome + ' conta as cunhas na sua mão.', 3);
-    if (longe >= 1500) { mudaFama('guilda', 0.06 + 0.1 * k); mudaFama('moradores', 0.03); }
+    if (longe >= 1500) { C.fato('ajudou', { x: 0.7 }); mudaFama('guilda', 0.06 + 0.1 * k); mudaFama('moradores', 0.03); }
   }
   function deixou() { E().deixou = C.agoraMin(); mudaFama('guilda', -0.1); }
 
@@ -217,7 +217,7 @@ export function criaEstradas(C) {
     if (!dePe.length || dePe.every(b => dist(b, c.mestre) > 1700)) {   // a estrada é de novo da Guilda
       e.est = 'anda'; e.calmo = C.agoraMin() + 400;
       for (const b of ladroes) if (!b.caido) vaza(b, c);
-      if (e.ajudou) { balao(c.mestre, 'Essa eu não esqueço, andarilho.', 3.5, 0); mudaFama('guilda', 0.08); mudaFama('moradores', 0.02); }
+      if (e.ajudou) { balao(c.mestre, 'Essa eu não esqueço, andarilho.', 3.5, 0); mudaFama('guilda', 0.08); mudaFama('moradores', 0.02); C.fato('ajudou'); }
       else balao(c.mestre, 'Conta os fardos. Vamos sair daqui.', 3, 0);
     } else if (e.semG > 9) {   // ninguém mais defende: levam a carga
       const { x, y } = c.mestre; perde(c, C.agoraMin(), x + 40, y + 50); foge(c, dePe[0]);
@@ -229,7 +229,7 @@ export function criaEstradas(C) {
   function agrediu(b) { const c = CARA[b.caravana]; if (c) assalto(c); }
   function assalto(c) {
     const e = est(c); if (e.est === 'assalto' || e.est === 'perdida') return;
-    const foi = e.com; e.est = 'assalto'; e.com = null; e.culpa = true; e.acampa = null;
+    C.fato('caravana'); const foi = e.com; e.est = 'assalto'; e.com = null; e.culpa = true; e.acampa = null;
     for (const b of vivos(c)) Object.assign(b, { irritado: true, inimigo: true, ia: 'luta', viu: 1.4, casa: { x: b.x, y: b.y } });
     balao(c.mestre, foi ? 'Traidor! Você comeu do nosso pão!' : 'É assalto! Protejam a carga!', 3, 0); som.alerta();
   }
@@ -372,7 +372,7 @@ export function criaEstradas(C) {
     const d = E().destrocos.find(x => x.id === sobrevivente.de); if (!d) return;
     const corpo = eu.corpo, n = sobrevivente.nome, ajuda = (txt, id, linha) => ({ txt, off: id === 'agua' ? !(tem(corpo, 'cantil') && corpo.agua > 0) : !conta(corpo.grade, id), porque: id === 'agua' ? 'Seu cantil está vazio.' : 'Você não tem.', f: () => {
       if (id === 'agua') { corpo.agua--; som.bebe(); } else { tira(corpo.grade, id, 1); som.menu(); }
-      d.ajudou++; mudaFama('guilda', 0.08); if (d.ajudou === 1) mudaFama('moradores', 0.03);
+      d.ajudou++; C.fato('ajudou', { x: 0.6 }); mudaFama('guilda', 0.08); if (d.ajudou === 1) mudaFama('moradores', 0.03);
       abreFala(n, [linha, 'Foram para o lado do acampamento, no oeste. O rastro ainda está fresco.', 'Eu consigo andar agora. Se passar no Posto da Guilda, diz pra Odete que eu tô vivo.'], () => { d.vivo = false; d.salvo = true; });
     } });
     abreFala(n, ['Não... não atira. Eu só carregava.', 'Vieram de trás do morro. Levaram quase tudo.'], () => escolhas(n, [

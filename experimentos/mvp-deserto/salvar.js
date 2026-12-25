@@ -1,7 +1,7 @@
 // Rahal, mini teste: saves com número de versão desde o primeiro dia, 3 espaços, exportar e importar como texto.
 // Quando o formato mudar, suba SAVE_V e escreva em MIGRA[v] a conversão da versão v para a v+1.
 import { esticaVelha as estica, migraV46, MUDOU, CEL, GW as GWN, GH as GHN, GWS, GHS } from './mundo.js?v=70';
-export const SAVE_V = 25;
+export const SAVE_V = 26;
 const GW = 200, GH = 140;   // o mapa de papel até a v11 (as conversões antigas contam com ele)
 // o que já foi visto, guardado curto: quantas células seguidas cobertas, quantas vistas, quantas cobertas...
 export function encurta(a) { const r = []; let v = 0, n = 0; for (let i = 0; i < a.length; i++) { const b = a[i] ? 1 : 0; if (b === v) n++; else { r.push(n.toString(36)); v = b; n = 1; } } r.push(n.toString(36)); return r.join(','); }
@@ -103,6 +103,8 @@ export const MIGRA = {
   23: d => { for (const l of Array.isArray(d.lemb) ? d.lemb : []) if (l && typeof l.t === 'string') l.t = l.t.replace(/\bJoca\b/g, 'Sarko'); d.v = 24; return d; },
   // v69 -> v70: o Joca está na jaula do Covil, longe no sul. Em save antigo ele começa preso lá, para quem quiser achar
   24: d => { delete d.joca2; d.v = 25; return d; },
+  // v70 -> v71: o que os companheiros acham, as conversas e os rivais com nome. Quem fugiu de você na v55 entra nos rivais (rivais.js)
+  25: d => { d.gv = null; d.riv = null; d.v = 26; return d; },
   17: d => { d.base = null; d.v = 18; return d; },   // v63: a base
     // v59: As Cinzas
 };

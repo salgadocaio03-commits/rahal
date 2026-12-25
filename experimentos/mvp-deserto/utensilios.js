@@ -223,7 +223,7 @@ export function criaUtensilios(C) {
   // ---- as algemas: o procurado anda na sua frente
   function algema(b, calado) {
     algoz = b; fuga = 0; Object.assign(b, { algemado: true, caido: false, oculto: false, vida: Math.max(0.25, b.vida || 0), sangra: 0, estado: 'livre', acao: null, ia: 'algemado', viu: 0, bloqueando: false, acorda: 0, revistado: true });
-    if (!calado) { tira(bolsa(), 'algemas', 1); som.aparo(); balao(b, 'Tá, tá. Eu ando.', 2.2, 0); aviso('O ' + b.nome + ' levanta com as mãos presas. Fique por perto.', 3); }
+    if (!calado) { C.fato('algema'); tira(bolsa(), 'algemas', 1); som.aparo(); balao(b, 'Tá, tá. Eu ando.', 2.2, 0); aviso('O ' + b.nome + ' levanta com as mãos presas. Fique por perto.', 3); }
   }
   function andaPreso(b, dt) {
     const d = dist(b, eu), a = eu.vx || eu.vy ? Math.atan2(eu.vx, eu.vy) : eu.ang, alvo = { x: eu.x + Math.sin(a) * 105, y: eu.y + Math.cos(a) * 65 };

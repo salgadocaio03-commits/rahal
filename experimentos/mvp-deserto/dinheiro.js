@@ -110,7 +110,7 @@ export function criaDinheiro(C) {
         recebe(n); D().divida = { deve: Math.round(n * JURO), ate: G.dia + PRAZO, vez: 0, dia: 0 }; abreFala('Lua', ['Não precisa assinar nada. Eu lembro de rosto.'], volta); } })),
       { txt: 'Deixar para lá', f: volta }])) }];
   };
-  const quita = () => { D().divida = null; if (visita) embora(); };
+  const quita = () => { if (D().divida) C.fato('quitou'); D().divida = null; if (visita) embora(); };
 
   // ---------- a visita de quem cobra ----------
   // Venceu e você está longe das casas: primeiro vem um, para lembrar. Depois vêm três, para levar.

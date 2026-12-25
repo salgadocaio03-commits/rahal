@@ -253,11 +253,11 @@ export function criaCinzas(C) {
   // ---------- conversas ----------
   const tchau = { txt: 'Até mais', f: () => {} };
   function soltaQuieto(c) {   // v66: com a gazua, o cachorro nem levanta a orelha
-    C.gazua(c, () => { const i = devedores.indexOf(c); Z().soltos[i] = G.dia; c.foge = 1; C.mudaFama('moradores', 0.05); som.em(c.x).cata(); balao(c, ['Doze cunhas...', 'Eu não vou esquecer a sua cara.', 'Para que lado fica o sul?'][i], 3, 0); });
+    C.gazua(c, () => { const i = devedores.indexOf(c); Z().soltos[i] = G.dia; c.foge = 1; C.fato('soltou', { x: 0.6 }); C.mudaFama('moradores', 0.05); som.em(c.x).cata(); balao(c, ['Doze cunhas...', 'Eu não vou esquecer a sua cara.', 'Para que lado fica o sul?'][i], 3, 0); });
   }
   function solta(c) {   // a picareta na corrente: demora, faz barulho, e o cachorro dorme de um olho só
     C.quebra(c, 5, () => {
-      const i = devedores.indexOf(c); Z().soltos[i] = G.dia; c.foge = 1; C.mudaFama('moradores', 0.05); som.em(c.x).cata(); const m = C.feras.find(f => f.fera === 'mastim' && !f.guia && !f.caido && !f.oculto && dist(f, c) < 1300);
+      const i = devedores.indexOf(c); Z().soltos[i] = G.dia; c.foge = 1; C.fato('soltou', { x: 0.6 }); C.mudaFama('moradores', 0.05); som.em(c.x).cata(); const m = C.feras.find(f => f.fera === 'mastim' && !f.guia && !f.caido && !f.oculto && dist(f, c) < 1300);
       if (m && R() < (eu.agachado ? 0.3 : 0.7)) { som.em(m.x).late(); Object.assign(m, { ia: 'luta', raiva: G.t + 25 }); }   // o cachorro dorme de um olho só
       balao(c, ['Doze cunhas...', 'Eu não vou esquecer a sua cara.', 'Para que lado fica o sul?'][i], 3, 0);
     }); eu.acao.gesto = 'pica';

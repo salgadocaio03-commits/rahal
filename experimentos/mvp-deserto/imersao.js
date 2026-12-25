@@ -253,6 +253,6 @@ export function criaImersao(C) {
     passoVespera(dt); repara(dt); passoRecuo(dt);
     if (G.notaT > 0) G.notaT -= dt;
   }
-  return { chaoEm, recolhe, portas, passo, golpeNoAr, ouve, ecoDaqui, passoCorpo, sinal, anotou, vento, frase, REPARO, forcaVento, motivo,
+  return { daPaz, chaoEm, recolhe, portas, passo, golpeNoAr, ouve, ecoDaqui, passoCorpo, sinal, anotou, vento, frase, REPARO, forcaVento, motivo,
     abriga: () => (G.vesp || 0) > 0.15 || (G.torm || 0) > 0.12, pesoVento: () => pesoV, NIV };
 }

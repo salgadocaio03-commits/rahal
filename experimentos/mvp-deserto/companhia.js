@@ -10,8 +10,8 @@ export const passoDoPeso = (kg, max) => (kg <= max ? 1 : 0.6 - 0.3 * Math.min(1,
 
 export function criaCompanhia(C) {
   const { G, eu, nossos, dist } = C;
-  const segue = j => !j.preso && !j.caido && !j.oculto && j.modo === 'segue';
-  const equipe = () => [...nossos, C.merc()].filter(j => j && !j.preso);
+  const segue = j => !j.preso && !j.foi && !j.caido && !j.oculto && j.modo === 'segue';
+  const equipe = () => [...nossos, C.merc()].filter(j => j && !j.preso && !j.foi);
 
   // ---------- o peso ----------
   // perto de você, cada um dos dois segura até 12 quilos do que passa do seu limite: entram na conta dele
