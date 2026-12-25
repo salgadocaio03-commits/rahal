@@ -148,7 +148,8 @@ with sync_playwright() as p:
           window.leva=(pts,v=190)=>{for(const [x,y] of pts)for(let k=0;k<4000;k++){const dx=x-eu.x,dy=y-eu.y,d=Math.hypot(dx,dy);if(d<8)break;eu.x+=dx/d*Math.min(d,v/60);eu.y+=dy/d*Math.min(d,v/60);eu.ang=Math.atan2(dx,dy);quadro()}};
           window.espera=s=>{for(let i=0;i<s*60;i++)quadro()};window.como=()=>({longe:G4.map(o=>Math.round(Math.hypot(o.x-eu.x,o.y-eu.y))),fora:G4.map(o=>o.y<P.y-20),pulos,furou})}""")
         for k in range(3):
-            e("pulos=furou=0;arma(P.x+900,P.y+200,P.x+960,P.y+230)"); e("leva([[P.x,P.y+170],[P.x,P.y-190],[P.x+900,P.y-120]])"); e("espera(5)"); r = e("como()")
+            e("pulos=furou=0;arma(P.x+900,P.y+200,P.x+960,P.y+230)"); e("leva([[P.x+420,P.y+270],[P.x,P.y+250],[P.x,P.y-190],[P.x+900,P.y-120]])")   # passa na frente do mural, sem bater nele
+            e("espera(5)"); r = e("como()"); ok(e("Math.hypot(eu.x-P.x-900,eu.y-P.y+120)") < 20, "o trajeto do teste chega ao fim")
             ok(all(d < 330 for d in r['longe']) and all(r['fora']) and not r['furou'], f'você sai pelo portal e volta rente ao muro: Sarko, Joca e Biscoito dão a volta {r}')
         e("pulos=furou=0;arma(P.x+800,P.y-110,P.x+800,P.y+90)"); e("espera(16)"); r = e("como()")
         ok(all(d < 330 for d in r['longe']) and all(r['fora']) and not r['furou'], f'sem trilha nenhuma (abriu o save), com o muro no meio, eles acham o portal {r}')
