@@ -78,7 +78,7 @@ Object.assign(LUGAR, {
   naves: { x: 17000, y: 24200, nome: 'Cemitério de Naves' },
 });
 // v53 (Sal Branco): a planície de sal no leste vazio, a Vila das Fendas, dos Filhos do Sal, cavada numa rachadura do chão
-// (corre de oeste a leste; entra-se pela ponta oeste ou por escada de corda), e a Raspagem, o acampamento das Correntes
+// (corre de oeste a leste; entra-se pela ponta oeste, pela passagem da beira sul ou pela escada de corda do norte), e a Raspagem, o acampamento das Correntes
 Object.assign(LUGAR, {
   fendas: { x: 36200, y: 8600, nome: 'Vila das Fendas' },
   raspagem: { x: 33400, y: 5200, nome: 'A Raspagem' },
@@ -96,7 +96,8 @@ export const fendaS = x => 8830 + Math.round(22 * Math.sin(x * 0.0061 + 2) + 11 
 export const naFenda = (x, y, m = 0) => x > FENDA.x0 - 260 - m && x < FENDA.x1 + 90 + m && y > fendaN(x) - FENDA.alto - m && y < fendaS(x) + 60 + m;
 // as portas cavadas na rocha; as com id abrem (as outras são de quem mora lá)
 export const PORTAS_FENDA = [{ x: 35290, cor: 0 }, { x: 35640, id: 'fendas', cor: 1 }, { x: 35960, cor: 2 }, { x: 36260, id: 'pouso', cor: 3 }, { x: 36560, cor: 1 }, { x: 37180, id: 'gruta', cor: 4 }];
-export const CORDAS = [{ x: 36860, sul: false }, { x: 36080, sul: true }];
+export const CORDAS = [{ x: 36860, sul: false }];
+export const PASSO_SUL = 36080;   // a beirada sul é baixa: ali ela se desfez, e se passa andando (era uma escada de três degraus)
 const TRILHA_SAL = [[28700, 12050], [30300, 11300], [32000, 9900], [33500, 8900], [34500, 8640], [35000, 8620]];
 // as naves tombadas do cemitério: onde ficam e para que lado deitaram (o raio é para não pôr nada em cima)
 export const NAVES = [[16300, 23500], [17900, 24000], [16700, 25000], [18300, 25300], [15500, 24600]];
@@ -1216,14 +1217,14 @@ function montaBranco(coisas, poe, veios) {
   for (const c of coisas) if (c.usa === 'sucata' && naFenda(c.x, c.y, 200)) c.y -= 900;
   // a parede norte, a beira sul e a ponta leste, em pedaços pequenos para a colisão acompanhar a curva
   const rocha = (x, y, w, h) => coisas.push({ tipo: 'peca', nome: 'rocha', x, y, oculto: true, caixas: [[-w / 2, -h / 2, w, h]] });
-  for (let x = FENDA.x0 + 40; x < FENDA.x1; x += 80) { rocha(x, fendaN(x) - FENDA.alto / 2, 82, FENDA.alto - 6); rocha(x, fendaS(x) + 24, 82, 30); }
+  for (let x = FENDA.x0 + 40; x < FENDA.x1; x += 80) { rocha(x, fendaN(x) - FENDA.alto / 2, 82, FENDA.alto - 6); if (Math.abs(x - PASSO_SUL) > 110) rocha(x, fendaS(x) + 24, 82, 30); }
   for (let y = 8300; y < 8900; y += 80) rocha(FENDA.x1 + 40, y, 90, 84);
   // portas que abrem, escadas de corda, o jarrão e lampiões
   for (const p of PORTAS_FENDA) if (p.id) {
     const y = fendaN(p.x) + 14; coisas.push({ tipo: 'ponto', x: p.x, y, usa: 'entrar', casa: p.id, alcance: 105 }); CASAS.find(c => c.id === p.id).porta = { x: p.x, y };
   }
   for (const c of CORDAS) {
-    const dentro = c.sul ? [c.x, fendaS(c.x) - 14] : [c.x, fendaN(c.x) + 16], fora = c.sul ? [c.x, fendaS(c.x) + 66] : [c.x, fendaN(c.x) - FENDA.alto - 18];
+    const dentro = [c.x, fendaN(c.x) + 16], fora = [c.x, fendaN(c.x) - FENDA.alto - 18];
     coisas.push({ tipo: 'ponto', x: dentro[0], y: dentro[1], usa: 'corda', sobe: true, para: fora, alcance: 80 }, { tipo: 'ponto', x: fora[0], y: fora[1], usa: 'corda', sobe: false, para: dentro, alcance: 80 });
   }
   const jarro = poe('jarro', 36410, 8640, { usa: 'jarro', alcance: 105 });
@@ -1272,6 +1273,12 @@ function pintaFenda(g, x0, y0) {
     const ch = Math.min(1, ent * 1.4);   // o chão da fenda: poeira de sal pisada
     g.fillStyle = ch < 1 ? `rgba(196,182,162,${ch})` : '#c4b6a2'; g.fillRect(x, n, 4, s - n);
     if (ent === 1) { g.fillStyle = 'rgba(70,50,40,.34)'; g.fillRect(x, n, 4, 22); g.fillStyle = 'rgba(70,50,40,.16)'; g.fillRect(x, n + 22, 4, 26); }
+    const vao = Math.abs(x - PASSO_SUL) + (hash(x >> 3, 23) - 0.5) * 14, ab = Math.min(1, Math.max(0, (vao - 82) / 44));
+    if (ab < 1) {   // a passagem: a beira vai baixando, e o chão da vila se mistura com o sal
+      const d = Math.round(22 * ab / 2) * 2; if (d) { g.fillStyle = '#6a584c'; g.fillRect(x, s, 4, d); g.fillStyle = '#4e4038'; g.fillRect(x, s, 4, Math.min(d, 6)); g.fillStyle = '#fbf9f2'; g.fillRect(x, s + d, 4, 4); }
+      for (let q = d ? d + 4 : 0; q < 60; q += 4) if (hash(x * 3 + q, 71) > q / 60 + ab * 0.5) { g.fillStyle = q < 24 ? '#c4b6a2' : '#d2c6b4'; g.fillRect(x, s + q, 4, 4); }
+      continue;
+    }
     g.fillStyle = '#6a584c'; g.fillRect(x, s, 4, Math.round(22 * ent)); g.fillStyle = '#4e4038'; g.fillRect(x, s, 4, Math.round(6 * ent)); g.fillStyle = '#fbf9f2'; g.fillRect(x, s + Math.round(22 * ent), 4, 6);   // a beira sul (só o topo)
   }
   for (let k = 0; k < 900; k++) {   // pedrinhas, manchas e pegadas no chão
@@ -1294,10 +1301,10 @@ function pintaFenda(g, x0, y0) {
   }
   for (const c of CORDAS) {   // escadas de corda
     if (!dim(c.x, 60, 60)) continue;
-    const a = c.sul ? fendaS(c.x) - 26 : fendaN(c.x) - N - 8, b = c.sul ? fendaS(c.x) + 44 : fendaN(c.x) + 8;
+    const a = fendaN(c.x) - N - 8, b = fendaN(c.x) + 8;
     g.fillStyle = '#5a4026'; g.fillRect(c.x - 20, a, 5, b - a); g.fillRect(c.x + 15, a, 5, b - a); g.fillStyle = '#c8a46a'; g.fillRect(c.x - 19, a, 2, b - a); g.fillRect(c.x + 16, a, 2, b - a);
     for (let y = a + 8; y < b - 4; y += 16) { g.fillStyle = '#4a2e18'; g.fillRect(c.x - 18, y, 36, 6); g.fillStyle = '#a87a4a'; g.fillRect(c.x - 18, y, 36, 3); }
-    g.fillStyle = '#3a2414'; for (const l of [-20, 14]) g.fillRect(c.x + l, c.sul ? b - 6 : a - 6, 8, 12);
+    g.fillStyle = '#3a2414'; for (const l of [-20, 14]) g.fillRect(c.x + l, a - 6, 8, 12);
   }
   // varais de pano entre a parede e a beira, com bandeirinhas
   for (const [vx, k] of [[35480, 0], [36740, 2]]) if (dim(vx, 260, 260)) for (let i = 0; i < 9; i++) { const x = vx - 160 + i * 40, y = fendaN(x) - 176 + Math.round(18 * Math.sin(i / 8 * 3.14)); g.fillStyle = '#5a4026'; g.fillRect(x - 20, y - 2, 40, 2); g.fillStyle = PANO[(i + k) % 5]; g.fillRect(x - 8, y, 16, 14); g.fillRect(x - 5, y + 14, 10, 6); }
