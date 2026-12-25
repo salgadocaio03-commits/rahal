@@ -16,6 +16,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gente as N  # noqa: E402
+PRIMEIROS = dict(N.GENTE)   # Bento, Celeste, Kesh e Joca: outro arquivo, ao ser aberto, esvazia essa lista
 from gente import F, LADOS, r  # noqa: E402
 
 QUADROS = ['carrega%d' % i for i in range(9)] + ['ergue1', 'ergue2']     # carrega0: parado
@@ -90,6 +91,8 @@ def main():
         guarda_main, N.main, argv, sys.argv = N.main, lambda: None, sys.argv, [nome_arq + '.py', nome]
         runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), nome_arq + '.py'), run_name='__main__')
         N.main, sys.argv = guarda_main, argv
+    if nome_arq == 'gente':
+        N.GENTE.update(PRIMEIROS)
     N.limpa()
     F.TONS, F.LIMIARES = N.TONS7, N.LIMIARES7
     F.COR.clear()
