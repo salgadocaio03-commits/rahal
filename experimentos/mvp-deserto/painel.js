@@ -411,6 +411,26 @@ function htmlGrade(area, g) {
 // o dano em pontos: a vida cheia vale 100
 const pontos = v => Math.round(v * 100);
 const sinal = (n, fmt) => n > 0 ? `<b class="melhor">▲ +${fmt(n)}</b>` : n < 0 ? `<b class="pior">▼ ${fmt(n)}</b>` : '<b>igual</b>';
+// quanto a peça protege se for vestida (a gasta protege menos)
+const PARTES = [['cabeca', 'Cabeça'], ['tronco', 'Tronco'], ['pernas', 'Pernas'], ['pes', 'Pés']];
+const defNova = (it, parte) => defesa({ eq: { [parte]: it } }, parte);
+// o quadro embaixo do Corpo: dano, proteção e carga de agora, e como ficam com o item que está no cursor
+function quadroLuta(corpo, foco) {
+  const d = foco && !Object.values(corpo.eq).includes(foco) ? ITENS[foco.id] : null;
+  const linha = (nome, a, b, cheia, fmt, zero) => {   // a: agora; b: com o item (null: ele não mexe nisto)
+    const larg = v => Math.round(Math.max(0, Math.min(1, v / cheia)) * 100), muda = b !== null && b !== a, sobe = b > a;
+    const cor = sobe ? '#8ab45e' : '#d8583e', ate = muda ? Math.min(a, b) : a;
+    return `<p class="ql${b !== null ? ' alvo' : ''}"><span>${nome}</span><i class="barra"><i style="width:${larg(ate)}%;background:#8cb4d8"></i>${muda ? `<i style="left:${larg(ate)}%;width:${larg(Math.max(a, b)) - larg(ate)}%;background:${cor}"></i>` : ''}</i>` +
+      `<small>${b === null ? (a ? fmt(a) : zero) : `${fmt(a)} → <b class="${muda ? (sobe ? 'melhor' : 'pior') : ''}">${fmt(b)}</b>`}</small></p>`;
+  };
+  const cem = v => Math.round(v * 100), pc = v => v + '%';
+  const arm = d && d.tipo === 'arma' && !d.ferramenta && d.dano ? pontos(armaDe(foco).dano) : null;
+  const carga = d && d.slot === 'mochila' && d.carga ? cargaMax({ ...corpo, eq: { ...corpo.eq, mochila: foco } }) : null;
+  return `<div class="quadroLuta"><h5>Luta${d && (arm !== null || carga !== null || PARTES.some(([k]) => k === d.slot)) ? ' <small>com este item</small>' : ''}</h5>
+    ${linha('Dano', pontos(arma(corpo).dano), arm, 50, v => v, '0')}
+    ${PARTES.map(([k, n]) => linha(n, cem(defesa(corpo, k)), d && d.slot === k ? cem(defNova(foco, k)) : null, 35, pc, 'nenhuma')).join('')}
+    ${carga !== null ? linha('Carga', cargaMax(corpo), carga, 120, v => Math.round(v) + ' kg', '0') : ''}</div>`;
+}
 // um item que não está no corpo, comparado com o que você usa no lugar dele (arma com a arma da mão, roupa com a da mesma parte)
 function comparaCom(corpo, foco, d) {
   if (Object.values(corpo.eq).includes(foco)) return '';
@@ -419,7 +439,7 @@ function comparaCom(corpo, foco, d) {
     return `Comparado com ${corpo.eq.arma1 ? (PN.quem !== 'eu' ? 'a dele, ' : 'sua ') + a.nome : 'as mãos'} (${pontos(a.dano)}): ${sinal(dif, n => n)}`;
   }
   if (d.slot && ['cabeca', 'tronco', 'pernas', 'pes'].includes(d.slot)) {
-    const atual = corpo.eq[d.slot], dif = Math.round(((d.def || 0) - defesa(corpo, d.slot)) * 100);
+    const atual = corpo.eq[d.slot], dif = Math.round(defNova(foco, d.slot) * 100) - Math.round(defesa(corpo, d.slot) * 100);
     return `Comparado com ${atual ? nomeIt(atual) : 'nada'} (${pct(defesa(corpo, d.slot))}): ${sinal(dif, n => n + '%')}`;
   }
   return '';
@@ -465,7 +485,7 @@ function abaInventario() {
   }
   const loja = PN.loja ? `<div class="col"><h4>${PN.loja.nome}${PN.loja.bau ? '' : ` <small><img src="${ICONE.cunha.url}"> ${PN.loja.cunhas} em caixa</small>`}${PN.loja.peso ? ` <small${PN.loja.cheia() ? ' style="color:#e07a4a"' : ''}>${PN.loja.peso()}${PN.loja.cheia() ? ', pesado demais' : ''}</small>` : ''}</h4>${htmlGrade('loja', PN.loja.grade)}<p class="num">${PN.loja.minha ? 'Arraste para passar de uma mochila para a outra.' : PN.loja.bau ? 'Arraste, ou aperte ' + (E.usaPad ? 'X' : 'U ou o botão direito') + ', para guardar e tirar.' + trocaTxt() : 'Arraste para a ' + (PN.quem !== 'eu' ? 'mochila do ' + PN.ctx.eu.nome : 'sua mochila') + ' para comprar.' + trocaTxt()}</p></div>` : '';
   return `<div class="inv">
-    <div class="col eq"><h4>Corpo</h4>${eq}</div>
+    <div class="col eq"><h4>Corpo</h4>${eq}${quadroLuta(corpo, foco)}</div>
     <div class="col"><h4>${PN.quem !== 'eu' ? 'Mochila do ' + PN.ctx.eu.nome : 'Mochila'} <button class="organiza" id="btOrganiza">Organizar (${E.usaPad ? 'LT' : 'O'})</button> <small${PN.ctx.pesado && PN.ctx.pesado() ? ' style="color:#e07a4a"' : ''}>${PN.ctx.pesoTxt ? PN.ctx.pesoTxt() + (PN.ctx.pesado() ? ', pesado demais' : '') : `${kg.toFixed(1)} / ${max} kg${nasCostas()}`} · <img src="${ICONE.cunha.url}"> ${corpo.cunhas}</small></h4>${htmlGrade('bolsa', corpo.grade)}
       <div class="det">${det}</div><div id="painelAviso"></div></div>
     ${loja}</div>`;

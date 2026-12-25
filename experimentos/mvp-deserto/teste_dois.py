@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 A = sys.argv[1:]
 BASE = next((a for a in A if a.startswith('http')), 'http://localhost:8000')
-PARTES = [a for a in A if not a.startswith('http')] or ['preso', 'soltar', 'juntos', 'menu', 'save', 'desenho', 'loja']
+PARTES = [a for a in A if not a.startswith('http')] or ['preso', 'soltar', 'juntos', 'menu', 'save', 'desenho', 'loja', 'quadro']
 falhas = 0
 
 
@@ -116,6 +116,24 @@ with sync_playwright() as p:
         e("novo(12);poe(jz.x+150,jz.y+110);covil().forEach(b=>b.oculto=true)")
         for _ in range(12): e("roda(.2);m.desenha()"); pg.wait_for_timeout(250)
         pg.screenshot(path=os.path.join(FORA, 'dois_jaula.png'))
+
+    if 'quadro' in PARTES:   # 25/12/2026: embaixo do Corpo, como a proteção e o dano ficam com o item do cursor
+        e("()=>{novo();dupla();for(const o of [eu,j,z])o.corpo.grade.l.length=0;eu.corpo.cunhas=900;for(const k of ['cabeca','tronco','pernas','pes','arma1','arma2'])for(const o of [eu,j])o.corpo.eq[k]=null;j.corpo.eq.pes=m.novoItem(Object.entries(m.ITENS).filter(([k,d])=>d.slot==='pes').sort((a,b)=>b[1].def-a[1].def)[0][0]);j.corpo.eq.arma1=m.novoItem('lanca');window.lj=G.lojas.iris;lj.grade.l.length=0;window.poeNa=(id,x)=>{const it=typeof id==='string'?m.novoItem(id):id;lj.grade.l.push({it,x,y:0});return it};window.R=Object.entries(m.ITENS).filter(([k,d])=>d.slot==='tronco'&&d.def>=.15&&d.def<.35)[0][0];window.P0=Object.entries(m.ITENS).filter(([k,d])=>d.slot==='pes'&&d.def<=.03)[0][0];window.Q=poeNa(R,0);poeNa(P0,2);poeNa('espada',4);poeNa(Object.keys(m.ITENS).filter(k=>m.ITENS[k].slot==='mochila'&&m.ITENS[k].carga).sort((a,b)=>m.ITENS[b].carga-m.ITENS[a].carga)[0],5);m.abreLoja('iris');m.pausaTeste=false}"); pg.wait_for_timeout(500)
+        L = "Object.fromEntries([...document.querySelectorAll('.quadroLuta .ql')].map(p=>[p.children[0].textContent,[p.children[2].textContent,p.querySelector('.melhor')?'melhor':p.querySelector('.pior')?'pior':'']]))"
+        def rato(area, x, y=0): pg.mouse.move(3, 3); q = pg.locator(f'#painelCorpo .cel[data-area="{area}"][data-x="{x}"][data-y="{y}"]').bounding_box(); pg.mouse.move(q['x'] + q['width'] / 2, q['y'] + q['height'] / 2); pg.wait_for_timeout(200); return e(L)
+        esp = e("Math.round(m.ITENS[R].def*100)")
+        r = rato('loja', 0); ok(r['Tronco'] == [f'0% → {esp}%', 'melhor'] and '→' not in r['Pernas'][0], f'uma peça de tronco mostra quanto a proteção sobe, só no tronco {r}'); pg.screenshot(path=os.path.join(FORA, 'dois_quadro.png'))
+        r = rato('loja', 4); ok('→' in r['Dano'][0] and r['Dano'][1] == 'melhor' and '→' not in r['Tronco'][0], f'uma arma mostra o dano {r["Dano"]}')
+        r = rato('loja', 5); ok('Carga' in r and 'kg' in r['Carga'][0], f'uma mochila mostra a carga {r.get("Carga")}')
+        r = rato('loja', 7, 6); ok(not any('→' in v[0] for v in r.values()) and r['Pernas'][0] == 'nenhuma', f'sem item no cursor, só o que você tem agora {r}')
+        e("()=>{Q.gasto=1}"); r = rato('loja', 0); g = int(r['Tronco'][0].split('→ ')[1][:-1]); ok(g < esp, f'peça em farrapos promete menos {r["Tronco"]} (nova: {esp}%)'); e("()=>{Q.gasto=0}")
+        pg.keyboard.press('KeyC'); pg.wait_for_timeout(200); r = rato('loja', 2); ok(r['Pés'][1] == 'pior', f'com o Sarko aberto compara com o que ELE veste, e o que piora fica vermelho {r["Pés"]}'); r = rato('loja', 4); ok(not r['Dano'][0].startswith('6 '), f'e com a arma dele {r["Dano"]}'); pg.screenshot(path=os.path.join(FORA, 'dois_quadro_sarko.png'))
+        for w, h in ((1920, 937), (1366, 768), (1280, 720)):
+            pg.set_viewport_size({'width': w, 'height': h}); pg.wait_for_timeout(200); rato('loja', 0); r = e("(()=>{const c=document.getElementById('painelCorpo'),q=document.querySelector('.quadroLuta').getBoundingClientRect(),b=c.getBoundingClientRect();return [Math.round(b.bottom-q.bottom),Math.round(q.height),[...document.querySelectorAll('.ql')].every(p=>p.scrollWidth<=p.clientWidth+1)]})()"); ok(r[0] >= 0 and r[2], f'em {w}×{h} o quadro cabe inteiro na tela {r}'); pg.screenshot(path=os.path.join(FORA, f'dois_quadro_{w}.png'))
+        pg.set_viewport_size({'width': 1920, 'height': 1080}); pg.mouse.move(3, 3)
+        e("()=>{window.PAD={on:true,b:new Set()};navigator.getGamepads=()=>[{connected:true,mapping:'standard',id:'Xbox',index:0,axes:[0,0,0,0],buttons:Array.from({length:17},(_,i)=>({pressed:PAD.b.has(i),value:PAD.b.has(i)?1:0}))}];m.PN.cur={area:'loja',x:1,y:0}}"); pg.wait_for_timeout(250)
+        e("PAD.b.add(15)"); pg.wait_for_timeout(110); e("PAD.b.delete(15)"); pg.wait_for_timeout(250); r = e(L); ok(e("m.PN.cur.x") == 2 and '→' in r['Pés'][0] and '→' not in r['Tronco'][0], f'no controle, o quadro acompanha o cursor {r}')
+        pg.keyboard.press('Escape')
 
     ok(not erros, 'nenhum erro no console %s' % erros[:4])
     print('FALHAS:', falhas)
