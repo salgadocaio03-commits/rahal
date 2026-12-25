@@ -1,5 +1,5 @@
 """O Sarko com as mesmas regras de peso e de fôlego que você: quem carrega demais fica para trás e vem andando.
-    python3 teste_joca.py [http://localhost:8000] [peso passo portas juntos briga tela menu corpo save]"""
+    python3 teste_joca.py [http://localhost:8000] [peso passo portas juntos briga tela menu corpo save muro]"""
 import os
 import sys
 from playwright.sync_api import sync_playwright
@@ -9,7 +9,7 @@ FOTOS = os.path.join(AQUI, '..', '..', 'tests', 'out', 'mvp')
 os.makedirs(FOTOS, exist_ok=True)
 A = sys.argv[1:]
 BASE = next((a for a in A if a.startswith('http')), 'http://localhost:8000')
-PARTES = [a for a in A if not a.startswith('http') and not a.isdigit() and a not in ('humano', 'escamado', 'casco')] or ['peso', 'passo', 'portas', 'juntos', 'briga', 'tela', 'menu', 'corpo', 'save']
+PARTES = [a for a in A if not a.startswith('http') and not a.isdigit() and a not in ('humano', 'escamado', 'casco')] or ['peso', 'passo', 'portas', 'juntos', 'briga', 'tela', 'menu', 'corpo', 'save', 'muro']
 falhas = 0
 RACAS = [r for r in ('humano', 'escamado', 'casco') if r in A] or ['humano', 'escamado', 'casco']
 
@@ -139,6 +139,22 @@ with sync_playwright() as p:
         r = e("""(()=>{const f=()=>[j.corpo.eq.cabeca&&j.corpo.eq.cabeca.id,j.corpo.eq.tronco.id,j.need.sono,j.ferida.braco,j.ferida.ladoB,j.escolheu,j.corpo.agua,j.sangra],a=f(),d=JSON.parse(JSON.stringify(m.dadosSave()));m.novoJogo();const z=f();m.aplicaSave(d);return [a,f(),z]})()"""); ok(r[0] == r[1] and r[2][0] is None and r[2][3] == 0, 'o save guarda o corpo dele; jogo novo zera %s' % r[1])
         r = e("""(()=>{const d=JSON.parse(JSON.stringify(m.dadosSave()));d.v=22;for(const k of ['eq','need','ferida','agua','tala','sangra','escolheu'])delete d.joca[k];d.joca.arma={id:'faca',q:1};d.joca.grade.l=[];m.aplicaSave(m.SAVE.converte(d));return [j.corpo.eq.tronco.id,j.corpo.eq.arma1.id,j.corpo.agua,m.tem(j.corpo,'cantil'),j.corpo.cunhas===eu.corpo.cunhas]})()"""); ok(r == ['camisaCarga', 'faca', 4, True, True], 'save antigo: ele ganha a roupa de sempre e um cantil %s' % r)
         r = e("""(()=>{const l=[];for(const x of [{eq:'x'},{eq:{tronco:{id:'nada'}}},{need:5},{ferida:'a'},{ferida:{braco:'x',lado:3}}]){try{const d=JSON.parse(JSON.stringify(m.dadosSave()));Object.assign(d.joca,x);m.aplicaSave(d);m.passo(1/60);l.push(j.need.fome>=0&&j.ferida.braco>=0)}catch(q){l.push(String(q))}}return l})()"""); ok(r == [True] * 5, 'save estragado não derruba %s' % r)
+
+    if 'muro' in PARTES:   # 25/12/2026: ninguém fica preso na cidade: quem vem atrás faz a volta pelo portal
+        novo()
+        e("""()=>{window.m=__mvp;window.eu=m.eu;window.P=m.M.coisas.find(c=>c.nome==='portal');window.G4=[m.joca,m.joca2,m.CAO];
+          window.arma=(ex,ey,cx,cy)=>{for(const o of [...m.bandidos,...m.FERAS])if(o!==m.CAO)o.oculto=true;m.CAO.dono=true;m.CAO.modo='segue';eu.sub=false;eu.x=ex;eu.y=ey;eu.ang=Math.PI;G4.forEach((o,i)=>{Object.assign(o,{preso:false,foi:false,caido:false,oculto:false,modo:'segue',sub:false,estado:'livre',acao:null,x:cx+i*36,y:cy+(i%2)*26,vida:1,vx:0,vy:0,guia:null,fura:0,empaca:0,fol:1});if(o.ferida)for(const k of ['cabeca','tronco','braco','pernas'])o.ferida[k]=0})};
+          window.quadro=()=>{eu.vida=1;eu.sangra=0;eu.need={fome:.1,sede:.1,sono:.1};m.CAO.fome=m.CAO.sede=0;m.G.min=660;const a=G4.map(o=>[o.x,o.y]);m.passo(1/60);m.limpaToques();G4.forEach((o,i)=>{if(Math.hypot(o.x-a[i][0],o.y-a[i][1])>60)pulos++;if((a[i][1]<P.y)!==(o.y<P.y)&&Math.abs(o.x-P.x)>300)furou++})};window.pulos=0;window.furou=0;
+          window.leva=(pts,v=190)=>{for(const [x,y] of pts)for(let k=0;k<4000;k++){const dx=x-eu.x,dy=y-eu.y,d=Math.hypot(dx,dy);if(d<8)break;eu.x+=dx/d*Math.min(d,v/60);eu.y+=dy/d*Math.min(d,v/60);eu.ang=Math.atan2(dx,dy);quadro()}};
+          window.espera=s=>{for(let i=0;i<s*60;i++)quadro()};window.como=()=>({longe:G4.map(o=>Math.round(Math.hypot(o.x-eu.x,o.y-eu.y))),fora:G4.map(o=>o.y<P.y-20),pulos,furou})}""")
+        for k in range(3):
+            e("pulos=furou=0;arma(P.x+900,P.y+200,P.x+960,P.y+230)"); e("leva([[P.x,P.y+170],[P.x,P.y-190],[P.x+900,P.y-120]])"); e("espera(5)"); r = e("como()")
+            ok(all(d < 330 for d in r['longe']) and all(r['fora']) and not r['furou'], f'você sai pelo portal e volta rente ao muro: Sarko, Joca e Biscoito dão a volta {r}')
+        e("pulos=furou=0;arma(P.x+800,P.y-110,P.x+800,P.y+90)"); e("espera(16)"); r = e("como()")
+        ok(all(d < 330 for d in r['longe']) and all(r['fora']) and not r['furou'], f'sem trilha nenhuma (abriu o save), com o muro no meio, eles acham o portal {r}')
+        e("pulos=furou=0;arma(P.x-700,P.y-110,P.x-700,P.y+90);window.B=m.bandidos[0];Object.assign(B,{oculto:false,caido:false,dorme:false,vida:1,x:P.x-600,y:P.y-90,sub:false,casa:{x:P.x-600,y:P.y-90},ia:'luta',viu:1,irritado:true})"); e("espera(1)"); r = e("G4.map(o=>!!o.alvoLuta)")
+        ok(not any(r), f'com o bandido do outro lado do muro, ninguém fica batendo na parede {r}')
+        e("arma(P.x+900,P.y+200,P.x+960,P.y+230)"); r = e("(()=>{let t=0,p=0;const n=600;for(let i=0;i<n;i++){const a=performance.now();quadro();const d=performance.now()-a;t+=d;p=Math.max(p,d)}return [t/n,p]})()"); print('       conta por quadro (média, pior) %.2f %.1f ms' % tuple(r))
 
     ok(not erros, 'zero erros no console %s' % erros[:3])
     b.close()

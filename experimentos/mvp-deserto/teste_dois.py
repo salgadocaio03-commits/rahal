@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 A = sys.argv[1:]
 BASE = next((a for a in A if a.startswith('http')), 'http://localhost:8000')
-PARTES = [a for a in A if not a.startswith('http')] or ['preso', 'soltar', 'juntos', 'menu', 'save', 'desenho', 'loja', 'quadro']
+PARTES = [a for a in A if not a.startswith('http')] or ['preso', 'soltar', 'juntos', 'menu', 'save', 'desenho', 'loja', 'quadro', 'balcao', 'cabe']
 falhas = 0
 
 
@@ -47,7 +47,8 @@ with sync_playwright() as p:
 
     if 'loja' in PARTES:   # 25/12/2026: no balcão, L3 (ou C) troca de mochila e vende o que está com eles
         e("()=>{novo();dupla();window.PAD={on:false,b:new Set()};navigator.getGamepads=()=>PAD.on?[{connected:true,mapping:'standard',id:'Xbox',index:0,axes:[0,0,0,0],buttons:Array.from({length:17},(_,i)=>({pressed:PAD.b.has(i),value:PAD.b.has(i)?1:0}))}]:[];for(const o of [eu,j,z])o.corpo.grade.l.length=0;m.guarda(j.corpo.grade,'faca',1);m.guarda(j.corpo.grade,'couro',4);m.guarda(z.corpo.grade,'couro',2);m.abasteceLojas();eu.corpo.cunhas=50;m.abreLoja('bento');window.lj=m.PN.loja;PAD.on=true;m.pausaTeste=false}"); pg.wait_for_timeout(500)
-        def bt(n): e("n=>PAD.b.add(n)", n); pg.wait_for_timeout(110); e("n=>PAD.b.delete(n)", n); pg.wait_for_timeout(240)
+        Q3 = "new Promise(r=>{let n=0;const f=()=>++n>3?r():requestAnimationFrame(f);f()})"   # três quadros do jogo, demore o que demorar
+        def bt(n): e("n=>PAD.b.add(n)", n); pg.wait_for_timeout(60); e(Q3); e("n=>PAD.b.delete(n)", n); pg.wait_for_timeout(150); e(Q3)
         S = "[m.PN.quem,m.PN.loja===lj,eu.corpo.cunhas,lj.cunhas,j.corpo.grade.l.map(x=>x.it.id+x.it.q).join(),z.corpo.grade.l.map(x=>x.it.id+x.it.q).join(),eu.corpo.grade.l.map(x=>x.it.id).join()]"
         a = e(S); bt(10); b1 = e(S); pg.screenshot(path=os.path.join(FORA, 'dois_loja.png')); ok(a[0] == 'eu' and a[1] and b1[0] == 'joca' and b1[1], f'L3 no balcão mostra a mochila do Sarko, com a loja ainda ao lado {b1}')
         bt(2); c = e(S); ok('faca' not in c[4] and c[2] > b1[2] and c[2] - b1[2] == b1[3] - c[3], f'X vende direto da mochila dele, e as cunhas vão para a sua bolsa {c}')
@@ -135,6 +136,23 @@ with sync_playwright() as p:
         e("PAD.b.add(15)"); pg.wait_for_timeout(110); e("PAD.b.delete(15)"); pg.wait_for_timeout(250); r = e(L); ok(e("m.PN.cur.x") == 2 and '→' in r['Pés'][0] and '→' not in r['Tronco'][0], f'no controle, o quadro acompanha o cursor {r}')
         pg.keyboard.press('Escape')
 
+    if 'balcao' in PARTES:   # 25/12/2026: o símbolo da facção no balcão e se ali compram contrabando
+        e("()=>{novo();eu.corpo.grade.l.length=0;eu.corpo.cunhas=500;m.guarda(eu.corpo.grade,'erva',2);m.guarda(eu.corpo.grade,'trapos',2)}")
+        def balcao(q): return e("""q=>{if(m.PN.aberto)m.fechaPainel();m.abreLoja(q);const f=document.querySelector('.faccao'),i=f&&f.querySelector('img');return f?[f.querySelector('b').textContent,i?i.getAttribute('src').replace(/.*simbolo_|\\.jpg.*/g,''):'',f.querySelector('span').textContent.includes('Não')?0:1,document.querySelectorAll('.item.recusa').length]:null}""", q)
+        r = {q: balcao(q) for q in e("Object.keys(m.G.lojas)")}
+        ok(all(r.values()) and all((v[2] == 0) == (v[3] == 1) for v in r.values()), f'toda loja diz de quem é e se compra contrabando; onde não compram, a erva fica marcada {r}')
+        ok(r['tonha'][:3] == ['Cidades livres', 'cidades_livres', 0] and r['lua'][:3] == ['Bandidos', 'bandidos', 1] and r['ferrugem'][1:3] == ['ferrugem', 1] and r['quartel'][1:3] == ['ferrugem', 0] and r['perolino'][1] == 'imperio', 'cada uma com o seu símbolo')
+        for q in ('tonha', 'lua'):
+            balcao(q); pg.mouse.move(3, 3); g = e("(()=>{const q=eu.corpo.grade.l.find(x=>x.it.id==='erva');return [q.x,q.y]})()"); c = pg.locator(f'#painelCorpo .cel[data-area="bolsa"][data-x="{g[0]}"][data-y="{g[1]}"]').bounding_box(); pg.mouse.move(c['x'] + 9, c['y'] + 9); pg.wait_for_timeout(200)
+            t = e("document.querySelector('.det').textContent"); n = e("eu.corpo.cunhas"); pg.mouse.click(c['x'] + 9, c['y'] + 9, button='right'); pg.wait_for_timeout(150); v = e("eu.corpo.cunhas") > n
+            ok(('Aqui não compram' in t) != v and ('Aqui compram' in t) == v, f'{q}: o que a ficha diz é o que acontece (vendeu: {v})'); pg.screenshot(path=os.path.join(FORA, f'balcao_{q}.png'))
+        ok(e("()=>{m.fechaPainel();m.abrePainel(m.ctxPainel||m.PN.ctx,'inventario',{nome:'Baú',grade:m.G.bau,bau:true});const r=!document.querySelector('.faccao')&&!document.querySelector('.recusa');m.fechaPainel();return r}"), 'no baú não aparece símbolo nenhum')
+    if 'cabe' in PARTES:   # 25/12/2026: a ficha inteira na tela, sem rolar
+        for w, h in ((1920, 924), (1920, 1080), (1366, 657), (1280, 720)):
+            pg.set_viewport_size({'width': w, 'height': h}); e("()=>{novo();dupla();m.CAO.dono=true;if(m.PN.aberto)m.fechaPainel();m.abreLoja('tonha')}")
+            r = e("""()=>['personagem','inventario','treino','controles'].map(a=>{m.PN.aba=a;m.redesenhaPainel();const c=document.getElementById('painelCorpo');return [a,c.scrollHeight<=c.clientHeight+2&&c.scrollWidth<=c.clientWidth+2,c.style.zoom]})"""); e("m.fechaPainel()")
+            ok(all(x[1] for x in r), f'{w}x{h}: nenhuma ficha precisa rolar {r}')
+        pg.set_viewport_size({'width': 1280, 'height': 720})
     ok(not erros, 'nenhum erro no console %s' % erros[:4])
     print('FALHAS:', falhas)
     b.close()

@@ -70,6 +70,73 @@ export function criaCompanhia(C) {
     return equipe().filter(j => segue(j) && !!j.sub === !!eu.sub && dist(j, eu) < 900).reduce((m, j) => Math.min(m, passo(j) * (dist(j, eu) > 320 ? 0.8 : 1)), 1);
   }
 
+  // ---------- o caminho até você ----------
+  // em linha reta quando dá. Com parede no meio, quem vem atrás procura a volta (pelo portão, pela esquina da casa). Se ela for
+  // comprida demais para a conta, segue os seus passos: a trilha dos lugares por onde você andou.
+  const R0 = 15, VE = 1000, trilha = [];
+  let passoN = 0;
+  const solido = c => !c.chao && c.tipo === 'peca' && (c.caixas || c.raio) && !(c.oculto && c.vai);
+  function pisou() {
+    const u = trilha[trilha.length - 1], d = u ? Math.hypot(eu.x - u.x, eu.y - u.y) : 0;
+    if (u && (u.sub !== !!eu.sub || d > 260)) trilha.length = 0;   // porta, carona ou save novo: a trilha antiga não leva até aqui
+    if (!u || !trilha.length || d > 40) { trilha.push({ x: eu.x, y: eu.y, sub: !!eu.sub, n: ++passoN }); if (trilha.length > 600) trilha.splice(0, 100); }
+  }
+  function paredes(x0, y0, x1, y1) {   // as caixas sólidas dentro deste retângulo, já com a folga do corpo
+    const l = [];
+    for (const c of C.coisas()) { const v = 420 + (c.vao || 0); if (c.x < x0 - v || c.x > x1 + v || c.y < y0 - v || c.y > y1 + v || !solido(c)) continue;
+      for (const [bx, by, bw, bh] of c.caixas || [[-c.raio, -c.raio * 0.55, c.raio * 2, c.raio * 1.1]]) { const q = [c.x + bx - R0, c.y + by - R0 * 0.6, c.x + bx + bw + R0, c.y + by + bh + R0 * 0.6]; if (q[2] > x0 && q[0] < x1 && q[3] > y0 && q[1] < y1) l.push(q); } }
+    return l;
+  }
+  function livre(ax, ay, bx, by, l, folga = 0) {   // folga: na volta, passa um pouco mais longe da quina, para não raspar nela
+    const dx = bx - ax, dy = by - ay;
+    for (let [x0, y0, x1, y1] of l) {
+      if (folga && !(ax > x0 - folga && ax < x1 + folga && ay > y0 - folga && ay < y1 + folga)) { x0 -= folga; y0 -= folga; x1 += folga; y1 += folga; }
+      let a = 0, b = 1;
+      if (Math.abs(dx) < 1e-6) { if (ax <= x0 || ax >= x1) continue; } else { const p = (x0 - ax) / dx, q = (x1 - ax) / dx; a = Math.max(a, Math.min(p, q)); b = Math.min(b, Math.max(p, q)); }
+      if (Math.abs(dy) < 1e-6) { if (ay <= y0 || ay >= y1) continue; } else { const p = (y0 - ay) / dy, q = (y1 - ay) / dy; a = Math.max(a, Math.min(p, q)); b = Math.min(b, Math.max(p, q)); }
+      if (b - a > 1e-4) return false;
+    }
+    return true;
+  }
+  const entreOs = (o, p) => paredes(Math.min(o.x, p.x) - 1, Math.min(o.y, p.y) - 1, Math.max(o.x, p.x) + 1, Math.max(o.y, p.y) + 1);
+  // tem parede entre os dois? (para não brigar com quem está do outro lado do muro)
+  const tapado = (o, p) => !o.sub && !p.sub && !livre(o.x, o.y, p.x, p.y, entreOs(o, p));
+  const CEL = 48, LADO = 120;
+  function procura(o, p) { // a volta por uma grade larga
+    const ox = (o.x + p.x) / 2 - LADO * CEL / 2, oy = (o.y + p.y) / 2 - LADO * CEL / 2, cheio = new Uint8Array(LADO * LADO), de = new Int32Array(LADO * LADO).fill(-1), F = LADO * CEL;
+    const lim = v => Math.max(0, Math.min(LADO - 1, v));
+    for (const [x0, y0, x1, y1] of paredes(ox, oy, ox + F, oy + F)) for (let gy = lim(Math.floor((y0 - 8 - oy) / CEL)); gy <= lim(Math.floor((y1 + 8 - oy) / CEL)); gy++) for (let gx = lim(Math.floor((x0 - 8 - ox) / CEL)); gx <= lim(Math.floor((x1 + 8 - ox) / CEL)); gx++) cheio[gy * LADO + gx] = 1;
+    const cel = q => lim(Math.floor((q.y - oy) / CEL)) * LADO + lim(Math.floor((q.x - ox) / CEL)), px = i => ({ x: ox + (i % LADO + 0.5) * CEL, y: oy + (Math.floor(i / LADO) + 0.5) * CEL });
+    const ini = cel(o), fim = cel(p), fila = [ini]; de[ini] = ini; let bom = ini, bd = 1e9;
+    for (let k = 0; k < fila.length; k++) {
+      const i = fila[k], q = px(i), d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd) { bd = d; bom = i; } if (i === fim) break;
+      const x = i % LADO, y = (i - x) / LADO;
+      for (const [a, b] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) { const n = b * LADO + a; if (a < 0 || b < 0 || a >= LADO || b >= LADO || de[n] >= 0 || cheio[n]) continue; de[n] = i; fila.push(n); }
+    }
+    const l = []; for (let i = bom; i !== ini; i = de[i]) l.push(px(i));
+    return bd < 200 ? l.reverse().map(q => ({ ...q, n: ++passoN })) : null;
+  }
+  const reto = (o, p) => [p.x, o.y + (p.y - o.y) / 0.78];   // o passo para cima e para baixo é mais curto: sem isto ele faz curva e bate na quina
+  // para onde ele anda agora: [tx, ty] em linha reta, ou o próximo ponto da volta
+  function guia(o, tx, ty, dt) {
+    const g = o.guia || (o.guia = { t: 0, p: null, l: null, busca: 0, ate: null, preso: false, m: 0, x: 0, y: 0 });
+    if (o.sub || eu.sub || dist(o, eu) > 6000) { g.p = g.l = null; return [tx, ty]; }
+    g.t -= dt; g.busca -= dt;
+    if ((g.m += dt) > 1) { g.preso = !!g.p && Math.hypot(o.x - g.x, o.y - g.y) < 45; g.m = 0; g.x = o.x; g.y = o.y; }   // empacou: procura de novo
+    if (g.t > 0 && !(g.p && Math.hypot(g.p.x - o.x, g.p.y - o.y) < 14)) return g.p ? reto(o, g.p) : [tx, ty];
+    g.t = 0.3 + Math.random() * 0.1;
+    const alvo = { x: tx, y: ty }, l = entreOs(o, alvo);
+    if (livre(o.x, o.y, tx, ty, l)) { g.p = g.l = null; return [tx, ty]; }
+    const V = paredes(o.x - VE, o.y - VE, o.x + VE, o.y + VE);
+    // o ponto mais à frente que ele enxerga, e nunca um atrás do que já escolheu (senão fica indo e voltando na quina)
+    const ve = (lista, folga, n) => { for (let i = lista.length - 1; i >= 0 && lista[i].n >= n; i--) { const q = lista[i]; if (Math.abs(q.x - o.x) < VE && Math.abs(q.y - o.y) < VE && livre(o.x, o.y, q.x, q.y, V, folga)) return Math.hypot(q.x - o.x, q.y - o.y) < 14 ? lista[i + 1] || null : q; } return null; };
+    const ate = lista => { const n = g.p ? g.p.n : 0; return ve(lista, 6, n) || ve(lista, 0, n) || n && (ve(lista, 6, 0) || ve(lista, 0, 0)) || null; };
+    // a volta calculada primeiro (ela desvia dos apertos); se não houver, os seus passos
+    if (g.busca <= 0 && (!g.l || Math.hypot(g.ate.x - eu.x, g.ate.y - eu.y) > 260 || g.preso)) { g.busca = 1.6; g.preso = false; g.p = null; g.l = procura(o, eu); g.ate = { x: eu.x, y: eu.y }; }
+    g.p = g.l && ate(g.l) || ate(trilha);
+    return g.p ? reto(o, g.p) : [tx, ty];
+  }
+
   // ---------- fugir ----------
   // você corre para longe de quem quer briga: quem anda com você larga a luta e corre junto. Golpear, bloquear ou parar perto
   // do inimigo traz o grupo de volta para a briga. Quem está com a ordem de esperar não se mexe.
@@ -101,5 +168,5 @@ export function criaCompanhia(C) {
     else if (j.ofega && dist(j, eu) > 420) { fala = 40; C.balao(j, C.um(['Espera... deixa eu respirar.', 'Calma, não some.']), 2.2, 0); }
   }
   const conta = j => `${peso(j).toFixed(1).replace('.', ',')} / ${max(j)} kg`;
-  return { segue, equipe, ajuda, peso, max, pesado, passo, treinado, corre, destino, andou, portas, pula, limite, fuga, foge, reclama, conta, passoDoPeso };
+  return { segue, equipe, ajuda, peso, max, pesado, passo, treinado, corre, destino, andou, portas, pula, limite, pisou, guia, tapado, fuga, foge, reclama, conta, passoDoPeso };
 }

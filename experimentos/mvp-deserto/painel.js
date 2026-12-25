@@ -2,6 +2,7 @@
 // a carga e a defesa), Inventário (mochila em grade no estilo Kenshi, com o equipamento ao lado e, na loja, a grade do
 // vendedor para comprar e vender arrastando), Mapa (com zoom), Diário e Controles.
 // Funciona no controle (cursor), no teclado e no mouse (clicar pega e solta, botão direito usa).
+import { urlSimbolo } from './historia.js?v=75';
 import { anotado } from './cartas.js?v=75';
 import { cheioTxt } from './vazio.js?v=75';
 import { E, AP } from './entrada.js?v=75';
@@ -298,6 +299,7 @@ export function desenha() {
   }
   else c.innerHTML = PN.ctx.controlesHTML();
   $('painelRodape').textContent = rodape(); $('painelRodape').classList.remove('aviso');
+  ajusta(c);
   if (PN.aba === 'personagem') PN.incompleto = PN.ctx.desenhaRetrato($('retrato'), PN.dir) === false ? 0.15 : 0;
   if (PN.aba === 'mapa') {   // o papel toma o painel inteiro: a largura do desenho acompanha a forma da tela
     const cv = $('mapaPainel'); if (cv.clientHeight > 50) { cv.height = 518; cv.width = Math.round(518 * cv.clientWidth / cv.clientHeight); }
@@ -305,6 +307,17 @@ export function desenha() {
   }
   if (PN.aba === 'inventario') ligaMouseInventario();
   void corpo;
+}
+// a ficha inteira na tela, sem rolar: se não couber na altura (ou na largura) desta tela, encolhe só o preciso
+const ROLA = '#painelCorpo, #painelCorpo .fichas, #painelCorpo .treino, #painelCorpo .inv';
+const estoura = () => [...document.querySelectorAll(ROLA)].some(e => e.scrollHeight > e.clientHeight + 2 && getComputedStyle(e).overflowY !== 'visible' || e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflowX !== 'visible');
+const medida = { de: '', k: 1 };   // o tamanho já achado para esta aba nesta tela: girar o boneco não mede tudo de novo
+function ajusta(c) {
+  c.style.zoom = ''; if (!['personagem', 'treino', 'inventario', 'controles'].includes(PN.aba)) return;
+  const z0 = parseFloat(getComputedStyle(c).zoom) || 1;
+  const de = [PN.aba, PN.quem, innerWidth, innerHeight].join(); if (medida.de !== de) { medida.de = de; medida.k = 1; }
+  if (medida.k < 1) c.style.zoom = z0 * medida.k;
+  while (medida.k > 0.6 && estoura()) { medida.k -= 0.04; c.style.zoom = z0 * medida.k; }
 }
 function rodape() {
   const pad = E.usaPad;
@@ -400,7 +413,7 @@ function htmlGrade(area, g) {
     const cur = PN.cur.area === area && PN.cur.x === x && PN.cur.y === y;
     cels += `<div class="cel${cur ? ' cur' : ''}" data-area="${area}" data-x="${x}" data-y="${y}" style="left:${x * CEL}px;top:${y * CEL}px"></div>`;
   }
-  const itens = g.l.map(e => iconeItem(e.it, e.x, e.y, CEL)).join('');
+  const itens = g.l.map(e => iconeItem(e.it, e.x, e.y, CEL, area === 'bolsa' && recusa(e.it) ? ' recusa' : '')).join('');
   let fantasma = '';
   if (PN.mao && PN.cur.area === area) {
     const ok = cabe(g, PN.mao.it, PN.cur.x, PN.cur.y);
@@ -445,6 +458,13 @@ function comparaCom(corpo, foco, d) {
   return '';
 }
 const trocaTxt = () => (deles().some(d => !d.porque) ? ' ' + (E.usaPad ? 'L3' : 'C') + ' troca de mochila.' : '');
+// no balcão de quem? O símbolo da facção e se ali compram contrabando
+const recusa = it => !!(PN.loja && !PN.loja.bau && ITENS[it.id].ilegal && !PN.loja.ilegal);
+function balcaoDeQuem() {
+  const L = PN.loja, F = L.faccao; if (L.bau || !F) return '';
+  const url = F.img && urlSimbolo(F.img);
+  return `<div class="faccao">${url ? `<img src="${url}" alt="">` : ''}<div><b>${F.nome}</b><span class="${L.ilegal ? 'melhor' : 'pior'}">${L.ilegal ? '✔ Compra contrabando' : '✖ Não compra contrabando'}</span></div></div>`;
+}
 function abaInventario() {
   const corpo = PN.ctx.corpo, kg = pesoTotal(corpo), max = cargaMax(corpo);
   const eq = SLOTS.map((s, i) => {
@@ -461,7 +481,7 @@ function abaInventario() {
     if (foco.rar || foco.ef) linhas.push(`<b style="color:${corIt(foco)}">${RARIDADE[foco.rar || 0].nome}</b>${foco.ef ? ' · <b style="color:' + EFEITOS[foco.ef].cor + '">' + EFEITOS[foco.ef].nome + '</b>' : ''}`);
     if (d.tipo === 'arma') linhas.push(`Dano <b>${pontos(d.dano)}</b> · ${d.vel >= 1.1 ? 'rápida' : d.vel < 0.85 ? 'lenta' : 'normal'} · alcance ${d.alc > 300 ? 'longo' : d.alc > 120 ? 'grande' : d.alc > 90 ? 'médio' : 'curto'}`);
     if (d.tipo === 'arma' && d.classe !== 'arco') linhas.push('Lâmina ' + fioDe(foco));
-    if (d.ilegal) linhas.push('Contrabando: só a Lua e a Ferrugem compram. O Cobrador da Arca toma.');
+    if (d.ilegal) linhas.push((lj ? (recusa(foco) ? '<b class="pior">✖ Aqui não compram isto.</b> ' : '<b class="melhor">✔ Aqui compram isto.</b> ') : '') + 'Contrabando: só quem vive fora da lei compra, como a Lua e a Armaria da Ferrugem. O Cobrador da Arca toma.');
     if (d.def) linhas.push('Defesa ' + pct(d.def * (1 - 0.45 * (foco.gasto || 0))) + (d.defClava !== undefined ? ' contra fio e ponta, ' + pct(d.defClava) + ' contra pancada' : '') + ' · ' + costuraDe(foco) + (d.lento ? ' · pesa nos movimentos' : ''));
     if (d.sol > 0) linhas.push(d.sol >= 0.3 ? 'Protege bem do sol' : 'Protege um pouco do sol');
     if (d.sol < 0) linhas.push('Esquenta no sol');
@@ -473,7 +493,7 @@ function abaInventario() {
     if (d.maos === 2) linhas.push('Ocupa as duas mãos: o escudo vai para as costas');
     if (d.gw) linhas.push(`Grade ${d.gw} × ${d.gh} · aguenta mais ${d.carga} kg`);
     const cmp = comparaCom(corpo, foco, d); if (cmp) linhas.push(cmp);
-    linhas.push(`${(d.kg * foco.q).toFixed(1)} kg · vale ${lj && PN.cur.area === 'loja' ? qtCunhas(compra(foco)) : qtCunhas(lj ? venda(foco) : precoVendaIt(foco)) + ' na venda'}${leOlho(foco)}`);
+    linhas.push(`${(d.kg * foco.q).toFixed(1)} kg · vale ${lj && PN.cur.area === 'loja' ? qtCunhas(compra(foco)) : qtCunhas(lj && !recusa(foco) ? venda(foco) : precoVendaIt(foco)) + (recusa(foco) ? ' para quem compra' : ' na venda')}${leOlho(foco)}`);
     if (lj && d.tipo !== 'dinheiro' && d.tipo !== 'missao') {   // v53: o preço do lugar, em palavras
       const f = fator(foco);
       if (f < 0.85) linhas.push('<b style="color:#8fb0b8">Aqui sobra</b>: vale pouco neste lugar.'); else if (f > 1.2) linhas.push('<b style="color:#e2b33a">Aqui falta</b>: dão mais por isso.');
@@ -483,7 +503,7 @@ function abaInventario() {
     const grande = ic.novo ? `<div class="detIc" style="${foco.rar ? 'border-color:' + corIt(foco) : ''}"><img src="${ic.url}" style="width:${Math.round(ic.width * k)}px;height:${Math.round(ic.height * k)}px"></div>` : '';
     det = grande + `<h3 style="color:${foco.rar ? corIt(foco) : 'inherit'}">${ic.novo ? '' : `<img src="${ic.url}"> `}${nomeIt(foco)}${foco.q > 1 ? ' ×' + foco.q : ''}</h3><p>${descIt(foco)}</p><p class="num">${linhas.join('<br>')}</p>`;
   }
-  const loja = PN.loja ? `<div class="col"><h4>${PN.loja.nome}${PN.loja.bau ? '' : ` <small><img src="${ICONE.cunha.url}"> ${PN.loja.cunhas} em caixa</small>`}${PN.loja.peso ? ` <small${PN.loja.cheia() ? ' style="color:#e07a4a"' : ''}>${PN.loja.peso()}${PN.loja.cheia() ? ', pesado demais' : ''}</small>` : ''}</h4>${htmlGrade('loja', PN.loja.grade)}<p class="num">${PN.loja.minha ? 'Arraste para passar de uma mochila para a outra.' : PN.loja.bau ? 'Arraste, ou aperte ' + (E.usaPad ? 'X' : 'U ou o botão direito') + ', para guardar e tirar.' + trocaTxt() : 'Arraste para a ' + (PN.quem !== 'eu' ? 'mochila do ' + PN.ctx.eu.nome : 'sua mochila') + ' para comprar.' + trocaTxt()}</p></div>` : '';
+  const loja = PN.loja ? `<div class="col"><h4>${PN.loja.nome}${PN.loja.bau ? '' : ` <small><img src="${ICONE.cunha.url}"> ${PN.loja.cunhas} em caixa</small>`}${PN.loja.peso ? ` <small${PN.loja.cheia() ? ' style="color:#e07a4a"' : ''}>${PN.loja.peso()}${PN.loja.cheia() ? ', pesado demais' : ''}</small>` : ''}</h4>${balcaoDeQuem()}${htmlGrade('loja', PN.loja.grade)}<p class="num">${PN.loja.minha ? 'Arraste para passar de uma mochila para a outra.' : PN.loja.bau ? 'Arraste, ou aperte ' + (E.usaPad ? 'X' : 'U ou o botão direito') + ', para guardar e tirar.' + trocaTxt() : 'Arraste para a ' + (PN.quem !== 'eu' ? 'mochila do ' + PN.ctx.eu.nome : 'sua mochila') + ' para comprar.' + trocaTxt()}</p></div>` : '';
   return `<div class="inv">
     <div class="col eq"><h4>Corpo</h4>${eq}${quadroLuta(corpo, foco)}</div>
     <div class="col"><h4>${PN.quem !== 'eu' ? 'Mochila do ' + PN.ctx.eu.nome : 'Mochila'} <button class="organiza" id="btOrganiza">Organizar (${E.usaPad ? 'LT' : 'O'})</button> <small${PN.ctx.pesado && PN.ctx.pesado() ? ' style="color:#e07a4a"' : ''}>${PN.ctx.pesoTxt ? PN.ctx.pesoTxt() + (PN.ctx.pesado() ? ', pesado demais' : '') : `${kg.toFixed(1)} / ${max} kg${nasCostas()}`} · <img src="${ICONE.cunha.url}"> ${corpo.cunhas}</small></h4>${htmlGrade('bolsa', corpo.grade)}
