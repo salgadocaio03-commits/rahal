@@ -63,6 +63,8 @@ def pose_solto(K, q):
     b = math.sin(f0 - 0.9) if f0 is not None else 0
     b2 = math.sin(2 * f0 - 0.9) if f0 is not None else 0
     K['pelve'].rotation_euler = (0, 0, 0)
+    if 'saia' in K:                    # a saia dobra com as pernas
+        K['saia'].rotation_euler, K['saia'].scale = (r(-84 - 3 * b2), 0, 0), (0.95, 0.8, 0.86)
     K['tronco'].rotation_euler = (r(40 + 2.5 * b2), 0, r(4))
     K['cabeca'].rotation_euler = (r(38 + 5 * b2), 0, r(12 + 5 * b))
     for lado, s in LADOS:
@@ -81,19 +83,28 @@ def main():
     F.AMOSTRAS[0], F.SS = int(op('amostras', 11)), 2
     dirs = [d for d in F.DIRS if not op('so') or d[0] in op('so').split(',')]
     cols = op('colunas').split(',') if op('colunas') else QUADROS
-    import gente5 as G5
-    F.METAL.update({'ferro', 'ferro_claro', 'cobre', 'malha'})
-    F.SEM_TONS.update({'chama', 'chama_clara', 'raio'})
+    import runpy
+    import preso
+    nome_arq = preso.modulos()[nome]   # qualquer pessoa de gente*.py: o arquivo dela registra as cores e os metais
+    if nome_arq != 'gente':
+        guarda_main, N.main, argv, sys.argv = N.main, lambda: None, sys.argv, [nome_arq + '.py', nome]
+        runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), nome_arq + '.py'), run_name='__main__')
+        N.main, sys.argv = guarda_main, argv
     N.limpa()
     F.TONS, F.LIMIARES = N.TONS7, N.LIMIARES7
     F.COR.clear()
-    F.COR.update({**H.CORES['andarilho'], **G5.GERAL, **G5.G5, **G5.CORES[nome]})
+    F.COR.update({**H.CORES['andarilho'], **N.CORES[nome]})
     F.refaz_paleta()
     F.MANCHAS.clear()
     F.MANCHAS.update(N.MANCHAS_DE.get(nome, {}))
     F.QUADROS, F.pose = QUADROS, pose
     K = {}
-    G5.NOVOS[nome][0](K)
+    N.GENTE[nome][0](K)
+    for k in K:                       # o que a pessoa trazia na mão fica para trás
+        if any(k.startswith(n) for n in preso.NA_MAO):
+            for o in [K[k], *K[k].children_recursive]:
+                if o.type in ('MESH', 'CURVE'):
+                    o.hide_render = True
     dele = {o.name for o in bpy.data.objects}
     pose_solto(K, 'carrega0')
     J = {}
@@ -145,7 +156,14 @@ def main():
         print('pronto:', nome, dnome, flush=True)
     for qual in ('luz', 'cor', 'prof'):
         os.remove('%s_%s.png' % (tmp, qual))
-    N.guarda(pecas, op('previa') or os.path.join(N.SAIDA, 'carga', nome), QUADROS)
+    if op('previa'):
+        N.guarda(pecas, op('previa'), QUADROS)
+        return
+    import ferido as W                # com paleta: metade do peso, as mesmas cores
+    saida = os.path.join(N.SAIDA, 'carga', nome)
+    pos = W.salva(pecas, saida, QUADROS)
+    with open(saida + '.json', 'w') as f:
+        json.dump({'quadros': pos, 'colunas': QUADROS, 'linhas': [d[0] for d in F.DIRS], 'pes': [F.OX, F.OY], 'dens': N.D}, f, separators=(',', ':'))
 
 
 if __name__ == '__main__':

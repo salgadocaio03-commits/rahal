@@ -61,6 +61,35 @@ def _folhas(raiz):
     caixa('zt', (30, 5, 8), (0, -6, 42), 'madeira_escura', raiz, 1)
 _sem('salga', 'salga_v', r'cn\d'); _sem('horta', 'horta_v', r'(f\d|ft\d)', _broto); _sem('curtume', 'curtume_v', r'(pl|cr|mn)\d'); _sem('portao', 'portao_f', r'(tb|fx)-?\d', _folhas)
 
+# a gaiola: o fundo (estrado, mourões, grade de trás e dos lados), a frente que vai por cima de quem está dentro, e a porta aberta
+def _gaiola(raiz, qual):
+    L, D, H = 84, 50, 122
+    def barra(n, x, y, alto=H - 6, z=4): tubo(n, 1.5, 1.5, alto, (x, y, z + alto / 2), 'ferro_escuro', raiz, lados=6)
+    if qual == 'fundo':
+        for i in range(6): caixa('es%d' % i, (L + 10, 9.4, 5), (0, -D / 2 - 1 + i * (D + 2) / 5, 2.5), 'madeira' if i % 2 else 'madeira_escura', raiz, .8)
+        for sx in (-1, 1): caixa('mt%d' % sx, (7, 7, H + 6), (sx * L / 2, D / 2, (H + 6) / 2), 'madeira_escura', raiz, 1)
+        for i in range(8): barra('gt%d' % i, -L / 2 + (i + 1) * L / 9, D / 2)
+        for sx in (-1, 1):
+            for i in range(4): barra('gl%d%d' % (sx, i), sx * L / 2, -D / 2 + (i + 1) * D / 5)
+        for z in (16, H - 8):
+            caixa('tt%d' % z, (L, 3, 4), (0, D / 2, z), 'ferro_escuro', raiz, .5)
+            for sx in (-1, 1): caixa('tl%d%d' % (z, sx), (3, D, 4), (sx * L / 2, 0, z), 'ferro_escuro', raiz, .5)
+        return
+    for sx in (-1, 1): caixa('mf%d' % sx, (7, 7, H + 6), (sx * L / 2, -D / 2, (H + 6) / 2), 'madeira', raiz, 1)
+    for i in range(6): caixa('te%d' % i, (L + 14, 9.6, 4), (0, -D / 2 - 2 + i * (D + 4) / 5, H + 5 + (i % 2)), 'madeira' if i % 2 else 'madeira_escura', raiz, .8, rot=(0, 0, r((i % 3) - 1)))
+    for z in (16, H - 8): caixa('tf%d' % z, (L, 3, 4 if qual == 'frente' or z > 50 else .4), (0, -D / 2, z), 'ferro_escuro', raiz, .5)
+    if qual == 'frente':
+        for i in range(8): barra('gf%d' % i, -L / 2 + (i + 1) * L / 9, -D / 2)
+        caixa('cx', (12, 3, 13), (L / 2 - 14, -D / 2 - 2, 62), 'ferro_escuro', raiz, .6); caixa('cd', (8, 4, 9), (L / 2 - 14, -D / 2 - 4, 54), 'ferrugem', raiz, .8)
+    else:   # a porta escancarada para o lado de fora
+        for i in (0, 1, 6, 7): barra('gf%d' % i, -L / 2 + (i + 1) * L / 9, -D / 2)
+        x = -L / 2 + 2 * L / 9 + 2
+        for i in range(4): barra('pp%d' % i, x - 2 - i * 3, -D / 2 - 4 - i * 9, H - 26, 8)
+        for z in (12, H - 22): caixa('pt%d' % z, (3, 34, 4), (x - 7, -D / 2 - 18, z), 'ferro_escuro', raiz, .5, rot=(0, 0, r(-18)))
+P['gaiola'] = (lambda raiz: _gaiola(raiz, 'fundo'), (260, 340, 130, 270), 1.62)
+P['gaiola_f'] = (lambda raiz: _gaiola(raiz, 'frente'), (260, 340, 130, 270), 1.62)
+P['gaiola_a'] = (lambda raiz: _gaiola(raiz, 'aberta'), (260, 340, 130, 270), 1.62)
+
 # de lado: o mesmo modelo virado (espelhado no jogo, faz o outro lado). A moldura sobra e é cortada depois.
 LADO = {'tenda': 460, 'bau': 200, 'cocho': 320, 'cerca': 260, 'bancada': 300, 'forno': 320, 'curtume': 340, 'salga': 280, 'horta': 380, 'banca': 400, 'salga_v': 280, 'horta_v': 380, 'curtume_v': 340}
 def _vira(n, s):
