@@ -106,7 +106,7 @@ export function criaDunas(C) {
   function vento(quieto = false) {
     const z = Z(); z.vento++; z.ult = G.dia; if (!noPosto()) z.areia = 1;
     COISAS.forEach((c, i) => {
-      if (!eu.sub && dist(c, eu) < 1500) return;
+      if (!eu.sub && dist(c, eu) < 1700) return;   // mais longe que o canto da tela no zoom mais longe
       const antes = z.on[i], agora = deve(c, i, z.vento) ? 1 : 0; z.on[i] = agora;
       if (agora && !antes && z.tirou.includes(i) && hash(i, z.vento * 1.9) < 0.6) z.tirou.splice(z.tirou.indexOf(i), 1);   // o que volta à luz já pode ser outra coisa
     });

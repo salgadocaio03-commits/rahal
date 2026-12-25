@@ -123,6 +123,7 @@ export function quadro(u, q, linha, mapaDeCores) {
   if (QUADROS.size >= MAX) { const [velha, v] = QUADROS.entries().next().value; QUADROS.delete(velha); c = v.c; }
   if (!c) c = document.createElement('canvas');
   c.width = w; c.height = h; c.getContext('2d').putImageData(im, 0, 0);
+  c.src = 'heroi:' + chave;   // o nome do desenho: a sombra é guardada por ele, e este papel é reaproveitado por outro quadro
   const a = { img: c, d: info.dens, ox: info.pes[0], oy: info.pes[1], k: [0, 0, w, h, x0, y0], u, q };
   QUADROS.set(chave, { c, a });
   return a;
