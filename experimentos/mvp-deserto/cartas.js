@@ -1,8 +1,8 @@
 // v73: os mapas que se compram. De rota: risca uma estrada inteira no seu mapa, com a água do caminho. De região: diz onde fica um
 // bioma, sem mostrar o que há dentro. De tesouro: um cofre cheio, bem longe. Quanto mais longe, mais caro. Sem DOM: quem desenha é jogo.js.
-import { REGIOES, VAZIO } from './regioes.js?v=72';
-import { ESTRADAS_NOVAS, PARADAS } from './terras.js?v=72';
-import { ITENS, ICONE, ICONE_P } from './itens.js?v=72';
+import { REGIOES, VAZIO } from './regioes.js?v=73';
+import { ESTRADAS_NOVAS, PARADAS } from './terras.js?v=73';
+import { ITENS, ICONE, ICONE_P } from './itens.js?v=73';
 
 // [as estradas de ESTRADAS_NOVAS, preço, nome, o que se lê, onde ela termina (nomes de LUGAR)]
 export const ROTAS_C = {

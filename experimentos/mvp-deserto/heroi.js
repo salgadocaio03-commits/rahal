@@ -3,8 +3,8 @@
 // na hora em que aparece e guardado; os que não aparecem há mais tempo são reaproveitados.
 // Três pessoas se vestem assim: você ('eu'), o Sarko ('joca') e o Joca ('joca2'). O corpo e a cabeça de cada um são dele; as roupas
 // são as da raça (Escamado e Humano).
-import { abreImagem, fechaImagem } from './arte.js?v=72';
-const PASTA = 'arte/heroi/', V = '?v=72', MAX = 360;
+import { abreImagem, fechaImagem } from './arte.js?v=73';
+const PASTA = 'arte/heroi/', V = '?v=73', MAX = 360;
 const RACA = {};      // raça -> { info, col }
 const CAMADA = {};    // 'andarilho_base' -> { img, quadros } (ou { falta: true } enquanto não chega)
 const QUADROS = new Map();
