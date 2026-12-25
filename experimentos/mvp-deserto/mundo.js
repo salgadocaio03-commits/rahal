@@ -3,11 +3,11 @@
 // o mapa é grande e quase vazio: a região do começo fica no canto noroeste, e o resto é deserto de verdade
 // O mapa foi desenhado menor e depois esticado: cada lugar (com tudo o que tem em volta) fica igual por dentro, mas a
 // distância entre os lugares dobra. As posições escritas aqui são da planta antiga; estica() leva para o mapa de verdade.
-import { REGIOES } from './regioes.js?v=68';
-import { CH, hash, criaPintor } from './chao.js?v=68';
-import { pintaLados } from './muros.js?v=68';
-import { CASAS_FUNDO, FUNDO, mobiliaFundo, pintaFundo } from './fundo.js?v=68';
-import { LUGARES_NOVOS, ESTRADAS_NOVAS, COMBOIO, LAGO, montaTerras, tingePecas, emprestaPecas, pertoDaEstrada } from './terras.js?v=68';
+import { REGIOES } from './regioes.js?v=69';
+import { CH, hash, criaPintor } from './chao.js?v=69';
+import { pintaLados } from './muros.js?v=69';
+import { CASAS_FUNDO, FUNDO, mobiliaFundo, pintaFundo } from './fundo.js?v=69';
+import { LUGARES_NOVOS, ESTRADAS_NOVAS, COMBOIO, LAGO, montaTerras, tingePecas, emprestaPecas, pertoDaEstrada } from './terras.js?v=69';
 export const K = 2;
 // v56: o mapa ficou seis vezes maior. O de antes (VW0 × VH0) é o canto noroeste, no mesmo lugar; o resto é terra nova
 export const VW0 = 20000 * K, VH0 = 14000 * K;
@@ -1083,7 +1083,7 @@ function criaChao(sais, AREIA, SAL) {
   // ---------- o ajudante: outra linha de trabalho do navegador, que pinta o que vem pela frente sem o jogo esperar ----------
   let aj = null; const pedidos = new Map(), chegou = [];
   try {
-    aj = new Worker(new URL('./chao_ajudante.js?v=68', import.meta.url), { type: 'module' });
+    aj = new Worker(new URL('./chao_ajudante.js?v=69', import.meta.url), { type: 'module' });
     aj.onmessage = ({ data: m }) => { if (m.papel) fazPapel(m.papel); else { const J = pedidos.get(m.k); J.d = m.d; chegou.push(J); } };
     aj.onerror = () => { aj = null; pedidos.clear(); fazPapel(); };   // sem ajudante, o jogo pinta sozinho, aos poucos
     aj.postMessage({ dados: DADOS }); aj.postMessage({ papel: [PW, PH] });
