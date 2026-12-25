@@ -14,7 +14,7 @@ const CEL = 40;   // tamanho de uma casa da grade, em pixels da tela
 export const PN = { aberto: false, aba: 'personagem', cur: { area: 'bolsa', x: 0, y: 0 }, mao: null, loja: null, dir: 0, zoomMapa: 8, mundoSel: 0, ctx: null, espera: 0 };
 
 export function abrePainel(ctx, aba = 'personagem', loja = null, quem = 'eu') {
-  Object.assign(PN, { quem: 'eu', balcao: loja && !loja.bau ? loja : null, base: ctx, aberto: true, aba, ctx, loja, mao: null, espera: 0.12, cur: { area: 'bolsa', x: 0, y: 0 } });
+  Object.assign(PN, { quem: 'eu', balcao: loja, base: ctx, aberto: true, aba, ctx, loja, mao: null, espera: 0.12, cur: { area: 'bolsa', x: 0, y: 0 } });
   if (loja) PN.aba = 'inventario';
   $('painel').classList.add('on');
   if (quem !== 'eu') vai(quem);
@@ -23,7 +23,7 @@ export function abrePainel(ctx, aba = 'personagem', loja = null, quem = 'eu') {
 // de quem é o menu agora: o seu, o do Sarko ('joca') ou o do Joca ('joca2'). As abas são as mesmas; na mochila deles, a sua fica ao lado
 const deles = () => (PN.base && PN.base.deles ? PN.base.deles() : []), dele = q => deles().find(d => d.quem === q);
 const DELE = ['personagem', 'inventario', 'treino'];
-// (na loja, PN.balcao: o balcão continua aberto e só troca de quem é a mochila; o dinheiro é um só)
+// (na loja ou no baú, PN.balcao: ele continua aberto e só troca de quem é a mochila; o dinheiro é um só)
 function vai(quem) {
   if (PN.mao) devolveMao();
   if (PN.quem !== 'eu' && PN.ctx.fechou) PN.ctx.fechou();
@@ -34,7 +34,6 @@ function vai(quem) {
 function proximo() { const l = deles(), i = l.findIndex(d => d.quem === PN.quem), r = l.slice(i + 1); return (r.find(d => !d.porque) || (i < 0 ? l[0] : null) || { quem: 'eu' }).quem; }
 export function trocaQuem(quem = proximo()) {
   const J = dele(quem); if (quem !== 'eu' && !J || quem === PN.quem || !DELE.includes(PN.aba)) return;
-  if (quem !== 'eu' && PN.loja && PN.loja.bau && !PN.loja.minha) return aviso('Termine por aqui primeiro.');
   if (quem !== 'eu' && J.porque) { PN.ctx.som('nao'); return aviso(J.porque); }
   vai(quem); PN.ctx.som('menu'); desenha();
 }
@@ -169,7 +168,7 @@ function acabou(id) {
 function comercio(de, para, it) {
   if (!PN.loja || de === para) return true;
   if (PN.loja.minha) { if (de === 'loja' && ITENS[it.id].tipo === 'missao') { aviso('Melhor levar isso com você.'); return false; } return true; }   // da sua mochila para a do Sarko, e de volta
-  if (PN.loja.bau) { if (para === 'loja' && ITENS[it.id].tipo === 'missao') { aviso('Melhor levar isso com você.'); return false; } return true; }   // baú: guarda e tira de graça
+  if (PN.loja.bau) { const q = ITENS[it.id].tipo; if (q === 'missao' && (para === 'loja' || PN.quem !== 'eu')) { aviso('Melhor levar isso com você.'); return false; } if (q === 'dinheiro' && de === 'loja' && PN.quem !== 'eu') { aviso('As cunhas ficam na sua mochila.'); return false; } return true; }   // baú: guarda e tira de graça
   const corpo = PN.ctx.corpo;
   if (de === 'loja' && para !== 'loja') {
     const v = compra(it) * it.q;
@@ -230,8 +229,8 @@ function usaNoCursor() {
     g.l.splice(g.l.indexOf(e), 1); PN.mao = { it: e.it, de: c.area, ex: e.x, ey: e.y }; poeNoSlot(slot); if (PN.mao) devolveMao(); return;
   }
   if (PN.loja && PN.loja.bau) {   // baú: um aperto passa o item inteiro para o outro lado
-    const para = c.area === 'loja' ? corpo.grade : PN.loja.grade;
-    if ((c.area === 'loja') === !!PN.loja.minha && ITENS[e.it.id].tipo === 'missao') return aviso('Melhor levar isso com você.');
+    const deleB = PN.quem !== 'eu' && !PN.loja.minha, para = c.area !== 'loja' ? PN.loja.grade : deleB && ITENS[e.it.id].tipo === 'dinheiro' ? PN.base.corpo.grade : corpo.grade;   // do baú, com a mochila dele aberta: as cunhas vêm para a sua
+    if (((c.area === 'loja') === !!PN.loja.minha || deleB) && ITENS[e.it.id].tipo === 'missao') return aviso('Melhor levar isso com você.');
     g.l.splice(g.l.indexOf(e), 1);
     const sobra = guardaIt(para, e.it);
     if (sobra > 0) { if (sobra === e.it.q || !ITENS[e.it.id].max) { g.l.push(e); return aviso(c.area === 'loja' ? 'Não cabe na mochila.' : PN.loja.minha ? 'Não cabe na sua mochila.' : 'O baú está cheio.'); } e.it.q = sobra; g.l.push(e); }
@@ -425,6 +424,7 @@ function comparaCom(corpo, foco, d) {
   }
   return '';
 }
+const trocaTxt = () => (deles().some(d => !d.porque) ? ' ' + (E.usaPad ? 'L3' : 'C') + ' troca de mochila.' : '');
 function abaInventario() {
   const corpo = PN.ctx.corpo, kg = pesoTotal(corpo), max = cargaMax(corpo);
   const eq = SLOTS.map((s, i) => {
@@ -463,7 +463,7 @@ function abaInventario() {
     const grande = ic.novo ? `<div class="detIc" style="${foco.rar ? 'border-color:' + corIt(foco) : ''}"><img src="${ic.url}" style="width:${Math.round(ic.width * k)}px;height:${Math.round(ic.height * k)}px"></div>` : '';
     det = grande + `<h3 style="color:${foco.rar ? corIt(foco) : 'inherit'}">${ic.novo ? '' : `<img src="${ic.url}"> `}${nomeIt(foco)}${foco.q > 1 ? ' ×' + foco.q : ''}</h3><p>${descIt(foco)}</p><p class="num">${linhas.join('<br>')}</p>`;
   }
-  const loja = PN.loja ? `<div class="col"><h4>${PN.loja.nome}${PN.loja.bau ? '' : ` <small><img src="${ICONE.cunha.url}"> ${PN.loja.cunhas} em caixa</small>`}${PN.loja.peso ? ` <small${PN.loja.cheia() ? ' style="color:#e07a4a"' : ''}>${PN.loja.peso()}${PN.loja.cheia() ? ', pesado demais' : ''}</small>` : ''}</h4>${htmlGrade('loja', PN.loja.grade)}<p class="num">${PN.loja.minha ? 'Arraste para passar de uma mochila para a outra.' : PN.loja.bau ? 'Arraste, ou aperte ' + (E.usaPad ? 'X' : 'U ou o botão direito') + ', para guardar e tirar.' : 'Arraste para a ' + (PN.quem !== 'eu' ? 'mochila do ' + PN.ctx.eu.nome : 'sua mochila') + ' para comprar.' + (deles().some(d => !d.porque) ? ' ' + (E.usaPad ? 'L3' : 'C') + ' troca de mochila.' : '')}</p></div>` : '';
+  const loja = PN.loja ? `<div class="col"><h4>${PN.loja.nome}${PN.loja.bau ? '' : ` <small><img src="${ICONE.cunha.url}"> ${PN.loja.cunhas} em caixa</small>`}${PN.loja.peso ? ` <small${PN.loja.cheia() ? ' style="color:#e07a4a"' : ''}>${PN.loja.peso()}${PN.loja.cheia() ? ', pesado demais' : ''}</small>` : ''}</h4>${htmlGrade('loja', PN.loja.grade)}<p class="num">${PN.loja.minha ? 'Arraste para passar de uma mochila para a outra.' : PN.loja.bau ? 'Arraste, ou aperte ' + (E.usaPad ? 'X' : 'U ou o botão direito') + ', para guardar e tirar.' + trocaTxt() : 'Arraste para a ' + (PN.quem !== 'eu' ? 'mochila do ' + PN.ctx.eu.nome : 'sua mochila') + ' para comprar.' + trocaTxt()}</p></div>` : '';
   return `<div class="inv">
     <div class="col eq"><h4>Corpo</h4>${eq}</div>
     <div class="col"><h4>${PN.quem !== 'eu' ? 'Mochila do ' + PN.ctx.eu.nome : 'Mochila'} <button class="organiza" id="btOrganiza">Organizar (${E.usaPad ? 'LT' : 'O'})</button> <small${PN.ctx.pesado && PN.ctx.pesado() ? ' style="color:#e07a4a"' : ''}>${PN.ctx.pesoTxt ? PN.ctx.pesoTxt() + (PN.ctx.pesado() ? ', pesado demais' : '') : `${kg.toFixed(1)} / ${max} kg${nasCostas()}`} · <img src="${ICONE.cunha.url}"> ${corpo.cunhas}</small></h4>${htmlGrade('bolsa', corpo.grade)}
