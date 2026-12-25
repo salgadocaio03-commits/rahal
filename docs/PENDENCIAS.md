@@ -10,6 +10,7 @@ Complementa `docs/PASSAGEM.md`. Levantado a pedido do Caio, dos documentos, do B
 4. **A evolução do personagem (v67, save v22):** plano aprovado em 23/12/2026 (`design/2026-12-23-habilidades.md`) e publicado em 24/12/2026 (carimbo 65). Falta acertar o ritmo jogando.
 
 ## Esperando resposta
+- **Prender gente (save v27):** construído em 25/12/2026, espera o sim dele para publicar. Falta acertar preços e tempos jogando.
 - **Desempenho:** publicado em 23/12/2026. O F3 no PC do Caio (24/12/2026): 144 fps, pior travada de 8 ms. Resolvido.
   Memória numa hora passeando pelo mapa todo: era uns 1,4 GB e agora fica entre 1,7 e 2,2 GB (navegador inteiro), sem subir sem parar; é o preço de as folhas ficarem abertas. As nítidas somam no máximo uns 70 MB. Ainda pesa: chegar de repente num lugar longe (carregar um save, acordar em outro ponto) pinta o chão na hora, até uns 0,3 s.
 - **Sombra do protagonista:** hoje ela fica parada numa pose só enquanto ele anda (já era assim). Arrumar muda o visual e pesa um pouco: só com o sim.

@@ -1,4 +1,4 @@
-# Prisioneiros e a gaiola na base (plano, esperando o sim do Caio)
+# Prisioneiros e a gaiola na base (aprovado em 25/12/2026, construído; o ar espera o sim do Caio)
 
 Pedido dele (25/12/2026): "Quero ter a possibilidade de capturar e aprisionar alguem, e construir a própria gaiola no acampamento. E quero que voce me ajude a desenvolver melhor isso, como conseguencias e o que fazer com a pessoa aprisionada".
 
@@ -11,8 +11,8 @@ Sem tarefa, sem aviso de missão, sem número na tela. Sem tortura: ele fala por
 - Opinião dos companheiros (`FATOS`), rivais (`rivais.js`), donos dos lugares, fama por grupo, e a jaula em que o próprio jogador cai (`destino.js`).
 
 ## 1. Capturar
-- Vale para gente comum que briga: bandidos, soldados das Correntes e do Forte, cobradores e rivais. Chefes e moradores ficam de fora nesta primeira vez.
-- Derrubado ou rendido: atar com algemas ou dois trapos. Trapo solta mais fácil. Vai andando na sua frente ou nas suas costas (com o peso que já conta).
+- Vale para gente comum que briga: bandidos, soldados das Correntes e do Forte, cobradores e rivais. **Mudou com o sim dele:** chefes e moradores entram também. Ficam de fora crianças, os Cascos (máquina), quem passa em caravana e quem anda com você.
+- Derrubado ou rendido: atar com algemas ou dois trapos. Trapo solta mais fácil. Vai atrás de você, na corrente, ou nas suas costas (com o peso que já conta).
 - Um de cada vez pelo caminho. Guarda da cidade que vê um soldado amarrado reage; bandido amarrado, não.
 
 ## 2. A gaiola
@@ -49,3 +49,9 @@ As três saem juntas, depois de testadas. Save v27: o save atual continua valend
 
 ## Testes
 Cada escolha até o fim; cada fuga e ataque; prisioneiro com fome; carregar o save com alguém preso, no caminho e na gaiola; desmontar a gaiola cheia; controle de Xbox; 150 dias; desempenho; bateria completa.
+
+## O que ele acrescentou ao aprovar (25/12/2026)
+"Pode construir tudo, inclua chefes e moradores ja, e crie o iten de algema ou trapos para ser vendido (...) a algema funciona como uma corrente para que a gente possa carregar a pessoa ou então so puxa la". "Todos os personagens que combatem ao inves de cair mortos ele caem inconscientemente como o personagem principal e nesse meio tenpo a gente pode matar ou aprisionar".
+- **Quem perde a luta apaga** (`acordaEm`, 3 a 5 horas do jogo; chefe, 10). Perto dele o botão de usar primeiro revista, depois abre: pôr nas costas, prender, enfaixar, acabar com a vida, deixar. Se ninguém fizer nada, ele acorda e vai embora mancando, e volta outro dia com a mesma cara.
+- **Três jeitos de prender:** dois trapos (umas 4 horas do jogo), amarras (item novo, corda, quase o dia) e algemas (não afrouxam e voltam para a sua mão).
+- **Morador:** pancada na nuca, agachado, por trás e sem ninguém vendo. Nunca morre; quem viu cobra; quem volta lembra de você, menos se você estava de máscara.
