@@ -1,6 +1,6 @@
 // Rahal, mini MVP: v56, quem mora nas terras novas: a Vila na Pedra, o Mosteiro dos Peregrinos e Os de Baixo.
 // Ninguém aqui dá tarefa. Eles falam do lugar; o que a pessoa faz com isso é com ela.
-import { LUGARES_NOVOS as N } from './terras.js?v=76';
+import { LUGARES_NOVOS as N } from './terras.js?v=77';
 
 export const PROSA_POVO = {
   jandira: [
