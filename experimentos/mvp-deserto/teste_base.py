@@ -145,7 +145,7 @@ with sync_playwright() as p:
 
     def casa():
         e("() => { hora(10); zera(); }"); vila(); n = e("BA.coisas().filter(c => c.tipo === 'peca').length"); ok(n == len(TUDO), f'as {n} peças do plano ficam de pé')
-        ok(e("Object.keys(BA.PECAS).length") == 19 and e("Object.values(BA.PECAS).every(p => Object.keys(p.custo).every(i => i === 'cunhas' || I.ITENS[i]))"), 'dezenove peças, todas com custo que existe')
+        ok(e("Object.keys(BA.PECAS).length") == 20 and e("Object.values(BA.PECAS).every(p => Object.keys(p.custo).every(i => i === 'cunhas' || I.ITENS[i]))"), 'vinte peças, todas com custo que existe')
         ruim = e("m.G.base.b.pecas.filter(p => p.t !== 'marco').map(p => [p.t, BA.cabePeca(p.t, p.g, p.x, p.y, p)]).filter(q => q[1])"); ok(not ruim, f'a vila cabe no terreno pela regra do encaixe {ruim}')
         pg.set_viewport_size({'width': 1920, 'height': 1080}); pg.wait_for_timeout(200); e("() => { pasta(X0, Y0 + 130); m.mudaZoom(-9); roda(1); }"); foto('20_vila', 1.5); e("() => { hora(22); }"); foto('21_vila_noite', 1.5); e('() => { hora(10); m.mudaZoom(1); }'); pg.set_viewport_size({'width': 1280, 'height': 720}); pg.wait_for_timeout(200)
         ok(e("(() => { const L = BA.coisas().find(c => c.base.t === 'lampiao'); hora(23); roda(.1); const r = m.luzes().some(l => Math.hypot(l.x - L.x, l.y - L.y + 130) < 20); hora(10); return r; })()"), 'o lampião acende de noite')

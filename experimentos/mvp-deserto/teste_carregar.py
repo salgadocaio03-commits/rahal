@@ -97,7 +97,7 @@ with sync_playwright() as p:
 
         def vel():
             pg.keyboard.down('KeyD'); v = e(VEL); pg.keyboard.up('KeyD'); corre(0.3); return v
-        solto = vel(); e("__mvp.eu.x=__b.x-60;__mvp.eu.y=__b.y"); corre(0.1); usa(); corre(1.2); leve = vel()
+        solto = vel(); e("__mvp.eu.x=__b.x-60;__mvp.eu.y=__b.y"); corre(0.1); pegar(); corre(1.2); leve = vel()
         kg = e("[__mvp.CAR.total(), __mvp.CAR.extra()]")
         ok(kg[1] > 90 and kg[0] > kg[1], 'o peso dele entra na sua carga (%.0f kg, dos quais %.0f são ele)' % tuple(kg))
         e("(()=>{const m=__mvp;m.eu.corpo.eq.mochila=m.novoItem('mochCouro');m.eu.corpo.grade.gw=10;m.eu.corpo.grade.gh=10;for(let i=0;i<14;i++)m.guarda(m.eu.corpo.grade,'ferro',5)})()"); cheio = vel()
@@ -113,16 +113,16 @@ with sync_playwright() as p:
         ok(not e("!!(__mvp.PN.aberto||__mvp.G.menu)"), 'o menu fecha')
 
     if 'gesto' in PARTES:
-        novo(); cai(5000, 6200); usa(); qs = []
+        novo(); cai(5000, 6200); pegar(); qs = []
         for _ in range(12): qs.append(e("[__mvp.quadroDe(__mvp.eu), !!__b.carregado]")); corre(0.1)
         nomes = [q for i, (q, _) in enumerate(qs) if i == 0 or qs[i - 1][0] != q]
         ok(nomes[0] == 'agachado' and nomes[-1] in ('carrega0', 'parado', 'agachado'), 'abaixa, põe nos ombros e levanta: ' + ' > '.join(nomes))
         ok(not qs[0][1] and qs[-1][1], 'ele só sai do chão no meio do gesto')
         usa(); corre(1.2); ok(e("!__mvp.eu.carrega && !__b.carregado && __mvp.eu.estado==='livre'"), 'pôr no chão devolve o corpo e as mãos')
         ok(e("Math.hypot(__b.x-__mvp.eu.x,__b.y-__mvp.eu.y)") < 80, 'ele fica no chão, na sua frente')
-        corre(0.2); usa(); e("Object.assign(__mvp.eu,{estado:'dano',acao:{t:0,dur:.3}})"); corre(0.6)
+        corre(0.2); pegar(); e("Object.assign(__mvp.eu,{estado:'dano',acao:{t:0,dur:.3}})"); corre(0.6)
         ok(e("!__mvp.eu.carrega && !__b.carregado && __mvp.eu.estado==='livre'"), 'um golpe no meio do gesto não trava nada')
-        e("Object.assign(__mvp.eu,{x:__b.x-50,y:__b.y})"); corre(0.1); usa(); corre(1.2); d = e("JSON.stringify(__mvp.dadosSave())"); e("d=>__mvp.aplicaSave(JSON.parse(d))", d); corre(0.3)
+        e("Object.assign(__mvp.eu,{x:__b.x-50,y:__b.y})"); corre(0.1); pegar(); corre(1.2); d = e("JSON.stringify(__mvp.dadosSave())"); e("d=>__mvp.aplicaSave(JSON.parse(d))", d); corre(0.3)
         ok(e("!__mvp.eu.carrega && __mvp.eu.estado==='livre'"), 'carregar um save com ele nas costas não trava')
 
     if 'desenho' in PARTES:
@@ -132,7 +132,7 @@ with sync_playwright() as p:
             novo(raca); cai(5000, 6200)
             e("(()=>{const q=__mvp.eu.corpo.eq;q.mochila=__mvp.novoItem('mochCouro');q.arma1=__mvp.novoItem('espada')})()")
             if raca != 'casco': e("__mvp.eu.corpo.eq.cabeca=__mvp.novoItem('chapeu')")
-            usa(); corre(1.2)
+            pegar(); corre(1.2)
             for _ in range(60):
                 e("__mvp.desenha()"); esp(100)
                 if e("__mvp.CAR.pronto()"): break
@@ -206,7 +206,7 @@ with sync_playwright() as p:
 
     if 'corpos' in PARTES:
         CORPOS = "__mvp.G.carcacas.filter(c=>!c.fera).length + __mvp.bandidos.filter(b=>b.caido&&!b.oculto&&!b.procurado).length"
-        novo(); e('''()=>{const m=__mvp;m.G.min=30;for(let i=0;i<4;i++){const b=m.bandidos[i];m.eu.x=b.x+200;m.eu.y=b.y;Object.assign(b,{oculto:false,caido:false,vida:.01});m.derruba(b,{por:m.eu});b.revistado=true}}'''); corre(0.5)
+        novo(); e('''()=>{const m=__mvp;m.G.min=30;for(let i=0;i<4;i++){const b=m.bandidos[i];m.eu.x=b.x+200;m.eu.y=b.y;Object.assign(b,{oculto:false,caido:false,vida:.01});m.derruba(b,{por:m.eu});m.CAT.mata(b)}}'''); corre(0.5)
         n = e(CORPOS); ok(n >= 4, 'quatro do acampamento caíram (%d corpos)' % n)
         for vez in ('uma vez', 'duas vezes'):
             e("__mvp.aplicaSave(JSON.parse(JSON.stringify(__mvp.dadosSave())))"); corre(0.3); ok(e(CORPOS) == n, 'salvando e carregando %s, os corpos continuam lá (%d)' % (vez, e(CORPOS)))

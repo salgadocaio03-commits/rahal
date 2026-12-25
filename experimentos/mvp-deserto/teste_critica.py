@@ -37,7 +37,7 @@ with sync_playwright() as p:
         ok(e("!gente('sesh').preso && !gente('varo').preso && !gente('sesh').sub"), 'derrubado no meio da conversa: os dois foram embora do mesmo jeito')
     if tem('corpos'):
         r = e("""() => { novo(); const l = corr(), b = l[0], fogo = m.M.fogoTunel; b.arteAntes = b.arte;
-          for (const x of l.slice(0, 2)) { m.derruba(x, eu); Object.assign(x, { x: x.casa.x + 8, y: x.casa.y + 6 }); }
+          for (const x of l.slice(0, 2)) { m.derruba(x, eu); m.CAT.mata(x); Object.assign(x, { x: x.casa.x + 8, y: x.casa.y + 6 }); }
           G.carcacas.push({ x: b.casa.x, y: b.casa.y, folha: 'bandido', roupa: {}, t0: G.dia - 5, comido: 0, sub: true, fera: null });
           G.dia++; m.amanhecer(G.dia); const postos = m.bandidos.filter(x => !x.caido && !x.oculto && x.grupo === 'correntes').flatMap(x => m.postosDe(x));
           return { de_pe: !b.caido, corpos: G.carcacas.length, perto: G.carcacas.filter(c => postos.some(q => Math.hypot(c.x - q.x, c.y - q.y) < 90)).length, dentro: G.carcacas.every(c => MU.dentroTunel(c.x, c.y) === !!c.sub), cara: b.arte !== b.arteAntes }; }""")

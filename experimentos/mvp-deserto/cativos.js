@@ -26,7 +26,7 @@ const ANDA = { medroso: ['Já estou indo, já estou indo.', 'Falta muito?'], org
 export function criaCativos(C) {
   const { G, eu, R, dist, entre, som, aviso, balao, abreFala, escolhas, bandidos } = C;
   const V = () => G.cat, agora = () => G.dia * 1440 + G.min, bolsa = () => eu.corpo.grade, um = l => l[R() * l.length | 0], cap = s => s[0].toUpperCase() + s.slice(1);
-  const A = Array.from({ length: 9 }, (_, i) => C.npc('Cativo', 'andarilho', 14000 + i * 50, 22300, { usa: null, cativoN: i, atado: false, oculto: true, alcance: 115 }));
+  const A = Array.from({ length: 9 }, (_, i) => C.npc('Cativo', 'andarilho', 14000 + i * 50, 22300, { usa: null, arte: 'bandido1', cativoN: i, atado: false, oculto: true, alcance: 115 }));
   const CARTEIRO = A[8];   // quem vem negociar o resgate
   C.gente.push(...A);
   let rastro = [], T = 0, tFala = 20, tVe = 0, antes = 0, empaca = 0, proxEmpaca = 30, tMsg = 0;
@@ -333,7 +333,7 @@ export function criaCativos(C) {
     if (p.oculto) { if ((tMsg -= dt) > 0) return; tMsg = 1; const h = C.hora(); if (!C.base().aqui() || eu.sub || h < 8 || h > 17 || G.torm > 0.2 || G.evento || C.briga()) return; const q = C.lugarAberto(b, 1150, 1600); if (!q || C.naTela(q)) return;
       Object.assign(p, { nome: morador(f) ? 'Alguém da família' : 'Homem do bando', arte: morador(f) ? 'carregadora' : 'bandido2', folha: morador(f) ? 'zuleica' : 'andarilho', roupa: null, ela: morador(f), oculto: false, sub: false, caido: false, atado: false, engaiolado: false, x: q.x, y: q.y, vx: 0, vy: 0 }); return; }
     if (G.falando(p)) { C.anda(p, 0, 0, dt); C.move(p, dt); return; }
-    const dx = b.x + 60 - p.x, dy = b.y + 110 - p.y, d = Math.hypot(dx, dy); if (d > 60 && Math.hypot(p.x - eu.x, (p.y - eu.y) * 1.6) > 105) { C.anda(p, dx / d * 78, dy / d * 60, dt); C.move(p, dt); } else { C.anda(p, 0, 0, dt); p.ang = C.angDe(eu.x - p.x, eu.y - p.y); p.dir = C.dirDe(p.ang); C.move(p, dt); if (!m.est) { m.est = 1; balao(p, 'Vim por causa de quem está na gaiola. Só conversar.', 3.4, 0); } }
+    const dx = b.x + 60 - p.x, dy = b.y + 110 - p.y, d = Math.hypot(dx, dy); if (d > 14 && Math.hypot(p.x - eu.x, (p.y - eu.y) * 1.6) > 105) { C.anda(p, dx / d * 78, dy / d * 60, dt); C.move(p, dt); } else { C.anda(p, 0, 0, dt); p.ang = C.angDe(eu.x - p.x, eu.y - p.y); p.dir = C.dirDe(p.ang); C.move(p, dt); if (!m.est) { m.est = 1; balao(p, 'Vim por causa de quem está na gaiola. Só conversar.', 3.4, 0); } }
   }
   function falaMsg() {
     const m = V().msg, f = V().l.find(q => q.id === m.id); if (!f) return; const q = preco(f, 2), n = quem(f), ruim = () => { V().msg = null; if (morador(f)) { if (f.rosto) C.mudaFama('moradores', -0.12); } else C.base().chama(f.id); };

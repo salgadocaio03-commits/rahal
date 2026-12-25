@@ -55,7 +55,7 @@ export function criaDonos(C) {
     vesteHerdeiro();
     if (!d) return arruma(true);
     // quem não deve mais estar de pé (e o corpo já revistado) não aparece ao carregar
-    for (const b of bandidos) if (minha(b) && b !== marcado && !comparsas.includes(b) && fica(b) && (!b.caido || b.revistado)) sai(b);
+    for (const b of bandidos) if (minha(b) && b !== marcado && !comparsas.includes(b) && fica(b) && (!b.caido || b.revistado && !apagado(b))) sai(b);
     for (const b of bandidos) b.caiuDia = b.caido && !b.oculto ? b.morreuT != null ? Math.floor(b.morreuT) : b.caiuT || 0 : 0;
     arruma(true);
   }
@@ -85,6 +85,7 @@ export function criaDonos(C) {
     c.oculto = !on; c.caixas = on ? c.caixas0 : null; c.raio = on ? c.raio0 : 0;
   }
   const longe = k => !k || (eu.sub ? k !== 'tuneis' || dist(eu, LUGAR.tuneis) > 7000 : dist(eu, ONDE[k]) > PERTO);
+  const apagado = b => b.caido && !b.oculto && b.acordaEm > G.dia * 1440 + G.min;   // caiu e ainda não acordou: continua ali
   function arruma(tudo = false) {   // põe cada peça, pessoa e lutador conforme o dono (só o que está fora da vista)
     const vale = k => tudo || longe(k);
     for (const c of pecas) if (vale(c.lugar)) { const on = c.de.includes(L(c.lugar).dono); if (c.fogo !== undefined) c.fogo = on; mostra(c, on); }
@@ -94,7 +95,7 @@ export function criaDonos(C) {
       if (!minha(b) || b === marcado || comparsas.includes(b) || b.ia === 'luta') continue;
       const k = b.n < 4 || b.acamp || b === herdeiro ? 'acampamento' : b.papel === 'piquete' ? 'encruzilhada' : 'tuneis';
       if (!vale(k)) continue;
-      if (fica(b)) { if (!b.oculto && !(b.caido && (b === brasa ? D().brasaCaiu : b.caiuDia) === G.dia)) sai(b); }   // quem caiu hoje ainda está lá: dá para voltar e revistar
+      if (fica(b)) { if (!b.oculto && !apagado(b) && !(b.caido && (b === brasa ? D().brasaCaiu : b.caiuDia) === G.dia)) sai(b); }   // quem caiu hoje ainda está lá: dá para voltar e revistar
       else if (b.oculto && !b.cativo && b.caiuT !== G.dia) {   // chegou gente nova (quem caiu hoje e foi embora só volta amanhã; quem está preso, não)
         if (b === herdeiro) { vesteHerdeiro(); poe(b, A.x + 10, A.y - 10); }
         else if (b.papel === 'piquete') poe(b, E.x + (piquete.indexOf(b) ? 170 : -170), E.y + 90);
