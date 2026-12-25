@@ -1,4 +1,4 @@
-# Prisioneiros e a gaiola na base (aprovado em 25/12/2026, construído; o ar espera o sim do Caio)
+# Prisioneiros e a gaiola na base (aprovado em 25/12/2026, no ar com o carimbo 72)
 
 Pedido dele (25/12/2026): "Quero ter a possibilidade de capturar e aprisionar alguem, e construir a própria gaiola no acampamento. E quero que voce me ajude a desenvolver melhor isso, como conseguencias e o que fazer com a pessoa aprisionada".
 

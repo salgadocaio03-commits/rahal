@@ -1,7 +1,7 @@
 // Rahal, mini teste: os animais das terras novas (v56): a ficha de cada um, onde moram e o jeito próprio de cada espécie.
 // O corpo comum (morder, levar golpe, cair, voltar) continua em jogo.js. Aqui fica só o que é diferente.
-import { REGIOES, naRegiao } from './regioes.js?v=71';
-import { LUGARES_NOVOS as N, ESTRADAS_NOVAS, PARADAS, LAGO } from './terras.js?v=71';
+import { REGIOES, naRegiao } from './regioes.js?v=72';
+import { LUGARES_NOVOS as N, ESTRADAS_NOVAS, PARADAS, LAGO } from './terras.js?v=72';
 
 const m = (dano, alc, prep, bote, rec, salto, eq, cd, mais = {}) => ({ dano, alc, prep, bote, rec, salto, eq, cd, ...mais });
 // voa: ave que levanta voo · enterra: some na areia · sob: nada debaixo da crosta · finge: parada, parece outra coisa · noturno: de dia mal se mexe
