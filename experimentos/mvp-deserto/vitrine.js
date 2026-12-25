@@ -1,7 +1,7 @@
 // Rahal, mini jogo: as prateleiras das lojas mostram o que a loja tem mesmo (G.lojas). Comprou, sai da tábua; vendeu, aparece;
 // acabou, fica o vazio no lugar. Cada coisa tem o seu canto, que é sempre o mesmo. O desenho é o ícone do item (Blender).
 // Quem expõe: a peça com `expoe: { loja, n, de }` (mundo.js): é a tábua n de um total de `de` móveis daquela loja.
-import { ICONE, LOJAS } from './itens.js?v=73';
+import { ICONE, LOJAS } from './itens.js?v=74';
 
 const LARG = 216, VAO = 52, PES = [60, 120, 180];   // o miolo da estante de 240×200 e onde fica cada tábua
 const DEITA = 53;   // mais alto que isso não cabe em pé: vai deitado

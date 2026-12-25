@@ -1,8 +1,8 @@
 // Rahal, mini MVP: v60, A Arca e a Baía Seca. A Cidade Branca abre por passe, por fama ou por disfarce, e lá dentro você é
 // tratado pelo que veste. Do lado de fora: Os de Baixo, o carro da água, o Porto Seco e o Almirante encalhado.
 // Nada disto é tarefa: sem aviso, marca no mapa nem lista. De onde vem a água e quem manda lá em cima, cada um conta de um jeito.
-import { LUGARES_NOVOS as N } from './terras.js?v=73';
-import { armasAVista } from './itens.js?v=73';
+import { LUGARES_NOVOS as N } from './terras.js?v=74';
+import { armasAVista } from './itens.js?v=74';
 
 const A = N.arca, D = N.debaixo, PS = N.porto, AL = N.almirante;
 export const ARCA_R = { x0: A.x - 1690, x1: A.x + 1690, y0: A.y - 2290, y1: A.y };

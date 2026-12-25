@@ -1,5 +1,5 @@
 // Rahal, mini teste: o ajudante que pinta o chão ao lado do jogo. Recebe um pedaço por vez e devolve os pontos prontos.
-import { CH, criaPintor } from './chao.js?v=73';
+import { CH, criaPintor } from './chao.js?v=74';
 let P = null;
 onmessage = ({ data: m }) => {
   if (m.dados) { P = criaPintor(m.dados); return; }

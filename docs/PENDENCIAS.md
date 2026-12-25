@@ -10,7 +10,7 @@ Complementa `docs/PASSAGEM.md`. Levantado a pedido do Caio, dos documentos, do B
 4. **A evolução do personagem (v67, save v22):** plano aprovado em 23/12/2026 (`design/2026-12-23-habilidades.md`) e publicado em 24/12/2026 (carimbo 65). Falta acertar o ritmo jogando.
 
 ## Esperando resposta
-- **O Vazio e as notas dos mapas (save v29):** prontos no branch, falta o sim para publicar. Acertar jogando: a sede ao meio-dia, a areia fofa e os preços do barril (95) e da tenda (120).
+- **O Vazio e as notas dos mapas (save v29):** publicados em 25/12/2026 (carimbo 74). Segue a entrega 3 (base estratégica e caravana). Acertar jogando: a sede ao meio-dia, a areia fofa e os preços do barril (95) e da tenda (120).
 - **O mapa novo (save v28):** publicado em 25/12/2026 (carimbo 73). Seguem as entregas 2 (O Vazio) e 3 (base estratégica e caravana). Falta o Caio dizer se as distâncias e os preços dos mapas estão bons.
 - **Prender gente (save v27):** publicado em 25/12/2026 (carimbo 72). Falta publicar os desenhos dos moradores presos e acertar preços e tempos jogando.
 - **Desempenho:** publicado em 23/12/2026. O F3 no PC do Caio (24/12/2026): 144 fps, pior travada de 8 ms. Resolvido.

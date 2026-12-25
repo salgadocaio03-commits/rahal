@@ -3,7 +3,7 @@
 // não existe nela, como um golpe de quem só conversa), quem chama desenha a folha comum da raça.
 // Quem luta tem a folha repartida (sprite-detalhado/repartir.py): a de andar vem primeiro, e a de correr e as de golpe só
 // quando são usadas. Assim um bandido parado ocupa 14 MB em vez de 60.
-const PASTA = 'arte/gente/', V = '?v=73', MAX = 20, ESPERA = 20;   // quantas folhas guardar, e segundos sem ver antes de soltar
+const PASTA = 'arte/gente/', V = '?v=74', MAX = 20, ESPERA = 20;   // quantas folhas guardar, e segundos sem ver antes de soltar
 export const COM_ARTE = new Set(['preso_sal', 'anselmo', 'bento', 'celeste', 'cobrador', 'dimas', 'iris', 'ishka', 'joana', 'kesh', 'lauro', 'lua',
   'mirela', 'odete', 'osha', 'ruco', 'rukh', 'sira', 'tesh', 'tobias', 'tonha', 'vela', 'zuleica',
   'cravo', 'soldado', 'quiteria', 'tenaz', 'nilza', 'fuligem', 'devedor', 'parafuso',   // as Cinzas (gente8.py)
@@ -16,7 +16,7 @@ export const COM_ARTE = new Set(['preso_sal', 'anselmo', 'bento', 'celeste', 'co
   'cao_velho', 'mao_torta', 'viuva', 'ilario', 'ze_faisca', 'ticao', 'riscado', 'ferreiro', 'tecela', 'benzedeira', 'aguadeiro', 'oleiro', 'cantora', 'catador', 'anciao', 'ferido', 'fagulha', 'borralho', 'cinza', 'carvao', 'rato', 'selvagem', 'mascate', 'peregrino', 'mestre_caravana', 'carregador', 'carregadora', 'caravaneiro']);
 // Os animais novos (sprite-detalhado/bichos*.py) usam o mesmo caminho, na pasta deles. passo: quanto o pé apoiado anda por
 // quadro andando e correndo (medido na pose do Blender); a Couraça e a Mãe têm três direções espelhadas para pesar menos.
-import { PASSOS_NOVOS } from './feras.js?v=73';
+import { PASSOS_NOVOS } from './feras.js?v=74';
 export const BICHOS = { hiena: [4.4, 14.6], couraca: [8.9, 28.9], raposa: [3.2, 11.8], fucador: [4.4, 15.3], cao: [4.4, 15.3], corcunda: [9.3, 26.4], garapa: [5.8, 12], calango: [1.8, 3.3], ...PASSOS_NOVOS };
 const caminho = n => (n in BICHOS ? 'arte/bichos/' : PASTA) + n;
 // a imagem já aberta (descomprimida fora do jogo, em vez de na hora do primeiro desenho, que travava). src: o nome, para a sombra.
