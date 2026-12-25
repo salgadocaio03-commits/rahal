@@ -146,10 +146,10 @@ export function criaCompanhia(C) {
     if (!l.length || eu.caido) { F.on = false; F.n = F.para = 0; return; }
     if (eu.estado === 'golpe' || eu.estado === 'puxa' || eu.bloqueando) { F.golpe = G.t; F.on = false; F.n = F.para = 0; return; }
     const p = l.reduce((a, b) => dist(b, eu) < dist(a, eu) ? b : a), d = dist(p, eu) || 1, v = Math.hypot(eu.vx, eu.vy);
-    const sai = v > 60 && (eu.vx * (eu.x - p.x) + eu.vy * (eu.y - p.y)) / (v * d) > 0.25;
+    const sai = v > 60 && (eu.estado === 'livre' || eu.estado === 'rola') && (eu.vx * (eu.x - p.x) + eu.vy * (eu.y - p.y)) / (v * d) > 0.25;
     if (F.on) {
-      F.para = sai || eu.estado === 'rola' ? 0 : F.para + dt;
-      if (F.para > 2.5 && d < 420) { F.on = false; F.n = F.para = 0; }
+      F.para = sai || eu.estado === 'rola' ? Math.max(0, F.para - dt * 3) : F.para + dt;   // (o tranco de um golpe não é fugir)
+      if (F.para > 1.8 && d < 420) { F.on = false; F.n = F.para = 0; }
       return;
     }
     F.n = sai && eu.correndo ? F.n + dt : Math.max(0, F.n - dt * 2);
