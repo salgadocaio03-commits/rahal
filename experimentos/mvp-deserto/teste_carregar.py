@@ -54,13 +54,16 @@ with sync_playwright() as p:
     def usa():   # um toque no botão de usar, no meio de um passo
         pg.keyboard.down('KeyE'); corre(0.05); pg.keyboard.up('KeyE'); corre(0.05)
 
+    def pegar():   # um toque abre o que fazer com quem está caído, e a primeira opção é pôr nas costas
+        usa(); e("(()=>{const m=__mvp,o=m.G.menu&&m.G.menu.opcoes.find(o=>o.txt.includes('costas'));if(o){m.fechaMenu();o.f()}})()")
+
     PF = e("(()=>{const g=__mvp.cidadaos.filter(c=>c.id==='guardaPF');return g.map(q=>[q.x,q.y])})()")
     FE = e("__mvp.guardas.map(q=>[q.x,q.y])")
 
     if 'entrega' in PARTES:
         for nome, L in (('portal do Ponto Final', PF), ('Posto da Ferrugem', FE)):
             novo(); cai(L[0][0] - 900, L[0][1] - 500)
-            ok(dica().startswith('Carregar'), nome + ': longe dos guardas, dá para carregar'); usa(); corre(1.2)
+            ok('Dente-de-Ferro' in dica() and not dica().startswith('Entregar'), nome + ': longe dos guardas, dá para mexer com ele'); pegar(); corre(1.2)
             ok(e("__mvp.eu.carrega === __b && __b.carregado"), nome + ': ele vai nas costas')
             ok(dica() == 'Largar o corpo', nome + ': longe, o botão larga')
             e("([x,y])=>{Object.assign(__mvp.eu,{x:x-420,y:y-60})}", L[0]); corre(0.2)
@@ -74,19 +77,19 @@ with sync_playwright() as p:
         ok(dica().startswith('Entregar'), 'caído no chão ao lado do guarda (como na foto do Caio), dá para entregar direto')
         usa(); ok(e("__mvp.G.presos") == 1, 'e ele vai preso')
         novo(); cai(PF[0][0] - 700, PF[0][1] - 420); e("(()=>{const m=__mvp;m.guarda(m.eu.corpo.grade,'algemas',1);m.eu.x=__b.x-20;m.eu.y=__b.y})()"); corre(0.1)
-        r = e("__mvp.interativos().find(i=>i.usa==='algemar')")
-        ok(bool(r), 'as algemas ainda servem'); e("__mvp.usa(__mvp.interativos().find(i=>i.usa==='algemar'))"); corre(0.3)
-        e("([x,y])=>{const m=__mvp;Object.assign(m.eu,{x:x+60,y:y+90});Object.assign(__b,{x:x+90,y:y+110})}", PF[0]); corre(0.1)
-        e("__mvp.usa(__mvp.interativos().find(i=>i.usa==='algemado'))"); corre(0.1)
+        e("(()=>{const m=__mvp;m.CAT.prende(__b,'algemas',true)})()"); corre(0.3)
+        ok(e("!!__mvp.CAT.naMao()"), 'as algemas ainda servem')
+        e("([x,y])=>{const m=__mvp;Object.assign(m.eu,{x:x+60,y:y+90})}", PF[0]); corre(0.4)
+        e("__mvp.usa(__mvp.interativos().find(i=>i.usa==='cativo'))"); corre(0.1)
         ok(e("__mvp.G.presos") == 1, 'de algemas, o guarda do portal também recebe')
         novo(); cai(5000, 6200); e("__mvp.amanhecer(3)")
         ok(e("__b.caido && Math.abs(__b.x-5000)<2"), 'o amanhecer não leva embora quem está desacordado')
-        usa(); corre(1.2); e("__mvp.amanhecer(4)"); ok(e("__b.carregado && __mvp.eu.carrega===__b"), 'nem quem está nas costas')
+        pegar(); corre(1.2); e("__mvp.amanhecer(4)"); ok(e("__b.carregado && __mvp.eu.carrega===__b"), 'nem quem está nas costas')
         e("__b.acorda = __mvp.G.t + 0.5"); corre(1)
         ok(e("!__b.caido && !__mvp.eu.carrega && __b.ia==='luta'"), 'se demorar demais, ele acorda e se solta')
         novo(); cai(5000, 6200); e("window.__usaPad=true; __pad.buttons[3]={pressed:true,value:1}; __pad.timestamp++"); esp(80); corre(0.1)
-        e("__pad.buttons[3]={pressed:false,value:0}; __pad.timestamp++"); esp(50); corre(1.2)
-        ok(e("__mvp.eu.carrega===__b"), 'no controle, o Y põe nas costas'); e("window.__usaPad=false")
+        e("__pad.buttons[3]={pressed:false,value:0}; __pad.timestamp++"); esp(50); corre(0.1); e("__pad.buttons[0]={pressed:true,value:1}; __pad.timestamp++"); esp(80); corre(0.1); e("__pad.buttons[0]={pressed:false,value:0}; __pad.timestamp++"); esp(50); corre(1.2)
+        ok(e("__mvp.eu.carrega===__b"), 'no controle, o Y abre e o A põe nas costas'); e("window.__usaPad=false")
 
     if 'peso' in PARTES:
         novo(); cai(5000, 6200)

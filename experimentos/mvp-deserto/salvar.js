@@ -1,7 +1,7 @@
 // Rahal, mini teste: saves com número de versão desde o primeiro dia, 3 espaços, exportar e importar como texto.
 // Quando o formato mudar, suba SAVE_V e escreva em MIGRA[v] a conversão da versão v para a v+1.
 import { esticaVelha as estica, migraV46, MUDOU, CEL, GW as GWN, GH as GHN, GWS, GHS } from './mundo.js?v=71';
-export const SAVE_V = 26;
+export const SAVE_V = 27;
 const GW = 200, GH = 140;   // o mapa de papel até a v11 (as conversões antigas contam com ele)
 // o que já foi visto, guardado curto: quantas células seguidas cobertas, quantas vistas, quantas cobertas...
 export function encurta(a) { const r = []; let v = 0, n = 0; for (let i = 0; i < a.length; i++) { const b = a[i] ? 1 : 0; if (b === v) n++; else { r.push(n.toString(36)); v = b; n = 1; } } r.push(n.toString(36)); return r.join(','); }
@@ -105,6 +105,13 @@ export const MIGRA = {
   24: d => { delete d.joca2; d.v = 25; return d; },
   // v70 -> v71: o que os companheiros acham, as conversas e os rivais com nome. Quem fugiu de você na v55 entra nos rivais (rivais.js)
   25: d => { d.gv = null; d.riv = null; d.v = 26; return d; },
+  // v71 -> v72: quem cai apaga e pode ser preso (cativos.js). Quem já ia algemado, ou o rival de mãos atadas, continua com você
+  26: d => {
+    const c = { l: [], n: 0 }; d.cat = c; if (d.itn && d.itn.alg) c.alg = 1; if (d.itn) delete d.itn.alg;
+    const v = d.riv && d.riv.visita, r = v && v.preso && Array.isArray(d.riv.l) && d.riv.l.find(r => r.id === v.id);
+    if (r) { d.riv.l.splice(d.riv.l.indexOf(r), 1); d.riv.visita = null; c.n = 1; c.l.push({ id: 1, a: 0, o: ['r', r], rank: 'rival', jeito: 'orgulhoso', nome: r.nome, arte: r.arte, folha: 'andarilho', onde: 'mao', no: v.preso === 1 ? 'algemas' : 'trapos', ate: d.dia * 1440 + d.min + 360, dia: d.dia, conf: 0, fome: 0, sede: 0, x: 0, y: 0 }); }
+    d.v = 27; return d;
+  },
   17: d => { d.base = null; d.v = 18; return d; },   // v63: a base
     // v59: As Cinzas
 };

@@ -116,7 +116,7 @@ with sync_playwright() as p:
     for q in ('jacinta', 'leocadia', 'celso', 'chapa', 'tampa'): fala(q); l = passa_fala(); ok(bool(l), f'{q}: {l[:2]}'); e('limpa()')
 
     # ---------- save ----------
-    ok(e("(() => { const d = S.MIGRA[14]({ v: 14 }); return d.v === 15 && d.arca === null && S.SAVE_V === 26; })()"), 'save antigo converte')
+    ok(e("(() => { const d = S.MIGRA[14]({ v: 14 }); return d.v === 15 && d.arca === null && S.SAVE_V === 27; })()"), 'save antigo converte')
     r = e("() => { __mvp.G.arca.banho = 7; __mvp.G.arca.tinta = 9; const d = JSON.parse(JSON.stringify(__mvp.dadosSave ? __mvp.dadosSave() : { arca: __mvp.G.arca })); C.comeca(null); const z = __mvp.G.arca.banho; C.comeca(d.arca); return [z, __mvp.G.arca.banho, __mvp.G.arca.tinta]; }"); ok(r == [0, 7, 9], f'guarda e carrega {r}')
     ok(e("(() => { for (const x of [{}, { carro: 3 }, { sem: null }, null]) { C.comeca(x); roda(1); } return true; })()"), 'save estragado não quebra')
     ok(not erros, f'sem erros no console {erros[:4]}'); print('falhas:', falhas); b.close(); sys.exit(falhas > 0)

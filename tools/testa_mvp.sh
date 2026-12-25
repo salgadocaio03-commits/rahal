@@ -28,6 +28,7 @@ for x in 1 2 3; do echo "nitido_real_$x teste_nitido.py 8000 de_verdade $x/3"; d
 for x in "textos estrada fogo" "humor embora rua" "perguntas save controle"; do echo "prosa_${x%% *} teste_prosa.py 8000 $x"; done
 for x in "textos marcas radio" "mundo papeis consertos save"; do echo "segredo_${x%% *} teste_segredo.py 8000 $x"; done
 for x in "nascer volta teto" rende "ajuda ferrugem velho save tela jogo"; do echo "rivais_${x%% *} teste_rivais.py 8000 $x"; done
+for x in "queda menu corrente" "costas entrega gaiola" "morador venda dias" "conversa resgate" "bando chefe rival" "velho save controle desenho"; do echo "cativos_${x%% *} teste_cativos.py 8000 $x"; done
 for x in lugares gente ruinas; do echo "mundo_$x teste_mundo.py 8000 $x"; done
 for x in estradas gente canions bandos encarar esconde viagem abrigo riquezas feras save; do echo "mapa_$x teste_mapa.py 8000 $x"; done
 for x in abrir portas; do echo "abrir_$x teste_abrir.py 8000 $x"; done

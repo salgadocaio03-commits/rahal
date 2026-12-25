@@ -56,7 +56,7 @@ export function criaDonos(C) {
     if (!d) return arruma(true);
     // quem não deve mais estar de pé (e o corpo já revistado) não aparece ao carregar
     for (const b of bandidos) if (minha(b) && b !== marcado && !comparsas.includes(b) && fica(b) && (!b.caido || b.revistado)) sai(b);
-    for (const b of bandidos) b.caiuDia = b.caido && !b.oculto && b.morreuT != null ? Math.floor(b.morreuT) : 0;
+    for (const b of bandidos) b.caiuDia = b.caido && !b.oculto ? b.morreuT != null ? Math.floor(b.morreuT) : b.caiuT || 0 : 0;
     arruma(true);
   }
 
@@ -95,7 +95,7 @@ export function criaDonos(C) {
       const k = b.n < 4 || b.acamp || b === herdeiro ? 'acampamento' : b.papel === 'piquete' ? 'encruzilhada' : 'tuneis';
       if (!vale(k)) continue;
       if (fica(b)) { if (!b.oculto && !(b.caido && (b === brasa ? D().brasaCaiu : b.caiuDia) === G.dia)) sai(b); }   // quem caiu hoje ainda está lá: dá para voltar e revistar
-      else if (b.oculto) {   // chegou gente nova
+      else if (b.oculto && !b.cativo && b.caiuT !== G.dia) {   // chegou gente nova (quem caiu hoje e foi embora só volta amanhã; quem está preso, não)
         if (b === herdeiro) { vesteHerdeiro(); poe(b, A.x + 10, A.y - 10); }
         else if (b.papel === 'piquete') poe(b, E.x + (piquete.indexOf(b) ? 170 : -170), E.y + 90);
         else { const c = b.casa0 || b.casa; poe(b, c.x, c.y); }

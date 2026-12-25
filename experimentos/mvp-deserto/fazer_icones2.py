@@ -22,7 +22,7 @@ NOVOS = {
     'panoAzul': (2, 2, 'pe'), 'mascara': (2, 2, 'pe'), 'poncho': (2, 3, 'deita'), 'casacoMuda': (2, 3, 'deita'), 'aventalForja': (2, 3, 'deita'),
     'capaOleado': (2, 3, 'deita'), 'sandaliaDuna': (2, 2, ''), 'botasLastro': (2, 2, 'pe'), 'botasFeltro': (2, 2, 'pe'),
     'armacao': (3, 4, 'pe'), 'odre': (2, 3, 'pe'),
-    'luneta': (1, 2, 'deita'), 'pa': (1, 4, 'deita'), 'cordaGancho': (2, 2, ''), 'gazuas': (1, 1, ''), 'algemas': (2, 1, ''), 'lanternaCoberta': (1, 2, 'pe'),
+    'luneta': (1, 2, 'deita'), 'pa': (1, 4, 'deita'), 'cordaGancho': (2, 2, ''), 'gazuas': (1, 1, ''), 'algemas': (2, 1, ''), 'amarras': (1, 1, ''), 'lanternaCoberta': (1, 2, 'pe'),
     'florSal': (1, 1, 'pe'), 'muda': (1, 2, 'pe'), 'sinoBordo': (2, 2, 'pe'), 'garrafaOlho': (1, 2, 'pe'), 'chapaTurno': (1, 1, ''), 'cadernoDividas': (1, 1, ''),
     'roupaCriado': (2, 3, 'deita'), 'agulhaLinha': (1, 1, ''), 'tintaAzul': (1, 1, 'pe'), 'chaAcordar': (1, 1, 'pe'),
 }
@@ -411,6 +411,15 @@ def corda_gancho(raiz):
         p = [(0, -15, 11), (math.sin(r(g)) * 5, -20, 11 + (g == 0) * 4), (math.sin(r(g)) * 10, -18, 11 + (g == 0) * 7), (math.sin(r(g)) * 11.4, -12, 11 + (g == 0) * 8)]
         cordel(raiz, 'garra%d' % g, p, 1.3, 'arma_metal')
         cone('pt%d' % g, 1.7, 0.1, 5, 'arma_metal', raiz, (p[-1][0], p[-1][1] + 2, p[-1][2]), (r(-90), 0, 0), 6)
+
+
+@item('amarras')
+def amarras(raiz):
+    """Um maço de corda dobrada, amarrado no meio."""
+    for k, x in enumerate((-7.5, -2.5, 2.5, 7.5)):
+        cordel(raiz, 'volta%d' % k, [(x * 1.5, -15, 3), (x, -6, 6), (x * 0.55, 0, 7), (x, 7, 6), (x * 1.5, 15, 3)], 2.3, 'arma_corda' if k % 2 else 'couro_c' if 'couro_c' in fs.COR else 'madeira')
+    cordel(raiz, 'no', [(-7, -1, 9), (0, 0, 11.5), (7, 1, 9)], 3.0, 'arma_escuro')
+    cordel(raiz, 'ponta', [(5, 1, 10), (11, 5, 8), (14, 1, 4)], 1.8, 'arma_escuro')
 
 
 @item('gazuas')

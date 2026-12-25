@@ -26,7 +26,7 @@ with sync_playwright() as p:
     e('__mvp.mudaZoom(-1); __mvp.mudaZoom(-1)')
     A = e('__mvp.LUGAR.acampamento')
     if PARTE in ('', 'lugares'):
-        ok(e('__mvp.SAVE.SAVE_V') == 26 and e("L('acampamento').dono") == 'brasa', 'começa com o Brasa no acampamento')
+        ok(e('__mvp.SAVE.SAVE_V') == 27 and e("L('acampamento').dono") == 'brasa', 'começa com o Brasa no acampamento')
         ok(e("vis('acampamento')") == ['bandeira_bando', 'barricada'] and e("pe(b => b.papel && !['quartel', 'arca', 'serra'].includes(b.grupo))") == 0, 'só a bandeira do bando à vista, ninguém novo de pé')
         e(f"ir({A['x']} - 420, {A['y']} + 40)"); e("__mvp.eu.furtivo = 99; __mvp.eu.ifr = 99"); foto('v55_brasa')
         # quem cai, cai
@@ -79,7 +79,7 @@ with sync_playwright() as p:
         e("__mvp.eu.furtivo = 0; for (let i = 0; i < 60 * 12 && Rv.marcado.ia !== 'luta'; i++) { __mvp.eu.vida = 1; __mvp.eu.ifr = 1; __mvp.passo(1/60); }")
         ok(e("Rv.marcado.ia") == 'luta', 'ele vem até você e parte para a briga')
         e("(() => { const m = __mvp; Object.assign(Rv.marcado, { x: m.eu.x + 90, y: m.eu.y + 10, dir: 0, ang: 0 }); m.eu.ifr = 99; })()"); foto('v55_riscado')
-        e("__mvp.derruba(Rv.marcado, __mvp.eu)"); ok(e("__mvp.G.riv.l.length === 0"), 'derrubado, não volta mais')
+        e("__mvp.derruba(Rv.marcado, __mvp.eu)"); ok(e("__mvp.G.riv.l.length === 1 && Rv.marcado.morreuT === null"), 'derrubado, ele só apaga'); e("__mvp.CAT.acaba(Rv.marcado)"); ok(e("__mvp.G.riv.l.length === 0"), 'morto de propósito, não volta mais')
         e("for (const b of Rv.trio) D.sai(b); __mvp.G.riv.visita = null"); e(lim); e("Rv.fugido('sabre', 'grato', 1); for (let i = 0; i < 20 && !__mvp.G.riv.visita; i++) Rv.visita(true)")
         ok(e("!D.poupado.oculto"), 'quem você poupou pode voltar para agradecer'); c0 = e('__mvp.eu.corpo.cunhas')
         e("(() => { ir(D.poupado.x - 70, D.poupado.y + 20); D.fala(D.poupado); })()")
@@ -92,7 +92,7 @@ with sync_playwright() as p:
         ok(e("pe(b => b.n < 4)") == 0 and e("__mvp.bandidos[3].oculto"), 'o Brasa continua caído ao carregar')
         r = e("""async () => { const S = await import('./salvar.js?v=56'), d = JSON.parse(JSON.stringify(__mvp.dadosSave())); const f = (q, b) => { const x = JSON.parse(JSON.stringify(d)); delete x.donos; x.v = 10; x.q = q; x.fendas = { conf: 0 }; x.bandidos = x.bandidos.slice(0, -6); x.bandidos[3].caido = b; return S.converte(x); };
           const a = f({ chefe: 3 }, false), b = f({ chefe: 1 }, false); __mvp.aplicaSave(a); const v = [a.v, a.donos.l.acampamento.dono, b.donos.l.acampamento.dono, __mvp.bandidos[3].oculto, pe(x => x.papel && !['quartel', 'arca', 'serra'].includes(x.grupo))]; __mvp.aplicaSave(b); return [...v, __mvp.bandidos[3].caido]; }""")
-        ok(r == [26, 'vazio', 'brasa', True, 0, False], f'save antigo convertido {r}')
+        ok(r == [27, 'vazio', 'brasa', True, 0, False], f'save antigo convertido {r}')
     if PARTE in ('', 'ruinas'):
         # ruínas
         R = e('__mvp.M.donos.ruinas'); ok(len(R) == 5, 'cinco ruínas no vazio')

@@ -27,8 +27,7 @@ export function criaRivais(C) {
     poupado.oculto = true;
     const v = V().visita, r = ficha();
     largaTudo();
-    if (v && r && v.preso) { veste(r); C.ergue(marcado, eu.x + 50, eu.y + 20); for (const b of comparsas) C.sai(b); marcado.sub = !!eu.sub; C.prende(marcado, v.preso === 1, true); return; }   // ia amarrado na sua frente: continua indo
-    for (const b of trio) { if (b.algemado) b.algemado = false; b.rendido = false; C.sai(b); }
+    for (const b of trio) { b.rendido = false; C.sai(b); }
     if (v) { if (r && !v.deu) r.volta = G.dia + 1; V().visita = null; }   // no meio de um encontro: ele recomeça outra hora
   }
   // o que era seu nunca se perde: se ninguém revistou, fica na areia
@@ -160,22 +159,25 @@ export function criaRivais(C) {
   function fala() {
     const v = V().visita, r = ficha(), b = marcado; if (!v || !r) return;
     if (v.tipo === 'socorro') return falaSocorro(r);
-    const seu = marcado.leva.length || r.minha || marcado.bolso, trapos = C.conta('algemas') ? 0 : 2;
+    const seu = marcado.leva.length || r.minha || marcado.bolso, no = ['algemas', 'amarras', 'trapos'].find(k => C.conta(k) >= (k === 'trapos' ? 2 : 1));
     const deixa = (pouca) => { const n = devolve(r); larga(b); destino(r, pouca ? 0.15 : 0.45, pouca ? 0.35 : 0.2); C.fato('poupou'); C.lembra('Deixei ' + r.nome + ' ir embora.'); aviso((n.length ? 'De volta com você: ' + n.join(', ') + '. ' : '') + 'Ele vai sem olhar para trás.', 3.6); };
     const toma = () => { const n = devolve(r), a = b.corpo.eq.arma1; if (a) { if (C.guardaIt(eu.corpo.grade, a) !== 0) C.largaChao(a.id, 1, a); n.push(C.nomeIt(a).toLowerCase()); b.corpo.eq.arma1 = null; } const q = 5 + (R() * 5 | 0); eu.corpo.cunhas += q; C.som.moeda(); larga(b); destino(r, 0, 0.55); r.arma = null; aviso('Você fica com tudo: ' + [...n, 'as cunhas dele'].join(', ') + '. Ele vai embora de mãos vazias.', 4); };
-    const acaba = () => { devolve(r); b.rendido = false; b.revistado = false; C.fato('executou'); C.derruba(b, eu); };
-    const amarra = () => { const n = devolve(r); if (trapos) C.tira('trapos', 2); b.rendido = false; v.preso = trapos ? 2 : 1; C.prende(b, !trapos); aviso((n.length ? 'De volta com você: ' + n.join(', ') + '. ' : '') + 'Ele anda na sua frente, de mãos atadas. A Ferrugem e o portal do Ponto Final recebem gente assim.', 4.6); };
+    const acaba = () => { devolve(r); b.rendido = false; b.revistado = false; C.fato('executou'); C.derruba(b, eu); C.mata(b); };
+    const amarra = () => { const n = devolve(r); b.rendido = false; b.revistado = true; for (const c of comparsas) vaiEmbora(c); C.prende(b, no); aviso((n.length ? 'De volta com você: ' + n.join(', ') + '. ' : '') + 'Ele estende os pulsos e vem atrás.', 4); };
     const nunca = { txt: 'Ainda não sei', f: () => {} };
     const op = [{ txt: 'Deixar ir', f: () => deixa(false) }, { txt: 'Tomar tudo e deixar ir', f: toma },
-      { txt: 'Atar as mãos e levar para a Ferrugem', off: !!trapos && C.conta('trapos') < 2, porque: 'Precisa de algemas ou de dois trapos.', f: amarra }, { txt: 'Acabar com ele', f: acaba }];
+      { txt: 'Prender as mãos e levar junto', off: !no, porque: 'Precisa de algemas, de amarras ou de dois trapos.', f: amarra }, { txt: 'Acabar com ele', f: acaba }];
     if (v.pede === 'trato') return abreFala(r.nome, [seu ? 'Eu devolvo o que é seu. Tudo.' : 'Você me deixa ir, e eu te conto uma coisa.', C.temCofre() ? 'E digo onde um homem enterrou um cofre e morreu antes de voltar. Só eu sei.' : 'E dou o que eu tenho no bolso. Dezoito cunhas. Contei hoje cedo.'], () => escolhas(r.nome, [
       { txt: 'Aceitar o trato', f: () => { if (!C.mostraCofre()) { eu.corpo.cunhas += 18; C.som.moeda(); } deixa(true); } }, ...op.slice(1), nunca]));
     abreFala(r.nome, [um(['Larguei. Olha, larguei.', 'Tá bom. Tá bom! Você bate melhor do que contam.']), seu ? 'O que é seu está aqui. Só não me deixa para os urubus.' : 'Não me deixa para os urubus.'], () => escolhas(r.nome, [...op, nunca]));
   }
-  function entrega(b, gd) {   // chegou no guarda, com ele andando na frente
-    const r = ficha(), paga = 18 + 8 * Math.min(3, r ? r.venceu : 1), nome = b.nome; if (r) { tirou(r); noticia('preso', r); }
-    fecha(); eu.corpo.cunhas += paga; C.mudaFama('ferrugem', 0.1); C.som.moeda(); C.lembra('Entreguei ' + nome + ' aos guardas.');
-    abreFala(gd ? gd.nome : 'Guarda da Ferrugem', [nome + ', é? Esse aí contava no fogo que tinha derrubado você.', 'Agora conta para a parede. Toma, pelo trabalho.']);
+  // ---------- preso (cativos.js cuida dele a partir daqui) ----------
+  function tiraFicha() { const r = ficha(); if (!r) return null; tirou(r); marcado.revistado = true; fecha(); return r; }
+  function morreu() { const r = ficha(); if (!r) return; tirou(r); noticia('caiu', r); C.lembra(r.nome + ' não volta mais.'); }
+  function voltou(r, como) {   // acabou o cativeiro dele: some, ou volta para a sua vida
+    Object.assign(r, { minha: false, arma: null, leva: [], cunhas: 0 });
+    if (como === 'entregue') return noticia('preso', r); if (como === 'morto') return noticia('caiu', r); if (como === 'vendido') return noticia('sumiu', r);
+    V().l.push(r); if (como === 'fugiu') Object.assign(r, { jeito: 'raiva', perdeu: r.perdeu + 1, volta: G.dia + 4 }); else destino(r, 0.5, 0.15);
   }
 
   // ---------- a ajuda: uma vez, quando você está perdendo ----------
@@ -214,7 +216,7 @@ export function criaRivais(C) {
   function caiu(o) {
     if (o !== marcado) return; const v = V().visita, r = ficha(); if (!v || !r) return;
     if (r.minha && o.corpo.eq.arma1) { (o.leva = o.leva || []).push(o.corpo.eq.arma1); o.corpo.eq.arma1 = null; }
-    v.caiu = 1; tirou(r); noticia('caiu', r); PROsabe(); C.lembra(r.nome + ' não volta mais.'); o.rendido = o.ajuda = o.agachado = false; G.lento = Math.max(G.lento || 0, 0.6); for (const c of comparsas) vaiEmbora(c);
+    v.caiu = 1; PROsabe(); o.rendido = o.ajuda = o.agachado = false; G.lento = Math.max(G.lento || 0, 0.6); for (const c of comparsas) vaiEmbora(c);
   }
   function passo(dt) {
     if (!V() || !G.donos) return;
@@ -222,8 +224,7 @@ export function criaRivais(C) {
     if (!v) { socorro(); visita(); return; }
     const b = marcado, r = ficha(), d = dist(b, eu), vivos = trio.filter(c => !c.caido && !c.oculto);
     if (v.tipo === 'grato') { if (!naTela(poupado) && (v.deu || dist(poupado, eu) > 2600 || G.dia > v.dia)) { poupado.oculto = true; if (r && !v.deu) r.volta = G.dia + 2; V().visita = null; V().prox = G.dia + 2; } return; }
-    if (v.preso) { if (!b.algemado) { if (r) { r.jeito = 'raiva'; r.perdeu++; r.volta = G.dia + 4; } fecha(); } return; }   // sumiu com as mãos atadas e tudo
-    if (v.caiu) { if (!naTela(b) && (d > 900 || G.dia > v.dia || b.oculto) && !vivos.some(naTela)) fecha(); return; }
+    if (v.caiu) { if (!naTela(b) && (d > 900 || G.dia > v.dia || b.oculto) && !vivos.some(naTela)) { if (r) { Object.assign(r, { jeito: 'raiva', minha: false, arma: null, leva: [], cunhas: 0, volta: G.dia + 4 + (R() * 3 | 0) }); r.perdeu++; noticia('correu', r); } fecha(); } return; }   // ninguém fez nada com ele: acordou e foi embora
     if (v.fugiu) { if (!vivos.some(naTela)) { if (r && v.fugiu === 1) { r.perdeu++; r.volta = G.dia + 4 + (R() * 4 | 0); r.leva = b.leva.map(C.serIt); r.cunhas = b.bolso; b.leva = []; b.bolso = 0; noticia('correu', r); } fecha(); } return; }
     if (b.rendido || v.tipo === 'socorro') return;
     if (!v.falou && d < 640 && naTela(b) && !b.caido) { v.falou = 1; balao(b, saudacao(r), 3.8, 0); }
@@ -246,5 +247,5 @@ export function criaRivais(C) {
   const interativos = () => { const v = V() && V().visita, b = marcado; return !v || b.oculto || b.caido || eu.sub || !(b.rendido || b.ajuda && v.gritou) ? [] : [{ x: b.x, y: b.y, usa: 'rival', alcance: 135, ref: b }]; };
   const rotulo = c => (c.usa === 'rival' ? 'Falar com o ' + c.ref.nome : null);
   function usa(c) { if (c.usa !== 'rival') return false; fala(); return true; }
-  return { comeca, passo, pula, visita, derrubou, escapou, perdendo, rendido, ajudando, bateu, caiu, entrega, socorro, falaPoupado, fala, boato, interativos, rotulo, usa, ficha, fugido, saudacao, marcado, comparsas, poupado, trio };
+  return { comeca, passo, pula, visita, derrubou, escapou, perdendo, rendido, ajudando, bateu, caiu, tiraFicha, morreu, voltou, socorro, falaPoupado, fala, boato, interativos, rotulo, usa, ficha, fugido, saudacao, marcado, comparsas, poupado, trio };
 }

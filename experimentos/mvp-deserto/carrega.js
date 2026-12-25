@@ -59,7 +59,8 @@ export function criaCarrega(C) {
     gesto = { t: 0, sobe: true }; Object.assign(eu, { estado: 'ergue', acao: null, vx: 0, vy: 0, agachado: false, bloqueando: false });
     som.em(b.x).acerto(0.4, false);
     if (total() > (cargaMax(eu.corpo) + COSTAS) * 1.25) aviso('Pesado demais, com tudo o que você já leva. Dá para andar, bem devagar.', 3.5);
-    else aviso('Sem correr, sem brigar. Leve até os guardas: os do Posto da Ferrugem ou os do portal do Ponto Final.', 4);
+    else if (b.procurado) aviso('Sem correr, sem brigar. Leve até os guardas: os do Posto da Ferrugem ou os do portal do Ponto Final.', 4);
+    else if (!G.avisou.costas) { G.avisou.costas = 1; aviso('Sem correr, sem brigar. Uma hora acorda.', 3); }
   }
   function poe(depois) { if (gesto || !eu.carrega) return; gesto = { t: 0, sobe: false, depois }; Object.assign(eu, { estado: 'ergue', acao: null, vx: 0, vy: 0 }); }
   function fim() {   // o gesto acabou, ou um golpe cortou no meio
@@ -86,13 +87,13 @@ export function criaCarrega(C) {
     if (gesto) { passoGesto(dt); if (eu.carrega) { if (eu.carrega.carregado) junto(eu.carrega); dica(null); return true; } }
     const b = eu.carrega; if (!b) return false;
     junto(b);
-    const falta = b.acorda ? b.acorda - G.t : 1e9;
-    if (falta < 0) { chamou = null; C.acordou(); return true; }
+    const f = C.ficha(b), falta = f ? C.falta(b) : b.acorda ? b.acorda - G.t : 1e9;
+    if (falta < 0) { chamou = null; C.acordou(b); return true; }
     if (falta < 30 && !mexeu) { mexeu = true; balao(b, 'Hmm... que... onde...', 2.6, 0); }
-    const gd = recebe(), longe = gd || recebe(eu, 640);
-    if (longe && chamou !== longe) { chamou = longe; balao(longe, longe.id === 'guardaPF' ? 'Esse aí não é o ' + b.nome + '? Traz pra cá!' : 'Olha quem vem nas costas! Traz pra cá!', 3, 0); }
-    dica(gd ? 'Entregar o ' + b.nome + ' aos guardas' : 'Largar o corpo');
-    if (A.usar() && eu.estado === 'livre') poe(gd ? () => C.entrega(b, gd) : null);
+    const de = !f || f.rank !== 'morador' && f.gr !== 'escolta', gd = de ? recebe() : null, longe = de ? gd || recebe(eu, 640) : null, op = f || !gd ? C.doOmbro(b) : null;
+    if (longe && chamou !== longe) { chamou = longe; balao(longe, longe.id === 'guardaPF' && !(f && f.generico) ? 'Esse aí não é o ' + b.nome + '? Traz pra cá!' : 'Olha quem vem nas costas! Traz pra cá!', 3, 0); }
+    dica(op ? op.txt : gd ? 'Entregar o ' + b.nome + ' aos guardas' : f ? 'Pôr no chão' : 'Largar o corpo');
+    if (A.usar() && eu.estado === 'livre') poe(op ? op.f : gd ? () => C.entrega(b, gd) : null);
     return true;
   }
   function junto(b) { b.x = eu.x; b.y = eu.y + 1; b.dir = eu.dir; b.sub = eu.sub; }

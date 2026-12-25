@@ -1389,7 +1389,7 @@ export function empurra(p, coisas, gente, R = 16) {   // a Mãe-dos-Cânions pas
   }
   const Q = gente.length && emQuadras(gente), qx = Math.floor(p.x / 256), qy = Math.floor(p.y / 256);
   for (let i = 0; Q && i < 9; i++) for (const o of Q.get((qx + i % 3 - 1) * 4096 + qy + (i / 3 | 0) - 1) || []) {
-    if (o === p || o.caido || o.oculto) continue;
+    if (o === p || o.caido || o.oculto || o.atado) continue;   // quem vem na corrente não tranca o caminho
     const dx = p.x - o.x, dy = (p.y - o.y) * 1.8, d = Math.hypot(dx, dy), min = (o.raioP || 15) + (p.raioP || 15);
     if (d < min && d > 0.001) { p.x = o.x + dx / d * min; p.y = o.y + dy / d * min / 1.8; }
   }

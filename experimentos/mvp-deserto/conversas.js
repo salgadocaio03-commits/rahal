@@ -93,7 +93,7 @@ export const SOZINHO = {
 // d: quanto muda; m: como aparece no menu dele; b: o balão na hora; p: como ele diz na conversa séria
 export const FATOS = {
   furto: { joca: { d: -0.05 }, joca2: { d: -0.22, m: 'você furta de quem tem pouco', b: 'Ela mal tem o que comer...', p: 'Você mete a mão na caixa de gente que tem pouco. Eu já fui essa gente.' } },
-  algema: { joca: { d: -0.3, m: 'você pôs ferro das Correntes no pulso de alguém', b: 'Esse ferro eu conheço.', p: 'Você andou com alguém preso no mesmo ferro que me prendeu. Fez ele andar na frente.' }, joca2: { d: -0.05 } },
+  algema: { joca: { d: -0.3, m: 'você pôs ferro das Correntes no pulso de alguém', b: 'Esse ferro eu conheço.', p: 'Você andou com alguém preso no mesmo ferro que me prendeu. E puxou.' }, joca2: { d: -0.05 } },
   caravana: { joca: { d: -0.12, m: 'você atacou gente que só carregava', b: 'Eles só carregavam.', p: 'Você atacou quem só carregava. Carregar não é crime.' }, joca2: { d: -0.45, m: 'você atacou uma caravana da Guilda', b: 'São carregadores! Eu era um deles!', p: 'Você atacou uma caravana. Eu conheço quem anda ali. Eu era quem andava ali.' } },
   fendas: { joca: { d: -0.28, m: 'você fez mal ao povo das fendas', b: 'Aqui não. Com eles, não.', p: 'O povo das fendas não tem quase nada, e você fez mal a eles. Na minha frente.' }, joca2: { d: -0.08 } },
   presos: { joca: { d: -0.28, m: 'você viu gente na jaula e foi embora', b: 'Eles viram a gente ir embora.', p: 'Tem gente na jaula, debaixo da estação. Você viu. E a gente foi embora.' }, joca2: { d: -0.12, m: 'você viu gente na jaula e foi embora', p: 'Tem gente presa debaixo da estação. Você viu e foi embora. Eu fiquei numa daquelas, sabe?' } },
@@ -111,6 +111,15 @@ export const FATOS = {
   fogo: { joca: { d: 0.05 }, joca2: { d: 0.05 } },
   capataz: { joca: { d: 0.3, b: 'Ele não apita mais.' }, joca2: { d: 0.08 } },
   brasa: { joca: { d: 0.12, b: 'Ele queria me vender de volta.' }, joca2: { d: 0.04 } },
+  gaiola: { joca: { d: -0.06, b: 'Eu sei o tamanho dela por dentro. Sem entrar.' }, joca2: { d: -0.04, b: 'Ficou... bem-feita. Podia ter ficado um pouco pior.' } },
+  prendeu: { joca: { d: -0.04, b: 'Mãos atadas. Eu conheço esse passo.' }, joca2: { d: 0.02, b: 'Vai devagar com a corda, tá? Machuca.' } },
+  prendeuMorador: { joca: { d: -0.4, m: 'você tirou uma pessoa da casa dela', b: 'Foi assim comigo. Igual.', p: 'Você pegou uma pessoa na porta de casa. Foi assim que me levaram.' }, joca2: { d: -0.4, m: 'você tirou uma pessoa da casa dela', b: 'Essa pessoa não fez nada! Você sabe que não fez!', p: 'Aquela pessoa tinha casa. Tinha gente esperando. Você viu e fez assim mesmo.' } },
+  vendeu: { joca: { d: -0.7, m: 'você vendeu uma pessoa para as Correntes', b: 'Quanto. Me diz quanto foi.', p: 'Você vendeu uma pessoa. Contou as cunhas na minha frente. Quanto você pediria por mim?' }, joca2: { d: -0.45, m: 'você vendeu uma pessoa para as Correntes', b: 'Você... vendeu. Vendeu gente.', p: 'Eu fico pensando naquela pessoa que você vendeu. No nome dela. Você lembra?' } },
+  soltouCativo: { joca: { d: 0.14, b: 'Porta aberta. Assim é melhor.' }, joca2: { d: 0.1, b: 'Viu? Não doeu.' } },
+  enfaixou: { joca: { d: 0.03, b: 'Cuidou de quem te bateu. Anotado.' }, joca2: { d: 0.05, b: 'Isso é bonito, sabia?' } },
+  deixouFome: { joca: { d: -0.3, m: 'você deixou uma pessoa com sede na gaiola', b: 'A caneca dele está vazia.', p: 'Tem uma pessoa com sede na sua gaiola. Eu já fui essa caneca vazia.' }, joca2: { d: -0.28, m: 'você deixou uma pessoa com sede na gaiola', p: 'Quem prende tem que dar água. Até o Cascalho dava água.' } },
+  deixouMorrer: { joca: { d: -0.6, m: 'você deixou uma pessoa morrer na gaiola', p: 'Ele morreu de sede. Com o seu cantil do lado.' }, joca2: { d: -0.5, m: 'você deixou uma pessoa morrer na gaiola', p: 'Eu ajudei a levantar aquelas grades. Não consigo nem olhar.' } },
+  acabou: { joca: { d: -0.02 }, joca2: { d: -0.08, m: 'você matou quem já estava no chão', b: 'Ele já estava no chão...', p: 'Eles já estão caídos quando você faz isso. Eu tento não olhar.' } },
   executou: { joca: { d: -0.03, b: 'Ele já tinha largado a arma.' }, joca2: { d: -0.12, m: 'você matou quem tinha se rendido', b: 'Ele estava de joelhos. Ele estava de joelhos!', p: 'Aquele homem tinha se rendido. Eu fico vendo ele de joelhos.' } },
   poupou: { joca: { d: 0.06, b: 'Deixou ir. Vamos ver se ele merece.' }, joca2: { d: 0.06, b: 'Ainda bem. Já vi morte demais essa semana.' } },
 };

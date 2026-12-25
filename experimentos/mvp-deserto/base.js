@@ -37,6 +37,7 @@ export const PECAS = {
   muro: { nome: 'Muro', aba: 3, custo: { barro: 6, pedra: 3 }, h: 1, linha: 240, cx: [-129, -14, 258, 28], lado: { cx: [-22, -78, 44, 138], img: 'muro_lado', linha: 120 }, obra: 'obra_p', como: 'muro_barro', desc: 'Um trecho. Segura bandido, bicho e areia.' },
   portao: { nome: 'Portão', aba: 3, custo: { madeira: 4, chapa: 2, barro: 8 }, h: 3, linha: 300, cx: [-150, -20, 300, 40], aberto: [[-150, -20, 61, 40], [14, -20, 136, 40]], obra: 'obra_g', desc: 'Abre para você, fecha para os outros.' },
   torre: { nome: 'Torre de vigia', aba: 3, custo: { madeira: 4, lenha: 10, lona: 1 }, h: 5, cx: [-72, -40, 144, 66], obra: 'obra_p', desc: 'Lá de cima se vê longe. Com um vigia, ninguém chega de surpresa.' },
+  gaiola: { nome: 'Gaiola', aba: 3, custo: { madeira: 3, ferro: 3, chapa: 1 }, h: 4, max: 3, cx: [-74, -50, 148, 62], obra: 'obra_p', desc: 'Barra grossa e um cadeado. Quem fica dentro come dos seus baús e bebe da talha ou do poço.' },
   banca: { nome: 'Banca', aba: 3, custo: { madeira: 2, lona: 1, lenha: 4 }, h: 2, cx: [-112, -34, 224, 58], lado: { cx: [-50, -58, 100, 110] }, obra: 'obra_p', desc: 'Põe à venda o que sobra. Precisa de alguém atrás do balcão, e perto da estrada vende mais.' },
   lampiao: { nome: 'Lampião de poste', aba: 3, custo: { madeira: 1, lampiao: 1 }, h: 1, raio: 11, pe: [34, 22], obra: 'obra_p', como: 'lampiao', desc: 'Luz a noite toda.' },
 };
@@ -90,7 +91,7 @@ export function criaBase(C) {
   const estado = p => (p.t === 'portao' ? (p.aberto ? 'portao' : 'portao_f') : p.t === 'horta' ? (p.cresce >= 3 ? 'horta' : 'horta_v') : ['salga', 'curtume'].includes(p.t) && !p.n ? p.t + '_v' : p.t === 'muro' && (p.x / MALHA & 7) > 3 && p.g % 2 === 0 ? 'muro_b' : p.t);
   const giros = t => (PECAS[t].lado ? 4 : 2);
   const desenhoDe = (t, g, n = t === 'portao' ? 'portao_f' : t) => { const L = PECAS[t].lado, lado = !!L && g % 2 === 1, esp = L ? g > 1 : g === 1; return [lado ? L.img || n + '_l' : n, esp]; };
-  const imagem = (t, g) => { const [n, e] = desenhoDe(t, g); return IMGS[n + (e ? '*' : '')]; };
+  const imagem = (t, g) => { const [n0, e] = desenhoDe(t, g), n = n0 === 'gaiola' ? 'gaiola_f' : n0; return IMGS[n + (e ? '*' : '')]; };
   const deQue = p => (p.obra > 0 ? [PECAS[p.t].obra || 'obra_p', false] : desenhoDe(p.t, p.g, estado(p)));
   const caixaDe = (t, g) => { const P = PECAS[t], [, e] = desenhoDe(t, g), q = P.lado && g % 2 === 1 ? P.lado.cx : P.cx; return q && (e ? [-q[0] - q[2], q[1], q[2], q[3]] : q); };
   const caixasDe = p => { const P = PECAS[p.t]; if (p.t !== 'portao' || !p.aberto) return [caixaDe(p.t, p.g)]; return P.aberto.map(q => (p.g === 1 ? [-q[0] - q[2], q[1], q[2], q[3]] : q)); };
@@ -101,7 +102,7 @@ export function criaBase(C) {
   function monta() {   // refaz todas as peças da base a partir do estado
     const n = ++montou, limpa = () => { for (const c of coisas) some(c); coisas = []; };   // as de antes só saem quando os desenhos novos chegam: a base não pisca
     if (!B()) { limpa(); return Promise.resolve(); }
-    const nomes = new Set(B().pecas.map(p => deQue(p)[0]));
+    const nomes = new Set(B().pecas.map(p => deQue(p)[0])); if (nomes.has('gaiola')) { nomes.add('gaiola_f'); nomes.add('gaiola_a'); }
     return Promise.all([...nomes].map(carrega)).then(() => { if (n !== montou || !B()) return; limpa(); for (const p of B().pecas) poe(p); limpaChao(); });
   }
   const feitas = t => (B() ? B().pecas.filter(p => p.t === t && !p.obra) : []), tem1 = t => feitas(t)[0], minhaCasa = () => tem1('casa');
@@ -112,6 +113,7 @@ export function criaBase(C) {
     if (p.obra > 0) { c.raio = 0; c.alcance = 90 + (q ? q[2] / 4 : 0); } else if (q) { c.caixas = caixasDe(p); c.raio = Math.min(q[2], q[3]) / 2; c.alcance = Math.max(q[2] / 2, q[3] / 2) + 62; } else c.raio = P.raio;
     if (!p.obra && (MUDAS.includes(p.t) || p.t === 'casa')) c.usa = null;
     if (!p.obra && p.t === 'casa') { const pt = { tipo: 'ponto', x: p.x + (e ? 80 : -80), y: p.y + 78, base: p, usa: 'base', alcance: 105 }; M.coisas.push(pt); coisas.push(pt); if (p === minhaCasa()) C.CASAS.find(k => k.id === 'base').porta = { x: pt.x, y: pt.y }; }
+    if (p.t === 'gaiola' && !p.obra) { const f = IMGS[(p.aberta ? 'gaiola_a' : 'gaiola_f') + (e ? '*' : '')]; if (f) { const h = { tipo: 'peca', nome: 'gaiola_frente', x: p.x, y: p.y, ordem: p.y + 1, img: f, ox: f.ox, oy: f.oy, base: p, raio: 0, semSombra: true }; M.coisas.push(h); coisas.push(h); } }
     if (p.t === 'fogo' && !p.obra) { c.r = 260; c.fogo = agora() < (p.fim || 0); M.fogos.push(c); }
     M.coisas.push(c); coisas.push(c); return c;
   }
@@ -198,7 +200,7 @@ export function criaBase(C) {
 
   // ---------- encaixar ----------
   function pega(t, ex = {}) {
-    for (const n of new Set([0, 1].map(g => desenhoDe(t, g)[0]))) carrega(n);
+    for (const n of new Set([0, 1].map(g => desenhoDe(t, g)[0]))) carrega(n); if (t === 'gaiola') carrega('gaiola_f');
     const o = ex.move, s = Math.sin(eu.ang), k = Math.cos(eu.ang), prof = (caixaDe(t, 0) || [0, 0, 0, 40])[3];
     G.monta = { base: true, t, g: o ? o.g : 0, x: o ? o.x : eu.x + s * 170, y: o ? o.y : eu.y + (k < 0 ? k * 90 : k * 70 + prof + 20), ok: false, solta: 0.15, ...ex };
     eu.alvoMouse = null; eu.vx = eu.vy = 0; if (eu.estado !== 'livre' && !eu.caido) { eu.estado = 'livre'; eu.acao = null; }
@@ -282,12 +284,12 @@ export function criaBase(C) {
   function abre(aba = 0) {
     if (!B()) return; G.monta = null; dica(false); T.on = true; T.aba = typeof aba === 'string' ? abas().indexOf(aba) : aba; T.sel = 0; T.espera = 0.12; T.de = eu.vida;
     eu.vx = eu.vy = 0; $('dica').classList.remove('on'); tela.classList.add('on'); som.menu(); enche(); document.activeElement && document.activeElement.blur && document.activeElement.blur();
-    Promise.all(Object.keys(PECAS).filter(t => t !== 'marco').map(carrega)).then(() => { if (T.on) mostra(); });
+    Promise.all([...Object.keys(PECAS).filter(t => t !== 'marco'), 'gaiola_f'].map(carrega)).then(() => { if (T.on) mostra(); });
   }
   function fecha() { if (T.on) { T.on = false; tela.classList.remove('on'); } }
   function enche() {
     T.l = abas()[T.aba] === MEXE ? B().pecas.filter(p => p.t !== 'marco').sort((a, b) => dist(a, eu) - dist(b, eu)).map(p => ({ t: p.t, p }))
-      : Object.keys(PECAS).filter(t => PECAS[t].aba === T.aba).map(t => ({ t, falta: falta(custoDe(PECAS[t])) }));
+      : Object.keys(PECAS).filter(t => PECAS[t].aba === T.aba).map(t => ({ t, falta: falta(custoDe(PECAS[t])), cheio: !!PECAS[t].max && B().pecas.filter(p => p.t === t).length >= PECAS[t].max }));
     T.sel = Math.max(0, Math.min(T.sel, T.l.length - 1)); mostra();
   }
   const ondeFica = p => { const dx = p.x - eu.x, dy = p.y - eu.y; if (Math.hypot(dx, dy) < 150) return 'Bem do seu lado.'; const v = Math.abs(dy) > 60 ? (dy < 0 ? 'para cima' : 'para baixo') : '', h = Math.abs(dx) > 60 ? (dx < 0 ? 'para a esquerda' : 'para a direita') : ''; return 'Fica ' + [v, h].filter(Boolean).join(' e ') + ' de onde você está.'; };
@@ -295,26 +297,28 @@ export function criaBase(C) {
     if (!o) return '<p class="cinza">Nada de pé ainda, só a estaca.</p>'; const P = PECAS[o.t];
     if (o.p) return `<h2>${P.nome}</h2><p class="cinza">${o.p.obra > 0 ? 'Ainda em obra. ' : ''}${ondeFica(o.p)}</p><p>Mudar de lugar é de graça. Desmontar devolve metade do material${o.p.grade && o.p.grade.l.length ? ', e o que está dentro vai para o chão' : ''}.</p>`;
     return `<h2>${P.nome}</h2><p>${P.desc}</p><div class="mat">${Object.entries(custoDe(P)).map(([id, n]) => { const t = tenho(id); return `<span class="${t >= n ? 'tem' : 'fal'}"><img src="${ICONE[id === 'cunhas' ? 'cunha' : id].url}">${(id === 'cunhas' ? 'Cunhas' : ITENS[id].nome.split(' ')[0])} ${Math.min(t, n)} de ${n}</span>`; }).join('')}</div>
-      <p class="cinza" style="margin-top:14px">${P.h > 1 ? 'Umas ' + EXTENSO[P.h] : 'Coisa de uma hora'} de trabalho.</p>${o.falta.length ? `<p class="fal">Falta ${lista(o.falta.map(([id, n]) => diz(id, n)))}.</p>` : ''}`;
+      <p class="cinza" style="margin-top:14px">${P.h > 1 ? 'Umas ' + EXTENSO[P.h] : 'Coisa de uma hora'} de trabalho.</p>${o.cheio ? '<p class="fal">Aqui já não cabe mais uma dessas.</p>' : o.falta.length ? `<p class="fal">Falta ${lista(o.falta.map(([id, n]) => diz(id, n)))}.</p>` : ''}`;
   }
   function mostra() {
-    const im = t => { const i = IMGS[t]; return i ? `<img src="${i.url || (i.url = i.N.img.toDataURL())}">` : ''; }, mexe = abas()[T.aba] === MEXE, o = T.l[T.sel];
+    const im = t => { const i = IMGS[t === 'gaiola' ? 'gaiola_f' : t]; return i ? `<img src="${i.url || (i.url = i.N.img.toDataURL())}">` : ''; }, mexe = abas()[T.aba] === MEXE, o = T.l[T.sel];
     tela.firstChild.innerHTML = `<div class="abas">${abas().map((a, i) => `<span data-a="${i}" class="${i === T.aba ? 'sel' : ''}">${a}</span>`).join('')}<em>${bot('Q', 'LB')}${bot('E', 'RB')}</em></div>
-      <div class="meio"><div class="pecas">${T.l.map((q, i) => `<div class="p${i === T.sel ? ' sel' : ''}${q.falta && q.falta.length ? ' nao' : ''}" data-i="${i}">${im(q.t)}<span>${PECAS[q.t].nome}</span></div>`).join('')}</div><div class="det">${detalhe(o)}</div></div>
+      <div class="meio"><div class="pecas">${T.l.map((q, i) => `<div class="p${i === T.sel ? ' sel' : ''}${q.cheio || q.falta && q.falta.length ? ' nao' : ''}" data-i="${i}">${im(q.t)}<span>${PECAS[q.t].nome}</span></div>`).join('')}</div><div class="det">${detalhe(o)}</div></div>
       <div class="pe"><span data-f="ok">${bot('Enter', 'A')} ${mexe ? 'mudar de lugar' : 'pegar a peça'}</span>${mexe ? `<span data-f="tira">${bot('X', 'X')} desmontar</span>` : ''}<span data-f="sai">${bot('Esc', 'B')} fechar</span><span class="cinza" style="margin-left:auto">Conta a mochila, os baús daqui e o bicho de carga no terreno.</span></div>`;
     const s = tela.querySelector('.p.sel'); if (s && s.scrollIntoView) s.scrollIntoView({ block: 'nearest' });
   }
   tela.addEventListener('mousemove', e => { const p = e.target.closest('.p'); if (p && +p.dataset.i !== T.sel) { T.sel = +p.dataset.i; tela.querySelectorAll('.p').forEach((q, i) => q.classList.toggle('sel', i === T.sel)); tela.querySelector('.det').innerHTML = detalhe(T.l[T.sel]); } });
   tela.addEventListener('click', e => { if (T.espera > 0) return; const p = e.target.closest('.p'), a = e.target.closest('[data-a]'), f = e.target.closest('[data-f]');
     if (a) { T.aba = +a.dataset.a; T.sel = 0; som.menu(); enche(); } else if (p) { T.sel = +p.dataset.i; escolhe(); } else if (f) (f.dataset.f === 'ok' ? escolhe : f.dataset.f === 'tira' ? desmonta : () => { fecha(); som.menu(); })(); });
+  const comGente = p => p.t === 'gaiola' && C.noCativeiro(p) && (som.nao(), aviso('Com gente dentro, não.', 2), true);
   function escolhe() {
     const o = T.l[T.sel]; if (!o) return som.nao();
-    if (o.p) { som.menu(); return pega(o.t, { move: o.p }); }
+    if (o.p) { if (comGente(o.p)) return; som.menu(); return pega(o.t, { move: o.p }); }
+    if (o.cheio) { som.nao(); aviso('Aqui já não cabe mais uma dessas.', 2.4); return; }
     if (o.falta.length) { som.nao(); aviso('Falta ' + lista(o.falta.map(([id]) => NOME[id][0])) + '.', 2.4); return; }
     som.menu(); pega(o.t);
   }
   function desmonta() {
-    const o = T.l[T.sel]; if (!o || !o.p) return som.nao(); const p = o.p;
+    const o = T.l[T.sel]; if (!o || !o.p) return som.nao(); const p = o.p; if (comGente(p)) return;
     if (p.grade) for (const e of p.grade.l) C.largaIt(e.it, p.x, p.y);
     if (p.t === 'cocho') for (const f of CARGAS) if (f.cocho && dist(f, p) < 420) f.cocho = false;
     if (p.t === 'salga' && p.n) entrega('carneBicho', p.n); if (p.t === 'curtume' && p.n) entrega('couro', p.n);
@@ -359,7 +363,7 @@ export function criaBase(C) {
     if (c.usa === 'pedraB') return 'Catar pedra'; if (c.usa === 'barroB') return 'Cavar barro'; if (c.usa !== 'base') return null; const p = c.base;
     if (p.obra > 0) return (p.quebrou ? 'Consertar: ' : 'Trabalhar: ') + PECAS[p.t].nome.toLowerCase();
     return { marco: 'Construir', tenda: C.maquina() ? 'Desligar na tenda' : 'Dormir na tenda', fogo: c.fogo ? 'Pôr lenha no fogo' : 'Acender o fogo', bau: 'Abrir o baú', cocho: 'Mexer no cocho', casa: p === minhaCasa() ? 'Entrar em casa' : 'A casa de quem trabalha aqui', talha: 'Usar a talha', bancada: 'Usar a bancada', forno: 'Usar o forno', poco: 'Tirar água do poço',
-      horta: p.cresce >= 3 ? 'Colher' : regada(p) ? 'Olhar a horta' : 'Regar a horta', curtume: !p.n ? 'Esticar couro' : passou(p, 2) ? 'Tirar o couro' : 'Olhar o couro', salga: !p.n ? 'Pendurar carne' : passou(p, 1) ? 'Tirar a carne' : 'Olhar a carne', portao: p.aberto ? 'Fechar o portão' : 'Abrir o portão', banca: 'Arrumar a banca' }[p.t];
+      horta: p.cresce >= 3 ? 'Colher' : regada(p) ? 'Olhar a horta' : 'Regar a horta', curtume: !p.n ? 'Esticar couro' : passou(p, 2) ? 'Tirar o couro' : 'Olhar o couro', salga: !p.n ? 'Pendurar carne' : passou(p, 1) ? 'Tirar a carne' : 'Olhar a carne', portao: p.aberto ? 'Fechar o portão' : 'Abrir o portão', gaiola: p.t === 'gaiola' && (f => (f ? 'Falar com ' + C.nomeCativo(f) + ' na gaiola' : C.naMao() ? 'Pôr ' + C.nomeCativo(C.naMao()) + ' na gaiola' : 'Olhar a gaiola'))(C.noCativeiro(p)), banca: 'Arrumar a banca' }[p.t];
   }
   const passou = (p, d) => agora() - p.t0 >= d * 1440;
   const regada = p => p.agua0 === G.dia || !!tem1('poco') || feitas('talha').some(t => t.agua > 0.12);
@@ -367,7 +371,7 @@ export function criaBase(C) {
     if (c.usa === 'camaB') { if (!acorda()) C.dormir('Você acorda na sua cama. A parede guardou o fresco da noite.'); return true; }
     if (c.usa === 'bauB') { const p = minhaCasa(); if (p) C.abreBau('O baú da sua casa', p.grade); return true; }
     if (c.usa === 'pedraB' || c.usa === 'barroB') { cata(c); return true; } if (c.usa !== 'base') return false; const p = c.base;
-    if (p.obra > 0) trabalha(c);
+    if (p.obra > 0) trabalha(c); else if (p.t === 'gaiola') C.gaiola(p);
     else if (p.t === 'marco') { if (pode()) abre(); else { som.nao(); aviso('Agora não.', 1.5); } }
     else if (p.t === 'tenda') { if (briga()) { som.nao(); aviso('Com o perigo aí fora, não.', 2); } else if (!acorda()) C.dormir(); }
     else if (p.t === 'fogo') {
@@ -613,14 +617,15 @@ export function criaBase(C) {
     for (const p of feitas('banca')) { const n = Math.floor((p.gaveta || 0) / 4); p.gaveta = (p.gaveta || 0) - n; levou += n; } return levou;
   }
   function quebra(p) {
-    if (!p) { const l = B().pecas.filter(p => !p.obra && !['marco', 'casa', 'bau'].includes(p.t)); p = l[Math.floor(Math.random() * l.length)]; } if (!p || p.t === 'marco' || p.t === 'casa') return null;
+    if (!p) { const l = B().pecas.filter(p => !p.obra && !['marco', 'casa', 'bau', 'gaiola'].includes(p.t)); p = l[Math.floor(Math.random() * l.length)]; } if (!p || p.t === 'marco' || p.t === 'casa') return null;
     p.obra = Math.max(1, Math.ceil(PECAS[p.t].h / 3)); p.quebrou = true; p.gasto = 0; if (p.t === 'horta') p.cresce = 0; if (p.t === 'salga' || p.t === 'curtume') p.n = 0; monta(); return p;
   }
   const estrago = () => { const v = leva(), p = C.sabe('constroi', 3) && Math.random() < 0.5 ? null : quebra(), t = p ? PECAS[p.t].nome.toLowerCase() : ''; return [v > 0 && 'mexeram no que estava guardado', t && 'quebraram: ' + t].filter(Boolean).join(' e '); };
+  const saque = a => { const id = a.presa; a.presa = 0; return id && C.levaram(id) || estrago(); };   // vieram buscar gente: levam a pessoa e deixam o resto
   function resolve() {   // com você longe, a visita se resolve por conta
     const s = PG(); s.sinal = 0; s.viu = 0; s.ult = G.dia;
     if (Math.random() < defesa()) { recado(temGente('vigia') ? 'O Celso tem um corte na testa e um sorriso. Vieram, e voltaram.' : 'Marcas de bota até o muro. Dali, voltaram.'); return true; }
-    const t = estrago(); recado('Alguém esteve aqui' + (t ? ': ' + t : '') + '.'); C.lembra('Cheguei no meu lugar e alguém tinha passado antes.'); return false;
+    const t = saque(s); recado('Alguém esteve aqui' + (t ? ': ' + t : '') + '.'); C.lembra('Cheguei no meu lugar e alguém tinha passado antes.'); return false;
   }
   function gastaTempo() {   // a tempestade de areia
     const abriga = feitas('muro').length >= 4 ? 0.5 : 1;
@@ -638,7 +643,7 @@ export function criaBase(C) {
   function ataca(quem) {   // chegam a pé, de fora da tela
     const l = C.ladroes(), b = B(); if (!b || ataque || C.visitaDaLua() || l.some(o => !o.oculto && !o.caido)) return false; const alto = tem1('torre') && temGente('vigia');
     let p = null; for (let i = 0; i < 8 && !p; i++) { p = C.lugarAberto(b, alto ? 1500 : 1200, 1900); if (p && !eu.sub && C.naTela(p)) p = null; } if (!p) return false;
-    const n = quem || riqueza() > 500 ? 3 : 2, s = PG(); s.sinal = 0; s.viu = 0; s.ult = G.dia; ataque = { l: l.slice(0, n), t: 0, quem, perto: 0 };
+    const n = quem || riqueza() > 500 ? 3 : 2, s = PG(); s.sinal = 0; s.viu = 0; s.ult = G.dia; ataque = { l: l.slice(0, n), t: 0, quem, perto: 0, presa: s.presa || 0 }; s.presa = 0;
     ataque.l.forEach((o, i) => { C.ergue(o, p.x + i * 60, p.y + (i % 2) * 40); Object.assign(o, { inimigo: true, irritado: true, cobra: true, nome: quem || 'bandido', casa: { x: b.x, y: b.y }, espera: 99, desvia: null }); o.corpo.eq.arma1 = C.sorteia(['espada', 'porrete', 'arco'][i], 1); });
     if (temGente('vigia') && !eu.sub) { som.alerta(); aviso('O Celso assobia duas vezes. Gente vindo ' + (p.x < b.x ? 'do oeste.' : 'do leste.'), 3.5); } return true;
   }
@@ -668,12 +673,12 @@ export function criaBase(C) {
     const a = ataque, vivos = a.l.filter(o => !o.caido && !o.oculto), ficam = vivos.filter(o => o.ia !== 'foge'); a.t += dt;
     if (a.vai) { if (eu.sub || a.t > 240 || vivos.every(o => !C.naTela(o) && dist(o, eu) > 700)) { vivos.forEach(some1); for (const o of a.l) o.cobra = false; ataque = null; } return; }
     if (!ficam.length) { a.vai = 1; if (!eu.caido) { aviso('Acabou. O que é seu continua seu.', 3); som.missao(); if (!S().venceu) { S().venceu = 1; C.lembra('Vieram buscar o que é meu. Voltaram sem.'); } } return; }
-    if (eu.caido || a.t > (eu.sub ? 45 : 200)) { const t = estrago(); recado('Eles passaram por aqui' + (t ? ': ' + t : '') + '.'); if (eu.sub || dist(B(), eu) > 2600) { vivos.forEach(some1); ataque = null; } else vaoEmbora(); return; }
-    const bom = B().pecas.filter(p => p.grade && !p.obra && p.t !== 'casa' && p.grade.l.length)[0] || B().pecas[B().pecas.length - 1];
+    if (eu.caido || a.t > (eu.sub ? 45 : 200)) { const t = saque(a); recado('Eles passaram por aqui' + (t ? ': ' + t : '') + '.'); if (eu.sub || dist(B(), eu) > 2600) { vivos.forEach(some1); ataque = null; } else vaoEmbora(); return; }
+    const bom = a.presa && feitas('gaiola').find(p => (f => f && f.id === a.presa)(C.noCativeiro(p))) || B().pecas.filter(p => p.grade && !p.obra && p.t !== 'casa' && p.grade.l.length)[0] || B().pecas[B().pecas.length - 1];
     ficam.forEach((o, i) => { if (o.ia === 'luta') return; if (o.ia === 'volta') o.ia = 'ronda'; o.espera = 99;
       o.alvo = contorna(o, { x: bom.x + (i - 1) * 70, y: bom.y + 70 }, dt, i); });
     if (!a.perto && !a.brigou && a.t > 100) { aviso('Eles rodeiam o muro, cochicham e vão embora.', 3.5); vaoEmbora(); return; } if (ficam.some(o => o.ia === 'luta')) a.brigou = 1;
-    if (ficam.some(o => o.ia !== 'luta' && Math.hypot(o.x - bom.x, o.y - bom.y) < 150)) { if ((a.perto += dt) > 7) { const t = estrago(); som.alerta(); aviso('Eles ' + (t || 'reviraram tudo') + '. E já estão indo.', 4); vaoEmbora(); } } else a.perto = 0;
+    if (ficam.some(o => o.ia !== 'luta' && Math.hypot(o.x - bom.x, o.y - bom.y) < 150)) { if ((a.perto += dt) > 7) { const t = saque(a); som.alerta(); aviso('Eles ' + (t || 'reviraram tudo') + '. E já estão indo.', 4); vaoEmbora(); } } else a.perto = 0;
   }
   // as hienas vêm pelo cheiro, de noite. O fogo aceso segura.
   const cheira = () => B().pecas.find(p => !p.obra && ['salga', 'curtume'].includes(p.t) && p.n), aceso = () => coisas.some(c => c.base.t === 'fogo' && c.fogo);
@@ -722,10 +727,18 @@ export function criaBase(C) {
     const I = S().imposto; if (!cobra && I && !I.acerto && G.dia >= I.prox && h >= 8 && h < 17 && G.torm < 0.2 && Math.random() < 0.02) vemCobrar();
   }
 
+  // o que quem está preso aqui precisa do lugar (cativos.js)
+  const cativos = {
+    perto: () => (B() && !eu.sub && feitas('gaiola').filter(p => !C.noCativeiro(p) && dist(p, eu) < 190).sort((a, b) => dist(a, eu) - dist(b, eu))[0]) || null,
+    abre: f => { const p = B() && B().pecas.find(p => p.t === 'gaiola' && p.x === f.gx && p.y === f.gy); if (p) { p.aberta = 1; monta(); } }, refaz: () => monta(), estaca: () => B(), existe: (x, y) => feitas('gaiola').some(p => p.x === x && p.y === y), aqui: () => !!B() && !longe(), recado: t => B() && recado(t),
+    gole: () => { if (!B()) return false; if (tem1('poco')) return true; const t = feitas('talha').find(t => t.agua > 0.05); if (t) t.agua = Math.max(0, t.agua - 0.08); return !!t; },
+    prato: () => { if (!B()) return false; const e = bausDaqui().flatMap(x => x.l.map(y => ({ x, y }))).filter(o => ITENS[o.y.it.id].tipo === 'comida' && !ITENS[o.y.it.id].cru && ITENS[o.y.it.id].fome > 0.08).sort((a, b) => ITENS[a.y.it.id].val - ITENS[b.y.it.id].val)[0]; if (e) tira(e.x, e.y.it.id, 1); return !!e; },
+    gente: () => temGente('cavador'), vigia: () => temGente('vigia'), leva: () => leva(), poe: (id, n) => poeNos(bausDaqui(), id, n), chama: id => { const s = PG(); if (!s.sinal && !ataque) Object.assign(s, { sinal: G.dia, viu: 0, presa: id }); },
+  };
   // no mapa de papel: a estaca, para achar o caminho de volta
   function mapa(mg, k, cx, cy, rot) {
     if (!B()) return; const x = B().x * k - cx, y = B().y * k - cy; mg.fillStyle = '#2a1a0e'; mg.fillRect(x - 1.5, y - 13, 3, 15); mg.fillStyle = '#c8402e'; mg.beginPath(); mg.moveTo(x + 1, y - 13); mg.lineTo(x + 12, y - 9.5); mg.lineTo(x + 1, y - 6); mg.fill(); rot(mg, 'Meu lugar', x, y + 15, 12);
   }
-  return { opcaoOdete, cobrador, chamaHienas, hienas: () => bando, quemManda, taxa, vemCobrar, cobrando: () => cobra, conversaCobranca, dia, luzes, fala, opcaoTonha, guardas, pessoas: P, riqueza, ataca, quebra, estrago, leva, resolve, visita: () => ataque, feitas, minhaCasa, GENTE, comeca, dados, passo, interativos, rotulo, usa, martelo, pode, abre, fecha, aberto: () => T.on, passoLista, encaixando, encaixa, larga, fantasma, foco, mapa, noTerreno,
+  return { cativos, opcaoOdete, cobrador, chamaHienas, hienas: () => bando, quemManda, taxa, vemCobrar, cobrando: () => cobra, conversaCobranca, dia, luzes, fala, opcaoTonha, guardas, pessoas: P, riqueza, ataca, quebra, estrago, leva, resolve, visita: () => ataque, feitas, minhaCasa, GENTE, comeca, dados, passo, interativos, rotulo, usa, martelo, pode, abre, fecha, aberto: () => T.on, passoLista, encaixando, encaixa, larga, fantasma, foco, mapa, noTerreno,
     porqueNaoAqui, cabePeca, pega, monta, tenho, coisas: () => coisas, tela: T, solta, PECAS, barreiros: () => barreiros, aguaEmbaixo, carrega };
 }

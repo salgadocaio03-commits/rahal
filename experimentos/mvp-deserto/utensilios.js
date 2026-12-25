@@ -5,7 +5,7 @@ import { ITENS, ICONE, conta, tira, guarda, guardaIt, novaGrade, novoItem, pesoT
 import { LUGAR } from './mundo.js?v=71';
 import { regiaoEm } from './regioes.js?v=71';
 
-const NOVO = () => ({ covas: [], arms: [], plantas: [], cha: null, alg: null, beira: 0, muda: [0, 0] });
+const NOVO = () => ({ covas: [], arms: [], plantas: [], cha: null, beira: 0, muda: [0, 0] });
 const FORTE = LUGAR.forte, ARCA = LUGAR.arca, NINHO = LUGAR.ninho;
 // onde a corda pega: uma falha no alto do muro. dentro/fora: quanto anda para cada lado
 const FALHAS = [
@@ -25,20 +25,18 @@ export function criaUtensilios(C) {
   const corpo = () => eu.corpo, bolsa = () => eu.corpo.grade, noPe = id => veste(eu.corpo, 'pes') === id;
   const agora = () => G.dia * 1440 + G.min, reg = (x, y) => (regiaoEm(x, y, 0.97) || {}).id;
   const naMao = id => veste(eu.corpo, 'arma1') === id;
-  let cabo = null, sono = [], presas = [], olho = null, ultimo = -99, algoz = null, fuga = 0, tCorrente = 0, tNervo = 0, andou = null;
+  let cabo = null, sono = [], presas = [], olho = null, ultimo = -99, tCorrente = 0, andou = null;
 
   function comeca(d) {
     G.itn = { ...NOVO(), ...(d || {}) };
     const D = Z(); for (const k of ['covas', 'arms', 'plantas']) if (!Array.isArray(D[k])) D[k] = []; if (!D.cha || typeof D.cha !== 'object') D.cha = null; if (!Array.isArray(D.muda)) D.muda = [0, 0];
     D.covas = D.covas.map(c => ({ ...c, g: C.desGrade(c.g) })); D.arms = (D.arms || []).map(c => ({ ...c, g: C.desGrade(c.g) })); D.plantas = (D.plantas || []).map(p => ({ ...p }));
     for (const s of [...sono, ...presas]) { s.o.apagado = 0; s.o.amarrado = 0; }
-    if (algoz) algoz.algemado = false;
-    cabo = null; sono = []; presas = []; olho = null; algoz = null; andou = null; ultimo = -99;
-    if (D.alg) { const b = C.bandidos.find(b => b.procurado); if (b) { C.vesteProcurado(b); algema(b, true); Object.assign(b, { x: eu.x + 50, y: eu.y + 20 }); } else D.alg = null; }
+    cabo = null; sono = []; presas = []; olho = null; andou = null; ultimo = -99;
   }
   // o que está no ar ou nas pernas de alguém na hora de salvar conta como caído no chão
   const soltos = () => [...presas.map(p => ({ id: 'boleadeira', q: 1, x: p.o.x, y: p.o.y, it: p.it })), ...G.flechas.filter(f => f.it).map(f => ({ id: f.it.id, q: 1, x: f.x, y: f.y, it: f.it }))];
-  const dados = () => ({ ...Z(), covas: Z().covas.map(c => ({ ...c, g: C.serGrade(c.g) })), arms: Z().arms.map(c => ({ ...c, g: C.serGrade(c.g) })), alg: algoz && algoz.procurado ? 1 : null });
+  const dados = () => ({ ...Z(), covas: Z().covas.map(c => ({ ...c, g: C.serGrade(c.g) })), arms: Z().arms.map(c => ({ ...c, g: C.serGrade(c.g) })) });
 
   // ================= o que se atira =================
   const semPedra = () => { const t = C.chaoEm(eu.x, eu.y, eu.sub).tipo; return t === 'sal' || !eu.sub && reg(eu.x, eu.y) === 'dunas'; };   // em volta só há areia ou sal
@@ -102,9 +100,8 @@ export function criaUtensilios(C) {
   }
   const voando = () => !!cabo || G.flechas.some(f => f.tiro === 'arpao');
   function acorda(o) { o.apagado = 0; o.dorme = false; if (!o.caido) { o.ia = o.inimigo && !o.fera ? 'ronda' : 'volta'; } }
-  // quem está dormindo, amarrado ou algemado não segue a própria cabeça
+  // quem está dormindo ou amarrado não segue a própria cabeça
   function fora(o, dt) {
-    if (o.algemado) { andaPreso(o, dt); return true; }
     if (o.apagado) { if (G.t > o.apagado) { acorda(o); return false; } o.vx = o.vy = 0; o.anda = false; o.bloqueando = false; if (C.naTela(o) && R() < dt * 0.6) G.zzz.push({ x: o.x + 10, y: o.y - 50, t: 0 }); return true; }
     if (o.amarrado > G.t && o.fera) { o.vx *= 0.8; o.vy *= 0.8; o.anda = false; return true; }
     return false;
@@ -220,25 +217,6 @@ export function criaUtensilios(C) {
     });
   }
 
-  // ---- as algemas: o procurado anda na sua frente
-  function algema(b, calado) {
-    algoz = b; fuga = 0; Object.assign(b, { algemado: true, caido: false, oculto: false, vida: Math.max(0.25, b.vida || 0), sangra: 0, estado: 'livre', acao: null, ia: 'algemado', viu: 0, bloqueando: false, acorda: 0, revistado: true });
-    if (!calado) { C.fato('algema'); tira(bolsa(), 'algemas', 1); som.aparo(); balao(b, 'Tá, tá. Eu ando.', 2.2, 0); aviso('O ' + b.nome + ' levanta com as mãos presas. Fique por perto.', 3); }
-  }
-  // o rival rendido (rivais.js): com algemas ou com trapos, que não voltam
-  function prende(b, comAlgema, deNovo) { b.comTrapo = !comAlgema; algema(b, true); if (comAlgema && !deNovo && conta(bolsa(), 'algemas')) tira(bolsa(), 'algemas', 1); som.aparo(); }
-  const devolveAlgema = b => { if (b.comTrapo) { b.comTrapo = false; return; } if (guarda(bolsa(), 'algemas', 1)) C.largaChao('algemas', 1); };
-  function andaPreso(b, dt) {
-    const d = dist(b, eu), a = eu.vx || eu.vy ? Math.atan2(eu.vx, eu.vy) : eu.ang, alvo = { x: eu.x + Math.sin(a) * 105, y: eu.y + Math.cos(a) * 65 };
-    b.vida = Math.max(b.vida, 0.05);
-    if (fuga >= 0 && (d > 620 || b.sub !== undefined && !!b.sub !== !!eu.sub)) fuga += dt; else if (fuga > 0) fuga = Math.max(0, fuga - dt);
-    if (fuga > 5) { solta(b, true); aviso('Longe da sua vista, o ' + b.nome + ' some com algema e tudo.', 3.5); return; }
-    const dx = alvo.x - b.x, dy = alvo.y - b.y, dd = Math.hypot(dx, dy), v = Math.min(92, dd * 1.6);
-    if (dd < 26) C.anda(b, 0, 0, dt); else C.anda(b, dx / dd * v, dy / dd * v * 0.78, dt); C.move(b, dt);
-    if ((tNervo -= dt) < 0) { tNervo = entre(16, 30); if (C.naTela(b)) balao(b, ['Aperta, isso.', 'Quanto pagam? Eu pago mais.', 'Tô andando, não tá vendo?', 'Você dorme alguma hora, né?'][R() * 4 | 0], 2.4, 0); }
-  }
-  function solta(b, fugiu) { b.algemado = false; if (algoz === b) algoz = null; Z().alg = null; if (fugiu) { Object.assign(b, { ia: 'ronda', vida: 0.6, revistado: false }); b.x = b.casa.x; b.y = b.casa.y; } }
-
   // ================= usar da mochila =================
   const passoCha = () => { const c = Z().cha; if (!c) return; if (agora() - (c.u || agora()) > 200) { Z().cha = null; return; } c.u = agora();   // dormiu: a dívida está paga
     if (agora() < c.ate) { eu.need.sono = Math.min(eu.need.sono, 0.05); return; } Z().cha = null; eu.need.sono = Math.min(0.97, (c.tinha + 0.45) * 1.25); aviso('O chá vai embora de uma vez. O sono volta, e trouxe mais.', 3.2); };
@@ -262,7 +240,7 @@ export function criaUtensilios(C) {
     if (id === 'muda') { planta(e); return true; }
     if (id === 'gazuas') return nao('Serve num cadeado, com calma e sem luz.');
     if (id === 'cordaGancho') return nao('Procure um muro com uma falha em cima, ou uma beirada.');
-    if (id === 'algemas') return nao('Primeiro ele precisa estar no chão.');
+    if (id === 'algemas' || id === 'amarras') return nao('Isso vai em quem está caído no chão.');
     if (id === 'tintaAzul') return nao('A Dona Íris tinge uma peça com isso.');
     if (id === 'dardo') return nao('Vai na zarabatana.');
     if (id === 'pedra') return nao('Serve de munição para a funda, e para construir.');
@@ -279,8 +257,6 @@ export function criaUtensilios(C) {
   function interativos() {
     const l = [], D = Z(); if (!D) return l;
     for (const a of D.arms) if (!eu.sub && Math.abs(a.x - eu.x) < 300) l.push({ x: a.x, y: a.y, usa: 'armacaoC', alcance: 100, ref: a });
-    if (algoz) l.push({ x: algoz.x, y: algoz.y, usa: 'algemado', alcance: 130, ref: algoz });
-    if (conta(bolsa(), 'algemas') && !algoz && !eu.carrega) for (const b of C.bandidos) if (b.procurado && b.caido && !b.oculto && !b.carregado) l.push({ x: b.x - 6, y: b.y + 2, usa: 'algemar', alcance: 95, ref: b });
     if (eu.sub) return l;
     if (naMao('pa') && eu.agachado && mole()) l.push({ x: eu.x + Math.sin(eu.ang) * 40, y: eu.y + Math.cos(eu.ang) * 24, usa: 'cavar', alcance: 90 });
     if (conta(bolsa(), 'cordaGancho')) { for (const f of FALHAS) if (Math.abs(f.x - eu.x) < 130 && Math.abs(f.y - eu.y) < 190) l.push({ x: f.x, y: eu.y - 20, usa: 'escalar', alcance: 130, falha: f }); if (Math.hypot(BEIRA.x - eu.x, BEIRA.y - eu.y) < 220) l.push({ x: BEIRA.x, y: eu.y - 20, usa: 'escalar', alcance: 150 }); }
@@ -288,8 +264,6 @@ export function criaUtensilios(C) {
   }
   function rotulo(c) {
     if (c.usa === 'armacaoC') return eu.corpo.eq.mochila ? 'Abrir a armação de carga' : 'Pôr a armação nas costas';
-    if (c.usa === 'algemar') return 'Algemar o ' + c.ref.nome;
-    if (c.usa === 'algemado') return C.guardaPerto() ? 'Entregar o ' + c.ref.nome + ' aos guardas' : 'Soltar o ' + c.ref.nome;
     if (c.usa === 'cavar') return covaPerto() ? 'Desenterrar' : arvorePerto() ? 'Arrancar uma muda com a raiz' : 'Cavar aqui';
     if (c.usa === 'escalar') return c.falha ? 'Jogar o gancho onde está o pano' : 'Jogar o gancho na beirada';
     if (c.usa === 'jaula' && gazua()) return 'Abrir o cadeado com a gazua';
@@ -298,8 +272,6 @@ export function criaUtensilios(C) {
   }
   function usa(c) {
     if (c.usa === 'armacaoC') pegaArmacao(c.ref);
-    else if (c.usa === 'algemar') algema(c.ref);
-    else if (c.usa === 'algemado') { const b = c.ref; if (C.guardaPerto()) { solta(b); C.entrega(b, C.guardaPerto()); devolveAlgema(b); } else { solta(b, true); devolveAlgema(b); balao(b, 'Sério? ...Sério!', 2, 0); aviso('Ele não espera você mudar de ideia.', 2.2); } }
     else if (c.usa === 'cavar') cava();
     else if (c.usa === 'escalar') escala(c);
     else if (c.usa === 'jaula' && gazua() && !C.jaulaDeles(c)) abreQuieto(c, 2.6, () => C.soltaJoca(c));
@@ -310,7 +282,6 @@ export function criaUtensilios(C) {
   // ================= o passo e o dia =================
   function passo(dt) {
     passoCha();
-    if (algoz && (algoz.caido || algoz.oculto)) { const b = algoz; b.algemado = false; algoz = null; if (b.caido && !b.oculto && !b.comTrapo) C.largaChao('algemas', 1, null, b.x, b.y + 12); b.comTrapo = false; }
     if (olho && eu.estado !== 'olha') olho = null;
     for (const s of sono) { s.t -= dt; if (s.o.caido || s.o.oculto) s.fim = 1; else if (s.t <= 0) { if (s.n >= s.quer) dorme(s.o); else if (s.t > -14) continue; s.fim = 1; } }
     sono = sono.filter(s => !s.fim);
@@ -386,7 +357,6 @@ export function criaUtensilios(C) {
       else if (f.tiro === 'arpao') { linhaDaCorda(g, eu.x, eu.y - 96, x, y - 62); if (C.folha('extras2')) C.poePeca(g, 'extras2', 'voa_arpao', d8, x, y); }
     }
     if (cabo) linhaDaCorda(g, eu.x, eu.y - 96, cabo.o.x, cabo.o.y - 80);
-    if (algoz && dist(algoz, eu) < 170) linhaDaCorda(g, eu.x, eu.y - 84, algoz.x, algoz.y - 78);
     if (presas.length && C.folha('extras2')) for (const p of presas) if (C.naTela(p.o)) C.poePeca(g, 'extras2', 'presa_boleadeira', p.o.fera ? 0 : p.o.dir, Math.round(p.o.x), Math.round(p.o.y));
   }
   // o aro escuro da luneta, por cima de tudo
@@ -398,5 +368,5 @@ export function criaUtensilios(C) {
   // os testes armam e soltam sem segurar botão
   const testeArma = o => C.comecaArco(o), testeSolta = o => C.soltaFlecha(o);
   return { testeArma, testeSolta, comeca, dados, soltos, podeAtirar, gestoTiro, atira, acertou, caiuTiro, voando, fora, acorda, saque, golpeou, desarma, naoCorre, largaArmacao, pega, passada, mudo, pisaLeve, patas, tranco, faz, passoGesto, foco, olhando: () => !!olho,
-    prende, gazua, gastaGazua, abreQuieto, usaItem, tinge, interativos, rotulo, usa, passo, dia, vento, sombra, lista, peca, desenha, aro, algemado: () => algoz, dorme, FALHAS, BEIRA, presas: () => presas, cabo: () => cabo };
+    gazua, gastaGazua, abreQuieto, usaItem, tinge, interativos, rotulo, usa, passo, dia, vento, sombra, lista, peca, desenha, aro, dorme, FALHAS, BEIRA, presas: () => presas, cabo: () => cabo };
 }

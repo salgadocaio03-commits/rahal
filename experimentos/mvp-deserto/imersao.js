@@ -94,7 +94,7 @@ export function criaImersao(C) {
     return l[u.pop()];
   }
   const grupoDe = p => p.guarda ? 'ferrugem' : p.fendas ? 'fendas' : 'moradores';
-  const daPaz = p => !p.inimigo && !p.fera && !p.caido && !p.oculto && p !== eu && !p.preso && !p.dorme && !p.contratado && !p.amigo && !p.nosso && !p.carregado && p.estado === 'livre' && !p.alvoLuta && !p.indo && !!p.sub === !!eu.sub;
+  const daPaz = p => !p.inimigo && !p.fera && !p.caido && !p.oculto && p !== eu && !p.preso && p.cativoN === undefined && !p.dorme && !p.contratado && !p.amigo && !p.nosso && !p.carregado && p.estado === 'livre' && !p.alvoLuta && !p.indo && !!p.sub === !!eu.sub;
   const emBriga = () => C.brigando().length > 0;
   function motivo(p) {
     const eq = eu.corpo.eq, rep = G.rep[grupoDe(p)] || 0, tr = eq.tronco && eq.tronco.id;

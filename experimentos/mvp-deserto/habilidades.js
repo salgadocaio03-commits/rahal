@@ -75,7 +75,7 @@ export function criaHabilidades(C) {
   }
   // quanto se aprende com este adversário: o duro ensina mais, quem não reage quase nada
   function aula(o) {
-    if (!o) return 1; if (o.dorme || o.apagado || o.amarrado > G.t || o.algemado) return 0.2;
+    if (!o) return 1; if (o.dorme || o.apagado || o.amarrado > G.t) return 0.2;
     return Math.max(0.7, Math.min(2.2, (o.vidaMax || 1) * (o.chefe ? 1.3 : 1))) * (o.ia === 'luta' ? 1 : 0.5);
   }
   const dano = classe => 1 + tk(classe) * 0.015 + tk('forca') * (classe === 'clava' ? 0.008 : 0.004);
@@ -130,7 +130,7 @@ export function criaHabilidades(C) {
 
   // ---------- a pancada na nuca, agora em qualquer um ----------
   const porTras = c => ((eu.x - c.x) * Math.sin(c.ang) + (eu.y - c.y) * 1.6 * Math.cos(c.ang)) < 0;
-  const serve = b => !b.fera && b.inimigo && !b.chefe && !b.boss && !b.caido && !b.oculto && !b.apagado && !b.algemado && !b.carregado && b.ia !== 'luta' && !C.maquinaE(b) && !C.protegido(b) && !!b.sub === !!eu.sub;
+  const serve = b => !b.fera && b.inimigo && !b.chefe && !b.boss && !b.caido && !b.oculto && !b.apagado && !b.carregado && b.ia !== 'luta' && !C.maquinaE(b) && !C.protegido(b) && !!b.sub === !!eu.sub;
   function interativos() {
     if (!eu.agachado || !sabe('furtivo', 3) || G.fala) return [];
     return C.bandidos.filter(b => serve(b) && dist(b, eu) < 115 && porTras(b)).map(b => ({ x: b.x + (eu.x - b.x) * 0.2, y: b.y + (eu.y - b.y) * 0.2, usa: 'nucaH', alcance: 95, ref: b }));
