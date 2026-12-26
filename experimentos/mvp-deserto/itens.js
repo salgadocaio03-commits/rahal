@@ -225,7 +225,7 @@ export const ehSeca = it => (it.sede || 0) >= 2;   // a muda de árvore que fico
 export const precoIt = it => (ehSeca(it) ? 0 : Math.ceil(ITENS[it.id].val * RARIDADE[it.rar || 0].val));
 // v57: a loja paga a metade pelo que se cata e cava, e um terço pelo resto. O que já foi usado (arma, roupa, mochila) vale menos ainda: ela tem de lavar, afiar e achar comprador.
 const USADO = new Set(['arma', 'roupa', 'mochila']);
-export const parteDaLoja = id => (USADO.has(ITENS[id].tipo) ? 0.2 : ['material', 'minerio', 'contrabando'].includes(ITENS[id].tipo) ? 0.5 : 0.34);
+export const parteDaLoja = id => ITENS[id].revenda || (USADO.has(ITENS[id].tipo) ? 0.2 : ['material', 'minerio', 'contrabando'].includes(ITENS[id].tipo) ? 0.5 : 0.34);
 export const precoVendaIt = it => ehSeca(it) ? 0 : Math.max(ITENS[it.id].val > 0 ? 1 : 0, Math.floor(precoIt(it) * parteDaLoja(it.id) * (1 - 0.5 * (it.gasto || 0))));
 // v44: o fio da arma em palavras (gasto vai de 0, nova, a 1, cega)
 export const fioDe = it => { const g = it.gasto || 0; return g < 0.15 ? 'afiada' : g < 0.4 ? 'com fio bom' : g < 0.75 ? 'com o fio gasto' : 'cega'; };
