@@ -46,7 +46,7 @@ with sync_playwright() as p:
     def acampamento():
         e('() => { hora(10); zera(); pasta(X0, Y0); da("martelo"); roda(.3); }')
         ok(e("I.LOJAS.lauro.vende.includes('martelo') && I.LOJAS.guilda.vende.includes('martelo') && ['martelo', 'lona', 'pedra', 'barro', 'chapa'].every(i => I.ITENS[i] && I.ICONE[i] && I.ICONE[i].novo)"), 'martelo à venda no Seu Lauro e na Odete; os cinco itens novos têm ícone')
-        ok(e('!m.G.base.b && !BA.pode()'), 'sem estaca não há base'); e("aperta('KeyB')"); ok(not e('BA.aberto()'), 'B sem base não faz nada')
+        ok(e('!m.G.base.b && !BA.pode()'), 'sem estaca não há base'); e("aperta('KeyB')"); ok(not e('BA.aberto()') and e("m.G.menu && m.G.menu.titulo") == 'Construir', 'B sem base abre o que dá para montar em qualquer lugar'); e('m.fechaMenu()')
         e('martela()'); ok(not e('BA.encaixando()') and 'lenha' in e('aviso()'), 'sem material, o martelo diz o que a estaca pede: ' + e('aviso()'))
         e('() => { da("lenha", 2); da("trapos", 1); martela(); }'); ok(e('BA.encaixando()'), 'com material, escolhe o ponto da estaca'); e("BA.carrega('marco')"); pg.wait_for_timeout(300)
         nao = {k: e('([x, y]) => BA.porqueNaoAqui(x, y)', v) for k, v in e("({ cidade: [W.LUGAR.poco.x, W.LUGAR.poco.y], portal: [W.MURALHA.portal, W.MURALHA.y0 - 500], estrada: W.TRILHAS[0][2] || W.TRILHAS[0][1], nova: Tr.ESTRADAS_NOVAS[1].pts[20], oasis: [W.OASIS.x + 500, W.OASIS.y], beira: [100, 30000], covil: [Tr.LUGARES_NOVOS.covil.x + 300, Tr.LUGARES_NOVOS.covil.y] })").items()}

@@ -490,6 +490,7 @@ function abaInventario() {
     if (d.agua) linhas.push('Leva doze goles de água');
     if (foco.id === 'barril') linhas.push(cheioTxt(foco));
     { const n = anotado(foco); if (n) linhas.push(n); }
+    if (PN.ctx.serve) for (const l of PN.ctx.serve(foco.id)) linhas.push(l);
     if (d.maos === 2) linhas.push('Ocupa as duas mãos: o escudo vai para as costas');
     if (d.gw) linhas.push(`Grade ${d.gw} × ${d.gh} · aguenta mais ${d.carga} kg`);
     const cmp = comparaCom(corpo, foco, d); if (cmp) linhas.push(cmp);

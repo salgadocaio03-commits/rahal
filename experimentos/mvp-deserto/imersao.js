@@ -122,7 +122,7 @@ export function criaImersao(C) {
     falouT = G.t + entre(7, 16); olha(p);
     if (m === 'mau') { G.prosaBar = Math.max(G.prosaBar || 0, 9); falouT = G.t + 12; }   // a conversa em volta para
     if (m === 'sangue' || m === 'mau') som.em(p.x).sussurro();
-    balao(p, frase(m), 3, 0.1);
+    let t = frase(m); if (eu.sub && /areia|sol\b/.test(t)) t = frase(m); if (!eu.sub || !/areia|sol\b/.test(t)) balao(p, t, 3, 0.1);   // embaixo da terra ninguém fala do sol
   }
   const olha = p => { if (p.sentado) return; p.ang = C.angDe(eu.x - p.x, eu.y - p.y); p.dir = C.dirDe(p.ang); };
   function golpeNoAr() {   // arma na mão no meio da rua, sem briga: quem está perto recua um passo; o guarda só vira a cabeça

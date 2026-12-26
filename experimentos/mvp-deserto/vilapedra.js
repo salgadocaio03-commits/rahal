@@ -234,13 +234,14 @@ export function criaVilaPedra(C) {
     }
   }
   function falaCobra(c) {
+    if (!cena) return balao(c, '...', 1.5, 0); const vao = () => { if (cena) { cena.f = 'sai'; cena.t = 0; } };
     const z = Z(), chefe = cobra[0], nome = chefe.nome, fama = G.fama('bandidos'), volta = () => falaCobra(c);
     if (c === cobra[1]) return abreFala(c.nome, ['...', '(Ele aponta o outro com o queixo.)']);
     if (cena.f === 'sai') return abreFala(nome, ['Já contei. Sai da frente do sol.']);
-    const cala = () => { cena.t = 0; };
+    const cala = () => { if (cena) cena.t = 0; };
     abreFala(nome, fama >= 0.15 ? ['Conheço você de vista. Isto aqui é negócio da casa.', 'O Cascalho manda buscar, eu busco.'] : ['Assunto entre o Cascalho e a vila. Você é da vila?'], () => escolhas(nome, [
-      { txt: 'Pagar pela vila (cento e vinte cunhas)', off: eu.corpo.cunhas < TAXA, porque: 'Faltam cunhas.', f: () => { eu.corpo.cunhas -= TAXA; som.moeda(); z.fase = ''; z.cob = G.dia + TODA; conf(0.3); cena.f = 'sai'; cena.t = 0; abreFala(nome, ['Cunha não tem dono. Tem mão.', 'Abílio! Hoje você tem um amigo.']); } },
-      { txt: 'Mandar os dois embora', f: () => { if (fama >= 0.45) { z.fase = ''; z.cob = G.dia + 4; conf(0.2); cena.f = 'sai'; cena.t = 0; C.mudaFama('bandidos', -0.08); return abreFala(nome, ['Você? Falando pela pedra?', 'Está bem. Hoje. O Cascalho vai querer saber por quê.']); } briga('Olha só. A pedra criou dente.'); } },
+      { txt: 'Pagar pela vila (cento e vinte cunhas)', off: eu.corpo.cunhas < TAXA, porque: 'Faltam cunhas.', f: () => { eu.corpo.cunhas -= TAXA; som.moeda(); z.fase = ''; z.cob = G.dia + TODA; conf(0.3); vao(); abreFala(nome, ['Cunha não tem dono. Tem mão.', 'Abílio! Hoje você tem um amigo.']); } },
+      { txt: 'Mandar os dois embora', f: () => { if (fama >= 0.45) { z.fase = ''; z.cob = G.dia + 4; conf(0.2); vao(); C.mudaFama('bandidos', -0.08); return abreFala(nome, ['Você? Falando pela pedra?', 'Está bem. Hoje. O Cascalho vai querer saber por quê.']); } briga('Olha só. A pedra criou dente.'); } },
       z.armas > 0 && { txt: 'Contar das armas que a Marilda esconde', f: () => escolhas(nome, [{ txt: 'Contar tudo', info: 'não tem volta', f: () => entrega(nome) }, { txt: 'Não dizer nada', f: volta }]) },
       { txt: 'Não é da minha conta', f: cala }].filter(Boolean)));
   }
@@ -313,6 +314,10 @@ export function criaVilaPedra(C) {
   }
 
   // ---------- as coisas de mexer ----------
+  function luzes(l) {   // a boca do bar acesa enquanto a Firma está de pé
+    const h = C.hora(); if (eu.sub || h > 2.5 && h < 17.5 || Math.abs(eu.x - BAR.x) > 1800 || Math.abs(eu.y - BAR.y) > 1400) return;
+    l.push({ x: BAR.x + 36, y: BAR.y + 30, r: 250, cor: [255, 184, 96], chama: true }, { x: BAR.x - 110, y: BAR.y + 90, r: 130, cor: [255, 176, 90], chama: true });
+  }
   // no Covil, com o Cascalho acordado e em paz com você
   const interativos = () => { if (eu.sub || !noCovil()) return []; const c = C.bandidos.find(b => b.grupo === 'covil'); return c && !c.caido && !c.oculto && !c.dorme && !c.apagado && c.ia !== 'luta' && !c.irritado && G.fama('bandidos') >= 0.15 && dist(c, eu) < 130 ? [{ x: c.x, y: c.y, usa: 'contaCovil', alcance: 120, ref: c }] : []; };
   const rotulo = c => (c.usa === 'contaCovil' ? 'Falar com o Cascalho' : c.vpCobra ? 'Falar com ' + (c === cobra[1] ? 'o calado' : 'o cobrador') : c.usa === 'cofreP' ? 'Abrir o cofre' : c.usa === 'livroP' ? 'Ler o livro de contas' : null);
@@ -339,5 +344,5 @@ export function criaVilaPedra(C) {
     ultH = -1; cena = null; for (const c of cobra) c.oculto = true; for (const c of l) { c.qual = null; c.chegou = false; c.demora = 0; c.alto = 0; } for (const b of bando) C.guarda(b);
   }
   const dados = () => ({ ...Z(), disse: { ...Z().disse } });
-  return { comeca, dados, passo, dia, fala, usa, rotulo, l, de, cobra, bando, foi, conf, noCovil, interativos, lugar, resolve, comecaCena, cena: () => cena, vem, tira: b => b.grupo === 'cobranca', deles: b => b.grupo === 'cobranca' && !b.irritado, amigoAqui: () => Z().conf };
+  return { comeca, dados, passo, dia, fala, usa, rotulo, l, de, cobra, bando, foi, conf, noCovil, luzes, interativos, lugar, resolve, comecaCena, cena: () => cena, vem, tira: b => b.grupo === 'cobranca', deles: b => b.grupo === 'cobranca' && !b.irritado, amigoAqui: () => Z().conf };
 }

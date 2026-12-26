@@ -42,8 +42,11 @@ export function pintaVelha(g, x0, y0, CH) {
   const vx0 = Math.max(x0, VELHA[0]), vy0 = Math.max(y0, VELHA[1]), vx1 = Math.min(x0 + CH, VELHA[0] + VELHA[2]), vy1 = Math.min(y0 + CH, VELHA[1] + VELHA[3]);
   g.fillStyle = '#6b4a48'; g.fillRect(vx0, vy0, vx1 - vx0, vy1 - vy0);   // o fundo, com a névoa de poeira na frente
   for (let j = Math.floor(vy0 / 24) - 2; j * 24 < vy1; j++) for (let i = Math.floor(vx0 / 40) - 2; i * 40 < vx1; i++) {
-    const r = hash(i, j), rio = Math.abs((j * 24 - V0[1]) - 700 - Math.sin(i * 0.05) * 520 - Math.sin(i * 0.17) * 70);
-    if (rio < 90) { g.fillStyle = r > 0.5 ? '#8a6358' : '#83604f'; g.fillRect(i * 40, j * 24, 44, 26); } else if (r < 0.3) { g.fillStyle = r < 0.12 ? '#5c3f42' : r < 0.2 ? '#775250' : '#644546'; g.fillRect(i * 40 + ((r * 900) | 0) % 20, j * 24 + ((r * 500) | 0) % 10, 18 + ((r * 700) | 0) % 40, 6); }
+    const r = hash(i, j); if (r < 0.3) { g.fillStyle = r < 0.12 ? '#5c3f42' : r < 0.2 ? '#775250' : '#644546'; g.fillRect(i * 40 + ((r * 900) | 0) % 20, j * 24 + ((r * 500) | 0) % 10, 18 + ((r * 700) | 0) % 40, 6); }
+  }
+  for (let i = Math.floor(vx0 / 6); i * 6 < vx1; i++) {   // o rio seco, bem lá embaixo, fazendo curva
+    const u = i * 6 - V0[0], c = V0[1] + 720 + Math.sin(u / 760) * 470 + Math.sin(u / 210) * 60, a = 74 + Math.sin(u / 330) * 26, q = n => Math.round(n / 6) * 6, faixa = (p, h, cor) => { const y0 = Math.max(q(p), vy0), y1 = Math.min(q(p + h), vy1); if (y1 > y0) { g.fillStyle = cor; g.fillRect(i * 6, y0, 6, y1 - y0); } };
+    faixa(c - a - 34, a * 2 + 68, '#5f4143'); faixa(c - a - 12, a * 2 + 24, '#7b5650'); faixa(c - a, a * 2, '#8d675a'); faixa(c - a * 0.3 + Math.sin(u / 90) * 16, a * 0.42, '#9a7563');
   }
   for (const [x, y, w, h] of PONTES) { g.fillStyle = 'rgba(48,28,34,.3)'; g.fillRect(x + 60, y + 190, w, h > w ? h : 22); }
   const l = Object.values(PRACAS).map(([x, y, w, h]) => [x - 22, y - 30, w + 44, h + 56]).sort((a, b) => a[1] - b[1]);
