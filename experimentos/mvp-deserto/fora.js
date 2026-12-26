@@ -46,8 +46,8 @@ const VAO = { palafita: [-2, 80], casa_cinza: [-19, 58], porao_casco: [-20, 86],
 const PORTAS = {   // sala: [de onde, dx, dy, peça]
   piabaV: [LAG, -400, -132, 'palafita'], cumbucaV: [LAG, 0, -132, 'palafita'], canicoV: [LAG, 400, -132, 'palafita'],
   olindaC: [QUEI, -420, -120, 'casa_cinza'], beneditoC: [QUEI, 40, -240, 'casa_cinza'], zitaC: [QUEI, 460, -60, 'casa_cinza'],
-  poraoB: [PORTO, -820, 230, 'porao_casco'], estopaB: [PORTO, 640, -200, 'casa_chapa'], diqueB: [DEB, -640, -260, 'casa_chapa'],
-  vigiliaT: [MOST, -820, -170, 'casa_monge'], vidroT: [MOST, 760, -260, 'casa_monge'], celasT: [MOST, 780, 330, 'casa_monge'],
+  poraoB: [PORTO, -820, 230, 'porao_casco'], estopaB: [PORTO, 640, -200, 'casa_chapa'], diqueB: [DEB, -700, -300, 'casa_chapa'],
+  vigiliaT: [MOST, -1240, -30, 'casa_monge'], vidroT: [MOST, 760, -260, 'casa_monge'], celasT: [MOST, 780, 330, 'casa_monge'],
   maquinasT: [MAQ, 0, 620, 'porta_maquina'],
 };
 export const porta = id => { const [L, dx, dy, peca] = PORTAS[id], [a, b] = VAO[peca]; return { x: L.x + dx + a, y: L.y + dy + b }; };

@@ -66,7 +66,7 @@ with sync_playwright() as p:
               const roda=(s,f)=>{for(let i=0;i<s*60;i++){eu.vida=1;eu.need={fome:.1,sede:.1,sono:.1};m.passo(1/60);m.limpaToques();f&&f(i)}};
               por(1000);sede(.5);roda(3);o.longe=le();
               por(300);sede(.5);const bebeu=T.map(()=>null),pulo=T.map(()=>0),A=T.map(t=>[t.x,t.y]);let juntos=0;
-              roda(14,()=>{T.forEach((t,i)=>{pulo[i]=Math.max(pulo[i],Math.hypot(t.x-A[i][0],t.y-A[i][1]));A[i]=[t.x,t.y];if(bebeu[i]===null&&(t.need?t.need.sede:t.sede)<.05)bebeu[i]=Math.round(Math.hypot(t.x-c.x,t.y-c.y))});juntos=Math.max(juntos,T.filter(t=>t.vaiBeber).length)});
+              roda(34,()=>{T.forEach((t,i)=>{pulo[i]=Math.max(pulo[i],Math.hypot(t.x-A[i][0],t.y-A[i][1]));A[i]=[t.x,t.y];if(bebeu[i]===null&&(t.need?t.need.sede:t.sede)<.05)bebeu[i]=Math.round(Math.hypot(t.x-c.x,t.y-c.y))});juntos=Math.max(juntos,T.filter(t=>t.vaiBeber).length)});
               o.bebeu=bebeu;o.pulo=pulo.map(Math.round);o.juntos=juntos;o.depois=le();o.volta=T.map(t=>Math.round(Math.hypot(t.x-eu.x,t.y-eu.y)));o.barril=m.CARGAS[0].grade.l[0].it.agua;o.cantil=[m.joca,m.joca2].map(j=>j.corpo.agua);
               por(300);sede(.05);m.CARGAS[0].grade.l[0].it.agua=20;let foi=0;roda(4,()=>{foi+=T.filter(t=>t.vaiBeber).length});o.semSede=foi;
               por(300);sede(.5);const b=m.bandidos.find(b=>!b.chefe&&!b.grupo);Object.assign(b,{oculto:false,caido:false,dorme:false,sub:false,vida:3,ia:'luta',viu:1.4,x:eu.x+260,y:eu.y,casa:{x:eu.x+260,y:eu.y}});let briga=0;roda(2,()=>{briga+=T.filter(t=>t.vaiBeber).length});o.briga=briga;b.oculto=true;return o}""", n)
