@@ -3,8 +3,8 @@
 // 2) a pior ferida fica grave (não sara sozinha tão cedo) e deixa cicatriz no corpo;
 // 3) o diário lembra dos dias, em vez de dizer o que fazer.
 // Tudo o que precisa ir para o save fica em G.dest e G.lemb.
-import { LUGAR, TUNEL } from './mundo.js?v=77';
-import { ITENS, novaGrade, guardaIt, trocaMochila, novoItem } from './itens.js?v=77';
+import { LUGAR, TUNEL } from './mundo.js?v=78';
+import { ITENS, novaGrade, guardaIt, trocaMochila, novoItem } from './itens.js?v=78';
 
 const W = LUGAR.raspagem;
 const CELA = {
