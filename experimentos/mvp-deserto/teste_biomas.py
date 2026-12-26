@@ -41,6 +41,7 @@ with sync_playwright() as p:
         x = e("""() => { const r = []; for (const k in I.LOJAS) for (const i of I.LOJAS[k].vende) { const compra = I.ITENS[i].val * I.fatorDe(k, i); if (!I.ITENS[i].bioma) continue; for (const q in I.LOJAS) { const v = I.ITENS[i].val * I.fatorDe(q, i) * I.parteDaLoja(i); const mesma = I.LUGAR_DA_LOJA[q] === I.LUGAR_DA_LOJA[k]; if (mesma && v > compra * .6 || v > compra * 1.4) r.push([k, q, i, compra, v]); } } return r; }""")
         ok(not x, f'levar para longe rende pouco, revender no lugar não rende {x[:3]}')
         ok(e("I.fatorDe('jandira', 'martelo') > 1.3 && I.fatorDe('guilda', 'martelo') === 1"), 'o básico custa mais longe')
+        r = e("(R) => { const f = []; G.esgotou = {}; if (G.estradas) G.estradas.falta = {}; for (let d = 0; d < 25; d++) { m.abasteceLojas(); for (const r in R) for (const k of R[r]) for (const id of I.LOJAS[k].vende) if (I.sempreTem(k, id) && !I.conta(G.lojas[k].grade, id)) f.push(k + ':' + id); } return [...new Set(f)]; }", REG); ok(not r, f'por 25 dias, o que é do bioma e o básico nunca faltam {r}')
         ok(fala('Noviça Lúmen') and True, 'fala com a noviça'); l = op(); ok('Negociar' in l and l[-1] == 'Até mais', f'a loja do Mosteiro {l}')
         ok(escolhe('Negociar') and e("m.PN.aberto") is not False, 'abre o balcão'); pg.wait_for_timeout(300); foto('mosteiro'); e('limpa()')
     def fala(n):

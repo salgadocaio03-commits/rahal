@@ -20,7 +20,7 @@ import { criaCarrega } from './carrega.js?v=81';
 import { criaCativos } from './cativos.js?v=81';
 import { criaCavar } from './cavar.js?v=81';
 import { criaCompanhia, passoDoPeso } from './companhia.js?v=81';
-import { precoVendaIt, armaDe as armaDoItem, LENDARIAS, ITENS, LOJAS, ICONE, ICONE_P, novoCorpo, novoPreso, trocaMochila, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, frioDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt, fioDe, LUGAR_DA_LOJA, fatorDe, precoIt, aguaMax, veste, escudoNoBraco, semRosto, armasAVista } from './itens.js?v=81';
+import { precoVendaIt, armaDe as armaDoItem, LENDARIAS, ITENS, LOJAS, ICONE, ICONE_P, novoCorpo, novoPreso, trocaMochila, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, frioDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt, fioDe, LUGAR_DA_LOJA, fatorDe, precoIt, aguaMax, veste, escudoNoBraco, semRosto, armasAVista, sempreTem } from './itens.js?v=81';
 import { monteDeTerra, criaUtensilios } from './utensilios.js?v=81';
 import { criaHabilidades } from './habilidades.js?v=81';
 import { criaVitrine, LOJA_POR_DENTRO } from './vitrine.js?v=81';
@@ -508,7 +508,7 @@ function abasteceLojas(cheio = false) {
       if (G.estradas && EST.falta(k, id)) return false;   // v54: a caravana não chegou
       const e = G.esgotou[k + ':' + id];
       if (e != null && G.dia - e < (ITENS[id].max ? 1 : ESGOTA_DIAS + (id.length % 3))) return false;   // pilha (comida, flecha) volta no outro dia; peça única demora   // ainda não repôs
-      return cheio || R() < (ITENS[id].max ? 0.85 : 0.7);   // o de todo dia quase sempre tem; peça única, às vezes
+      return cheio || sempreTem(k, id) || R() < (ITENS[id].max ? 0.85 : 0.7);   // o de todo dia quase sempre tem; peça única, às vezes
     });
     if (!ids.length && l.vende.length) ids.push(l.vende[0]);
     G.lojas[k] = novaLoja(l.nome, ids, l.especial, l.ilegal, k);

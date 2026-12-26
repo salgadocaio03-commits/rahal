@@ -50,7 +50,7 @@ with sync_playwright() as p:
         Q3 = "new Promise(r=>{let n=0;const f=()=>++n>3?r():requestAnimationFrame(f);f()})"   # três quadros do jogo, demore o que demorar
         def bt(n): e("n=>PAD.b.add(n)", n); pg.wait_for_timeout(60); e(Q3); e("n=>PAD.b.delete(n)", n); pg.wait_for_timeout(150); e(Q3)
         S = "[m.PN.quem,m.PN.loja===lj,eu.corpo.cunhas,lj.cunhas,j.corpo.grade.l.map(x=>x.it.id+x.it.q).join(),z.corpo.grade.l.map(x=>x.it.id+x.it.q).join(),eu.corpo.grade.l.map(x=>x.it.id).join()]"
-        a = e(S); bt(10); b1 = e(S); pg.screenshot(path=os.path.join(FORA, 'dois_loja.png')); ok(a[0] == 'eu' and a[1] and b1[0] == 'joca' and b1[1], f'L3 no balcão mostra a mochila do Sarko, com a loja ainda ao lado {b1}')
+        e(Q3); a = e(S); bt(10); b1 = e(S); pg.screenshot(path=os.path.join(FORA, 'dois_loja.png')); ok(a[0] == 'eu' and a[1] and b1[0] == 'joca' and b1[1], f'L3 no balcão mostra a mochila do Sarko, com a loja ainda ao lado {b1}')
         bt(2); c = e(S); ok('faca' not in c[4] and c[2] > b1[2] and c[2] - b1[2] == b1[3] - c[3], f'X vende direto da mochila dele, e as cunhas vão para a sua bolsa {c}')
         bt(10); d = e(S); ok(d[0] == 'joca2' and d[1], 'L3 de novo: o Joca'); bt(10); d = e(S); ok(d[0] == 'eu' and d[1], 'e de novo: você, com a loja aberta')
         r = e("()=>{const g=lj.grade.l,it=m.novoItem('atadura')||0;return g.length>0}"); bt(10); n0 = e(S); r = e("()=>{eu.corpo.cunhas=900;const e0=lj.grade.l.find(x=>x.it.id==='faca')||lj.grade.l[0];m.PN.cur={area:'loja',x:e0.x,y:e0.y};window.cp=e0.it.id;return [cp,eu.corpo.grade.l.length]}"); bt(2); d = e(S); ok(r[0] in d[4] and d[2] < 900 and r[0] not in d[6], f'comprar com a mochila dele aberta põe a peça com ele {r[0]} {d[4]}')
