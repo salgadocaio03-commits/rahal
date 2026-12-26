@@ -1,7 +1,7 @@
 // Rahal, mini jogo: o corpo de quem anda com você (o Sarko e o Joca, um de cada vez: `joca` aqui é quem foi passado), com as mesmas regras do seu. Fome, sede e sono no tempo de verdade; come, bebe e se enfaixa
 // com o que estiver na mochila dele; veste o que você der (a roupa aparece e protege); as feridas são por parte do corpo.
 // Longe de você, ou esperando em algum lugar, ele se vira: as necessidades param antes de apertar.
-import { ITENS, conta, tira, tem, pesoTotal, cargaMax, novoItem, novaGrade, guardaIt } from './itens.js?v=79';
+import { ITENS, conta, tira, tem, pesoTotal, cargaMax, novoItem, novaGrade, guardaIt } from './itens.js?v=80';
 
 export const NEED0 = () => ({ fome: 0.25, sede: 0.2, sono: 0.1 });
 // a roupa que ele já usava quando você abriu a jaula
