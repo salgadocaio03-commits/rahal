@@ -10,6 +10,8 @@ import { CASAS_VILAS, VILAS, nasVilas, mobiliaVila } from './vilas.js?v=83';
 import { pintaVelha, mobiliaCobre } from './cobre.js?v=83';
 import { CASAS_FUNDO, FUNDO, mobiliaFundo, pintaFundo } from './fundo.js?v=83';
 import { sinaisDaqui } from './segredo.js?v=83';
+import { doLago, pintaPranchas } from './fora.js?v=83';
+import { pintaSala } from './salas.js?v=83';
 import { LUGARES_NOVOS, ESTRADAS_NOVAS, COMBOIO, LAGO, montaTerras, tingePecas, emprestaPecas, pertoDaEstrada } from './terras.js?v=83';
 export const K = 2;
 // v56: o mapa ficou seis vezes maior. O de antes (VW0 × VH0) é o canto noroeste, no mesmo lugar; o resto é terra nova
@@ -617,7 +619,7 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
     const [x, y, w, h] = C.sala, mx = x + w / 2, bar_ = C.id === 'bar';
     coisas.push({ tipo: 'ponto', x: mx, y: y + h + 20, usa: 'sair', casa: C.id, alcance: 120 });
     if (C.velha) { mobiliaCobre(C, poe, coisas); continue; }   // a cidade velha (cobre.js)
-    if (C.vila) { mobiliaVila(C, poe, (a, b) => luzDeParede(coisas, a, b), (a, b, m) => (m ? velaNaMesa(coisas, a, b) : velaNaMesa(coisas, a, b, 72, 320))); continue; }
+    if (C.vila) { mobiliaVila(C, poe, (a, b) => luzDeParede(coisas, a, b), (a, b, m) => (m ? velaNaMesa(coisas, a, b) : velaNaMesa(coisas, a, b, 72, 320)), coisas); continue; }
     if (C.id === 'casa' || C.id === 'base') {   // v47: a sua casa por dentro (v63: e a que você constrói)
       const B = C.id === 'base';
       poe('tapete', mx, y + 300, { chao: true });
@@ -898,10 +900,11 @@ function pintaPraca(g, x0, y0) {
   g.fillStyle = 'rgba(70,60,80,.2)'; g.fillRect(PRACA.x0, PRACA.y0, 3440, 110); g.fillRect(PRACA.x0, PRACA.y0, 56, 2300);   // a sombra dos muros
   g.restore();
 }
-function pintaCasas(g, vilas = false) {   // parede de reboco com viga, rodapé, chão de tábua e a porta aberta embaixo
+function pintaCasas(g, vilas = false, q0 = -1e9, q1 = -1e9, q2 = 2e9) {   // parede de reboco com viga, rodapé, chão de tábua e a porta aberta embaixo
   for (const C of CASAS) {
     if (C.fundo || !!C.vila !== vilas) continue;
     if (C.velha) continue;   // pintada em cobre.js
+    if (C.estilo) { pintaSala(g, C, q0, q1, q2); continue; }   // as regiões vivas (salas.js)
     if (C.rocha) { pintaRocha(g, C); continue; }
     if (C.branca) { pintaBranca(g, C); continue; }
     if (C.mata) { pintaMata(g, C); continue; }
@@ -1046,9 +1049,9 @@ function criaChao(sais, AREIA, SAL) {
       }
     }
     if (J.oas) pintaOasis(g, x0, y0);
-    if (J.lag) pintaOasis(g, x0, y0, LAGO);
+    if (J.lag) { pintaOasis(g, x0, y0, LAGO); pintaPranchas(g, x0, y0, CH); }
     if (J.fer) pintaFerro(g, x0, y0);
-    if (J.fun) { g.save(); g.translate(-x0, -y0); pintaFundo(g, x0, y0, CH); g.restore(); } else if (J.vil) { g.save(); g.translate(-x0, -y0); g.fillStyle = '#15100c'; g.fillRect(x0, y0, CH, CH); pintaVelha(g, x0, y0, CH); pintaCasas(g, true); g.restore(); } else if (J.tun) pintaTunel(g, x0, y0);
+    if (J.fun) { g.save(); g.translate(-x0, -y0); pintaFundo(g, x0, y0, CH); g.restore(); } else if (J.vil) { g.save(); g.translate(-x0, -y0); g.fillStyle = '#15100c'; g.fillRect(x0, y0, CH, CH); pintaVelha(g, x0, y0, CH); pintaCasas(g, true, x0, y0, CH); g.restore(); } else if (J.tun) pintaTunel(g, x0, y0);
     if (J.fen) pintaFenda(g, x0, y0);
     if (x0 < PRACA.x1 && x0 + CH > PRACA.x0 && y0 < PRACA.y1 + 20 && y0 + CH > PRACA.y0) pintaPraca(g, x0, y0);
     J.d = null;
@@ -1425,7 +1428,7 @@ export function empurra(p, coisas, gente, R = 16) {   // a Mãe-dos-Cânions pas
     const B = TUNEL.box, m = [p.x - (B[0] - R), B[2] + R - p.x, p.y - (B[1] - R), B[3] + R - p.y], k = m.indexOf(Math.min(...m));
     if (k === 0) p.x = B[0] - R; else if (k === 1) p.x = B[2] + R; else if (k === 2) p.y = B[1] - R; else p.y = B[3] + R;
   }
-  { const dx = (p.x - LAGO.x) / LAGO.rx, dy = (p.y - LAGO.y) / LAGO.ry, d = Math.hypot(dx, dy); if (d < 1 && d > 0.001) { p.x = LAGO.x + dx / d * LAGO.rx; p.y = LAGO.y + dy / d * LAGO.ry; } }   // o lago é fundo
+  if (!p.nada) doLago(p);   // o lago é fundo, menos em cima das passarelas (fora.js); o Capivarão anda dentro dele
   p.x = Math.max(40, Math.min(MW - 40, p.x)); p.y = Math.max(190, Math.min(MH - 12, p.y));
 }
 

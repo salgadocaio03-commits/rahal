@@ -2,6 +2,7 @@
 // Tudo aqui é sorteado por conta própria (rnd), sem mexer no sorteio do mapa antigo: o que já existia fica onde estava.
 // As peças ficam guardadas em quadras de 2500; só as que estão em volta do jogador entram na lista viva do jogo.
 import { pecasDeLonge, sinaisDeLonge } from './segredo.js?v=83';
+import { pecasDeFora, pecasDeColher, CX_FORA } from './fora.js?v=83';
 import { PLANTA, REGIOES, naPlanta, plantaEm, naRegiao, regiaoEm, leva, desloca, VAZIO } from './regioes.js?v=83';
 
 // v73: as medidas daqui são as da planta (o mapa de antes de as regiões se afastarem). O que sai para o jogo já saiu do lugar: leva()
@@ -114,7 +115,8 @@ const CX = {
   carroca: [[-84, -34, 172, 66]], bar_pedra: [[-216, -62, 432, 124], [-30, 62, 190, 28]], roldana: [[-116, -52, 152, 96], [54, 6, 80, 44], [74, -64, 156, 66], [-208, -40, 72, 58]], curral: [[-216, -66, 432, 26], [-222, -66, 22, 118], [200, -66, 22, 118], [-216, 34, 160, 22], [74, 34, 142, 22], [74, -34, 84, 24]], mirante_pedra: [[-92, -44, 184, 92]],
   costela: [], carroca_enterrada: [[-98, -34, 240, 50]], estaca_azul: [[-13, -9, 26, 16]], bau_duna: [[-52, -26, 106, 32]], ferro_duna: [[-88, -26, 176, 30]], fardo_povo: [[-62, -34, 126, 44]], tenda_povo: [[-166, -96, 332, 104]], ninho: [[-150, 30, 300, 74], [-158, -70, 50, 150], [108, -70, 50, 150]],
 };
-const SEM_BARRAR = ['laje_duna', 'lombo_duna', 'capim_alto', 'capim_seco', 'moita', 'mato_alto', 'poca', 'laco', 'escada_corda'];
+Object.assign(CX, CX_FORA);
+const SEM_BARRAR = ['canoa', 'laje_duna', 'lombo_duna', 'capim_alto', 'capim_seco', 'moita', 'mato_alto', 'poca', 'laco', 'escada_corda'];
 
 // v60: a casa de barro vira casa da Arca: a cúpula e os panos ficam azuis, as paredes de barro ficam caiadas (o resto não muda)
 const mistura = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), AZUIS = [[22, 38, 62], [56, 100, 140], [120, 176, 190]], CAL = [[92, 84, 88], [214, 206, 190], [252, 248, 238]];
@@ -411,7 +413,9 @@ export function montaTerras({ cen, IMG, MONTES, veios, MINERIO, W0, H0, noBranco
     const V = L.vilapedra, limpa = (x, y, rx, ry) => { for (let i = l.length - 1; i >= 0; i--) if (/^(pedra_|arbusto|cacto|coral|osso|moita|costela)/.test(l[i].nome || '') && Math.abs(l[i].x - x) < rx && Math.abs(l[i].y - y) < ry) l.splice(i, 1); };
     for (const [nome, dx, dy, ex] of [['bar_pedra', 1080, 60], ['roldana', -930, -300, { usa: 'roldana', alcance: 150 }], ['curral', -820, 480, { ordem: V.y + 480 - 56 }], ['mirante_pedra', 690, 300]]) { limpa(V.x + dx, V.y + dy, 330, 200); p(nome, V.x + dx, V.y + dy, ex); }
     limpa(V.x + 690, V.y + 40, 300, 170); p('bigorna', V.x + 690, V.y - 58, { caixas: [[-40, -24, 80, 40]] }); p('lampiao', V.x + 1310, V.y + 170, { luz: true }); p('lampiao', V.x - 640, V.y - 190, { luz: true });
-    l.push({ tipo: 'ponto', x: V.x + 1080 - 84, y: V.y + 60 + 104, usa: 'entrar', casa: 'barP', alcance: 115 }, { tipo: 'ponto', x: V.x + 423, y: V.y - 136, usa: 'entrar', casa: 'abilioP', alcance: 115 }); }
+    l.push({ tipo: 'ponto', x: V.x + 1080 - 84, y: V.y + 60 + 104, usa: 'entrar', casa: 'barP', alcance: 115 }, { tipo: 'ponto', x: V.x + 423, y: V.y - 136, usa: 'entrar', casa: 'abilioP', alcance: 115 });
+    // 26/12/2026: as cinco regiões vivas (fora.js), sempre no fim da lista
+    { const tira = (x, y, rx, ry) => { for (let i = l.length - 1; i >= 0; i--) if (/^(pedra_|arbusto|cacto|coral|osso|moita|costela|arvore|mato_alto|capim|palmeira|poca|agulha)/.test(l[i].nome || '') && !l[i].usa && !l[i].rgi && !l[i].marco && Math.abs(l[i].x - x) < rx && Math.abs(l[i].y - y) < ry) l.splice(i, 1); }; pecasDeFora({ p, l, tira }); pecasDeColher({ l, tira }); } }
   // ---------- as quadras: o jogo só enxerga o que está em volta ----------
   const fim = fechadas.slice();
   const LADO = 2500, quadras = new Map();

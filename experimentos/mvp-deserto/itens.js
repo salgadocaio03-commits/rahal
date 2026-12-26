@@ -291,7 +291,7 @@ export const PRECO_LUGAR = {
   fendas: { madreperola: 1.8, madeira: 1.9, remedio: 1.7, salRosa: 0.6, bronze: 1.4, sal: 0.5, erva: 0.7, lenha: 3, pao: 1.8, carne: 1.8, carneBichoAssada: 1.5, carneAssada: 1.5, moringa: 1.8, cantil: 1.8, ferro: 1.8, couro: 1.6, trapos: 1.5, muda: 8 },
 };
 // o que só um bioma faz vale mais fora dele (quem vende é só a loja de lá); o básico de viagem custa mais longe do começo
-const BIOMA_DE = { vilapedra: 'canions', trepadeira: 'verde', lago: 'verde', serraria: 'verde', arca: 'baia', porto: 'baia', debaixo: 'baia', forte: 'cinzas', forja: 'cinzas', queimada: 'cinzas', ferrovelho: 'cinzas', povo: 'dunas', fendas: 'sal', mosteiro: 'tempestade' };
+export const BIOMA_DE = { vilapedra: 'canions', trepadeira: 'verde', lago: 'verde', serraria: 'verde', arca: 'baia', porto: 'baia', debaixo: 'baia', forte: 'cinzas', forja: 'cinzas', queimada: 'cinzas', ferrovelho: 'cinzas', povo: 'dunas', fendas: 'sal', mosteiro: 'tempestade' };
 const BASICO = ['martelo', 'barril', 'forragem', 'tendaLevar'];
 // nunca falta por sorteio: o que é do bioma, e o básico nas lojas longe do começo
 export const sempreTem = (loja, id) => { const b = BIOMA_DE[LUGAR_DA_LOJA[loja]]; return !!b && (ITENS[id].bioma === b || BASICO.includes(id)); };

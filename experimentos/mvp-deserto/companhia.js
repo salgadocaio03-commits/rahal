@@ -2,6 +2,7 @@
 // demais, anda devagar e fica para trás; correr cansa; brigar e rolar com peso custa mais. Ninguém aparece do nada ao seu
 // lado: quem ficou longe vem andando, passa pela mesma porta e chega quando chegar. Na ordem "Andar juntos", o grupo vai no
 // passo de quem está mais lento.
+import { peloPier } from './fora.js?v=83';
 import { pesoTotal, cargaMax, lentidao } from './itens.js?v=83';
 
 const PERTO = 700;   // quem está a esta distância atravessa a porta junto com você
@@ -119,6 +120,7 @@ export function criaCompanhia(C) {
   const reto = (o, p) => [p.x, o.y + (p.y - o.y) / 0.78];   // o passo para cima e para baixo é mais curto: sem isto ele faz curva e bate na quina
   // para onde ele anda agora: [tx, ty] em linha reta, ou o próximo ponto da volta
   function guia(o, tx, ty, dt) {
+    if (!o.sub && !o.nada) { const w = peloPier(o.x, o.y, tx, ty); if (w) return [w.x, w.y]; }   // o Porto da Beira-Funda: em volta do lago, pela passarela
     const g = o.guia || (o.guia = { t: 0, p: null, l: null, busca: 0, ate: null, preso: false, m: 0, x: 0, y: 0 });
     if (o.sub || eu.sub || dist(o, eu) > 6000) { g.p = g.l = null; return [tx, ty]; }
     g.t -= dt; g.busca -= dt;

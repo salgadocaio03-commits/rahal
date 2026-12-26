@@ -24,15 +24,15 @@ Object.assign(ITENS, {
 export const PREPAROS = Object.keys(ITENS).filter(id => ITENS[id].bioma && ITENS[id].dura);
 
 // ---------- os ícones, no mesmo traço dos outros ----------
-function icone(id, f) {
+export function icone(id, f) {
   const c = document.createElement('canvas'); c.width = c.height = 48; const g = c.getContext('2d');
   const q = (cor, ...r) => { g.fillStyle = cor; g.fillRect(...r); }, e = (cor, x, y, a, b, r = 0) => { g.fillStyle = cor; g.beginPath(); g.ellipse(x, y, a, b, r, 0, 7); g.fill(); };
   const p = (cor, ...l) => { g.fillStyle = cor; g.beginPath(); l.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); };
   f(g, q, e, p); c.url = c.toDataURL(); c.novo = true; ICONE[id] = ICONE_P[id] = c;
 }
 const ESC = '#2a1a10';
-const pote = (q, e, corpo, luz, tampa) => { e(ESC, 24, 29, 16, 14); e(corpo, 24, 29, 14.4, 12.4); e(luz, 19, 25, 5, 5.5); q(ESC, 12, 10, 24, 9); q(tampa, 13.5, 11.5, 21, 6); q('rgba(255,255,255,.25)', 13.5, 11.5, 21, 2); };
-const lata = (q, e, corpo, luz, topo) => { e(ESC, 24, 38, 15, 6); q(ESC, 9, 13, 30, 25); e(corpo, 24, 37, 13.5, 4.8); q(corpo, 10.5, 14, 27, 23); q(luz, 13, 16, 5, 21); e(ESC, 24, 13, 15, 6); e(topo, 24, 13, 13.4, 4.6); };
+export const pote = (q, e, corpo, luz, tampa) => { e(ESC, 24, 29, 16, 14); e(corpo, 24, 29, 14.4, 12.4); e(luz, 19, 25, 5, 5.5); q(ESC, 12, 10, 24, 9); q(tampa, 13.5, 11.5, 21, 6); q('rgba(255,255,255,.25)', 13.5, 11.5, 21, 2); };
+export const lata = (q, e, corpo, luz, topo) => { e(ESC, 24, 38, 15, 6); q(ESC, 9, 13, 30, 25); e(corpo, 24, 37, 13.5, 4.8); q(corpo, 10.5, 14, 27, 23); q(luz, 13, 16, 5, 21); e(ESC, 24, 13, 15, 6); e(topo, 24, 13, 13.4, 4.6); };
 icone('queijo', (g, q, e, p) => { p(ESC, [4, 30], [40, 10], [45, 20], [45, 38], [5, 42]); p('#e8c868', [6, 31], [39, 12], [43, 21], [7, 33]); p('#d8a848', [6.5, 34], [43.5, 22], [43.5, 36.5], [6.5, 40]); for (const [x, y, r] of [[16, 36, 2.6], [27, 32, 3], [37, 31, 2.2]]) { e('#a8782c', x, y, r, r); e('#c08c38', x + 0.6, y + 0.8, r * 0.7, r * 0.6); } p('#f8e4a0', [14, 27], [38, 13], [39, 15], [16, 28]); });
 icone('breu', (g, q, e, p) => { p(ESC, [8, 32], [14, 15], [28, 8], [40, 20], [38, 36], [22, 42]); p('#8a3e14', [10, 31], [16, 17], [28, 10], [38, 21], [36, 34.5], [22, 40]); p('#c86a24', [14, 29], [18, 19], [27, 13], [30, 22], [22, 32]); p('#f0a850', [18, 24], [20, 19], [26, 15], [25, 21]); e('#4e1e0a', 31, 30, 3, 2); });
 icone('frutaLume', (g, q, e) => { const r = g.createRadialGradient(24, 27, 4, 24, 27, 23); r.addColorStop(0, 'rgba(190,255,150,.75)'); r.addColorStop(1, 'rgba(190,255,150,0)'); g.fillStyle = r; g.fillRect(0, 0, 48, 48); e('#1e3a14', 24, 28, 13, 14); e('#6ab43c', 24, 28, 11.5, 12.4); e('#a8e060', 21, 25, 7.5, 8.5); e('#eaffb0', 19, 22, 3.4, 4); q('#3a2a14', 23, 6, 3, 10); e('#1e3a14', 32, 10, 8, 4, -0.4); e('#4e8a34', 32, 10, 6.6, 2.8, -0.4); });
