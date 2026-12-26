@@ -1,5 +1,5 @@
 """As cinco regiões vivas, o que é de cada uma: o ofício, a disputa, o lugar grande e o procurado.
-Uso: python3 teste_regras.py [porta] [mata mesa folha hospital | forno patrulha ima | casco agua balde navio | feira grande falso | vigilia raio antena maquinas pai | controle presa]"""
+Uso: python3 teste_regras.py [porta] [mata mesa folha hospital | forno patrulha ima | casco agua balde navio | feira grande falso | vigilia raio antena maquinas pai | controle presa quadro]"""
 from regioes_teste import ok, roda
 def mata(J):
     r = J.e("() => { const z = G.reg.verde, f = []; pasta(FO.LAG.x + 30000, FO.LAG.y); for (let i = 0; i < 30; i++) { G.dia++; VE.dia(); f.push(+z.mata.toFixed(1)); } return [f[0], f[16], f[29], VE.mata.filter(c => !c.oculto).length, VE.toco.filter(c => !c.oculto).length, z.serra > 0, z.raide > 0]; }"); ok(r[0] > r[1] and r[5] is False and r[6] or r[2] > 0, f'sozinha, a serra come a mata até a Folha reagir {r}')
@@ -87,6 +87,12 @@ def presa(J):   # morador preso sai do mundo de verdade, passa o dia todo fora, 
     for id, onde in (('moema', 'LAG'), ('olinda', 'QUEI'), ('estopa', 'PORTO'), ('alvina', 'FEIRA'), ('panela', 'MOST'), ('marilda', None)):
         r = J.e("""([id, onde]) => { VI.comeca(null); zera(); G.dia = 7; hora(10); const c = m.cidadaos.find(c => c.id === id); if (!m.CAT.podePegar(c)) return 'falta'; const P = onde ? FO[onde] : { x: c.x, y: c.y }; pasta(P.x, P.y + 700); roda(.5);
           const f = m.CAT.pega(c, 'mao', { no: 'amarras', acorda: 0 }); if (!f) return 'nada'; m.CAT.aperta && m.CAT.aperta(f); let viu = 0; for (const h of [10.2, 13, 18.5, 21, 2, 6, 9]) { hora(h); pasta(P.x, P.y + 700); roda(.6); if (!c.oculto) viu++; }
-          const a = m.CAT.ator(f), des = [a.arte, a.oculto]; m.CAT.fim(f, 'solto'); G.dia += 2; hora(10.5); pasta(P.x, P.y + 700); roda(1.2); return [viu, des, c.cativo, c.oculto && !(c.qual && c.qual.some)]; }""", [id, onde])
+          const a = m.CAT.ator(f), des = [a.arte, a.oculto]; m.CAT.fim(f, 'solto'); G.dia += 2; hora(10.5); pasta(P.x, P.y + 9000); roda(.5); pasta(P.x, P.y + 700); roda(1.2); return [viu, des, c.cativo, c.oculto && !(c.qual && c.qual.some)]; }""", [id, onde])
         ok(isinstance(r, list) and r[0] == 0 and r[1] == [id, False] and r[2] is False and r[3] is False, f'{id}: preso some da vila o dia inteiro, solto volta {r}')
-if __name__ == '__main__': roda(dict(presa=presa, controle=controle, mata=mata, mesa=mesa, folha=folha, hospital=hospital, forno=forno, patrulha=patrulha, ima=ima, casco=casco, agua=agua, balde=balde, navio=navio, feira=feira, deperto=deperto, grande=grande, falso=falso, vigilia=vigilia, raio=raio, antena=antena, maquinas=maquinas, pai=pai), 'regras')
+def quadro(J):   # os cartazes: uma lista curta, cada um abre e volta, a prova se entrega, no teclado e nas duas pontas do mapa
+    r = J.e("""() => { const o = [], op = () => G.menu ? G.menu.opcoes.map(x => x.txt) : null, vai = t => { const x = G.menu.opcoes.find(x => x.txt.startsWith(t)); m.fechaMenu(); x.f(); }; const pula = () => { let n = 0; while (G.fala && n < 40) { m.avanca ? m.avanca() : 0; n++; } return n; }; window.QX = { op, vai }; zera(); limpa(); m.falaQuadro(); return !!G.fala; }"""); J.passa(); a = J.e("QX.op()")
+    ok(len(a) == 6 and 'Cão Velho' in a and 'Os de terras longe' in a, f'o Quadro abre numa lista curta {a}')
+    J.e("QX.vai('Cão Velho')"); J.passa(); ok(J.e("QX.op()") == a, 'ler um cartaz e voltar para a lista'); J.e("QX.vai('Os de terras')"); b = J.e("QX.op()"); ok(len(b) == 8 and 'Corisca' in b, f'os de longe na outra folha {b}')
+    J.e("() => { limpa(); G.q.quadro.corisca = 2; da('prova', 1); eu.corpo.cunhas = 0; m.falaQuadro(true); }"); J.passa(); J.e("QX.vai('Entregar a prova de Corisca')"); J.passa(); ok(J.e("[eu.corpo.cunhas, G.q.quadro.corisca]") == [230, 3], 'a prova se entrega nos cartazes de longe')
+    J.e("limpa()")
+if __name__ == '__main__': roda(dict(quadro=quadro, presa=presa, controle=controle, mata=mata, mesa=mesa, folha=folha, hospital=hospital, forno=forno, patrulha=patrulha, ima=ima, casco=casco, agua=agua, balde=balde, navio=navio, feira=feira, deperto=deperto, grande=grande, falso=falso, vigilia=vigilia, raio=raio, antena=antena, maquinas=maquinas, pai=pai), 'regras')

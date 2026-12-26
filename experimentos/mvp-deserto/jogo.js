@@ -3686,15 +3686,16 @@ function falaQuadro(longe = false) {   // longe: os mesmos cartazes, pregados no
   const corpo = eu.corpo, q = G.q;
   for (const Q of QUADRO) if (!qd(Q.id)) q.quadro[Q.id] = 1;
   if (!q.quadroLido) { q.quadroLido = 1; setTimeout(() => novaTarefa('O Quadro do Ponto Final'), 400); }
-  const lin = QUADRO.map(Q => qd(Q.id) >= 3 ? 'PAGO: ' + Q.nome + '. Um risco de carvão em cima do rosto.' : 'PROCURA-SE: ' + Q.nome + '. ' + Q.onde[0].toUpperCase() + Q.onde.slice(1) + '. Vivo ou morto: ' + Q.paga + ' cunhas pela prova.');
-  const prontos = QUADRO.filter(Q => qd(Q.id) === 2);
-  const nomeQ = longe ? 'Cartazes' : 'Quadro do Ponto Final'; abreFala(nomeQ, lin, () => escolhas(nomeQ, [
-    ...prontos.map(Q => ({ txt: 'Entregar a prova de ' + Q.nome + ' (' + Q.paga + ' cunhas)', off: !conta(corpo.grade, 'prova'), f: () => {
-      tira(corpo.grade, 'prova', 1); corpo.cunhas += Q.paga; q.quadro[Q.id] = 3; som.moeda(); mudaFama('moradores', 0.05);
-      abreFala(longe ? 'Quem cuida dos cartazes' : 'Guarda do Ponto Final', longe ? ['A prova confere. ' + Q.paga + ' cunhas. O Ponto Final acerta comigo depois.'] : ['Deixa eu ver... É dele mesmo. ' + Q.paga + ' cunhas, contadas.', 'Um a menos na estrada. O Ponto Final agradece.'], () => tarefaFeita('Procura-se: ' + Q.nome));
-    } })),
-    { txt: 'Fechar', f: () => {} },
-  ]));
+  const nomeQ = longe ? 'Cartazes' : 'Quadro do Ponto Final', faltam = QUADRO.filter(Q => qd(Q.id) < 3).length;
+  // uma lista para escolher o cartaz: com dez nomes, ler um por um virava um monte de botão apertado
+  const cartaz = (Q, volta) => ({ txt: Q.nome, info: qd(Q.id) >= 3 ? 'pago' : Q.paga + ' cunhas', f: () => abreFala(nomeQ, [qd(Q.id) >= 3 ? 'PAGO: ' + Q.nome + '. Um risco de carvão em cima do rosto.' : 'PROCURA-SE: ' + Q.nome + '. ' + Q.onde[0].toUpperCase() + Q.onde.slice(1) + '. Vivo ou morto: ' + Q.paga + ' cunhas pela prova.'], volta) });
+  const entrega = Q => ({ txt: 'Entregar a prova de ' + Q.nome + ' (' + Q.paga + ' cunhas)', off: !conta(corpo.grade, 'prova'), porque: 'A prova não está com você.', f: () => {
+    tira(corpo.grade, 'prova', 1); corpo.cunhas += Q.paga; q.quadro[Q.id] = 3; som.moeda(); mudaFama('moradores', 0.05);
+    abreFala(longe ? 'Quem cuida dos cartazes' : 'Guarda do Ponto Final', longe ? ['A prova confere. ' + Q.paga + ' cunhas. O Ponto Final acerta comigo depois.'] : ['Deixa eu ver... É dele mesmo. ' + Q.paga + ' cunhas, contadas.', 'Um a menos na estrada. O Ponto Final agradece.'], () => tarefaFeita('Procura-se: ' + Q.nome));
+  } });
+  const lista = fora => escolhas(nomeQ, [...(fora === longe ? QUADRO.filter(Q => qd(Q.id) === 2).map(entrega) : []), ...QUADRO.filter(Q => !!Q.longe === fora).map(Q => cartaz(Q, () => lista(fora))),
+    { txt: fora ? 'Os da estrada do Ponto Final' : 'Os de terras longe', f: () => lista(!fora) }, { txt: 'Fechar', f: () => {} }]);
+  abreFala(nomeQ, [faltam ? 'Papéis pregados um por cima do outro. Rosto, nome e quanto pagam pela prova.' : 'Todos os rostos têm um risco de carvão em cima.'], () => lista(longe));
 }
 function falaZuleica() {
   const q = G.q, corpo = eu.corpo, lin = [];
