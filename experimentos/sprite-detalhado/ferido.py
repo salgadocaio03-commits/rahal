@@ -35,11 +35,13 @@ FERAS = ['pata', 'corpo', 'tonto']
 MODULO = {**{n: 'gente5' for n in ('ravi brita pequi guarda_ferrugem guarda_pf escolta corrente_a corrente_b raspador bandido1 bandido2 bandido3 dente brasa capataz cao_velho mao_torta viuva '
                                    'ilario ze_faisca ticao riscado fagulha borralho cinza carvao rato selvagem').split()},
           'cobra_estrada': 'gente7', 'cascalho': 'gente7', 'cravo': 'gente8', 'soldado': 'gente8', 'dourado': 'gente9', 'aurea': 'gente9',
-          'serra': 'gente10', 'serrador_a': 'gente10', 'serrador_b': 'gente10', 'cida': 'gente13', 'no_cego': 'gente13'}
+          'serra': 'gente10', 'serrador_a': 'gente10', 'serrador_b': 'gente10', 'cida': 'gente13', 'no_cego': 'gente13',
+          'jurema': 'gente14', 'sangrador': 'gente14', 'folheiro': 'gente14', 'grauna': 'gente15', 'rebite': 'gente15', 'nina': 'gente15', 'craca': 'gente15', 'fiscal': 'gente15',
+          'sume': 'gente16', 'falso': 'gente16', 'pedra': 'gente16', 'corisca': 'gente16'}
 RACA_DE = {'pequi': 'escamado', 'selvagem': 'casco', 'escamado': 'escamado', 'sarko': 'escamado', 'casco': 'casco'}
 RACA = ['humano']
 FUNDO = [0]                # quem tem barriga grande: a mão pousa mais para a frente
-BARRIGA = {'ilario': 9, 'brasa': 5, 'capataz': 6, 'cascalho': 6, 'cravo': 3, 'dente': 3, 'serrador_a': 3}
+BARRIGA = {'ilario': 9, 'brasa': 5, 'capataz': 6, 'cascalho': 6, 'cravo': 3, 'dente': 3, 'serrador_a': 3, 'craca': 5, 'pedra': 3}
 
 
 def leva(J, lado, alvo, dica):

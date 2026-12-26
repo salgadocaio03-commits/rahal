@@ -114,6 +114,7 @@ def saia(J, r0=12, r1=21, ach=0.8, pregas=11, fundo=1.4, mat='saia', faixas=(), 
     sa = J['saia'] = vazio('saia', (0, 0, z), J['pelve'])
     alt = F.TORNOZELO + F.COXA + F.CANELA + z - 4
     pano('saia', r0, r1, alt, mat, sa, ach=ach, pregas=pregas, fundo=fundo, rasgo=rasgo)
+    tubo('saia_tampa', r0 * 0.97, r0 * 0.62, 4, (0, 0, 0.5), mat, sa, lados=30).scale = (1, ach, 1)   # fecha a cintura quando o tronco se inclina
     f = tubo('saia_forro', r1 * 0.88, r1 * 0.88, 0.8, (0, 0, -alt * 0.90), mat, sa, lados=36)
     f.scale = (1, ach, 1)
     for k, (t, m, w) in enumerate(faixas):

@@ -12,7 +12,10 @@ with sync_playwright() as p:
     for _ in range(14):
         if e('__mvp.G.modo') == 'jogo': break
         g.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'Enter'); g.wait_for_timeout(400)
-    fim = """n => { for (let i = 0; i < n * 60; i++) __mvp.passo(1 / 60); return !__mvp.G.evento && !__mvp.G.fala && !__mvp.G.menu && !__mvp.PN.aberto && !document.getElementById('escuro').classList.contains('on'); }"""
+    fim = """n => { for (let i = 0; i < n * 60; i++) __mvp.passo(1 / 60); return !__mvp.G.evento && !__mvp.G.fala && !__mvp.G.menu && !__mvp.PN.aberto; }"""
+    def abriu():   # a tela escura só abre com o lugar desenhado (até 2,5 s de verdade): espera por ela
+        try: g.wait_for_function("() => !document.getElementById('escuro').classList.contains('on')", timeout=8000); return True
+        except Exception: return False
     abre = {'uma conversa': "__mvp.comecaFala('Dona Celeste', ['Uma fala.', 'Outra fala.'])", 'a mochila': "__mvp.abrePainel('inventario')", 'o mapa': "__mvp.abrePainel('mapa')",
             'a ficha': "__mvp.abrePainel('personagem')", 'uma loja': "__mvp.abreLoja('celeste')"}
     for nome, cmd in abre.items():
@@ -22,7 +25,7 @@ with sync_playwright() as p:
             if tipo == 'desmaio': e("__mvp.eu.need.sede = 1.01"); e("__mvp.passo(1/60)")
             else: e("t => __mvp.comecaEvento(t)", tipo)
             comecou = e("!!__mvp.G.evento")
-            ok(aberto and comecou and e(fim, 8), f'{tipo} com {nome}: fecha tudo e a tela volta')
+            ok(aberto and comecou and e(fim, 8) and abriu(), f'{tipo} com {nome}: fecha tudo e a tela volta')
     # memória: folhas inteiras não se acumulam e os quadros têm limite
     for l in e("Object.values(__mvp.LUGAR).map(l => [l.x, l.y])")[:8]:
         e("([x, y]) => { Object.assign(__mvp.eu, { x: x + 60, y: y + 200, vida: 1 }); __mvp.eu.ifr = 99; }", l); g.wait_for_timeout(400)

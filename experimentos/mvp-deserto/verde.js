@@ -1,9 +1,9 @@
 // Rahal, mini MVP: v62, O Verde. O avesso do deserto: água sobra, sombra sobra, e o que mata é o que você não vê.
 // O mato alto esconde, chove, a água parada dá febre, há gente no alto da Trepadeira e um bando derrubando as árvores.
 // Nada disto é tarefa: sem aviso, marca no mapa nem lista. De onde vem a água daqui, cada um conta de um jeito.
-import { LUGARES_NOVOS as N, LAGO, SERRARIA, TROCA } from './terras.js?v=83';
-import { naRegiao, REG } from './regioes.js?v=83';
-import { soma, segundos } from './relogio.js?v=83';
+import { LUGARES_NOVOS as N, LAGO, SERRARIA, TROCA } from './terras.js?v=84';
+import { naRegiao, REG } from './regioes.js?v=84';
+import { soma, segundos } from './relogio.js?v=84';
 
 const T = N.trepadeira, CID = N.engolida, S = SERRARIA;
 const serrador = (nome, arma, x, y, vida = 1.25) => ({ arma, x, y, nome, grupo: 'serra', papel: 'serrador', vida, roupa: { tronco: 'colete', pernas: 'calcaAzul', pes: 'botas' } });
@@ -117,7 +117,7 @@ export function criaVerde(C) {
   const noMato = o => verde(o) && perto(o, ['mato_alto', 'capim_alto'].concat(o === eu && veste('tronco') === 'mantoF' ? ['moita', 'arvore', 'arvore2'] : []));
   let matoT = 0, matoV = false;
   function passoMato(dt) {
-    if ((matoT -= dt) < 0) { matoT = 0.2; matoV = eu.agachado && !eu.caido && noMato(eu); }
+    if ((matoT -= dt) < 0) { matoT = 0.2; matoV = (eu.agachado || C.guiaDoMato() && !eu.correndo) && !eu.caido && noMato(eu); }
     const brigam = matoV && [...bandidos, ...feras].some(b => !b.caido && !b.oculto && b.ia === 'luta' && b.inimigo !== false && dist(b, eu) < 520);
     const agora = matoV && !brigam && !eu.corpo.lampiaoAceso;
     if (agora) { eu.furtivo = Math.max(eu.furtivo || 0, 0.35); eu.furtivoEm = { x: eu.x, y: eu.y }; }

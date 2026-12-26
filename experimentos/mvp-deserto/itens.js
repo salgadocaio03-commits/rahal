@@ -225,7 +225,7 @@ export const ehSeca = it => (it.sede || 0) >= 2;   // a muda de árvore que fico
 export const precoIt = it => (ehSeca(it) ? 0 : Math.ceil(ITENS[it.id].val * RARIDADE[it.rar || 0].val));
 // v57: a loja paga a metade pelo que se cata e cava, e um terço pelo resto. O que já foi usado (arma, roupa, mochila) vale menos ainda: ela tem de lavar, afiar e achar comprador.
 const USADO = new Set(['arma', 'roupa', 'mochila']);
-export const parteDaLoja = id => (USADO.has(ITENS[id].tipo) ? 0.2 : ['material', 'minerio', 'contrabando'].includes(ITENS[id].tipo) ? 0.5 : 0.34);
+export const parteDaLoja = id => ITENS[id].revenda || (USADO.has(ITENS[id].tipo) ? 0.2 : ['material', 'minerio', 'contrabando'].includes(ITENS[id].tipo) ? 0.5 : 0.34);
 export const precoVendaIt = it => ehSeca(it) ? 0 : Math.max(ITENS[it.id].val > 0 ? 1 : 0, Math.floor(precoIt(it) * parteDaLoja(it.id) * (1 - 0.5 * (it.gasto || 0))));
 // v44: o fio da arma em palavras (gasto vai de 0, nova, a 1, cega)
 export const fioDe = it => { const g = it.gasto || 0; return g < 0.15 ? 'afiada' : g < 0.4 ? 'com fio bom' : g < 0.75 ? 'com o fio gasto' : 'cega'; };
@@ -291,7 +291,7 @@ export const PRECO_LUGAR = {
   fendas: { madreperola: 1.8, madeira: 1.9, remedio: 1.7, salRosa: 0.6, bronze: 1.4, sal: 0.5, erva: 0.7, lenha: 3, pao: 1.8, carne: 1.8, carneBichoAssada: 1.5, carneAssada: 1.5, moringa: 1.8, cantil: 1.8, ferro: 1.8, couro: 1.6, trapos: 1.5, muda: 8 },
 };
 // o que só um bioma faz vale mais fora dele (quem vende é só a loja de lá); o básico de viagem custa mais longe do começo
-const BIOMA_DE = { vilapedra: 'canions', trepadeira: 'verde', lago: 'verde', serraria: 'verde', arca: 'baia', porto: 'baia', debaixo: 'baia', forte: 'cinzas', forja: 'cinzas', queimada: 'cinzas', ferrovelho: 'cinzas', povo: 'dunas', fendas: 'sal', mosteiro: 'tempestade' };
+export const BIOMA_DE = { vilapedra: 'canions', trepadeira: 'verde', lago: 'verde', serraria: 'verde', arca: 'baia', porto: 'baia', debaixo: 'baia', forte: 'cinzas', forja: 'cinzas', queimada: 'cinzas', ferrovelho: 'cinzas', povo: 'dunas', fendas: 'sal', mosteiro: 'tempestade' };
 const BASICO = ['martelo', 'barril', 'forragem', 'tendaLevar'];
 // nunca falta por sorteio: o que é do bioma, e o básico nas lojas longe do começo
 export const sempreTem = (loja, id) => { const b = BIOMA_DE[LUGAR_DA_LOJA[loja]]; return !!b && (ITENS[id].bioma === b || BASICO.includes(id)); };
@@ -519,11 +519,11 @@ for (const [id, base] of Object.entries(PARECE)) {
 // Os pequenos continuam em ICONE_P (o contador de cunhas na tela usa).
 export const ICONE_P = { ...ICONE };
 try {
-  const info = await fetch('arte/icones.json?v=83').then(r => r.json());
+  const info = await fetch('arte/icones.json?v=84').then(r => r.json());
   await Promise.all(Object.keys(info).map(id => new Promise(ok => {
     const i = new Image();
     i.onload = () => { i.url = i.src; i.novo = true; ICONE[id] = i; ok(); };
-    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=83';
+    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=84';
   })));
 } catch (e) { /* sem os ícones novos, ficam os desenhos */ }
 // v59: peças da Ferrugem, o mesmo ícone com a cor trocada

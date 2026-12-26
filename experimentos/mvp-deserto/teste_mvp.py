@@ -360,6 +360,7 @@ with sync_playwright() as p:
     ok(e("__mvp.G.lendas.brasaViva === 1 && (__mvp.eu.corpo.grade.l.some(x=>x.it.lend==='brasaViva') || __mvp.G.noChao.some(c=>c.it && c.it.lend==='brasaViva'))"),
        'revistar o Brasa dá a lendária Brasa Viva')
     e("__mvp.eu.corpo.grade.l = __mvp.eu.corpo.grade.l.filter(x=>__antes.includes(x) || x.it.lend==='brasaViva' || x.it.id==='cunha')")   # o saque sorteado pode encher a mochila pequena: fica só a lendária e as cunhas
+    e("window.__tirou = __mvp.eu.corpo.grade.l.filter(x=>['mochLona','maca','sucata'].includes(x.it.id)); __mvp.eu.corpo.grade.l = __mvp.eu.corpo.grade.l.filter(x=>!__tirou.includes(x))")   # a mochila pequena não pode decidir o teste: a caixa precisa caber (o resto volta depois de devolver)
     cx = e("[__mvp.M.caixaF.x, __mvp.M.caixaF.y]")
     vai(cx[0], cx[1] + 40); tecla('KeyE', 300)
     if not e("__mvp.tem(__mvp.eu.corpo,'ferramentas')"):
@@ -369,6 +370,7 @@ with sync_playwright() as p:
     vai(e("__mvp.zuleica.x"), e("__mvp.zuleica.y") + 70)
     tecla('KeyE', 300); fala_ate_menu(); escolhe('Devolver a caixa de ferramentas'); fala_ate_menu()
     ok(e("__mvp.tem(__mvp.eu.corpo,'lampiao') && __mvp.G.q.ferr===2"), 'devolver a caixa dá o lampião')
+    e("__tirou.forEach(x=>__mvp.guardaIt(__mvp.eu.corpo.grade, x.it))")
 
     # ---------- Posto da Ferrugem: armeiro e a tarefa do Brasa ----------
     vai(e("__mvp.armeiro.x"), e("__mvp.armeiro.y") + 70)
@@ -726,7 +728,7 @@ with sync_playwright() as p:
     e("__mvp.eu.corpo.eq.arma1 = __mvp.novaLendaria('presa'); __mvp.guardaIt(__mvp.eu.corpo.grade, __mvp.novoItem('faca',1,{rar:1}))")
     tecla('Escape', 300); escolhe('Salvar'); escolhe('Espaço 1')
     d = e("JSON.parse(localStorage.getItem('rahal-mvp-espaco1'))")
-    ok(d and d['v'] == 31 and 'treino' in d and 'grade' in d['eu']['corpo'] and ',' in d['visto'] and 'vistoSub' in d and 'cunhas' in d['eu']['corpo'], 'salvar grava a versão 11 (mapa maior, cunhas, treino, lugares espalhados), com a mochila em grade')
+    ok(d and d['v'] == 32 and 'treino' in d and 'grade' in d['eu']['corpo'] and ',' in d['visto'] and 'vistoSub' in d and 'cunhas' in d['eu']['corpo'], 'salvar grava a versão 11 (mapa maior, cunhas, treino, lugares espalhados), com a mochila em grade')
     ok(e("(()=>{const d={v:4,eu:{corpo:{sucata:13}}}; return __mvp.MIGRA[4](d).eu.corpo.cunhas === 13 && d.v === 5})()"), 'save antigo (versão 4) converte a sucata em cunhas')
     ok(e("(()=>{const m=__mvp, d={v:5,eu:{x:1440,y:1650,corpo:{}},visto:'1'.repeat(7000)}; m.MIGRA[5](d); m.MIGRA[6](d); m.MIGRA[7](d); return d.v===8 && Math.hypot(d.eu.x-m.LUGAR.poco.x-40, d.eu.y-m.LUGAR.poco.y-150)<1 && d.visto.length===28000})()"), 'save da versão 5 vai junto com o mapa maior (perto do poço continua perto do poço)')
     xs = e("__mvp.eu.x"); e("__mvp.eu.x += 400; __mvp.eu.corpo.cunhas = 99")
@@ -939,6 +941,7 @@ with sync_playwright() as p:
         if e("__cc.caido"): break
         e("(()=>{const m=__mvp; m.eu.vida=1; m.eu.estado='livre'; m.eu.acao=null; m.eu.x=__cc.x-70; m.eu.y=__cc.y+2; m.eu.ang=0; m.eu.trava=__cc; __cc.blTempo=0})()"); tecla('KeyJ', 300)
     vai(e("__cc.x") + 20, e("__cc.y") + 50); e("__mvp.G.parada = 0; __mvp.G.lento = 0"); esp(300); tecla('KeyE', 400); fala_ate_menu(); fecha_tudo()
+    if e("__mvp.conta(__mvp.eu.corpo.grade,'prova')") != 1: print('   diag procurado:', e("[__cc.nome,__cc.caido,__cc.revistado,__cc.oculto,__cc.sub,__cc.x|0,__cc.y|0,__cc.vida,__cc.morreuT,__mvp.eu.x|0,__mvp.eu.y|0,__mvp.eu.sub,__mvp.eu.caido,__mvp.eu.estado,__mvp.G.modo,!!__mvp.G.evento,!!__mvp.G.fala,__mvp.G.menu&&__mvp.G.menu.titulo,__mvp.PN.aberto,__mvp.eu.corpo.eq.arma1&&__mvp.eu.corpo.eq.arma1.id,document.getElementById('aviso').textContent,__mvp.eu.corpo.grade.l.map(o=>o.it.id).join(' ')]"))
     ok(e("__mvp.conta(__mvp.eu.corpo.grade,'prova')") == 1, 'derrubar e revistar um procurado dá a prova')
     perto("c=>c.usa==='quadro'", 60); tecla('KeyE', 400); fala_ate_menu()
     pr = [o for o in opcoes() if o.startswith('Entregar a prova')]
