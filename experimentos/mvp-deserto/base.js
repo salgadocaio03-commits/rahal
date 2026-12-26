@@ -3,14 +3,14 @@
 // Nada aqui avisa ou tranca: o martelo está à venda, e quem quiser finca a estaca.
 // Desenhos em arte/nitido/base/ (fazer_base.py), no dobro da resolução, carregados só quando fazem falta.
 // PEÇA NOVA: uma linha em PECAS, o desenho em fazer_base.py e, se ela faz alguma coisa, um caso em rotulo() e em usa().
-import { ITENS, ICONE, conta, tira, guarda, novaGrade, novoItem, precoIt } from './itens.js?v=76';
-import { E, A, AP } from './entrada.js?v=76';
-import { LUGAR, RUAS, TRILHAS, ROTAS, OASIS, MURALHA, MW, MH } from './mundo.js?v=76';
-import { LAGO, PARADAS, COMBOIO, pertoDaEstrada } from './terras.js?v=76';
+import { ITENS, ICONE, conta, tira, guarda, novaGrade, novoItem, precoIt } from './itens.js?v=77';
+import { E, A, AP } from './entrada.js?v=77';
+import { LUGAR, RUAS, TRILHAS, ROTAS, OASIS, MURALHA, MW, MH } from './mundo.js?v=77';
+import { LAGO, PARADAS, COMBOIO, pertoDaEstrada } from './terras.js?v=77';
 
-import { regiaoEm } from './regioes.js?v=76';
+import { regiaoEm } from './regioes.js?v=77';
 
-const V = '?v=76', PASTA = 'arte/nitido/base/';
+const V = '?v=77', PASTA = 'arte/nitido/base/';
 export const TERRENO = { w: 1080, h: 620 };   // meia largura e meia altura do que é seu, contando da estaca
 const MALHA = 20;
 
