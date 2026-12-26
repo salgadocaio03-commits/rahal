@@ -62,6 +62,8 @@ export function pecasDeFora({ p, l, tira }) {
   const entrar = casa => { const q = porta(casa); l.push({ tipo: 'ponto', ...q, usa: 'entrar', casa, alcance: 95, rgi: casa }); };
   const casa = (id, ex) => { const [L, dx, dy, peca] = PORTAS[id]; tira(L.x + dx, L.y + dy, 330, 240); p(peca, L.x + dx, L.y + dy, ex); entrar(id); };
   // o Verde: Beira-Funda
+  const muda = (x, y, dx, dy) => { const c = l.find(c => c.nome === 'barco' && Math.hypot(c.x - x, c.y - y) < 60); if (c) { c.x += dx; c.y += dy; } };   // dois barcos antigos: um fechava a passarela, o outro ficava embaixo da tenda
+  muda(LAG.x + 90, LAG.y + 610, 330, 60); muda(PORTO.x + 40, PORTO.y + 160, -330, -10);
   tira(LAG.x - 15, LAG.y + 620, 260, 150); tira(LAG.x - 620, LAG.y + 760, 480, 230);
   for (const id of ['piabaV', 'cumbucaV', 'canicoV']) casa(id);
   for (const [dx, dy] of [[-250, 150], [250, 170], [-420, 210]]) p('canoa', LAG.x + dx, LAG.y + dy);
