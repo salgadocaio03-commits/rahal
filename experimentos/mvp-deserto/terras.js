@@ -410,7 +410,7 @@ export function montaTerras({ cen, IMG, MONTES, veios, MINERIO, W0, H0, noBranco
     // 26/12/2026: a Vila na Pedra viva (vilapedra.js): o bar embaixo do paredão, a roldana da mina, o curral e a pedra do vigia
     const V = L.vilapedra, limpa = (x, y, rx, ry) => { for (let i = l.length - 1; i >= 0; i--) if (/^(pedra_|arbusto|cacto|coral|osso|moita|costela)/.test(l[i].nome || '') && Math.abs(l[i].x - x) < rx && Math.abs(l[i].y - y) < ry) l.splice(i, 1); };
     for (const [nome, dx, dy, ex] of [['bar_pedra', 1080, 60], ['roldana', -930, -300, { usa: 'roldana', alcance: 150 }], ['curral', -820, 480, { ordem: V.y + 480 - 56 }], ['mirante_pedra', 690, 300]]) { limpa(V.x + dx, V.y + dy, 330, 200); p(nome, V.x + dx, V.y + dy, ex); }
-    p('bigorna', V.x + 690, V.y - 58, { caixas: [[-40, -24, 80, 40]] }); p('lampiao', V.x + 1310, V.y + 170, { luz: true }); p('lampiao', V.x - 640, V.y - 190, { luz: true });
+    limpa(V.x + 690, V.y + 40, 300, 170); p('bigorna', V.x + 690, V.y - 58, { caixas: [[-40, -24, 80, 40]] }); p('lampiao', V.x + 1310, V.y + 170, { luz: true }); p('lampiao', V.x - 640, V.y - 190, { luz: true });
     l.push({ tipo: 'ponto', x: V.x + 1080 - 84, y: V.y + 60 + 104, usa: 'entrar', casa: 'barP', alcance: 115 }, { tipo: 'ponto', x: V.x + 423, y: V.y - 136, usa: 'entrar', casa: 'abilioP', alcance: 115 }); }
   // ---------- as quadras: o jogo só enxerga o que está em volta ----------
   const fim = fechadas.slice();

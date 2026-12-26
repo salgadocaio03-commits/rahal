@@ -1,5 +1,5 @@
 """A Vila na Pedra viva (26/12/2026): lugares, o dia de cada um, conversas, cofre, bode, Cida, a cobrança do Cascalho e o save.
-Uso: python3 teste_vilapedra.py [porta] [lugares|rotina|conversas|cofre|bode|cida|briga|save|desenho]. Fotos em fotos/vila_*.png."""
+Uso: python3 teste_vilapedra.py [porta] [lugares|rotina|conversas|cofre|bode|cida|covil|briga|save|desenho]. Fotos em fotos/vila_*.png."""
 import sys
 from playwright.sync_api import sync_playwright
 PORTA = sys.argv[1] if len(sys.argv) > 1 else '8000'; PARTE = sys.argv[2] if len(sys.argv) > 2 else 'tudo'; falhas = 0
@@ -47,7 +47,7 @@ with sync_playwright() as p:
         nova(); e("() => { pasta(VP.x, VP.y + 260); }")
         dia = {h: e(ONDE, h) for h in (3, 7, 10, 12.6, 15, 18, 20.5, 23.5)}
         ok(all(dia[10][k][3] is False for k in ('firma', 'tonico', 'abilio', 'marilda', 'rosalvo', 'dita', 'gute', 'cida')), 'de dia, a vila está na rua')
-        ok(dia[10]['damiao'][3] and dia[10]['nuno'][3], 'os dois irmãos estão lá embaixo'); ok(dia[10]['gute'][4] > 200 and dia[20.5]['marilda'][4] > 200 and dia[20.5]['gute'][4] == 0, 'o Gute vigia de dia, a Marilda de noite')
+        ok(e("() => { hora(10); roda(.3); return ['damiao', 'nuno'].every(k => { const C = m.casaEm(V.de(k).x, V.de(k).y); return C && C.id === 'cobreM'; }); }"), 'os dois irmãos estão na mina'); ok(dia[10]['gute'][4] > 200 and dia[20.5]['marilda'][4] > 200 and dia[20.5]['gute'][4] == 0, 'o Gute vigia de dia, a Marilda de noite')
         ok(dia[20.5]['damiao'][2] and dia[20.5]['nuno'][2] and dia[20.5]['damiao'][5] and abs(dia[20.5]['damiao'][0] - dia[20.5]['nuno'][0]) > 600, 'à noite os irmãos bebem em pontas opostas')
         ok(sum(1 for k in dia[20.5] if dia[20.5][k][2]) >= 5, 'bar cheio de noite'); ok(sum(1 for k in dia[3] if not dia[3][k][3]) <= 2, 'de madrugada quase todo mundo dorme')
         ok(not dia[23.5]['firma'][3], 'a Firma fecha por último')
@@ -77,7 +77,7 @@ with sync_playwright() as p:
         nova(); r = e("() => { hora(23.5); pasta(cof.x - 30, cof.y + 50, true); roda(.5); m.usa(cof); const o = G.menu.opcoes.find(o => o.txt.includes('Forçar')); m.fechaMenu(); o.f(); return [G.vp.cofre, G.fala && G.fala.quem, G.vp.conf]; }"); ok(r[0] > 0 and r[1] and r[2] < 0, f'de noite, com barulho, ele acorda {r}'); passa_fala(); e('limpa()')
 
     def bode():
-        nova(); r = e("() => { const f = m.cargaDe('bode'); return [f.dono, f.grade.w, f.grade.h, m.FERAS.filter(q => q.tipo === 'bode').length, m.ITENS ? 1 : 0]; }"); ok(r[0] is False and r[3] == 3, f'três no curral, um à venda {r}')
+        nova(); r = e("() => { const f = m.cargaDe('bode'); return [f.dono, f.grade.w, f.grade.h, m.FERAS.filter(q => q.fera === 'bode').length, m.ITENS ? 1 : 0]; }"); ok(r[0] is False and r[3] == 3, f'três no curral, um à venda {r}')
         e("() => { eu.corpo.cunhas = 1000; hora(10); pasta(VP.x, VP.y + 260); roda(.3); }"); fala('rosalvo'); passa_fala(); ok(escolhe('Comprar o bode'), 'o Rosalvo vende'); r = e("[m.cargaDe('bode').dono, eu.corpo.cunhas]"); ok(r[0] and r[1] < 700, f'comprado {r}'); e('limpa()')
         r = e("""() => { const f = m.cargaDe('bode'); pasta(VP.x - 1100, VP.y + 700); eu.x = f.x - 240; eu.y = f.y + 260; roda(14); return [Math.round(Math.hypot(f.x - eu.x, f.y - eu.y)), f.modo]; }"""); ok(r[0] < 260, f'sai do curral e vem com você {r}')
         r = e("() => { const f = m.cargaDe('bode'); limpa(); m.usa(f); return G.menu ? G.menu.opcoes.map(o => o.txt) : G.fala && G.fala.linhas; }"); ok(bool(r), f'fala com ele {r}'); e('limpa()')
@@ -87,6 +87,9 @@ with sync_playwright() as p:
         r = e("() => { const c = V.de('cida'); roda(1); eu.x -= 500; eu.y += 300; roda(8); return [c.contratado, G.merc && G.merc.id, Math.round(Math.hypot(c.x - eu.x, c.y - eu.y)), c.oculto]; }"); ok(r[0] and r[1] == 'cida' and r[2] < 300, f'ela anda com você {r}')
         r = e("() => { const d = m.dadosSave(); return [!!d.merc, d.vp.cob > 0]; }"); ok(all(r), 'vai para o save')
         r = e("() => { const c = V.de('cida'); m.dispensa(c); roda(1); pasta(VP.x + 6000, VP.y); roda(.5); pasta(VP.x, VP.y + 260); hora(10); roda(1); return [c.contratado, G.merc, Math.round(Math.hypot(c.x - V.lugar(c, 10).x, c.y - V.lugar(c, 10).y))]; }"); ok(not r[0] and not r[1] and r[2] < 60, f'dispensada, volta para a corda {r}')
+
+    def covil():
+        nova(); r = e("() => { hora(11); const c = m.bandidos.find(b => b.grupo === 'covil'); G.rep.bandidos = .5; Object.assign(c, { caido: false, oculto: false, dorme: false, irritado: false, ia: 'ronda' }); eu.sub = false; eu.x = c.x + 60; eu.y = c.y + 20; eu.vida = 1; const a = m.interativos().some(c => c.usa === 'contaCovil'); G.vp.armas = 1; const i = m.interativos().find(c => c.usa === 'contaCovil'); if (!i) return [a, 0]; m.usa(i); return [a, 1]; }"); passa_fala(); ok(r == [False, 1] and escolhe('Contar das armas'), f'dá para contar ao Cascalho no Covil {r}'); passa_fala(); r = e("[G.vp.entregue > 0, G.vp.armas, G.vp.conf]"); ok(r == [True, 0, -1], f'e a vila fica sabendo {r}')
 
     def briga():
         nova(); r = e("""() => { G.vp.fase = 'hoje'; G.vp.cofre = 150; hora(10); pasta(VP.x + 80, VP.y + 330); roda(1); const a = !!V.cena(); let f = []; for (let i = 0; i < 90 && V.cena(); i++) { roda(1); const c = V.cena(); if (c && f[f.length - 1] !== c.f) f.push(c.f); } return [a, f, G.vp.cofre, G.vp.fase, G.vp.cob - G.dia]; }"""); ok(r[0] and r[1][:3] == ['chega', 'conta', 'sai'] and r[2] == 30 and r[3] == '' and r[4] == 8, f'vêm, contam, levam e vão embora {r}')
@@ -114,6 +117,6 @@ with sync_playwright() as p:
             e("([x, y, h]) => { hora(h); pasta(VP.x + x, VP.y + y); roda(1); }", [dx, dy, h]); pg.wait_for_timeout(1600); foto(n)
         for n, c, h in (('dentro_bar', 'barP', 20.5), ('dentro_abilio', 'abilioP', 12.5)):
             e("([c, h]) => { hora(h); const [x, y, w, a] = m.CASAS.find(q => q.id === c).sala; pasta(x + w / 2, y + a - 90, true); roda(1); }", [c, h]); pg.wait_for_timeout(1600); foto(n)
-    for n, f in dict(lugares=lugares, rotina=rotina, conversas=conversas, cofre=cofre, bode=bode, cida=cida, briga=briga, save=save, desenho=desenho).items():
+    for n, f in dict(lugares=lugares, rotina=rotina, conversas=conversas, cofre=cofre, bode=bode, cida=cida, covil=covil, briga=briga, save=save, desenho=desenho).items():
         if PARTE in ('tudo', n): f()
     ok(not erros, f'sem erros {erros[:3]}'); print('FALHAS:', falhas)

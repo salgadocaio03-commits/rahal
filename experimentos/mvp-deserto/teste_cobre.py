@@ -33,7 +33,7 @@ with sync_playwright() as p:
     def escolhe(t): return e("t => { const o = G.menu && G.menu.opcoes.find(o => o.txt.includes(t)); if (!o || o.off) return false; m.fechaMenu(); o.f(); return true; }", t)
     def fala(id):
         r = e("id => { const c = V.de(id) || V.cobra[0]; if (c.oculto) return 'escondido'; pasta(c.x + 40, c.y + 36, !!c.sub); m.usa(c); return true; }", id); return r
-    def nova(): e("() => { limpa(); V.comeca(null); C.comeca(null); G.lendas = {}; G.merc = null; V.de('cida').contratado = false; eu.ferida = { cabeca: 0, tronco: 0, braco: 0, pernas: 0 }; for (const id of ['tonico', 'cida']) G.conversa[id] = 1; zera(); }")
+    def nova(): e("() => { limpa(); V.comeca(null); C.comeca(null); G.lendas = {}; G.q.quadro = {}; G.merc = null; V.de('cida').contratado = false; eu.ferida = { cabeca: 0, tronco: 0, braco: 0, pernas: 0 }; for (const id of ['tonico', 'cida']) G.conversa[id] = 1; zera(); }")
     def tonico(*t, conf=0):
         e("conf => { hora(10); G.vp.conf = conf; pasta(VP.x - 830, VP.y - 150); roda(.4); const c = V.de('tonico'); pasta(c.x + 30, c.y + 40); m.usa(c); }", conf); passa_fala(); o = op()
         for x in t:
@@ -82,6 +82,7 @@ with sync_playwright() as p:
     def nocego():
         nova(); r = e("""() => { hora(12); C.subiu(); limpa(); const b = C.nc; Object.assign(b, { oculto: false, caido: false, vida: 1, fugas: 0, ia: 'luta', viu: 2, irritado: true, x: C.NO.d[0], y: C.NO.d[1] }); eu.x = b.x - 90; eu.y = b.y + 10; eu.vida = 1; roda(.5); b.vida = .6; const f = []; let fugiu = 0, x0 = b.x, y0 = b.y; for (let i = 0; i < 30 * 14; i++) { eu.vida = 1; eu.caido = false; m.passo(1 / 30); if (C.foge()) fugiu++; } return [fugiu, Math.round(Math.hypot(b.x - x0, b.y - y0)), !!m.casaEm(b.x, b.y), b.fugas]; }"""); ok(r[0] > 30 and r[1] > 400 and r[2] and r[3] == 1, f'ferido, ele foge pelas pontes {r}')
         r = e("""() => { const b = C.nc; b.vida = .01; m.derruba(b, eu); roda(1); eu.x = b.x + 30; eu.y = b.y + 20; const c = m.interativos().find(c => c.usa === 'revistar' && c.ref === b); m.usa(c); roda(3); return [G.lendas.bico, m.G.menu ? 1 : 0, eu.corpo.grade.l.map(q => q.it.lend || q.it.id), G.noChao.filter(c => c.it && c.it.lend).map(c => c.it.lend)]; }"""); ok(r[0] == 1 and ('bico' in r[2] or 'bico' in r[3]), f'e deixa o Bico {r}')
+        r = e("[G.q.quadro.noCego, I.conta(eu.corpo.grade, 'prova')]"); ok(r == [2, 1], f'e a prova para os cartazes {r}')
         r = e("() => { const it = I.novaLendaria('bico'), a = I.armaDe(it), b = I.armaDe(I.novoItem('picareta')); return [I.nomeIt(it), a.fura, a.dano > b.dano * 1.3, I.descIt(it).length > 40, I.tem({ ...eu.corpo, grade: { l: [{ it }] }, eq: {} }, 'picareta')]; }"); ok(r[1] == .12 and r[2] and r[3], f'{r}')
         r = e("() => { const b = C.nc; G.dia += 3; m.levanta(b); return [b.oculto, b.caido]; }"); ok(r[0], f'com o Bico na sua mão, ele não volta {r}')
 

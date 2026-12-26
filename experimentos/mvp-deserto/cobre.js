@@ -17,7 +17,7 @@ export const naVelha = (x, y) => x > VELHA[0] && x < VELHA[0] + VELHA[2] && y > 
 // os veios de cobre (a ordem não muda: o save guarda a carga por ela)
 const VEIOS = [[850, 58], [320, 866], [760, 858], [1360, 858], [1780, 866]];
 const ACHADOS = [[...v(1290, 330), 'bau_casa'], [...v(2060, 330), 'caixote'], [...v(2860, 400), 'caixote'], [...v(2960, 1210), 'bau_casa'], [...v(60, 960), 'barril']];
-export const LUTA_VELHA = [{ arma: 'picareta', x: V0[0] + 2700, y: V0[1] + 1120, dentro: true, nome: 'Nó-Cego', grupo: 'velha', vida: 2.3, manha: 3, roupa: { tronco: 'jaqueta', cabeca: 'lenco', pernas: 'calca' } }];
+export const LUTA_VELHA = [{ arma: 'picareta', x: V0[0] + 2700, y: V0[1] + 1120, dentro: true, nome: 'Nó-Cego', grupo: 'velha', cacado: 'noCego', vida: 2.3, manha: 3, roupa: { tronco: 'jaqueta', cabeca: 'lenco', pernas: 'calca' } }];
 
 export function mobiliaCobre(C, poe, coisas) {
   const ponto = (usa, x, y, alcance = 100, ex = {}) => coisas.push({ tipo: 'ponto', x, y, usa, alcance, ...ex }), [mx, my] = M0;
@@ -30,7 +30,7 @@ export function mobiliaCobre(C, poe, coisas) {
   }
   const casa = (x, y) => poe('casa_velha', ...v(x, y), { caixas: [[-150, -120, 300, 122]] });
   casa(1420, 142); casa(1900, 142); casa(2850, 912); casa(1790, 852); poe('poco_seco', ...v(1330, 1010), {}); poe('barricada', ...v(1880, 1330), { caixas: [[-92, -26, 176, 40]] }); poe('barril', ...v(1150, 1350)); poe('caixote', ...v(1210, 1370));
-  poe('tenda', ...v(2560, 1230)); poe('lampiao', ...v(2420, 1250), { luz: true }); poe('sucata', ...v(2720, 260)); poe('pedra_rubra', ...v(560, 960)); poe('pedra_rubra', ...v(1990, 760));
+  poe('tenda', ...v(2560, 1230)); poe('lampiao', ...v(2420, 1250), { luz: true }); poe('sucata', ...v(2850, 160)); poe('pedra_rubra', ...v(560, 960)); poe('pedra_rubra', ...v(1990, 760));
   ACHADOS.forEach(([x, y, nome], i) => poe(nome, x, y, { usa: 'achaV', achaI: i, alcance: 100 }));
   ponto('desceV', ...v(150, 1050), 130); ponto('argolasV', ...v(2020, 1370), 95); ponto('janelaV', ...v(2850, 930), 100);
 }

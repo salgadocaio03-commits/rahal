@@ -109,7 +109,7 @@ const TAXA = 120, TODA = 8;
 export function criaVilaPedra(C) {
   const { G, eu, dist, R, entre, abreFala, escolhas, som, balao, aviso, naTela, anda, move } = C, Z = () => G.vp;
   const NOVO = () => ({ conf: 0, pobre: 0, cofre: 96, cob: G.dia + 4 + (R() * 3 | 0), armas: 0, vit: 0, fase: '', disse: {}, gasto: '', entregue: 0, curou: 0, fiado: 0, bicho: 0 });
-  const l = GENTE.map(([id, nome, , folha, ela, ag]) => { const c = id === 'cida' ? C.cidadao('cida') : C.cid(id, nome, folha, ag[0][1].x, ag[0][1].y, { ela: !!ela, alcance: 130 }); return Object.assign(c, { vp: true, ag, povo: false, casa: { x: L.x, y: L.y } }); });
+  const l = GENTE.map(([id, nome, , folha, ela, ag]) => { const c = id === 'cida' ? C.cidadao('cida') : C.cid(id, nome, folha, ag[0][1].x, ag[0][1].y, { ela: !!ela, alcance: 130 }); return Object.assign(c, { vp: true, sub: !!ag[0][1].sub, ag, povo: false, casa: { x: L.x, y: L.y } }); });
   const de = id => l.find(c => c.id === id), marilda = de('marilda'), abilio = de('abilio'), gute = de('gute'), cida = de('cida');
   const bando = C.bandidos.filter(b => b.grupo === 'cobranca'), covilVivo = () => !(G.emb && G.emb.covil > G.dia);
   // os dois que vêm buscar o dinheiro andam e conversam; só viram briga se alguém quiser
@@ -139,7 +139,7 @@ export function criaVilaPedra(C) {
     if (c.demora > 75 && !vejo(c.x, c.y, c.sub) || !vejo(c.x, c.y, c.sub) && !vejo(q.x, q.y, q.sub) && !(q.porta && vejo(q.porta.x, q.porta.y, false)) && !(c.sala && !eu.sub && vejo(c.saiu.x, c.saiu.y, false))) return poe(c, q);
     if (c.alto > 0 && !(q.alto && Math.hypot(c.x - q.x, c.y - q.y) < 14)) { c.dir = 4; c.ang = Math.PI; anda(c, 0, 1, dt); c.vx = c.vy = 0; c.anda = true; c.ph = (c.ph || 0) + dt * 7; c.dir = 4; c.alto = Math.max(0, c.alto - 74 * dt); return; }
     if (c.sub && !(q.sub && q.sala === c.sala)) {
-      const s = c.sala || SALA_BAR; if (!eu.sub || vai(c, s[0] + s[2] / 2, s[1] + s[3] - 14, 66, dt, 20)) { const p = c.saiu || PORTA_BAR; Object.assign(c, { sub: false, x: p.x, y: p.y + 8, rota: null, sala: null }); if (vejo(c.x, c.y, false)) som.em(c.x).porta(); }
+      const s = c.sala || SALA_BAR; if (!eu.sub || !vejo(c.x, c.y, true) || vai(c, s[0] + s[2] / 2, s[1] + s[3] - 14, 66, dt, 20)) { const p = c.saiu || PORTA_BAR; Object.assign(c, { sub: false, x: p.x, y: p.y + 8, rota: null, sala: null }); if (vejo(c.x, c.y, false)) som.em(c.x).porta(); }
       return;
     }
     if (q.sub && !c.sub && eu.sub) { Object.assign(c, { sub: true, x: q.sala[0] + q.sala[2] / 2, y: q.sala[1] + q.sala[3] - 16, rota: null }); c.sala = q.sala; som.em(c.x).porta(); }   // visto lá de dentro: a porta abre e ele entra
@@ -313,8 +313,11 @@ export function criaVilaPedra(C) {
   }
 
   // ---------- as coisas de mexer ----------
-  const rotulo = c => (c.vpCobra ? 'Falar com ' + (c === cobra[1] ? 'o calado' : 'o cobrador') : c.usa === 'cofreP' ? 'Abrir o cofre' : c.usa === 'livroP' ? 'Ler o livro de contas' : null);
+  // no Covil, com o Cascalho acordado e em paz com você
+  const interativos = () => { if (eu.sub || !noCovil()) return []; const c = C.bandidos.find(b => b.grupo === 'covil'); return c && !c.caido && !c.oculto && !c.dorme && !c.apagado && c.ia !== 'luta' && !c.irritado && G.fama('bandidos') >= 0.15 && dist(c, eu) < 130 ? [{ x: c.x, y: c.y, usa: 'contaCovil', alcance: 120, ref: c }] : []; };
+  const rotulo = c => (c.usa === 'contaCovil' ? 'Falar com o Cascalho' : c.vpCobra ? 'Falar com ' + (c === cobra[1] ? 'o calado' : 'o cobrador') : c.usa === 'cofreP' ? 'Abrir o cofre' : c.usa === 'livroP' ? 'Ler o livro de contas' : null);
   function usa(c) {
+    if (c.usa === 'contaCovil') { abreFala('Cascalho', ['Fala. E fala andando.'], () => escolhas('Cascalho', [noCovil(), { txt: 'Nada, não', f: () => {} }].filter(Boolean))); return true; }
     if (c.usa === 'cofreP') { cofre(c); return true; }
     if (c.usa === 'livroP') { const z = Z(); abreFala('O livro do Seu Abílio', ['(Letra pequena, sem uma rasura.)', z.vit >= 2 ? '(A última página está em branco. No alto, sublinhado: "O que se faz com o que sobra".)' : z.cofre >= TAXA ? '("Completo." Embaixo, o nome de cada casa da vila, com um risquinho do lado.)' : '("Falta." Embaixo, uma lista de coisas vendidas: um relógio, uma sela, dois anéis.)', z.pobre > 0.4 ? '(Alguns nomes estão riscados. Do lado de cada um: "foi embora".)' : '(No fim, a lápis: "61. Todos vivos.")']); return true; }
     return false;
@@ -336,5 +339,5 @@ export function criaVilaPedra(C) {
     ultH = -1; cena = null; for (const c of cobra) c.oculto = true; for (const c of l) { c.qual = null; c.chegou = false; c.demora = 0; c.alto = 0; } for (const b of bando) C.guarda(b);
   }
   const dados = () => ({ ...Z(), disse: { ...Z().disse } });
-  return { comeca, dados, passo, dia, fala, usa, rotulo, l, de, cobra, bando, foi, conf, noCovil, lugar, resolve, comecaCena, cena: () => cena, vem, tira: b => b.grupo === 'cobranca', deles: b => b.grupo === 'cobranca' && !b.irritado, amigoAqui: () => Z().conf };
+  return { comeca, dados, passo, dia, fala, usa, rotulo, l, de, cobra, bando, foi, conf, noCovil, interativos, lugar, resolve, comecaCena, cena: () => cena, vem, tira: b => b.grupo === 'cobranca', deles: b => b.grupo === 'cobranca' && !b.irritado, amigoAqui: () => Z().conf };
 }

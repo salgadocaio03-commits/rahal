@@ -397,6 +397,7 @@ const QUADRO = [
   { id: 'maoTorta', nome: 'Mão-Torta', arma: 'faca', x: 22950, y: 11150, vida: 1.4, paga: 90, onde: 'assalta na trilha entre a vila e o oásis, de faca', roupa: { tronco: 'colete', cabeca: 'lenco', pernas: 'calca' } },
   { id: 'viuva', ela: true, nome: 'Viúva do Sal', arma: 'sabre', x: 27000, y: 10450, vida: 1.6, paga: 115, onde: 'mora nos trilhos antes da Estação Velha, de sabre', roupa: { tronco: 'sobretudo', cabeca: 'turbante', pernas: 'calca' } },
   { id: 'ilario', nome: 'Gordo Ilário', arma: 'maca', x: 15200, y: 14800, vida: 2.0, paga: 140, onde: 'come o que rouba no deserto ao sul do Ponto Final, de maça', roupa: { tronco: 'placas', cabeca: 'capacete', pernas: 'grevas' } },
+  { id: 'noCego', nome: 'Nó-Cego', paga: 190, longe: true, onde: 'corta a corda de quem desce na parede dos Cânions; ninguém achou onde dorme' },   // mora na cidade velha (cobre.js)
 ];
 const qd = id => ((G.q.quadro || (G.q.quadro = {}))[id] || 0);
 const pos = (x, y) => { const [a, b] = estica(x, y); return { x: a, y: b }; };   // posição da planta para o mapa de verdade
@@ -411,7 +412,7 @@ const BANDIDOS = [
   { arma: 'porrete', x: 34400, y: 134050, nome: 'O Capataz', grupo: 'correntes', chefe: true, boss: 'capataz', cores: { ...COR_CORRENTES, camisa: ['#2a2a2e', 1] }, roupa: { tronco: 'brigantina', pernas: 'grevas', cabeca: 'capacete' } },
   ...[[34250, 133420], [34560, 133420]].map(([x, y]) => ({ arma: 'espada', x, y, nome: 'Correntes', grupo: 'correntes', reforco: true, cores: COR_CORRENTES, roupa: { tronco: 'colete', cabeca: 'capuz' } })),
   // v42: os procurados do Quadro do Ponto Final (vivos ou mortos: basta a prova)
-  ...QUADRO.map(Q => ({ arma: Q.arma, x: Q.x, y: Q.y, nome: Q.nome, cacado: Q.id, vida: Q.vida, roupa: Q.roupa })),
+  ...QUADRO.filter(Q => !Q.longe).map(Q => ({ arma: Q.arma, x: Q.x, y: Q.y, nome: Q.nome, cacado: Q.id, vida: Q.vida, roupa: Q.roupa })),
   // v49: Cascos selvagens no Cemitério de Naves. Máquinas sem dono: não fogem, não dormem, não têm fama para perder.
   ...[[16500, 23750, 'porrete'], [17650, 24350, 'maca'], [16950, 25250, 'lanca'], [18100, 25050, 'porrete']].map(([x, y, arma]) => ({ arma, x, y, nome: 'Casco selvagem', grupo: 'cascos', folha: 'casco', vida: 1.8, roupa: {} })),
   // v53: os raspadores das Correntes, no meio do sal (sempre no fim da lista: o save guarda pela ordem)
@@ -1867,7 +1868,8 @@ function indoBeber(o, dt, vel) {
   const v = o.vaiBeber; if (!v) return false;
   v.t += dt; const dx = v.x - o.x, dy = v.y - o.y, d = Math.hypot(dx, dy), larga = v.t > 9 || dist(o, eu) > 1100 || !ehFonte(v.c);
   if (larga && !v.bebe) { o.vaiBeber = null; o.semAgua = G.t; return false; }
-  if (!v.bebe && d > 14) { anda(o, dx / d * vel, dy / d * vel * 0.78, dt); return true; }
+  if (!v.bebe && d > 14 && !(v.t > 3.5 && dist(o, v.c) < 210)) {   // com o poço cheio de gente, bebe de onde conseguiu chegar
+    anda(o, dx / d * vel, dy / d * vel * 0.78, dt); return true; }
   if (!v.bebe) { v.bebe = 0.01; o.ang = angDe(v.c.x - o.x, v.c.y - o.y); o.dir = dirDe(o.ang); if (o.nosso) { o.J.gesto('bebe', 1.6, () => matouSede(o)); return true; } if (naTela(o)) { som.em(o.x).bebe(); balao(o, o === CAO || o.carga ? 'Slurp' : 'Glub, glub', 1.2, 0); } }
   anda(o, 0, 0, dt); v.bebe += dt; if (v.bebe > (o.nosso ? 3 : 1.7)) matouSede(o); return true;
 }
@@ -1906,6 +1908,7 @@ const CARGA = {
   garapa: { preco: 300, gw: 8, gh: 6, kg: 55, fome: 0.8, sede: 0.4, raio: 30, ela: true, desc: 'lagarto ligeiro, leva menos e quase não sente sede' },
   bode: { preco: 390, gw: 9, gh: 7, kg: 75, fome: 0.7, sede: 0.35, raio: 34, ela: false, dono: 'do Rosalvo', quem: 'o Rosalvo, na Vila na Pedra', desc: 'dois cestos altos e estreitos: leva menos que a Corcunda, anda mais depressa e bebe pouco' },
 };
+FOLHA.bode = FOLHA.hiena;   // só as medidas, até a folha dele chegar
 FERA.bode = { nome: 'Bode-de-fenda', vida: 1.9, eq: 2.6, anda: 64, corre: 205, vista: 0, vistaNoite: 0, territorio: 9e9, morde: { dano: 0.05, alc: 74, prep: 0.45, bote: 0.25, rec: 0.9, salto: 240, eq: 0.3, cd: [2, 3] } };
 const novaCarga = tipo => novaGrade(CARGA[tipo].gw, CARGA[tipo].gh);
 CARGAS.push(...['corcunda', 'garapa'].map((tipo, i) => fera(tipo, LUGAR.guilda.x + 400 + i * 260, LUGAR.guilda.y - 150, { inimigo: false, usa: 'carga', alcance: 140, carga: tipo, raioP: CARGA[tipo].raio,
@@ -2773,7 +2776,7 @@ function interativos() {
   const l = [];
   for (const c of M.coisas) if (c.usa && !c.oculto && !(c.usa === 'sucata' && c.vazioDia >= 0) && !(c.usa === 'veio' && c.carga <= 0) && !(c.usa === 'furto' && (escuridao() < 0.55 || c.furtadoDia === G.dia)) && !(c.usa === 'galho' && c.galhoDia === G.dia) && !(c.usa === 'colhe' && (G.colheu[c.x + ',' + c.y] || 0) > G.dia) && !(c.usa === 'tamareira' && c.colheuDia === G.dia) && !(c.usa === 'esqueleto' && G.q.chave) && !(c.usa === 'jaulaT' && G.q.escamados === 2) && !(c.usa === 'lenhaFogo' && (temCru() || !conta(eu.corpo.grade, 'lenha'))) && !(c.usa === 'bomba' && c.parada)) l.push(c);
   if (temCru()) for (const f of M.fogos) if (f.fogo !== false) l.push({ x: f.x, y: f.y, usa: 'fogueira', alcance: 100 });
-  l.push(...COB.interativos(), ...CAT.interativos(), ...achadosPerto(), ...EST.interativos(), ...ARC.interativos(), ...VER.interativos(), ...BAS.interativos(), ...UTI.interativos(), ...HAB.interativos(), ...PRO.interativos(), ...RIV.interativos(), ...VAZ.interativos());
+  l.push(...COB.interativos(), ...VPE.interativos(), ...CAT.interativos(), ...achadosPerto(), ...EST.interativos(), ...ARC.interativos(), ...VER.interativos(), ...BAS.interativos(), ...UTI.interativos(), ...HAB.interativos(), ...PRO.interativos(), ...RIV.interativos(), ...VAZ.interativos());
   for (const n of [zuleica, celeste, armeiro, ...guardas, ...patrulhaF, ...EMB.patrulha.filter(g => !g.oculto), ...DON.guardas, ...cidadaos]) if (!n.oculto && !n.caido) l.push(n);
   if (!CAO.caido) l.push(CAO);
   for (const f of CARGAS) if (!f.caido && !f.oculto && !!f.sub === !!eu.sub) l.push(f);
@@ -3641,7 +3644,8 @@ function abreCofre() {
 }
 function falaQuadro(longe = false) {   // longe: os mesmos cartazes, pregados noutra região; quem cuida deles paga na hora
   const corpo = eu.corpo, q = G.q;
-  if (!q.quadroLido) { q.quadroLido = 1; for (const Q of QUADRO) if (!qd(Q.id)) q.quadro[Q.id] = 1; setTimeout(() => novaTarefa('O Quadro do Ponto Final'), 400); }
+  for (const Q of QUADRO) if (!qd(Q.id)) q.quadro[Q.id] = 1;
+  if (!q.quadroLido) { q.quadroLido = 1; setTimeout(() => novaTarefa('O Quadro do Ponto Final'), 400); }
   const lin = QUADRO.map(Q => qd(Q.id) >= 3 ? 'PAGO: ' + Q.nome + '. Um risco de carvão em cima do rosto.' : 'PROCURA-SE: ' + Q.nome + '. ' + Q.onde[0].toUpperCase() + Q.onde.slice(1) + '. Vivo ou morto: ' + Q.paga + ' cunhas pela prova.');
   const prontos = QUADRO.filter(Q => qd(Q.id) === 2);
   const nomeQ = longe ? 'Cartazes' : 'Quadro do Ponto Final'; abreFala(nomeQ, lin, () => escolhas(nomeQ, [

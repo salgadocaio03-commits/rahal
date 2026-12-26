@@ -102,8 +102,8 @@ with sync_playwright() as p:
     if 'save' in PARTES:
         r = e("""()=>{novo();dupla();m.guarda(z.corpo.grade,'ferro',3);m.guarda(j.corpo.grade,'sal',2);z.corpo.eq.arma1=m.novoItem('espada');z.modo='espera';z.need.fome=.4;G.hab.gente.joca2={forca:6};const d=JSON.parse(JSON.stringify(m.dadosSave()));novo();const antes=z.preso;novo(11,d);
           return [d.v||m.SAVE.SAVE_V,antes,z.preso,z.modo,m.conta(z.corpo.grade,'ferro'),m.conta(j.corpo.grade,'sal'),m.conta(z.corpo.grade,'sal'),z.corpo.eq.arma1&&z.corpo.eq.arma1.id,+z.need.fome.toFixed(2),m.HAB.nivelDele(z,'forca'),jz.usa]}""")
-        ok(r == [30, True, False, 'espera', 3, 2, 0, 'espada', 0.4, 6, None], 'guarda e volta igual, cada um com as suas coisas %s' % r)
-        r = e("""()=>{novo();dupla();const d=JSON.parse(JSON.stringify(m.dadosSave()));d.v=24;delete d.joca2;const c=m.SAVE.converte(d);novo(11,c);return [c.v,j.preso,z.preso,jz.usa]}"""); ok(r == [30, False, True, 'jaula'], 'save de antes: o Sarko segue com você e o Joca está preso no Covil %s' % r)
+        ok(r == [31, True, False, 'espera', 3, 2, 0, 'espada', 0.4, 6, None], 'guarda e volta igual, cada um com as suas coisas %s' % r)
+        r = e("""()=>{novo();dupla();const d=JSON.parse(JSON.stringify(m.dadosSave()));d.v=24;delete d.joca2;const c=m.SAVE.converte(d);novo(11,c);return [c.v,j.preso,z.preso,jz.usa]}"""); ok(r == [31, False, True, 'jaula'], 'save de antes: o Sarko segue com você e o Joca está preso no Covil %s' % r)
 
     if 'desenho' in PARTES:
         e("novo(12);dupla()"); certo = True
