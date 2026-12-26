@@ -333,6 +333,24 @@ def craca(J):       # O Craca: pirata que nunca viu mar; corpo coberto de craca 
         g = 60 + k * 120; x, y = em_volta(14.6, g); caixa('tra%d' % k, (30, 2.6, 11), (x, y, 5), 'azinhavre_e', ch, 1.2, rot=(r(14), 0, r(g))); caixa('trb%d' % k, (30.6, 3, 1.8), (x * 1.06, y * 1.06, 10.6), 'latao', ch, 0.6, rot=(r(14), 0, r(g)))
 
 
+def fiscal(J):      # O Fiscal da Arca: casaca branca comprida sem uma mancha, faixa azul, chapéu chato de aba dura, óculos de lente azul, livro de contas preso por corrente e a vara de medir água, com marcas
+    pel, tr, cab = humano(J, 1.08, 0.88, cano=18)
+    pano('fsb', 14.2, 21.4, 40, 'branco_a', pel, (0, 0, 13), ach=0.78, abre=(0, 26), pregas=9, fundo=1.0); pano('fsr', 20.8, 21.8, 3, 'ouro_a', pel, (0, 0, -24), ach=0.78, abre=(0, 26), pregas=9, fundo=1.0)
+    caixa('fcp', (21.6, 15, 33), (0, 0, 25), 'branco_a', tr, 5.6, dobra=0.3); caixa('fgv', (2.4, 1.6, 30), (0, -7.9, 25), 'azul_a', tr, 0.5)
+    for k in range(4):
+        bola('fbt%d' % k, 0.95, (3.6, -8.0, 13 + k * 7), 'ouro_a', tr, seg=10); bola('fbu%d' % k, 0.95, (-3.6, -8.0, 13 + k * 7), 'ouro_a', tr, seg=10)
+    pano('fgl', 8.2, 10.6, 6, 'branco_a', tr, (0, 0.4, 49), ach=0.86, abre=(0, 50), pregas=0); tira(tr, 'azul_a')
+    faixa_cintura(pel, 13.6, 13, 'azul_a', 5); bracos(J, 0.86, 'longa', mat='branco_a', dobra_mat='azul_a', mk=0.9, fechada=True)
+    lv = vazio('livro', (13, -5, 1), pel, (r(6), 0, r(-14))); caixa('lvc', (3.6, 10, 13), (0, 0, -5), 'azul_a', lv, 0.8); caixa('lvp', (2.4, 9.2, 12), (0.2, -0.7, -5), 'papel_a', lv, 0.4); corrente(pel, [(9, -8, 9), (12, -8, 5), (13, -6, 2)], 'ouro_a', 1.3)
+    p = J['bengala'] = vazio('bengala', (0, -1, -5), J['punho_dir']); tubo('var', 1.3, 1.3, 96, (0, 0, 60), 'branco_a', p, lados=10); cone('vap', 1.9, 0.5, 6, 'ouro_a', p, (0, 0, -36), (r(180), 0, 0), 8); bola('vat', 2.5, (0, 0, 61), 'ouro_a', p, seg=14)
+    for k in range(9):
+        tubo('vam%d' % k, 1.7, 1.7, 1.6 if k % 2 else 3.0, (0, 0, -26 + k * 9), 'azul_a', p, lados=10)
+    rosto(cab, sobr=1.0, sobr_ang=10, boca='seria', nariz=1.2, idade=1, queixo=(0.92, 0.96, 1.04)); mechas(cab, CAB, 640, comp=0.45, solto=0.05, voltas=(26, 14, 4))
+    for s in (-1, 1):
+        anel('foa%d' % s, 3.1, 0.6, (4.1 * s, -11.6, 1.6), 'ouro_a', cab, rot=(r(90), 0, 0)); bola('fol%d' % s, 2.7, (4.1 * s, -11.4, 1.6), 'azul_v', cab, esc=(1, 0.35, 1), seg=16)
+    ch = vazio('fch', (0, 0.4, 9.6), cab, (r(-4), 0, 0)); tubo('fca', 15.6, 15.6, 1.4, (0, 0, 0), 'branco_a', ch, lados=36); tubo('fcc', 10.2, 11.0, 9, (0, 0, 8.6), 'branco_a', ch, lados=32); bola('fct', 10.2, (0, 0, 8.4), 'branco_a', ch, esc=(1, 1, 0.16), seg=28); tubo('fcf', 11.2, 11.2, 2.6, (0, 0, 3), 'azul_a', ch, lados=32); bola('fcb', 1.8, (0, -11, 3), 'ouro_a', ch, esc=(1, 0.5, 1), seg=14)
+
+
 def m_peneira(J, a, q):
     braco(J, 'esq', -18, -8, -70, 0, -24); braco(J, 'dir', -18 + a * 3, -8, -74, 0, -24)
 
@@ -363,11 +381,12 @@ CORES = {
     'maresia': {'pele': '#8e5a40', 'pele_funda': '#643c2a', 'iris': '#4a8a94', 'cabelo': '#8a9096', 'cabelo_claro': '#b8bec2', 'cabelo_escuro': '#626a70', 'camisa': '#2e5468', 'camisa_clara': '#4a748a', 'saia': '#d0c4a0', 'bota': '#3e2e28'},
     'gaivota': {'pele': '#d0a078', 'pele_funda': '#a07254', 'iris': '#4a8aa0', 'cabelo': '#d8b878', 'cabelo_claro': '#f0d8a0', 'cabelo_escuro': '#a88850', 'camisa': '#5a7a8a', 'camisa_clara': '#7c9cac', 'calca': '#7a6a54', 'bota': '#5a3e2c'},
     'lastro': {'pele': '#b07a56', 'pele_funda': '#7e543c', 'iris': '#4a5a5a', 'cabelo': '#6a5a4c', 'cabelo_claro': '#8e7c6c', 'cabelo_escuro': '#4a3e34', 'camisa': '#8a9088', 'camisa_clara': '#aab0a6', 'calca': '#4e5458', 'bota': '#2e3a34'},
+    'fiscal': {'pele': '#d0a07c', 'pele_funda': '#9c7050', 'iris': '#4a6a8a', 'cabelo': '#3e302a', 'cabelo_claro': '#5a463c', 'cabelo_escuro': '#281e1a', 'camisa': '#ece6da', 'camisa_clara': '#f6f2ea', 'calca': '#46506a', 'bota': '#e0d6c2'},
     'dique': {'pele': '#b8845e', 'pele_funda': '#865c42', 'iris': '#4a4a3a', 'cabelo': '#9a948c', 'cabelo_claro': '#c0bab0', 'cabelo_escuro': '#706a64', 'camisa': '#a89878', 'camisa_clara': '#c4b494', 'calca': '#4e4e5a', 'bota': '#3a2e28'},
     'nina': {'pele': '#a87450', 'pele_funda': '#784e36', 'iris': '#6a7a3a', 'cabelo': '#3a1e1a', 'cabelo_claro': '#5e342c', 'cabelo_escuro': '#241210', 'camisa': '#c8b890', 'camisa_clara': '#e2d4ae', 'calca': '#4a4a42', 'bota': '#3a261c'},
     'craca': {'pele': '#8a7a68', 'pele_funda': '#5e5246', 'iris': '#c89a3c', 'cabelo': '#4a5a3e', 'cabelo_claro': '#6c7e5a', 'cabelo_escuro': '#323e2a', 'camisa': '#5a4e48', 'camisa_clara': '#766860', 'calca': '#4a3a34', 'bota': '#2e2420'},
 }
-G15 = {'cinza': '#9a928c', 'brasa_e': '#a8402a', 'brasa_c': '#f07a30', 'pao': '#c88a4a', 'azul_f': '#3e4a5e', 'ferrugem_p': '#9a5632', 'cobertor': '#6e5a68', 'saco': '#b09870', 'carvao': '#201c1e', 'olho_r': '#ff6a3a', 'vela': '#ddd0ac', 'vela_e': '#a89a78', 'azul_m': '#2e5468',
+G15 = {'branco_a': '#ece6da', 'azul_a': '#2f5fae', 'azul_v': '#86c4e8', 'ouro_a': '#d8a63c', 'papel_a': '#e8dcc0', 'cinza': '#9a928c', 'brasa_e': '#a8402a', 'brasa_c': '#f07a30', 'pao': '#c88a4a', 'azul_f': '#3e4a5e', 'ferrugem_p': '#9a5632', 'cobertor': '#6e5a68', 'saco': '#b09870', 'carvao': '#201c1e', 'olho_r': '#ff6a3a', 'vela': '#ddd0ac', 'vela_e': '#a89a78', 'azul_m': '#2e5468',
        'zinco': '#8e9a9e', 'ambar': '#d8902c', 'tinta_a': '#26404e', 'pena': '#eee8da', 'pena_e': '#c4c0b8', 'oleado': '#c8922e', 'casco_t': '#5a6a4a', 'casco_c': '#8e9a62', 'azinhavre_e': '#36605a', 'craca': '#d0c4ac', 'coral_c': '#d87a6a', 'rede': '#c8bc94'}
 NOVOS = {
     'olinda': (olinda, AP(jeito_saia(1, 0.7, m_bengala)), QB, ANDA),
@@ -386,6 +405,7 @@ NOVOS = {
     'gaivota': (gaivota, jeito_calca(0, 1.1), QA, ANDA),
     'lastro': (lastro, jeito_calca(1, 0.7), QA, ANDA),
     'dique': (dique, AP(jeito_calca(6, 0.85, m_bengala)), QB, ANDA),
+    'fiscal': (fiscal, jeito_calca(0, 0.95, m_bengala), QL, None),
     'nina': (nina, jeito_calca(3, 1.05), QL, None),
     'craca': (craca, jeito_calca(5, 0.9), (230, 262, 115, 226), None),
 }
