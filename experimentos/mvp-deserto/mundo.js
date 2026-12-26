@@ -1120,12 +1120,17 @@ function criaChao(sais, AREIA, SAL) {
       }
       vivos = agora;
     },
+    calmo: false,   // com a tela escura não há pressa: o que ainda não foi pintado espera o ajudante, sem travar o quadro
+    inteiro(sx, sy, w, h) {   // esse retângulo já está todo pintado?
+      for (let cj = Math.max(0, Math.floor(sy / CH)); cj <= Math.min(NY - 1, Math.floor((sy + h - 1) / CH)); cj++) for (let ci = Math.max(0, Math.floor(sx / CH)); ci <= Math.min(NX - 1, Math.floor((sx + w - 1) / CH)); ci++) if (!cache.has(cj * NX + ci)) return false;
+      return true;
+    },
     // desenha um retângulo do mundo no contexto, juntando os pedaços que ele cruza
     desenha(g, sx, sy, w, h, dx, dy) {
       for (let cj = Math.max(0, Math.floor(sy / CH)); cj <= Math.min(NY - 1, Math.floor((sy + h - 1) / CH)); cj++)
         for (let ci = Math.max(0, Math.floor(sx / CH)); ci <= Math.min(NX - 1, Math.floor((sx + w - 1) / CH)); ci++) {
           const ax = Math.max(sx, ci * CH), ay = Math.max(sy, cj * CH), bx = Math.min(sx + w, (ci + 1) * CH), by = Math.min(sy + h, (cj + 1) * CH);
-          if (bx > ax && by > ay) g.drawImage(pedaco(ci, cj), ax - ci * CH, ay - cj * CH, bx - ax, by - ay, dx + ax - sx, dy + ay - sy, bx - ax, by - ay);
+          const c = bx > ax && by > ay && (this.calmo ? cache.get(cj * NX + ci) : pedaco(ci, cj)); if (c) g.drawImage(c, ax - ci * CH, ay - cj * CH, bx - ax, by - ay, dx + ax - sx, dy + ay - sy, bx - ax, by - ay);
         }
     },
     // nas horas livres, pinta um pedaço que ainda falta perto de (x, y): andando, o chão já está pronto quando chega

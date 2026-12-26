@@ -4680,12 +4680,13 @@ function carregaEspaco(n) {
 }
 // Abrir um save: a tela fica escura e o mundo parado até o desenho de cada um que aparece ter chegado da internet.
 // (Sem isto, você e os companheiros passavam os primeiros segundos invisíveis, só com a sombra.)
-let ESPERA = 0;
+let ESPERA = 0, COBRE = 0;   // COBRE: você acordou em outro lugar, e a tela só abre com o chão e as pessoas de lá desenhados (até 2,5 s)
 function esperaTodos() {
   ESPERA = performance.now() + 20000;   // internet muito ruim: abre assim mesmo
   const e = $('escuro'); e.style.transition = 'none'; e.classList.add('on'); e.textContent = 'Carregando…';
 }
 function todosProntos() {
+  if (!M.chao.inteiro(eu.x - VW / 2 - 60, eu.y - VH / 2 - 60, VW + 120, VH + 120)) return false;   // (com uma folga: o calor ondula o chão e a câmera balança)
   const naTela = p => !p.oculto && !!p.sub === !!eu.sub && Math.abs(p.x - eu.x) < VW / 2 + 80 && Math.abs(p.y - eu.y) < VH / 2 + 130;
   if (RACAS_HEROI.includes(eu.folha) && HEROI.vindo(eu.folha) && !HEROI.vestida('eu', vesteEu())) return false;
   for (const j of NOSSOS) if (naTela(j) && HEROI.vindo(j.camada) && !HEROI.vestida(j.nosso, vesteJoca(j))) return false;
@@ -4898,7 +4899,7 @@ function eventoPasso(dt) {
     }
     if (ev.tipo === 'nocaute') { mundoAnda(); msg = comoFoi() + msg; if (!ev.cela) DES.lembra({ bandido: 'Caí na mão de um bandido. Acordei com os bolsos do avesso.', bicho: 'Um bicho me derrubou. Fiquei quieto até ele perder o gosto.', casco: 'Um Casco selvagem me derrubou e voltou para a nave dele.', quartel: 'Os soldados do Forte me jogaram para fora do muro.', arca: 'A guarda da Arca me largou na rua de zinco.', serra: 'Os da serra me deixaram na beira do mato, com o bolso mais leve.', duna: 'O chão das dunas abriu a boca. Acordei na beira, cuspido.', folha: 'Uma picada no pescoço, e acordei na estrada. Alguém no Verde não me quer por perto.' }[ev.por] || 'Apaguei no meio do caminho e acordei no mesmo lugar.'); if (ev.por !== 'folha') msg += DES.marca(ev.por); }
     cam.x = eu.x - VW / 2; cam.y = eu.y - VH / 2;
-    $('escuro').classList.remove('on');
+    COBRE = performance.now() + 2500;   // quem abre a tela é o laço, quando o lugar estiver pronto
     ev.msg = msg;
   }
   if (ev.feito && ev.t > 2.4) { aviso(ev.msg, ev.msg.length > 130 ? 6.5 : 4.5); G.evento = null; }
@@ -6482,7 +6483,9 @@ function laco(agora) {
   if (window.__mvp.pausaTeste) sobra = 0;   // só nos testes: congela o mundo para a foto
   try {
     if (ESPERA && espera()) { sobra = 0; limpa(); }
+    if (COBRE) { if (performance.now() < COBRE && !todosProntos()) sobra = 0; else { COBRE = 0; if (!ESPERA) $('escuro').classList.remove('on'); } }
     while (sobra >= 1 / 60) { sobra -= 1 / 60; passo(1 / 60); limpa(); }
+    M.chao.calmo = !!(ESPERA || COBRE);
     desenha();
     M.chao.segue(chaoQueVem());   // pede o chão que vem pela frente
   } catch (erro) {   // um erro num quadro não congela o jogo: fica no console (os testes acusam) e o próximo quadro segue
