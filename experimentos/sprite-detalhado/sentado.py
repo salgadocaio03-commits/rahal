@@ -12,7 +12,8 @@ import gente as N  # noqa: E402
 import fazer_sprite as F  # noqa: E402
 
 r = math.radians
-ONDE = {'lua': 'gente3', 'ravi': 'gente5', 'pequi': 'gente5', 'brita': 'gente5', 'kesh': 'gente'}
+ONDE = {'lua': 'gente3', 'ravi': 'gente5', 'pequi': 'gente5', 'brita': 'gente5', 'kesh': 'gente',
+        'damiao': 'gente13', 'nuno': 'gente13', 'dita': 'gente13', 'cida': 'gente13'}
 principal, pose0, vazio0 = N.main, F.pose, F.vazio
 
 
