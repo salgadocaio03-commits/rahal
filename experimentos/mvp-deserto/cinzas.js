@@ -216,10 +216,10 @@ export function criaCinzas(C) {
 
   // ---------- o ar pesado ----------
   const coberto = () => C.maquina() || !!(eu.corpo.eq.cabeca && PANO.includes(eu.corpo.eq.cabeca.id));
-  const folego = () => (cinzas() ? (eu.corpo.eq.cabeca && eu.corpo.eq.cabeca.id === 'mascara' ? 1 : coberto() ? 0.92 : 0.5) : 1);
+  const folego = () => (cinzas() && !C.pastilha() ? (eu.corpo.eq.cabeca && eu.corpo.eq.cabeca.id === 'mascara' ? 1 : coberto() ? 0.92 : 0.5) : 1);
   function passoAr(dt) {
     if (!cinzas() || eu.caido || G.evento) return;
-    if (!coberto() && (tosse -= dt * (eu.correndo ? 2 : 1)) < 0) { tosse = entre(16, 28); som.tosse(); balao(eu, 'Cof, cof...', 1.6, 0); eu.fol = Math.max(0, eu.fol - 0.15); C.barulho(eu.x, eu.y, eu.agachado ? 260 : 340); if (!G.avisou.cinza) { G.avisou.cinza = 1; C.sinal('cinza', 'A cinza entra no peito. Um pano no rosto ajudaria.'); } }
+    if (!coberto() && !C.pastilha() && (tosse -= dt * (eu.correndo ? 2 : 1)) < 0) { tosse = entre(16, 28); som.tosse(); balao(eu, 'Cof, cof...', 1.6, 0); eu.fol = Math.max(0, eu.fol - 0.15); C.barulho(eu.x, eu.y, eu.agachado ? 260 : 340); if (!G.avisou.cinza) { G.avisou.cinza = 1; C.sinal('cinza', 'A cinza entra no peito. Um pano no rosto ajudaria.'); } }
   }
 
   // ---------- o fogo ----------

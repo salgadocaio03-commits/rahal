@@ -5,7 +5,7 @@
 import { ITENS, LUGAR_DA_LOJA, fatorDe, precoIt, conta, guarda, guardaIt, novaGrade } from './itens.js?v=80';
 
 // quanto cada vendedor junta para comprar o que você traz; por dia volta um terço disso
-const CAIXA = { zuleica: 110, celeste: 70, tonha: 90, bento: 320, lauro: 220, iris: 240, lua: 380, joana: 70, ferrugem: 460, guilda: 420, fendas: 180, jandira: 170, zinco: 280, quartel: 520, tenaz: 260, nilza: 60, parafuso: 200, perolino: 950, alva: 120, marola: 260, seiva: 140, remanso: 90, serra: 420, zaira: 210 };
+const CAIXA = { zuleica: 110, celeste: 70, tonha: 90, bento: 320, lauro: 220, iris: 240, lua: 380, joana: 70, ferrugem: 460, guilda: 420, fendas: 180, jandira: 170, mosteiro: 90, zinco: 280, quartel: 520, tenaz: 260, nilza: 60, parafuso: 200, perolino: 950, alva: 120, marola: 260, seiva: 140, remanso: 90, serra: 420, zaira: 210 };
 // quanto rende a mais cada caravana quando chega ao fim da estrada (a do sal é a mais assaltada)
 const RENDE = { oeste: 0.15, sal: 0.3, sul: 0.2 };
 const BANCA = { preco: 25, dias: 5, paga: 0.8, porDia: 140 }, TAXA_COFRE = 0.05, PRAZO = 6, JURO = 1.3;
@@ -38,9 +38,9 @@ export function criaDinheiro(C) {
   }
 
   // ---------- a Odete: o cofre e as caravanas ----------
-  function menuCofre(volta) {
-    const d = D(), b = bolso(), metade = Math.floor(b / 2), poe = n => { const corte = Math.max(1, Math.round(n * TAXA_COFRE)); paga(n); d.cofre += n - corte; aviso('A Odete tranca o cofre e risca o livro.', 2.5); menuCofre(volta); };
-    const tira = n => { d.cofre -= n; recebe(n); menuCofre(volta); };
+  function menuCofre(volta, quem = 'Odete') {
+    const d = D(), b = bolso(), metade = Math.floor(b / 2), poe = n => { const corte = Math.max(1, Math.round(n * TAXA_COFRE)); paga(n); d.cofre += n - corte; aviso(quem === 'Odete' ? 'A Odete tranca o cofre e risca o livro.' : 'O selo da Guilda estala no papel. A conta é a mesma em todo lugar.', 2.5); menuCofre(volta, quem); };
+    const tira = n => { d.cofre -= n; recebe(n); menuCofre(volta, quem); };
     escolhas('Cofre da Guilda', [
       b >= 20 && { txt: 'Guardar tudo (' + b + ' cunhas)', f: () => poe(b) },
       metade >= 20 && { txt: 'Guardar metade (' + metade + ' cunhas)', f: () => poe(metade) },
@@ -168,5 +168,5 @@ export function criaDinheiro(C) {
     if (!l.length) { abreFala(quem, ['Essa roupa ainda aguenta. Volta quando a costura abrir.'], volta); return; }
     escolhas(quem, [...l.map(it => ({ txt: 'Remendar ' + ITENS[it.id].nome.toLowerCase() + ' (' + vale(it) + ' cunhas)', off: bolso() < vale(it), porque: FALTA, f: () => { paga(vale(it)); it.gasto = 0; C.passaTempo(20); C.mudouRoupa(); aviso('Ponto miúdo, linha dupla. Inteira de novo.', 2.5); setTimeout(() => { if (!G.fala && !G.menu) remenda(quem, volta); }, 50); } })), { txt: 'Pronto', f: volta }]);
   }
-  return { comeca, dados, dia, caixa, caravana, passo, chegou, perdeu, opcoesOdete, opcoesLauro, opcaoBoato, opcoesLua, remenda, levaram, vem, naBanca, visita: () => visita, CAIXA };
+  return { menuCofre, comeca, dados, dia, caixa, caravana, passo, chegou, perdeu, opcoesOdete, opcoesLauro, opcaoBoato, opcoesLua, remenda, levaram, vem, naBanca, visita: () => visita, CAIXA };
 }

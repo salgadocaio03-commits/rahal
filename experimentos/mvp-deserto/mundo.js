@@ -6,6 +6,7 @@
 import { REGIOES, VAZIO } from './regioes.js?v=80';
 import { CH, hash, criaPintor } from './chao.js?v=80';
 import { pintaLados } from './muros.js?v=80';
+import { CASAS_VILAS, VILAS, nasVilas, mobiliaVila } from './vilas.js?v=80';
 import { CASAS_FUNDO, FUNDO, mobiliaFundo, pintaFundo } from './fundo.js?v=80';
 import { sinaisDaqui } from './segredo.js?v=80';
 import { LUGARES_NOVOS, ESTRADAS_NOVAS, COMBOIO, LAGO, montaTerras, tingePecas, emprestaPecas, pertoDaEstrada } from './terras.js?v=80';
@@ -139,6 +140,7 @@ export const CASAS = [
   { id: 'postoD', nome: 'o posto abandonado', sala: [31000, 132240, 800, 400], porta: { x: LUGARES_NOVOS.abandonado.x + 7, y: LUGARES_NOVOS.abandonado.y + 60 } },   // v64: o único abrigo certo do Mar de Dunas
   { id: 'base', nome: 'Sua casa', sala: [38700, 134880, 780, 460], porta: null },   // v63: a casa que você levantou (a porta fica onde ela estiver: base.js)
   { id: 'copa', nome: 'a copa da árvore', sala: [35950, 130850, 840, 440], porta: { x: LUGARES_NOVOS.trepadeira.x - 215, y: LUGARES_NOVOS.trepadeira.y + 100 }, mata: true },
+  ...CASAS_VILAS,   // por dentro das casas das terras longe (vilas.js), noutra caixa
   ...CASAS_FUNDO,   // v65: por dentro do Farol Tombado e os três andares da Mina Funda (fundo.js), numa caixa só deles
 ];
 const SALAS_E_CASAS = [...SALAS, ...CASAS.flatMap(c => c.salas || [c.sala])];   // salas: quando a casa tem mais de um pedaço de chão
@@ -613,6 +615,7 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
     if (C.fundo) continue;   // v65: mobiliadas depois de tingir as peças (a laje rosa nasce lá)
     const [x, y, w, h] = C.sala, mx = x + w / 2, bar_ = C.id === 'bar';
     coisas.push({ tipo: 'ponto', x: mx, y: y + h + 20, usa: 'sair', casa: C.id, alcance: 120 });
+    if (C.vila) { mobiliaVila(C, poe, (a, b) => luzDeParede(coisas, a, b)); continue; }
     if (C.id === 'casa' || C.id === 'base') {   // v47: a sua casa por dentro (v63: e a que você constrói)
       const B = C.id === 'base';
       poe('tapete', mx, y + 300, { chao: true });
@@ -893,9 +896,9 @@ function pintaPraca(g, x0, y0) {
   g.fillStyle = 'rgba(70,60,80,.2)'; g.fillRect(PRACA.x0, PRACA.y0, 3440, 110); g.fillRect(PRACA.x0, PRACA.y0, 56, 2300);   // a sombra dos muros
   g.restore();
 }
-function pintaCasas(g) {   // parede de reboco com viga, rodapé, chão de tábua e a porta aberta embaixo
+function pintaCasas(g, vilas = false) {   // parede de reboco com viga, rodapé, chão de tábua e a porta aberta embaixo
   for (const C of CASAS) {
-    if (C.fundo) continue;
+    if (C.fundo || !!C.vila !== vilas) continue;
     if (C.rocha) { pintaRocha(g, C); continue; }
     if (C.branca) { pintaBranca(g, C); continue; }
     if (C.mata) { pintaMata(g, C); continue; }
@@ -1012,7 +1015,7 @@ function criaChao(sais, AREIA, SAL) {
       dt[j * tw + i] = m;
     }
     const temSal = SALINAS.some(S => x0 < S.x + S.rx * 1.2 && x0 + CH > S.x - S.rx * 1.2 && y0 < S.y + S.ry * 1.2 && y0 + CH > S.y - S.ry * 1.2);
-    const B = TUNEL.box, fun = x0 < FUNDO.box[2] && x0 + CH > FUNDO.box[0] && y0 + CH > FUNDO.box[1], tun = fun || x0 < B[2] && x0 + CH > B[0] && y0 < B[3] && y0 + CH > B[1];
+    const B = TUNEL.box, fun = x0 < FUNDO.box[2] && x0 + CH > FUNDO.box[0] && y0 + CH > FUNDO.box[1], vil = x0 < VILAS.box[2] && x0 + CH > VILAS.box[0] && y0 + CH > VILAS.box[1], tun = fun || vil || x0 < B[2] && x0 + CH > B[0] && y0 < B[3] && y0 + CH > B[1];
     const oas = x0 < OASIS.x + 700 && x0 + CH > OASIS.x - 700 && y0 < OASIS.y + 500 && y0 + CH > OASIS.y - 500;
     const lag = x0 < LAGO.x + LAGO.rx * 2.2 && x0 + CH > LAGO.x - LAGO.rx * 2.2 && y0 < LAGO.y + LAGO.ry * 2.5 && y0 + CH > LAGO.y - LAGO.ry * 2.5;
     const fer = FERRO.some((p, i) => i && x0 < Math.max(p[0], FERRO[i - 1][0]) + 60 && x0 + CH > Math.min(p[0], FERRO[i - 1][0]) - 60 && y0 < Math.max(p[1], FERRO[i - 1][1]) + 60 && y0 + CH > Math.min(p[1], FERRO[i - 1][1]) - 60);
@@ -1020,7 +1023,7 @@ function criaChao(sais, AREIA, SAL) {
     const perto = P => noOval(P, Math.max(x0, Math.min(x0 + CH, P.x)), Math.max(y0, Math.min(y0 + CH, P.y)), P.id === 'verde' ? 1.56 : 1.1);
     const reg = y0 < MH ? REGIOES.map((r, i) => i).filter(i => perto(REGIOES[i])) : [], baia = reg.some(i => REGIOES[i].id === 'baia');
     const bra = perto(BRANCO) || perto(BRANCO2), fen = x0 < FENDA.x1 + 200 && x0 + CH > FENDA.x0 - 500 && y0 < 8960 && y0 + CH > 8040;
-    return { ci, cj, x0, y0, d: null, segs: tun ? [] : segs, trilha: !tun && segs.length > 0, vaz: !tun && y0 < MH && perto(VAZIO), TG, tw, dt, temSal, tun, fun, oas, lag, fer, bra, reg, bv: bra || baia ? new Uint8Array(CH / 2) : null, fen, py: 0 };
+    return { ci, cj, x0, y0, d: null, segs: tun ? [] : segs, trilha: !tun && segs.length > 0, vaz: !tun && y0 < MH && perto(VAZIO), TG, tw, dt, temSal, tun, fun, vil, oas, lag, fer, bra, reg, bv: bra || baia ? new Uint8Array(CH / 2) : null, fen, py: 0 };
   }
   function termina(J) {
     const { x0, y0, segs } = J, c = document.createElement('canvas'); c.width = CH; c.height = CH; const g = c.getContext('2d');
@@ -1042,7 +1045,7 @@ function criaChao(sais, AREIA, SAL) {
     if (J.oas) pintaOasis(g, x0, y0);
     if (J.lag) pintaOasis(g, x0, y0, LAGO);
     if (J.fer) pintaFerro(g, x0, y0);
-    if (J.fun) { g.save(); g.translate(-x0, -y0); pintaFundo(g, x0, y0, CH); g.restore(); } else if (J.tun) pintaTunel(g, x0, y0);
+    if (J.fun) { g.save(); g.translate(-x0, -y0); pintaFundo(g, x0, y0, CH); g.restore(); } else if (J.vil) { g.save(); g.translate(-x0, -y0); g.fillStyle = '#15100c'; g.fillRect(x0, y0, CH, CH); pintaCasas(g, true); g.restore(); } else if (J.tun) pintaTunel(g, x0, y0);
     if (J.fen) pintaFenda(g, x0, y0);
     if (x0 < PRACA.x1 && x0 + CH > PRACA.x0 && y0 < PRACA.y1 + 20 && y0 + CH > PRACA.y0) pintaPraca(g, x0, y0);
     J.d = null;
