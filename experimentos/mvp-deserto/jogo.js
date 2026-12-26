@@ -740,9 +740,8 @@ function soltaFlecha(f) {
   if (f === eu) tira(eu.corpo.grade, 'flecha', 1);
   if (f?.nosso) tira(f.corpo.grade, 'flecha', 1);
   let a = f.ang;
-  const o = f.trava || f.alvoLuta;
-  if (o) { const t = dist(f, o) / 640; a = angDe(o.x + o.vx * t - f.x, o.y + o.vy * t - f.y); }
-  const v = 460 + p * 320;
+  const o = f.trava || f.alvoLuta || f === eu && alvoNoRumo(), v = 460 + p * 320;
+  if (o) { const t = dist(f, o) / v; a = angDe(o.x + o.vx * t - f.x, o.y + o.vy * t - f.y); }
   G.flechas.push({ x: f.x + Math.sin(a) * 30, y: f.y + Math.cos(a) * 30 / 1.6, vx: Math.sin(a) * v, vy: Math.cos(a) * v / 1.6, dono: f, dano: armaDe(f).dano * (0.5 + p * 0.8), ef: armaDe(f).ef, vida: f === eu && sabe('arco', 3) ? 1.9 : 1.3 });
   som.vento_golpe(0.2);
 }
@@ -2530,7 +2529,7 @@ const NOR = criaSalNorte({ G, eu, gente, cidadaos, coisas: M.coisas, dist, R, en
   descobre: (x, y, r) => descobre(G.visto, x, y, r), zoom: z => { const a = TELA.zoom; TELA.zoom = z; ajusta(); return a; }, camera: (x, y) => { cam.x = x - VW / 2; cam.y = y - 40 - VH / 2; },
   ladroes: () => EST.ladroes, ergue: (...a) => EST.ergue(...a), saiDaqui: b => DON.sai(b), ocupado: () => !!DIN.visita() || !!BAS.visita() || EST.ladroes.some(b => !b.oculto && !b.caido) });
 // v66: os itens novos (o que voa, o que cava, o que sobe muro: tudo mora em utensilios.js)
-const UTI = criaUtensilios({ olhou: (x, y) => VAZ.olhou(x, y, 520), papelBranco: (x, y) => VAZ.papelBranco(x, y), fato: (...a) => PRO.fato(...a), sabe, aula: o => HAB.aula(o), comecaArco, soltaFlecha, G, eu, R, dist, entre, som, aviso, balao, escolhas, abreFala, serGrade: g => serGrade(g), desGrade: g => desGrade(g), bandidos, feras: FERAS, FERA, cao: CAO, vesteProcurado: vestePronto, chaoEm: (x, y, sub) => IMS.chaoEm(x, y, sub), maquina: () => raca().maquina, angDe, dirDe, tk, treina, recebe, barulho, naTela, ehMaquina,
+const UTI = criaUtensilios({ noRumo: () => alvoNoRumo(), olhou: (x, y) => VAZ.olhou(x, y, 520), papelBranco: (x, y) => VAZ.papelBranco(x, y), fato: (...a) => PRO.fato(...a), sabe, aula: o => HAB.aula(o), comecaArco, soltaFlecha, G, eu, R, dist, entre, som, aviso, balao, escolhas, abreFala, serGrade: g => serGrade(g), desGrade: g => desGrade(g), bandidos, feras: FERAS, FERA, cao: CAO, vesteProcurado: vestePronto, chaoEm: (x, y, sub) => IMS.chaoEm(x, y, sub), maquina: () => raca().maquina, angDe, dirDe, tk, treina, recebe, barulho, naTela, ehMaquina,
   balaoDe: (o, txt) => { if (!o.fera && naTela(o)) balao(o, txt, 1.8, 0.1); }, largaChao, faisca, poeira: (x, y, n) => { for (let i = 0; i < n; i++) G.poeira.push({ x: x + entre(-14, 14), y: y - 2, vx: entre(-60, 60), vy: entre(-70, -10), t: 0, v: entre(0.35, 0.7), tam: 2 + (R() * 2 | 0), c: AREIA[3] }); },
   querCorrer: () => A.corre(), abreGrade: (nome, grade, aoFechar) => abrePainel(ctxPainel, 'inventario', { nome, grade, bau: true, aoFechar }), mudouRoupa: () => vesteEu(), fechaPainel: () => { if (PN.aberto) fechaPainel(); }, escuro: () => escuridao() > 0.55, descobre: (x, y, r) => descobre(G.visto, x, y, r),
   quieto: (c, dur, fim) => { eu.estado = 'abre'; eu.acao = { c, t: 0, dur, prox: 0.3, fim, quieto: true }; eu.vx = eu.vy = 0; }, barra: (x, y) => M.terras.barra(x, y), coisas: M.coisas, confiaFolha: v => VER.confia(v), confiaFendas: v => confia(v), leva: levaAte, anda, move, gesto,
@@ -5430,15 +5429,30 @@ function trocaArma() {
   [c.eq.arma1, c.eq.arma2] = [c.eq.arma2, c.eq.arma1];
   som.menu(); aviso('Na mão: ' + nomeIt(c.eq.arma1).toLowerCase() + '.', 1.5);
 }
+// quem dá para mirar: gente e bicho (26/12/2026: antes só gente travava)
+const miraveis = () => [...bandidos.filter(b => !b.caido && !b.oculto && !protegido(b)), ...ferasBravas()].filter(o => !!o.sub === !!eu.sub);
+const alcMira = () => { const a = armaDe(eu); return a.classe === 'arco' && !a.tiro ? 950 : a.tiro ? Math.max(620, a.alc * 1.4) : 620; };   // trava até onde a arma alcança
+const naVista = o => o.x > cam.x + 10 && o.x < cam.x + VW - 10 && o.y > cam.y + 20 && o.y - 60 < cam.y + VH;
+const noCursor = o => { const alt = o.fera ? 45 : 80, x = E.mouse.x + cam.x - o.x, y = E.mouse.y + cam.y - (o.y - alt); return Math.abs(x) < (o.raio || 20) + 34 && Math.abs(y) < alt + 30 ? Math.hypot(x, y) : 1e9; };
 function alvoMaisPerto() {
-  let melhor = null, md = 1e9;
-  for (const b of bandidos) {
-    if (b.caido || b.oculto || protegido(b)) continue;
-    const d = dist(b, eu), olha = ((b.x - eu.x) * Math.sin(eu.ang) + (b.y - eu.y) * 1.6 * Math.cos(eu.ang)) / Math.max(d, 1);
-    const nota = d * (1.4 - olha * 0.6);
-    if (d < 560 && nota < md) { md = nota; melhor = b; }
+  let melhor = null, md = 1e9; const alc = alcMira();
+  for (const b of miraveis()) {
+    const d = dist(b, eu); if (d > alc || !naVista(b)) continue;
+    const olha = ((b.x - eu.x) * Math.sin(eu.ang) + (b.y - eu.y) * 1.6 * Math.cos(eu.ang)) / Math.max(d, 1);
+    const nota = !E.usaPad && noCursor(b) < 1e9 ? noCursor(b) - 1e4 : d * (1.4 - olha * 0.6);   // com o mouse em cima de alguém, é ele
+    if (nota < md) { md = nota; melhor = b; }
   }
   return melhor;
+}
+// sem travar: quem está debaixo do mouse, ou (no controle) quem está quase na linha do tiro
+function alvoNoRumo() {
+  let m = null, md = 1e9; const alc = alcMira();
+  for (const o of miraveis()) {
+    const d = dist(o, eu); if (d > alc) continue;
+    const n = E.usaPad ? Math.abs(difAng(eu.ang, angDe(o.x - eu.x, o.y - eu.y))) : noCursor(o);
+    if (n < (E.usaPad ? 0.15 : 1e9) && n < md) { md = n; m = o; }
+  }
+  return m;
 }
 // golpe pedido: começa já, ou fica guardado para emendar no fim do golpe ou do rolamento
 function pedeGolpe(tipo) {
@@ -5468,15 +5482,15 @@ function passoJogador(dt) {
   const n = eu.need, corpo = eu.corpo, A = G.semMao || BAS.encaixando() ? NADA : DES.preso() ? SO_USA : A_JOGO;   // v61: na jaula só dá para mexer na jaula
   passoLutador(eu, dt);
   if (eu.caido || G.evento) return;
-  if (eu.trava && (eu.trava.caido || dist(eu, eu.trava) > 720)) eu.trava = null;
+  if (eu.trava && (eu.trava.caido || eu.trava.oculto || eu.trava.alto > 30 || dist(eu, eu.trava) > alcMira() * 1.2)) eu.trava = null;
   if (A.trocaArma()) trocaArma();
-  if (A.trava()) { eu.trava = eu.trava ? null : alvoMaisPerto(); if (!eu.trava) aviso('Mira solta.', 1); som.menu(); }
+  if (A.trava()) { const tinha = eu.trava; eu.trava = tinha ? null : alvoMaisPerto(); if (!eu.trava) aviso(tinha ? 'Mira solta.' : 'Ninguém na mira.', 1); som.menu(); }
   let mx = A.movX(), my = A.movY();
   // mouse: clique num inimigo golpeia; clique em algo usável vai até lá; senão anda até o ponto
   if (E.mouse.clique && !G.semMao && !BAS.encaixando() && !UTI.olhando()) {
     const p = { x: E.mouse.clique.x + cam.x, y: E.mouse.clique.y + cam.y };
-    const alvoB = bandidos.find(b => !b.caido && Math.hypot(b.x - p.x, (b.y - 80 - p.y) * 0.8) < 80);
-    if (alvoB && dist(alvoB, eu) < 260) { eu.alvoMouse = null; if (!eu.trava && eu.estado === 'livre') { eu.ang = angDe(alvoB.x - eu.x, alvoB.y - eu.y); eu.dir = dirDe(eu.ang); } pedeGolpe('leve'); }
+    const alvoB = miraveis().find(b => Math.hypot(b.x - p.x, (b.y - (b.fera ? 45 : 80) - p.y) * 0.8) < 80), longe = armaDe(eu).classe === 'arco';
+    if (alvoB && dist(alvoB, eu) < (longe ? alcMira() : 260)) { eu.alvoMouse = null; if (!eu.trava && eu.estado === 'livre') { eu.ang = angDe(alvoB.x - eu.x, alvoB.y - eu.y); eu.dir = dirDe(eu.ang); } pedeGolpe('leve'); }
     else if (eu.trava) pedeGolpe('leve');
     else {
       const it = interativos().filter(c => Math.hypot(c.x - p.x, (c.y - p.y) * 1.4) < 80).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
@@ -5594,6 +5608,7 @@ function passoJogador(dt) {
     if (encara) {   // de frente para o alvo (ou para onde mira o arco: o alvo travado ou o mouse)
       let alvo = eu.ang;
       if (eu.trava) alvo = angDe(eu.trava.x - eu.x, eu.trava.y - eu.y);
+      else if (alvoNoRumo()) { const o = alvoNoRumo(); alvo = E.usaPad && forca > 0.2 ? angDe(mx, my) : angDe(o.x - eu.x, o.y - eu.y); }
       else if (!E.usaPad) alvo = angDe(E.mouse.x + cam.x - eu.x, E.mouse.y + cam.y - eu.y);
       else if (forca > 0.2) alvo = angDe(mx, my);
       eu.ang += clamp(difAng(eu.ang, alvo), -16 * dt, 16 * dt); eu.dir = dirDe(eu.ang);

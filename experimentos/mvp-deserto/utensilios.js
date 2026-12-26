@@ -55,7 +55,7 @@ export function criaUtensilios(C) {
   function atira(a, p) {
     if (p < (a.tiro === 'arpao' ? 0.35 : 0.22)) { eu.estado = 'livre'; eu.acao = null; return; }   // não armou o bastante: não sai nada
     gestoSolto = a.qTiro;
-    let an = eu.ang; const o = eu.trava, [v0, v1] = VOO[a.tiro], v = v0 + p * v1;
+    let an = eu.ang; const o = eu.trava || C.noRumo(), [v0, v1] = VOO[a.tiro], v = v0 + p * v1;
     if (o) { const t = dist(eu, o) / v; an = C.angDe(o.x + o.vx * t - eu.x, o.y + o.vy * t - eu.y); }
     const alc = (a.tiro === 'arpao' ? 300 : a.alc) * (0.55 + 0.45 * p), f = { tiro: a.tiro, x: eu.x + Math.sin(an) * 30, y: eu.y + Math.cos(an) * 30 / 1.6, vx: Math.sin(an) * v, vy: Math.cos(an) * v / 1.6, ang: an, dono: eu, dano: a.dano * (0.5 + p * 0.8), ef: a.ef, vida: alc / v, dur: alc / v, t0: G.t };
     eu.fol -= a.fol; eu.folPausa = 0.5; if (eu.agachado) eu.furtivo = 0.6;
