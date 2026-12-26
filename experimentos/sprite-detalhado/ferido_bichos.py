@@ -12,6 +12,7 @@ from mathutils import Vector
 import bichos as B
 import bichos2 as B2
 import bichos3 as B3
+import bichos4 as B4  # noqa: F401
 from bichos import F, G, passada, perna_ik
 from gente import r
 

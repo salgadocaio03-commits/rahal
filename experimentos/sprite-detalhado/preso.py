@@ -25,11 +25,11 @@ from gente import F, LADOS, r  # noqa: E402
 import gente as N  # noqa: E402
 import ferido as W  # noqa: E402
 
-CRIANCA = {'broto', 'nur', 'fuligem', 'baixo_c'}
+CRIANCA = {'broto', 'nur', 'fuligem', 'baixo_c', 'gute'}
 ANDA = ['atado%d' % i for i in range(9)]
 GAIOLA = ['senta', 'olha', 'grade', 'encolhe']
 QUADROS = ANDA + GAIOLA
-NA_MAO = ('bengala', 'lampiao', 'ramo', 'concha', 'capim', 'mala', 'osso', 'pica', 'leque', 'livro', 'almofada', 'colher', 'vara', 'cajado', 'galao')
+NA_MAO = ('bengala', 'lampiao', 'ramo', 'concha', 'capim', 'mala', 'osso', 'pica', 'leque', 'livro', 'almofada', 'colher', 'vara', 'cajado', 'galao', 'caixa', 'luneta')
 DO_PUNHO = ('martelo', 'caneca', 'chave', 'pecabra', 'livro', 'balde')
 
 
