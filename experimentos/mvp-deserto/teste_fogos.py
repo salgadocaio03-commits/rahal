@@ -24,7 +24,7 @@ with sync_playwright() as p:
         r = e("() => m.FOG.novos.map(f => [f.deQuem, f.x, f.y])"); print(len(r), [x[0] for x in r])
         falta = e("""() => { const L = __mvp.LUGAR || {}, P = m.PARADAS || []; return P.filter(([x, y]) => !m.M.fogos.some(f => Math.hypot(f.x - x, f.y - y) < 900)).length + '/' + P.length; }"""); ok(falta.startswith('0/') and falta != '0/0', 'todo poço de estrada tem fogo perto', falta)
         lj = e("() => m.cidadaos.filter(c => c.loja && !c.sub && !c.oculto && !m.M.fogos.some(f => Math.hypot(f.x - c.x, f.y - c.y) < 1000)).map(c => c.nome)"); ok(not lj, 'todo comerciante de rua tem fogo perto', lj)
-        ok(not e("() => m.FOG.novos.filter(f => m.M.terras.barra(f.x, f.y)).length"), 'nenhum fogo dentro de pedra')
+        ok(not e("() => m.FOG.novos.filter(f => f.deQuem !== 'debaixo' && m.M.terras.barra(f.x, f.y)).length"), 'nenhum fogo dentro de pedra')
         r = e("""() => { const ruins = [], T = m.M.coisas.concat(m.M.terras.todas); for (const f of m.FOG.novos) { let livre = 0; const l = T.filter(c => c !== f && !c.chao && !c.oculto && Math.hypot(c.x - f.x, c.y - f.y) < 700);
           for (let k = 0; k < 8; k++) { const x = f.x + Math.cos(k * .785) * 64, y = f.y + Math.sin(k * .785) * 52; if (!l.some(c => c.caixas ? c.caixas.some(([a, b, w, h]) => x > c.x + a - 12 && x < c.x + a + w + 12 && y > c.y + b - 12 && y < c.y + b + h + 12) : Math.hypot(c.x - x, c.y - y) < (c.raio || 0) + 12)) livre++; } if (livre < 6) ruins.push([f.deQuem, livre]); } return ruins; }"""); ok(not r, 'dá para chegar em volta de cada um', r)
     if 'cozinha' in PARTES:

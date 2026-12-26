@@ -93,7 +93,7 @@ export function cria(C) {
     P.passo(dt); if (sume.contratado && sume.x === undefined) return; poe(); poeGrande(); passoFalso(dt); passoJogo(dt); passoAreia(dt); for (const r of ceu) r.t += dt; ceu = ceu.filter(r => r.t < 2.6);
     for (const r of ceu) if (r.t > 0.7 && !r.fez) { r.fez = 1; som.em(r.x).erupcao(); C.treme(0.08); }
     const on = aberta(); if (on && !eraAberta && !eu.sub && dist(eu, FEIRA) < 9000 && dist(eu, FEIRA) > 1400) C.sinal('feiraLonge', 'Uma rabeca, muito longe. No deserto, de noite, com as duas luas.'); eraAberta = on;
-    if (on && !eu.sub && !G.fala && dist(eu, FEIRA) < 1300 && R() < dt * 0.02) solta(FEIRA.x + entre(-300, 300), FEIRA.y - 200); const f = C.carga('pisaleve'); if (f && !f.dono && !f.contratado) f.oculto = !on;
+    if (on && !eu.sub && !G.fala && dist(eu, FEIRA) < 1300 && R() < dt * 0.02) solta(FEIRA.x + entre(-300, 300), FEIRA.y - 200); const f = C.carga('pisaleve'); if (f && !f.contratado) { if (!f.dono) f.oculto = f.daFeira = !on; else if (f.daFeira) f.oculto = f.daFeira = false; }   // comprada, ela nunca mais some com a feira
     if (on && dist(eu, FEIRA) < 1200 && Z().foi !== G.dia && !eu.sub) { if (!Z().feiras) C.lembra('Achei a feira das duas luas. Lanterna, rabeca, troca.'); Z().foi = G.dia; Z().feiras++; }
   }
   function desenhaCeu(g, ox, oy, VW, VH) {

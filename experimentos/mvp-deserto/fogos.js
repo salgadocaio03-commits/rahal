@@ -18,6 +18,7 @@ export function criaFogos(C) {
     for (let d = perto; d < 620; d += 50) for (let k = 0; k < 14; k++) { const a = 1.9 + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 0.45, u = Math.round(x + Math.cos(a) * d), v = Math.round(y + Math.sin(a) * d * 0.8); if (!pertoDaEstrada(u, v, 70) && !C.barra(u, v) && noChao(u, v) && C.gente().every(p => p.sub || Math.hypot((p.casa || p).x - u, (p.casa || p).y - v) > 80)) return [u, v]; }
     return null;
   }
+  const CANTO = { debaixo: [-95, 100] };   // rua cheia, sem canto livre nas contas: o lugar foi escolhido à mão
   const novos = [];
   function semeia() {
     for (const c of M.coisas) if (c.nome === 'fogueira' && c.fogo && !M.fogos.includes(c)) M.fogos.push(c);   // a do Posto da Guilda
@@ -25,7 +26,7 @@ export function criaFogos(C) {
       ...C.lojistas().map(c => [c.x, c.y, 170, c.nome]), ...PARADAS.map(([x, y], i) => [x + (i % 2 ? 60 : -60), y - 150, 90, 'poço'])];
     const tudo = M.coisas.concat(M.terras.todas);
     for (const [x, y, d, nome] of l) {
-      if (M.fogos.some(f => Math.hypot(f.x - x, f.y - y) < 640)) continue; vizinhas = tudo.filter(c => !longe(c, x, y)); const q = acha(x, y, d); if (!q) continue;
+      if (M.fogos.some(f => Math.hypot(f.x - x, f.y - y) < 640)) continue; vizinhas = tudo.filter(c => !longe(c, x, y)); const q = CANTO[nome] ? [x + CANTO[nome][0], y + CANTO[nome][1]] : acha(x, y, d); if (!q) continue;
       const f = C.peca(q[0], q[1]); Object.assign(f, { fogo: true, r: 260, deQuem: nome }); M.coisas.push(f); M.fogos.push(f); novos.push(f);
     }
   }
