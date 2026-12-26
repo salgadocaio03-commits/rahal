@@ -2,7 +2,7 @@
 // demais, anda devagar e fica para trás; correr cansa; brigar e rolar com peso custa mais. Ninguém aparece do nada ao seu
 // lado: quem ficou longe vem andando, passa pela mesma porta e chega quando chegar. Na ordem "Andar juntos", o grupo vai no
 // passo de quem está mais lento.
-import { pesoTotal, cargaMax, lentidao } from './itens.js?v=78';
+import { pesoTotal, cargaMax, lentidao } from './itens.js?v=79';
 
 const PERTO = 700;   // quem está a esta distância atravessa a porta junto com você
 // passou do limite, o passo cai; no dobro do limite, quase se arrasta (vale para você também)

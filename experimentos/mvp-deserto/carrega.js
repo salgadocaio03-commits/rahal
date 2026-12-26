@@ -1,7 +1,7 @@
 // Rahal, mini jogo: carregar alguém nas costas. Abaixar, pôr nos ombros, levantar, andar curvado e pôr no chão; o peso de
 // quem vai nas costas; e quem recebe um procurado (os guardas da Ferrugem e os do portal do Ponto Final).
 // O desenho vem do Blender (sprite-detalhado/carga.py): as camadas de quem carrega (heroi.js) e o carregado por cima.
-import { pesoTotal, cargaMax } from './itens.js?v=78';
+import { pesoTotal, cargaMax } from './itens.js?v=79';
 
 const COSTAS = 75;                       // quanto as costas aguentam além da mochila, em quilos
 const SOBE = [0.34, 0.3, 0.26], DESCE = [0.22, 0.28, 0.3];   // segundos de cada pedaço do gesto

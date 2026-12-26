@@ -2,8 +2,8 @@
 // O vento cobre e descobre coisas, o mapa de papel não guarda a areia, há um povo que não para e, embaixo, alguma coisa que
 // sente quem corre. Nada disto é tarefa: sem aviso, sem lista, sem trancar nada. O que é o bicho, de quem é o osso e por que
 // a Guilda nega a rota ficam sem resposta de propósito.
-import { LUGARES_NOVOS as N, PARADAS_POVO, LAJES, naLaje, ESTACAS } from './terras.js?v=78';
-import { naRegiao, REG } from './regioes.js?v=78';
+import { LUGARES_NOVOS as N, PARADAS_POVO, LAJES, naLaje, ESTACAS } from './terras.js?v=79';
+import { naRegiao, REG } from './regioes.js?v=79';
 
 const AREIA = REG.dunas.t.map(c => (Array.isArray(c) ? `rgb(${c.join(',')})` : c)), PO = REG.dunas.t.map(c => (Array.isArray(c) ? c : [222, 170, 102]));
 export const PROSA_DUNAS = {
