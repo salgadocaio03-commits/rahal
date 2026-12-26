@@ -138,7 +138,7 @@ with sync_playwright() as p:
         e("() => { limpa(); C.fala(C.remanso); }"); passa_fala(); escolhe('Negociar'); ok(e('!!__mvp.G.lojas.remanso'), 'o Seu Remanso compra e vende'); e('limpa()')
 
     def save():
-        e("() => { zera(); pasta(P.x, P.y + 80); Object.assign(__mvp.G.verde, { conf: .5, manto: 3, serra: 2, bomba: 4, febre: __mvp.G.dia * 1440 + __mvp.G.min + 900 }); __mvp.G.verde.solto[1] = __mvp.G.dia; }")
+        e("() => { zera(); pasta(P.x, P.y + 80); Object.assign(__mvp.G.verde, { conf: .5, manto: 3, serra: 2, bomba: 4, febre: __mvp.G.dia * 1440 + __mvp.G.min + 900 }); __mvp.G.verde.solto = { 1: __mvp.G.dia }; }")
         r = e("""() => { const d = JSON.parse(JSON.stringify(__mvp.dadosSave())); window.g0 = d; return [d.v || S.SAVE_V, d.verde.conf]; }"""); ok(r[1] == .5 and e('S.SAVE_V') == 32, f'guarda: {r}')
         e("() => { S.grava(2, g0); }"); 
         v = e("""() => { const d = JSON.parse(JSON.stringify(g0)); d.v = 16; delete d.verde; d.feras = (d.feras || []).slice(0, -C.lacos.length); S.grava(3, d); const x = S.le ? S.le(3) : null; return x ? [x.v, x.verde] : Object.keys(S); }"""); print('     save velho convertido:', v)

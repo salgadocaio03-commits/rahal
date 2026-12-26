@@ -1867,12 +1867,13 @@ function passoFontes(dt) {
   const todos = companhiaToda(), briga = COM.foge() || [...bandidos, ...ferasBravas()].some(b => !b.caido && !b.oculto && b.ia === 'luta' && dist(b, eu) < 900);
   todos.forEach((o, i) => {
     if (o.caido || o.sub || briga || eu.carrega && o === eu.carrega || o.modo !== 'segue') { o.vaiBeber = null; return; }
-    if (o.vaiBeber || !FONTES.length || Math.abs(G.t - (o.semAgua ?? -99)) < 12) return;
+    if (o.vaiBeber || !FONTES.length || Math.abs(G.t - (o.semAgua ?? -99)) < 4) return;
     const c = fontePerto(eu, 430) || (Math.max(o.nosso ? o.need.sede : o.sede || 0) > 0.6 ? fontePerto(o, 800) : null); if (!c || !querAgua(o)) return;
     let x, y; if (c.tipo === 'ponto') { x = c.x + (i - (todos.length - 1) / 2) * 46; y = c.y + 14 + (i % 2) * 12; }
     else {   // em volta da água, do lado de onde ele vem, cada um no seu canto
-      const rx = c.aguada !== undefined ? 150 : 96 + (o.carga ? 34 : 0), usados = todos.filter(q => q !== o && q.vaiBeber && q.vaiBeber.c === c).map(q => q.vaiBeber.a); let a = Math.atan2((o.y - c.y) / 0.66, o.x - c.x);
-      for (let k = 0; k < 9; k++) { const b = a + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.62; if (usados.every(u => Math.abs(Math.atan2(Math.sin(b - u), Math.cos(b - u))) > 0.55)) { a = b; break; } }
+      const rx = c.aguada !== undefined ? 150 : 96 + (o.carga ? 34 : 0), usados = todos.filter(q => q !== o && q.vaiBeber && q.vaiBeber.c === c).map(q => q.vaiBeber.a); let a = Math.atan2((o.y - c.y) / 0.66, o.x - c.x), livre = false;
+      for (let k = 0; k < 9; k++) { const b = a + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.62; if (usados.every(u => Math.abs(Math.atan2(Math.sin(b - u), Math.cos(b - u))) > 0.55)) { a = b; livre = true; break; } }
+      if (!livre) return;   // roda cheia: espera alguém sair
       x = c.x + Math.cos(a) * rx; y = c.y + Math.sin(a) * rx * 0.66; o.vaiBeber = { c, x, y, a, t: 0, bebe: 0 }; return;
     }
     o.vaiBeber = { c, x, y, a: i, t: 0, bebe: 0 };
@@ -1883,7 +1884,7 @@ function indoBeber(o, dt, vel) {
   const v = o.vaiBeber; if (!v) return false;
   v.t += dt; const dx = v.x - o.x, dy = v.y - o.y, d = Math.hypot(dx, dy), larga = v.t > 9 || dist(o, eu) > 1100 || !ehFonte(v.c);
   if (larga && !v.bebe) { o.vaiBeber = null; o.semAgua = G.t; return false; }
-  if (!v.bebe && d > 14 && !(v.t > 3.5 && dist(o, v.c) < 210)) {   // com o poço cheio de gente, bebe de onde conseguiu chegar
+  if (!v.bebe && d > 14 && !(v.t > 3.5 && Math.hypot(v.c.x - o.x, v.c.y - o.y) < (v.t > 6 ? 270 : 200))) {   // com o poço cheio de gente, bebe de onde conseguiu chegar
     anda(o, dx / d * vel, dy / d * vel * 0.78, dt); return true; }
   if (!v.bebe) { v.bebe = 0.01; o.ang = angDe(v.c.x - o.x, v.c.y - o.y); o.dir = dirDe(o.ang); if (o.nosso) { o.J.gesto('bebe', 1.6, () => matouSede(o)); return true; } if (naTela(o)) { som.em(o.x).bebe(); balao(o, o === CAO || o.carga ? 'Slurp' : 'Glub, glub', 1.2, 0); } }
   anda(o, 0, 0, dt); v.bebe += dt; if (v.bebe > (o.nosso ? 3 : 1.7)) matouSede(o); return true;

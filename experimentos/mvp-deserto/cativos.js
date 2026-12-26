@@ -5,11 +5,11 @@
 // Estado: G.cat = { l: fichas, n, fora: { morador: dia da volta }, magoa: { morador: até que dia }, novas, msg }.
 import { ITENS, conta, tira, guarda } from './itens.js?v=83';
 
-// quem tem desenho de mãos presas (sprite-detalhado/preso.py). As crianças não estão aqui, e por isso ninguém consegue pegá-las
+// quem tem desenho de mãos presas (sprite-detalhado/preso.py). As crianças (Pitu, Gaivota, Téo) não estão aqui, e por isso ninguém consegue pegá-las
 export const COM_PRESO = new Set(('bento celeste kesh seiva cipo tari remanso zelador serra serrador_a serrador_b zaira sadi mirra uba tome preso_sal zuleica ruco tonha anselmo vela dimas mirela ishka lauro iris cobrador tesh osha rukh sira joana tobias lua odete ' +
   'sesh varo nila oru nair onofre ruk dalva jari ubaldo cidalia quirino poupado ravi brita pequi guarda_ferrugem guarda_pf escolta corrente_a corrente_b raspador bandido1 bandido2 bandido3 dente brasa capataz cao_velho mao_torta viuva ilario ze_faisca ticao riscado ' +
   'fagulha borralho cinza carvao rato mascate peregrino mestre_caravana carregador carregadora caravaneiro ferreiro tecela benzedeira aguadeiro oleiro cantora catador anciao ferido cobra_estrada cascalho jandira tibo irani abade novica zinco cravo soldado quiteria tenaz ' +
-  'nilza parafuso devedor dourado aurea alva perolino jacinta nobre_a nobre_b cota marola baixo_a baixo_b quilha').split(' '));
+  'nilza parafuso devedor dourado aurea alva perolino jacinta nobre_a nobre_b cota marola baixo_a baixo_b quilha' + ' abilio cida craca damiao dita firma fiscal folheiro marilda no_cego nuno rebite rosalvo sangrador tonico' + ' falso').split(' '));
 const NOMES = ['Abílio', 'Venâncio', 'Tarcísio', 'Belmiro', 'Jurandir', 'Ozório', 'Clemente', 'Demétrio', 'Firmo', 'Hilário', 'Lindolfo', 'Messias', 'Nicanor', 'Olavo', 'Porfírio', 'Rufino', 'Silvério', 'Teodoro'];
 const JEITOS = ['medroso', 'orgulhoso', 'esperto', 'leal'];
 const NO = { algemas: { nome: 'as algemas', dura: 0 }, amarras: { nome: 'as amarras', dura: 14 * 60 }, trapos: { nome: 'dois trapos', dura: 6 * 60 } };

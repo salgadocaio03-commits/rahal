@@ -4,7 +4,7 @@
 // Quem luta tem a folha repartida (sprite-detalhado/repartir.py): a de andar vem primeiro, e a de correr e as de golpe só
 // quando são usadas. Assim um bandido parado ocupa 14 MB em vez de 60.
 const PASTA = 'arte/gente/', V = '?v=83', MAX = 20, ESPERA = 20;   // quantas folhas guardar, e segundos sem ver antes de soltar
-export const COM_ARTE = new Set(['preso_sal', 'anselmo', 'bento', 'celeste', 'cobrador', 'dimas', 'iris', 'ishka', 'joana', 'kesh', 'lauro', 'lua',
+export const COM_ARTE = new Set(['fiscal', 'preso_sal', 'anselmo', 'bento', 'celeste', 'cobrador', 'dimas', 'iris', 'ishka', 'joana', 'kesh', 'lauro', 'lua',
   'mirela', 'odete', 'osha', 'ruco', 'rukh', 'sira', 'tesh', 'tobias', 'tonha', 'vela', 'zuleica',
   'cravo', 'soldado', 'quiteria', 'tenaz', 'nilza', 'fuligem', 'devedor', 'parafuso',   // as Cinzas (gente8.py)
   'seiva', 'cipo', 'tari', 'broto', 'remanso', 'zelador', 'serra', 'serrador_a', 'serrador_b',   // o Verde (gente10.py)
@@ -27,7 +27,7 @@ export async function abreImagem(src) { const r = await fetch(src); if (!r.ok) t
 // devolve a memória da imagem que ninguém mais usa (sem isto o navegador só devolve quando quer). Espera um pouco: o quadro de agora ainda pode estar desenhando com ela
 export const fechaImagem = img => { if (img && img.close) setTimeout(() => img.close(), 3000); };
 // o corpo machucado (sprite-detalhado/ferido.py): uma folha por lugar do corpo, que só chega quando alguém perto se fere ali
-export const COM_FERIDO = new Set('bode cida no_cego aurea bandido1 bandido2 bandido3 borralho brasa brita cabra calango cao cao_velho capataz capivara caranguejo carvao cascalho casuar cinza cobra_estrada corcunda corrente_a corrente_b corticol couraca cravo dente dorminhoco dourado enterradeira escolta fagulha fucador garapa guarda_ferrugem guarda_pf hiena ilario mae mao_torta mastim milhafre nadasal onca orelhapreta pequi pernalta quebraossos raposa raspador rato ravi riscado selvagem serra serrador_a serrador_b soldado ticao vigia viuva ze_faisca'.split(' '));   // quem pode se ferir e já tem o desenho
+export const COM_FERIDO = new Set('bode cida no_cego aurea bandido1 bandido2 bandido3 borralho brasa brita cabra calango cao cao_velho capataz capivara caranguejo carvao cascalho casuar cinza cobra_estrada corcunda corrente_a corrente_b corticol couraca cravo dente dorminhoco dourado enterradeira escolta fagulha fucador garapa guarda_ferrugem guarda_pf hiena ilario mae mao_torta mastim milhafre nadasal onca orelhapreta pequi pernalta quebraossos raposa raspador rato ravi riscado selvagem serra serrador_a serrador_b soldado ticao vigia viuva ze_faisca capivarao cascolargo corisca craca falso fiscal folheiro grauna jurema lanudo mulaferro nina pedra pisaleve rebite sangrador sume'.split(' '));   // quem pode se ferir e já tem o desenho
 const FERIDO = new Map();   // nome -> { info, partes: { grupo: { img, vista } } }
 export function ferido(nome, grupo, agora) {
   if (!COM_FERIDO.has(nome)) return null;
