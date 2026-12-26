@@ -117,7 +117,7 @@ export function criaVerde(C) {
   const noMato = o => verde(o) && perto(o, ['mato_alto', 'capim_alto'].concat(o === eu && veste('tronco') === 'mantoF' ? ['moita', 'arvore', 'arvore2'] : []));
   let matoT = 0, matoV = false;
   function passoMato(dt) {
-    if ((matoT -= dt) < 0) { matoT = 0.2; matoV = eu.agachado && !eu.caido && noMato(eu); }
+    if ((matoT -= dt) < 0) { matoT = 0.2; matoV = (eu.agachado || C.guiaDoMato() && !eu.correndo) && !eu.caido && noMato(eu); }
     const brigam = matoV && [...bandidos, ...feras].some(b => !b.caido && !b.oculto && b.ia === 'luta' && b.inimigo !== false && dist(b, eu) < 520);
     const agora = matoV && !brigam && !eu.corpo.lampiaoAceso;
     if (agora) { eu.furtivo = Math.max(eu.furtivo || 0, 0.35); eu.furtivoEm = { x: eu.x, y: eu.y }; }

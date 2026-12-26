@@ -65,7 +65,7 @@ export function cria(C) {
   function solta(x, y) { ceu.push({ x, y, t: 0, cor: ['#ffd060', '#7ab8ff', '#ff8a6a', '#c8a0ff'][R() * 4 | 0], v: Array.from({ length: 26 }, (_, i) => [Math.cos(i * 0.242) * entre(0.6, 1), Math.sin(i * 0.242) * entre(0.6, 1)]) }); som.assobio(); }
   function rojao() { if (!P.tem('rojao')) return; P.tira('rojao'); solta(eu.x, eu.y - 90); for (const f of C.feras) if (!f.caido && !f.morto && f.inimigo && !f.sub && dist(f, eu) < 1100) { f.ia = 'volta'; f.alvoLuta = null; f.fraco = true; f.medo = G.t + 14; } C.barulho(eu.x, eu.y, 1600); aviso('Sobe, estoura, e tudo que tem quatro patas lembra de outro compromisso.', 3); }
   // ---------- o que aparece e some ----------
-  function poe(ja) { const on = aberta(); if (ja || on !== ultA) { const vendo = !eu.sub && dist(eu, FEIRA) < 1500; if (!ja && vendo && !on) { /* de manhã, na sua frente, o vento leva */ aviso('O vento passa uma vez. Quando a areia assenta, não tem feira nenhuma.', 4); som.onda(); if (!Z().viuFim) { Z().viuFim = 1; C.lembra('A feira das duas luas some de manhã. Não fica nem a marca.'); } } ultA = on; for (const c of tudo) C.liga(c, on); C.apagaRastros && !on && C.apagaRastros(1); if (on && Z().ultF !== G.dia) { Z().ultF = G.dia; } } }
+  function poe(ja) { const on = aberta(); if (ja || on !== ultA) { const vendo = !eu.sub && dist(eu, FEIRA) < 1500; if (!ja && vendo && !on) { /* de manhã, na sua frente, o vento leva */ aviso('O vento passa uma vez. Quando a areia assenta, não tem feira nenhuma.', 4); som.vento_golpe(0.3); for (const c of P.l) if (!c.contratado) { C.faisca(c.x, c.y - 30, '#e0b878', 12); c.oculto = true; } if (!Z().viuFim) { Z().viuFim = 1; C.lembra('A feira das duas luas some de manhã. Não fica nem a marca.'); } } ultA = on; for (const c of tudo) C.liga(c, on); C.apagaRastros && !on && C.apagaRastros(1); if (on && Z().ultF !== G.dia) { Z().ultF = G.dia; } } }
   function poeGrande(ja) { const z = Z(), v = G.dunas ? G.dunas.vento : 0; if (z.vento !== v && (ja || eu.sub ? !dentro() : dist(eu, ENTERRADA) > 1800)) { z.vento = v; const s = Math.sin(v * 91.7 + 13.1) * 43758.5; z.grande = s - Math.floor(s) < 0.42 ? 1 : 0; z.areia = 0; if (z.grande && z.levou) { z.achou = z.achou.map(d => (d && G.dia - d > 12 ? 0 : d)); } } for (const c of grande) { c.oculto = !z.grande; if (c.nome) C.liga(c, !!z.grande); } }
   // ---------- dentro da carroça: a areia desce enquanto se mexe ----------
   const dentro = () => { const q = eu.sub && C.casaEm(eu.x, eu.y); return !!q && q.id === 'enterradaD'; }; let chiou = 0;
@@ -77,15 +77,20 @@ export function cria(C) {
   }
   // ---------- o Falso Guia: de noite, perto das estacas; some na areia quando apanha ----------
   const falso = C.bandidos.find(b => b.cacado === 'falso'); let some0 = 0;
+  // escondido, ninguém pensa por ele: quem conta o tempo é o passo da região
+  function passoFalso(dt) {
+    if (some0 <= 0) return; some0 -= dt; const b = falso; if (b.caido || eu.sub || dist(b, eu) > 2000) { some0 = 0; b.oculto = false; return; } b.oculto = some0 > 0; if (b.oculto) return;
+    b.x = eu.x - Math.cos(eu.ang) * 190; b.y = eu.y - Math.sin(eu.ang) * 130; b.ia = 'luta'; b.alvoLuta = null; som.em(b.x).cascalho(0.8); C.faisca(b.x, b.y - 20, '#e0b878', 20);
+  }
   function cuida(b, dt) {
     if (b !== falso || b.caido) return false;
-    if (some0 > 0) { some0 -= dt; b.oculto = true; if (some0 <= 0) { const a = eu.ang + Math.PI; b.x = eu.x - Math.cos(eu.ang) * 190; b.y = eu.y - Math.sin(eu.ang) * 130; void a; b.oculto = false; b.ia = 'luta'; b.alvoLuta = null; som.em(b.x).cascalho(0.8); C.faisca(b.x, b.y - 20, '#e0b878', 20); } return true; }
+    if (some0 > 0) return true;
     if (b.ia === 'luta' && b.vida < 0.55 && !b.sumiuJa) { b.sumiuJa = true; some0 = 1.5; C.faisca(b.x, b.y - 30, '#e0b878', 26); som.em(b.x).cascalho(1); aviso('Um punhado de areia no rosto. Ele não está mais ali.', 2); return true; }
     if (b.ia !== 'luta') b.sumiuJa = false; return false;
   }
   const rotulo = c => (c.usa === 'estacaD' && !falso.caido && ESTACAS.indexOf(TOCA) === c.n ? 'Olhar a estaca' : null), usa = c => { if (c.usa !== 'estacaD' || ESTACAS.indexOf(TOCA) !== c.n || falso.morreuT || falso.caido) return false; abreFala('A estaca', ['O pano é azul, mas é novo. Azul demais. O nó aponta para onde não tem nada.', 'A areia em volta foi alisada com a mão.']); return true; };
   function passo(dt) {
-    P.passo(dt); if (sume.contratado && sume.x === undefined) return; poe(); poeGrande(); passoJogo(dt); passoAreia(dt); for (const r of ceu) r.t += dt; ceu = ceu.filter(r => r.t < 2.6);
+    P.passo(dt); if (sume.contratado && sume.x === undefined) return; poe(); poeGrande(); passoFalso(dt); passoJogo(dt); passoAreia(dt); for (const r of ceu) r.t += dt; ceu = ceu.filter(r => r.t < 2.6);
     for (const r of ceu) if (r.t > 0.7 && !r.fez) { r.fez = 1; som.em(r.x).erupcao(); C.treme(0.08); }
     const on = aberta(); if (on && !eraAberta && !eu.sub && dist(eu, FEIRA) < 9000 && dist(eu, FEIRA) > 1400) C.sinal('feiraLonge', 'Uma rabeca, muito longe. No deserto, de noite, com as duas luas.'); eraAberta = on;
     if (on && !eu.sub && !G.fala && dist(eu, FEIRA) < 1300 && R() < dt * 0.02) solta(FEIRA.x + entre(-300, 300), FEIRA.y - 200); const f = C.carga('pisaleve'); if (f && !f.dono && !f.contratado) f.oculto = !on;

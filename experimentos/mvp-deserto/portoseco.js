@@ -93,13 +93,13 @@ export function cria(C) {
   function chapa(c) {
     const z = Z(); if (!z.combina) return aviso('O Cabo olha para você e balança a cabeça. Primeiro, a Mestra Estopa.', 2.6);
     if (z.diaC !== G.dia) { z.diaC = G.dia; z.chapas = 0; } if (z.chapas >= POR_DIA) return aviso('Por hoje o casco já deu o que tinha de dar.', 2.4); if (casco.cai) return;
-    C.quebra(c, 1.1, () => { som.em(c.x).picareta('ferro'); C.barulho(c.x, c.y, 500); C.faisca(c.x, c.y - 90, '#ffd890', 10); C.treina('mineracao', 0.12); if (c.i !== casco.qual) return aviso('Surdo. Aqui ele ainda segura.', 1.8); if (++casco.bate[c.i] >= GOLPES) { casco.cai = { i: c.i, x: c.x, y: c.y, t: 1.5 }; casco.bate[c.i] = 0; balao({ x: c.x, y: c.y - 60, oculto: false }, 'RRRRREC', 1.4, 0); C.treme(0.2); som.alerta(); } else casco.t = 0; }); eu.acao.gesto = 'pica';
+    C.quebra(c, 1.1, () => { som.em(c.x).picareta('ferro'); C.barulho(c.x, c.y, 500); C.faisca(c.x, c.y - 90, '#ffd890', 10); C.treina('mineracao', 0.12); if (c.i !== casco.qual) return aviso('Surdo. Aqui ele ainda segura.', 1.8); if (++casco.bate[c.i] >= GOLPES) { casco.cai = { i: c.i, x: c.x, y: c.y + 44, t: 1.5 }; casco.bate[c.i] = 0; balao({ x: c.x, y: c.y - 60, oculto: false }, 'RRRRREC', 1.4, 0); C.treme(0.2); som.alerta(); } else casco.t = 0; }); eu.acao.gesto = 'pica';
   }
   function passoCasco(dt) {
     if (eu.sub || dist(eu, { x: CASCO[0], y: CASCO[1] }) > 1200) { casco.cai = null; return; }
     if ((casco.t += dt) > 7 && !casco.cai) { casco.t = 0; casco.qual = (casco.qual + 1 + (R() * 2 | 0)) % 3; }
     if (Z().combina && !casco.cai && Math.floor(casco.t / 1.6) !== Math.floor((casco.t - dt) / 1.6)) { const c = chapas[casco.qual]; if (dist(c, eu) < 420) som.em(c.x).range(); }
-    const q = casco.cai; if (q && (q.t -= dt) <= 0) { casco.cai = null; Z().chapas++; C.treme(0.4); som.em(q.x).acerto(1, true); for (let i = 0; i < 3; i++) C.faisca(q.x - 40 + i * 40, q.y + 20, '#c8a078', 10); if (dist(q, eu) < 78 && eu.ifr <= 0) { C.machuca('tronco', 0.35); eu.vida -= 0.28; C.vibra(1, 400); aviso('A chapa pega você de quina. Ela avisou.', 2.6); if (eu.vida <= 0) C.apaga(); } C.larga('chapaNavio', 1, q.x, q.y + 34); if (R() < 0.4) C.larga('bronze', 1, q.x + 30, q.y + 44); if (R() < 0.6) C.larga('sucata', 2, q.x - 34, q.y + 44); }
+    const q = casco.cai; if (q && (q.t -= dt) <= 0) { casco.cai = null; Z().chapas++; C.treme(0.4); som.em(q.x).acerto(1, true); for (let i = 0; i < 3; i++) C.faisca(q.x - 40 + i * 40, q.y + 20, '#c8a078', 10); if (dist(q, eu) < 78 && eu.ifr <= 0) { C.machuca('tronco', 0.35); eu.vida -= 0.28; C.vibra(1, 400); aviso('A chapa pega você de quina. Ela avisou.', 2.6); if (eu.vida <= 0) C.apaga(); } C.larga('chapaNavio', 1, q.x, q.y + 6); if (R() < 0.4) C.larga('bronze', 1, q.x + 30, q.y + 16); if (R() < 0.6) C.larga('sucata', 2, q.x - 34, q.y + 16); }
   }
   // ---------- o balde do muro ----------
   const lanterna = () => { const k = (G.t / 26) % 1, u = k < 0.5 ? k * 2 : 2 - k * 2; return { x: BALDE.x - 760 + 1520 * u, y: BALDE.y - 130 }; }, vista = () => Math.abs(lanterna().x - BALDE.x) < 250;

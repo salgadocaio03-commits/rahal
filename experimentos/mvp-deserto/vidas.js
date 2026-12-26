@@ -55,7 +55,13 @@ export function criaVidas(C) {
   }
   const TIRA = b => MEUS.includes(b.grupo), deles = b => !b.irritado;
   const cuida = (b, dt) => { for (const r of l) if (r.cuida && r.cuida(b, dt)) return true; return false; };
-  const boato = () => { const q = l.filter(r => r.boatoLonge); const x = q[R() * q.length | 0]; return x ? x.boatoLonge() : null; };
+  // o que se conta destes lugares longe deles: sem risco no mapa, sem endereço, só a conversa
+  const LONGE = [['No Verde tem gente que mora em cima de um lago. A casa balança e ninguém repara.'], ['Um mestre de remédio, lá no Verde, mistura flor que só abre de noite. Quem foi, voltou enxergando no escuro. Quase todos.'],
+    ['Queimaram uma vila nas Cinzas. Estão levantando de novo, uma casa por vez. O Forte conta as cabeças.'], ['Tem um ímã debaixo de um ferro-velho, nas Cinzas. Um conhecido desceu de armadura. A armadura ficou.'],
+    ['Na Baía Seca desmancham navio a martelo. Pagam pela chapa. O navio não gosta.'], ['Meia-noite, no muro da Arca, desce um balde. Eu não disse nada.'],
+    ['Quando as duas luas enchem juntas, o povo do pano azul faz feira na areia. De manhã não tem nem pegada.'], ['Tem um guia nas dunas que muda as estacas de lugar. Ninguém achou o corpo de quem foi atrás.'],
+    ['Os monges da Tempestade ficam acordados à meia-noite, sentados em volta de um rádio. Esperando o quê, eles não dizem.'], ['Raio que cai na areia vira vidro. Tem quem finque ferro no chão e espere. Tem quem não volte.']];
+  const boato = () => LONGE[R() * LONGE.length | 0];
   const interativos = () => l.flatMap(r => (r.interativos ? r.interativos() : []));
   const luzes = q => { const t = []; for (const r of l) if (r.luzes) r.luzes(t); for (const [x, y, r, cor, k = 1] of t) if (k > 0) q.push({ x, y, r, cor: cor.split(',').map(v => v * Math.min(1, k)) }); }, desenha = g => chama('desenha', g), ceu = (...a) => chama('ceu', ...a);
   // o bicho de carga da região: o que só ele faz

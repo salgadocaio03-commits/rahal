@@ -12,7 +12,7 @@ const GENTE = [
   ['ferrao', 'Ferrão', 'o Ferrão', 'andarilho', 0, [[6, L(200, -20, { ronda: 120 })], [12, O(610, 400)], [14, L(500, 60, { ronda: 60, martela: 1 })], [19, O(610, 400)], [22, some(PO)]]],
   ['zita', 'Zita', 'a Zita', 'zuleica', 1, [[6.5, T(420, 300)], [9, L(300, 60, { ronda: 60 })], [18, T(420, 300)], [22, some(PZ)]]],
   ['caco', 'Caco', 'o Caco', 'andarilho', 0, [[7, L(420, 60, { ronda: 70, martela: 1 })], [12, T(240, 320)], [14, L(420, 60, { ronda: 70, martela: 1 })], [19, T(240, 320)], [22.4, some(PZ)]]],
-  ['cisca', 'Vó Cisca', 'a Vó Cisca', 'celeste', 1, [[6, L(-60, 330, { dir: 0, peneira: 1 })], [17, O(150, 400)], [20.5, some(PO)]]],
+  ['cisca', 'Vó Cisca', 'a Vó Cisca', 'celeste', 1, [[6, L(-385, 300, { dir: 0, peneira: 1 })], [17, O(150, 400)], [20.5, some(PO)]]],
   ['dalvo', 'Dalvo', 'o Dalvo', 'andarilho', 0, [[5, { ...FORNO, x: FORNO.x + 110, y: FORNO.y + 40, dir: 5, forno: 1 }], [20, O(620, 250)], [22.5, some(PO)]]],
   ['grauna', 'Graúna', 'a Graúna', 'zuleica', 1, [[6, L(740, 330, { ronda: 60 })], [13, O(470, 330)], [15, L(560, 200, { ronda: 90 })], [20, O(470, 330)], [23, some(PO)]]],
 ];
@@ -54,7 +54,7 @@ export function cria(C) {
   const { G, eu, dist, R, abreFala, escolhas, som, balao, aviso, naTela } = C, FORA = some(L(0, 0));
   const D = { id: 'cinzas', L: QUEI, GENTE, SALAS: ['olindaC', 'beneditoC', 'zitaC'].map(viva), merc: 'grauna', saida: PO, OI, NOVAS, raio: 2600, foi: (c, z) => (z.levou[c.id] || 0) > G.dia || z.escond[c.id] === G.dia && !!PAT.cena(), fora: FORA,
     novo: () => ({ casas: 2, obra: 0, prox: 0, levou: {}, escond: {}, ferro: [0, 0, 0, 0, 0], aco: 0, chave: 0 }),
-    troca: (c, q, z) => (z.casas < 3 && q.sala === sala('zitaC') ? (q.some ? some(PO) : L(c.id === 'zita' ? 260 : 360, 70, { ronda: 40 })) : q),
+    troca: (c, q, z) => (z.casas < 3 && (q.sala === sala('zitaC') || q.some && q.x === PZ.x && q.y === PZ.y) ? (q.some ? some(PO) : L(c.id === 'zita' ? 260 : 360, 70, { ronda: 40 })) : q),
     FALA_RUA: { martela: ['Tá. Tá. Tá.', 'Segura aí!', 'Torto. Bonito.'], peneira: ['Fino... fino... opa.', 'Botão. Outro.', 'Não é ouro. Nunca é.'], forno: ['Ainda não.', 'Vermelho...', 'Mais fole!'] },
     PAPO: [['olinda', 'benedito', 'Já comeu?', 'Já toquei.', 'Não foi o que eu perguntei.'], ['zita', 'caco', 'Está torta essa porta.', 'Você que está torta!', '...Está mesmo.'], ['ferrao', 'grauna', 'Poeira no norte.', 'Vento.', 'E se não for?', 'Aí eu levanto.'], ['cisca', 'caco', 'Isto é seu?', 'Meu dente!', 'Guarda. Você perde tudo.'], ['dalvo', 'grauna', 'Mais lenha.', 'Pede direito.', '...Por favor.']],
     FRIO: ['O pão acabou.', 'A gente está ocupado. Levantando casa.', 'Hoje eu não ouvi o sino. Ouvi você.'],

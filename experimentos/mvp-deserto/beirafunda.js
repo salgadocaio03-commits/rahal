@@ -13,7 +13,7 @@ const GENTE = [
   ['canico', 'Caniço', 'o Caniço', 'andarilho', 0, [[5, L(470, 36, { dir: 4, pesca: 1 })], [11.5, N(200, 330)], [14, L(300, 30, { ronda: 30, chato: 0.2 })], [18.5, N(200, 330)], [22, some(PN)]]],
   ['tainha', 'Tainha', 'o Tainha', 'andarilho', 0, [[5.5, { x: SERR.x - 330, y: SERR.y + 250, ronda: 60, corta: 1 }], [18, N(420, 330)], [21.6, some(PN)]]],
   ['garca', 'Vó Garça', 'a Vó Garça', 'celeste', 1, [[6, L(110, 20, { dir: 4, remenda: 1 })], [18, B(560, 250)], [20.5, some(PB)]]],
-  ['pitu', 'Pitu', 'Pitu', 'andarilho', 0, [[7, L(-15, 300, { ronda: 60, chato: 2 })], [12, L(30, 640, { ronda: 90 })], [18, B(300, 330)], [20, some(PB)]]],
+  ['pitu', 'Pitu', 'Pitu', 'andarilho', 0, [[7, L(-15, 300, { ronda: 60, chato: 2 })], [12, L(-90, 668, { ronda: 60 })], [18, B(300, 330)], [20, some(PB)]]],
   ['barreiro', 'Zé do Barreiro', 'o Zé do Barreiro', 'andarilho', 0, [[5.5, { x: CURR.x + 20, y: CURR.y + 6, ronda: 40 }], [18.6, B(620, 380)], [22, some(PB)]]],
   ['jurema', 'Jurema Pé-Mole', 'a Jurema', 'zuleica', 1, [[6, L(-160, 640, { dir: 0 })], [13, L(520, 30, { dir: 0 })], [18, B(120, 390)], [23, some(PB)]]],
 ];
@@ -119,7 +119,7 @@ export function cria(C) {
   const sang = C.bandidos.find(b => b.cacado === 'sangrador'); let pinga = 0, fugiu = 0, ondas = [];
   function cuida(b, dt) {
     if (b !== sang || b.caido) return false;
-    if (b.ia !== 'luta') { fugiu = 0; if (noHosp() && eu.correndo && naAgua(eu) && dist(b, eu) < 1700 && !b.ouviu) { b.ouviu = 6; b.dorme = false; balao(b, 'Paciente novo.', 2.4, 0); som.sussurro(); b.ang = Math.atan2(eu.y - b.y, eu.x - b.x); } if (b.ouviu) { b.ouviu -= dt; if (b.ouviu <= 0) b.ouviu = 0; if (dist(b, eu) > 90 && dist(b, eu) < 1700) { P.vai(b, eu.x, eu.y, 118, dt, 60); return true; } } return false; }
+    if (b.ia !== 'luta') { fugiu = 0; if (noHosp() && eu.correndo && naAgua(eu) && dist(b, eu) < 2400 && !b.ouviu) { b.ouviu = 6; b.dorme = false; balao(b, 'Paciente novo.', 2.4, 0); som.sussurro(); b.ang = Math.atan2(eu.y - b.y, eu.x - b.x); } if (b.ouviu) { b.ouviu -= dt; if (b.ouviu <= 0) b.ouviu = 0; if (dist(b, eu) > 90 && dist(b, eu) < 2400) { P.vai(b, eu.x, eu.y, 118, dt, 60); return true; } } return false; }
     if (!fugiu && b.vida < 0.4) { fugiu = 6; b.sangra = 0; balao(b, 'Um momento. Só dois pontos.', 2.2, 0); }
     if (fugiu > 1) { fugiu -= dt; if (dist(b, eu) > 150) { C.anda(b, 0, 0, dt); b.vida = Math.min(0.65, b.vida + dt * 0.07); return true; } const d = dist(b, eu) || 1; C.anda(b, (b.x - eu.x) / d * 190, (b.y - eu.y) / d * 140, dt); C.move(b, dt); return true; }
     return false;
