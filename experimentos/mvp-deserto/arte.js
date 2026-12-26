@@ -10,6 +10,7 @@ export const COM_ARTE = new Set(['preso_sal', 'anselmo', 'bento', 'celeste', 'co
   'seiva', 'cipo', 'tari', 'broto', 'remanso', 'zelador', 'serra', 'serrador_a', 'serrador_b',   // o Verde (gente10.py)
   'zaira', 'sadi', 'mirra', 'uba', 'tome', 'nur',   // o povo do pano azul, nas Dunas (gente11.py)
   'dourado', 'aurea', 'alva', 'perolino', 'jacinta', 'nobre_a', 'nobre_b', 'cota', 'marola', 'quilha', 'baixo_a', 'baixo_b', 'baixo_c',   // a Arca (gente9.py)
+  'piaba', 'cumbuca', 'moema', 'canico', 'tainha', 'garca', 'pitu', 'barreiro', 'jurema', 'sangrador', 'folheiro', 'olinda', 'benedito', 'ferrao', 'zita', 'caco', 'cisca', 'dalvo', 'grauna', 'rebite', 'estopa', 'cabo', 'sarrafo', 'maresia', 'gaivota', 'lastro', 'dique', 'nina', 'craca', 'faisco', 'alvina', 'jua', 'sume', 'falso', 'eco', 'panela', 'vidro', 'surdo', 'la', 'teo', 'pedra', 'corisca',   // as cinco regiões vivas (gente14 a gente16.py)
   'firma', 'tonico', 'damiao', 'nuno', 'abilio', 'marilda', 'rosalvo', 'dita', 'gute', 'cida', 'no_cego',   // a Vila na Pedra e a cidade velha (gente13.py)
   'cobra_estrada', 'cascalho', 'jandira', 'tibo', 'irani', 'abade', 'novica', 'zinco',   // as terras novas (gente7.py)
   'sesh', 'varo', 'nila', 'oru', 'nair', 'onofre', 'ruk', 'dalva', 'jari', 'ubaldo', 'cidalia', 'quirino', 'poupado',
@@ -18,7 +19,7 @@ export const COM_ARTE = new Set(['preso_sal', 'anselmo', 'bento', 'celeste', 'co
 // Os animais novos (sprite-detalhado/bichos*.py) usam o mesmo caminho, na pasta deles. passo: quanto o pé apoiado anda por
 // quadro andando e correndo (medido na pose do Blender); a Couraça e a Mãe têm três direções espelhadas para pesar menos.
 import { PASSOS_NOVOS } from './feras.js?v=83';
-export const BICHOS = { hiena: [4.4, 14.6], couraca: [8.9, 28.9], raposa: [3.2, 11.8], fucador: [4.4, 15.3], cao: [4.4, 15.3], corcunda: [9.3, 26.4], garapa: [5.8, 12], calango: [1.8, 3.3], bode: [6.05, 20.2], ...PASSOS_NOVOS };
+export const BICHOS = { hiena: [4.4, 14.6], couraca: [8.9, 28.9], raposa: [3.2, 11.8], fucador: [4.4, 15.3], cao: [4.4, 15.3], corcunda: [9.3, 26.4], garapa: [5.8, 12], calango: [1.8, 3.3], bode: [6.05, 20.2], capivarao: [6, 20.9], mulaferro: [8.1, 23.7], cascolargo: [3.6, 10.5], pisaleve: [10.5, 29.3], lanudo: [5.6, 18.1], ...PASSOS_NOVOS };
 const caminho = n => (n in BICHOS ? 'arte/bichos/' : PASTA) + n;
 // a imagem já aberta (descomprimida fora do jogo, em vez de na hora do primeiro desenho, que travava). src: o nome, para a sombra.
 // Pelo arrayBuffer, e não por r.blob(): esse fica guardado no navegador e a memória sobe a cada folha

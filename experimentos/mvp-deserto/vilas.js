@@ -4,8 +4,9 @@ import { LUGARES_NOVOS as N } from './terras.js?v=83';
 
 import { SALA_BAR, SALA_ABILIO, PORTA_BAR, PORTA_ABILIO } from './vilapedra.js?v=83';
 
+import { CASAS_VIVAS, mobiliaViva } from './salas.js?v=83';
 import { VELHA_CASA } from './cobre.js?v=83';
-export const VILAS = { box: [51600, 130400, 64800, 137200] };
+export const VILAS = { box: [51600, 130400, 96800, 137200] };
 export const nasVilas = (x, y) => x > VILAS.box[0] && x < VILAS.box[2] && y > VILAS.box[1] && y < VILAS.box[3];
 export const CASAS_VILAS = [
   { id: 'pedraA', nome: 'a casa fresca', vila: true, rocha: true, sala: [52400, 131000, 700, 420], porta: { x: N.vilapedra.x - 477, y: N.vilapedra.y - 146 } },
@@ -13,8 +14,10 @@ export const CASAS_VILAS = [
   { id: 'abilioP', nome: 'a casa do Seu Abílio', vila: true, rocha: true, sala: SALA_ABILIO, porta: PORTA_ABILIO },
   VELHA_CASA,   // a cidade velha, em cima do paredão (cobre.js)
   { id: 'zincoA', nome: 'o barraco alugado', vila: true, sala: [54400, 131000, 640, 400], porta: { x: N.debaixo.x + 368, y: N.debaixo.y - 112 } },
+  ...CASAS_VIVAS,   // as cinco regiões vivas (salas.js)
 ];
-export function mobiliaVila(C, poe, luz, vela = () => {}) {
+export function mobiliaVila(C, poe, luz, vela = () => {}, coisas = []) {
+  if (C.viva) return mobiliaViva(C, poe, luz, vela, coisas);
   const [x, y, w, h] = C.sala;
   luz(x + 34, y); luz(x + w - 34, y);
   if (C.id === 'barP') {   // o balcão da Nhá Firma, as prateleiras do que ela tem e quatro mesas (os irmãos em pontas opostas)

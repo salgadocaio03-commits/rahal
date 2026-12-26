@@ -13,7 +13,8 @@ export const NITIDAS = ['caixa_dagua', 'poco', 'cisterna', 'nave', 'estabulo', '
   'mesa_serra', 'predio_farmacia', 'arvore_mae', 'predio_hotel', 'predio_bomba', 'escada_corda', 'pedra_troca', 'laco', 'pilha_toras', 'toco', 'mato_alto', 'poca', 'rede', 'quadro_chaves', 'estante_frascos', 'bomba_roda',
   'tenda_povo', 'lombo_duna', 'estaca_azul', 'laje_duna', 'carroca_enterrada', 'bau_duna', 'ferro_duna', 'fardo_povo', 'poco_seco',
   'lamparina_farol', 'lamparina_acesa', 'parede_rosa', 'farol_dentro', 'escada_mina', 'escada_sobe', 'escora', 'vagonete_sal',
-  'bar_pedra', 'roldana', 'curral', 'mirante_pedra', 'casa_velha'];
+  'bar_pedra', 'roldana', 'curral', 'mirante_pedra', 'casa_velha',
+  'palafita', 'canoa', 'mesa_remedio', 'cama_hospital', 'casa_cinza', 'forno_vila', 'ima', 'porao_casco', 'guindaste', 'casco_navio', 'cano', 'lastro', 'barraca_feira', 'poste_lanterna', 'casa_monge', 'antena', 'radio_vigilia', 'porta_maquina', 'gerador'];
 
 const V = '?v=83', PASTA = 'arte/nitido/';
 const LONGE = 1400, GUARDA = 20, TETO = 120;   // até onde pedir (além da tela), segundos guardado depois de ficar longe, limite em megas

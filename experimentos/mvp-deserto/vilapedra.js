@@ -3,13 +3,14 @@
 // Estado que o save guarda: G.vp. A mina de cobre e a cidade velha ficam em cobre.js.
 import { LUGARES_NOVOS as N } from './terras.js?v=83';
 import { ITENS } from './itens.js?v=83';
+import { criaPovoado } from './povoado.js?v=83';
 
 const L = N.vilapedra, P = (dx, dy, ex) => ({ x: L.x + dx, y: L.y + dy, ...ex });
 export const SALA_BAR = [56400, 131000, 900, 600], SALA_ABILIO = [58700, 131000, 700, 420];
 export const ROLDANA = { x: L.x - 930, y: L.y - 300 }, MIRANTE = { x: L.x + 690, y: L.y + 300 }, CURRAL = { x: L.x - 820, y: L.y + 480 }, BAR = { x: L.x + 1080, y: L.y + 60 };
 export const PORTA_BAR = { x: BAR.x - 84, y: BAR.y + 104 }, PORTA_ABILIO = P(423, -136), PORTA_CASA = P(-27, -206);
 const noBar = (dx, dy, ex) => ({ x: SALA_BAR[0] + dx, y: SALA_BAR[1] + dy, sub: true, porta: PORTA_BAR, sala: SALA_BAR, ...ex }), naCasa = (dx, dy, ex) => ({ x: SALA_ABILIO[0] + dx, y: SALA_ABILIO[1] + dy, sub: true, porta: PORTA_ABILIO, sala: SALA_ABILIO, ...ex });
-const dorme = p => ({ ...p, some: true }), CAMA = dorme(PORTA_CASA), QUARTO = dorme(PORTA_BAR), TORRE = { x: MIRANTE.x + 4, y: MIRANTE.y + 60, alto: 236, dir: 0 };
+const dorme = p => ({ ...p, some: true }), CAMA = { ...dorme(PORTA_CASA), quieto: true }, QUARTO = dorme(PORTA_BAR), TORRE = { x: MIRANTE.x + 4, y: MIRANTE.y + 60, alto: 236, dir: 0 };
 const naMina = (dx, dy) => ({ x: 47500 + dx, y: 133900 + dy, sub: true, porta: GAIOLA, sala: [47600, 133900, 340, 320], fixo: true, dir: 4 });   // os dois irmãos, cada um do seu lado do veio (cobre.js)
 export const GAIOLA = { x: ROLDANA.x - 40, y: ROLDANA.y + 62 };
 
@@ -104,81 +105,25 @@ const NOVAS = {
   traiu: { firma: ['Aqui a gente serve quem paga. Conversar é outra coisa.'], abilio: ['...', 'Eu pagava. Eu nunca entreguei ninguém.'], rosalvo: ['O bode não gosta de você. O bode sabe.'], gute: ['Eu contei para todo mundo que você era gente boa.'], tonico: ['A gaiola está quebrada. Para você, está.'], dita: ['Ela era minha irmã. Você sabia? Agora sabe.'] },
   livre: { firma: ['Passou o dia e ninguém veio cobrar. Fiquei olhando a estrada feito boba.'], abilio: ['Dizem que o covil está vazio. O dinheiro está aqui, contado, e eu não sei o que se faz com dinheiro.'], marilda: ['Se o Cascalho caiu, vem outro. Sempre vem outro. A diferença é o que ele encontra.'] },
 };
+const FALA_RUA = { afia: ['Ssshhk. Ssshhk.', 'Mais um.', 'Este aqui corta.'], trabalha: ['Desce mais um palmo!', 'Segura o balanço!', 'Rrrec... rrrec...'], cochila: ['Zzz...', 'Hm? Ah.', 'Zzz... segura... zzz'] };
+const PAPO = [['abilio', 'marilda', 'Guarda isso, menina. Alguém vê.', 'Que vejam.'], ['rosalvo', 'dita', 'Ele comeu a sua toalha.', 'Qual das duas?', 'Agora só tem uma.'], ['firma', 'damiao', 'Mais uma?', 'Mais uma. Longe dele.'], ['firma', 'nuno', 'O de sempre?', 'O dele. Quer dizer: o meu.'], ['gute', 'marilda', 'Eu vi primeiro!', 'Viu. Agora desce e come.'], ['cida', 'tonico', 'A vinte e dois está fina.', 'A vinte e dois sempre foi fina.', 'Então troca.'], ['dita', 'firma', 'Me empresta a panela grande?', 'Você já me emprestou a minha.']];
 const TAXA = 120, TODA = 8;
 
 export function criaVilaPedra(C) {
   const { G, eu, dist, R, entre, abreFala, escolhas, som, balao, aviso, naTela, anda, move } = C, Z = () => G.vp;
   const NOVO = () => ({ conf: 0, pobre: 0, cofre: 96, cob: G.dia + 4 + (R() * 3 | 0), armas: 0, vit: 0, fase: '', disse: {}, gasto: '', entregue: 0, curou: 0, fiado: 0, bicho: 0 });
-  const l = GENTE.map(([id, nome, , folha, ela, ag]) => { const c = id === 'cida' ? C.cidadao('cida') : C.cid(id, nome, folha, ag[0][1].x, ag[0][1].y, { ela: !!ela, alcance: 130 }); return Object.assign(c, { vp: true, sub: !!ag[0][1].sub, ag, povo: false, casa: { x: L.x, y: L.y } }); });
-  const de = id => l.find(c => c.id === id), marilda = de('marilda'), abilio = de('abilio'), gute = de('gute'), cida = de('cida');
+  const foi = c => Z().entregue && (c.id === 'marilda' || c.id === 'cida') || Z().pobre >= 0.5 && c.id === 'damiao' || Z().pobre >= 0.8 && (c.id === 'dita' || c.id === 'rosalvo');
+  let cena = null;
+  const VILA = criaPovoado(C, { L, marca: 'vp', gente: GENTE, contratado: 'cida', saida: PORTA_BAR, salas: [SALA_BAR, SALA_ABILIO], foi, fora: { ...CAMA }, FALA_RUA, PAPO, calado: () => !!cena, troca: (c, q) => (c.id === 'abilio' && cena ? cena.ab : q) });
+  const { l, de, perto, lugar, vai } = VILA;
+  const marilda = de('marilda'), abilio = de('abilio'), gute = de('gute'), cida = de('cida');
   const bando = C.bandidos.filter(b => b.grupo === 'cobranca'), covilVivo = () => !(G.emb && G.emb.covil > G.dia);
   // os dois que vêm buscar o dinheiro andam e conversam; só viram briga se alguém quiser
   const cobra = [0, 1].map(i => Object.assign(C.cid('cobrap' + i, i ? 'O calado' : 'O cobrador do Cascalho', 'bandido', L.x - 2000, L.y, { oculto: true, alcance: 130, vpCobra: true }), { arte: 'bandido' + (i + 1) }));
-  const foi = c => Z().entregue && (c === marilda || c === cida) || Z().pobre >= 0.5 && c.id === 'damiao' || Z().pobre >= 0.8 && (c.id === 'dita' || c.id === 'rosalvo');
-  const perto = (raio = 2200) => !eu.sub && Math.hypot(eu.x - L.x, eu.y - L.y) < raio || eu.sub && [SALA_BAR, SALA_ABILIO].some(([x, y, w, h]) => eu.x > x - 40 && eu.x < x + w + 40 && eu.y > y - 40 && eu.y < y + h + 80);
   const conf = v => { Z().conf = Math.max(-1, Math.min(1, Z().conf + v)); };
-  let ultH = -1, cena = null;
+  
 
-  // ---------- a hora de cada um ----------
-  const lugar = (c, h) => { if (foi(c)) return FORA; let q = c.ag[c.ag.length - 1][1]; for (const [de0, p] of c.ag) if (h >= de0) q = p; return c === abilio && cena ? cena.ab : q; }, FORA = { ...CAMA };
-  function poe(c, q) {
-    Object.assign(c, { x: q.x, y: q.y, sub: !!q.sub, oculto: !!q.some, alto: q.alto || 0, chegou: true, rota: null, vx: 0, vy: 0, anda: false, alvo: null, espera: entre(2, 6), estado: 'livre' });
-    if (q.dir !== undefined || q.senta) { c.dir = q.senta || q.dir; c.ang = c.dir * Math.PI / 4; }
-    if (q.senta) { c.sentado = q.senta; c.banco = { x: q.x, y: q.y }; } else { c.sentado = undefined; }
-  }
-  const vejo = (x, y, sub) => !!sub === !!eu.sub && naTela({ x, y });
-  // anda até um ponto; com parede no meio, dá a volta. Devolve verdadeiro ao chegar
-  function vai(c, x, y, vel, dt, folga = 12) {
-    const d = Math.hypot(x - c.x, y - c.y); if (d < folga) { anda(c, 0, 0, dt); c.rota = null; return true; }
-    c.preso = (c.preso || 0) + dt; if (c.preso > 1) { c.preso = 0; if (Math.hypot(c.x - (c.px || 0), c.y - (c.py || 0)) < vel * 0.3 && !c.sub) { c.rota = C.procura(c, { x, y }) || c.rota; } c.px = c.x; c.py = c.y; }
-    let tx = x, ty = y; if (c.rota && c.rota.length) { const p = c.rota[0]; tx = p.x; ty = p.y; if (Math.hypot(tx - c.x, ty - c.y) < 18) c.rota.shift(); }
-    const dx = tx - c.x, dy = ty - c.y, m = Math.hypot(dx, dy) || 1; anda(c, dx / m * vel, dy / m * vel * 0.78, dt); move(c, dt); return false;
-  }
-  function leva(c, q, dt) {   // do lugar onde está até q, entrando e saindo pelas portas
-    c.demora = (c.demora || 0) + dt;
-    if (c.demora > 75 && !vejo(c.x, c.y, c.sub) || !vejo(c.x, c.y, c.sub) && !vejo(q.x, q.y, q.sub) && !(q.porta && vejo(q.porta.x, q.porta.y, false)) && !(c.sala && !eu.sub && vejo(c.saiu.x, c.saiu.y, false))) return poe(c, q);
-    if (c.alto > 0 && !(q.alto && Math.hypot(c.x - q.x, c.y - q.y) < 14)) { c.dir = 4; c.ang = Math.PI; anda(c, 0, 1, dt); c.vx = c.vy = 0; c.anda = true; c.ph = (c.ph || 0) + dt * 7; c.dir = 4; c.alto = Math.max(0, c.alto - 74 * dt); return; }
-    if (c.sub && !(q.sub && q.sala === c.sala)) {
-      const s = c.sala || SALA_BAR; if (!eu.sub || !vejo(c.x, c.y, true) || vai(c, s[0] + s[2] / 2, s[1] + s[3] - 14, 66, dt, 20)) { const p = c.saiu || PORTA_BAR; Object.assign(c, { sub: false, x: p.x, y: p.y + 8, rota: null, sala: null }); if (vejo(c.x, c.y, false)) som.em(c.x).porta(); }
-      return;
-    }
-    if (q.sub && !c.sub && eu.sub) { Object.assign(c, { sub: true, x: q.sala[0] + q.sala[2] / 2, y: q.sala[1] + q.sala[3] - 16, rota: null }); c.sala = q.sala; som.em(c.x).porta(); }   // visto lá de dentro: a porta abre e ele entra
-    const a = q.sub && !c.sub ? q.porta : q;
-    if (!vai(c, a.x, a.y, 66, dt, q.alto ? 10 : 12)) return;
-    if (a !== q) { if (vejo(c.x, c.y, false)) som.em(c.x).porta(); if (!eu.sub) return poe(c, q); Object.assign(c, { sub: true, x: q.sala[0] + q.sala[2] / 2, y: q.sala[1] + q.sala[3] - 16 }); return; }
-    if (q.alto) { if (c.alto < q.alto) { c.x = q.x; c.y = q.y; c.dir = 4; c.ang = Math.PI; c.anda = true; c.ph = (c.ph || 0) + dt * 7; c.alto = Math.min(q.alto, c.alto + 66 * dt); return; } }
-    if (q.some && vejo(c.x, c.y, false) && q !== CAMA) som.em(c.x).porta();
-    poe(c, q);
-  }
-  const FALA_RUA = { afia: ['Ssshhk. Ssshhk.', 'Mais um.', 'Este aqui corta.'], trabalha: ['Desce mais um palmo!', 'Segura o balanço!', 'Rrrec... rrrec...'], cochila: ['Zzz...', 'Hm? Ah.', 'Zzz... segura... zzz'] };
-  function passo(dt) {
-    const h = C.hora(), pulou = ultH < 0 || Math.min(Math.abs(h - ultH), 24 - Math.abs(h - ultH)) > 0.25; ultH = h;
-    const aqui = perto(2600);
-    for (const c of l) {
-      if (c.contratado) { c.qual = null; c.alto = 0; c.sentado = undefined; continue; }
-      const q = lugar(c, h);
-      if (c.qual !== q && c.qual && c.qual.fixo && eu.sub && !c.oculto && vejo(c.x, c.y, true)) continue;   // na sua frente, na mina, ele termina o que está fazendo
-      if (c.qual !== q) { c.saiu = c.qual && c.qual.porta || c.saiu || PORTA_BAR; c.sala = c.qual && c.qual.sala || c.sala; const antes = c.qual; c.qual = q; c.demora = 0; c.chegou = false; c.sentado = undefined; if (pulou || !antes || !aqui || q.fixo && eu.sub) poe(c, q); else if (c.oculto && !foi(c)) { c.oculto = false; if (!c.sub && vejo(c.x, c.y, false)) som.em(c.x).porta(); } }
-      if (q.sala) { if (c.chegou) { c.sala = q.sala; c.saiu = q.porta; } }
-      if (!c.chegou) { if (pulou || !aqui) poe(c, q); else if (G.falando(c)) { anda(c, 0, 0, dt); } else leva(c, q, dt); continue; }
-      if (c.oculto || !aqui || !!c.sub !== !!eu.sub) continue;
-      if (q.ronda && !G.falando(c) && dist(c, eu) > 90) {
-        c.espera -= dt; if (!c.alvo && c.espera < 0) { const a = R() * 6.28, d = entre(0.3, 1) * q.ronda; c.alvo = { x: q.x + Math.cos(a) * d, y: q.y + Math.sin(a) * d * 0.6, t: 7 }; }
-        if (c.alvo) { c.alvo.t -= dt; if (vai(c, c.alvo.x, c.alvo.y, 48, dt) || c.alvo.t < 0) { c.alvo = null; c.espera = entre(3, 10); anda(c, 0, 0, dt); } } else anda(c, 0, 0, dt);
-      } else if (!q.senta) { if (c.alvo) c.alvo = null; anda(c, 0, 0, dt); }
-      const k = q.afia ? 'afia' : q.trabalha ? 'trabalha' : q.cochila ? 'cochila' : null;
-      if (k && !G.fala && R() < dt * 0.05 && dist(c, eu) < 620) { balao(c, FALA_RUA[k][R() * 3 | 0], 2, 0); if (k === 'afia') som.em(c.x).cascalho(0.2); }
-    }
-    passoBriga(dt, h); passoVoz(dt);
-  }
-  // conversa entre eles, de longe em longe, para quem está perto ouvir
-  let voz = 14;
-  const PAPO = [['abilio', 'marilda', 'Guarda isso, menina. Alguém vê.', 'Que vejam.'], ['rosalvo', 'dita', 'Ele comeu a sua toalha.', 'Qual das duas?', 'Agora só tem uma.'], ['firma', 'damiao', 'Mais uma?', 'Mais uma. Longe dele.'], ['firma', 'nuno', 'O de sempre?', 'O dele. Quer dizer: o meu.'], ['gute', 'marilda', 'Eu vi primeiro!', 'Viu. Agora desce e come.'], ['cida', 'tonico', 'A vinte e dois está fina.', 'A vinte e dois sempre foi fina.', 'Então troca.'], ['dita', 'firma', 'Me empresta a panela grande?', 'Você já me emprestou a minha.']];
-  function passoVoz(dt) {
-    if (G.fala || G.menu || cena || (voz -= dt) > 0 || !perto(1500)) return; voz = entre(16, 30);
-    const vale = PAPO.filter(([a, b]) => { const x = de(a), y = de(b); return x && y && !x.oculto && !y.oculto && !x.contratado && !y.contratado && !!x.sub === !!eu.sub && !!y.sub === !!eu.sub && dist(x, y) < 760 && naTela(x) && naTela(y); }); if (!vale.length) return;
-    const p = vale[R() * vale.length | 0]; p.slice(2).forEach((t, i) => balao(de(p[i % 2]), t, 2.6, i * 2.7));
-  }
+  function passo(dt) { VILA.passo(dt); passoBriga(dt, C.hora()); }
 
   // ---------- a cobrança do Cascalho ----------
   const dia = () => {
@@ -341,7 +286,7 @@ export function criaVilaPedra(C) {
 
   function comeca(d) {
     G.vp = { ...NOVO(), ...(d ? JSON.parse(JSON.stringify(d)) : {}) }; for (const k of ['conf', 'pobre', 'cofre', 'cob', 'armas', 'vit']) if (!Number.isFinite(G.vp[k])) G.vp[k] = NOVO()[k];
-    ultH = -1; cena = null; for (const c of cobra) c.oculto = true; for (const c of l) { c.qual = null; c.chegou = false; c.demora = 0; c.alto = 0; } for (const b of bando) C.guarda(b);
+    cena = null; for (const c of cobra) c.oculto = true; VILA.zera(); for (const b of bando) C.guarda(b);
   }
   const dados = () => ({ ...Z(), disse: { ...Z().disse } });
   return { comeca, dados, passo, dia, fala, usa, rotulo, l, de, cobra, bando, foi, conf, noCovil, luzes, interativos, lugar, resolve, comecaCena, cena: () => cena, vem, tira: b => b.grupo === 'cobranca', deles: b => b.grupo === 'cobranca' && !b.irritado, amigoAqui: () => Z().conf };
