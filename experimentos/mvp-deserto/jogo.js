@@ -1853,7 +1853,7 @@ function matouSede(o) {
 }
 function passoFontes(dt) {
   if ((tFonte -= dt) > 0) return; tFonte = 0.4;
-  FONTES = eu.sub ? [] : M.coisas.filter(c => ehFonte(c) && Math.abs(c.x - eu.x) < 1900 && Math.abs(c.y - eu.y) < 1900);
+  FONTES = eu.sub ? [] : M.coisas.filter(c => Math.abs(c.x - eu.x) < 1900 && Math.abs(c.y - eu.y) < 1900 && ehFonte(c));
   const todos = companhiaToda(), briga = COM.foge() || [...bandidos, ...ferasBravas()].some(b => !b.caido && !b.oculto && b.ia === 'luta' && dist(b, eu) < 900);
   todos.forEach((o, i) => {
     if (o.caido || o.sub || briga || eu.carrega && o === eu.carrega || o.modo !== 'segue') { o.vaiBeber = null; return; }
@@ -2803,8 +2803,8 @@ function interativos() {
 function pertoDe() {
   let melhor = null, md = 1e9;
   for (const c of interativos()) {
-    // galho e folha cedem para qualquer pessoa ou coisa por perto; coisas no chão (a esteira) cedem para quem está em pé do lado; o Sarko e o cachorro, que andam colados, vêm depois de tudo
-    const bonus = c?.nosso || c.contratado || (c === CAO && CAO.dono) || (c.carga && c.dono) ? 400 : c.passante ? 150 : c.usa === 'galho' || c.usa === 'colhe' ? 170 : c.chao ? 60 : 0, d = Math.hypot(c.x - eu.x, (c.y - eu.y) * 1.6);
+    // galho, folha e fogueira cedem para qualquer pessoa ou coisa por perto; coisas no chão (a esteira) cedem para quem está em pé do lado; o Sarko e o cachorro, que andam colados, vêm depois de tudo
+    const bonus = c?.nosso || c.contratado || (c === CAO && CAO.dono) || (c.carga && c.dono) ? 400 : c.passante ? 150 : c.usa === 'galho' || c.usa === 'colhe' ? 170 : c.usa === 'fogueira' ? 120 : c.chao ? 60 : 0, d = Math.hypot(c.x - eu.x, (c.y - eu.y) * 1.6);
     if (d < c.alcance + (c.usa === 'sucata' ? 20 : 0) && d + bonus < md) { md = d + bonus; melhor = c; }
   }
   return melhor;
@@ -5445,7 +5445,7 @@ function passoJogador(dt) {
     if (alvoB && dist(alvoB, eu) < 260) { eu.alvoMouse = null; if (!eu.trava && eu.estado === 'livre') { eu.ang = angDe(alvoB.x - eu.x, alvoB.y - eu.y); eu.dir = dirDe(eu.ang); } pedeGolpe('leve'); }
     else if (eu.trava) pedeGolpe('leve');
     else {
-      const it = interativos().find(c => Math.hypot(c.x - p.x, (c.y - p.y) * 1.4) < 80);
+      const it = interativos().filter(c => Math.hypot(c.x - p.x, (c.y - p.y) * 1.4) < 80).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
       eu.alvoMouse = p; eu.quer = it || null;
       if (['cata', 'enfaixa', 'bebe', 'come'].includes(eu.estado)) { eu.estado = 'livre'; eu.acao = null; }
     }
