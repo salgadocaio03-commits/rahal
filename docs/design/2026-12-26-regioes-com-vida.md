@@ -35,6 +35,9 @@ Arca contra Os de Baixo. Explorar: o Almirante encalhado por dentro, convés a c
 **Dunas.** Continua a mais vazia, de propósito. A feira do pano azul em noite de duas luas cheias, e a caravana enterrada por dentro. Pisa-leve.
 **Tempestade.** O Mosteiro com mais monges e a vigília da noite, e as Máquinas paradas por dentro. A Torre fica para a entrega dela (espera respostas).
 
+## Comércio próprio (pedido do Caio, 26/12/2026)
+"Quero que tenha pelo menos um comércio de coisas específicas de cada bioma, em cada região." Feito em `biomas.js`: cada região vende duas coisas que só existem nela, e a Tempestade ganhou a primeira loja.
+
 ## Ordem
 Primeiro o que já foi aprovado (o básico e os serviços longe). Depois uma região por entrega, cheia de uma vez: Cânions, Verde, Cinzas, Baía, Dunas e Tempestade.
 Antes de cada uma, resumo e aprovação; os desenhos passam pelo Caio.

@@ -5,8 +5,8 @@ import { LUGARES_NOVOS as N } from './terras.js?v=81';
 export const VILAS = { box: [51600, 130400, 64800, 137200] };
 export const nasVilas = (x, y) => x > VILAS.box[0] && x < VILAS.box[2] && y > VILAS.box[1] && y < VILAS.box[3];
 export const CASAS_VILAS = [
-  { id: 'pedraA', nome: 'a casa fresca', vila: true, rocha: true, sala: [52400, 131000, 700, 420], porta: { x: N.vilapedra.x - 432, y: N.vilapedra.y - 146 } },
-  { id: 'zincoA', nome: 'o barraco alugado', vila: true, sala: [54400, 131000, 640, 400], porta: { x: N.debaixo.x + 420, y: N.debaixo.y - 112 } },
+  { id: 'pedraA', nome: 'a casa fresca', vila: true, rocha: true, sala: [52400, 131000, 700, 420], porta: { x: N.vilapedra.x - 477, y: N.vilapedra.y - 146 } },
+  { id: 'zincoA', nome: 'o barraco alugado', vila: true, sala: [54400, 131000, 640, 400], porta: { x: N.debaixo.x + 368, y: N.debaixo.y - 112 } },
 ];
 export function mobiliaVila(C, poe, luz) {
   const [x, y, w, h] = C.sala;

@@ -404,8 +404,8 @@ export function montaTerras({ cen, IMG, MONTES, veios, MINERIO, W0, H0, noBranco
       for (const [nome, dx, dy] of [['palmeira', -270, -40], ['palmeira', 250, -110], ['capim_seco', -210, 110], ['capim_seco', 230, 90], ['arbusto', 330, 60], ['pedra_pequena', -330, 90], ['ossos_bicho', 60, 240]]) p(nome, a.x + dx * (i % 2 ? -1 : 1), a.y + dy); }); }
   // ---------- os serviços longe do começo (biomas.js): cartazes em cada região e a porta das casas de alugar ----------
   { const L = LUGARES_NOVOS, S = SERRARIA;
-    for (const [x, y] of [[L.vilapedra.x + 250, L.vilapedra.y + 190], [L.porto.x - 150, L.porto.y + 330], [L.forte.x + 420, L.forte.y + 170], [S.x + 250, S.y + 560], [L.abandonado.x + 330, L.abandonado.y + 190], [L.mosteiro.x - 330, L.mosteiro.y + 260]]) p('mural', x, y, { usa: 'cartazes', alcance: 110 });
-    l.push({ tipo: 'ponto', x: L.vilapedra.x - 432, y: L.vilapedra.y - 146, usa: 'casaR', casa: 'pedraA', alcance: 115 }, { tipo: 'ponto', x: L.debaixo.x + 420, y: L.debaixo.y - 112, usa: 'casaR', casa: 'zincoA', alcance: 115 }); }
+    for (const [x, y] of [[L.vilapedra.x + 250, L.vilapedra.y + 190], [L.porto.x - 150, L.porto.y + 330], [L.forte.x + 420, L.forte.y + 170], [S.x + 250, S.y + 190], [L.abandonado.x + 600, L.abandonado.y + 110], [L.mosteiro.x - 330, L.mosteiro.y + 260]]) p('mural', x, y, { usa: 'cartazes', alcance: 110 });
+    l.push({ tipo: 'ponto', x: L.vilapedra.x - 477, y: L.vilapedra.y - 146, usa: 'casaR', casa: 'pedraA', alcance: 115 }, { tipo: 'ponto', x: L.debaixo.x + 368, y: L.debaixo.y - 112, usa: 'casaR', casa: 'zincoA', alcance: 115 }); }
   // ---------- as quadras: o jogo só enxerga o que está em volta ----------
   const fim = fechadas.slice();
   const LADO = 2500, quadras = new Map();
