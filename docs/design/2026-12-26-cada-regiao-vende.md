@@ -1,4 +1,4 @@
-# Cada região vende o seu (proposta, espera a aprovação do Caio)
+# Cada região vende o seu (APROVADA em 26/12/2026)
 
 Pedido (26/12/2026): não faz sentido voltar o mapa todo para comprar um bicho de carga; cada região deveria ter o seu, "entre outras coisas".
 
