@@ -1,4 +1,4 @@
-# Regiões com vida própria (PROPOSTA, espera a aprovação do Caio)
+# Regiões com vida própria (APROVADA em 26/12/2026, começando pelos Cânions)
 
 Pedido (26/12/2026): "uma proposta que vá além dos bichos de carga (...) o começo do mapa você fez com várias coisas e o resto fez meio que sem nada."
 
