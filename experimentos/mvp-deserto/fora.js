@@ -65,7 +65,7 @@ export function pecasDeFora({ p, l, tira }) {
   tira(LAG.x - 15, LAG.y + 620, 260, 150); tira(LAG.x - 620, LAG.y + 760, 480, 230);
   for (const id of ['piabaV', 'cumbucaV', 'canicoV']) casa(id);
   for (const [dx, dy] of [[-250, 150], [250, 170], [-420, 210]]) p('canoa', LAG.x + dx, LAG.y + dy);
-  for (const [dx, dy] of [[-604, -40], [604, -40], [-46, 90]]) p('lampiao', LAG.x + dx, LAG.y + dy, { luz: true });
+  for (const [dx, dy] of [[-604, -40], [604, -40], [-46, 90], [-330, 92], [270, 92], [84, 600]]) p('lampiao', LAG.x + dx, LAG.y + dy, { luz: true });
   p('barril', LAG.x - 230, LAG.y - 46); p('caixote', LAG.x + 226, LAG.y - 44); p('curral', LAG.x - 620, LAG.y + 780, { ordem: LAG.y + 780 - 56 }); ponto('lago', LAG, -500, 60, 110, { fundo: true }); ponto('lago', LAG, 480, 60, 110, { fundo: true }); ponto('canoaV', LAG, -200, 50, 90);
   MATA.forEach((q, i) => { tira(q.x, q.y, 60, 50); p('toco', q.x, q.y, { rgi: 'verdetoco', i, usa: 'tocoV', alcance: 90 }); p('arvore2', q.x, q.y - 4, { rgi: 'verdemata', i, usa: null }); });
   for (const [i, dx] of [[0, -560], [1, -190], [2, 190], [3, 560]]) p('estaca_azul', SERR.x + dx, SERR.y + 560 - Math.abs(dx) * 0.2, { rgi: 'verdelimite', i });

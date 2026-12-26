@@ -67,4 +67,18 @@ def maquinas(J):
     r = J.e("""() => { zera(); da('vidroRaio'); const g = pontos('geradorT')[0]; vaiA(g); m.usa(g); const f = G.menu.opcoes[0]; m.fechaMenu(); f.f(); return TE.mq.liga; }"""); ok(r > 40, f'o vidro no gerador segura a luz {r}')
 def pai(J):
     r = J.e("""() => { VI.comeca(null); const c = m.M.coisas.find(c => c.rgi === 'tempmaq' && c.i === 1); m.entraCasa('maquinasT'); roda(.3); vaiA(c); m.usa(c); roda(3); return [G.fala && G.fala.linhas.length, G.reg.tempestade.carta]; }"""); ok(r == [2, 1], f'a carta {r}'); J.e("() => { limpa(); hora(10); G.reg.tempestade.viu.teo = 1; zera(); }"); J.fala('teo'); ok(J.escolhe('Entregar a carta'), 'entregar ao Téo'); l = J.passa(); r = J.e("[G.reg.tempestade.carta, eu.corpo.grade.l.map(q => q.it.id)]"); ok(r == [2, ['luneta']], f'{r}')
-if __name__ == '__main__': roda(dict(mata=mata, mesa=mesa, folha=folha, hospital=hospital, forno=forno, patrulha=patrulha, ima=ima, casco=casco, agua=agua, balde=balde, navio=navio, feira=feira, deperto=deperto, grande=grande, falso=falso, vigilia=vigilia, raio=raio, antena=antena, maquinas=maquinas, pai=pai), 'regras')
+def controle(J):   # tudo com o controle de Xbox de mentira: entrar, falar, escolher, sair, e o que é de cada região
+    J.e("() => { window.pad = { axes: [0,0,0,0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), connected: true, mapping: 'standard', id: 'x', index: 0, timestamp: 1 }; navigator.getGamepads = () => [pad]; dispatchEvent(new Event('gamepadconnected')); m.pausaTeste = false; }")
+    Q = '() => new Promise(f => { let n = 0; const g = () => ++n > 4 ? f() : requestAnimationFrame(g); g(); })'   # quatro quadros, por mais devagar que o computador esteja
+    J.pg.set_viewport_size({'width': 640, 'height': 400})
+    def aperta(i, ms=130):
+        J.e("i => { pad.buttons[i] = { pressed: true, value: 1 }; pad.timestamp++; }", i); J.e(Q); J.e("i => { pad.buttons[i] = { pressed: false, value: 0 }; pad.timestamp++; }", i); J.e(Q); J.pg.wait_for_timeout(60)
+    J.e("() => { VI.comeca(null); hora(12.5); eu.corpo.cunhas = 90; const p = pontos('entrar').find(c => c.casa === 'piabaV'); pasta(p.x, p.y + 30); }"); J.pg.wait_for_timeout(500); aperta(3); J.pg.wait_for_timeout(900); ok(J.e("eu.sub"), 'Y entra na casa')
+    J.e("() => { const c = gd('piaba'); hora(12.5); roda(.3); if (!c.sub) { c.oculto = false; } pasta(c.x + 40, c.y + 30, !!c.sub); }"); J.pg.wait_for_timeout(300); aperta(3); a = J.e("!!G.fala")
+    for _ in range(4):
+        if J.e("!!G.menu"): break
+        aperta(0)
+    ok(a and J.e("!!G.menu"), 'Y fala, A e passa as frases'); s0 = J.e("G.menu && G.menu.sel"); aperta(13); ok(J.e("G.menu && G.menu.sel") != s0, 'a cruzeta escolhe'); aperta(1); ok(not J.e("!!G.menu"), 'B fecha')
+    J.e("() => { VI.comeca(null); limpa(); hora(10); zera(); da('ferro', 2); da('lenha', 2); const b = pontos('bocaC')[0]; pasta(b.x, b.y + 40); }"); J.pg.wait_for_timeout(300); aperta(3); ok(J.e("!!CI.fogo()"), 'Y põe o ferro no forno'); J.e("() => { const f = pontos('foleC')[0]; pasta(f.x, f.y + 40); }"); J.pg.wait_for_timeout(250); c0 = J.e("CI.fogo().calor"); aperta(3, 60); ok(J.e("CI.fogo().calor") > c0, 'Y sopra o fole')
+    J.e("() => { VI.comeca(null); limpa(); hora(23.7); const R = pontos('radioT')[0]; pasta(R.x, R.y + 60, true); }"); J.pg.wait_for_timeout(300); aperta(3); ok(J.e("!!TE.vig()"), 'Y começa a vigília'); J.e("() => { pad.axes[0] = 1; pad.timestamp++; }"); J.pg.wait_for_timeout(1600); J.e("() => { pad.axes[0] = 0; }"); ok(not J.e("!!TE.vig()"), 'mexer o direcional levanta')
+if __name__ == '__main__': roda(dict(controle=controle, mata=mata, mesa=mesa, folha=folha, hospital=hospital, forno=forno, patrulha=patrulha, ima=ima, casco=casco, agua=agua, balde=balde, navio=navio, feira=feira, deperto=deperto, grande=grande, falso=falso, vigilia=vigilia, raio=raio, antena=antena, maquinas=maquinas, pai=pai), 'regras')
