@@ -74,7 +74,7 @@ with sync_playwright() as p:
             if e('C.febril()'): break
         ok(e('C.febril()'), f'a água parada dá febre (na {bebeu}ª vez)'); ok(e('() => { pasta(A.x + 900, A.y + 700); __mvp.eu.fol = 1; roda(.2); return __mvp.eu.fol; }') <= .63, 'com febre o fôlego é curto'); foto('febre')
         e("() => { zera(); da('remedio'); const it = __mvp.eu.corpo.grade.l[0]; __mvp.abrePainel('mochila'); }"); e("() => limpa()"); ok(e('C.cura() && !C.febril()'), 'e tem cura')
-        ok(e("() => { C.pega(1, 'x'); __mvp.G.dia += 4; roda(.2); const f = C.febril(); __mvp.G.dia -= 4; return !f; }"), 'ou passa sozinha em três dias')
+        r = e("() => { let m0 = 0; const G = __mvp.G, o = []; for (const h of [2, 9 * 60, 12 * 60]) { G.verde.febre = 0; G.min = h; C.pega(1, 'x'); let s = 0; while (C.febril() && s < 1200) { __mvp.eu.need = { fome: .1, sede: .1, sono: .1 }; __mvp.eu.vida = 1; m0 = G.min; roda(10); s += 10; } o.push(s); } G.min = 600; G.verde.febre = G.dia * 1440 + G.min + 3 * 1440; let s = 0; while (C.febril() && s < 1200) { __mvp.eu.need = { fome: .1, sede: .1, sono: .1 }; __mvp.eu.vida = 1; m0 = G.min; roda(10); s += 10; } o.push(s); return o; }"); ok(all(270 <= q <= 330 for q in r), f'ou passa sozinha em uns cinco minutos de verdade, de noite, de dia e num save antigo {r}')
         ok(e("() => { __mvp.eu.raca0 = __mvp.eu.raca; __mvp.eu.raca = 'casco'; const r = C.pega(1, 'x'); __mvp.eu.raca = __mvp.eu.raca0; return !r; }"), 'Casco não pega'); e('() => { __mvp.G.verde.febre = 0; }')
         # quanto custa desenhar isso tudo
         for n, x, y in [('mato alto', 'E.x + 20', 'E.y + 220'), ('mata com chuva', 'A.x + 900', 'A.y + 700'), ('serraria', 'R.x', 'R.y + 200')]:

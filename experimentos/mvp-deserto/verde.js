@@ -3,7 +3,7 @@
 // Nada disto é tarefa: sem aviso, marca no mapa nem lista. De onde vem a água daqui, cada um conta de um jeito.
 import { LUGARES_NOVOS as N, LAGO, SERRARIA, TROCA } from './terras.js?v=80';
 import { naRegiao, REG } from './regioes.js?v=80';
-import { soma } from './relogio.js?v=80';
+import { soma, segundos } from './relogio.js?v=80';
 
 const T = N.trepadeira, CID = N.engolida, S = SERRARIA;
 const serrador = (nome, arma, x, y, vida = 1.25) => ({ arma, x, y, nome, grupo: 'serra', papel: 'serrador', vida, roupa: { tronco: 'colete', pernas: 'calcaAzul', pes: 'botas' } });
@@ -144,10 +144,13 @@ export function criaVerde(C) {
 
   // ---------- a febre-verde ----------
   const agora = () => C.agoraMin(), febril = () => !C.maquina() && Z().febre > agora();
-  function pega(chance, txt) { if (C.maquina() || febril() || R() > chance) return false; Z().febre = agora() + 3 * 1440; tosseT = 6; setTimeout(() => { if (febril()) aviso(txt, 4); }, 2600); C.lembra('Peguei a febre-verde. O mundo ficou da cor do mato.'); return true; }
+  const FEBRE = 300;   // cinco minutos de verdade (eram três dias do mundo: mais de uma hora e meia com a tela verde)
+  const falta1 = () => segundos(Z().febre) - segundos(agora());   // quantos segundos faltam
+  function pega(chance, txt) { if (C.maquina() || febril() || R() > chance) return false; Z().febre = soma(agora(), FEBRE); tosseT = 6; setTimeout(() => { if (febril()) aviso(txt, 4); }, 2600); C.lembra('Peguei a febre-verde. O mundo ficou da cor do mato.'); return true; }
   function cura() { if (!febril()) return false; Z().febre = 0; return true; }
   function passoFebre(dt) {
     if (!febril()) { if (Z().febre) { Z().febre = 0; aviso('Você acorda para o mundo: a febre foi embora.', 3); } return; }
+    if (falta1() > FEBRE + 2) Z().febre = soma(agora(), FEBRE);   // save de antes, com a febre comprida
     eu.fol = Math.min(eu.fol, 0.62);
     if ((tosseT -= dt) < 0 && !G.fala && !G.menu && !G.evento) { tosseT = entre(22, 48); som.tosse(); balao(eu, ['Cof... cof', 'Que frio...', 'Cof.'][R() * 3 | 0], 1.8, 0); C.barulho(eu.x, eu.y, 260); }
   }
@@ -327,8 +330,8 @@ export function criaVerde(C) {
       g.globalAlpha = 1;
     }
     if (febril()) {
-      const k = 0.7 + 0.3 * Math.sin(G.t * 1.3), gr = g.createRadialGradient(VW / 2, VH / 2, VH * 0.24, VW / 2, VH / 2, VH * 0.95);
-      gr.addColorStop(0, 'rgba(96,130,40,.07)'); gr.addColorStop(1, `rgba(70,110,30,${0.5 * k})`); g.fillStyle = gr; g.fillRect(0, 0, VW, VH);
+      const s = falta1(), de1 = q => Math.max(0, Math.min(1, q)), k = de1(s / 40) * (0.17 + 0.16 * de1((s - FEBRE + 14) / 8)), gr = g.createRadialGradient(VW / 2, VH / 2, VH * 0.5, VW / 2, VH / 2, VH * 1.05);   // parado, sem piscar: mais forte ao pegar, depois só os cantos, e some no fim
+      gr.addColorStop(0, 'rgba(70,110,30,0)'); gr.addColorStop(1, `rgba(70,110,30,${k})`); g.fillStyle = gr; g.fillRect(0, 0, VW, VH);
     }
     if (escondido) { const gr = g.createLinearGradient(0, VH, 0, VH * 0.72); gr.addColorStop(0, 'rgba(24,44,20,.5)'); gr.addColorStop(1, 'rgba(24,44,20,0)'); g.fillStyle = gr; g.fillRect(0, 0, VW, VH); }
   }
