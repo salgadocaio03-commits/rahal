@@ -73,7 +73,7 @@ export function criaDonos(C) {
     return false;
   }
   function sai(b) {
-    if (b === brasa && !G.lendas.brasaViva && D().brasaCaiu) { G.lendas.brasaViva = 1; C.largaChao('brasaViva', 1, C.lendaria('brasaViva'), b.x + 20, b.y + 12); }   // ninguém revistou: a maça fica na areia
+    if (b === brasa && !G.lendas.brasaViva && D().brasaCaiu) { G.lendas.brasaViva = 1; C.largaChao('maca', 1, C.lendaria('brasaViva'), b.x + 20, b.y + 12); }   // ninguém revistou: a maça fica na areia
     C.deixaCorpo(b);
     Object.assign(b, { caido: true, oculto: true, revistado: true, carregado: false, irritado: false, morreuT: null, ia: 'caido', alvoLuta: null, fugiu: 0 }); if (eu.trava === b) eu.trava = null;
   }

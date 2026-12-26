@@ -30,7 +30,7 @@ const GENTE = [
 export const VILA_ARTE = GENTE.map(g => g[0]);
 export const DICA_VILA = Object.fromEntries(GENTE.map(g => [g[0], g[2]]));
 // quem o Cascalho manda quando a conversa acaba (sempre no fim da lista de quem luta: o save guarda pela ordem)
-export const LUTA_VILA = [['espada', 'colete', 'lenco'], ['porrete', 'jaqueta', 'capuz'], ['lanca', 'colete', 'capacete'], ['arco', 'jaqueta', 'lenco']].map(([arma, tronco, cabeca], i) => ({ arma, x: 700, y: 2600 + i * 60, nome: 'Cobrador do Cascalho', grupo: 'cobranca', vida: 1.25, roupa: { tronco, cabeca } }));
+export const LUTA_VILA = [['espada', 'colete', 'lenco'], ['porrete', 'jaqueta', 'capuz'], ['lanca', 'colete', 'capacete'], ['arcoChifre', 'jaqueta', 'lenco']].map(([arma, tronco, cabeca], i) => ({ arma, x: 700, y: 2600 + i * 60, nome: 'Cobrador do Cascalho', grupo: 'cobranca', vida: 1.25, roupa: { tronco, cabeca } }));
 export const CIDA = { id: 'cida', nome: 'Cida Sete-Nós', folha: 'zuleica', arma: 'faca', estilo: 'faca', preco: 45, ela: true, x: L.x, y: L.y, cab: null, roupa: {}, lar: 'a Vila na Pedra', vida: 1.05, desc: 'Eu não brigo bem. Mas onde tem parede eu subo, e onde eu amarro não solta.' };
 
 export const PROSA_VILA = {

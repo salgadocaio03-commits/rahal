@@ -486,5 +486,57 @@
  "tintaAzul": [
   20,
   20
+ ],
+ "arcoLongo": [
+  40,
+  120
+ ],
+ "cintoFacas": [
+  40,
+  40
+ ],
+ "facaArr": [
+  20,
+  40
+ ],
+ "flechaFerro": [
+  20,
+  40
+ ],
+ "flechaFogo": [
+  20,
+  40
+ ],
+ "besta": [
+  60,
+  80
+ ],
+ "arcoChifre": [
+  40,
+  80
+ ],
+ "arcoCipo": [
+  40,
+  100
+ ],
+ "arcoMola": [
+  40,
+  80
+ ],
+ "arcoMastro": [
+  40,
+  100
+ ],
+ "arcoOsso": [
+  40,
+  80
+ ],
+ "arcoEspinha": [
+  40,
+  120
+ ],
+ "arcoRaio": [
+  40,
+  100
  ]
 }

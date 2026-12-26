@@ -28,8 +28,12 @@ COLUNAS = {
     'soqueira': LAMINA, 'facasGemeas': LAMINA, 'furador': F.QUADROS_CLASSE['lanca'], 'arpao': F.QUADROS_CLASSE['lanca'],
     'funda': F.QUADROS_CLASSE['clava'], 'pa': F.QUADROS_CLASSE['clava'], 'zarabatana': F.QUADROS_CLASSE['arco'],
     'boleadeira': F.QUADROS_CLASSE['clava'], 'hasteRaio': F.QUADROS_CLASSE['lanca'],
+    'arcoLongo': F.QUADROS_CLASSE['arco'], 'besta': ['arco1', 'arco2', 'agachado'], 'cintoFacas': ['golpe1'],
+    'costas4': ['costas_arcoChifre', 'costas_arcoCipo', 'costas_arcoMola', 'costas_arcoMastro', 'costas_arcoOsso', 'costas_arcoEspinha', 'costas_arcoRaio'],
+    'costas3': ['costas_arcoLongo', 'costas_besta'],
     'costas': ['costas_escudo', 'costas_corrente', 'costas_arpao', 'costas_zarabatana', 'costas_pa', 'voa_arpao', 'voa_boleadeira', 'presa_boleadeira', 'costas_hasteRaio', 'fincada_hasteRaio'],
 }
+COLUNAS.update({k: F.QUADROS_CLASSE['arco'] for k in ('arcoChifre', 'arcoCipo', 'arcoMola', 'arcoMastro', 'arcoOsso', 'arcoEspinha', 'arcoRaio')})
 NOVAS = {'arma_escotilha': '#8a4a30', 'arma_escot_clara': '#ac6a44', 'arma_escot_funda': '#5e2e20', 'arma_tinta': '#d8c69c',
          'arma_latao': '#c08a3a', 'arma_latao_claro': '#e0b45c', 'arma_trilho': '#7a5240', 'arma_pedra': '#8f877a', 'arma_canico': '#a8924e', 'arma_canico_claro': '#ccb878',
          'arma_folha': '#5e9a48', 'arma_indigo': '#4f76b4', 'arma_cabo_claro': '#a8845a', 'arma_terra': '#5a3e2a', 'arma_cobre': '#b0683a', 'arma_zinabre': '#5a9a86', 'arma_raio': '#cfe8ff'}
@@ -340,6 +344,184 @@ def haste_raio(a):
     fio('hr_fio', [(0, -70, 2), (3, -56, 3), (-2.6, -44, 2), (2.4, -32, 2), (0, -20, 1)], 0.65, 'arma_latao_claro', a)
 
 
+# ---------- v85: arco longo, besta e facas de arremesso ----------
+def arco_longo(a):
+    """Arco de corpo inteiro: madeira clara, pontas de chifre viradas para fora, punho enrolado de couro."""
+    pontas = []
+    for s in (-1, 1):
+        j = vazio('al_b%d' % s, (0, 0, 0), a, (r(-90 * s), 0, 0))
+        for k, (comp, curva) in enumerate(((17, 13), (16, 15), (15, 16), (9, -34))):
+            tubo('al_s%d_%d' % (s, k), 1.75 - k * 0.3, 1.5 - k * 0.3, comp + 1, (0, 0, 0), 'arma_osso' if k == 3 else 'arma_cabo_claro', j, rot=(r(180), 0, 0), lados=8)
+            if k in (1, 2):
+                for q in (0, 1.6):
+                    anel('al_am%d%d%d' % (s, k, q > 0), 1.9 - k * 0.2, 0.5, (0, 0, q + 1), 'arma_corda', j)
+            j = vazio('al_j%d_%d' % (s, k), (0, 0, comp), j, (r(curva * s), 0, 0))
+            if k == 2:
+                pontas.append(j)
+    caixa('al_punho', (3.6, 11, 3.6), (0, 0, 0), 'arma_couro', a, 0.8, rot=(r(90), 0, 0))
+    for k in range(3):
+        anel('al_p%d' % k, 2.5, 0.6, (0, 0, -4 + k * 4), 'arma_escuro', a)
+    bpy.context.view_layer.update()
+    inv = a.matrix_world.inverted()
+    p1, p2 = [inv @ j.matrix_world.translation for j in pontas]
+    meio = (p1 + p2) / 2 + Vector((0, 0, 0))
+    lado = Vector((0, 0, 1)) if abs((p2 - p1).normalized().z) < 0.5 else Vector((0, 1, 0))
+    a['p'] = [*p1, *p2, *meio, *lado]
+
+
+# v85: um arco por bioma. seg: (comprimento, curva) de cada pedaço do punho à ponta; mats: a cor de cada pedaço
+ARCOS = {
+    'arcoChifre': dict(seg=((10, 20), (11, 26), (10, 14), (8, -62)), mats=('arma_escuro', 'arma_osso', 'arma_osso', 'arma_escuro'), raio=2.7, fino=0.42, punho='arma_couro'),       # Cânions
+    'arcoCipo': dict(seg=((13, 10), (12, 17), (12, 14), (9, 20)), mats=('arma_canico',) * 4, raio=1.5, fino=0.2, punho='arma_folha'),                                              # Verde
+    'arcoMola': dict(seg=((12, 6), (12, 14), (11, 20)), mats=('arma_ferro', 'arma_trilho', 'arma_metal'), raio=1.9, fino=0.3, punho='arma_escuro'),                             # Cinzas
+    'arcoMastro': dict(seg=((15, 8), (14, 14), (13, 20)), mats=('arma_escotilha', 'arma_cabo_claro', 'arma_escotilha'), raio=2.1, fino=0.35, punho='arma_corda'),                # Baía
+    'arcoOsso': dict(seg=((9, 24), (10, 20), (9, 10), (7, -40)), mats=('arma_osso',) * 4, raio=1.9, fino=0.3, punho='arma_indigo'),                                              # Dunas
+    'arcoEspinha': dict(seg=((18, 9), (17, 12), (16, 14), (11, 10)), mats=('arma_chapeu_claro', 'arma_osso', 'arma_fio', 'arma_brilho'), raio=1.8, fino=0.34, punho='arma_couro'),  # Sal Branco
+    'arcoRaio': dict(seg=((14, 10), (13, 18), (12, 18), (8, -46)), mats=('arma_cobre', 'arma_cobre', 'arma_latao', 'arma_latao_claro'), raio=1.7, fino=0.25, punho='arma_escuro'),  # Tempestade
+}
+
+
+def arco_bioma(a, nome):
+    e, pontas = ARCOS[nome], []
+    n = len(e['seg'])
+    for s in (-1, 1):
+        j = vazio('ab_b%d' % s, (0, 0, 0), a, (r(-90 * s), 0, 0))
+        for k, (comp, curva) in enumerate(e['seg']):
+            ra = e['raio'] - k * e['fino']
+            tubo('ab_s%d_%d' % (s, k), ra, max(0.6, ra - e['fino'] * 0.8), comp + 1, (0, 0, 0), e['mats'][k], j, rot=(r(180), 0, 0), lados=8)
+            if nome == 'arcoChifre' and k < 3:
+                for q in range(3):
+                    anel('ab_v%d%d%d' % (s, k, q), ra + 0.25, 0.42, (0, 0, 2 + q * 3.2), 'arma_couro' if k == 0 else 'arma_cabo_claro', j)
+            if nome == 'arcoCipo':
+                for q in range(2):
+                    anel('ab_v%d%d%d' % (s, k, q), ra + 0.4, 0.6, (0, 0, 2 + q * 6), 'arma_canico_claro', j, rot=(r(35), 0, 0))
+                if k in (1, 2):
+                    for q in (-1, 1):
+                        bola('ab_f%d%d%d' % (s, k, q), 2.5, (2.6 * q, -2, 6 + q * 2), 'arma_folha', j, esc=(0.9, 0.35, 1.5), seg=8)
+            if nome == 'arcoMola' and k < 2:            # a segunda folha da mola, mais curta, presa por cima
+                caixa('ab_m%d%d' % (s, k), (3.4, 1.7, comp * 0.92), (0, -2.0, comp / 2), 'arma_metal' if k == 0 else 'arma_ferrugem', j, 0.3)
+                anel('ab_g%d%d' % (s, k), 2.9, 0.8, (0, -0.8, comp - 1), 'arma_escuro', j)
+            if nome == 'arcoMastro':
+                anel('ab_v%d%d' % (s, k), ra + 0.5, 0.8, (0, 0, comp - 1), 'arma_latao', j)
+                if k == 1:
+                    for q in range(4):
+                        anel('ab_c%d%d' % (s, q), ra + 0.3, 0.5, (0, 0, 2 + q * 1.5), 'arma_corda', j)
+            if nome == 'arcoOsso':
+                bola('ab_no%d%d' % (s, k), ra + 0.9, (0, 0, 0.5), 'arma_osso', j, seg=10)
+                if k in (1, 2):
+                    anel('ab_v%d%d' % (s, k), ra + 0.3, 0.7, (0, 0, 5), 'arma_indigo', j)
+            if nome == 'arcoEspinha':                    # os espinhos do Nada-sal ficaram para fora
+                for q in range(2 if k < 3 else 1):
+                    cone('ab_e%d%d%d' % (s, k, q), 1.1, 0.1, 6 - k, 'arma_fio', j, (0, -3.2, 4 + q * 8), (r(66), 0, 0), 5)
+            if nome == 'arcoRaio':
+                for q in range(int(comp // 3)):
+                    anel('ab_v%d%d%d' % (s, k, q), ra + 0.35, 0.4, (0, 0, 1 + q * 3), 'arma_latao_claro' if (q + k) % 3 else 'arma_zinabre', j, rot=(r(14), 0, 0))
+            j = vazio('ab_j%d_%d' % (s, k), (0, 0, comp), j, (r(curva * s), 0, 0))
+            if k == min(2, n - 1):
+                pontas.append(j)
+        if nome == 'arcoRaio':
+            bola('ab_iso%d' % s, 2.1, (0, 0, 0.4), 'arma_brilho', j, seg=10)
+        if nome == 'arcoCipo':
+            bola('ab_no%d' % s, 1.9, (0, 0, 0), 'arma_canico_claro', j, seg=8)
+    caixa('ab_punho', (3.4, 9, 3.6), (0, 0, 0), e['punho'], a, 0.9)
+    for k in (-1, 1):
+        anel('ab_pa%d' % k, 2.5, 0.6, (0, 3.6 * k, 0), 'arma_escuro' if e['punho'] != 'arma_escuro' else 'arma_verm', a, rot=(r(90), 0, 0))
+    bpy.context.view_layer.update()
+    inv = a.matrix_world.inverted()
+    p1, p2 = [inv @ j.matrix_world.translation for j in pontas]
+    a['p'] = [*p1, *p2]
+
+
+def poe_arco_longo(J, a, q):
+    """Corda reta, ou puxada até a mão direita com a flecha no meio."""
+    for o in [o for o in a.children_recursive if o.name.startswith('alc_')]:
+        bpy.data.objects.remove(o)
+    v = list(a['p'])
+    p1, p2 = Vector(v[:3]), Vector(v[3:6])
+    bpy.context.view_layer.update()
+    inv = a.matrix_world.inverted()
+    if q != 'arco1':
+        return fio('alc_c', [tuple(p1), tuple(p2)], 0.55, 'arma_corda', a)
+    mao = inv @ (J['punho_dir'].matrix_world @ Vector((0, 0, -5)))
+    fio('alc_c1', [tuple(p1), tuple(mao)], 0.55, 'arma_corda', a)
+    fio('alc_c2', [tuple(mao), tuple(p2)], 0.55, 'arma_corda', a)
+    d = -mao.normalized()
+    pt = d * 9
+    fio('alc_h', [tuple(mao - d * 2), tuple(pt)], 0.85, 'arma_madeira', a)
+    cone('alc_pt', 1.9, 0.1, 6, 'arma_fio', a, tuple(pt + d * 3), tuple(d.to_track_quat('Z', 'Y').to_euler()), 4)
+    fio('alc_pn', [tuple(mao + d * 1), tuple(mao + d * 8)], 1.7, 'arma_verm', a)
+
+
+def besta(a):
+    """Besta de oficina: coronha de madeira, arco de mola de caminhão, estribo na frente. O ombro fica em y = 6, a frente em -Y."""
+    caixa('be_cor', (4.2, 46, 4.6), (0, -20, 0), 'arma_madeira', a, 1.2)
+    caixa('be_omb', (5, 13, 8.4), (0, 3, -2), 'arma_cabo_claro', a, 1.8)
+    caixa('be_tri', (1.8, 38, 1.4), (0, -21, 2.8), 'arma_escuro', a, 0.3)
+    caixa('be_cab', (7, 6, 6), (0, -41, 0), 'arma_ferro', a, 0.9)
+    for s in (-1, 1):
+        ps = [(0, -42, 1), (8 * s, -42.6, 1), (16 * s, -40, 1), (23 * s, -34.5, 1)]
+        fio('be_a%d' % s, ps, 1.75, 'arma_metal', a)
+        fio('be_a2%d' % s, [(0, -40.4, 1), (7 * s, -40.6, 1), (12 * s, -39.4, 1)], 1.3, 'arma_trilho', a)
+        bola('be_pt%d' % s, 1.9, (23 * s, -34.5, 1), 'arma_ferro', a, seg=10)
+        bola('be_reb%d' % s, 1.0, (3.6 * s, -41, 2), 'arma_ouro', a, seg=8)
+    anel('be_est', 4.6, 1.0, (0, -48, 0), 'arma_ferro', a, esc=(1, 1.1, 1))
+    caixa('be_gat', (1.2, 7, 1.4), (0, -4, -4.6), 'arma_metal', a, 0.3, rot=(r(28), 0, 0))
+    bola('be_noz', 1.8, (0, -8, 3.4), 'arma_ouro', a, seg=10)
+
+
+def poe_besta(J, a, q):
+    for o in [o for o in a.children_recursive if o.name.startswith('bec_')]:
+        bpy.data.objects.remove(o)
+    inv = J['raiz'].matrix_world.inverted()
+    e, d = [inv @ (J['punho_' + m].matrix_world @ Vector((0, 0, -5))) for m in ('esq', 'dir')]
+    if q == 'agachado':        # arma a corda: a frente da besta apoiada no chão, as duas mãos puxando
+        p = (e + d) / 2 + Vector((0, -4, 2))
+        eixo = Vector((0, -0.42, -1)).normalized()
+    else:
+        p = inv @ (J['cabeca'].matrix_world @ Vector((9, -4, -15)))
+        eixo = (e - p).normalized()
+    a.matrix_basis = Matrix.Translation(p) @ (-eixo).to_track_quat('Y', 'Z').to_matrix().to_4x4()
+    y = {'arco1': -9, 'arco2': -33, 'agachado': -20}.get(q, -33)
+    for s in (-1, 1):
+        fio('bec_%d' % s, [(23 * s, -34.5, 1), (0.6 * s, y, 3.4)], 0.6, 'arma_corda', a)
+    if q == 'arco1':
+        fio('bec_v', [(0, -10, 4.4), (0, -44, 4.4)], 0.95, 'arma_canico_claro', a)
+        cone('bec_p', 2.0, 0.1, 6, 'arma_fio', a, (0, -47, 4.4), (r(90), 0, 0), 4)
+        caixa('bec_n', (4.4, 6, 0.8), (0, -14, 4.6), 'arma_verm', a, 0.2)
+
+
+def faca_arremesso(a):
+    """Uma chapa só, sem guarda, argola no fim e uma fita vermelha."""
+    caixa('fa_cabo', (1.4, 8, 2.6), (0, 1.5, 0), 'arma_ferro', a, 0.3)
+    anel('fa_arg', 1.9, 0.6, (0, 7, 0), 'arma_ferro', a, rot=(0, r(90), 0))
+    caixa('fa_lam', (1.1, 11, 4.2), (0, -8, 0), 'arma_metal', a, 0.3)
+    caixa('fa_fio', (0.8, 10, 1.0), (0, -8, -2.2), 'arma_fio', a, 0.2)
+    c = cone('fa_pt', 2.4, 0.1, 6, 'arma_fio', a, (0, -16, 0), (r(90), 0, 0), 4)
+    c.scale = (0.4, 1, 1)
+    fio('fa_fita', [(0, 8.4, 0), (1, 12, -2), (-1, 15, -5)], 0.9, 'arma_verm', a)
+
+
+def costas4(J):
+    D = {}
+    for nome in ARCOS:
+        a = D['costas_' + nome] = vazio('ex4_' + nome, (0, 40, 24), J['tronco'], (r(90), r(28), 0))
+        arco_bioma(a, nome)
+        poe_arco_longo(J, a, None)
+    return D
+
+
+def costas3(J):
+    tr, D = J['tronco'], {}
+    a = D['costas_arcoLongo'] = vazio('ex3_al', (0, 44, 22), tr, (r(90), r(28), 0))
+    arco_longo(a)
+    poe_arco_longo(J, a, None)
+    a = D['costas_besta'] = vazio('ex3_be', (0, 30, 54), tr, (r(64), 0, r(24)))
+    besta(a)
+    for s in (-1, 1):
+        fio('bes_%d' % s, [(23 * s, -34.5, 1), (0, -33, 3.4)], 0.6, 'arma_corda', a)
+    return D
+
+
 # ---------- encaixes ----------
 def na_mao(nome, J, ang, mao='dir', loc=(0, -1, -6.5)):
     return vazio('arma3_' + nome, loc, J['punho_' + mao], (r(ang), 0, 0))
@@ -425,18 +607,35 @@ def main():
         for mao, p in (('dir', 'gd_'), ('esq', 'ge_')):
             G2.append(na_mao(p, J, 56, mao))
             faca_curva(G2[-1], p)
+    if 'arcoLongo' in quais:
+        P['arcoLongo'] = na_mao('arcoLongo', J, 0, 'esq')
+        arco_longo(P['arcoLongo'])
+    for nome in ARCOS:
+        if nome in quais:
+            P[nome] = na_mao(nome, J, 0, 'esq')
+            arco_bioma(P[nome], nome)
+    if 'costas4' in quais:
+        P.update(costas4(J))
+    if 'besta' in quais:
+        P['besta'] = vazio('arma3_besta', (0, 0, 0), J['raiz'])
+        besta(P['besta'])
+    if 'cintoFacas' in quais:
+        P['cintoFacas'] = na_mao('cintoFacas', J, 56)
+        faca_arremesso(P['cintoFacas'])
     if 'costas' in quais:
         P.update(costas(J))
+    if 'costas3' in quais:
+        P.update(costas3(J))
     F.animar(J)
     F.cena()
     # as de cabo comprido passavam da moldura no bloqueio: só elas usam uma maior
-    Q = (380, 340, 190, 270) if set(quais) & {'arpao', 'hasteRaio'} else (F.FWA, F.FHA, F.OXA, F.OYA)
+    Q = (380, 340, 190, 270) if set(quais) & {'arpao', 'hasteRaio', 'arcoLongo', 'costas3', 'costas4'} | set(quais) & set(ARCOS) else (F.FWA, F.FHA, F.OXA, F.OYA)
     F.enquadra(*Q)
     N.adensa(Q)
     b = os.path.join(tempfile.mkdtemp(prefix='rahal_armas3_'), 'x')
     dentro = lambda *v: [o for x in v for o in x.children_recursive if o.type in ('MESH', 'CURVE')]
     malhas = {k: dentro(*(G2 if k == 'facasGemeas' else [v])) for k, v in P.items()}
-    poe = {'escudo': poe_escudo, 'corrente': poe_corrente, 'funda': poe_funda, 'boleadeira': poe_boleadeira, 'zarabatana': poe_zarabatana}
+    poe = {'escudo': poe_escudo, 'corrente': poe_corrente, 'funda': poe_funda, 'boleadeira': poe_boleadeira, 'zarabatana': poe_zarabatana, 'arcoLongo': poe_arco_longo, 'besta': poe_besta, **{k: poe_arco_longo for k in ARCOS}}
 
     tapa = [o for o in bpy.data.objects if o.type in ('MESH', 'CURVE') and not o.hide_render and not any(o in l for l in malhas.values())]
 
@@ -463,17 +662,17 @@ def main():
                     continue
                 if q == 'caido' and li:
                     continue      # deitado só tem um desenho
-                N.posiciona(J, 'parado' if nome == 'costas' else q, ang)
+                N.posiciona(J, 'parado' if nome.startswith('costas') else q, ang)
                 bpy.context.view_layer.update()
-                corpo_some(nome == 'costas' and q.startswith(('voa', 'fincada')))      # no ar, sozinho: ninguém na frente
+                corpo_some(nome.startswith('costas') and q.startswith(('voa', 'fincada')))      # no ar, sozinho: ninguém na frente
                 if nome in poe:
                     poe[nome](J, P[nome], q)
-                    if nome in ('funda', 'boleadeira'):
+                    if nome in ('funda', 'boleadeira', 'arcoLongo', 'besta') or nome in ARCOS:
                         malhas[nome] = dentro(P[nome])
-                im = desenha(q if nome == 'costas' else nome)
+                im = desenha(q if nome.startswith('costas') else nome)
                 if im:
                     pecas['%d,%d' % (li, ci)] = im
-        N.guarda(pecas, os.path.join(op('previa') or A.SAIDA, 'extras2' if nome == 'costas' else nome), colunas)
+        N.guarda(pecas, os.path.join(op('previa') or A.SAIDA, {'costas': 'extras2', 'costas3': 'extras3', 'costas4': 'extras4'}.get(nome, nome)), colunas)
 
 
 if __name__ == '__main__':

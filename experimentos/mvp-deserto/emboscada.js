@@ -9,9 +9,9 @@ import { segundos } from './relogio.js?v=84';
 
 const COVIL = LUGARES_NOVOS.covil;
 export const LUTA_ESTRADA = [
-  ...['espada', 'porrete', 'lanca', 'arco', 'faca'].map((arma, i) => ({ arma, x: 800, y: 2000 + i * 60, nome: i ? 'bandido' : 'Cobra-Estrada', grupo: 'pedagio', vida: i ? 1.15 : 1.6, roupa: { tronco: ['placas', 'colete', 'jaqueta', 'colete', 'jaqueta'][i], cabeca: i % 2 ? 'lenco' : 'capuz' } })),
+  ...['espada', 'porrete', 'lanca', 'besta', 'faca'].map((arma, i) => ({ arma, x: 800, y: 2000 + i * 60, nome: i ? 'bandido' : 'Cobra-Estrada', grupo: 'pedagio', vida: i ? 1.15 : 1.6, roupa: { tronco: ['placas', 'colete', 'jaqueta', 'colete', 'jaqueta'][i], cabeca: i % 2 ? 'lenco' : 'capuz' } })),
   { arma: 'maca', x: COVIL.x + 40, y: COVIL.y - 60, nome: 'Cascalho', grupo: 'covil', vida: 2.6, roupa: { tronco: 'placas', cabeca: 'capacete', pernas: 'grevas' } },
-  ...[['espada', -210, 60], ['lanca', 230, 90], ['arco', -60, -210], ['porrete', 90, 210]].map(([arma, dx, dy]) => ({ arma, x: COVIL.x + dx, y: COVIL.y + dy, nome: 'bandido', grupo: 'covil', vida: 1.25, roupa: { tronco: 'colete', cabeca: 'lenco' } })),
+  ...[['espada', -210, 60], ['lanca', 230, 90], ['arcoLongo', -60, -210], ['porrete', 90, 210]].map(([arma, dx, dy]) => ({ arma, x: COVIL.x + dx, y: COVIL.y + dy, nome: 'bandido', grupo: 'covil', vida: 1.25, roupa: { tronco: 'colete', cabeca: 'lenco' } })),
 ];
 const PERTO = 2300, LONGE = 3000;
 

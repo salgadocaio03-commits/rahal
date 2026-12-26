@@ -18,7 +18,7 @@ const GENTE = [
   ['jurema', 'Jurema Pé-Mole', 'a Jurema', 'zuleica', 1, [[6, L(-160, 640, { dir: 0 })], [13, L(520, 30, { dir: 0 })], [18, B(120, 390)], [23, some(PB)]]],
 ];
 export const DICA = dicas(GENTE), MERC = { id: 'jurema', nome: 'Jurema Pé-Mole', folha: 'zuleica', arma: 'faca', estilo: 'faca', preco: 55, ela: true, x: LAG.x, y: LAG.y + 700, cab: null, roupa: {}, lar: 'Beira-Funda', vida: 1.1, desc: 'Eu ando no mato e o mato não conta. Quem anda atrás de mim, ele também não conta.' };
-export const LUTA = [...['lanca', 'faca', 'arco'].map((arma, i) => ({ arma, x: 760, y: 3000 + i * 60, nome: 'Folheiro', grupo: 'folheiros', vida: 1.2, roupa: { tronco: 'mantoF', cabeca: 'capuz' } })),
+export const LUTA = [...['lanca', 'faca', 'arcoCipo'].map((arma, i) => ({ arma, x: 760, y: 3000 + i * 60, nome: 'Folheiro', grupo: 'folheiros', vida: 1.2, roupa: { tronco: 'mantoF', cabeca: 'capuz' } })),
   { arma: 'faca', x: H0[0] + 2920, y: H0[1] + 500, dentro: true, nome: 'Sangrador', grupo: 'sumido', cacado: 'sangrador', vida: 1.95, manha: 3, roupa: { tronco: 'sobretudo', cabeca: 'lenco', pernas: 'calca' } }];
 export const QUADRO = [{ id: 'sangrador', nome: 'Sangrador', paga: 200, longe: true, onde: 'era médico; opera quem não pediu, em algum lugar com água no chão, na Cidade engolida' }];
 export const PROSA = {

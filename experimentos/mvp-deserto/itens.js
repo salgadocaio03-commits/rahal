@@ -17,8 +17,33 @@ export const ITENS = {
     desc: 'Pesado. Quebra a guarda e tira o equilíbrio.' },
   maca: { nome: 'Maça de ferro', tipo: 'arma', classe: 'clava', w: 2, h: 3, kg: 3.6, val: 110, dano: 0.29, vel: 0.72, alc: 88, arco: 0.25, fol: 0.2, eq: 0.42,
     desc: 'Muito lenta. Quando acerta, derruba quase todo mundo.' },
-  arco: { nome: 'Arco curto', tipo: 'arma', classe: 'arco', w: 2, h: 4, kg: 1.0, val: 80, dano: 0.2, vel: 1, alc: 720, fol: 0.08, eq: 0.08,
-    desc: 'Segure o golpe para puxar a corda e solte para atirar. Precisa de flechas.' },
+  arco: { nome: 'Arco curto', tipo: 'arma', classe: 'arco', w: 2, h: 4, kg: 1.0, val: 80, dano: 0.22, vel: 1, alc: 720, fol: 0.08, eq: 0.08, puxa: 0.8, voa: [460, 320, 1.3],
+    desc: 'Segure o golpe para puxar a corda e solte para atirar. Corda puxada até o fim vale mais que dois tiros afobados.' },
+  // v85: mais armas de longe. puxa: segundos até a corda cheia; voa: [velocidade, quanto a puxada soma, segundos no ar]; arma: segundos para armar de novo
+  arcoLongo: { nome: 'Arco longo', tipo: 'arma', classe: 'arco', maos: 2, w: 2, h: 6, kg: 1.9, val: 240, dano: 0.35, vel: 1, alc: 1000, fol: 0.1, eq: 0.12, puxa: 1.3, voa: [560, 420, 1.35], mira: 1150,
+    desc: 'Da altura de quem usa. A corda demora a chegar no fim, mas a flecha vai longe e chega pesada. De perto, atrapalha.' },
+  besta: { nome: 'Besta', tipo: 'arma', classe: 'arco', maos: 2, w: 3, h: 4, kg: 4.2, val: 330, dano: 0.42, vel: 1, alc: 800, fol: 0.04, eq: 0.3, puxa: 0.16, voa: [900, 0, 0.95], arma: 2.1, fura: 0.45, rompe: 1.6, cheia: true,
+    desc: 'O arco é mola de caminhão. Armada, atira na hora e entra em chapa. Desarmada, são dois segundos de joelho no chão com a corda na mão.' },
+  // um arco por bioma, cada um com um jeito. perto/longe: corte a mais de perto ou de longe; manso: em quem ainda não te viu; solto: atira andando
+  arcoChifre: { nome: 'Arco de chifre', tipo: 'arma', classe: 'arco', maos: 2, bioma: 'canions', w: 2, h: 4, kg: 1.2, val: 150, dano: 0.17, vel: 1, alc: 560, fol: 0.07, eq: 0.1, puxa: 0.6, voa: [480, 260, 1.05], perto: 1.4, mira: 760,
+    diz: 'Mais forte de perto', desc: 'Dois chifres de bode-de-fenda colados com breu. Curto, para atirar de cima de uma ponte estreita. De perto bate feito coice; de longe a flecha cansa.' },
+  arcoCipo: { nome: 'Arco de cipó', tipo: 'arma', classe: 'arco', maos: 2, bioma: 'verde', w: 2, h: 5, kg: 0.8, val: 170, dano: 0.22, vel: 1, alc: 700, fol: 0.07, eq: 0.08, puxa: 0.85, voa: [470, 320, 1.3], manso: 1.8,
+    diz: 'Muito mais forte em quem ainda não te viu', desc: 'Quatro cipós trançados, com folha nascendo no meio. A corda não estala. Quem não te viu continua sem saber de onde veio.' },
+  arcoMola: { nome: 'Arco de mola', tipo: 'arma', classe: 'arco', maos: 2, bioma: 'cinzas', w: 2, h: 4, kg: 3.6, val: 230, dano: 0.25, vel: 1, alc: 740, fol: 0.12, eq: 0.14, puxa: 1.05, voa: [520, 380, 1.15], fura: 0.55,
+    diz: 'Fura armadura', desc: 'Folhas de mola de vagão presas com braçadeira. Pesa, dói no ombro, e a flecha não quer saber se tem chapa na frente.' },
+  arcoMastro: { nome: 'Arco de mastro', tipo: 'arma', classe: 'arco', maos: 2, bioma: 'baia', w: 2, h: 5, kg: 2.1, val: 200, dano: 0.25, vel: 1, alc: 720, fol: 0.1, eq: 0.3, puxa: 1, voa: [500, 340, 1.2], rompe: 2,
+    diz: 'Abre a guarda e desequilibra', desc: 'Lasca de mastro com cabo de navio na corda. A flecha chega empurrando: quem está atrás do escudo sente do mesmo jeito.' },
+  arcoOsso: { nome: 'Arco de osso', tipo: 'arma', classe: 'arco', maos: 2, bioma: 'dunas', w: 2, h: 4, kg: 0.7, val: 160, dano: 0.15, vel: 1, alc: 640, fol: 0.05, eq: 0.06, puxa: 0.5, voa: [500, 280, 1.15], solto: true,
+    diz: 'Rápido, e dá para atirar andando', desc: 'Costela amarrada com fio azul. O povo do pano atira andando, porque parado na duna ninguém fica. Flecha leve, uma atrás da outra.' },
+  arcoEspinha: { nome: 'Arco de espinha', tipo: 'arma', classe: 'arco', maos: 2, bioma: 'sal', w: 2, h: 6, kg: 1.7, val: 270, dano: 0.27, vel: 1, alc: 1250, fol: 0.1, eq: 0.12, puxa: 1.4, voa: [600, 480, 1.45], longe: 0.45, mira: 1350,
+    diz: 'Quanto mais longe, mais forte', desc: 'A espinha inteira de um Nada-sal, com os espinhos para fora. Na planície branca tudo se vê de longe, e a flecha dele só ganha força no caminho.' },
+  arcoRaio: { nome: 'Arco de cobre', tipo: 'arma', classe: 'arco', maos: 2, bioma: 'tempestade', w: 2, h: 5, kg: 1.6, val: 300, dano: 0.2, vel: 1, alc: 720, fol: 0.09, eq: 0.1, puxa: 1, voa: [500, 340, 1.25], efCheia: 'raio',
+    diz: 'Com a corda cheia, a flecha dá choque', desc: 'Fio de cobre enrolado de ponta a ponta, com vidro nas pontas. Os irmãos juram que ele guarda um pouco de cada tempestade. A mão formiga.' },
+  cintoFacas: { nome: 'Cinto de facas', tipo: 'arma', classe: 'arco', tiro: 'faca', municao: 'facaArr', qTiro: ['golpe1', 'golpe2'], soEu: true, discreta: true, w: 2, h: 2, kg: 0.4, val: 75, dano: 0.125, vel: 1, alc: 360, fol: 0.035, eq: 0.08, puxa: 0.3,
+    desc: 'Três bainhas atravessadas no peito. As facas saem uma atrás da outra, de perto. Depois é ir buscar cada uma.' },
+  facaArr: { nome: 'Facas de arremesso', tipo: 'municao', w: 1, h: 2, kg: 0.2, val: 7, max: 6, desc: 'Uma chapa só, sem guarda, com uma fita no fim para achar na areia. Vai no cinto de facas.' },
+  flechaFerro: { nome: 'Flechas de ferro', tipo: 'municao', w: 1, h: 2, kg: 0.07, val: 2, max: 20, desc: 'Ponta comprida de quatro quinas. Passa pela fresta da chapa. Em quem está sem armadura, é uma flecha como as outras.' },
+  flechaFogo: { nome: 'Flechas de fogo', tipo: 'municao', w: 1, h: 2, kg: 0.06, val: 3, max: 20, desc: 'Trapo com óleo amarrado na ponta. O corte é menor, mas quem leva pega fogo. Na chuva apaga no ar, e não sobra nada para recolher.' },
   picareta: { nome: 'Picareta', tipo: 'arma', classe: 'clava', ferramenta: true, w: 1, h: 3, kg: 3.0, val: 36, dano: 0.12, vel: 0.8, alc: 80, arco: 0.25, fol: 0.15, eq: 0.2,
     desc: 'Para tirar minério da pedra. Basta estar na mochila. Na mão, é uma arma ruim e pesada.' },
   flecha: { nome: 'Flechas', tipo: 'municao', w: 1, h: 2, kg: 0.04, val: 0.5, max: 20, desc: 'Ponta de chapa, pena de urubu. Dá para recolher depois.' },
@@ -241,29 +266,29 @@ export const LOJAS = {
   zuleica: { nome: 'Ônibus do Posto 7', vende: ['pao', 'trapos', 'cantil', 'lampiao', 'flecha', 'lenco', 'jaqueta', 'mochLona', 'faca', 'mapaRabisco'] },
   celeste: { nome: 'Barraca da Cisterna', vende: ['tamaras', 'pao', 'carne', 'trapos', 'tala', 'chapeu', 'chaAcordar'] },
   tonha: { nome: 'Bar A Última Gota', vende: ['cerveja', 'moringa', 'sopa', 'espeto', 'boloTamara', 'pao', 'carne', 'tamaras'] },
-  bento: { nome: 'Forja do Bento', vende: ['faca', 'espada', 'sabre', 'lanca', 'porrete', 'maca', 'arco', 'flecha', 'capacete', 'funda'], especial: true },
+  bento: { nome: 'Forja do Bento', vende: ['faca', 'espada', 'sabre', 'lanca', 'porrete', 'maca', 'arco', 'flecha', 'flechaFerro', 'capacete', 'funda'], especial: true },
   lauro: { nome: 'Utilidades do Seu Lauro', vende: ['lenha', 'pederneira', 'picareta', 'cantil', 'trapos', 'tala', 'lampiao', 'flecha', 'mochLona', 'mochCouro', 'mapaGarimpo', 'mapaRabisco', 'martelo', 'lona', 'pedra', 'barro', 'pa', 'amarras', 'barril', 'tendaLevar'] },
   iris: { nome: 'Panos da Dona Íris', vende: ['tunica', 'bata', 'manto', 'sobretudo', 'brigantina', 'jaqueta', 'colete', 'calca', 'bombacha', 'calcaAzul', 'grevas', 'sandalias', 'botas', 'botasCano', 'lenco', 'chapeu', 'turbante', 'capuz', 'oculos', 'agulhaLinha'] },
-  lua: { nome: 'Mesa da Lua', vende: ['faca', 'sabre', 'flecha', 'trapos', 'tala', 'lenco', 'jaqueta', 'pederneira', 'erva', 'polvora', 'gazuas', 'facasGemeas', 'algemas', 'amarras'], ilegal: true },
+  lua: { nome: 'Mesa da Lua', vende: ['faca', 'sabre', 'flecha', 'trapos', 'tala', 'lenco', 'jaqueta', 'pederneira', 'erva', 'polvora', 'gazuas', 'facasGemeas', 'algemas', 'amarras', 'cintoFacas', 'facaArr', 'flechaFogo'], ilegal: true },
   joana: { nome: 'Despensa da Velha Joana', vende: ['tamaras', 'pao', 'moringa', 'sopa', 'trapos', 'tala', 'lenha', 'flecha', 'lenco'] },
   guilda: { nome: 'Armazém da Guilda', vende: ['forragem', 'oleo', 'kitReparo', 'cantil', 'trapos', 'tala', 'pao', 'carne', 'lampiao', 'mochLona', 'mochCouro', 'mapaRabisco', 'martelo', 'lona', 'madeira', 'pedra', 'barro', 'armacao', 'amarras', 'barril', 'tendaLevar'] },
-  fendas: { nome: 'Sal do Tesh', vende: ['sal', 'oculos', 'turbante', 'lenco', 'tunica', 'moringa', 'tamaras', 'erva', 'picareta', 'lampiao', 'tala', 'casacoMuda', 'carneSol', 'barroBranco', 'martelo', 'barril', 'forragem', 'tendaLevar'] },
-  jandira: { nome: 'Trocas da Jandira', vende: ['tunica', 'manto', 'chapeu', 'sandalias', 'moringa', 'carne', 'erva', 'tala', 'lenha', 'lampiao', 'picareta', 'cobre', 'poncho', 'cordaGancho', 'queijo', 'breu', 'martelo', 'barril', 'forragem', 'tendaLevar'] },
+  fendas: { nome: 'Sal do Tesh', vende: ['sal', 'oculos', 'turbante', 'lenco', 'tunica', 'moringa', 'tamaras', 'erva', 'picareta', 'lampiao', 'tala', 'casacoMuda', 'arcoEspinha', 'flecha', 'carneSol', 'barroBranco', 'martelo', 'barril', 'forragem', 'tendaLevar'] },
+  jandira: { nome: 'Trocas da Jandira', vende: ['tunica', 'manto', 'chapeu', 'sandalias', 'moringa', 'carne', 'erva', 'tala', 'lenha', 'lampiao', 'picareta', 'cobre', 'poncho', 'cordaGancho', 'cintoFacas', 'facaArr', 'arcoChifre', 'flecha', 'queijo', 'breu', 'martelo', 'barril', 'forragem', 'tendaLevar'] },
   firma: { nome: 'O balcão da Nhá Firma', vende: ['cerveja', 'sopa', 'espeto', 'pao', 'queijo', 'carne', 'moringa', 'tamaras', 'trapos'] },
-  zinco: { nome: 'O que caiu do muro', vende: ['pao', 'boloTamara', 'cantil', 'sobretudo', 'botasCano', 'oculos', 'faca', 'sabre', 'erva', 'polvora', 'ferroArca', 'soqueira', 'roupaCriado', 'gazuas'], ilegal: true },
+  zinco: { nome: 'O que caiu do muro', vende: ['pao', 'boloTamara', 'cantil', 'sobretudo', 'botasCano', 'oculos', 'faca', 'sabre', 'erva', 'polvora', 'ferroArca', 'soqueira', 'roupaCriado', 'gazuas', 'besta', 'flecha', 'facaArr'], ilegal: true },
   perolino: { nome: 'Galeria do Perolino', vende: ['trajeSeda', 'veuB', 'perfume', 'vinhoArca', 'bata', 'sobretudo', 'botasCano', 'oculos', 'boloTamara', 'botasFeltro'] },
   alva: { nome: 'Armário da Doutora Alva', vende: ['remedio', 'tala', 'trapos', 'erva', 'agulhaLinha'] },
-  marola: { nome: 'Desmanche da Marola', vende: ['bronze', 'sucata', 'madeira', 'chapa', 'ferroArca', 'picareta', 'lampiao', 'lenha', 'oleo', 'cantil', 'lanca', 'escudo', 'arpao', 'luneta', 'conserva', 'graxa', 'martelo', 'barril', 'forragem', 'tendaLevar'] },
-  quartel: { nome: 'Intendência do Forte', vende: ['pao', 'carne', 'trapos', 'tala', 'cantil', 'lampiao', 'flecha', 'picareta', 'botas', 'grevas', 'placas', 'mochCouro', 'algemas', 'amarras', 'forragem', 'tendaLevar', 'barril', 'martelo'] },
-  tenaz: { nome: 'Forja dos Trilhos', vende: ['espada', 'sabre', 'lanca', 'maca', 'faca', 'picareta', 'flecha', 'grevas', 'placas', 'capacete', 'furador'], especial: true },
+  marola: { nome: 'Desmanche da Marola', vende: ['bronze', 'sucata', 'madeira', 'chapa', 'ferroArca', 'picareta', 'lampiao', 'lenha', 'oleo', 'cantil', 'lanca', 'escudo', 'arpao', 'arcoMastro', 'flecha', 'luneta', 'conserva', 'graxa', 'martelo', 'barril', 'forragem', 'tendaLevar'] },
+  quartel: { nome: 'Intendência do Forte', vende: ['pao', 'carne', 'trapos', 'tala', 'cantil', 'lampiao', 'flecha', 'flechaFerro', 'flechaFogo', 'picareta', 'botas', 'grevas', 'placas', 'mochCouro', 'algemas', 'amarras', 'forragem', 'tendaLevar', 'barril', 'martelo'] },
+  tenaz: { nome: 'Forja dos Trilhos', vende: ['espada', 'sabre', 'lanca', 'maca', 'faca', 'picareta', 'flecha', 'flechaFerro', 'besta', 'arcoMola', 'grevas', 'placas', 'capacete', 'furador'], especial: true },
   nilza: { nome: 'O que a cinza dá', vende: ['pao', 'sopa', 'moringa', 'remedio', 'trapos', 'lenco', 'capuz', 'mascara', 'paoBrasa', 'pastilha'] },
   parafuso: { nome: 'Peças do Parafuso', vende: ['oleo', 'kitReparo', 'bracoCasco', 'pernaCasco', 'chapaCasco', 'sucata', 'lampiao', 'pederneira', 'oculos', 'martelo', 'barril'], ilegal: true },
-  seiva: { nome: 'O que a Folha reparte', vende: ['remedio', 'seivaF', 'erva', 'tamaras', 'peixeAssado', 'flecha', 'arco', 'tala', 'mantoF', 'zarabatana', 'dardo', 'pastaFolha', 'frutaLume'] },
+  seiva: { nome: 'O que a Folha reparte', vende: ['remedio', 'seivaF', 'erva', 'tamaras', 'peixeAssado', 'flecha', 'arco', 'arcoLongo', 'arcoCipo', 'tala', 'mantoF', 'zarabatana', 'dardo', 'pastaFolha', 'frutaLume'] },
   remanso: { nome: 'Peixe do Seu Remanso', vende: ['peixe', 'peixeAssado', 'moringa', 'lanca', 'lenha', 'cantil', 'frutaLume', 'pastaFolha', 'tendaLevar', 'barril'] },
-  zaira: { nome: 'O pano da Velha Zaíra', vende: ['moringa', 'cantil', 'tamaras', 'turbante', 'tunica', 'manto', 'lenco', 'oculos', 'erva', 'lona', 'boleadeira', 'panoAzul', 'sandaliaDuna', 'tintaAzul', 'tendaLevar', 'doceSal', 'kohl', 'martelo', 'barril', 'forragem'] },
+  zaira: { nome: 'O pano da Velha Zaíra', vende: ['moringa', 'cantil', 'tamaras', 'turbante', 'tunica', 'manto', 'lenco', 'oculos', 'erva', 'lona', 'boleadeira', 'arcoOsso', 'flecha', 'flechaFogo', 'panoAzul', 'sandaliaDuna', 'tintaAzul', 'tendaLevar', 'doceSal', 'kohl', 'martelo', 'barril', 'forragem'] },
   serra: { nome: 'Serraria da Dona Serra', vende: ['madeira', 'lenha', 'tala', 'picareta', 'pao', 'carne', 'oleo', 'martelo', 'forragem', 'barril'] },
-  mosteiro: { nome: 'A caixa das esmolas', vende: ['caldoVigilia', 'velaVigilia', 'chaAcordar', 'manto', 'capuz', 'trapos', 'tala', 'lampiao', 'moringa', 'martelo', 'barril', 'forragem', 'tendaLevar'] },
-  ferrugem: { nome: 'Armaria da Ferrugem', vende: ['picareta', 'espada', 'sabre', 'lanca', 'maca', 'arco', 'flecha', 'colete', 'placas', 'calca', 'grevas', 'botas', 'capacete', 'mochCouro', 'polvora', 'ferroArca', 'mapaGarimpo', 'algemas', 'amarras'], especial: true, ilegal: true },
+  mosteiro: { nome: 'A caixa das esmolas', vende: ['caldoVigilia', 'velaVigilia', 'arcoRaio', 'flecha', 'chaAcordar', 'manto', 'capuz', 'trapos', 'tala', 'lampiao', 'moringa', 'martelo', 'barril', 'forragem', 'tendaLevar'] },
+  ferrugem: { nome: 'Armaria da Ferrugem', vende: ['picareta', 'espada', 'sabre', 'lanca', 'maca', 'arco', 'besta', 'flecha', 'flechaFerro', 'colete', 'placas', 'calca', 'grevas', 'botas', 'capacete', 'mochCouro', 'polvora', 'ferroArca', 'mapaGarimpo', 'algemas', 'amarras'], especial: true, ilegal: true },
 };
 // v53: cada lugar dá valor a uma coisa. 1 é o preço de sempre; menos de 1, aqui sobra; mais de 1, aqui falta.
 // Vale para comprar e para vender. As quatro lojas do Ponto Final dividem o mesmo mercado.
@@ -396,6 +421,9 @@ export const aguaMax = c => (tem(c, 'cantil') ? 4 : 0) + (c.eq.mochila && c.eq.m
 export const veste = (c, s) => (c.eq[s] ? c.eq[s].id : null);
 export const semRosto = c => veste(c, 'cabeca') === 'mascara';   // de máscara a fama não conta, para o bem nem para o mal
 export const escudoNoBraco = c => veste(c, 'arma2') === 'escudo' && !(c.eq.arma1 && (ITENS[c.eq.arma1.id].maos === 2 || c.eq.arma1.id === 'arco'));
+// v85: as três flechas servem em qualquer arco e na besta. fura: quanto da armadura ainda segura; mul: o corte
+export const FLECHAS = { flecha: { mul: 1 }, flechaFerro: { mul: 1, fura: 0.4 }, flechaFogo: { mul: 0.75, ef: 'fogo', queima: true } };
+export const flechasNa = gr => Object.keys(FLECHAS).reduce((s, id) => s + conta(gr, id), 0);
 // arma que se vê: a soqueira some dentro da mão
 export const armasAVista = c => ['arma1', 'arma2'].filter(k => c.eq[k] && !ITENS[c.eq[k].id].discreta).length;
 export const costuraDe = it => { const g = it.gasto || 0; return g < 0.1 ? 'inteira' : g < 0.4 ? 'com uns rasgos' : g < 0.7 ? 'gasta' : 'em farrapos'; };

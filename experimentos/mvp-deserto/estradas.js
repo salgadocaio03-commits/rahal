@@ -28,7 +28,7 @@ export const ROUPA_ESCOLTA = { camisa: ['#2e4a6e', 1], camo1: ['#6a5a46', 1], ca
 export const LUTADORES = cores => [
   ...[0, 1, 2].flatMap(k => ['lanca', 'espada'].map(arma => ({ arma, x: 600, y: 700 + k * 100, nome: 'Escolta da Guilda', grupo: 'escolta', caravana: k, vida: 1.5, folha: 'andarilho', cores: ROUPA_ESCOLTA, roupa: { tronco: 'colete', cabeca: arma === 'lanca' ? 'chapeu' : 'lenco' } }))),
   ...['espada', 'porrete', 'arco'].map((arma, i) => ({ arma, x: 600, y: 1100 + i * 60, nome: 'bandido', grupo: 'estrada', vida: 1.3, roupa: { tronco: i ? 'colete' : 'jaqueta', cabeca: 'lenco' } })),
-  ...['lanca', 'espada', 'arco'].map((arma, i) => ({ arma, x: 25600 + i * 70, y: 9400 + i * 30, nome: 'Correntes', grupo: 'patrulha', vida: 1.2, cores, roupa: { tronco: 'colete', cabeca: 'capuz' } })),
+  ...['lanca', 'espada', 'besta'].map((arma, i) => ({ arma, x: 25600 + i * 70, y: 9400 + i * 30, nome: 'Correntes', grupo: 'patrulha', vida: 1.2, cores, roupa: { tronco: 'colete', cabeca: 'capuz' } })),
 ];
 
 export function criaEstradas(C) {

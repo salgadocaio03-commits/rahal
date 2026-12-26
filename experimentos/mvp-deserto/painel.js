@@ -358,7 +358,7 @@ function abaPersonagem() {
   const golpes = { lamina: 'Combo de três cortes · corte forte por cima (segurar carrega)', lanca: 'Estocadas de longe · estocada carregada',
     clava: 'Pancadas lentas que quebram a guarda · a carregada derruba',
     funda: 'Segure para girar, solte para atirar · a pedra faz barulho onde cai', zarabatana: 'Segure para mirar, solte para soprar · precisa de dardos', boleadeira: 'Segure para girar, solte para jogar · prende as pernas de um',
-    arpao: 'Estocadas de longe · segure o golpe forte e solte: ele voa com o cabo', facasGemeas: 'Cada golpe são dois cortes, no mesmo alvo · não bloqueia', soqueira: 'Socos rápidos · quem cai só desmaia · chapa segura', corrente: 'Passa pelo bloqueio · a forte desarma · não bloqueia', arco: 'Segure para puxar a corda, solte para atirar · precisa de flechas' };
+    arpao: 'Estocadas de longe · segure o golpe forte e solte: ele voa com o cabo', arcoLongo: 'Segure até a mira ficar dourada, solte para atirar · vai mais longe que o arco curto', besta: 'Armada, atira na hora · depois segure o golpe para armar de novo, de joelho no chão', cintoFacas: 'Segure um instante e solte · facas de perto, uma atrás da outra', facasGemeas: 'Cada golpe são dois cortes, no mesmo alvo · não bloqueia', soqueira: 'Socos rápidos · quem cai só desmaia · chapa segura', corrente: 'Passa pelo bloqueio · a forte desarma · não bloqueia', arco: 'Segure para puxar a corda, solte para atirar · precisa de flechas' };
   // barra sem número: cheia = bom (ou ruim, conforme a cor)
   const barra = (v, cor) => `<i class="barra"><i style="width:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%;background:${cor}"></i></i>`;
   const corDe = v => (v < 0.35 ? '#8ab45e' : v < 0.75 ? '#e2b33a' : '#d8583e');
@@ -480,6 +480,9 @@ function abaInventario() {
     const d = foco.rar || foco.gasto ? { ...ITENS[foco.id], ...armaDe(foco) } : ITENS[foco.id], linhas = [], lj = PN.loja && !PN.loja.bau;
     if (foco.rar || foco.ef) linhas.push(`<b style="color:${corIt(foco)}">${RARIDADE[foco.rar || 0].nome}</b>${foco.ef ? ' · <b style="color:' + EFEITOS[foco.ef].cor + '">' + EFEITOS[foco.ef].nome + '</b>' : ''}`);
     if (d.tipo === 'arma') linhas.push(`Dano <b>${pontos(d.dano)}</b> · ${d.vel >= 1.1 ? 'rápida' : d.vel < 0.85 ? 'lenta' : 'normal'} · alcance ${d.alc > 300 ? 'longo' : d.alc > 120 ? 'grande' : d.alc > 90 ? 'médio' : 'curto'}`);
+    if (d.fura < 0.9 && !d.diz) linhas.push('Fura armadura');
+    if (d.tipo === 'arma' && d.classe === 'arco' && !d.tiro) linhas.push(d.diz || (d.arma ? 'Armar de novo leva dois segundos' : d.puxa > 1 ? 'Corda pesada de puxar' : 'Corda leve de puxar'));
+    if (foco.id.startsWith('flecha') && corpo.eq && PN.quem === 'eu' && !PN.loja) linhas.push('Usar: põe esta na corda');
     if (d.tipo === 'arma' && d.classe !== 'arco') linhas.push('Lâmina ' + fioDe(foco));
     if (d.ilegal) linhas.push((lj ? (recusa(foco) ? '<b class="pior">✖ Aqui não compram isto.</b> ' : '<b class="melhor">✔ Aqui compram isto.</b> ') : '') + 'Contrabando: só quem vive fora da lei compra, como a Lua e a Armaria da Ferrugem. O Cobrador da Arca toma.');
     if (d.def) linhas.push('Defesa ' + pct(d.def * (1 - 0.45 * (foco.gasto || 0))) + (d.defClava !== undefined ? ' contra fio e ponta, ' + pct(d.defClava) + ' contra pancada' : '') + ' · ' + costuraDe(foco) + (d.lento ? ' · pesa nos movimentos' : ''));
