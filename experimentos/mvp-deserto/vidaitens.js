@@ -37,7 +37,7 @@ Object.assign(LOJAS, {
   cumbuca: { nome: 'Remédios do Mestre Cumbuca', vende: ['remedio', 'tala', 'trapos', 'erva', 'balsamo', 'olhoCoruja', 'cheiroMato', 'pastaFolha'] },
   olinda: { nome: 'Padaria da Olinda', vende: ['pao', 'paoBrasa', 'sopa', 'boloTamara', 'moringa', 'lenha', 'pastilha', 'fioAzul'] },
   maresia: { nome: 'O Porão da Nhá Maresia', vende: ['cerveja', 'sopa', 'peixeAssado', 'conserva', 'moringa', 'lenco', 'amarras', 'gazuas', 'graxa'], ilegal: true },
-  vidro: { nome: 'Vidros da Irmã Vidro', vende: ['lenteRaio', 'frascoRaio', 'luneta', 'oculos', 'cantil', 'velaVigilia'] },
+  vidro: { nome: 'Vidros da Irmã Vidro', vende: ['frascoRaio', 'luneta', 'oculos', 'cantil', 'velaVigilia'] },
   feira: { nome: 'A troca das duas luas', vende: ['rojao', 'areiaCanta', 'mascaraLua', 'panoAzul', 'sandaliaDuna', 'doceSal', 'kohl', 'perfume', 'boloTamara', 'ferroCeu'] },
 });
 Object.assign(LUGAR_DA_LOJA, { cumbuca: 'beirafunda', olinda: 'queimada', maresia: 'porto', vidro: 'mosteiro', feira: 'feira' });

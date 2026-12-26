@@ -139,8 +139,8 @@ with sync_playwright() as p:
 
     def save():
         r = e("""() => { hora(22); Object.assign(Z(), { oleo: .4, tampa: 3, luz: 7, pres: 1 }); Z().v[4] = 1; dentro('mina3', 44800, 135230); const d = JSON.parse(JSON.stringify(__mvp.dadosSave())); window.g0 = d; __mvp.novoJogo(); roda(.1); const limpo = [Z().oleo, Z().tampa, Z().v[4]]; __mvp.aplicaSave(d); roda(.05); return [limpo, Z().tampa, Z().luz, Z().v[4], Z().oleo, casa(), !D.ENTULHO.oculto, JSON.stringify(d.funda).length]; }""")
-        ok(r[0] == [1, 0, 5] and r[1:4] == [3, 7, 1] and abs(r[4] - .4) < .01 and r[5] == 'mina3' and r[6], f'guarda e volta igual {r}'); ok(r[7] < 400, 'pesa pouco'); ok(e('S.SAVE_V') == 31, 'versão 20')
-        ok(e("() => { const d = S.converte({ ...g0, v: 19, funda: undefined }); __mvp.aplicaSave(d); roda(.2); return d.v === 31 && Z().oleo === 1 && Z().tampa === 0 && Z().v.length === 7; }"), 'save antigo converte')
+        ok(r[0] == [1, 0, 5] and r[1:4] == [3, 7, 1] and abs(r[4] - .4) < .01 and r[5] == 'mina3' and r[6], f'guarda e volta igual {r}'); ok(r[7] < 400, 'pesa pouco'); ok(e('S.SAVE_V') == 32, 'versão 20')
+        ok(e("() => { const d = S.converte({ ...g0, v: 19, funda: undefined }); __mvp.aplicaSave(d); roda(.2); return d.v === 32 && Z().oleo === 1 && Z().tampa === 0 && Z().v.length === 7; }"), 'save antigo converte')
         for ruim in ('"nada"', '{ v: 3 }', '{ v: [1], caiu: null, oleo: "x" }'): ok(e("() => { __mvp.aplicaSave({ ...g0, v: 20, funda: %s }); roda(.5); __mvp.desenha(); return Z().v.length === 7 && Z().oleo > 0; }" % ruim), f'save estragado {ruim} não quebra')
         e(lamp); usa('lampF', 200); escolhe('Olhar lá'); z = e('__mvp.TELA.zoom'); e("() => { limpa(); __mvp.novoJogo(); roda(.1); }"); ok(not e('eu.oculto') and not e('D.olhando()') and e('__mvp.TELA.zoom') > z, 'começar outro jogo no meio da vista não deixa nada preso')
 

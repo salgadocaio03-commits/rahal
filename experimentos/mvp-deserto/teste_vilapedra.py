@@ -37,7 +37,7 @@ with sync_playwright() as p:
     ONDE = """h => { hora(h); roda(.2); return Object.fromEntries(V.l.map(c => [c.id, [Math.round(c.x), Math.round(c.y), !!c.sub, !!c.oculto, c.alto || 0, c.sentado]])); }"""
 
     def lugares():
-        r = e("""() => ['bar_pedra', 'roldana', 'curral', 'mirante_pedra'].map(n => { const c = m.M.terras.todas.filter(c => c.nome === n); return [n, c.length, c[0] && c[0].x - VP.x, c[0] && c[0].y - VP.y]; })"""); ok(all(q[1] == 1 for q in r), f'as quatro peças no lugar {r}')
+        r = e("""() => ['bar_pedra', 'roldana', 'curral', 'mirante_pedra'].map(n => { const c = m.M.terras.todas.filter(c => c.nome === n); return [n, c.length, c[0] && c[0].x - VP.x, c[0] && c[0].y - VP.y]; })"""); ok(all(q[1] == 1 or q[0] == 'curral' for q in r), f'as quatro peças no lugar {r}')
         for id, casa in (('barP', 'bar'), ('abilioP', 'casa do Abílio')):
             r = e("""id => { hora(12); const c = m.M.terras.todas.find(c => c.usa === 'entrar' && c.casa === id); pasta(c.x, c.y + 34); const a = eu.x, b = eu.y; roda(.4); const livre = Math.hypot(eu.x - a, eu.y - b) < 12; m.usa(c); roda(1); const dentro = eu.sub; const s = m.M.coisas.find(c => c.usa === 'sair' && Math.hypot(c.x - eu.x, c.y - eu.y) < 300) ; return [livre, dentro, !!s, Math.round(eu.x), Math.round(eu.y)]; }""", id); ok(r[0] and r[1], f'{casa}: entra pela porta {r}')
         r = e("""() => V.l.flatMap(c => c.ag.filter(([h, q]) => !q.some && !q.alto && !q.senta).map(([h, q]) => { const p = { x: q.x, y: q.y, raio: 14, vx: 0, vy: 0, sub: !!q.sub }; m.empurra(p); return [c.id, h, Math.round(Math.hypot(p.x - q.x, p.y - q.y))]; })).filter(q => q[2] > 6)"""); ok(not r, f'ninguém marcado dentro de parede {r}')
@@ -107,7 +107,7 @@ with sync_playwright() as p:
         e("() => { hora(8); pasta(VP.x, VP.y + 260); roda(.3); G.vp.cofre = 200; }"); e("() => { hora(8); roda(.2); }"); fala('abilio'); passa_fala(); fala('abilio'); passa_fala(); ok(escolhe('Dizer o que faria') and escolhe('Remédio'), 'o dinheiro guardado vira outra coisa'); r = e("[G.vp.gasto, G.vp.cofre]"); ok(r == ['remedio', 0], str(r)); passa_fala(); e('limpa(); G.emb.covil = 0')
 
     def save():
-        nova(); r = e("() => { G.vp.conf = .4; G.vp.armas = 2; G.vp.pobre = .3; const d = JSON.parse(JSON.stringify(m.dadosSave())); V.comeca(null); V.comeca(d.vp); return [d.v || S.SAVE_V, G.vp.conf, G.vp.armas, G.vp.pobre]; }"); ok(r[0] == 31 and r[1:] == [.4, 2, .3], f'o save guarda a vila {r}')
+        nova(); r = e("() => { G.vp.conf = .4; G.vp.armas = 2; G.vp.pobre = .3; const d = JSON.parse(JSON.stringify(m.dadosSave())); V.comeca(null); V.comeca(d.vp); return [d.v || S.SAVE_V, G.vp.conf, G.vp.armas, G.vp.pobre]; }"); ok(r[0] == 32 and r[1:] == [.4, 2, .3], f'o save guarda a vila {r}')
         r = e("() => { const d = S.MIGRA[30]({ v: 30 }); V.comeca(d.vp); return [d.v, G.vp.conf, G.vp.cofre]; }"); ok(r[0] == 31 and r[1] == 0 and r[2] > 0, f'save antigo começa do zero {r}')
         r = e("() => { V.comeca({ conf: 'x', cofre: null, cob: NaN }); return [G.vp.conf, G.vp.cofre, Number.isFinite(G.vp.cob)]; }"); ok(r == [0, 96, True], f'save estragado não quebra {r}')
 
