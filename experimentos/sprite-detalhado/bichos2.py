@@ -143,21 +143,21 @@ def pose_quatro(J, q):
         e['depois'](J, q)
 
 
-def fardos(J, L, H, y=0.0, z=0.0, rolo=True):
+def fardos(J, L, H, y=0.0, z=0.0, rolo=True, curto=1.0):
     """A carga: manta, alforjes de couro com fivela, cabaças e o rolo de lona por cima. L: meia largura do lombo."""
     c = J['corpo']
-    Pele([(0, y - L * 1.25, z, L * 0.95, L * 0.9), (0, y - L * 0.6, z, L * 1.16, L * 1.12), (0, y + L * 0.6, z, L * 1.16, L * 1.12), (0, y + L * 1.25, z, L * 0.95, L * 0.9)]).faz('manta', 'manta', c)
+    Pele([(0, y - L * 1.25 * curto, z, L * 0.95, L * 0.9), (0, y - L * 0.6 * curto, z, L * 1.16, L * 1.12), (0, y + L * 0.6 * curto, z, L * 1.16, L * 1.12), (0, y + L * 1.25 * curto, z, L * 0.95, L * 0.9)]).faz('manta', 'manta', c)
     for k, yy in enumerate((-1.15, 1.15)):
-        o = anel('barra%d' % k, L * 1.06, 0.9, (0, y + yy * L, z), 'manta2', c, rot=(r(90), 0, 0))
+        o = anel('barra%d' % k, L * 1.06, 0.9, (0, y + yy * L * curto, z), 'manta2', c, rot=(r(90), 0, 0))
         o.scale.y = 0.97
     for s in (-1, 1):
-        caixa('alf%d' % s, (L * 0.62, L * 1.5, H), (s * L * 1.38, y, z - H * 0.18), 'fardo', c, 3.4, dobra=0.8)
-        caixa('aba%d' % s, (L * 0.7, L * 1.56, H * 0.36), (s * L * 1.41, y, z + H * 0.2), 'fardo_escuro', c, 1.8)
+        caixa('alf%d' % s, (L * 0.62, L * 1.5 * curto, H), (s * L * 1.38, y, z - H * 0.18), 'fardo', c, 3.4, dobra=0.8)
+        caixa('aba%d' % s, (L * 0.7, L * 1.56 * curto, H * 0.36), (s * L * 1.41, y, z + H * 0.2), 'fardo_escuro', c, 1.8)
         for k in (-1, 1):
-            caixa('tira%d%d' % (s, k), (L * 0.76, 2.0, H * 0.72), (s * L * 1.42, y + k * L * 0.4, z + H * 0.04), 'corda', c, 0.5)
-            caixa('fiv%d%d' % (s, k), (1.2, 3.0, 3.0), (s * L * 1.81, y + k * L * 0.4, z - H * 0.06), 'metal', c, 0.5)
-        bola('cab%d' % s, L * 0.24, (s * L * 1.4, y - L * 1.05, z - H * 0.3), 'cabaca', c, esc=(1, 1, 1.25))
-        bola('cabb%d' % s, L * 0.14, (s * L * 1.4, y - L * 1.05, z - H * 0.3 + L * 0.36), 'cabaca', c)
+            caixa('tira%d%d' % (s, k), (L * 0.76, 2.0, H * 0.72), (s * L * 1.42, y + k * L * 0.4 * curto, z + H * 0.04), 'corda', c, 0.5)
+            caixa('fiv%d%d' % (s, k), (1.2, 3.0, 3.0), (s * L * 1.81, y + k * L * 0.4 * curto, z - H * 0.06), 'metal', c, 0.5)
+        bola('cab%d' % s, L * 0.24, (s * L * 1.4, y - L * 1.05 * curto, z - H * 0.3), 'cabaca', c, esc=(1, 1, 1.25))
+        bola('cabb%d' % s, L * 0.14, (s * L * 1.4, y - L * 1.05 * curto, z - H * 0.3 + L * 0.36), 'cabaca', c)
     if rolo:
         tubo('rolo', L * 0.36, L * 0.36, L * 2.1, (-L * 1.05, y + L * 0.5, z + L * 1.2), 'lona', c, rot=(0, r(-90), 0), lados=16)
         for s in (-1, 1):
