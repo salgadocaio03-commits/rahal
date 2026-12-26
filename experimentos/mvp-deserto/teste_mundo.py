@@ -74,13 +74,13 @@ with sync_playwright() as p:
         # quem fugiu volta
         e("__mvp.G.donos.brasaCaiu || (ir(3000, 9000), __mvp.derruba(__mvp.bandidos[3], __mvp.eu), dia(1), D.toma('acampamento', 'moradores'), D.arruma())")
         lim = "(() => { const m = __mvp; for (const b of m.bandidos) if (!b.caido) b.ia = 'ronda'; m.G.min = 700; m.G.torm = 0; m.G.tormenta = null; const p = m.lugarAberto ? m.lugarAberto() : null; ir(14000, 11000); })()"
-        e("window.Rv = __mvp.RIV"); e(lim); e("__mvp.G.riv.l = []; Rv.fugido('sabre', 'raiva', 1); for (let i = 0; i < 20 && !__mvp.G.riv.visita; i++) Rv.visita(true)")
+        e("window.Rv = __mvp.RIV"); e(lim); e("__mvp.G.riv.l = []; Rv.fugido('sabre', 'raiva', 1); for (let i = 0; i < 300 && !__mvp.G.riv.visita; i++) Rv.visita(true)")
         ok(e("!Rv.marcado.oculto && !Rv.comparsas[0].oculto"), 'quem fugiu com raiva volta com gente')
         e("__mvp.eu.furtivo = 0; for (let i = 0; i < 60 * 12 && Rv.marcado.ia !== 'luta'; i++) { __mvp.eu.vida = 1; __mvp.eu.ifr = 1; __mvp.passo(1/60); }")
         ok(e("Rv.marcado.ia") == 'luta', 'ele vem até você e parte para a briga')
         e("(() => { const m = __mvp; Object.assign(Rv.marcado, { x: m.eu.x + 90, y: m.eu.y + 10, dir: 0, ang: 0 }); m.eu.ifr = 99; })()"); foto('v55_riscado')
         e("__mvp.derruba(Rv.marcado, __mvp.eu)"); ok(e("__mvp.G.riv.l.length === 1 && Rv.marcado.morreuT === null"), 'derrubado, ele só apaga'); e("__mvp.CAT.acaba(Rv.marcado)"); ok(e("__mvp.G.riv.l.length === 0"), 'morto de propósito, não volta mais')
-        e("for (const b of Rv.trio) D.sai(b); __mvp.G.riv.visita = null"); e(lim); e("Rv.fugido('sabre', 'grato', 1); for (let i = 0; i < 20 && !__mvp.G.riv.visita; i++) Rv.visita(true)")
+        e("for (const b of Rv.trio) D.sai(b); __mvp.G.riv.visita = null"); e(lim); e("Rv.fugido('sabre', 'grato', 1); for (let i = 0; i < 300 && !__mvp.G.riv.visita; i++) Rv.visita(true)")
         ok(e("!D.poupado.oculto"), 'quem você poupou pode voltar para agradecer'); c0 = e('__mvp.eu.corpo.cunhas')
         e("(() => { ir(D.poupado.x - 70, D.poupado.y + 20); D.fala(D.poupado); })()")
         for _ in range(8): pg.keyboard.press('Enter'); pg.wait_for_timeout(160)

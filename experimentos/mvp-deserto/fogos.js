@@ -36,8 +36,8 @@ export function criaFogos(C) {
   const interativos = () => acesos().filter(f => Math.abs(f.x - eu.x) < 160 && Math.abs(f.y - eu.y) < 160 && (C.temCru() || (!f.usa || f.usa === 'lenhaFogo') && !(C.podeSentar(f) && !f.feita))).map(f => ({ x: f.x, y: f.y, usa: 'fogueira', alcance: 100, ref: f }));
   function menu(c) {
     const f = c.ref || c, cru = C.temCru(), assa = () => C.assa(c), sopa = C.ensopado(), senta = C.podeSentar(f), minha = f.feita;
-    if (cru && !sopa && !senta && !minha) return assa();
-    escolhas('O fogo', [{ txt: sopa ? 'Só assar' : 'Assar a carne', off: !cru, info: cru ? '' : 'nada cru na mochila', porque: 'Carne de bicho, calango e peixe assam aqui. Você não tem nada cru.', f: assa }, sopa && { txt: 'Fazer um ensopado', f: sopa },
+    if (cru && !sopa && !senta) return assa();
+    escolhas('O fogo', [sopa && { txt: 'Fazer um ensopado', f: sopa }, { txt: sopa ? 'Só assar' : 'Assar a carne', off: !cru, info: cru ? '' : 'nada cru na mochila', porque: 'Carne de bicho, calango e peixe assam aqui. Você não tem nada cru.', f: assa },
       senta && { txt: 'Sentar perto do fogo', f: () => C.senta(f) }, minha && { txt: 'Pôr mais lenha', off: !conta(bolsa(), 'lenha'), info: conta(bolsa(), 'lenha') ? '' : 'falta lenha', porque: 'Falta lenha.', f: () => C.lenha(f) }, { txt: 'Deixar', f: () => {} }].filter(Boolean));
   }
 

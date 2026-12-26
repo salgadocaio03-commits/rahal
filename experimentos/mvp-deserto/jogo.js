@@ -508,7 +508,7 @@ $('fps').classList.toggle('on', OPC.fps);
 // o estoque muda um pouco a cada dia: nem tudo aparece sempre, e o que você levou por último demora uns dias para voltar
 const ESGOTA_DIAS = 3;
 // a vila que apanha empobrece: menos coisa na prateleira da Jandira e da Nhá Firma
-function esvaziaVila() { const p = G.vp ? G.vp.pobre : 0; if (p > 0.15) for (const k of ['jandira', 'firma']) { const g = G.lojas[k].grade, n = Math.ceil(g.l.length * (1 - p * 0.7)); g.l = g.l.filter((_, i) => (i * 7 + G.dia) % g.l.length < n); G.lojas[k].cunhas = Math.round(G.lojas[k].cunhas * (1 - p * 0.6)); } }
+function esvaziaVila() { const p = G.vp ? G.vp.pobre : 0; if (p > 0.15) for (const k of ['jandira', 'firma']) { const g = G.lojas[k].grade, n = Math.ceil(g.l.length * (1 - p * 0.7)); { const t = g.l.length; g.l = g.l.filter((_, i) => (i + G.dia) % t < n); } G.lojas[k].cunhas = Math.round(G.lojas[k].cunhas * (1 - p * 0.6)); } }
 function abasteceLojas(cheio = false) {
   G.esgotou = G.esgotou || {};
   for (const [k, l] of Object.entries(LOJAS)) {
@@ -1883,6 +1883,7 @@ function passoCao(min) {
   const calor = hora() >= 10 && hora() < 16 ? 1.3 : 1;
   CAO.fome = Math.min(1, CAO.fome + min / (20 * 60));
   CAO.sede = Math.min(1, CAO.sede + min / (10 * 60) * calor);
+  if (CAO.fome > 0.7 && !CAO.caido) for (const f of CARGAS) { const id = f.dono && !!f.sub === !!CAO.sub && dist(f, CAO) < 500 && CARNE_DO_CAO.find(q => conta(f.grade, q) > 0); if (id) { comeDaCarga(CAO, f, id, 0.7); break; } }   // só da carga do bicho, nunca da sua mochila
   if (!CAO.caido && !CAO.sub && !CAO.vaiBeber && !temFonte(CAO) && (AGUAS.some(k => dist(CAO, LUGAR[k]) < (k === 'cidade' ? 1200 : 520)) || AGUAS_NOVAS().some(a => dist(CAO, a) < (a.rx || 0) + 520))) {
     if (CAO.sede > 0.3 && !G.avisou.caoBebe) { G.avisou.caoBebe = 1; balao(CAO, 'Slurp', 1.2, 0); }
     CAO.sede = 0;
@@ -1928,6 +1929,11 @@ const cargaDe = tipo => CARGAS.find(c => c.carga === tipo);
 const oBicho = f => (f.ela ? 'a ' : 'o ') + f.nome;
 const pesoCarga = f => pesoTotal({ grade: f.grade, eq: {} });
 const cargaRitmo = f => (1 - 0.35 * f.ferido) * (f.fome > 0.85 || f.sede > 0.85 ? 0.6 : 1) * (1 - 0.35 * Math.min(1, pesoCarga(f) / CARGA[f.carga].kg));
+function comeDaCarga(quem, f, id, enche) {
+  tira(f.grade, id, 1); quem.fome = Math.max(0, quem.fome - enche); if (naTela(quem) && !!quem.sub === !!eu.sub) { balao(quem, 'Nhoc, nhoc', 1.4, 0); som.come(); }
+  if (!G.avisou.comeCarga) { G.avisou.comeCarga = 1; const n = quem === CAO ? 'O Biscoito' : oBicho(quem)[0].toUpperCase() + oBicho(quem).slice(1); aviso(n + ' estava com fome e comeu do que ' + oBicho(f) + ' leva.', 4); }
+}
+const CARNE_DO_CAO = ['carneBicho', 'carneCrua', 'carneBichoAssada', 'carneAssada', 'carne'];
 function passoCargas(min) {
   const calor = hora() >= 10 && hora() < 16 ? 1.3 : 1;
   for (const f of CARGAS) {
@@ -1936,6 +1942,7 @@ function passoCargas(min) {
     f.fome = Math.min(1, f.fome + min / (18 * 60) * C.fome);
     f.sede = Math.min(1, f.sede + min / (10 * 60) * calor * C.sede * (1 + (VAZ.sede(f) - 1) * 0.5));
     const k = 'carga' + f.carga;
+    if (f.fome > 0.7 && !f.caido && conta(f.grade, 'forragem') > 0) comeDaCarga(f, f, 'forragem', 0.75);   // 26/12 (save do Caio): com forragem na própria carga, o bicho se serve
     if (!f.caido && !f.sub && !f.vaiBeber && !temFonte(f) && (AGUAS.some(a => dist(f, LUGAR[a]) < (a === 'cidade' ? 1200 : 560)) || AGUAS_NOVAS().some(a => dist(f, a) < (a.rx || 0) + 560))) {
       if (f.sede > 0.3 && !G.avisou[k + 'Bebe']) { G.avisou[k + 'Bebe'] = 1; balao(f, 'Slurp', 1.2, 0); }
       f.sede = 0; if (VAZ.enche(f.grade)) { balao(f, 'Glub, glub', 1.4, 0); if (naTela(f)) som.bebe(); }   // v74: o barril enche sozinho perto da água
