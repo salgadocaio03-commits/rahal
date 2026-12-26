@@ -2,7 +2,7 @@
 // demais, anda devagar e fica para trás; correr cansa; brigar e rolar com peso custa mais. Ninguém aparece do nada ao seu
 // lado: quem ficou longe vem andando, passa pela mesma porta e chega quando chegar. Na ordem "Andar juntos", o grupo vai no
 // passo de quem está mais lento.
-import { pesoTotal, cargaMax, lentidao } from './itens.js?v=82';
+import { pesoTotal, cargaMax, lentidao } from './itens.js?v=83';
 
 const PERTO = 700;   // quem está a esta distância atravessa a porta junto com você
 // passou do limite, o passo cai; no dobro do limite, quase se arrasta (vale para você também)
@@ -168,5 +168,5 @@ export function criaCompanhia(C) {
     else if (j.ofega && dist(j, eu) > 420) { fala = 40; C.balao(j, C.um(['Espera... deixa eu respirar.', 'Calma, não some.']), 2.2, 0); }
   }
   const conta = j => `${peso(j).toFixed(1).replace('.', ',')} / ${max(j)} kg`;
-  return { segue, equipe, ajuda, peso, max, pesado, passo, treinado, corre, destino, andou, portas, pula, limite, pisou, guia, tapado, fuga, foge, reclama, conta, passoDoPeso };
+  return { segue, equipe, ajuda, peso, max, pesado, passo, treinado, corre, destino, andou, portas, pula, limite, pisou, procura, guia, tapado, fuga, foge, reclama, conta, passoDoPeso };
 }

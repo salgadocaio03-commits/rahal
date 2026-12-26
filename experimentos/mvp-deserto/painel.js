@@ -2,11 +2,11 @@
 // a carga e a defesa), Inventário (mochila em grade no estilo Kenshi, com o equipamento ao lado e, na loja, a grade do
 // vendedor para comprar e vender arrastando), Mapa (com zoom), Diário e Controles.
 // Funciona no controle (cursor), no teclado e no mouse (clicar pega e solta, botão direito usa).
-import { urlSimbolo } from './historia.js?v=82';
-import { anotado } from './cartas.js?v=82';
-import { cheioTxt } from './vazio.js?v=82';
-import { E, AP } from './entrada.js?v=82';
-import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia, fioDe, costuraDe, rearruma, fatorDe } from './itens.js?v=82';
+import { urlSimbolo } from './historia.js?v=83';
+import { anotado } from './cartas.js?v=83';
+import { cheioTxt } from './vazio.js?v=83';
+import { E, AP } from './entrada.js?v=83';
+import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia, fioDe, costuraDe, rearruma, fatorDe } from './itens.js?v=83';
 
 const $ = id => document.getElementById(id);
 const ABAS = [['personagem', 'Personagem'], ['inventario', 'Inventário'], ['treino', 'Treino'], ['mapa', 'Mapa'], ['diario', 'Diário'], ['mundo', 'Mundo'], ['controles', 'Controles']];
@@ -490,6 +490,7 @@ function abaInventario() {
     if (d.agua) linhas.push('Leva doze goles de água');
     if (foco.id === 'barril') linhas.push(cheioTxt(foco));
     { const n = anotado(foco); if (n) linhas.push(n); }
+    if (PN.ctx.serve) for (const l of PN.ctx.serve(foco.id)) linhas.push(l);
     if (d.maos === 2) linhas.push('Ocupa as duas mãos: o escudo vai para as costas');
     if (d.gw) linhas.push(`Grade ${d.gw} × ${d.gh} · aguenta mais ${d.carga} kg`);
     const cmp = comparaCom(corpo, foco, d); if (cmp) linhas.push(cmp);

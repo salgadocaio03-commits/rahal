@@ -3,21 +3,22 @@
 // não existe nela, como um golpe de quem só conversa), quem chama desenha a folha comum da raça.
 // Quem luta tem a folha repartida (sprite-detalhado/repartir.py): a de andar vem primeiro, e a de correr e as de golpe só
 // quando são usadas. Assim um bandido parado ocupa 14 MB em vez de 60.
-const PASTA = 'arte/gente/', V = '?v=82', MAX = 20, ESPERA = 20;   // quantas folhas guardar, e segundos sem ver antes de soltar
+const PASTA = 'arte/gente/', V = '?v=83', MAX = 20, ESPERA = 20;   // quantas folhas guardar, e segundos sem ver antes de soltar
 export const COM_ARTE = new Set(['preso_sal', 'anselmo', 'bento', 'celeste', 'cobrador', 'dimas', 'iris', 'ishka', 'joana', 'kesh', 'lauro', 'lua',
   'mirela', 'odete', 'osha', 'ruco', 'rukh', 'sira', 'tesh', 'tobias', 'tonha', 'vela', 'zuleica',
   'cravo', 'soldado', 'quiteria', 'tenaz', 'nilza', 'fuligem', 'devedor', 'parafuso',   // as Cinzas (gente8.py)
   'seiva', 'cipo', 'tari', 'broto', 'remanso', 'zelador', 'serra', 'serrador_a', 'serrador_b',   // o Verde (gente10.py)
   'zaira', 'sadi', 'mirra', 'uba', 'tome', 'nur',   // o povo do pano azul, nas Dunas (gente11.py)
   'dourado', 'aurea', 'alva', 'perolino', 'jacinta', 'nobre_a', 'nobre_b', 'cota', 'marola', 'quilha', 'baixo_a', 'baixo_b', 'baixo_c',   // a Arca (gente9.py)
+  'firma', 'tonico', 'damiao', 'nuno', 'abilio', 'marilda', 'rosalvo', 'dita', 'gute', 'cida', 'no_cego',   // a Vila na Pedra e a cidade velha (gente13.py)
   'cobra_estrada', 'cascalho', 'jandira', 'tibo', 'irani', 'abade', 'novica', 'zinco',   // as terras novas (gente7.py)
   'sesh', 'varo', 'nila', 'oru', 'nair', 'onofre', 'ruk', 'dalva', 'jari', 'ubaldo', 'cidalia', 'quirino', 'poupado',
   'ravi', 'brita', 'pequi', 'guarda_ferrugem', 'guarda_pf', 'escolta', 'corrente_a', 'corrente_b', 'raspador', 'bandido1', 'bandido2', 'bandido3', 'dente', 'brasa', 'capataz',
   'cao_velho', 'mao_torta', 'viuva', 'ilario', 'ze_faisca', 'ticao', 'riscado', 'ferreiro', 'tecela', 'benzedeira', 'aguadeiro', 'oleiro', 'cantora', 'catador', 'anciao', 'ferido', 'fagulha', 'borralho', 'cinza', 'carvao', 'rato', 'selvagem', 'mascate', 'peregrino', 'mestre_caravana', 'carregador', 'carregadora', 'caravaneiro']);
 // Os animais novos (sprite-detalhado/bichos*.py) usam o mesmo caminho, na pasta deles. passo: quanto o pé apoiado anda por
 // quadro andando e correndo (medido na pose do Blender); a Couraça e a Mãe têm três direções espelhadas para pesar menos.
-import { PASSOS_NOVOS } from './feras.js?v=82';
-export const BICHOS = { hiena: [4.4, 14.6], couraca: [8.9, 28.9], raposa: [3.2, 11.8], fucador: [4.4, 15.3], cao: [4.4, 15.3], corcunda: [9.3, 26.4], garapa: [5.8, 12], calango: [1.8, 3.3], ...PASSOS_NOVOS };
+import { PASSOS_NOVOS } from './feras.js?v=83';
+export const BICHOS = { hiena: [4.4, 14.6], couraca: [8.9, 28.9], raposa: [3.2, 11.8], fucador: [4.4, 15.3], cao: [4.4, 15.3], corcunda: [9.3, 26.4], garapa: [5.8, 12], calango: [1.8, 3.3], bode: [6.05, 20.2], ...PASSOS_NOVOS };
 const caminho = n => (n in BICHOS ? 'arte/bichos/' : PASTA) + n;
 // a imagem já aberta (descomprimida fora do jogo, em vez de na hora do primeiro desenho, que travava). src: o nome, para a sombra.
 // Pelo arrayBuffer, e não por r.blob(): esse fica guardado no navegador e a memória sobe a cada folha
@@ -25,7 +26,7 @@ export async function abreImagem(src) { const r = await fetch(src); if (!r.ok) t
 // devolve a memória da imagem que ninguém mais usa (sem isto o navegador só devolve quando quer). Espera um pouco: o quadro de agora ainda pode estar desenhando com ela
 export const fechaImagem = img => { if (img && img.close) setTimeout(() => img.close(), 3000); };
 // o corpo machucado (sprite-detalhado/ferido.py): uma folha por lugar do corpo, que só chega quando alguém perto se fere ali
-export const COM_FERIDO = new Set('aurea bandido1 bandido2 bandido3 borralho brasa brita cabra calango cao cao_velho capataz capivara caranguejo carvao cascalho casuar cinza cobra_estrada corcunda corrente_a corrente_b corticol couraca cravo dente dorminhoco dourado enterradeira escolta fagulha fucador garapa guarda_ferrugem guarda_pf hiena ilario mae mao_torta mastim milhafre nadasal onca orelhapreta pequi pernalta quebraossos raposa raspador rato ravi riscado selvagem serra serrador_a serrador_b soldado ticao vigia viuva ze_faisca'.split(' '));   // quem pode se ferir e já tem o desenho
+export const COM_FERIDO = new Set('bode cida no_cego aurea bandido1 bandido2 bandido3 borralho brasa brita cabra calango cao cao_velho capataz capivara caranguejo carvao cascalho casuar cinza cobra_estrada corcunda corrente_a corrente_b corticol couraca cravo dente dorminhoco dourado enterradeira escolta fagulha fucador garapa guarda_ferrugem guarda_pf hiena ilario mae mao_torta mastim milhafre nadasal onca orelhapreta pequi pernalta quebraossos raposa raspador rato ravi riscado selvagem serra serrador_a serrador_b soldado ticao vigia viuva ze_faisca'.split(' '));   // quem pode se ferir e já tem o desenho
 const FERIDO = new Map();   // nome -> { info, partes: { grupo: { img, vista } } }
 export function ferido(nome, grupo, agora) {
   if (!COM_FERIDO.has(nome)) return null;

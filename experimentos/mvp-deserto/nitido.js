@@ -12,9 +12,10 @@ export const NITIDAS = ['caixa_dagua', 'poco', 'cisterna', 'nave', 'estabulo', '
   'fonte', 'muro_branco', 'boca_mina', 'maquina_parada', 'farol', 'portao_arca', 'predio_engolido', 'almirante', 'arca_naves',
   'mesa_serra', 'predio_farmacia', 'arvore_mae', 'predio_hotel', 'predio_bomba', 'escada_corda', 'pedra_troca', 'laco', 'pilha_toras', 'toco', 'mato_alto', 'poca', 'rede', 'quadro_chaves', 'estante_frascos', 'bomba_roda',
   'tenda_povo', 'lombo_duna', 'estaca_azul', 'laje_duna', 'carroca_enterrada', 'bau_duna', 'ferro_duna', 'fardo_povo', 'poco_seco',
-  'lamparina_farol', 'lamparina_acesa', 'parede_rosa', 'farol_dentro', 'escada_mina', 'escada_sobe', 'escora', 'vagonete_sal'];
+  'lamparina_farol', 'lamparina_acesa', 'parede_rosa', 'farol_dentro', 'escada_mina', 'escada_sobe', 'escora', 'vagonete_sal',
+  'bar_pedra', 'roldana', 'curral', 'mirante_pedra', 'casa_velha'];
 
-const V = '?v=82', PASTA = 'arte/nitido/';
+const V = '?v=83', PASTA = 'arte/nitido/';
 const LONGE = 1400, GUARDA = 20, TETO = 120;   // até onde pedir (além da tela), segundos guardado depois de ficar longe, limite em megas
 const FAIXA = 90000;   // pontos tratados por quadro quando o desenho troca de cor (o jogo não engasga)
 

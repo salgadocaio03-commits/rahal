@@ -3,13 +3,14 @@
 // o mapa é grande e quase vazio: a região do começo fica no canto noroeste, e o resto é deserto de verdade
 // O mapa foi desenhado menor e depois esticado: cada lugar (com tudo o que tem em volta) fica igual por dentro, mas a
 // distância entre os lugares dobra. As posições escritas aqui são da planta antiga; estica() leva para o mapa de verdade.
-import { REGIOES, VAZIO } from './regioes.js?v=82';
-import { CH, hash, criaPintor } from './chao.js?v=82';
-import { pintaLados } from './muros.js?v=82';
-import { CASAS_VILAS, VILAS, nasVilas, mobiliaVila } from './vilas.js?v=82';
-import { CASAS_FUNDO, FUNDO, mobiliaFundo, pintaFundo } from './fundo.js?v=82';
-import { sinaisDaqui } from './segredo.js?v=82';
-import { LUGARES_NOVOS, ESTRADAS_NOVAS, COMBOIO, LAGO, montaTerras, tingePecas, emprestaPecas, pertoDaEstrada } from './terras.js?v=82';
+import { REGIOES, VAZIO } from './regioes.js?v=83';
+import { CH, hash, criaPintor } from './chao.js?v=83';
+import { pintaLados } from './muros.js?v=83';
+import { CASAS_VILAS, VILAS, nasVilas, mobiliaVila } from './vilas.js?v=83';
+import { pintaVelha, mobiliaCobre } from './cobre.js?v=83';
+import { CASAS_FUNDO, FUNDO, mobiliaFundo, pintaFundo } from './fundo.js?v=83';
+import { sinaisDaqui } from './segredo.js?v=83';
+import { LUGARES_NOVOS, ESTRADAS_NOVAS, COMBOIO, LAGO, montaTerras, tingePecas, emprestaPecas, pertoDaEstrada } from './terras.js?v=83';
 export const K = 2;
 // v56: o mapa ficou seis vezes maior. O de antes (VW0 × VH0) é o canto noroeste, no mesmo lugar; o resto é terra nova
 export const VW0 = 20000 * K, VH0 = 14000 * K;
@@ -615,7 +616,8 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
     if (C.fundo) continue;   // v65: mobiliadas depois de tingir as peças (a laje rosa nasce lá)
     const [x, y, w, h] = C.sala, mx = x + w / 2, bar_ = C.id === 'bar';
     coisas.push({ tipo: 'ponto', x: mx, y: y + h + 20, usa: 'sair', casa: C.id, alcance: 120 });
-    if (C.vila) { mobiliaVila(C, poe, (a, b) => luzDeParede(coisas, a, b)); continue; }
+    if (C.velha) { mobiliaCobre(C, poe, coisas); continue; }   // a cidade velha (cobre.js)
+    if (C.vila) { mobiliaVila(C, poe, (a, b) => luzDeParede(coisas, a, b), (a, b, m) => (m ? velaNaMesa(coisas, a, b) : velaNaMesa(coisas, a, b, 72, 320))); continue; }
     if (C.id === 'casa' || C.id === 'base') {   // v47: a sua casa por dentro (v63: e a que você constrói)
       const B = C.id === 'base';
       poe('tapete', mx, y + 300, { chao: true });
@@ -899,6 +901,7 @@ function pintaPraca(g, x0, y0) {
 function pintaCasas(g, vilas = false) {   // parede de reboco com viga, rodapé, chão de tábua e a porta aberta embaixo
   for (const C of CASAS) {
     if (C.fundo || !!C.vila !== vilas) continue;
+    if (C.velha) continue;   // pintada em cobre.js
     if (C.rocha) { pintaRocha(g, C); continue; }
     if (C.branca) { pintaBranca(g, C); continue; }
     if (C.mata) { pintaMata(g, C); continue; }
@@ -1045,7 +1048,7 @@ function criaChao(sais, AREIA, SAL) {
     if (J.oas) pintaOasis(g, x0, y0);
     if (J.lag) pintaOasis(g, x0, y0, LAGO);
     if (J.fer) pintaFerro(g, x0, y0);
-    if (J.fun) { g.save(); g.translate(-x0, -y0); pintaFundo(g, x0, y0, CH); g.restore(); } else if (J.vil) { g.save(); g.translate(-x0, -y0); g.fillStyle = '#15100c'; g.fillRect(x0, y0, CH, CH); pintaCasas(g, true); g.restore(); } else if (J.tun) pintaTunel(g, x0, y0);
+    if (J.fun) { g.save(); g.translate(-x0, -y0); pintaFundo(g, x0, y0, CH); g.restore(); } else if (J.vil) { g.save(); g.translate(-x0, -y0); g.fillStyle = '#15100c'; g.fillRect(x0, y0, CH, CH); pintaVelha(g, x0, y0, CH); pintaCasas(g, true); g.restore(); } else if (J.tun) pintaTunel(g, x0, y0);
     if (J.fen) pintaFenda(g, x0, y0);
     if (x0 < PRACA.x1 && x0 + CH > PRACA.x0 && y0 < PRACA.y1 + 20 && y0 + CH > PRACA.y0) pintaPraca(g, x0, y0);
     J.d = null;
@@ -1092,7 +1095,7 @@ function criaChao(sais, AREIA, SAL) {
   // ---------- o ajudante: outra linha de trabalho do navegador, que pinta o que vem pela frente sem o jogo esperar ----------
   let aj = null; const pedidos = new Map(), chegou = [];
   try {
-    aj = new Worker(new URL('./chao_ajudante.js?v=82', import.meta.url), { type: 'module' });
+    aj = new Worker(new URL('./chao_ajudante.js?v=83', import.meta.url), { type: 'module' });
     aj.onmessage = ({ data: m }) => { if (m.papel) fazPapel(m.papel); else { const J = pedidos.get(m.k); J.d = m.d; chegou.push(J); } };
     aj.onerror = () => { aj = null; pedidos.clear(); fazPapel(); };   // sem ajudante, o jogo pinta sozinho, aos poucos
     aj.postMessage({ dados: DADOS }); aj.postMessage({ papel: [PW, PH] });
@@ -1117,12 +1120,17 @@ function criaChao(sais, AREIA, SAL) {
       }
       vivos = agora;
     },
+    calmo: false,   // com a tela escura não há pressa: o que ainda não foi pintado espera o ajudante, sem travar o quadro
+    inteiro(sx, sy, w, h) {   // esse retângulo já está todo pintado?
+      for (let cj = Math.max(0, Math.floor(sy / CH)); cj <= Math.min(NY - 1, Math.floor((sy + h - 1) / CH)); cj++) for (let ci = Math.max(0, Math.floor(sx / CH)); ci <= Math.min(NX - 1, Math.floor((sx + w - 1) / CH)); ci++) if (!cache.has(cj * NX + ci)) return false;
+      return true;
+    },
     // desenha um retângulo do mundo no contexto, juntando os pedaços que ele cruza
     desenha(g, sx, sy, w, h, dx, dy) {
       for (let cj = Math.max(0, Math.floor(sy / CH)); cj <= Math.min(NY - 1, Math.floor((sy + h - 1) / CH)); cj++)
         for (let ci = Math.max(0, Math.floor(sx / CH)); ci <= Math.min(NX - 1, Math.floor((sx + w - 1) / CH)); ci++) {
           const ax = Math.max(sx, ci * CH), ay = Math.max(sy, cj * CH), bx = Math.min(sx + w, (ci + 1) * CH), by = Math.min(sy + h, (cj + 1) * CH);
-          if (bx > ax && by > ay) g.drawImage(pedaco(ci, cj), ax - ci * CH, ay - cj * CH, bx - ax, by - ay, dx + ax - sx, dy + ay - sy, bx - ax, by - ay);
+          const c = bx > ax && by > ay && (this.calmo ? cache.get(cj * NX + ci) : pedaco(ci, cj)); if (c) g.drawImage(c, ax - ci * CH, ay - cj * CH, bx - ax, by - ay, dx + ax - sx, dy + ay - sy, bx - ax, by - ay);
         }
     },
     // nas horas livres, pinta um pedaço que ainda falta perto de (x, y): andando, o chão já está pronto quando chega

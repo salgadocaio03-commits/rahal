@@ -42,7 +42,7 @@ with sync_playwright() as p:
     e("()=>{window.S=m.SEG;window.vai=id=>{const c=m.M.terras.todas.concat(m.M.coisas).find(c=>c.usa==='sinal'&&c.sinal===id);Object.assign(eu,{x:c.x,y:c.y+12});m.M.terras.perto(eu.x,eu.y,m.M.coisas);return c}}")
     if 'textos' in PARTES:
         r = e(r"""async()=>{const V=[...document.scripts].map(s=>s.src).join().match(/v=\d+/)[0],T=await import('./segredo.js?'+V),F=await import('./conversas.js?'+V);novo();
-          const src=(await Promise.all(['jogo','povo','conversas','segredo','verde'].map(n=>fetch(n+'.js').then(r=>r.text())))).map((t,i)=>i===3?t.slice(0,t.indexOf('export const OUVIDO'))+t.slice(t.indexOf('export function criaSegredo')):t).join('\n').replace(/\\'/g,"'");
+          const src=(await Promise.all(['jogo','povo','conversas','segredo','verde','cobre','vilapedra'].map(n=>fetch(n+'.js').then(r=>r.text())))).map((t,i)=>i===3?t.slice(0,t.indexOf('export const OUVIDO'))+t.slice(t.indexOf('export function criaSegredo')):t).join('\n').replace(/\\'/g,"'");
           const falta=T.OUVIDO.filter(o=>!src.includes(o[2])).map(o=>o[2]),pag=T.OUVIDO.filter(o=>!m.PAGINAS.some(p=>p.id===o[0])).map(o=>o[0]);
           const semFala=Object.keys(T.FALAS).filter(k=>!m.PROSA[k]||m.PROSA[k].at(-1)!==T.FALAS[k]);const b=m.BOATOS.map(f=>f()[0]);const ix=T.PARES.map(l=>b.indexOf(l[0]));
           const cont={};for(const o of T.OUVIDO)cont[o[0]]=(cont[o[0]]||0)+1;return [falta,pag,semFala,ix,cont]}""")

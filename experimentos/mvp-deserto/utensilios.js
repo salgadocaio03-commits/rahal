@@ -1,9 +1,9 @@
 // v66: os itens novos que fazem alguma coisa no mundo: o que se atira (funda, dardo, boleadeira, arpão), o que se usa
 // (luneta, pá, corda, gazua, algema, agulha, chá) e o que se carrega (armação, odre, muda, tinta).
 // Aqui ficam as regras; os números dos itens estão em itens.js. Estado que o save guarda: G.itn.
-import { ITENS, ICONE, conta, tira, guarda, guardaIt, novaGrade, novoItem, pesoTotal, cargaMax, arma, veste, nomeIt, ehSeca } from './itens.js?v=82';
-import { LUGAR } from './mundo.js?v=82';
-import { regiaoEm } from './regioes.js?v=82';
+import { ITENS, ICONE, conta, tira, guarda, guardaIt, novaGrade, novoItem, pesoTotal, cargaMax, arma, veste, nomeIt, ehSeca } from './itens.js?v=83';
+import { LUGAR } from './mundo.js?v=83';
+import { regiaoEm } from './regioes.js?v=83';
 
 const NOVO = () => ({ covas: [], arms: [], plantas: [], cha: null, beira: 0, muda: [0, 0] });
 const FORTE = LUGAR.forte, ARCA = LUGAR.arca, NINHO = LUGAR.ninho;

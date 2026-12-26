@@ -2,10 +2,10 @@
 // caravana, alugar banca no Ponto Final, pagar por um boato que presta, pedir emprestado à Lua e mandar remendar a roupa.
 // Também mora aqui o caixa das lojas, que é contado e volta aos poucos.
 // Nada disto é tarefa: não tem aviso, marca no mapa nem lista. O jogo passa o que este arquivo precisa por C (contexto).
-import { ITENS, LUGAR_DA_LOJA, fatorDe, precoIt, conta, guarda, guardaIt, novaGrade } from './itens.js?v=82';
+import { ITENS, LUGAR_DA_LOJA, fatorDe, precoIt, conta, guarda, guardaIt, novaGrade } from './itens.js?v=83';
 
 // quanto cada vendedor junta para comprar o que você traz; por dia volta um terço disso
-const CAIXA = { zuleica: 110, celeste: 70, tonha: 90, bento: 320, lauro: 220, iris: 240, lua: 380, joana: 70, ferrugem: 460, guilda: 420, fendas: 180, jandira: 170, mosteiro: 90, zinco: 280, quartel: 520, tenaz: 260, nilza: 60, parafuso: 200, perolino: 950, alva: 120, marola: 260, seiva: 140, remanso: 90, serra: 420, zaira: 210 };
+const CAIXA = { zuleica: 110, celeste: 70, tonha: 90, bento: 320, lauro: 220, iris: 240, lua: 380, joana: 70, ferrugem: 460, guilda: 420, fendas: 180, jandira: 170, firma: 80, mosteiro: 90, zinco: 280, quartel: 520, tenaz: 260, nilza: 60, parafuso: 200, perolino: 950, alva: 120, marola: 260, seiva: 140, remanso: 90, serra: 420, zaira: 210 };
 // quanto rende a mais cada caravana quando chega ao fim da estrada (a do sal é a mais assaltada)
 const RENDE = { oeste: 0.15, sal: 0.3, sul: 0.2 };
 const BANCA = { preco: 25, dias: 5, paga: 0.8, porDia: 140 }, TAXA_COFRE = 0.05, PRAZO = 6, JURO = 1.3;

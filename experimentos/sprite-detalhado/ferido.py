@@ -35,7 +35,7 @@ FERAS = ['pata', 'corpo', 'tonto']
 MODULO = {**{n: 'gente5' for n in ('ravi brita pequi guarda_ferrugem guarda_pf escolta corrente_a corrente_b raspador bandido1 bandido2 bandido3 dente brasa capataz cao_velho mao_torta viuva '
                                    'ilario ze_faisca ticao riscado fagulha borralho cinza carvao rato selvagem').split()},
           'cobra_estrada': 'gente7', 'cascalho': 'gente7', 'cravo': 'gente8', 'soldado': 'gente8', 'dourado': 'gente9', 'aurea': 'gente9',
-          'serra': 'gente10', 'serrador_a': 'gente10', 'serrador_b': 'gente10'}
+          'serra': 'gente10', 'serrador_a': 'gente10', 'serrador_b': 'gente10', 'cida': 'gente13', 'no_cego': 'gente13'}
 RACA_DE = {'pequi': 'escamado', 'selvagem': 'casco', 'escamado': 'escamado', 'sarko': 'escamado', 'casco': 'casco'}
 RACA = ['humano']
 FUNDO = [0]                # quem tem barriga grande: a mão pousa mais para a frente

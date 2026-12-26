@@ -92,6 +92,8 @@ export const SOZINHO = {
 // ---------- o que eles acham do que você faz ----------
 // d: quanto muda; m: como aparece no menu dele; b: o balão na hora; p: como ele diz na conversa séria
 export const FATOS = {
+  entregouVila: { joca: { d: -0.35, m: 'você entregou a Vila na Pedra', b: 'Você contou. Por noventa cunhas.', p: 'Aquela gente escondia ferro para não abaixar a cabeça. Você contou onde.' }, joca2: { d: -0.4, m: 'você entregou a Vila na Pedra', b: 'Eles confiaram na gente...', p: 'Eu fiquei preso com aquele bando. E você foi lá ajudar o bando.' } },
+  roubouVila: { joca: { d: -0.12, m: 'você esvaziou o cofre da vila', p: 'Cada saco tinha um nome bordado. Você viu os nomes.' }, joca2: { d: -0.3, m: 'você esvaziou o cofre da vila', b: 'Esse dinheiro é o sossego deles.', p: 'Dinheiro de vila é dinheiro de todo mundo. E quem paga a falta não é você.' } },
   furto: { joca: { d: -0.05 }, joca2: { d: -0.22, m: 'você furta de quem tem pouco', b: 'Ela mal tem o que comer...', p: 'Você mete a mão na caixa de gente que tem pouco. Eu já fui essa gente.' } },
   algema: { joca: { d: -0.3, m: 'você pôs ferro das Correntes no pulso de alguém', b: 'Esse ferro eu conheço.', p: 'Você andou com alguém preso no mesmo ferro que me prendeu. E puxou.' }, joca2: { d: -0.05 } },
   caravana: { joca: { d: -0.12, m: 'você atacou gente que só carregava', b: 'Eles só carregavam.', p: 'Você atacou quem só carregava. Carregar não é crime.' }, joca2: { d: -0.45, m: 'você atacou uma caravana da Guilda', b: 'São carregadores! Eu era um deles!', p: 'Você atacou uma caravana. Eu conheço quem anda ali. Eu era quem andava ali.' } },

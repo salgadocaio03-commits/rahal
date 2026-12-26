@@ -1,9 +1,9 @@
 // Rahal, mini MVP: v59, As Cinzas. O ar que pesa, o Forte que abre (de quatro jeitos), o comboio de ferro, a revista na
 // estrada, a Forja dos Trilhos, a Vila Queimada, o Ferro-velho e o fogo que pega na árvore seca.
 // Nada disto é tarefa: sem aviso, marca no mapa nem lista. O Senhor da Ferrugem não aparece, e nada aqui explica por quê.
-import { LUGARES_NOVOS as N, COMBOIO } from './terras.js?v=82';
-import { naRegiao } from './regioes.js?v=82';
-import { segundos } from './relogio.js?v=82';
+import { LUGARES_NOVOS as N, COMBOIO } from './terras.js?v=83';
+import { naRegiao } from './regioes.js?v=83';
+import { segundos } from './relogio.js?v=83';
 
 const F = N.forte, FJ = N.forja, VQ = N.queimada, FV = N.ferrovelho;
 const PATIO = { x0: F.x - 1690, x1: F.x + 1690, y0: F.y - 2090, y1: F.y };
