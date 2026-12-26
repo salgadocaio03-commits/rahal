@@ -256,7 +256,7 @@ with sync_playwright() as p:
         a, r = gasta(15), gasta(16); ok(a[1] and r[1] and 0 < r[0] < a[0], f'no 16 a mesma peça gasta menos material {a} {r}')
         r = e("""() => { m.G.menu && m.fechaMenu(); limpa(); const f = v => { m.G.treino = { constroi: v }; let n = 0; for (let i = 0; i < 40; i++) { m.G.base.b.pecas.forEach(p => { p.obra = 0; p.quebrou = false; }); m.BAS.estrago(); n += m.G.base.b.pecas.some(p => p.quebrou); } return n; }; return [f(1), f(25)]; }"""); ok(r[0] == 40 and 6 < r[1] < 34, f'no 25 o que ergue às vezes aguenta a visita {r}')
 
-    partes = {'aprende': aprende, 'acampamento': acampamento, 'encaixe': encaixe, 'obra': obra, 'uso': uso, 'save': save, 'casa': casa, 'oficina': oficina, 'gente': gente, 'perigos': perigos}
+    partes = {'acampamento': acampamento, 'encaixe': encaixe, 'obra': obra, 'uso': uso, 'save': save, 'casa': casa, 'oficina': oficina, 'gente': gente, 'perigos': perigos, 'aprende': aprende}
     for n, f in partes.items():
         if PARTE in ('tudo', n): f()
     ok(not erros, 'zero erros no console ' + ' | '.join(erros[:3])); b.close()
