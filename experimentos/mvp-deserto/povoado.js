@@ -52,7 +52,7 @@ export function criaPovoado(C, { L, marca, gente, salas = [], raio = 2600, saida
     const h = C.hora(), pulou = ultH < 0 || Math.min(Math.abs(h - ultH), 24 - Math.abs(h - ultH)) > 0.25; ultH = h;
     const aqui = perto(raio);
     for (const c of l) {
-      if (c.contratado || c.solto) { c.qual = null; c.alto = 0; c.sentado = undefined; continue; }   // solto: outra parte da região está mandando nele agora
+      if (c.contratado || c.solto || c.cativo) { c.qual = null; c.alto = 0; c.sentado = undefined; continue; }   // solto: outra parte da região está mandando nele agora
       const q = lugar(c, h);
       if (c.qual !== q && c.qual && c.qual.fixo && eu.sub && !c.oculto && vejo(c.x, c.y, true)) continue;   // na sua frente, na mina, ele termina o que está fazendo
       if (c.qual !== q) { c.saiu = c.qual && c.qual.porta || c.saiu || saida; c.sala = c.qual && c.qual.sala || c.sala; const antes = c.qual; c.qual = q; c.demora = 0; c.chegou = false; c.sentado = undefined; if (pulou || !antes || !aqui || q.fixo && eu.sub) poe(c, q); else if (c.oculto && !foi(c)) { c.oculto = false; if (!c.sub && vejo(c.x, c.y, false)) som.em(c.x).porta(); } }
