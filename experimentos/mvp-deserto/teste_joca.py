@@ -9,7 +9,7 @@ FOTOS = os.path.join(AQUI, '..', '..', 'tests', 'out', 'mvp')
 os.makedirs(FOTOS, exist_ok=True)
 A = sys.argv[1:]
 BASE = next((a for a in A if a.startswith('http')), 'http://localhost:8000')
-PARTES = [a for a in A if not a.startswith('http') and not a.isdigit() and a not in ('humano', 'escamado', 'casco')] or ['peso', 'passo', 'portas', 'juntos', 'briga', 'tela', 'menu', 'corpo', 'save', 'muro']
+PARTES = [a for a in A if not a.startswith('http') and not a.isdigit() and a not in ('humano', 'escamado', 'casco')] or ['peso', 'passo', 'portas', 'juntos', 'briga', 'tela', 'menu', 'corpo', 'save', 'muro', 'poco']
 falhas = 0
 RACAS = [r for r in ('humano', 'escamado', 'casco') if r in A] or ['humano', 'escamado', 'casco']
 
@@ -55,6 +55,25 @@ with sync_playwright() as p:
         corre(seg)
         for t in teclas: pg.keyboard.up(t)
 
+    if 'poco' in PARTES:   # chegar perto de um poço: quem está com sede vai até a água, bebe e volta; quem não está, fica
+        for n, raca in (('poco', 'humano'), ('oasis', 'escamado')):
+            novo(raca)
+            r = e("""n=>{const m=__mvp,eu=m.eu,G=m.G,L=m.LUGAR[n],c=m.M.coisas.filter(q=>(q.usa==='poco'||q.usa==='lago')&&!q.oculto).sort((a,b)=>Math.hypot(a.x-L.x,a.y-L.y)-Math.hypot(b.x-L.x,b.y-L.y))[0],o={};
+              for(const b of [...m.bandidos,...m.FERAS])if(b.inimigo||m.bandidos.includes(b))b.oculto=true;
+              const T=[m.joca,m.joca2,m.CAO,...m.CARGAS];window.T5=T;Object.assign(m.CAO,{dono:true,modo:'segue',caido:false});m.CARGAS.forEach(f=>{f.dono=true;f.modo='segue';f.caido=false;f.grade.l.length=0});m.guardaIt(m.CARGAS[0].grade,m.novoItem('barril'));
+              const por=(d)=>{Object.assign(eu,{x:c.x+20,y:c.y+d,sub:false,vx:0,vy:0,ang:Math.PI,dir:4});T.forEach((t,i)=>Object.assign(t,{preso:false,foi:false,sub:false,modo:'segue',x:eu.x-100+i*50,y:eu.y+70+(i%2)*40,vx:0,vy:0,estado:'livre',acao:null,vaiBeber:null,semAgua:undefined,vida:1}))};
+              const sede=v=>T.forEach(t=>{if(t.need){t.need.sede=v;t.corpo.agua=v>.2?0:t.J.aguaMax()}else t.sede=v}), le=()=>T.map(t=>+(t.need?t.need.sede:t.sede).toFixed(2));
+              const roda=(s,f)=>{for(let i=0;i<s*60;i++){eu.vida=1;eu.need={fome:.1,sede:.1,sono:.1};m.passo(1/60);m.limpaToques();f&&f(i)}};
+              por(1000);sede(.5);roda(3);o.longe=le();
+              por(300);sede(.5);const bebeu=T.map(()=>null),pulo=T.map(()=>0),A=T.map(t=>[t.x,t.y]);let juntos=0;
+              roda(14,()=>{T.forEach((t,i)=>{pulo[i]=Math.max(pulo[i],Math.hypot(t.x-A[i][0],t.y-A[i][1]));A[i]=[t.x,t.y];if(bebeu[i]===null&&(t.need?t.need.sede:t.sede)<.05)bebeu[i]=Math.round(Math.hypot(t.x-c.x,t.y-c.y))});juntos=Math.max(juntos,T.filter(t=>t.vaiBeber).length)});
+              o.bebeu=bebeu;o.pulo=pulo.map(Math.round);o.juntos=juntos;o.depois=le();o.volta=T.map(t=>Math.round(Math.hypot(t.x-eu.x,t.y-eu.y)));o.barril=m.CARGAS[0].grade.l[0].it.agua;o.cantil=[m.joca,m.joca2].map(j=>j.corpo.agua);
+              por(300);sede(.05);m.CARGAS[0].grade.l[0].it.agua=20;let foi=0;roda(4,()=>{foi+=T.filter(t=>t.vaiBeber).length});o.semSede=foi;
+              por(300);sede(.5);const b=m.bandidos.find(b=>!b.chefe&&!b.grupo);Object.assign(b,{oculto:false,caido:false,dorme:false,sub:false,vida:3,ia:'luta',viu:1.4,x:eu.x+260,y:eu.y,casa:{x:eu.x+260,y:eu.y}});let briga=0;roda(2,()=>{briga+=T.filter(t=>t.vaiBeber).length});o.briga=briga;b.oculto=true;return o}""", n)
+            ok(min(r['longe']) > .45, f'{n}: longe da água ninguém bebe {r["longe"]}')
+            ok(all(d is not None and d < 330 for d in r['bebeu']) and max(r['pulo']) < 14 and r['juntos'] >= 3, f'{n}: todos vão andando até a água e bebem {r}')
+            ok(max(r['volta']) < 420 and r['barril'] == 20 and min(r['cantil']) >= 4, f'{n}: voltam para perto de você, com o cantil e o barril cheios')
+            ok(r['semSede'] == 0 and r['briga'] <= 6, f'{n}: sem sede ninguém vai, e no meio da briga também não')
     if 'peso' in PARTES:
         novo(); e("cena(0)"); corre(0.2)
         r = e("[C.peso(j), C.max(j), C.passo(j)]"); ok(r[2] == 1 and r[1] >= 40, 'mochila vazia: passo inteiro, limite de carregador %s' % r)

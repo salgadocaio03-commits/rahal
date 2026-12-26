@@ -7,7 +7,7 @@ import { VAZIO } from './regioes.js?v=77';
 import { MARCOS, AGUADAS, PARADAS, pertoDaEstrada } from './terras.js?v=77';
 
 const BARRIL = 20, GOLE = 0.35, EPOCA = 6;   // goles que o barril leva; quanto um gole mata; de quantos em quantos dias a água pode mudar
-const ESTRAGA = ['carneCrua', 'carneBicho', 'carneBichoAssada', 'carneAssada', 'peixe', 'peixeAssado', 'sopa', 'espeto', 'legume'];
+const ESTRAGA = ['carneCrua', 'carneBicho', 'carneBichoAssada', 'carneAssada', 'peixe', 'peixeAssado', 'sopa', 'espeto', 'legume', 'miolo'];
 const NOVO = () => ({ ep: 0, sem: 1, on: [1, 0, 0], sabe: [-1, -1, -1], vistos: [], tendas: [], calor: 0, cheiro: 0, ult: '', cavou: [0, 0, 0] });
 const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 export const noVazio = (x, y, k = 1) => ((x - VAZIO.x) / (VAZIO.rx * k)) ** 2 + ((y - VAZIO.y) / (VAZIO.ry * k)) ** 2 < 1;
@@ -16,6 +16,7 @@ export const noVazio = (x, y, k = 1) => ((x - VAZIO.x) / (VAZIO.rx * k)) ** 2 + 
 Object.assign(ITENS, {
   barril: { nome: 'Barril de água', tipo: 'barril', w: 3, h: 4, kg: 4, val: 95, desc: 'Aduela, aro de ferro e breu. Leva água para muita gente, e pesa por isso: é coisa de bicho de carga.' },
   tendaLevar: { nome: 'Tenda de levar', tipo: 'monta', w: 2, h: 4, kg: 4, val: 120, desc: 'Duas varas, uma lona e uma manta, enroladas. Arme onde quiser: faz sombra de dia e cama de noite. Depois, enrole e leve.' },
+  miolo: { nome: 'Miolo de cacto', tipo: 'comida', w: 1, h: 1, kg: 0.3, val: 2, max: 6, fome: 0.06, sede: -0.25, desc: 'Verde, frio e cheio de água. Amarga na boca, mas ajuda até o próximo poço.' },
   estragada: { nome: 'Comida estragada', tipo: 'comida', w: 1, h: 1, kg: 0.3, val: 0, max: 6, fome: 0.08, sede: 0.2, desc: 'O cheiro chega antes. Já foi boa, antes do sol.' },
 });
 function icone(id, f) { const c = document.createElement('canvas'); c.width = c.height = 48; const g = c.getContext('2d'); f(g, (cor, ...r) => { g.fillStyle = cor; g.fillRect(...r); }); c.url = c.toDataURL(); c.novo = true; ICONE[id] = ICONE_P[id] = c; }
@@ -25,6 +26,9 @@ icone('barril', (g, q) => {
   q('#2a1a10', 21, 22, 7, 7); q('#5ab0c4', 22.5, 23.5, 4, 4);
 });
 icone('tendaLevar', (g, q) => { g.save(); g.translate(24, 24); g.rotate(-0.7); q('#2a1a10', -21, -9.5, 42, 19); q('#c8b48a', -19.5, -8, 39, 16); q('#e0d0a8', -19.5, -8, 39, 4); q('#9a845c', -19.5, 4, 39, 4); q('#5e4230', -23, -2, 46, 3); for (const x of [-11, 9]) { q('#2a1a10', x - 1, -10, 5, 20); q('#a4523c', x, -9, 3, 18); } g.restore(); });
+icone('miolo', g => { const e = (cor, x, y, a, b, r = 0) => { g.fillStyle = cor; g.beginPath(); g.ellipse(x, y, a, b, r, 0, 7); g.fill(); };
+  for (const [x, y] of [[29, 19], [20, 31]]) { e('#16301c', x, y, 14.5, 11.5, -0.25); e('#3f7a3a', x, y, 13, 10, -0.25); e('#66a04a', x - 1, y - 1.5, 11.5, 8, -0.25); e('#cfe6a0', x - 1, y - 1.5, 9, 6, -0.25); e('#eef8cc', x - 3, y - 3, 4.5, 2.4, -0.25); g.fillStyle = '#8cba62'; for (let i = 0; i < 6; i++) g.fillRect(x - 2 + Math.cos(i * 1.05) * 6, y - 2 + Math.sin(i * 1.05) * 3.6, 1.6, 1.6); }
+  g.fillStyle = '#7ad0e0'; g.fillRect(32, 35, 3, 5); g.fillRect(31, 37, 5, 3); });
 icone('estragada', g => { for (const [cor, x, y, a, b] of [['#2a1a10', 24, 30, 16, 12], ['#6a5638', 24, 30, 14.4, 10.4], ['#7e7244', 22, 28, 10, 6.6], ['#4e4a2a', 30, 33, 4.5, 3.2], ['#4e4a2a', 17, 32, 3, 2.2]]) { g.fillStyle = cor; g.beginPath(); g.ellipse(x, y, a, b, -0.15, 0, 7); g.fill(); } g.strokeStyle = '#7e8a4a'; g.lineWidth = 2; for (const x of [15, 24, 33]) { g.beginPath(); g.moveTo(x, 13); g.quadraticCurveTo(x + 5, 9, x, 6); g.quadraticCurveTo(x - 4, 3, x, 1); g.stroke(); } });
 
 export const cheioTxt = it => { const k = (it.agua || 0) / BARRIL; return k > 0.95 ? 'Cheio até a boca' : k > 0.6 ? 'Mais da metade' : k > 0.35 ? 'Pela metade' : k > 0 ? 'Um resto no fundo' : 'Vazio: enche em qualquer poço'; };
@@ -239,6 +243,6 @@ export function criaVazio(C) {
   function boato() { return R() < 0.65 ? [DA_AGUA(R() * 3 | 0)] : PROSA[R() * PROSA.length | 0]; }
   const daAgua = l => l.map(DA_AGUA);   // quem mora na beira sabe da aguada mais perto
 
-  return { comeca, dados: () => Z(), fresco: () => { if (!Z() || eu.sub) return false; const s = sombra(); return s === 'tenda_levar' || !!s && dentro(); }, dia: () => sorteia(false), passo, sombra, sede, cansa, castiga, passada, fofa, semMapa, papelBranco, olhou, mapa, noBicho, usaItem, enche, deBeber, goles, interativos, rotulo, usa, resgate, quemAcha, boato, daAgua, apodrece, espera, armadas: () => armadas,
+  return { faltaAgua: gr => barris(gr).some(b => (b.agua || 0) < BARRIL), comeca, dados: () => Z(), fresco: () => { if (!Z() || eu.sub) return false; const s = sombra(); return s === 'tenda_levar' || !!s && dentro(); }, dia: () => sorteia(false), passo, sombra, sede, cansa, castiga, passada, fofa, semMapa, papelBranco, olhou, mapa, noBicho, usaItem, enche, deBeber, goles, interativos, rotulo, usa, resgate, quemAcha, boato, daAgua, apodrece, espera, armadas: () => armadas,
     aguas: () => AGUADAS.filter((_, i) => Z() && Z().on[i]), sorteia, mostra, dentro };
 }

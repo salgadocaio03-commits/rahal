@@ -1370,7 +1370,8 @@ function passoAmigo(j, dt) {
       const b = brigando.find(o => o.estado === 'golpe' && o.alvoLuta === j && dist(o, j) < 170), d = Math.hypot(eu.x - j.x, eu.y - j.y) || 1;
       if (!b) j.reagiu = 0; else if (!j.reagiu) { j.reagiu = 1; if (R() < 0.75 && j.fol > 0.3) { comecaRola(j, (eu.x - j.x) / d, (eu.y - j.y) / d); move(j, dt); return; } }
     }
-    if (j.modo === 'segue') {   // na posição da tática; corre para alcançar
+    if (j.modo === 'segue' && !foge && indoBeber(j, dt, 105 * COM.passo(j))) j.agachado = false;
+    else if (j.modo === 'segue') {   // na posição da tática; corre para alcançar
       const recuo = j.nosso ? PRO.atras(j) : 0, [fx, fy] = lugarNaFila(j), [qx, qy] = COM.destino(j, recuo ? [fx - Math.sin(eu.ang) * recuo, fy - Math.cos(eu.ang) * recuo * 0.7] : [fx, fy]), [tx, ty] = COM.guia(j, qx, qy, dt);   // de cara fechada, anda mais atrás
       const dx = tx - j.x, dy = ty - j.y, dd = Math.hypot(dx, dy);
       const longe = dd > 240, correr = COM.corre(j, dt, longe || dd > 40 && (eu.correndo || foge));   // o mesmo passo e o mesmo fôlego que você
@@ -1813,12 +1814,57 @@ const caoFraco = () => CAO.fome > 0.85 || CAO.sede > 0.85;
 const caoRitmo = () => (1 - 0.35 * CAO.ferido) * (caoFraco() ? 0.6 : 1);
 const AGUAS_NOVAS = () => [...PARADAS.map(([x, y]) => ({ x, y })), LAGO, LUGAR.vilapedra, LUGAR.mosteiro, ...VAZ.aguas()];
 const AGUAS = ['fendas', 'poco', 'cisterna', 'oasis', 'cidade', 'guilda'];
+// ---------- a parada no poço ----------
+// você chega perto de um poço, torneira, lago ou aguada: quem anda com você e está com sede (ou com o cantil ou o barril por
+// encher) vai até a água, bebe e volta. Quem não quer fica com você.
+const ehFonte = c => !c.oculto && !c.seco && (c.usa === 'poco' || c.usa === 'torneira' || c.usa === 'lago' || c.usa === 'base' && c.base && c.base.t === 'poco' && !c.base.obra);
+let FONTES = [], tFonte = 0;
+const fontePerto = (o, r) => { let m = null, md = r; for (const c of FONTES) { const d = Math.hypot(c.x - o.x, c.y - o.y); if (d < md) { md = d; m = c; } } return m; };
+const temFonte = o => !eu.sub && !o.sub && o.modo === 'segue' && !!fontePerto(o, 900);
+const companhiaToda = () => { const m = merc(); return [...soltos(), ...(m && m.modo === 'segue' ? [m] : []), ...(CAO.dono ? [CAO] : []), ...CARGAS.filter(f => f.dono)]; };
+function querAgua(o) {
+  if (o.nosso) return o.need.sede > 0.15 || (o.corpo.agua || 0) < o.J.aguaMax();
+  if (o === CAO) return CAO.sede > 0.12;
+  if (o.carga) return o.sede > 0.12 || VAZ.faltaAgua(o.grade);
+  return Math.abs(G.t - (o.bebeuEm ?? -999)) > 240;   // o contratado não tem sede contada: bebe quando passa por água, de tempos em tempos
+}
+function matouSede(o) {
+  o.bebeuEm = G.t; o.vaiBeber = null;
+  if (o.nosso) { o.need.sede = 0; o.corpo.agua = Math.max(o.corpo.agua || 0, o.J.aguaMax()); VAZ.enche(o.corpo.grade); }
+  else { if (o === CAO || o.carga) o.sede = 0; if (o.carga && VAZ.enche(o.grade)) balao(o, 'Glub, glub', 1.4, 0); }
+}
+function passoFontes(dt) {
+  if ((tFonte -= dt) > 0) return; tFonte = 0.4;
+  FONTES = eu.sub ? [] : M.coisas.filter(c => ehFonte(c) && Math.abs(c.x - eu.x) < 1900 && Math.abs(c.y - eu.y) < 1900);
+  const todos = companhiaToda(), briga = COM.foge() || [...bandidos, ...ferasBravas()].some(b => !b.caido && !b.oculto && b.ia === 'luta' && dist(b, eu) < 900);
+  todos.forEach((o, i) => {
+    if (o.caido || o.sub || briga || eu.carrega && o === eu.carrega || o.modo !== 'segue') { o.vaiBeber = null; return; }
+    if (o.vaiBeber || !FONTES.length || Math.abs(G.t - (o.semAgua ?? -99)) < 12) return;
+    const c = fontePerto(eu, 430) || (Math.max(o.nosso ? o.need.sede : o.sede || 0) > 0.6 ? fontePerto(o, 800) : null); if (!c || !querAgua(o)) return;
+    let x, y; if (c.tipo === 'ponto') { x = c.x + (i - (todos.length - 1) / 2) * 46; y = c.y + 14 + (i % 2) * 12; }
+    else {   // em volta da água, do lado de onde ele vem, cada um no seu canto
+      const rx = c.aguada !== undefined ? 150 : 96 + (o.carga ? 34 : 0), usados = todos.filter(q => q !== o && q.vaiBeber && q.vaiBeber.c === c).map(q => q.vaiBeber.a); let a = Math.atan2((o.y - c.y) / 0.66, o.x - c.x);
+      for (let k = 0; k < 9; k++) { const b = a + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.62; if (usados.every(u => Math.abs(Math.atan2(Math.sin(b - u), Math.cos(b - u))) > 0.55)) { a = b; break; } }
+      x = c.x + Math.cos(a) * rx; y = c.y + Math.sin(a) * rx * 0.66; o.vaiBeber = { c, x, y, a, t: 0, bebe: 0 }; return;
+    }
+    o.vaiBeber = { c, x, y, a: i, t: 0, bebe: 0 };
+  });
+}
+// a ida e o gole. Devolve true enquanto ele cuida disso (o resto do passo não roda)
+function indoBeber(o, dt, vel) {
+  const v = o.vaiBeber; if (!v) return false;
+  v.t += dt; const dx = v.x - o.x, dy = v.y - o.y, d = Math.hypot(dx, dy), larga = v.t > 9 || dist(o, eu) > 1100 || !ehFonte(v.c);
+  if (larga && !v.bebe) { o.vaiBeber = null; o.semAgua = G.t; return false; }
+  if (!v.bebe && d > 14) { anda(o, dx / d * vel, dy / d * vel * 0.78, dt); return true; }
+  if (!v.bebe) { v.bebe = 0.01; o.ang = angDe(v.c.x - o.x, v.c.y - o.y); o.dir = dirDe(o.ang); if (o.nosso) { o.J.gesto('bebe', 1.6, () => matouSede(o)); return true; } if (naTela(o)) { som.em(o.x).bebe(); balao(o, o === CAO || o.carga ? 'Slurp' : 'Glub, glub', 1.2, 0); } }
+  anda(o, 0, 0, dt); v.bebe += dt; if (v.bebe > (o.nosso ? 3 : 1.7)) matouSede(o); return true;
+}
 function passoCao(min) {
   if (!CAO.dono) return;
   const calor = hora() >= 10 && hora() < 16 ? 1.3 : 1;
   CAO.fome = Math.min(1, CAO.fome + min / (20 * 60));
   CAO.sede = Math.min(1, CAO.sede + min / (10 * 60) * calor);
-  if (!CAO.caido && !CAO.sub && (AGUAS.some(k => dist(CAO, LUGAR[k]) < (k === 'cidade' ? 1200 : 520)) || AGUAS_NOVAS().some(a => dist(CAO, a) < (a.rx || 0) + 520))) {
+  if (!CAO.caido && !CAO.sub && !CAO.vaiBeber && !temFonte(CAO) && (AGUAS.some(k => dist(CAO, LUGAR[k]) < (k === 'cidade' ? 1200 : 520)) || AGUAS_NOVAS().some(a => dist(CAO, a) < (a.rx || 0) + 520))) {
     if (CAO.sede > 0.3 && !G.avisou.caoBebe) { G.avisou.caoBebe = 1; balao(CAO, 'Slurp', 1.2, 0); }
     CAO.sede = 0;
   } else G.avisou.caoBebe = 0;
@@ -1868,7 +1914,7 @@ function passoCargas(min) {
     f.fome = Math.min(1, f.fome + min / (18 * 60) * C.fome);
     f.sede = Math.min(1, f.sede + min / (10 * 60) * calor * C.sede * (1 + (VAZ.sede(f) - 1) * 0.5));
     const k = 'carga' + f.carga;
-    if (!f.caido && !f.sub && (AGUAS.some(a => dist(f, LUGAR[a]) < (a === 'cidade' ? 1200 : 560)) || AGUAS_NOVAS().some(a => dist(f, a) < (a.rx || 0) + 560))) {
+    if (!f.caido && !f.sub && !f.vaiBeber && !temFonte(f) && (AGUAS.some(a => dist(f, LUGAR[a]) < (a === 'cidade' ? 1200 : 560)) || AGUAS_NOVAS().some(a => dist(f, a) < (a.rx || 0) + 560))) {
       if (f.sede > 0.3 && !G.avisou[k + 'Bebe']) { G.avisou[k + 'Bebe'] = 1; balao(f, 'Slurp', 1.2, 0); }
       f.sede = 0; if (VAZ.enche(f.grade)) { balao(f, 'Glub, glub', 1.4, 0); if (naTela(f)) som.bebe(); }   // v74: o barril enche sozinho perto da água
     } else G.avisou[k + 'Bebe'] = 0;
@@ -1886,6 +1932,7 @@ function passoCargaAnda(f, dt, vai) {
     vai(f.passeio.x, f.passeio.y, T.anda * 0.6); return;
   }
   if (f.modo !== 'segue' || !!f.sub !== !!eu.sub) { anda(f, 0, 0, dt); return; }
+  if (indoBeber(f, dt, T.anda * 1.6 * cargaRitmo(f))) return;
   const d = Math.hypot(eu.x - f.x, eu.y - f.y), atras = 120 + CARGA[f.carga].raio;
   if (d > Math.max(1800, VW * 0.65)) { f.x = eu.x - Math.sin(eu.ang) * atras; f.y = eu.y - Math.cos(eu.ang) * atras * 0.6; }
   else if (d > atras + 40) vai(...COM.guia(f, eu.x - Math.sin(eu.ang) * atras, eu.y - Math.cos(eu.ang) * atras * 0.6, dt), (d > 420 ? T.corre : eu.correndo ? T.corre * 0.8 : T.anda * 1.5) * cargaRitmo(f));
@@ -2077,7 +2124,8 @@ function passoFera(f, dt) {
   } else if (f === CAO && !f.dono && Math.hypot(eu.x - f.x, eu.y - f.y) < 240) {   // o cachorro de rua para e fica olhando quem chega
     anda(f, 0, 0, dt); f.ang += clamp(difAng(f.ang, angDe(eu.x - f.x, eu.y - f.y)), -6 * dt, 6 * dt); f.dir = dirDe(f.ang);
   } else if (f === CAO && f.dono) {
-    if (f.modo === 'segue') {
+    if (f.modo === 'segue' && indoBeber(f, dt, T.anda * 1.9 * caoRitmo())) { /* no poço */ }
+    else if (f.modo === 'segue') {
       const d = Math.hypot(eu.x - f.x, eu.y - f.y);
       if (d > Math.max(1500, VW * 0.65)) { f.x = eu.x - 60; f.y = eu.y + 30; }
       else if (d > 110 || COM.tapado(f, eu)) vai(...COM.guia(f, eu.x - Math.sin(eu.ang) * 70, eu.y - Math.cos(eu.ang) * 40, dt), (d > 320 || COM.foge() ? T.corre : eu.correndo ? T.corre * 0.9 : T.anda * 1.4) * caoRitmo());
@@ -2306,7 +2354,7 @@ const DON = criaDonos({ deixaCorpo: b => deixaCorpo(b), G, eu, M, bandidos, cida
 const poeirinha = (x, y, n) => { for (let i = 0; i < n; i++) G.poeira.push({ x: x + entre(-14, 14), y: y - 2, vx: entre(-60, 60), vy: entre(-70, -10), t: 0, v: entre(0.35, 0.7), tam: 2 + (R() * 2 | 0), c: AREIA[3] }); };
 // quem anda com você: peso, fôlego e passo iguais aos seus (companhia.js)
 const FER = criaFeridas({ G, eu, joca, R, HEROI, ARTE, aviso, balao, clamp, maquina: o => ehMaquina(o), naTela: o => naTela(o) && !!o.sub === !!eu.sub, camadas: o => (o === eu ? (RACAS_HEROI.includes(eu.folha) ? eu.folha : null) : o.camada || null), faisca: (...a) => faisca(...a) });
-const corpoDele = joca => criaJoca({ G, eu, joca, som, aviso, balao, dist, clamp, FER, HAB, R, naTela: o => naTela(o) && !!o.sub === !!eu.sub, vazio: j => VAZ.sede(j), barril: j => VAZ.deBeber(j), calor: () => !joca.sub && hora() >= 10 && hora() < 16, noite: () => ehNoite(), aoFogo: o => M.fogos.some(f => f && f.fogo !== false && dist(f, o) < (f.r || 260)), briga: () => [...bandidos, ...ferasBravas()].some(o => !o.caido && o.ia === 'luta' && dist(o, joca) < 700),
+const corpoDele = joca => criaJoca({ G, eu, joca, som, aviso, balao, dist, clamp, FER, HAB, R, naTela: o => naTela(o) && !!o.sub === !!eu.sub, temFonte: j => temFonte(j), vazio: j => VAZ.sede(j), barril: j => VAZ.deBeber(j), calor: () => !joca.sub && hora() >= 10 && hora() < 16, noite: () => ehNoite(), aoFogo: o => M.fogos.some(f => f && f.fogo !== false && dist(f, o) < (f.r || 260)), briga: () => [...bandidos, ...ferasBravas()].some(o => !o.caido && o.ia === 'luta' && dist(o, joca) < 700),
   aguas: () => [...AGUAS.map(k => LUGAR[k]), ...AGUAS_NOVAS()], redesenha: () => { if (PN.aberto && PN.quem === joca.nosso) desenhaPainel(); } });
 for (const j of NOSSOS) j.J = corpoDele(j);
 const JOC = joca.J, dosDois = f => { for (const j of NOSSOS) f(j.J); }, malDeles = () => NOSSOS.reduce((s, j) => s + j.J.mal(), 0);
@@ -2941,8 +2989,10 @@ function armaNoCorpo(it) {
 const COLHE = {
   madreperola: { verbo: 'Procurar no coral', volta: 5, chance: 0.45, sim: 'No meio do coral morto, um brilho de todas as cores.', nao: 'Só casca partida e sal.' },
   madeira: { verbo: 'Cortar madeira', volta: 4, chance: 1, sim: 'Uma tábua boa, ainda molhada por dentro. Pesa.' },
+  cacto: { verbo: 'Cortar o cacto', volta: 4 },
   remedio: { verbo: 'Tirar casca da moita', volta: 3, chance: 0.6, sim: 'Casca-amarga. O cheiro arde no nariz.', nao: 'Casca velha, seca demais para servir.' },
 };
+for (const c of new Set([...M.coisas, ...M.terras.todas])) if (c.nome === 'cacto' && !c.usa) Object.assign(c, { usa: 'colhe', oque: 'cacto', alcance: 105 });
 const laminaBoa = () => ['espada', 'sabre', 'faca', 'picareta'].some(k => tem(eu.corpo, k));
 function colhe(c) {
   const K = COLHE[c.oque], corpo = eu.corpo;
@@ -2951,6 +3001,11 @@ function colhe(c) {
   for (const k in G.colheu) if (G.colheu[k] <= G.dia) delete G.colheu[k];
   G.colheu[c.x + ',' + c.y] = G.dia + K.volta;
   if (c.oque === 'madeira') { eu.fol = Math.max(0, eu.fol - 0.35); som.em(c.x).acerto(0.5, false); barulho(c.x, c.y, 420); VER.cortou(c); }
+  if (c.oque === 'cacto') {   // com lâmina sai o miolo, que mata um pouco da sede; com a mão, um pedaço só, e o espinho cobra
+    const lam = laminaBoa(), sobra = guarda(corpo.grade, 'miolo', lam ? 2 : 1); if (sobra) largaChao('miolo', sobra);
+    if (lam) som.em(c.x).acerto(0.3, true); else { eu.vida = Math.max(0.05, eu.vida - 0.03); som.nao(); }
+    treina('sobrevive', 0.12); aviso(sobra ? 'Não cabe na mochila. Ficou no chão.' : lam ? 'O miolo vem inteiro, pingando.' : 'Sai um pedaço, e uns espinhos na mão. Com uma lâmina seria melhor.', 2.6); return;
+  }
   if (R() > K.chance) { som.passo(false, false); aviso(K.nao, 1.8); return; }
   const sobra = guarda(corpo.grade, c.oque, 1); if (sobra) largaChao(c.oque, sobra);
   som.achou(); treina('sobrevive', 0.12); aviso(sobra ? 'Não cabe na mochila. Ficou no chão.' : K.sim, 2.2);
@@ -5496,7 +5551,7 @@ function passoJogador(dt) {
     n.sede = Math.min(1, n.sede + dt / (15 * 60) * HAB.sede() * calor * VAZ.sede() * (eu.correndo ? 1.8 : 1) * raca().sede * (veste(corpo, 'cabeca') === 'panoAzul' && !eu.sub && !ehNoite() ? 0.85 : 1) * (noVento() ? 1 + 0.7 * G.torm : 1));
     n.sono = Math.min(1, n.sono + dt / (18 * 60) * raca().sono * (1 + 0.6 * C.frio) * VAZ.cansa());
   }
-  passoCao(dt); passoCargas(dt);
+  passoFontes(dt); passoCao(dt); passoCargas(dt);
   // v58: o corpo dá sinal (som e balão curto) e repete de tempo em tempo; por escrito, só na primeira vez
   const avisa = (k, lim, txt, dito, toca) => { if (n[k] > lim && G.t > (G.avisou[k] || 0)) { G.avisou[k] = G.t + (n[k] > 0.9 ? 25 : 55); IMS.sinal(k + (maq ? 'M' : ''), txt, eu, dito, toca); } else if (n[k] < lim - 0.15) G.avisou[k] = 0; };
   avisa('fome', 0.75, maq ? 'As juntas rangem secas. Falta óleo.' : 'A barriga ronca alto. Hora de comer alguma coisa.', maq ? 'Nhec... nhec' : 'Ronc...', maq ? 'range' : 'barriga');

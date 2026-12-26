@@ -70,7 +70,8 @@ export function criaJoca(C) {
     const id = t => g().l.find(e => ITENS[e.it.id].tipo === t);
     if (joca.sangra > 0.12 && id('cura')) return void usa(id('cura'));
     if (Math.max(joca.ferida.pernas || 0, joca.ferida.braco || 0) >= 0.4 && !joca.tala && id('tala')) return void usa(id('tala'));
-    if (N.sede > 0.3 || c().agua < aguaMax()) if (!joca.sub && C.aguas().some(a => dist(joca, a) < (a.rx || 0) + 420)) { if (N.sede > 0.3 || c().agua < aguaMax()) gesto('bebe', 1.4, () => { N.sede = 0; c().agua = Math.max(c().agua || 0, aguaMax()); }); return; }
+    if (joca.vaiBeber || C.temFonte(joca)) { if (N.sede > 0.6 && !joca.vaiBeber && c().agua > 0) return void usa({ it: { id: tem(c(), 'cantil') ? 'cantil' : 'odre' }, falso: true }); }   // tem poço à vista: vai até ele com você (FONTES, em jogo.js)
+    else if (N.sede > 0.3 || c().agua < aguaMax()) if (!joca.sub && C.aguas().some(a => dist(joca, a) < (a.rx || 0) + 420)) { if (N.sede > 0.3 || c().agua < aguaMax()) gesto('bebe', 1.4, () => { N.sede = 0; c().agua = Math.max(c().agua || 0, aguaMax()); }); return; }
     if (N.sede > 0.6 && c().agua > 0) return void usa({ it: { id: tem(c(), 'cantil') ? 'cantil' : 'odre' } , falso: true });
     if (N.sede > 0.6 && C.barril(joca)) return void gesto('bebe', 1.4, () => { N.sede = Math.max(0, N.sede - 0.7); });   // v74: do barril que vai no bicho de carga
     if (N.fome > 0.62 && comidas().length) return void usa(comidas()[0]);
