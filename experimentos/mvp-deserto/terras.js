@@ -111,7 +111,8 @@ const CX = {
   predio_engolido: [[-134, -78, 268, 154]], predio_farmacia: [[-134, -78, 268, 154]], predio_hotel: [[-134, -78, 268, 154]], predio_bomba: [[-134, -78, 268, 154], [130, 16, 42, 50]],
   arvore_mae: [[-150, -80, 300, 130], [-215, -40, 430, 66]], pilha_toras: [[-160, -46, 320, 70]], mesa_serra: [[-180, -50, 360, 88]], pedra_troca: [[-84, -34, 168, 56]],
   marco_mesa: [[-290, -86, 580, 170]], marco_irmas: [[-216, -34, 136, 104], [-34, -48, 118, 92], [130, -30, 104, 84]], marco_janela: [[-262, -56, 172, 106], [100, -48, 156, 100], [-100, -44, 206, 84]], marco_dedo: [[-112, -60, 224, 116]],
-  carroca: [[-84, -34, 172, 66]], costela: [], carroca_enterrada: [[-98, -34, 240, 50]], estaca_azul: [[-13, -9, 26, 16]], bau_duna: [[-52, -26, 106, 32]], ferro_duna: [[-88, -26, 176, 30]], fardo_povo: [[-62, -34, 126, 44]], tenda_povo: [[-166, -96, 332, 104]], ninho: [[-150, 30, 300, 74], [-158, -70, 50, 150], [108, -70, 50, 150]],
+  carroca: [[-84, -34, 172, 66]], bar_pedra: [[-216, -62, 432, 124], [-30, 62, 190, 28]], roldana: [[-116, -52, 152, 96], [54, 6, 80, 44], [74, -64, 156, 66], [-208, -40, 72, 58]], curral: [[-216, -66, 432, 26], [-222, -66, 22, 118], [200, -66, 22, 118], [-216, 34, 160, 22], [74, 34, 142, 22], [74, -34, 84, 24]], mirante_pedra: [[-92, -44, 184, 92]],
+  costela: [], carroca_enterrada: [[-98, -34, 240, 50]], estaca_azul: [[-13, -9, 26, 16]], bau_duna: [[-52, -26, 106, 32]], ferro_duna: [[-88, -26, 176, 30]], fardo_povo: [[-62, -34, 126, 44]], tenda_povo: [[-166, -96, 332, 104]], ninho: [[-150, 30, 300, 74], [-158, -70, 50, 150], [108, -70, 50, 150]],
 };
 const SEM_BARRAR = ['laje_duna', 'lombo_duna', 'capim_alto', 'capim_seco', 'moita', 'mato_alto', 'poca', 'laco', 'escada_corda'];
 
@@ -405,7 +406,12 @@ export function montaTerras({ cen, IMG, MONTES, veios, MINERIO, W0, H0, noBranco
   // ---------- os serviços longe do começo (biomas.js): cartazes em cada região e a porta das casas de alugar ----------
   { const L = LUGARES_NOVOS, S = SERRARIA;
     for (const [x, y] of [[L.vilapedra.x + 250, L.vilapedra.y + 190], [L.porto.x - 150, L.porto.y + 330], [L.forte.x + 420, L.forte.y + 170], [S.x + 250, S.y + 190], [L.abandonado.x + 600, L.abandonado.y + 110], [L.mosteiro.x - 330, L.mosteiro.y + 260]]) p('mural', x, y, { usa: 'cartazes', alcance: 110 });
-    l.push({ tipo: 'ponto', x: L.vilapedra.x - 477, y: L.vilapedra.y - 146, usa: 'casaR', casa: 'pedraA', alcance: 115 }, { tipo: 'ponto', x: L.debaixo.x + 368, y: L.debaixo.y - 112, usa: 'casaR', casa: 'zincoA', alcance: 115 }); }
+    l.push({ tipo: 'ponto', x: L.vilapedra.x - 477, y: L.vilapedra.y - 146, usa: 'casaR', casa: 'pedraA', alcance: 115 }, { tipo: 'ponto', x: L.debaixo.x + 368, y: L.debaixo.y - 112, usa: 'casaR', casa: 'zincoA', alcance: 115 });
+    // 26/12/2026: a Vila na Pedra viva (vilapedra.js): o bar embaixo do paredão, a roldana da mina, o curral e a pedra do vigia
+    const V = L.vilapedra, limpa = (x, y, rx, ry) => { for (let i = l.length - 1; i >= 0; i--) if (/^(pedra_|arbusto|cacto|coral|osso|moita|costela)/.test(l[i].nome || '') && Math.abs(l[i].x - x) < rx && Math.abs(l[i].y - y) < ry) l.splice(i, 1); };
+    for (const [nome, dx, dy, ex] of [['bar_pedra', 1080, 60], ['roldana', -930, -300, { usa: 'roldana', alcance: 150 }], ['curral', -820, 480, { ordem: V.y + 480 - 56 }], ['mirante_pedra', 690, 300]]) { limpa(V.x + dx, V.y + dy, 330, 200); p(nome, V.x + dx, V.y + dy, ex); }
+    p('bigorna', V.x + 690, V.y - 58, { caixas: [[-40, -24, 80, 40]] }); p('lampiao', V.x + 1310, V.y + 170, { luz: true }); p('lampiao', V.x - 640, V.y - 190, { luz: true });
+    l.push({ tipo: 'ponto', x: V.x + 1080 - 84, y: V.y + 60 + 104, usa: 'entrar', casa: 'barP', alcance: 115 }, { tipo: 'ponto', x: V.x + 423, y: V.y - 136, usa: 'entrar', casa: 'abilioP', alcance: 115 }); }
   // ---------- as quadras: o jogo só enxerga o que está em volta ----------
   const fim = fechadas.slice();
   const LADO = 2500, quadras = new Map();

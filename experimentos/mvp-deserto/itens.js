@@ -201,6 +201,7 @@ export const LENDARIAS = {
   meiaNoite: { base: 'sabre', nome: 'Meia-Noite', ef: 'gelo', forja: 3, cunhas: 240, desc: 'Sabre de ferro do céu. O Bento jura que ele nunca esquentou, nem dentro da forja.' },
   queda: { base: 'espada', nome: 'Queda', ef: 'raio', forja: 3, cunhas: 240, desc: 'Espada de ferro do céu, preta de ponta a ponta. Quando acerta, estala como o dia em que caiu.' },
   cisco: { base: 'faca', nome: 'Cisco', ef: 'sangue', forja: 2, cunhas: 160, desc: 'Faca feita do resto do ferro do céu. Tão fina que o corte só dói depois.' },
+  bico: { base: 'picareta', nome: 'Bico', ajuste: { dano: 0.17, fura: 0.12, vel: 1.0, eq: 0.16, fol: 0.12 }, desc: 'Picareta curta, de um ferro que ninguém da vila reconhece. Fura chapa como quem fura queijo, e ainda cava.' },
   presa: { base: 'lanca', nome: 'Presa da Ossada', ef: 'veneno', desc: 'Um dente da ossada amarrado numa haste. O veneno do bicho de antes nunca secou.' },
 };
 export const novaLendaria = k => novoItem(LENDARIAS[k].base, 1, { rar: 3, ef: LENDARIAS[k].ef, lend: k });
@@ -248,6 +249,7 @@ export const LOJAS = {
   guilda: { nome: 'Armazém da Guilda', vende: ['forragem', 'oleo', 'kitReparo', 'cantil', 'trapos', 'tala', 'pao', 'carne', 'lampiao', 'mochLona', 'mochCouro', 'mapaRabisco', 'martelo', 'lona', 'madeira', 'pedra', 'barro', 'armacao', 'amarras', 'barril', 'tendaLevar'] },
   fendas: { nome: 'Sal do Tesh', vende: ['sal', 'oculos', 'turbante', 'lenco', 'tunica', 'moringa', 'tamaras', 'erva', 'picareta', 'lampiao', 'tala', 'casacoMuda', 'carneSol', 'barroBranco', 'martelo', 'barril', 'forragem', 'tendaLevar'] },
   jandira: { nome: 'Trocas da Jandira', vende: ['tunica', 'manto', 'chapeu', 'sandalias', 'moringa', 'carne', 'erva', 'tala', 'lenha', 'lampiao', 'picareta', 'cobre', 'poncho', 'cordaGancho', 'queijo', 'breu', 'martelo', 'barril', 'forragem', 'tendaLevar'] },
+  firma: { nome: 'O balcão da Nhá Firma', vende: ['cerveja', 'sopa', 'espeto', 'pao', 'queijo', 'carne', 'moringa', 'tamaras', 'trapos'] },
   zinco: { nome: 'O que caiu do muro', vende: ['pao', 'boloTamara', 'cantil', 'sobretudo', 'botasCano', 'oculos', 'faca', 'sabre', 'erva', 'polvora', 'ferroArca', 'soqueira', 'roupaCriado', 'gazuas'], ilegal: true },
   perolino: { nome: 'Galeria do Perolino', vende: ['trajeSeda', 'veuB', 'perfume', 'vinhoArca', 'bata', 'sobretudo', 'botasCano', 'oculos', 'boloTamara', 'botasFeltro'] },
   alva: { nome: 'Armário da Doutora Alva', vende: ['remedio', 'tala', 'trapos', 'erva', 'agulhaLinha'] },
@@ -265,7 +267,7 @@ export const LOJAS = {
 };
 // v53: cada lugar dá valor a uma coisa. 1 é o preço de sempre; menos de 1, aqui sobra; mais de 1, aqui falta.
 // Vale para comprar e para vender. As quatro lojas do Ponto Final dividem o mesmo mercado.
-export const LUGAR_DA_LOJA = { bento: 'pontofinal', lauro: 'pontofinal', iris: 'pontofinal', tonha: 'pontofinal', zuleica: 'posto', celeste: 'cisterna', joana: 'vila', guilda: 'guilda', ferrugem: 'ferrugem', fendas: 'fendas', jandira: 'vilapedra', mosteiro: 'mosteiro', zinco: 'debaixo', quartel: 'forte', tenaz: 'forja', nilza: 'queimada', parafuso: 'ferrovelho', perolino: 'arca', alva: 'arca', marola: 'porto', seiva: 'trepadeira', remanso: 'lago', serra: 'serraria', zaira: 'povo' };
+export const LUGAR_DA_LOJA = { bento: 'pontofinal', lauro: 'pontofinal', iris: 'pontofinal', tonha: 'pontofinal', zuleica: 'posto', celeste: 'cisterna', joana: 'vila', guilda: 'guilda', ferrugem: 'ferrugem', fendas: 'fendas', jandira: 'vilapedra', firma: 'vilapedra', mosteiro: 'mosteiro', zinco: 'debaixo', quartel: 'forte', tenaz: 'forja', nilza: 'queimada', parafuso: 'ferrovelho', perolino: 'arca', alva: 'arca', marola: 'porto', seiva: 'trepadeira', remanso: 'lago', serra: 'serraria', zaira: 'povo' };
 export const PRECO_LUGAR = {
   mosteiro: { madeira: 1.8, lenha: 1.8, sal: 1.5, carne: 1.6, pao: 1.6, remedio: 1.5, erva: 1.3, moringa: 0.8 },
   trepadeira: { sal: 2.6, salRosa: 1.8, faca: 1.5, trapos: 1.5, oleo: 0.6, madeira: 0.2, remedio: 0.6, erva: 0.6, seivaF: 0.8, tamaras: 1.3, cobre: 1.4, moringa: 0.5 },
@@ -382,7 +384,7 @@ export const arma = c => (c.eq.arma1 ? armaDe(c.eq.arma1) : { nome: 'Mãos', cla
 // a arma com a raridade: mais dano e o efeito
 export function armaDe(it) {
   if (ITENS[it.id].tipo !== 'arma') return { ...ITENS[it.id], nome: nomeIt(it), rar: it.rar || 0 };
-  const d = ITENS[it.id], r = RARIDADE[it.rar || 0];
+  const d = it.lend && LENDARIAS[it.lend].ajuste ? { ...ITENS[it.id], ...LENDARIAS[it.lend].ajuste } : ITENS[it.id], r = RARIDADE[it.rar || 0];
   return { ...d, id: it.id, nome: nomeIt(it), dano: d.dano * r.mul * (1 - 0.35 * (it.gasto || 0)), ef: it.ef || null, rar: it.rar || 0 };
 }
 export const armaId = c => (c.eq.arma1 ? c.eq.arma1.id : null);

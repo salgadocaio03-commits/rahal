@@ -2,6 +2,7 @@
 // Ficam numa caixa só deles (FUNDO), ao lado da caixa dos túneis, longe de tudo: a câmera não sai dela. O que acontece lá é em salnorte.js.
 import { LUGARES_NOVOS as N } from './terras.js?v=82';
 
+import { COBRE_CASA, mobiliaCobre } from './cobre.js?v=82';
 export const FUNDO = { box: [41000, 130400, 50300, 137200] };
 export const noFundo = (x, y) => x > FUNDO.box[0] && x < FUNDO.box[2] && y > FUNDO.box[1] && y < FUNDO.box[3];
 export const PE_FAROL = [42200, 131100];   // o ponto do chão que serve de medida para tudo o que está dentro do farol
@@ -16,6 +17,7 @@ export const CASAS_FUNDO = [
     salas: [[47000, 131100, 900, 330], [47870, 131200, 560, 150], [48400, 131060, 760, 1240], [47050, 131960, 1380, 380]] },
   { id: 'mina3', nome: 'a mina, terceiro andar', fundo: true, mina: 3, sala: [44000, 134200, 1700, 400], porta: boca, entra: [44170, 134330],
     salas: [[44000, 134200, 1700, 400], [45000, 134570, 170, 460], [44400, 135000, 1150, 380]] },
+  COBRE_CASA,   // a mina de cobre dos Cânions (cobre.js)
 ];
 // as paredes de cavar: andar, minério, onde, e se é a parede grande de sal rosa. A ordem não muda: o save guarda a carga por ela
 export const PAREDES = [
@@ -27,6 +29,7 @@ export const PRESO = [44660, 135170];
 const RECADOS = [[44420, 131030, 'turnos'], [44900, 131750, 'ferramentas'], [45440, 131120, 'sino'], [47620, 131130, 'devagar'], [48480, 131330, 'botas'], [47820, 131990, 'conta'], [44980, 134232, 'riscos'], [45600, 134420, 'marmita']];
 
 export function mobiliaFundo(C, poe, coisas) {
+  if (C.id === 'cobreM') return mobiliaCobre(C, poe, coisas);
   const ponto = (usa, x, y, alcance = 100, ex = {}) => coisas.push({ tipo: 'ponto', x, y, usa, alcance, ...ex });
   if (C.id === 'farolD') {
     const [x, y] = F;
@@ -64,13 +67,14 @@ const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
 const COR = {   // parede (3 tons), chão, 3 manchas do chão: do sal cinzento de cima ao rosa do fundo
   1: [['#8a7f76', '#9c9188', '#70665f'], '#a2988c', ['#958b80', '#b2a89c', '#877d72']],
   2: [['#6e625e', '#7e706c', '#564c4a'], '#8a7d76', ['#7d7069', '#9a8d86', '#6e635d']],
+  4: [['#7a4a38', '#8f5a44', '#5e3629'], '#94644c', ['#855641', '#a5735a', '#744a38']],   // a de cobre, vermelha
   3: [['#7a4c50', '#945c60', '#5a383e'], '#8a6466', ['#7a5659', '#a07478', '#684a4e']],
 };
 export function pintaFundo(g, x0, y0, CH) {
   g.fillStyle = '#0c0907'; g.fillRect(x0, y0, CH, CH);
   for (let k = 0; k < 160; k++) { g.fillStyle = k % 2 ? '#17110e' : '#080605'; g.fillRect(Math.round(x0 + hash(k, x0 + 3) * CH), Math.round(y0 + hash(y0 + 5, k) * CH), 3 + (k % 4), 2); }
   for (const C of CASAS_FUNDO) {
-    if (!C.mina) continue; const [P, chao, M] = COR[C.mina], alto = 104, l = C.salas.map(([x, y, w, h]) => [x - 18, y - 24, w + 36, h + 44]).filter(([x, y, w, h]) => x < x0 + CH + 20 && x + w > x0 - 20 && y - alto < y0 + CH + 20 && y + h > y0 - 20);
+    if (!C.mina && !C.cor) continue; const [P, chao, M] = COR[C.mina || C.cor], alto = 104, l = C.salas.map(([x, y, w, h]) => [x - 18, y - 24, w + 36, h + 44]).filter(([x, y, w, h]) => x < x0 + CH + 20 && x + w > x0 - 20 && y - alto < y0 + CH + 20 && y + h > y0 - 20);
     for (const [x, y, w] of l) for (let vx = x; vx < x + w; vx += 16) for (let k = 0; k < 7; k++) { const r = hash(vx >> 4, k + y); g.fillStyle = P[(r * 3) | 0]; const t = y - alto + k * 16 - (k ? 0 : Math.round(r * 14)); g.fillRect(vx, t, 16, 18 + (k ? 0 : 14)); if (r > 0.8) { g.fillStyle = C.mina === 3 ? '#d89a98' : '#cfc6ba'; g.fillRect(vx + 4, t + 6, 5, 3); } }
     for (const [x, y, w, h] of l) { g.fillStyle = '#1a1411'; g.fillRect(x - 4, y + h, w + 8, 8); g.fillStyle = chao; g.fillRect(x, y, w, h); }
     for (const [x, y, w, h] of l) {

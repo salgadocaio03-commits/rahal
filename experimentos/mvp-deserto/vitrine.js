@@ -67,4 +67,4 @@ export function criaVitrine({ G, extra = () => [], esconde = () => false }) {
   return { da, mostra: c => { da(c); return (TELAS.get(c) || {}).mostra || []; } };
 }
 // a casa é loja? (a câmera olha um pouco mais para cima, para as prateleiras)
-export const LOJA_POR_DENTRO = ['armas', 'utilidades', 'roupas', 'bar', 'fendas', 'galeria', 'cura', 'quartel'];
+export const LOJA_POR_DENTRO = ['armas', 'utilidades', 'roupas', 'bar', 'fendas', 'galeria', 'cura', 'quartel', 'barP'];

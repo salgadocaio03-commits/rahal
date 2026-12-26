@@ -100,6 +100,7 @@ export const OUVIDO = [
   ['guilda', 'Odete', 'Roda de carroça não tem friso.', 1],
   ['queimada', 'Alguém no balcão', 'Meu cunhado viu a bandeira.', 1], ['queimada', 'Outro alguém no balcão', 'Foi a Arca, por três Dízimos atrasados.', 1], ['queimada', 'Garrafa no poço seco', 'Ninguém cobra imposto de cinza.', 1],
   ['verde', 'Alguém no balcão', 'Quem bebe cria folha no pulmão.', 1], ['verde', 'Outro alguém no balcão', 'Mandou dizer que está gordo.', 1], ['verde', 'Carta que não chegou', 'Alguém está lendo antes da senhora.', 1],
+  ['secagem', 'Argolas em cima do paredão', 'Ninguém amarra barco no alto de um paredão.'],   // na cidade velha (cobre.js)
 ];
 
 export function criaSegredo(C) {

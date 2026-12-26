@@ -168,5 +168,5 @@ export function criaCompanhia(C) {
     else if (j.ofega && dist(j, eu) > 420) { fala = 40; C.balao(j, C.um(['Espera... deixa eu respirar.', 'Calma, não some.']), 2.2, 0); }
   }
   const conta = j => `${peso(j).toFixed(1).replace('.', ',')} / ${max(j)} kg`;
-  return { segue, equipe, ajuda, peso, max, pesado, passo, treinado, corre, destino, andou, portas, pula, limite, pisou, guia, tapado, fuga, foge, reclama, conta, passoDoPeso };
+  return { segue, equipe, ajuda, peso, max, pesado, passo, treinado, corre, destino, andou, portas, pula, limite, pisou, procura, guia, tapado, fuga, foge, reclama, conta, passoDoPeso };
 }

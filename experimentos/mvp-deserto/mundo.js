@@ -7,6 +7,7 @@ import { REGIOES, VAZIO } from './regioes.js?v=82';
 import { CH, hash, criaPintor } from './chao.js?v=82';
 import { pintaLados } from './muros.js?v=82';
 import { CASAS_VILAS, VILAS, nasVilas, mobiliaVila } from './vilas.js?v=82';
+import { pintaVelha, mobiliaCobre } from './cobre.js?v=82';
 import { CASAS_FUNDO, FUNDO, mobiliaFundo, pintaFundo } from './fundo.js?v=82';
 import { sinaisDaqui } from './segredo.js?v=82';
 import { LUGARES_NOVOS, ESTRADAS_NOVAS, COMBOIO, LAGO, montaTerras, tingePecas, emprestaPecas, pertoDaEstrada } from './terras.js?v=82';
@@ -615,7 +616,8 @@ export function montaMundo(cen, IMG, AREIA, SAL) {
     if (C.fundo) continue;   // v65: mobiliadas depois de tingir as peças (a laje rosa nasce lá)
     const [x, y, w, h] = C.sala, mx = x + w / 2, bar_ = C.id === 'bar';
     coisas.push({ tipo: 'ponto', x: mx, y: y + h + 20, usa: 'sair', casa: C.id, alcance: 120 });
-    if (C.vila) { mobiliaVila(C, poe, (a, b) => luzDeParede(coisas, a, b)); continue; }
+    if (C.velha) { mobiliaCobre(C, poe, coisas); continue; }   // a cidade velha (cobre.js)
+    if (C.vila) { mobiliaVila(C, poe, (a, b) => luzDeParede(coisas, a, b), (a, b, m) => (m ? velaNaMesa(coisas, a, b) : velaNaMesa(coisas, a, b, 72, 320))); continue; }
     if (C.id === 'casa' || C.id === 'base') {   // v47: a sua casa por dentro (v63: e a que você constrói)
       const B = C.id === 'base';
       poe('tapete', mx, y + 300, { chao: true });
@@ -899,6 +901,7 @@ function pintaPraca(g, x0, y0) {
 function pintaCasas(g, vilas = false) {   // parede de reboco com viga, rodapé, chão de tábua e a porta aberta embaixo
   for (const C of CASAS) {
     if (C.fundo || !!C.vila !== vilas) continue;
+    if (C.velha) continue;   // pintada em cobre.js
     if (C.rocha) { pintaRocha(g, C); continue; }
     if (C.branca) { pintaBranca(g, C); continue; }
     if (C.mata) { pintaMata(g, C); continue; }
@@ -1045,7 +1048,7 @@ function criaChao(sais, AREIA, SAL) {
     if (J.oas) pintaOasis(g, x0, y0);
     if (J.lag) pintaOasis(g, x0, y0, LAGO);
     if (J.fer) pintaFerro(g, x0, y0);
-    if (J.fun) { g.save(); g.translate(-x0, -y0); pintaFundo(g, x0, y0, CH); g.restore(); } else if (J.vil) { g.save(); g.translate(-x0, -y0); g.fillStyle = '#15100c'; g.fillRect(x0, y0, CH, CH); pintaCasas(g, true); g.restore(); } else if (J.tun) pintaTunel(g, x0, y0);
+    if (J.fun) { g.save(); g.translate(-x0, -y0); pintaFundo(g, x0, y0, CH); g.restore(); } else if (J.vil) { g.save(); g.translate(-x0, -y0); g.fillStyle = '#15100c'; g.fillRect(x0, y0, CH, CH); pintaVelha(g, x0, y0, CH); pintaCasas(g, true); g.restore(); } else if (J.tun) pintaTunel(g, x0, y0);
     if (J.fen) pintaFenda(g, x0, y0);
     if (x0 < PRACA.x1 && x0 + CH > PRACA.x0 && y0 < PRACA.y1 + 20 && y0 + CH > PRACA.y0) pintaPraca(g, x0, y0);
     J.d = null;
