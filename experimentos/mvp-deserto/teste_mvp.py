@@ -255,7 +255,7 @@ with sync_playwright() as p:
     item0 = e("__mvp.PN.loja.grade.l.find(x=>x.x===0&&x.y===0).it.id")
     s0 = e("__mvp.eu.corpo.cunhas"); tecla('KeyU', 250)
     ok(e("__mvp.eu.corpo.cunhas") < s0 and e(f"__mvp.conta(__mvp.eu.corpo.grade,'{item0}')") >= 1, 'U na loja compra direto para a mochila')
-    e("__mvp.PN.cur = {area:'loja', x:0, y:0}"); tecla('Enter', 200)
+    e("(()=>{const l=__mvp.PN.loja.grade.l,o=l.find(o=>{const d=__mvp.ITENS[o.it.id];return d.w===1&&d.h===1})||l[0];__mvp.PN.cur={area:'loja',x:o.x,y:o.y}})()"); tecla('Enter', 200)   # uma peça pequena: a do canto é a maior da loja
     livre = e("""(()=>{const g=__mvp.eu.corpo.grade; for(let y=0;y<g.gh;y++)for(let x=0;x<g.gw;x++) if(!g.l.some(e=>{const d=__mvp.ITENS[e.it.id];const w=e.it.gira?d.h:d.w,h=e.it.gira?d.w:d.h;return x>=e.x&&x<e.x+w&&y>=e.y&&y<e.y+h})) return [x,y]; return null})()""")
     s1 = e("__mvp.eu.corpo.cunhas")
     e(f"__mvp.PN.cur = {{area:'bolsa', x:{livre[0]}, y:{livre[1]}}}"); tecla('Enter', 250)
