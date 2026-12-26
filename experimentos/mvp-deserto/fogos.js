@@ -1,7 +1,7 @@
 // Rahal, mini jogo: o fogo e o que se monta em qualquer lugar (26/12/2026, pedido do Caio).
 // Fogueiras acesas nas cidades, perto dos comerciantes de cada bioma e nos poços; toda fogueira cozinha, com um menu só. E o menu Construir (B, ou
 // segurar Select), que abre em qualquer lugar e diz o que cada coisa pede, o que falta e onde se acha. Não guarda nada no save.
-import { PARADAS, pertoDaEstrada } from './terras.js?v=84';
+import { PARADAS, pertoDaEstrada } from './terras.js?v=85';
 
 export function criaFogos(C) {
   const { G, eu, M, dist, som, aviso, escolhas, conta, tem } = C, bolsa = () => eu.corpo.grade;
@@ -43,20 +43,21 @@ export function criaFogos(C) {
   }
 
   // ---------- o menu Construir ----------
-  const LOJA = 'em loja de utilidades', ONDE = { lenha: 'lenha, nos arbustos secos', pederneira: 'pederneira, ' + LOJA, martelo: 'martelo, ' + LOJA, trapos: 'trapo, em quase toda loja', tendaLevar: 'tenda de levar, ' + LOJA };
-  const NOME = { lenha: ['lenha', 'lenhas'], pederneira: ['pederneira', ''], martelo: ['martelo', ''], trapos: ['trapo', 'trapos'], tendaLevar: ['tenda de levar', ''] };
+  const LOJA = 'em loja de utilidades', ONDE = { flecha: 'flechas, em quase toda loja', oleo: 'óleo, no Armazém da Guilda', lenha: 'lenha, nos arbustos secos', pederneira: 'pederneira, ' + LOJA, martelo: 'martelo, ' + LOJA, trapos: 'trapo, em quase toda loja', tendaLevar: 'tenda de levar, ' + LOJA };
+  const NOME = { flecha: ['flecha', 'flechas'], oleo: ['lata de óleo', ''], lenha: ['lenha', 'lenhas'], pederneira: ['pederneira', ''], martelo: ['martelo', ''], trapos: ['trapo', 'trapos'], tendaLevar: ['tenda de levar', ''] };
   const falta = pede => Object.entries(pede).filter(([id, n]) => conta(bolsa(), id) < n && !(n === 1 && tem(eu.corpo, id)));
   const diz = l => l.map(([id, n]) => { const q = n - conta(bolsa(), id); return (q > 1 ? q + ' ' : '') + NOME[id][q > 1 ? 1 : 0]; }).join(', ').replace(/, ([^,]*)$/, ' e $1');
   const RECEITAS = [
     { nome: 'Fogueira', icone: 'lenha', pede: { lenha: 3, pederneira: 1 }, desc: 'Esquenta, clareia e assa carne. O fogo come três lenhas; a pederneira fica com você.', f: () => C.monta() },
     { nome: 'Tenda', icone: 'tendaLevar', pede: { tendaLevar: 1 }, desc: 'Sombra de dia e cama de noite. Depois você enrola e leva.', f: () => C.arma() },
     { nome: 'Estaca da base', icone: 'martelo', pede: { martelo: 1, lenha: 2, trapos: 1 }, desc: 'O chão em volta vira seu: ali dá para erguer casa, baú, forno, poço, muro e gaiola.', f: () => C.martelo() },
+    { nome: 'Flechas de fogo', icone: 'flechaFogo', pede: { flecha: 5, trapos: 1, oleo: 1 }, pronto: 'pronto para fazer', desc: 'Trapo com óleo na ponta de cinco flechas. Quem leva uma pega fogo.', f: () => C.flechaFogo() },
   ];
   function construir() {
     if (eu.caido || G.evento) return;
     if (eu.sub) { som.nao(); return aviso('Aqui dentro não dá para montar nada.', 2); }
     escolhas('Construir', [...(C.podeBase() ? [{ txt: 'Obras do seu terreno', icone: 'martelo', info: '', desc: 'Tudo o que se ergue em volta da sua estaca.', f: () => C.base() }] : []), ...RECEITAS.filter(r => !(C.podeBase() && r.nome === 'Estaca da base')).map(r => {
-      const l = falta(r.pede), onde = l.map(([id]) => ONDE[id]).join('; '); return { txt: r.nome, icone: r.icone, info: l.length ? 'falta ' + diz(l) : 'pronto para montar', off: l.length > 0, porque: onde && 'Onde achar: ' + onde + '.', desc: r.desc + (onde ? ' Onde achar: ' + onde + '.' : ''), f: r.f }; }), { txt: 'Fechar', desc: ' ', f: () => {} }]);
+      const l = falta(r.pede), onde = l.map(([id]) => ONDE[id]).join('; '); return { txt: r.nome, icone: r.icone, info: l.length ? 'falta ' + diz(l) : r.pronto || 'pronto para montar', off: l.length > 0, porque: onde && 'Onde achar: ' + onde + '.', desc: r.desc + (onde ? ' Onde achar: ' + onde + '.' : ''), f: r.f }; }), { txt: 'Fechar', desc: ' ', f: () => {} }]);
   }
   const serve = id => RECEITAS.filter(r => id in r.pede).map(r => { const l = falta(r.pede); return `<b>${r.nome}</b>: ${l.length ? 'falta ' + diz(l) : 'dá para montar'}`; });   // a linha da mochila
   return { arruma, semeia, novos, acesos, interativos, menu, construir, serve, RECEITAS };

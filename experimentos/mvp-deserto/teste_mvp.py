@@ -1145,7 +1145,7 @@ with sync_playwright() as p:
     fecha_tudo(); e("__mvp.eu.ferida.tronco = 0")
     bi = e("__mvp.bandidos.findIndex(b=>!b.chefe&&!b.boss&&!b.caido)")
     n0 = e("__mvp.G.noChao.filter(c=>c.id==='flecha').reduce((s,c)=>s+c.q,0)")
-    e(f"(()=>{{const b=__mvp.bandidos[{bi}]; b.cravadas=2; __mvp.derruba(b, __mvp.eu)}})()"); esp(200)
+    e(f"(()=>{{const b=__mvp.bandidos[{bi}]; b.cravadas={{flecha:2}}; __mvp.derruba(b, __mvp.eu)}})()"); esp(200)
     ok(e("__mvp.G.noChao.filter(c=>c.id==='flecha').reduce((s,c)=>s+c.q,0)") >= n0 + 2, 'as flechas cravadas caem no chão quando ele cai')
 
     # ---------- a raça escamada ----------

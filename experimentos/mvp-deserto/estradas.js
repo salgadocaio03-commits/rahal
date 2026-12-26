@@ -4,9 +4,9 @@
 // Também moram aqui os destroços, os assaltantes e as patrulhas (a da Ferrugem e a das Correntes).
 // Nada disto é tarefa: não tem aviso, marca no mapa nem lista. Quem quiser, conversa com o mestre.
 // O jogo passa o que este arquivo precisa por C (contexto).
-import { ROTAS, VAGAS, pontoDaRota } from './mundo.js?v=84';
-import { ITENS, guarda, novoItem, tem, conta, tira } from './itens.js?v=84';
-import { segundos } from './relogio.js?v=84';
+import { ROTAS, VAGAS, pontoDaRota } from './mundo.js?v=85';
+import { ITENS, guarda, novoItem, tem, conta, tira } from './itens.js?v=85';
+import { segundos } from './relogio.js?v=85';
 
 const VEL = 58, VE = 2300, DIA = 1440;   // passo da caravana por segundo; a que distância ela vira gente; minutos num dia
 // o que cada rota entrega em cada parada: [loja, itens]
@@ -28,7 +28,7 @@ export const ROUPA_ESCOLTA = { camisa: ['#2e4a6e', 1], camo1: ['#6a5a46', 1], ca
 export const LUTADORES = cores => [
   ...[0, 1, 2].flatMap(k => ['lanca', 'espada'].map(arma => ({ arma, x: 600, y: 700 + k * 100, nome: 'Escolta da Guilda', grupo: 'escolta', caravana: k, vida: 1.5, folha: 'andarilho', cores: ROUPA_ESCOLTA, roupa: { tronco: 'colete', cabeca: arma === 'lanca' ? 'chapeu' : 'lenco' } }))),
   ...['espada', 'porrete', 'arco'].map((arma, i) => ({ arma, x: 600, y: 1100 + i * 60, nome: 'bandido', grupo: 'estrada', vida: 1.3, roupa: { tronco: i ? 'colete' : 'jaqueta', cabeca: 'lenco' } })),
-  ...['lanca', 'espada', 'arco'].map((arma, i) => ({ arma, x: 25600 + i * 70, y: 9400 + i * 30, nome: 'Correntes', grupo: 'patrulha', vida: 1.2, cores, roupa: { tronco: 'colete', cabeca: 'capuz' } })),
+  ...['lanca', 'espada', 'besta'].map((arma, i) => ({ arma, x: 25600 + i * 70, y: 9400 + i * 30, nome: 'Correntes', grupo: 'patrulha', vida: 1.2, cores, roupa: { tronco: 'colete', cabeca: 'capuz' } })),
 ];
 
 export function criaEstradas(C) {

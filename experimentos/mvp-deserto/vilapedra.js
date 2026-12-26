@@ -1,9 +1,9 @@
 // Rahal, mini jogo: a Vila na Pedra viva (26/12/2026). Dez pessoas com casa, trabalho e hora de tudo; o bar da Nhá Firma, o cofre do
 // Seu Abílio, o curral do Rosalvo e a briga da vila com o Cascalho. Nada aqui é tarefa nem avisa: a pessoa ouve, vê e mexe se quiser.
 // Estado que o save guarda: G.vp. A mina de cobre e a cidade velha ficam em cobre.js.
-import { LUGARES_NOVOS as N } from './terras.js?v=84';
-import { ITENS } from './itens.js?v=84';
-import { criaPovoado } from './povoado.js?v=84';
+import { LUGARES_NOVOS as N } from './terras.js?v=85';
+import { ITENS } from './itens.js?v=85';
+import { criaPovoado } from './povoado.js?v=85';
 
 const L = N.vilapedra, P = (dx, dy, ex) => ({ x: L.x + dx, y: L.y + dy, ...ex });
 export const SALA_BAR = [56400, 131000, 900, 600], SALA_ABILIO = [58700, 131000, 700, 420];
@@ -30,7 +30,7 @@ const GENTE = [
 export const VILA_ARTE = GENTE.map(g => g[0]);
 export const DICA_VILA = Object.fromEntries(GENTE.map(g => [g[0], g[2]]));
 // quem o Cascalho manda quando a conversa acaba (sempre no fim da lista de quem luta: o save guarda pela ordem)
-export const LUTA_VILA = [['espada', 'colete', 'lenco'], ['porrete', 'jaqueta', 'capuz'], ['lanca', 'colete', 'capacete'], ['arco', 'jaqueta', 'lenco']].map(([arma, tronco, cabeca], i) => ({ arma, x: 700, y: 2600 + i * 60, nome: 'Cobrador do Cascalho', grupo: 'cobranca', vida: 1.25, roupa: { tronco, cabeca } }));
+export const LUTA_VILA = [['espada', 'colete', 'lenco'], ['porrete', 'jaqueta', 'capuz'], ['lanca', 'colete', 'capacete'], ['arcoChifre', 'jaqueta', 'lenco']].map(([arma, tronco, cabeca], i) => ({ arma, x: 700, y: 2600 + i * 60, nome: 'Cobrador do Cascalho', grupo: 'cobranca', vida: 1.25, roupa: { tronco, cabeca } }));
 export const CIDA = { id: 'cida', nome: 'Cida Sete-Nós', folha: 'zuleica', arma: 'faca', estilo: 'faca', preco: 45, ela: true, x: L.x, y: L.y, cab: null, roupa: {}, lar: 'a Vila na Pedra', vida: 1.05, desc: 'Eu não brigo bem. Mas onde tem parede eu subo, e onde eu amarro não solta.' };
 
 export const PROSA_VILA = {

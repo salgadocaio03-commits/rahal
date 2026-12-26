@@ -1,10 +1,10 @@
 // Rahal, mini jogo: Beira-Funda, a aldeia em cima do lago do Verde (26/12/2026). Nove pessoas com casa e hora para tudo, o ofício de
 // colher e misturar, a mata que recua ou volta em redor da serraria e o hospital alagado. Nada avisa nem vira lista.
 // Estado que o save guarda: G.reg.verde.
-import { criaRegiao } from './regiao.js?v=84';
-import { dentroDe, some, dicas } from './povoado.js?v=84';
-import { viva, sala, ALAGADO, H0 } from './salas.js?v=84';
-import { LAG, SERR, ENG, HOSPITAL, MATA, PLANTAS, porta, naPrancha } from './fora.js?v=84';
+import { criaRegiao } from './regiao.js?v=85';
+import { dentroDe, some, dicas } from './povoado.js?v=85';
+import { viva, sala, ALAGADO, H0 } from './salas.js?v=85';
+import { LAG, SERR, ENG, HOSPITAL, MATA, PLANTAS, porta, naPrancha } from './fora.js?v=85';
 const L = (dx, dy, ex) => ({ x: LAG.x + dx, y: LAG.y + dy, ...ex }), PB = porta('piabaV'), PC = porta('cumbucaV'), PN = porta('canicoV'), B = dentroDe(sala('piabaV'), PB), M = dentroDe(sala('cumbucaV'), PC), N = dentroDe(sala('canicoV'), PN), CURR = L(-620, 780);
 const GENTE = [
   ['piaba', 'Dona Piaba', 'a Dona Piaba', 'celeste', 1, [[5, B(400, 250)], [15, L(-300, 24, { ronda: 40, chato: 0.2 })], [17, B(400, 250)], [23, some(B(400, 150))]]],
@@ -18,7 +18,7 @@ const GENTE = [
   ['jurema', 'Jurema Pé-Mole', 'a Jurema', 'zuleica', 1, [[6, L(-160, 640, { dir: 0 })], [13, L(520, 30, { dir: 0 })], [18, B(120, 390)], [23, some(PB)]]],
 ];
 export const DICA = dicas(GENTE), MERC = { id: 'jurema', nome: 'Jurema Pé-Mole', folha: 'zuleica', arma: 'faca', estilo: 'faca', preco: 55, ela: true, x: LAG.x, y: LAG.y + 700, cab: null, roupa: {}, lar: 'Beira-Funda', vida: 1.1, desc: 'Eu ando no mato e o mato não conta. Quem anda atrás de mim, ele também não conta.' };
-export const LUTA = [...['lanca', 'faca', 'arco'].map((arma, i) => ({ arma, x: 760, y: 3000 + i * 60, nome: 'Folheiro', grupo: 'folheiros', vida: 1.2, roupa: { tronco: 'mantoF', cabeca: 'capuz' } })),
+export const LUTA = [...['lanca', 'faca', 'arcoCipo'].map((arma, i) => ({ arma, x: 760, y: 3000 + i * 60, nome: 'Folheiro', grupo: 'folheiros', vida: 1.2, roupa: { tronco: 'mantoF', cabeca: 'capuz' } })),
   { arma: 'faca', x: H0[0] + 2920, y: H0[1] + 500, dentro: true, nome: 'Sangrador', grupo: 'sumido', cacado: 'sangrador', vida: 1.95, manha: 3, roupa: { tronco: 'sobretudo', cabeca: 'lenco', pernas: 'calca' } }];
 export const QUADRO = [{ id: 'sangrador', nome: 'Sangrador', paga: 200, longe: true, onde: 'era médico; opera quem não pediu, em algum lugar com água no chão, na Cidade engolida' }];
 export const PROSA = {

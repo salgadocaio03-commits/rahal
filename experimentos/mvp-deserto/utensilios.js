@@ -1,9 +1,9 @@
 // v66: os itens novos que fazem alguma coisa no mundo: o que se atira (funda, dardo, boleadeira, arpão), o que se usa
 // (luneta, pá, corda, gazua, algema, agulha, chá) e o que se carrega (armação, odre, muda, tinta).
 // Aqui ficam as regras; os números dos itens estão em itens.js. Estado que o save guarda: G.itn.
-import { ITENS, ICONE, conta, tira, guarda, guardaIt, novaGrade, novoItem, pesoTotal, cargaMax, arma, veste, nomeIt, ehSeca } from './itens.js?v=84';
-import { LUGAR } from './mundo.js?v=84';
-import { regiaoEm } from './regioes.js?v=84';
+import { FLECHAS, flechasNa, ITENS, ICONE, conta, tira, guarda, guardaIt, novaGrade, novoItem, pesoTotal, cargaMax, arma, veste, nomeIt, ehSeca } from './itens.js?v=85';
+import { LUGAR } from './mundo.js?v=85';
+import { regiaoEm } from './regioes.js?v=85';
 
 const NOVO = () => ({ covas: [], arms: [], plantas: [], cha: null, beira: 0, muda: [0, 0] });
 const FORTE = LUGAR.forte, ARCA = LUGAR.arca, NINHO = LUGAR.ninho;
@@ -42,25 +42,34 @@ export function criaUtensilios(C) {
   const semPedra = () => { const t = C.chaoEm(eu.x, eu.y, eu.sub).tipo; return t === 'sal' || !eu.sub && reg(eu.x, eu.y) === 'dunas'; };   // em volta só há areia ou sal
   function podeAtirar(a) {
     const nao = txt => { som.nao(); aviso(txt, 1.8); return false; };
-    if (!a.tiro) return conta(bolsa(), 'flecha') > 0 || nao('Sem flechas.');
+    if (!a.tiro) return flechasNa(bolsa()) > 0 || nao('Sem flechas.');
+    if (a.tiro === 'faca' && !conta(bolsa(), 'facaArr')) return nao('As bainhas estão vazias. Faltam facas de arremesso.');
     if (a.tiro === 'pedra' && semPedra() && !conta(bolsa(), 'pedra')) return nao('Aqui não tem uma pedra no chão. Só se você trouxe.');
     if (a.tiro === 'dardo' && C.maquina()) return nao('Um Casco não tem sopro.');
     if (a.tiro === 'dardo' && !conta(bolsa(), 'dardo')) return nao('Sem dardos.');
     if (eu.fol <= 0.02) return nao('Sem fôlego.');
     return true;
   }
+  // v85: a flecha que vai na corda. A escolhida fica em Z().mun; acabou, vai a próxima que houver
+  const flechaDa = gr => { const q = Z().mun; return q && conta(gr, q) ? q : Object.keys(FLECHAS).find(id => conta(gr, id)) || 'flecha'; };
+  const flecha = () => flechaDa(bolsa());
+  function trocaFlecha(id) {
+    const l = Object.keys(FLECHAS).filter(k => conta(bolsa(), k)), nova = id || l[(l.indexOf(flecha()) + 1) % l.length]; if (!nova || !id && l.length < 2) { som.nao(); return aviso('Só tem um tipo de flecha na mochila.', 1.6); }
+    Z().mun = nova; som.menu(); aviso(ITENS[nova].nome + ' na corda.', 1.5);
+  }
   let gestoSolto = null;
   const gestoTiro = k => { const q = (arma(eu.corpo).qTiro || gestoSolto); return k ? gestoSolto && gestoSolto[1] : q && q[0]; };
-  const VOO = { pedra: [520, 300], dardo: [620, 120], boleadeira: [440, 120], arpao: [600, 100] };
+  const VOO = { pedra: [520, 300], dardo: [620, 120], boleadeira: [440, 120], arpao: [600, 100], faca: [620, 140] };
   function atira(a, p) {
     if (p < (a.tiro === 'arpao' ? 0.35 : 0.22)) { eu.estado = 'livre'; eu.acao = null; return; }   // não armou o bastante: não sai nada
     gestoSolto = a.qTiro;
-    let an = eu.ang; const o = eu.trava, [v0, v1] = VOO[a.tiro], v = v0 + p * v1;
+    let an = eu.ang; const o = eu.trava || C.noRumo(), [v0, v1] = VOO[a.tiro], v = v0 + p * v1;
     if (o) { const t = dist(eu, o) / v; an = C.angDe(o.x + o.vx * t - eu.x, o.y + o.vy * t - eu.y); }
     const alc = (a.tiro === 'arpao' ? 300 : a.alc) * (0.55 + 0.45 * p), f = { tiro: a.tiro, x: eu.x + Math.sin(an) * 30, y: eu.y + Math.cos(an) * 30 / 1.6, vx: Math.sin(an) * v, vy: Math.cos(an) * v / 1.6, ang: an, dono: eu, dano: a.dano * (0.5 + p * 0.8), ef: a.ef, vida: alc / v, dur: alc / v, t0: G.t };
     eu.fol -= a.fol; eu.folPausa = 0.5; if (eu.agachado) eu.furtivo = 0.6;
     if (a.tiro === 'pedra' && semPedra()) { tira(bolsa(), 'pedra', 1); f.minha = true; }
     if (a.tiro === 'dardo') tira(bolsa(), 'dardo', 1);
+    if (a.tiro === 'faca') tira(bolsa(), 'facaArr', 1);
     if (a.tiro === 'boleadeira') { f.it = eu.corpo.eq.arma1; eu.corpo.eq.arma1 = null; }
     if (a.tiro === 'arpao') { f.dano = a.dano * 0.8 * (0.6 + p * 0.6); eu.acao.dur = 1.1; }
     G.flechas.push(f); if (a.tiro === 'dardo') som.passo(false, 'areia'); else som.vento_golpe(a.tiro === 'arpao' ? 0.6 : 0.25);
@@ -74,6 +83,9 @@ export function criaUtensilios(C) {
     if (f.tiro === 'pedra') {
       C.recebe(o, eu, f.dano * (1 + C.tk('arremesso') * 0.015), false, { classe: 'clava', eq: 0.12, kg: 0.3, tonto: C.sabe('arremesso', 3) && R() < 0.35 }, ux, uy, true);
       C.barulho(f.x, f.y, 300); assusta(f.x, f.y, 260);
+    } else if (f.tiro === 'faca') {
+      C.recebe(o, eu, f.dano * (1 + C.tk('arremesso') * 0.015), false, { classe: 'lamina', eq: 0.08, kg: 0.3, ef: f.ef, tonto: C.sabe('arremesso', 3) && R() < 0.15 }, ux, uy, true);
+      C.largaChao('facaArr', 1, null, o.x + ux * 24 + entre(-14, 14), o.y + uy * 14 + entre(4, 18));   // bate e cai no pé dele
     } else if (f.tiro === 'arpao') {
       C.recebe(o, eu, f.dano * (1 + C.tk('arremesso') * 0.015), false, { classe: 'lanca', eq: 0.2, kg: 1.6, ef: f.ef }, ux, uy, true);
       if (o.caido || o.ifr > 0) return;
@@ -94,6 +106,7 @@ export function criaUtensilios(C) {
   function caiuTiro(f) {   // não acertou ninguém: cai no chão
     if (f.acertou) return;
     if (f.tiro === 'pedra') { C.poeira(f.x, f.y, 5); som.em(f.x).bloqueio(0.12); C.barulho(f.x, f.y, 460); assusta(f.x, f.y, 260); if (f.minha && R() < (C.sabe('arremesso', 1) ? 1 : 0.7)) C.largaChao('pedra', 1, null, f.x, f.y); }
+    if (f.tiro === 'faca') { C.poeira(f.x, f.y, 3); C.largaChao('facaArr', 1, null, f.x, f.y); }
     if (f.tiro === 'dardo' && R() < (C.sabe('arremesso', 1) ? 0.85 : 0.5)) C.largaChao('dardo', 1, null, f.x, f.y);
     if (f.tiro === 'boleadeira') { C.poeira(f.x, f.y, 5); C.largaChao('boleadeira', 1, f.it, f.x, f.y); }
     if (f.tiro === 'arpao' && eu.estado === 'solta') eu.acao.dur = Math.min(eu.acao.dur, eu.acao.t + 0.35);   // puxa de volta pelo cabo
@@ -221,6 +234,7 @@ export function criaUtensilios(C) {
   const passoCha = () => { const c = Z().cha; if (!c) return; if (agora() - (c.u || agora()) > 200) { Z().cha = null; return; } c.u = agora();   // dormiu: a dívida está paga
     if (agora() < c.ate) { eu.need.sono = Math.min(eu.need.sono, 0.05); return; } Z().cha = null; eu.need.sono = Math.min(0.97, (c.tinha + 0.45) * 1.25); aviso('O chá vai embora de uma vez. O sono volta, e trouxe mais.', 3.2); };
   function usaItem(e, gasta) {
+    if (FLECHAS[e.it.id]) { trocaFlecha(e.it.id); return true; }
     const id = e.it.id, nao = (t, d = 2.4) => { som.nao(); aviso(t, d); return true; }, maq = C.maquina();
     if (id === 'luneta') {
       if (eu.sub) return nao('Aqui dentro não existe longe.'); if (eu.estado !== 'livre' || eu.caido) return nao('Agora não.', 1.5);
@@ -353,6 +367,7 @@ export function criaUtensilios(C) {
       const x = Math.round(f.x), y = Math.round(f.y), k = 1 - f.vida / f.dur, d8 = C.dirDe(f.ang);
       if (f.tiro === 'pedra') { const yy = y - 96 + Math.round(k * k * 80); g.fillStyle = '#1c130b'; g.fillRect(x - 3, yy - 3, 7, 7); g.fillStyle = '#a89a88'; g.fillRect(x - 2, yy - 2, 5, 5); g.fillStyle = '#d8ccb8'; g.fillRect(x - 2, yy - 2, 3, 2); }
       else if (f.tiro === 'dardo') { const d = Math.hypot(f.vx, f.vy) || 1, ux = f.vx / d, uy = f.vy / d; g.strokeStyle = '#2a3a1c'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - ux * 9, y - 112 - uy * 9); g.lineTo(x, y - 112); g.stroke(); g.fillStyle = '#efe6d0'; g.fillRect(x - Math.round(ux * 10) - 1, y - 113 - Math.round(uy * 10), 3, 3); }
+      else if (f.tiro === 'faca') { const a = (G.t - f.t0) * 26 * (f.vx < 0 ? -1 : 1), c = Math.cos(a), s = Math.sin(a), yy = y - 100; for (const [w, cor, r0, r1] of [[5, '#1c130b', -9, 10], [3, '#d8dcd8', 0, 9], [3, '#4a4038', -8, 0]]) { g.strokeStyle = cor; g.lineWidth = w; g.beginPath(); g.moveTo(x + c * r0, yy + s * r0); g.lineTo(x + c * r1, yy + s * r1); g.stroke(); } g.fillStyle = '#b8402e'; g.fillRect(Math.round(x - c * 11) - 1, Math.round(yy - s * 11) - 1, 3, 3); }
       else if (f.tiro === 'boleadeira') { if (C.folha('extras2')) C.poePeca(g, 'extras2', 'voa_boleadeira', (d8 + Math.floor((G.t - f.t0) * 16)) % 8, x, y); }
       else if (f.tiro === 'arpao') { linhaDaCorda(g, eu.x, eu.y - 96, x, y - 62); if (C.folha('extras2')) C.poePeca(g, 'extras2', 'voa_arpao', d8, x, y); }
     }
@@ -367,6 +382,6 @@ export function criaUtensilios(C) {
   }
   // os testes armam e soltam sem segurar botão
   const testeArma = o => C.comecaArco(o), testeSolta = o => C.soltaFlecha(o);
-  return { testeArma, testeSolta, comeca, dados, soltos, podeAtirar, gestoTiro, atira, acertou, caiuTiro, voando, fora, acorda, saque, golpeou, desarma, naoCorre, largaArmacao, pega, passada, mudo, pisaLeve, patas, tranco, faz, passoGesto, foco, olhando: () => !!olho,
+  return { flecha, flechaDa, trocaFlecha, testeArma, testeSolta, comeca, dados, soltos, podeAtirar, gestoTiro, atira, acertou, caiuTiro, voando, fora, acorda, saque, golpeou, desarma, naoCorre, largaArmacao, pega, passada, mudo, pisaLeve, patas, tranco, faz, passoGesto, foco, olhando: () => !!olho,
     gazua, gastaGazua, abreQuieto, usaItem, tinge, interativos, rotulo, usa, passo, dia, vento, sombra, lista, peca, desenha, aro, dorme, FALHAS, BEIRA, presas: () => presas, cabo: () => cabo };
 }

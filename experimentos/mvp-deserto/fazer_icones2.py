@@ -176,7 +176,7 @@ def besta(raiz):
         for k in range(4):
             caixa('arco%d%d' % (s, k), (7.4, 3.6 - k * 0.4, 2.8), (s * 3.4, 0, 0), 'arma_metal', seg, 0.6)
             seg = vazio('a%d%d' % (s, k), (s * 6.6, 0, 0), seg, (0, 0, r(15 * s)))
-        cordel(raiz, 'corda%d' % s, [(s * 24.5, 1.5, 6.6), (0, 13, 8.4)], 0.8, 'arma_corda')
+        cordel(raiz, 'corda%d' % s, [(s * 27, -8, 6.6), (0, 13, 8.4)], 0.8, 'arma_corda')
     anel('estribo', 5, 1.2, (0, -21, 4), 'arma_escuro', raiz, esc=(1, 1.1, 1))
     haste(raiz, 'virote', -14, 12, 0.9, 'arma_corda', z=9.4)
     cone('vp', 2.0, 0.1, 6, 'arma_metal', raiz, (0, -17, 9.4), (r(90), 0, 0), 4)

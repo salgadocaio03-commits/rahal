@@ -4,8 +4,8 @@
 // e para ouvir (bar, guardas, caravanas). Regra: nada muda debaixo do nariz do jogador, só longe da vista dele.
 // Posto 7, Cisterna, Ponto Final, Posto da Ferrugem e as vilas nunca trocam de mão.
 // O jogo passa o que este arquivo precisa por C (contexto). A conta roda uma vez por dia, no amanhecer.
-import { LUGAR, TUNEL, ENCRUZILHADA } from './mundo.js?v=84';
-import { guarda } from './itens.js?v=84';
+import { LUGAR, TUNEL, ENCRUZILHADA } from './mundo.js?v=85';
+import { guarda } from './itens.js?v=85';
 
 // quem entra no fim da lista de quem luta: o herdeiro do bando, o piquete da encruzilhada e quem volta com a cicatriz
 export const LUTA_DONOS = [
@@ -73,7 +73,7 @@ export function criaDonos(C) {
     return false;
   }
   function sai(b) {
-    if (b === brasa && !G.lendas.brasaViva && D().brasaCaiu) { G.lendas.brasaViva = 1; C.largaChao('brasaViva', 1, C.lendaria('brasaViva'), b.x + 20, b.y + 12); }   // ninguém revistou: a maça fica na areia
+    if (b === brasa && !G.lendas.brasaViva && D().brasaCaiu) { G.lendas.brasaViva = 1; C.largaChao('maca', 1, C.lendaria('brasaViva'), b.x + 20, b.y + 12); }   // ninguém revistou: a maça fica na areia
     C.deixaCorpo(b);
     Object.assign(b, { caido: true, oculto: true, revistado: true, carregado: false, irritado: false, morreuT: null, ia: 'caido', alvoLuta: null, fugiu: 0 }); if (eu.trava === b) eu.trava = null;
   }
