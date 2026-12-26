@@ -2,11 +2,11 @@
 // a carga e a defesa), Inventário (mochila em grade no estilo Kenshi, com o equipamento ao lado e, na loja, a grade do
 // vendedor para comprar e vender arrastando), Mapa (com zoom), Diário e Controles.
 // Funciona no controle (cursor), no teclado e no mouse (clicar pega e solta, botão direito usa).
-import { urlSimbolo } from './historia.js?v=81';
-import { anotado } from './cartas.js?v=81';
-import { cheioTxt } from './vazio.js?v=81';
-import { E, AP } from './entrada.js?v=81';
-import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia, fioDe, costuraDe, rearruma, fatorDe } from './itens.js?v=81';
+import { urlSimbolo } from './historia.js?v=82';
+import { anotado } from './cartas.js?v=82';
+import { cheioTxt } from './vazio.js?v=82';
+import { E, AP } from './entrada.js?v=82';
+import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia, fioDe, costuraDe, rearruma, fatorDe } from './itens.js?v=82';
 
 const $ = id => document.getElementById(id);
 const ABAS = [['personagem', 'Personagem'], ['inventario', 'Inventário'], ['treino', 'Treino'], ['mapa', 'Mapa'], ['diario', 'Diário'], ['mundo', 'Mundo'], ['controles', 'Controles']];
@@ -525,7 +525,9 @@ function ligaMouseInventario() {
 // uma loja: grade com o estoque do dia
 const CONTRABANDO = 'Isso é contrabando. Aqui ninguém compra: procure a Lua, no Ponto Final, ou a Armaria da Ferrugem.';
 export function novaLoja(nome, ids, especial = false, ilegal = false, chave = '') {
-  const g = novaGrade(8, 8);
+  // o maior primeiro, para caber; a loja que vende muita coisa ganha mais fileiras de prateleira
+  ids = [...ids].sort((a, b) => ITENS[b].w * ITENS[b].h - ITENS[a].w * ITENS[a].h);
+  const g = novaGrade(8, Math.max(8, Math.min(12, Math.ceil(ids.reduce((s, id) => s + ITENS[id].w * ITENS[id].h, 0) / 8 * 1.35) + (especial ? 2 : 0))));
   // a quantidade varia de um dia para o outro (de 3 a 10 do que se compra em monte)
   for (const id of ids) guarda(g, id, ITENS[id].max ? Math.min(ITENS[id].max, 3 + (Math.random() * 8 | 0)) : 1);
   if (especial) {   // uma ou duas peças melhores por dia, mais caras

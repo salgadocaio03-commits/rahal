@@ -107,7 +107,7 @@ with sync_playwright() as p:
         r = e("""()=>{novo();Object.assign(j,{preso:false});G.hab.gente.joca={luta:7,carga:5};G.lemb=[{d:3,t:'Abri a jaula do Joca, no acampamento do Brasa.',k:'joca'}];m.guarda(j.corpo.grade,'ferro',3);
           const d=JSON.parse(JSON.stringify(m.dadosSave()));d.v=23;d.bandidos=d.bandidos.slice(0,-2);d.donos.brasaCaiu=2;d.donos.l.acampamento.dono='vazio';d.donos.l.acampamento.prox=9;const c=m.SAVE.converte(d);novo(11,c);roda(1);
           return [c.v,G.lemb[0].t,j.nome,j.preso,G.hab.gente.joca.lamina,m.conta(j.corpo.grade,'ferro'),bando().filter(b=>b.acamp&&!b.oculto).length]}""")
-        ok(r[0] == 29 and 'Sarko' in r[1] and r[2] == 'Sarko' and not r[3] and r[4] == 7 and r[5] == 3, 'save antigo: o Sarko entra no lugar do Joca, com as coisas e o que ele sabia %s' % r)
+        ok(r[0] == 30 and 'Sarko' in r[1] and r[2] == 'Sarko' and not r[3] and r[4] == 7 and r[5] == 3, 'save antigo: o Sarko entra no lugar do Joca, com as coisas e o que ele sabia %s' % r)
         ok(r[6] == 0, 'e a gente nova não aparece num acampamento já vazio')
 
     if 'fuga' in PARTES:   # 25/12/2026: você corre do perigo, quem anda com você larga a briga e corre junto

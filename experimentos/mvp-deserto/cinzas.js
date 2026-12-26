@@ -1,9 +1,9 @@
 // Rahal, mini MVP: v59, As Cinzas. O ar que pesa, o Forte que abre (de quatro jeitos), o comboio de ferro, a revista na
 // estrada, a Forja dos Trilhos, a Vila Queimada, o Ferro-velho e o fogo que pega na árvore seca.
 // Nada disto é tarefa: sem aviso, marca no mapa nem lista. O Senhor da Ferrugem não aparece, e nada aqui explica por quê.
-import { LUGARES_NOVOS as N, COMBOIO } from './terras.js?v=81';
-import { naRegiao } from './regioes.js?v=81';
-import { segundos } from './relogio.js?v=81';
+import { LUGARES_NOVOS as N, COMBOIO } from './terras.js?v=82';
+import { naRegiao } from './regioes.js?v=82';
+import { segundos } from './relogio.js?v=82';
 
 const F = N.forte, FJ = N.forja, VQ = N.queimada, FV = N.ferrovelho;
 const PATIO = { x0: F.x - 1690, x1: F.x + 1690, y0: F.y - 2090, y1: F.y };
@@ -216,10 +216,10 @@ export function criaCinzas(C) {
 
   // ---------- o ar pesado ----------
   const coberto = () => C.maquina() || !!(eu.corpo.eq.cabeca && PANO.includes(eu.corpo.eq.cabeca.id));
-  const folego = () => (cinzas() ? (eu.corpo.eq.cabeca && eu.corpo.eq.cabeca.id === 'mascara' ? 1 : coberto() ? 0.92 : 0.5) : 1);
+  const folego = () => (cinzas() && !C.pastilha() ? (eu.corpo.eq.cabeca && eu.corpo.eq.cabeca.id === 'mascara' ? 1 : coberto() ? 0.92 : 0.5) : 1);
   function passoAr(dt) {
     if (!cinzas() || eu.caido || G.evento) return;
-    if (!coberto() && (tosse -= dt * (eu.correndo ? 2 : 1)) < 0) { tosse = entre(16, 28); som.tosse(); balao(eu, 'Cof, cof...', 1.6, 0); eu.fol = Math.max(0, eu.fol - 0.15); C.barulho(eu.x, eu.y, eu.agachado ? 260 : 340); if (!G.avisou.cinza) { G.avisou.cinza = 1; C.sinal('cinza', 'A cinza entra no peito. Um pano no rosto ajudaria.'); } }
+    if (!coberto() && !C.pastilha() && (tosse -= dt * (eu.correndo ? 2 : 1)) < 0) { tosse = entre(16, 28); som.tosse(); balao(eu, 'Cof, cof...', 1.6, 0); eu.fol = Math.max(0, eu.fol - 0.15); C.barulho(eu.x, eu.y, eu.agachado ? 260 : 340); if (!G.avisou.cinza) { G.avisou.cinza = 1; C.sinal('cinza', 'A cinza entra no peito. Um pano no rosto ajudaria.'); } }
   }
 
   // ---------- o fogo ----------

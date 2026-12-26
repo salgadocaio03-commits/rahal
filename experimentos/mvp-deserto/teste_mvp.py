@@ -255,7 +255,7 @@ with sync_playwright() as p:
     item0 = e("__mvp.PN.loja.grade.l.find(x=>x.x===0&&x.y===0).it.id")
     s0 = e("__mvp.eu.corpo.cunhas"); tecla('KeyU', 250)
     ok(e("__mvp.eu.corpo.cunhas") < s0 and e(f"__mvp.conta(__mvp.eu.corpo.grade,'{item0}')") >= 1, 'U na loja compra direto para a mochila')
-    e("__mvp.PN.cur = {area:'loja', x:0, y:0}"); tecla('Enter', 200)
+    e("(()=>{const l=__mvp.PN.loja.grade.l,o=l.find(o=>{const d=__mvp.ITENS[o.it.id];return d.w===1&&d.h===1})||l[0];__mvp.PN.cur={area:'loja',x:o.x,y:o.y}})()"); tecla('Enter', 200)   # uma peça pequena: a do canto é a maior da loja
     livre = e("""(()=>{const g=__mvp.eu.corpo.grade; for(let y=0;y<g.gh;y++)for(let x=0;x<g.gw;x++) if(!g.l.some(e=>{const d=__mvp.ITENS[e.it.id];const w=e.it.gira?d.h:d.w,h=e.it.gira?d.w:d.h;return x>=e.x&&x<e.x+w&&y>=e.y&&y<e.y+h})) return [x,y]; return null})()""")
     s1 = e("__mvp.eu.corpo.cunhas")
     e(f"__mvp.PN.cur = {{area:'bolsa', x:{livre[0]}, y:{livre[1]}}}"); tecla('Enter', 250)
@@ -726,7 +726,7 @@ with sync_playwright() as p:
     e("__mvp.eu.corpo.eq.arma1 = __mvp.novaLendaria('presa'); __mvp.guardaIt(__mvp.eu.corpo.grade, __mvp.novoItem('faca',1,{rar:1}))")
     tecla('Escape', 300); escolhe('Salvar'); escolhe('Espaço 1')
     d = e("JSON.parse(localStorage.getItem('rahal-mvp-espaco1'))")
-    ok(d and d['v'] == 29 and 'treino' in d and 'grade' in d['eu']['corpo'] and ',' in d['visto'] and 'vistoSub' in d and 'cunhas' in d['eu']['corpo'], 'salvar grava a versão 11 (mapa maior, cunhas, treino, lugares espalhados), com a mochila em grade')
+    ok(d and d['v'] == 30 and 'treino' in d and 'grade' in d['eu']['corpo'] and ',' in d['visto'] and 'vistoSub' in d and 'cunhas' in d['eu']['corpo'], 'salvar grava a versão 11 (mapa maior, cunhas, treino, lugares espalhados), com a mochila em grade')
     ok(e("(()=>{const d={v:4,eu:{corpo:{sucata:13}}}; return __mvp.MIGRA[4](d).eu.corpo.cunhas === 13 && d.v === 5})()"), 'save antigo (versão 4) converte a sucata em cunhas')
     ok(e("(()=>{const m=__mvp, d={v:5,eu:{x:1440,y:1650,corpo:{}},visto:'1'.repeat(7000)}; m.MIGRA[5](d); m.MIGRA[6](d); m.MIGRA[7](d); return d.v===8 && Math.hypot(d.eu.x-m.LUGAR.poco.x-40, d.eu.y-m.LUGAR.poco.y-150)<1 && d.visto.length===28000})()"), 'save da versão 5 vai junto com o mapa maior (perto do poço continua perto do poço)')
     xs = e("__mvp.eu.x"); e("__mvp.eu.x += 400; __mvp.eu.corpo.cunhas = 99")

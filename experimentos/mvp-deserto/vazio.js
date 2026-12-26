@@ -2,9 +2,9 @@
 // aguadas em que não se confia, a areia fofa, as rochas que servem de guia (o papel só guarda isso), o barril no bicho de carga,
 // a tenda de levar, a comida que estraga e quem acha você caído de sede. Nada aqui é tarefa, e nada disso vira número na tela.
 // Estado que o save guarda: G.vaz.
-import { ITENS, ICONE, ICONE_P, conta, tira, guarda, guardaIt, novoItem, aguaMax, veste } from './itens.js?v=81';
-import { VAZIO } from './regioes.js?v=81';
-import { MARCOS, AGUADAS, PARADAS, pertoDaEstrada } from './terras.js?v=81';
+import { ITENS, ICONE, ICONE_P, conta, tira, guarda, guardaIt, novoItem, aguaMax, veste } from './itens.js?v=82';
+import { VAZIO } from './regioes.js?v=82';
+import { MARCOS, AGUADAS, PARADAS, pertoDaEstrada } from './terras.js?v=82';
 
 const BARRIL = 20, GOLE = 0.35, EPOCA = 6;   // goles que o barril leva; quanto um gole mata; de quantos em quantos dias a água pode mudar
 const ESTRAGA = ['carneCrua', 'carneBicho', 'carneBichoAssada', 'carneAssada', 'peixe', 'peixeAssado', 'sopa', 'espeto', 'legume', 'miolo'];

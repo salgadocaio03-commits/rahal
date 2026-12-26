@@ -246,26 +246,28 @@ export const LOJAS = {
   lua: { nome: 'Mesa da Lua', vende: ['faca', 'sabre', 'flecha', 'trapos', 'tala', 'lenco', 'jaqueta', 'pederneira', 'erva', 'polvora', 'gazuas', 'facasGemeas', 'algemas', 'amarras'], ilegal: true },
   joana: { nome: 'Despensa da Velha Joana', vende: ['tamaras', 'pao', 'moringa', 'sopa', 'trapos', 'tala', 'lenha', 'flecha', 'lenco'] },
   guilda: { nome: 'Armazém da Guilda', vende: ['forragem', 'oleo', 'kitReparo', 'cantil', 'trapos', 'tala', 'pao', 'carne', 'lampiao', 'mochLona', 'mochCouro', 'mapaRabisco', 'martelo', 'lona', 'madeira', 'pedra', 'barro', 'armacao', 'amarras', 'barril', 'tendaLevar'] },
-  fendas: { nome: 'Sal do Tesh', vende: ['sal', 'oculos', 'turbante', 'lenco', 'tunica', 'moringa', 'tamaras', 'erva', 'picareta', 'lampiao', 'tala', 'casacoMuda'] },
-  jandira: { nome: 'Trocas da Jandira', vende: ['tunica', 'manto', 'chapeu', 'sandalias', 'moringa', 'carne', 'erva', 'tala', 'lenha', 'lampiao', 'picareta', 'cobre', 'poncho', 'cordaGancho'] },
+  fendas: { nome: 'Sal do Tesh', vende: ['sal', 'oculos', 'turbante', 'lenco', 'tunica', 'moringa', 'tamaras', 'erva', 'picareta', 'lampiao', 'tala', 'casacoMuda', 'carneSol', 'barroBranco', 'martelo', 'barril', 'forragem', 'tendaLevar'] },
+  jandira: { nome: 'Trocas da Jandira', vende: ['tunica', 'manto', 'chapeu', 'sandalias', 'moringa', 'carne', 'erva', 'tala', 'lenha', 'lampiao', 'picareta', 'cobre', 'poncho', 'cordaGancho', 'queijo', 'breu', 'martelo', 'barril', 'forragem', 'tendaLevar'] },
   zinco: { nome: 'O que caiu do muro', vende: ['pao', 'boloTamara', 'cantil', 'sobretudo', 'botasCano', 'oculos', 'faca', 'sabre', 'erva', 'polvora', 'ferroArca', 'soqueira', 'roupaCriado', 'gazuas'], ilegal: true },
   perolino: { nome: 'Galeria do Perolino', vende: ['trajeSeda', 'veuB', 'perfume', 'vinhoArca', 'bata', 'sobretudo', 'botasCano', 'oculos', 'boloTamara', 'botasFeltro'] },
   alva: { nome: 'Armário da Doutora Alva', vende: ['remedio', 'tala', 'trapos', 'erva', 'agulhaLinha'] },
-  marola: { nome: 'Desmanche da Marola', vende: ['bronze', 'sucata', 'madeira', 'chapa', 'ferroArca', 'picareta', 'lampiao', 'lenha', 'oleo', 'cantil', 'lanca', 'escudo', 'arpao', 'luneta'] },
-  quartel: { nome: 'Intendência do Forte', vende: ['pao', 'carne', 'trapos', 'tala', 'cantil', 'lampiao', 'flecha', 'picareta', 'botas', 'grevas', 'placas', 'mochCouro', 'algemas', 'amarras'] },
+  marola: { nome: 'Desmanche da Marola', vende: ['bronze', 'sucata', 'madeira', 'chapa', 'ferroArca', 'picareta', 'lampiao', 'lenha', 'oleo', 'cantil', 'lanca', 'escudo', 'arpao', 'luneta', 'conserva', 'graxa', 'martelo', 'barril', 'forragem', 'tendaLevar'] },
+  quartel: { nome: 'Intendência do Forte', vende: ['pao', 'carne', 'trapos', 'tala', 'cantil', 'lampiao', 'flecha', 'picareta', 'botas', 'grevas', 'placas', 'mochCouro', 'algemas', 'amarras', 'forragem', 'tendaLevar', 'barril', 'martelo'] },
   tenaz: { nome: 'Forja dos Trilhos', vende: ['espada', 'sabre', 'lanca', 'maca', 'faca', 'picareta', 'flecha', 'grevas', 'placas', 'capacete', 'furador'], especial: true },
-  nilza: { nome: 'O que a cinza dá', vende: ['pao', 'sopa', 'moringa', 'remedio', 'trapos', 'lenco', 'capuz', 'mascara'] },
-  parafuso: { nome: 'Peças do Parafuso', vende: ['oleo', 'kitReparo', 'bracoCasco', 'pernaCasco', 'chapaCasco', 'sucata', 'lampiao', 'pederneira', 'oculos'], ilegal: true },
-  seiva: { nome: 'O que a Folha reparte', vende: ['remedio', 'seivaF', 'erva', 'tamaras', 'peixeAssado', 'flecha', 'arco', 'tala', 'mantoF', 'zarabatana', 'dardo'] },
-  remanso: { nome: 'Peixe do Seu Remanso', vende: ['peixe', 'peixeAssado', 'moringa', 'lanca', 'lenha', 'cantil'] },
-  zaira: { nome: 'O pano da Velha Zaíra', vende: ['moringa', 'cantil', 'tamaras', 'turbante', 'tunica', 'manto', 'lenco', 'oculos', 'erva', 'lona', 'boleadeira', 'panoAzul', 'sandaliaDuna', 'tintaAzul', 'tendaLevar'] },
-  serra: { nome: 'Serraria da Dona Serra', vende: ['madeira', 'lenha', 'tala', 'picareta', 'pao', 'carne', 'oleo'] },
+  nilza: { nome: 'O que a cinza dá', vende: ['pao', 'sopa', 'moringa', 'remedio', 'trapos', 'lenco', 'capuz', 'mascara', 'paoBrasa', 'pastilha'] },
+  parafuso: { nome: 'Peças do Parafuso', vende: ['oleo', 'kitReparo', 'bracoCasco', 'pernaCasco', 'chapaCasco', 'sucata', 'lampiao', 'pederneira', 'oculos', 'martelo', 'barril'], ilegal: true },
+  seiva: { nome: 'O que a Folha reparte', vende: ['remedio', 'seivaF', 'erva', 'tamaras', 'peixeAssado', 'flecha', 'arco', 'tala', 'mantoF', 'zarabatana', 'dardo', 'pastaFolha', 'frutaLume'] },
+  remanso: { nome: 'Peixe do Seu Remanso', vende: ['peixe', 'peixeAssado', 'moringa', 'lanca', 'lenha', 'cantil', 'frutaLume', 'pastaFolha', 'tendaLevar', 'barril'] },
+  zaira: { nome: 'O pano da Velha Zaíra', vende: ['moringa', 'cantil', 'tamaras', 'turbante', 'tunica', 'manto', 'lenco', 'oculos', 'erva', 'lona', 'boleadeira', 'panoAzul', 'sandaliaDuna', 'tintaAzul', 'tendaLevar', 'doceSal', 'kohl', 'martelo', 'barril', 'forragem'] },
+  serra: { nome: 'Serraria da Dona Serra', vende: ['madeira', 'lenha', 'tala', 'picareta', 'pao', 'carne', 'oleo', 'martelo', 'forragem', 'barril'] },
+  mosteiro: { nome: 'A caixa das esmolas', vende: ['caldoVigilia', 'velaVigilia', 'chaAcordar', 'manto', 'capuz', 'trapos', 'tala', 'lampiao', 'moringa', 'martelo', 'barril', 'forragem', 'tendaLevar'] },
   ferrugem: { nome: 'Armaria da Ferrugem', vende: ['picareta', 'espada', 'sabre', 'lanca', 'maca', 'arco', 'flecha', 'colete', 'placas', 'calca', 'grevas', 'botas', 'capacete', 'mochCouro', 'polvora', 'ferroArca', 'mapaGarimpo', 'algemas', 'amarras'], especial: true, ilegal: true },
 };
 // v53: cada lugar dá valor a uma coisa. 1 é o preço de sempre; menos de 1, aqui sobra; mais de 1, aqui falta.
 // Vale para comprar e para vender. As quatro lojas do Ponto Final dividem o mesmo mercado.
-export const LUGAR_DA_LOJA = { bento: 'pontofinal', lauro: 'pontofinal', iris: 'pontofinal', tonha: 'pontofinal', zuleica: 'posto', celeste: 'cisterna', joana: 'vila', guilda: 'guilda', ferrugem: 'ferrugem', fendas: 'fendas', jandira: 'vilapedra', zinco: 'debaixo', quartel: 'forte', tenaz: 'forja', nilza: 'queimada', parafuso: 'ferrovelho', perolino: 'arca', alva: 'arca', marola: 'porto', seiva: 'trepadeira', remanso: 'lago', serra: 'serraria', zaira: 'povo' };
+export const LUGAR_DA_LOJA = { bento: 'pontofinal', lauro: 'pontofinal', iris: 'pontofinal', tonha: 'pontofinal', zuleica: 'posto', celeste: 'cisterna', joana: 'vila', guilda: 'guilda', ferrugem: 'ferrugem', fendas: 'fendas', jandira: 'vilapedra', mosteiro: 'mosteiro', zinco: 'debaixo', quartel: 'forte', tenaz: 'forja', nilza: 'queimada', parafuso: 'ferrovelho', perolino: 'arca', alva: 'arca', marola: 'porto', seiva: 'trepadeira', remanso: 'lago', serra: 'serraria', zaira: 'povo' };
 export const PRECO_LUGAR = {
+  mosteiro: { madeira: 1.8, lenha: 1.8, sal: 1.5, carne: 1.6, pao: 1.6, remedio: 1.5, erva: 1.3, moringa: 0.8 },
   trepadeira: { sal: 2.6, salRosa: 1.8, faca: 1.5, trapos: 1.5, oleo: 0.6, madeira: 0.2, remedio: 0.6, erva: 0.6, seivaF: 0.8, tamaras: 1.3, cobre: 1.4, moringa: 0.5 },
   povo: { moringa: 6, cantil: 2.2, ferroCeu: 1.7, tamaras: 1.8, lona: 1.4, madeira: 2, lenha: 2, bronze: 1.3, sal: 1.5, sucata: 0.3, carne: 1.5, pao: 1.6, turbante: 0.8, tunica: 0.9, oculos: 0.8 },   // v64: água custa o que pesa nas costas
   lago: { sal: 2.2, peixe: 0.8, peixeAssado: 0.8, moringa: 0.4, cantil: 1.2, pao: 1.8, carne: 1.4, trapos: 1.3, remedio: 0.9, madeira: 0.7 },
@@ -286,7 +288,15 @@ export const PRECO_LUGAR = {
   ferrugem: { madreperola: 1.5, madeira: 1.5, remedio: 1.6, enxofre: 1.8, bronze: 1.7, ferro: 0.6, cobre: 0.7, pao: 1.5, carne: 1.5, oleo: 1.4, sucata: 0.8 },
   fendas: { madreperola: 1.8, madeira: 1.9, remedio: 1.7, salRosa: 0.6, bronze: 1.4, sal: 0.5, erva: 0.7, lenha: 3, pao: 1.8, carne: 1.8, carneBichoAssada: 1.5, carneAssada: 1.5, moringa: 1.8, cantil: 1.8, ferro: 1.8, couro: 1.6, trapos: 1.5, muda: 8 },
 };
-export const fatorDe = (loja, id) => ((PRECO_LUGAR[LUGAR_DA_LOJA[loja]] || {})[id] || 1);
+// o que só um bioma faz vale mais fora dele (quem vende é só a loja de lá); o básico de viagem custa mais longe do começo
+const BIOMA_DE = { vilapedra: 'canions', trepadeira: 'verde', lago: 'verde', serraria: 'verde', arca: 'baia', porto: 'baia', debaixo: 'baia', forte: 'cinzas', forja: 'cinzas', queimada: 'cinzas', ferrovelho: 'cinzas', povo: 'dunas', fendas: 'sal', mosteiro: 'tempestade' };
+const BASICO = ['martelo', 'barril', 'forragem', 'tendaLevar'];
+// nunca falta por sorteio: o que é do bioma, e o básico nas lojas longe do começo
+export const sempreTem = (loja, id) => { const b = BIOMA_DE[LUGAR_DA_LOJA[loja]]; return !!b && (ITENS[id].bioma === b || BASICO.includes(id)); };
+export const fatorDe = (loja, id) => {
+  const lug = LUGAR_DA_LOJA[loja], b = BIOMA_DE[lug], f = (PRECO_LUGAR[lug] || {})[id];
+  return f || (ITENS[id].bioma ? (ITENS[id].bioma === b ? 1 : 3.6) : b && BASICO.includes(id) ? 1.5 : 1);
+};
 export const preco = id => Math.ceil(ITENS[id].val * (ITENS[id].max ? 1 : 1));
 export const precoVenda = id => Math.max(ITENS[id].val > 0 ? 1 : 0, Math.floor(ITENS[id].val * parteDaLoja(id)));
 
@@ -507,11 +517,11 @@ for (const [id, base] of Object.entries(PARECE)) {
 // Os pequenos continuam em ICONE_P (o contador de cunhas na tela usa).
 export const ICONE_P = { ...ICONE };
 try {
-  const info = await fetch('arte/icones.json?v=81').then(r => r.json());
+  const info = await fetch('arte/icones.json?v=82').then(r => r.json());
   await Promise.all(Object.keys(info).map(id => new Promise(ok => {
     const i = new Image();
     i.onload = () => { i.url = i.src; i.novo = true; ICONE[id] = i; ok(); };
-    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=81';
+    i.onerror = ok; i.src = 'arte/icones/' + id + '.png?v=82';
   })));
 } catch (e) { /* sem os ícones novos, ficam os desenhos */ }
 // v59: peças da Ferrugem, o mesmo ícone com a cor trocada

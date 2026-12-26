@@ -50,7 +50,7 @@ with sync_playwright() as p:
         Q3 = "new Promise(r=>{let n=0;const f=()=>++n>3?r():requestAnimationFrame(f);f()})"   # três quadros do jogo, demore o que demorar
         def bt(n): e("n=>PAD.b.add(n)", n); pg.wait_for_timeout(60); e(Q3); e("n=>PAD.b.delete(n)", n); pg.wait_for_timeout(150); e(Q3)
         S = "[m.PN.quem,m.PN.loja===lj,eu.corpo.cunhas,lj.cunhas,j.corpo.grade.l.map(x=>x.it.id+x.it.q).join(),z.corpo.grade.l.map(x=>x.it.id+x.it.q).join(),eu.corpo.grade.l.map(x=>x.it.id).join()]"
-        a = e(S); bt(10); b1 = e(S); pg.screenshot(path=os.path.join(FORA, 'dois_loja.png')); ok(a[0] == 'eu' and a[1] and b1[0] == 'joca' and b1[1], f'L3 no balcão mostra a mochila do Sarko, com a loja ainda ao lado {b1}')
+        e(Q3); a = e(S); bt(10); b1 = e(S); pg.screenshot(path=os.path.join(FORA, 'dois_loja.png')); ok(a[0] == 'eu' and a[1] and b1[0] == 'joca' and b1[1], f'L3 no balcão mostra a mochila do Sarko, com a loja ainda ao lado {b1}')
         bt(2); c = e(S); ok('faca' not in c[4] and c[2] > b1[2] and c[2] - b1[2] == b1[3] - c[3], f'X vende direto da mochila dele, e as cunhas vão para a sua bolsa {c}')
         bt(10); d = e(S); ok(d[0] == 'joca2' and d[1], 'L3 de novo: o Joca'); bt(10); d = e(S); ok(d[0] == 'eu' and d[1], 'e de novo: você, com a loja aberta')
         r = e("()=>{const g=lj.grade.l,it=m.novoItem('atadura')||0;return g.length>0}"); bt(10); n0 = e(S); r = e("()=>{eu.corpo.cunhas=900;const e0=lj.grade.l.find(x=>x.it.id==='faca')||lj.grade.l[0];m.PN.cur={area:'loja',x:e0.x,y:e0.y};window.cp=e0.it.id;return [cp,eu.corpo.grade.l.length]}"); bt(2); d = e(S); ok(r[0] in d[4] and d[2] < 900 and r[0] not in d[6], f'comprar com a mochila dele aberta põe a peça com ele {r[0]} {d[4]}')
@@ -102,8 +102,8 @@ with sync_playwright() as p:
     if 'save' in PARTES:
         r = e("""()=>{novo();dupla();m.guarda(z.corpo.grade,'ferro',3);m.guarda(j.corpo.grade,'sal',2);z.corpo.eq.arma1=m.novoItem('espada');z.modo='espera';z.need.fome=.4;G.hab.gente.joca2={forca:6};const d=JSON.parse(JSON.stringify(m.dadosSave()));novo();const antes=z.preso;novo(11,d);
           return [d.v||m.SAVE.SAVE_V,antes,z.preso,z.modo,m.conta(z.corpo.grade,'ferro'),m.conta(j.corpo.grade,'sal'),m.conta(z.corpo.grade,'sal'),z.corpo.eq.arma1&&z.corpo.eq.arma1.id,+z.need.fome.toFixed(2),m.HAB.nivelDele(z,'forca'),jz.usa]}""")
-        ok(r == [29, True, False, 'espera', 3, 2, 0, 'espada', 0.4, 6, None], 'guarda e volta igual, cada um com as suas coisas %s' % r)
-        r = e("""()=>{novo();dupla();const d=JSON.parse(JSON.stringify(m.dadosSave()));d.v=24;delete d.joca2;const c=m.SAVE.converte(d);novo(11,c);return [c.v,j.preso,z.preso,jz.usa]}"""); ok(r == [29, False, True, 'jaula'], 'save de antes: o Sarko segue com você e o Joca está preso no Covil %s' % r)
+        ok(r == [30, True, False, 'espera', 3, 2, 0, 'espada', 0.4, 6, None], 'guarda e volta igual, cada um com as suas coisas %s' % r)
+        r = e("""()=>{novo();dupla();const d=JSON.parse(JSON.stringify(m.dadosSave()));d.v=24;delete d.joca2;const c=m.SAVE.converte(d);novo(11,c);return [c.v,j.preso,z.preso,jz.usa]}"""); ok(r == [30, False, True, 'jaula'], 'save de antes: o Sarko segue com você e o Joca está preso no Covil %s' % r)
 
     if 'desenho' in PARTES:
         e("novo(12);dupla()"); certo = True

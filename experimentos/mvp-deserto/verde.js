@@ -1,9 +1,9 @@
 // Rahal, mini MVP: v62, O Verde. O avesso do deserto: água sobra, sombra sobra, e o que mata é o que você não vê.
 // O mato alto esconde, chove, a água parada dá febre, há gente no alto da Trepadeira e um bando derrubando as árvores.
 // Nada disto é tarefa: sem aviso, marca no mapa nem lista. De onde vem a água daqui, cada um conta de um jeito.
-import { LUGARES_NOVOS as N, LAGO, SERRARIA, TROCA } from './terras.js?v=81';
-import { naRegiao, REG } from './regioes.js?v=81';
-import { soma, segundos } from './relogio.js?v=81';
+import { LUGARES_NOVOS as N, LAGO, SERRARIA, TROCA } from './terras.js?v=82';
+import { naRegiao, REG } from './regioes.js?v=82';
+import { soma, segundos } from './relogio.js?v=82';
 
 const T = N.trepadeira, CID = N.engolida, S = SERRARIA;
 const serrador = (nome, arma, x, y, vida = 1.25) => ({ arma, x, y, nome, grupo: 'serra', papel: 'serrador', vida, roupa: { tronco: 'colete', pernas: 'calcaAzul', pes: 'botas' } });
@@ -146,7 +146,7 @@ export function criaVerde(C) {
   const agora = () => C.agoraMin(), febril = () => !C.maquina() && Z().febre > agora();
   const FEBRE = 300;   // cinco minutos de verdade (eram três dias do mundo: mais de uma hora e meia com a tela verde)
   const falta1 = () => segundos(Z().febre) - segundos(agora());   // quantos segundos faltam
-  function pega(chance, txt) { if (C.maquina() || febril() || R() > chance) return false; Z().febre = soma(agora(), FEBRE); tosseT = 6; setTimeout(() => { if (febril()) aviso(txt, 4); }, 2600); C.lembra('Peguei a febre-verde. O mundo ficou da cor do mato.'); return true; }
+  function pega(chance, txt) { if (C.maquina() || febril() || C.untado() || R() > chance) return false; Z().febre = soma(agora(), FEBRE); tosseT = 6; setTimeout(() => { if (febril()) aviso(txt, 4); }, 2600); C.lembra('Peguei a febre-verde. O mundo ficou da cor do mato.'); return true; }
   function cura() { if (!febril()) return false; Z().febre = 0; return true; }
   function passoFebre(dt) {
     if (!febril()) { if (Z().febre) { Z().febre = 0; aviso('Você acorda para o mundo: a febre foi embora.', 3); } return; }
