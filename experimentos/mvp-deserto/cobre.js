@@ -1,9 +1,9 @@
 // Rahal, mini jogo: a mina de cobre da Vila na Pedra e a cidade velha em cima do paredão (26/12/2026).
 // A mina: o Tonico desce você na gaiola; cavar sem parar solta pedra, corda gasta fica quieta antes de arrebentar. A cidade velha:
 // casas vazias, pontes de corda, vento que empurra e um homem que mora lá. Nada avisa, nada tranca. Estado: G.cobre.
-import { LUGARES_NOVOS as N } from './terras.js?v=82';
-import { ITENS } from './itens.js?v=82';
-import { ROLDANA, GAIOLA } from './vilapedra.js?v=82';
+import { LUGARES_NOVOS as N } from './terras.js?v=83';
+import { ITENS } from './itens.js?v=83';
+import { ROLDANA, GAIOLA } from './vilapedra.js?v=83';
 
 const M0 = [47500, 133900], V0 = [52300, 133400], L = N.vilapedra;
 export const PE_DO_PAREDAO = { x: L.x + 540, y: L.y - 770 };   // onde a pedra tem degrau comido e a corda pega

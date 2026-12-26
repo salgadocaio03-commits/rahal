@@ -1,9 +1,9 @@
 // Rahal, mini MVP: v62, O Verde. O avesso do deserto: água sobra, sombra sobra, e o que mata é o que você não vê.
 // O mato alto esconde, chove, a água parada dá febre, há gente no alto da Trepadeira e um bando derrubando as árvores.
 // Nada disto é tarefa: sem aviso, marca no mapa nem lista. De onde vem a água daqui, cada um conta de um jeito.
-import { LUGARES_NOVOS as N, LAGO, SERRARIA, TROCA } from './terras.js?v=82';
-import { naRegiao, REG } from './regioes.js?v=82';
-import { soma, segundos } from './relogio.js?v=82';
+import { LUGARES_NOVOS as N, LAGO, SERRARIA, TROCA } from './terras.js?v=83';
+import { naRegiao, REG } from './regioes.js?v=83';
+import { soma, segundos } from './relogio.js?v=83';
 
 const T = N.trepadeira, CID = N.engolida, S = SERRARIA;
 const serrador = (nome, arma, x, y, vida = 1.25) => ({ arma, x, y, nome, grupo: 'serra', papel: 'serrador', vida, roupa: { tronco: 'colete', pernas: 'calcaAzul', pes: 'botas' } });

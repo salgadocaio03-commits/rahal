@@ -1,8 +1,8 @@
 // Rahal, mini teste: as terras novas do mapa maior (v56). Lugares, estradas, paradas com água e o que cada região espalha.
 // Tudo aqui é sorteado por conta própria (rnd), sem mexer no sorteio do mapa antigo: o que já existia fica onde estava.
 // As peças ficam guardadas em quadras de 2500; só as que estão em volta do jogador entram na lista viva do jogo.
-import { pecasDeLonge, sinaisDeLonge } from './segredo.js?v=82';
-import { PLANTA, REGIOES, naPlanta, plantaEm, naRegiao, regiaoEm, leva, desloca, VAZIO } from './regioes.js?v=82';
+import { pecasDeLonge, sinaisDeLonge } from './segredo.js?v=83';
+import { PLANTA, REGIOES, naPlanta, plantaEm, naRegiao, regiaoEm, leva, desloca, VAZIO } from './regioes.js?v=83';
 
 // v73: as medidas daqui são as da planta (o mapa de antes de as regiões se afastarem). O que sai para o jogo já saiu do lugar: leva()
 export const NA_PLANTA = {

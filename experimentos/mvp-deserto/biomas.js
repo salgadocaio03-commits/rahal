@@ -1,8 +1,8 @@
 // Rahal, mini jogo: o que cada bioma tem de seu (26/12/2026). Uma loja por região vende duas coisas que só existem ali, o básico de
 // viagem existe em toda região (mais caro longe), e três serviços que eram só do começo: cofre, cartazes e casa para alugar.
 // Nada aqui avisa nem marca no mapa: a pessoa descobre andando. Estado que o save guarda: G.bio.
-import { ITENS, ICONE, ICONE_P, novaGrade } from './itens.js?v=82';
-import { segundos, soma } from './relogio.js?v=82';
+import { ITENS, ICONE, ICONE_P, novaGrade } from './itens.js?v=83';
+import { segundos, soma } from './relogio.js?v=83';
 
 // tipo 'preparo': passa no corpo ou na arma e dura um tempo de verdade (dura, em segundos). so: 'carne' não serve num Casco
 Object.assign(ITENS, {

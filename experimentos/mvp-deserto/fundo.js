@@ -1,8 +1,8 @@
 // Rahal, mini MVP: v65, por dentro do Farol Tombado e da Mina Funda: onde se pisa, o que tem em cada lugar e o chão pintado.
 // Ficam numa caixa só deles (FUNDO), ao lado da caixa dos túneis, longe de tudo: a câmera não sai dela. O que acontece lá é em salnorte.js.
-import { LUGARES_NOVOS as N } from './terras.js?v=82';
+import { LUGARES_NOVOS as N } from './terras.js?v=83';
 
-import { COBRE_CASA, mobiliaCobre } from './cobre.js?v=82';
+import { COBRE_CASA, mobiliaCobre } from './cobre.js?v=83';
 export const FUNDO = { box: [41000, 130400, 50300, 137200] };
 export const noFundo = (x, y) => x > FUNDO.box[0] && x < FUNDO.box[2] && y > FUNDO.box[1] && y < FUNDO.box[3];
 export const PE_FAROL = [42200, 131100];   // o ponto do chão que serve de medida para tudo o que está dentro do farol

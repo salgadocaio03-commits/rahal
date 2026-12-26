@@ -1,8 +1,8 @@
 // Rahal, mini jogo: a Vila na Pedra viva (26/12/2026). Dez pessoas com casa, trabalho e hora de tudo; o bar da Nhá Firma, o cofre do
 // Seu Abílio, o curral do Rosalvo e a briga da vila com o Cascalho. Nada aqui é tarefa nem avisa: a pessoa ouve, vê e mexe se quiser.
 // Estado que o save guarda: G.vp. A mina de cobre e a cidade velha ficam em cobre.js.
-import { LUGARES_NOVOS as N } from './terras.js?v=82';
-import { ITENS } from './itens.js?v=82';
+import { LUGARES_NOVOS as N } from './terras.js?v=83';
+import { ITENS } from './itens.js?v=83';
 
 const L = N.vilapedra, P = (dx, dy, ex) => ({ x: L.x + dx, y: L.y + dy, ...ex });
 export const SALA_BAR = [56400, 131000, 900, 600], SALA_ABILIO = [58700, 131000, 700, 420];

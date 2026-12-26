@@ -1,7 +1,7 @@
 // Rahal, mini jogo: o fogo e o que se monta em qualquer lugar (26/12/2026, pedido do Caio).
 // Fogueiras acesas nas cidades, perto dos comerciantes de cada bioma e nos poços; toda fogueira cozinha, com um menu só. E o menu Construir (B, ou
 // segurar Select), que abre em qualquer lugar e diz o que cada coisa pede, o que falta e onde se acha. Não guarda nada no save.
-import { PARADAS, pertoDaEstrada } from './terras.js?v=82';
+import { PARADAS, pertoDaEstrada } from './terras.js?v=83';
 
 export function criaFogos(C) {
   const { G, eu, M, dist, som, aviso, escolhas, conta, tem } = C, bolsa = () => eu.corpo.grade;
