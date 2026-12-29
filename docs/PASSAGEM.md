@@ -380,3 +380,5 @@ Dicas: o teste do fogo da Brasa Viva às vezes falha por tempo; rode de novo ant
 ## O mundo que muda (v55, save v11), 22/12/2026
 - Aprovado pelo Caio e construído: `donos.js`, `montaDonos` em `mundo.js`, teste em `teste_mundo.py`. Plano em `docs/design/2026-12-22-mundo-que-muda.md`.
 - No ar desde 22/12/2026.
+
+**Amostra guardada, desligada (29/12/2026):** a luz do fogo e dos lampiões que para nas paredes e faz sombra (`luz.js`, `OPC.luzviva: false`). Só liga no jogo com o sim do Caio; aí faltam o botão nas Opções, `luz.js` no `modulepreload` do `index.html` e um teste próprio.

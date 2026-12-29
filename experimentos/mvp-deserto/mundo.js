@@ -146,7 +146,7 @@ export const CASAS = [
   ...CASAS_VILAS,   // por dentro das casas das terras longe (vilas.js), noutra caixa
   ...CASAS_FUNDO,   // v65: por dentro do Farol Tombado e os três andares da Mina Funda (fundo.js), numa caixa só deles
 ];
-const SALAS_E_CASAS = [...SALAS, ...CASAS.flatMap(c => c.salas || [c.sala])];   // salas: quando a casa tem mais de um pedaço de chão
+export const SALAS_E_CASAS = [...SALAS, ...CASAS.flatMap(c => c.salas || [c.sala])];   // salas: quando a casa tem mais de um pedaço de chão
 const pisaEm = ([a, b, w, h], x, y) => x >= a - 40 && x <= a + w + 40 && y >= b - 60 && y <= b + h + 60;
 export const casaEm = (x, y) => CASAS.find(c => c.salas ? c.salas.some(s => pisaEm(s, x, y)) : pisaEm(c.sala, x, y)) || null;
 export const chaoSala = ([x, y, w, h]) => [x - 16, y - 60, w + 32, h + 70];
