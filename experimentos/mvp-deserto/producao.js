@@ -48,7 +48,7 @@ export const RECEITAS_B = {
   oficina: [{ id: 'flecha', n: 10, de: { lenha: 1, sucata: 1 }, h: 1, txt: 'Fazer flechas' }, { id: 'flechaFerro', n: 8, de: { lenha: 1, ferro: 1 }, h: 1, txt: 'Fazer flechas de ferro' }, { id: 'faca', n: 1, de: { ferro: 2, lenha: 1 }, h: 2, txt: 'Bater uma faca' },
     { id: 'picareta', n: 1, de: { aco: 1, madeira: 1 }, h: 3, txt: 'Bater uma picareta' }, { id: 'pa', n: 1, de: { aco: 1, madeira: 1 }, h: 3, txt: 'Bater uma pá' }, { id: 'espada', n: 1, de: { aco: 3, couro: 1 }, h: 5, txt: 'Bater uma espada' }],
 };
-Object.assign(NOMES_NOVOS, { couro: ['couro', 'couros'] });
+Object.assign(NOMES_NOVOS, { couro: ['couro', 'couros'], flecha: ['flecha', 'flechas'], flechaFerro: ['flecha de ferro', 'flechas de ferro'], faca: ['faca', 'facas'], picareta: ['picareta', 'picaretas'], pa: ['pá', 'pás'], espada: ['espada', 'espadas'] });
 
 // ---------- quem trabalha nelas ----------
 export const GENTE_NOVA = {

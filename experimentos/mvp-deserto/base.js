@@ -178,7 +178,7 @@ export function criaBase(C) {
   const custoDe = P => (C.sabe('constroi', 2) ? Object.fromEntries(Object.entries(P.custo).map(([id, n]) => [id, id === 'cunhas' ? n : Math.max(1, Math.round(n * 0.8))])) : P.custo);
   const falta = custo => Object.entries(custo).filter(([id, n]) => tenho(id) < n).map(([id, n]) => [id, n - tenho(id)]);
   function gasta(custo) { for (const [id, n] of Object.entries(custo)) { let q = n; if (id === 'cunhas') { eu.corpo.cunhas -= n; som.moeda(); continue; } for (const g of grades()) { const k = Math.min(q, conta(g, id)); if (k) { tira(g, id, k); q -= k; } } } }
-  const diz = (id, n) => n + ' ' + NOME[id][n > 1 ? 1 : 0];
+  const diz = (id, n) => n + ' ' + (NOME[id] ? NOME[id][n > 1 ? 1 : 0] : ITENS[id].nome.toLowerCase());
   const lista = l => l.join(', ').replace(/, ([^,]*)$/, ' e $1');
   function entrega(id, n) { for (const g of grades()) { if (n <= 0) return; n = guarda(g, id, n); } if (n > 0) C.larga(id, n); }   // devolve material: onde couber, ou no chão
 
