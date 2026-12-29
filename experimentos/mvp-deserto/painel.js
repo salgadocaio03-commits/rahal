@@ -484,6 +484,7 @@ function abaInventario() {
     if (d.tipo === 'arma' && d.classe === 'arco' && !d.tiro) linhas.push(d.diz || (d.arma ? 'Armar de novo leva dois segundos' : d.puxa > 1 ? 'Corda pesada de puxar' : 'Corda leve de puxar'));
     if (foco.id.startsWith('flecha') && corpo.eq && PN.quem === 'eu' && !PN.loja) linhas.push('Usar: põe esta na corda');
     if (d.tipo === 'arma' && d.classe !== 'arco') linhas.push('Lâmina ' + fioDe(foco));
+    if (foco.enc) for (const k of foco.enc) linhas.push(({ dente: 'Dente encaixado: morde mais fundo', casco: 'Chapa encaixada: tira mais o equilíbrio', raio: 'Vidro de raio encaixado: às vezes estala', ceu: 'Ferro do céu no fio: custa a cegar' })[k]);
     if (d.ilegal) linhas.push((lj ? (recusa(foco) ? '<b class="pior">✖ Aqui não compram isto.</b> ' : '<b class="melhor">✔ Aqui compram isto.</b> ') : '') + 'Contrabando: só quem vive fora da lei compra, como a Lua e a Armaria da Ferrugem. O Cobrador da Arca toma.');
     if (d.def) linhas.push('Defesa ' + pct(d.def * (1 - 0.45 * (foco.gasto || 0))) + (d.defClava !== undefined ? ' contra fio e ponta, ' + pct(d.defClava) + ' contra pancada' : '') + ' · ' + costuraDe(foco) + (d.lento ? ' · pesa nos movimentos' : ''));
     if (d.sol > 0) linhas.push(d.sol >= 0.3 ? 'Protege bem do sol' : 'Protege um pouco do sol');

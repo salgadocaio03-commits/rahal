@@ -1,6 +1,6 @@
 """A carreira solo (29/12/2026): duelos com os mestres, a roda de aposta, os três bichos grandes, os lugares fechados, os encaixes,
 a parede, as roupas únicas, andar só, save, desenho e peso.
-Uso: python3 teste_solo.py [porta] [mestres duelo roda ver bichos medo cofres encaixe parede roupas so save desenho peso]"""
+Uso: python3 teste_solo.py [porta] [mestres duelo roda ver bichos medo cofres encaixe parede roupas so save controle desenho peso]"""
 from regioes_teste import ok, roda
 AJ = """() => { const Q = m.SOLO; window.Q = Q; window.z = () => G.solo; window.novoS = () => { Q.comeca(null); limpa(); };
   window.passaF = () => { const l = []; for (let i = 0; i < 6 && G.fala; i++) { const f = G.fala; m.fechaFala(); l.push(...f.linhas); if (f.depois) f.depois(); } return l; }; window.menu = t => { const o = G.menu && G.menu.opcoes.find(o => o.txt.includes(t)); if (!o || o.off) return false; m.fechaMenu(); o.f(); return true; }; window.ops = () => (G.menu ? G.menu.opcoes.map(o => o.txt + (o.off ? ' [não]' : '')) : []);
@@ -74,6 +74,13 @@ def so(J):
 def save(J):
     comum(J); r = J.e("""() => { novoS(); zeraEu(); const s = G.solo; s.v.ilda = 4; s.d.ilda = 4; s.b.avo.morto = 5; s.c.sal = 3; s.r.sal = [3, 0, 3]; s.par[0] = I.serIt(I.novaLendaria('seteCortes')); s.roda.g = 2; eu.corpo.eq.arma1.enc = ['dente', 'raio']; const t = JSON.stringify(m.dadosSave ? m.dadosSave() : S.dados()); return t.length; }""") if False else None
     r = J.e("""() => { const s = G.solo; s.v.ilda = 4; s.b.avo.morto = 5; s.c.sal = 3; s.r.sal = [3, 0, 3]; s.par[0] = I.serIt(I.novaLendaria('seteCortes')); const d = JSON.parse(JSON.stringify(Q.dados())); Q.comeca(null); const vazio = [G.solo.v.ilda, Q.unico.avo.morto]; Q.comeca(d); const p = [...m.M.coisas].filter(c => c.rgi === 'solodentro' && c.sala === 'sal').map(c => c.usa); return [vazio, G.solo.v.ilda, Q.unico.avo.morto, Q.unico.avo.oculto, p, I.desIt(G.solo.par[0]).lend]; }"""); ok(r == [[None, False], 4, True, True, [None, 'achaS', None], 'seteCortes'], f'guarda e devolve {r}')
+def controle(J):   # o caminho inteiro só com o controle: falar, aceitar, lutar, ganhar; e a roda; e a parede
+    comum(J)
+    J.e("""async () => { const V = [...document.scripts].map(s => s.src).join().match(/v=\\d+/)[0]; window.N = await import('./entrada.js?' + V); window.PAD = { axes: [0, 0, 0, 0], b: new Set() }; navigator.getGamepads = () => [{ axes: PAD.axes, buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: PAD.b.has(i), value: PAD.b.has(i) ? 1 : 0 })) }];
+      window.bt = (i, s = .12) => { PAD.b.add(i); m.passo(1 / 60); N.limpa(); for (let k = 0; k < s * 60; k++) { m.passo(1 / 60); N.limpa(); } PAD.b.delete(i); m.passo(1 / 60); N.limpa(); }; }""")
+    r = J.e("""() => { novoS(); zeraEu(); hora(12); const p = Q.pessoa.setecortes; chega(p); roda(.3); N.limpa(); const l = []; bt(3, .4); l.push(!!G.fala); for (let i = 0; i < 12 && G.fala; i++) bt(0, .3); l.push(ops()[0]); bt(0, .3); l.push(Q.emDuelo()); const b = Q.lutador.setecortes; let v = b.vida; for (let i = 0; i < 40; i++) { eu.vida = 1; const a = Math.atan2(b.y - eu.y, b.x - eu.x), d = Math.hypot(b.x - eu.x, b.y - eu.y); PAD.axes = d > 60 ? [Math.cos(a), Math.sin(a), 0, 0] : [Math.cos(a) * .3, Math.sin(a) * .3, 0, 0]; bt(0, .3); bt(2, .2); } PAD.axes = [0, 0, 0, 0]; l.push(b.oculto || b.vida < v); Q.encerra(); return l; }"""); ok(r == [True, 'Aceitar o duelo', True, True], f'duelo só no controle {r}')
+    r = J.e("""() => { novoS(); zeraEu(); eu.corpo.cunhas = 100; hora(21); chega(Q.rufino); roda(.4); N.limpa(); bt(3, .3); for (let i = 0; i < 8 && G.fala; i++) bt(0, .3); const a = ops().length; bt(13, .2); bt(13, .2); bt(0, .3); for (let i = 0; i < 8 && G.fala; i++) bt(0, .3); const b = ops()[0]; bt(0, .3); const r = [a, b, Q.emDuelo(), Q.duelo && Q.duelo.l.length, eu.corpo.cunhas]; Q.encerra(); return r; }"""); ok(r == [5, 'Dez cunhas', True, 2, 90], f'aposta só no controle, contra os dois {r}')
+    r = J.e("""() => { novoS(); zeraEu(); da('crinaAvo'); const c = m.M.coisas.find(c => c.usa === 'paredeCasa'); pasta(c.x, c.y + 10, true); roda(.2); N.limpa(); bt(3, .3); const o = ops(); bt(0, .3); return [o, Object.keys(G.solo.par)]; }"""); ok(r[1] == ['4'], f'parede só no controle {r}')
 def desenho(J):
     comum(J)
     for k in MS:
@@ -87,4 +94,4 @@ def desenho(J):
     J.e("""() => { G.solo.par = { 0: I.serIt(I.novaLendaria('seteCortes')), 4: 'crinaAvo', 5: 'peleNevoa', 9: 'couroVelho' }; const c = m.M.coisas.find(c => c.usa === 'paredeCasa'); pasta(c.x + 40, c.y + 90, true); }"""); J.foto('solo_parede', 1500)
 def peso(J):
     comum(J); r = J.e("""() => { const l = {}; const med = (x, y, n = 300) => { pasta(x, y); roda(1); const t = performance.now(); for (let i = 0; i < n; i++) { eu.vida = 1; m.passo(1 / 60); } return +((performance.now() - t) / n).toFixed(2); }; novoS(); hora(21); l.roda = med(Q.ARENA.x, Q.ARENA.y + 200); Q.abre('ver', ['tamanco', 'faisca'], { paga: 0, em1: 'tamanco' }); l.lutando = med(Q.ARENA.x, Q.ARENA.y + 260); for (const k of ['avo', 'nevoa', 'cinzento']) l[k] = med(Q.unico[k].x + 300, Q.unico[k].y); return l; }"""); ok(all(v < 6 for v in r.values()), f'ms por passo {r}')
-roda({('roda' if k == 'rodaA' else k): v for k, v in globals().items() if k in 'mestres duelo rodaA ver bichos medo cofres encaixe parede roupas so save desenho peso'.split()}, 'solo')
+roda({('roda' if k == 'rodaA' else k): v for k, v in globals().items() if k in 'mestres duelo rodaA ver bichos medo cofres encaixe parede roupas so save controle desenho peso'.split()}, 'solo')
