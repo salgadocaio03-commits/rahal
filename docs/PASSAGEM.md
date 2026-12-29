@@ -382,3 +382,5 @@ Dicas: o teste do fogo da Brasa Viva às vezes falha por tempo; rode de novo ant
 - No ar desde 22/12/2026.
 
 **Pronta no branch de trabalho, falta publicar (29/12/2026):** a luz do fogo e dos lampiões que para nas paredes e faz sombra (`luz.js`, ligada, com o botão "Sombras do fogo" nas Opções; teste em `teste_luz.py`).
+
+**Também no branch, falta publicar (29/12/2026), save v33:** os três caminhos aprovados pelo Caio (plano em `docs/design/2026-12-29-tres-caminhos.md`): a caravana própria e a produção na base, as facções com posto e traição, e a carreira solo (duelos, roda de aposta, três bichos únicos, lugares fechados, encaixes, parede de troféus e roupas únicas). O Caio recusou mestre que ensina golpe. Testes: `teste_comercio.py`, `teste_base.py`, `teste_faccoes.py`, `teste_solo.py`.
