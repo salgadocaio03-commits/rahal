@@ -98,4 +98,13 @@ function entrarEm(l, casa, q) { l.push({ tipo: 'ponto', x: q.x, y: q.y, usa: 'en
 // o que se colhe em volta de Beira-Funda: [o quê, x, y] (a ordem não muda: o save guarda por ela)
 export const PLANTAS = [['florNoite', LAG.x - 1090, LAG.y - 210], ['florNoite', LAG.x + 1060, LAG.y + 160], ['florNoite', LAG.x + 260, LAG.y + 690], ['florNoite', LAG.x - 420, LAG.y - 640], ['raizFunda', LAG.x - 1240, LAG.y + 330], ['raizFunda', LAG.x + 1180, LAG.y - 330], ['raizFunda', LAG.x + 720, LAG.y + 610], ['raizFunda', LAG.x + 380, LAG.y - 690],
   ['lodoAzul', LAG.x - 760, LAG.y + 330], ['lodoAzul', LAG.x + 800, LAG.y - 260], ['lodoAzul', ENG.x + 330, ENG.y + 80], ['lodoAzul', ENG.x - 500, ENG.y + 20], ['florNoite', ENG.x + 1080, ENG.y + 420], ['raizFunda', ENG.x + 700, ENG.y + 480]];
+// 29/12/2026: os quatro lugares fechados (solo.js). pt: onde se para, contado da peça; a sala tem o mesmo nome
+export const COFRES_SOLO = { can: { ...em(52200, 31300), casa: 'cofreCan', pt: [0, 60] }, sal: { ...em(53800, 17800), casa: 'cofreSal', pt: [-18, 60] }, cin: { ...em(72600, 17600), casa: 'cofreCin', pt: [0, 70] }, ver: { ...em(5200, 53200), casa: 'cofreVer', pt: [0, 70] } };
+export function pecasDoSolo({ p, l, tira }) {
+  const poe = (k, peca, ex = {}) => { const o = COFRES_SOLO[k]; tira(o.x, o.y, 330, 260); p(peca, o.x, o.y, ex); l.push({ tipo: 'ponto', x: o.x + o.pt[0], y: o.y + o.pt[1], usa: 'cofreS', sala: k, alcance: 125, rgi: 'solo' }); return o; };
+  let o = poe('can', 'poco_seco'); p('carroca_quebrada', o.x + 260, o.y - 60);
+  o = poe('sal', 'porta_maquina'); p('caixote', o.x + 250, o.y + 30);
+  o = poe('cin', 'boca_mina'); p('vagoneta', o.x + 270, o.y + 50); p('barricada', o.x - 260, o.y + 40);
+  o = COFRES_SOLO.ver; tira(o.x, o.y, 380, 300); p('poca', o.x, o.y + 10, { chao: true, raio: 0 }); o = poe('ver', 'ruina_escada', { caixas: [[-122, -14, 238, 28]] }); p('coluna_hera', o.x - 300, o.y - 60); p('coluna_hera', o.x + 300, o.y - 40);
+}
 export function pecasDeColher({ l, tira }) { PLANTAS.forEach(([k, x, y], i) => { tira(x, y, 50, 40); l.push({ tipo: 'ponto', x: Math.round(x), y: Math.round(y), usa: 'colheV', alcance: 85, rgi: 'verdeplanta', i }); }); }

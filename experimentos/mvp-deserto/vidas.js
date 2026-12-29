@@ -22,7 +22,7 @@ const F = (nome, vida, eq, anda, corre) => ({ nome, vida, eq, anda, corre, vista
 export const FERA_VIDAS = { capivarao: F('Capivarão', 2.2, 3, 50, 150), mulaferro: F('Mula-de-ferro', 2.8, 4, 56, 170), cascolargo: F('Casco-largo', 3.4, 5, 34, 88), pisaleve: F('Pisa-leve', 1.6, 1.8, 66, 215), lanudo: F('Lanudo', 2.3, 3, 48, 150) };
 export const CURRAIS = { capivarao: [LAG.x - 590, LAG.y + 770], mulaferro: [QUEI.x + 1040, QUEI.y + 260], cascolargo: [PORTO.x + 880, PORTO.y + 320], pisaleve: [FEIRA.x - 560, FEIRA.y + 190], lanudo: [MOST.x - 930, MOST.y + 410] };
 // a luz dos lugares grandes: [cor do ar, o quanto é escuro]
-const LUZ = { hospitalV: [[150, 190, 186], 0.5], imaC: [[178, 150, 128], 0.62], almiranteB: [[170, 178, 188], 0.5], enterradaD: [[206, 170, 120], 0.55], maquinasT: [[130, 140, 170], 0.66] };
+const LUZ = { hospitalV: [[150, 190, 186], 0.5], imaC: [[178, 150, 128], 0.62], almiranteB: [[170, 178, 188], 0.5], enterradaD: [[206, 170, 120], 0.55], maquinasT: [[130, 140, 170], 0.66], cofreCan: [[206, 170, 120], 0.6], cofreSal: [[190, 190, 200], 0.6], cofreCin: [[150, 120, 100], 0.86], cofreVer: [[130, 180, 180], 0.58] };
 const MEUS = ['folheiros', 'patrulhaV', 'fiscais'];
 
 export function criaVidas(C) {

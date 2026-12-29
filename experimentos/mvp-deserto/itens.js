@@ -179,6 +179,17 @@ export const ITENS = {
   aco: { nome: 'Barra de aço', tipo: 'minerio', w: 1, h: 2, kg: 3.2, val: 22, max: 4, desc: 'Ferro que apanhou na hora certa. Leve à Forja dos Trilhos: com aço e cunhas, a sua arma melhora.' },
   bronze: { nome: 'Bronze de navio', tipo: 'minerio', w: 1, h: 1, kg: 2.4, val: 20, max: 6, desc: 'Lasca de hélice, verde do mar que não existe mais. Numa ponta há marca de serra. É mercadoria: o Forte paga mais.' },
   vidroRaio: { nome: 'Vidro de raio', tipo: 'minerio', w: 1, h: 2, kg: 0.8, val: 42, max: 3, desc: 'Onde o raio cai na areia, a areia vira isto. Os Filhos do Sal dizem que guarda a sede. É mercadoria: a Arca paga mais.' },
+  // ---------- 29/12/2026: a carreira solo ----------
+  denteGrande: { nome: 'Dente de bicho grande', tipo: 'material', w: 1, h: 1, kg: 0.6, val: 90, max: 3, desc: 'Do tamanho de uma mão. O Bento sabe prender um destes numa arma.' },
+  crinaAvo: { nome: 'Crina da Avó', tipo: 'material', w: 2, h: 2, kg: 1.6, val: 260, unico: true, desc: 'Branca, e mais áspera que corda. As outras hienas não chegam perto do cheiro.' },
+  peleNevoa: { nome: 'Pele da Olho-de-Névoa', tipo: 'material', w: 2, h: 2, kg: 2.2, val: 300, unico: true, desc: 'Preta, com as manchas ainda mais pretas. Só dá para vê-las com a luz de lado.' },
+  presaCinzento: { nome: 'Presa do Cinzento', tipo: 'material', w: 1, h: 3, kg: 2.8, val: 280, unico: true, desc: 'Rachada de calor. Dias depois, ainda está morna.' },
+  aventalForja: { nome: 'Avental do Bigorna', tipo: 'roupa', slot: 'tronco', w: 2, h: 3, kg: 5.5, val: 420, lendaR: true, forma: 'aventalForja', def: 0.3, frio: 0.12, sol: 0.2, desc: 'Couro grosso, com trinta anos de fagulha. Quem veste não sai do lugar com pancada.' },
+  mantoLuas: { nome: 'Manto da Ilda', tipo: 'roupa', slot: 'tronco', w: 2, h: 3, kg: 1.6, val: 420, lendaR: true, forma: 'mantoLuas', def: 0.08, frio: 0.4, sol: 0.3, desc: 'Azul da hora em que não se vê mais o azul. De noite, só quem está muito perto repara em você.' },
+  couroVelho: { nome: 'Couro da Avó', tipo: 'roupa', slot: 'tronco', w: 2, h: 3, kg: 4, val: 420, lendaR: true, forma: 'couroVelho', def: 0.2, frio: 0.42, sol: 0.25, desc: 'Pelo branco nos ombros. Os outros bichos sentem de quem era, e não começam a briga.' },
+  perneira: { nome: 'Perneiras do Caçador', tipo: 'roupa', slot: 'pernas', w: 2, h: 2, kg: 1.4, val: 380, lendaR: true, forma: 'perneira', def: 0.16, frio: 0.15, sol: 0.2, desc: 'Casco em gomos, com ganchos de osso. Eram de um dos que foram atrás da onça. A perna machucada quase não atrasa o passo.' },
+  botasVento: { nome: 'Botas do Mensageiro', tipo: 'roupa', slot: 'pes', w: 2, h: 2, kg: 0.5, val: 380, lendaR: true, def: 0.04, frio: 0.08, cor: '#4a6a8a', desc: 'Mais leves que o pé. Correr na estrada, longe de briga, quase não cansa.' },
+  chapeuSal: { nome: 'Chapéu do Andarilho', tipo: 'roupa', slot: 'cabeca', w: 2, h: 2, kg: 0.4, val: 380, lendaR: true, def: 0.03, sol: 0.75, desc: 'Palha trançada com sal. A cabeça fica fresca, e de dia a boca demora muito mais para secar.' },
   ferroCeu: { nome: 'Ferro do céu', tipo: 'minerio', w: 1, h: 1, kg: 4, val: 85, max: 3, desc: 'Preto, pesado e frio até ao meio-dia. Caiu de cima. Um bom ferreiro sonha com isto.' },
   pluma: { nome: 'Pluma', tipo: 'material', w: 1, h: 1, kg: 0.05, val: 12, max: 12, desc: 'Comprida e inteira. Na cidade, põem no chapéu; no deserto, serve para calar a flecha.' },
   madreperola: { nome: 'Madrepérola', tipo: 'material', w: 1, h: 1, kg: 0.2, val: 15, max: 6, desc: 'O avesso da concha, com todas as cores do dia dentro. Veio de um mar que ninguém viu. É mercadoria: a Arca paga mais.' },
@@ -227,6 +238,8 @@ export const LENDARIAS = {
   queda: { base: 'espada', nome: 'Queda', ef: 'raio', forja: 3, cunhas: 240, desc: 'Espada de ferro do céu, preta de ponta a ponta. Quando acerta, estala como o dia em que caiu.' },
   cisco: { base: 'faca', nome: 'Cisco', ef: 'sangue', forja: 2, cunhas: 160, desc: 'Faca feita do resto do ferro do céu. Tão fina que o corte só dói depois.' },
   bico: { base: 'picareta', nome: 'Bico', ajuste: { dano: 0.17, fura: 0.12, vel: 1.0, eq: 0.16, fol: 0.12 }, desc: 'Picareta curta, de um ferro que ninguém da vila reconhece. Fura chapa como quem fura queijo, e ainda cava.' },
+  seteCortes: { base: 'sabre', nome: 'Sete Cortes', ef: 'sangue', ajuste: { vel: 1.28, fol: 0.1, dano: 0.15 }, desc: 'Um risco no punho para cada um que caiu. São sete, e sobra espaço.' },
+  silencio: { base: 'lanca', nome: 'Silêncio', ajuste: { alc: 172, eq: 0.3, vel: 0.95 }, desc: 'A lança do irmão que não fala. A ponta chega antes do som.' },
   presa: { base: 'lanca', nome: 'Presa da Ossada', ef: 'veneno', desc: 'Um dente da ossada amarrado numa haste. O veneno do bicho de antes nunca secou.' },
 };
 export const novaLendaria = k => novoItem(LENDARIAS[k].base, 1, { rar: 3, ef: LENDARIAS[k].ef, lend: k });
@@ -244,7 +257,7 @@ export function nomeIt(it) {
   const n = ITENS[it.id].nome + (ehSeca(it) ? ' seca' : it.cor ? ' (azul)' : '');
   return it.ef ? n + ' ' + EFEITOS[it.ef].de : n;
 }
-export const corIt = it => RARIDADE[(it && it.rar) || 0].cor;
+export const corIt = it => RARIDADE[(it && (it.rar || ITENS[it.id].lendaR && 3)) || 0].cor;
 export const descIt = it => (it.lend ? LENDARIAS[it.lend].desc : ITENS[it.id].desc) + (ehSeca(it) ? ' Secou. Não vale mais nada.' : it.sede ? ' As folhas murcharam: ela precisa de água hoje.' : '') + (it.ef ? ' ' + EFEITOS[it.ef].desc : '');
 export const ehSeca = it => (it.sede || 0) >= 2;   // a muda de árvore que ficou dois dias sem água
 export const precoIt = it => (ehSeca(it) ? 0 : Math.ceil(ITENS[it.id].val * RARIDADE[it.rar || 0].val));
@@ -255,8 +268,8 @@ export const precoVendaIt = it => ehSeca(it) ? 0 : Math.max(ITENS[it.id].val > 0
 // v44: o fio da arma em palavras (gasto vai de 0, nova, a 1, cega)
 export const fioDe = it => { const g = it.gasto || 0; return g < 0.15 ? 'afiada' : g < 0.4 ? 'com fio bom' : g < 0.75 ? 'com o fio gasto' : 'cega'; };
 // para o save: item comum vira só o nome; com raridade, vira um objeto
-export const serIt = it => (it.rar || it.ef || it.lend || it.gasto || it.cor || it.sede || it.agua || it.de ? { id: it.id, rar: it.rar || 0, ef: it.ef || null, lend: it.lend || null, ...(it.gasto ? { g: Math.round(it.gasto * 1000) / 1000 } : {}), ...(it.cor ? { c: it.cor } : {}), ...(it.sede ? { s: it.sede } : {}), ...(it.agua ? { a: it.agua } : {}), ...(it.de ? { m: it.de } : {}) } : it.id);
-export const desIt = x => (typeof x === 'string' ? novoItem(x) : novoItem(x.id, 1, { rar: x.rar || 0, ...(x.ef ? { ef: x.ef } : {}), ...(x.lend ? { lend: x.lend } : {}), ...(x.g ? { gasto: x.g } : {}), ...(x.c ? { cor: x.c } : {}), ...(x.s ? { sede: x.s } : {}), ...(x.a ? { agua: x.a } : {}), ...(x.m ? { de: x.m } : {}) }));
+export const serIt = it => (it.rar || it.ef || it.lend || it.gasto || it.cor || it.sede || it.agua || it.de || it.enc ? { id: it.id, rar: it.rar || 0, ef: it.ef || null, lend: it.lend || null, ...(it.gasto ? { g: Math.round(it.gasto * 1000) / 1000 } : {}), ...(it.cor ? { c: it.cor } : {}), ...(it.sede ? { s: it.sede } : {}), ...(it.agua ? { a: it.agua } : {}), ...(it.de ? { m: it.de } : {}), ...(it.enc ? { e: it.enc.slice() } : {}) } : it.id);
+export const desIt = x => (typeof x === 'string' ? novoItem(x) : novoItem(x.id, 1, { rar: x.rar || 0, ...(x.ef ? { ef: x.ef } : {}), ...(x.lend ? { lend: x.lend } : {}), ...(x.g ? { gasto: x.g } : {}), ...(x.c ? { cor: x.c } : {}), ...(x.s ? { sede: x.s } : {}), ...(x.a ? { agua: x.a } : {}), ...(x.m ? { de: x.m } : {}), ...(x.e ? { enc: x.e.slice() } : {}) }));
 
 export const SLOTS = ['arma1', 'arma2', 'cabeca', 'tronco', 'pernas', 'pes', 'mochila'];
 export const SLOT_NOME = { arma1: 'Mão', arma2: 'Segunda arma', cabeca: 'Cabeça', tronco: 'Tronco', pernas: 'Pernas', pes: 'Pés', mochila: 'Mochila' };
@@ -410,7 +423,8 @@ export const arma = c => (c.eq.arma1 ? armaDe(c.eq.arma1) : { nome: 'Mãos', cla
 export function armaDe(it) {
   if (ITENS[it.id].tipo !== 'arma') return { ...ITENS[it.id], nome: nomeIt(it), rar: it.rar || 0 };
   const d = it.lend && LENDARIAS[it.lend].ajuste ? { ...ITENS[it.id], ...LENDARIAS[it.lend].ajuste } : ITENS[it.id], r = RARIDADE[it.rar || 0];
-  return { ...d, id: it.id, nome: nomeIt(it), dano: d.dano * r.mul * (1 - 0.35 * (it.gasto || 0)), ef: it.ef || null, rar: it.rar || 0 };
+  const enc = it.enc || [];   // 29/12/2026: os encaixes (solo.js): dente morde mais, casco tira o equilíbrio
+  return { ...d, id: it.id, nome: nomeIt(it), enc, eq: (d.eq || 0) * (enc.includes('casco') ? 1.2 : 1), dano: d.dano * r.mul * (enc.includes('dente') ? 1.08 : 1) * (1 - 0.35 * (it.gasto || 0)), ef: it.ef || null, rar: it.rar || 0 };
 }
 export const armaId = c => (c.eq.arma1 ? c.eq.arma1.id : null);
 // contra: a classe do golpe. O casaco de muda segura fio e ponta, mas não segura pancada
