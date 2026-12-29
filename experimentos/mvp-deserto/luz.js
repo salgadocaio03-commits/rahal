@@ -1,15 +1,15 @@
-// Amostra (29/12/2026): a luz que para nas paredes e faz sombra. Desligada (OPC.luzviva) ate o Caio decidir.
-// Luz que bate nas coisas (amostra, 29/12/2026): até onde cada fogo e lampião enxerga, com parede no meio, e o lado para onde a sombra cai.
+// Luz que bate nas coisas (29/12/2026, `OPC.luzviva`, "Sombras do fogo" nas Opções): até onde cada fogo e lampião enxerga, com parede no meio, e o lado para onde a sombra cai.
 // Só contas, sem desenho. Tudo no chão visto de cima, onde a altura do mapa aparece achatada (ACHATA).
 export const ACHATA = 0.6;
-const VAZADO = /jaula|gaiola|varal|cerca|escada|boca|bandeira|tenda|toldo|corda|trilho|ninho|ponte|arvore|palmeira|cacto|moita|lampiao|poste|fogueira/;
+const EMBAIXO = 110000;
+const VAZADO = /jaula|gaiola|varal|cerca|escada|boca|bandeira|tenda|toldo|corda|trilho|ninho|ponte|arvore|palmeira|cacto|moita|lampiao|poste|fogueira|estabulo|placa|caixa_dagua|cais|jardim|estatua|fonte|mesa_serra|beliche|curral|roldana|guindaste|costela|estaca|carroca|vagoneta|fardo|barricada|bomba|ferro_velho|palafita|barco|pilha_toras/;
 export function criaLuz({ M, AREAS, TUNEIS, sil }) {
   AREAS = AREAS.map(([x, y, w, h], i) => { const k = i < TUNEIS ? 24 : 60; return [x - k, y - 24, w + 2 * k, h + 24 + k, i < TUNEIS ? 60 : 230]; });   // nos túneis a parede do fundo é baixa; nas casas, alta
   const guardadas = new Map(); let quadro = 0, contas = 0;
   const alto = (c, base) => Math.max(30, Math.min(460, base - (c.y - c.oy)));
-  const parede = c => c.tipo === 'peca' && !c.chao && !c.oculto && c.caixas && c.img && !VAZADO.test(c.nome || '') && c.oy > 130;
+  const parede = c => c.tipo === 'peca' && !c.chao && !c.oculto && c.caixas && c.img && !VAZADO.test(c.nome || '') && (c.oy > 130 || c.base && /muro|portao/.test(c.base.t));
   function caixas(x, y, r) {   // as paredes ao alcance: [x0, y0, x1, y1, altura]
-    const l = [];
+    const l = []; if (y > EMBAIXO) return l;   // lá embaixo quem segura a luz é a rocha e a parede da casa; móvel só faz sombra
     for (const c of M.coisas) { const v = r + 700 + (c.vao || 0); if (Math.abs(c.x - x) > v || Math.abs(c.y - y) > v || !parede(c)) continue;
       for (const [a, b, w, h] of c.caixas) { const q = [c.x + a, c.y + b, c.x + a + w, c.y + b + h]; if (w < 26 && h < 26 || q[2] < x - r || q[0] > x + r || q[3] < y - r || q[1] > y + r) continue; q.push(alto(c, q[3]), c); l.push(q); } }
     return l;
@@ -60,7 +60,7 @@ export function criaLuz({ M, AREAS, TUNEIS, sil }) {
     const m = f0 && f0.meio === Math.ceil(R * K) ? f0.m : document.createElement('canvas'), meio = Math.ceil(R * K), cx = m.getContext('2d');
     if (m.width !== meio * 2 || m.height !== meio * 2) m.width = m.height = meio * 2; else { cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = 'source-over'; cx.clearRect(0, 0, meio * 2, meio * 2); }
     cx.setTransform(K, 0, 0, K, meio, meio); cx.fillStyle = '#fff'; cx.beginPath(); pts.forEach((u, i) => i ? cx.lineTo(u.x, u.y) : cx.moveTo(u.x, u.y)); cx.fill();
-    for (const f of faces) if (f.q !== 'rocha') { const d = Math.min(60, f.q[3] - f.q[1]); cx.fillRect(f.x0 - 2, f.y - d, f.x1 - f.x0 + 4, d + 3); }   // o chão entre o pé do desenho e a beira da caixa
+    for (const f of faces) if (f.q !== 'rocha') { const d = 60; cx.fillRect(f.x0 - 2, f.y - d, f.x1 - f.x0 + 4, d + 3); }   // o chão entre o pé do desenho e a beira da caixa
     for (const f of faces) if (f.q === 'rocha') cx.fillRect(f.x0, f.y - f.H, f.x1 - f.x0, f.H + 2);
     // cada parede tapa o chão claro atrás dela, com o contorno do desenho; a face virada para a luz fica acesa
     for (const c of [...new Set(B.map(q => q[5]))].sort((a, b) => a.y - b.y)) {
@@ -70,6 +70,7 @@ export function criaLuz({ M, AREAS, TUNEIS, sil }) {
       const F = faces.filter(f => f.q[5] === c); if (!F.length) continue;
       cx.save(); cx.beginPath(); for (const f of F) cx.rect(f.x0 - 34, f.y - f.H - 4, f.x1 - f.x0 + 68, f.H + 64); cx.clip(); cx.drawImage(im, px, py, w, h); cx.restore();
     }
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = 'copy'; cx.filter = 'blur(1.1px)'; cx.drawImage(m, 0, 0); cx.filter = 'none'; cx.globalCompositeOperation = 'source-over';   // beira macia, sem serrinha
     return { x, y, m, meio, n: quadro };
   }
   function forma(z, sub) {   // guardada enquanto a luz não se mexe; refeita de tempos em tempos, porque o mundo muda

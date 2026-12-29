@@ -503,7 +503,7 @@ const noBrancoVivo = o => !o.sub && noBranco(o.x, o.y, 0.97) && !naFenda(o.x, o.
 const noSal = (x, y) => (noBranco(x, y, 0.95) && !naFenda(x, y)) || (SAIS || (SAIS = M.coisas.filter(c => c.nome === 'sal' || c.nome === 'laje_sal'))).some(s => Math.abs(s.x - x) < 70 && Math.abs(s.y - y) < 38);
 const naTela = c => c.x > cam.x - 200 && c.x < cam.x + VW + 200 && c.y > cam.y - 100 && c.y < cam.y + VH + 300;
 for (let i = 0; i < 50; i++) G.areiaVento.push({ x: R() * 2000, y: R() * 1200, v: entre(90, 190), c: entre(6, 16) });
-const OPC = Object.assign({ calor: true, tremor: true, vibrar: true, fps: false, musica: true, sombras: true, minimapa: true, nitido: true, numeros: true, luzviva: false }, JSON.parse(localStorage.getItem('rahal-mvp-opcoes') || '{}'));
+const OPC = Object.assign({ calor: true, tremor: true, vibrar: true, fps: false, musica: true, sombras: true, minimapa: true, nitido: true, numeros: true, luzviva: true }, JSON.parse(localStorage.getItem('rahal-mvp-opcoes') || '{}'));
 if (OPC.nitido === false) { TELA.leve = true; ajusta(); }
 const guardaOpc = () => localStorage.setItem('rahal-mvp-opcoes', JSON.stringify(OPC));
 // volume em degraus com nome (sem número na tela); música desligada continua sendo OPC.musica = false, como já era guardado
@@ -4649,6 +4649,7 @@ function abreOpcoes(sel = 0, volta = () => abrePausa(6)) {
     liga('vibrar', 'Vibração do controle', 'O controle vibra nos golpes e no tremor da areia.'),
     liga('nitido', 'Personagens nítidos', 'Pessoas e bichos com todos os detalhes. Desligue se o jogo ficar lento.'),
     liga('sombras', 'Sombras do sol', 'Cada coisa deita uma sombra que gira com o sol: comprida de manhã e de tarde, curta ao meio-dia. Desligue se o jogo pesar.'),
+    liga('luzviva', 'Sombras do fogo', 'Fogueira e lampião fazem sombra de noite e lá embaixo, e a parede segura a luz. Desligue se o jogo pesar.'),
     liga('minimapa', 'Minimapa', 'Um mapa redondo no canto de baixo à esquerda, com o que você já viu, os lugares e a seta de para onde está olhando.'),
     volume('Música', () => (OPC.musica ? nivelDe(OPC.volMusica) || 3 : 0), v => { OPC.musica = v > 0; if (v) OPC.volMusica = v; }, 'Alaúde, flauta e tambor, compostos na hora. Alto, médio, baixo ou desligado.'),
     volume('Sons', () => nivelDe(OPC.volSons), v => { OPC.volSons = v; }, 'Golpes, passos, vento, bichos e fogueira. Alto, médio, baixo ou desligado.'),
@@ -6181,7 +6182,7 @@ function desenha() {
       if (!vemAi(p)) sombraLonga(S, F.img, col * F.fw, linha * F.fh, F.fw, F.fh, p.x, p.y, F.ox, F.oy);
     }
   }
-  if (OPC.luzviva) { LUZ.passo(); LQ = luzesNaTela(ox, oy); sombrasDoFogo(visivel); }
+  if (OPC.luzviva && escuridao() > 0.02) { LUZ.passo(); LQ = luzesNaTela(ox, oy); sombrasDoFogo(visivel); }
   for (const c of G.noChao) if (visivel(c)) {
     const ic = ICONE[c.id] || ICONE.sucata, iw = ic.width, ih = ic.height;
     sombra(c.x, c.y, Math.max(10, iw * 0.4), 3); g.drawImage(ic, Math.round(c.x - iw / 2), Math.round(c.y - ih + 4));
@@ -6373,7 +6374,7 @@ function sombrasDoFogo(visivel) {
 function luzDoDia(ox, oy) {
   const c = eu.sub && NOR.dentro() ? NOR.cor() : eu.sub && COB.dentro() ? COB.cor() : eu.sub && VID.grande() ? VID.cor().slice() : eu.sub ? (casaEm(eu.x, eu.y) ? (casaEm(eu.x, eu.y).id === 'gruta' ? [168, 196, 214] : [236, 214, 186]) : [150, 128, 112]) : corDoCeu(hora()), esc = escuridao();
   if (G.amarelo && !eu.sub) { const k = 0.55 * G.amarelo; for (let i = 0; i < 3; i++) c[i] = Math.round(c[i] * (1 - k + k * [1, 0.86, 0.58][i])); }   // v58: a véspera da tempestade é amarela
-  const viva = OPC.luzviva, L = viva ? LQ : luzesNaTela(ox, oy);
+  const viva = OPC.luzviva && esc > 0.02, L = viva ? LQ : luzesNaTela(ox, oy);
   const fx = viva ? ((ox % 4) + 4) % 4 : 0, fy = viva ? ((oy % 4) + 4) % 4 : 0; ox -= fx; oy -= fy;   // a grade da luz fica presa no mundo
   if (c.some(v => v < 255)) {
     // v58: perto do fogo a cor da noite dá lugar à cor da chama; onde não há luz fica exatamente como antes
