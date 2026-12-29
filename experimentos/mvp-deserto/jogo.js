@@ -1750,7 +1750,7 @@ function passoFlechas(dt) {
         if (f.dono === eu && o.inimigo) treina('arco', 0.06 * HAB.aula(o));
         recebe(o, f.dono, f.dano * jeitoDoArco(f, o) * (f.dono === eu ? 1 + tk('arco') * 0.015 + (sabe('arco', 3) ? 0.12 : 0) : 1), false, { classe: 'arco', eq: f.eq, ef: f.ef, fura: f.fura < 1 ? f.fura : 0, rompe: f.rompe }, f.vx / d, f.vy * 1.6 / d, true);
         f.vida = -1; f.acertou = 1;
-        if (f.dono === eu && !FLECHAS[f.mun].queima && R() < 0.65) (o.cravadas = o.cravadas || {})[f.mun] = (o.cravadas[f.mun] || 0) + 1;   // a flecha fica cravada e cai junto quando ele cai
+        if (f.dono === eu && FLECHAS[f.mun] && !FLECHAS[f.mun].queima && R() < 0.65) (o.cravadas = o.cravadas || {})[f.mun] = (o.cravadas[f.mun] || 0) + 1;   // a flecha fica cravada e cai junto quando ele cai
       }
     }
     if (!f.dono.inimigo) for (const c of CALANGOS) if (c.vivo && f.vida > 0 && Math.hypot(c.x - f.x, (c.y - f.y) * 1.6) < 18 && f.tiro !== 'boleadeira') { matouCalango(c, f.vx / 600, f.vy / 600); f.vida = -1; f.acertou = 1; }

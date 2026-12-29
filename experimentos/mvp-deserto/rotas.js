@@ -48,3 +48,5 @@ export function noCaminho(r, s) {
   return { x: P[0][0], y: P[0][1], ux: 1, uy: 0 };
 }
 export const nosDaEstrada = () => { monta(); return NOS; };
+// a conta das junções demora um décimo de segundo: fica pronta na tela de título, e não na hora de abrir o menu da caravana
+if (typeof requestIdleCallback === 'function') requestIdleCallback(monta, { timeout: 5000 });
