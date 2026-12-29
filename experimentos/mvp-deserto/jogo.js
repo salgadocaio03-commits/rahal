@@ -6338,12 +6338,15 @@ let LQ = [];   // as luzes deste quadro (contadas uma vez só: a chama pisca por
 const luzesNaTela = (ox, oy) => luzes().filter(z => z.x + z.r > ox && z.x - z.r < ox + VW && z.y + z.r > oy && z.y - z.r < oy + VH);
 const luzT = document.createElement('canvas'), lt = luzT.getContext('2d');
 // pinta a luz num quadro à parte e recorta pelo molde: só fica onde ela chega de verdade
-function pintaLuz(cx, z, gr, ox, oy, E) {   // E: quantos pontos do mundo por ponto de cx
-  const f = LUZ.forma(z, eu.sub), r = z.r / 4, m = f.meio, n = m * 2, dx = (z.x - f.x) / 4 + m, dy = (z.y - f.y) / 4 + m;
-  if (luzT.width < n || luzT.height < n) luzT.width = luzT.height = n;
-  lt.globalCompositeOperation = 'copy'; lt.setTransform(1, 0, 0, 1, dx, dy); lt.fillStyle = gr; lt.beginPath(); lt.arc(0, 0, r, 0, 6.283); lt.fill();
-  lt.setTransform(1, 0, 0, 1, 0, 0); lt.globalCompositeOperation = 'destination-in'; lt.drawImage(f.m, 0, 0);
-  const k = 4 / E; cx.drawImage(luzT, 0, 0, n, n, (f.x - ox) / E - m * k, (f.y - oy) / E - m * k, n * k, n * k);
+function pintaLuz(cx, z, gr, ox, oy, r) {   // tudo em quartos de ponto do mundo; r: até onde esta pintura vai. Só mexe no pedaço que aparece na tela
+  const f = LUZ.forma(z, eu.sub), m = f.meio, X = (f.x - ox) / 4 - m, Y = (f.y - oy) / 4 - m, dx = (z.x - f.x) / 4 + m, dy = (z.y - f.y) / 4 + m;
+  const a = Math.max(0, Math.floor(dx - r), Math.floor(-X)), b = Math.max(0, Math.floor(dy - r), Math.floor(-Y)), w = Math.min(m * 2, Math.ceil(dx + r), Math.ceil(cx.canvas.width - X)) - a, h = Math.min(m * 2, Math.ceil(dy + r), Math.ceil(cx.canvas.height - Y)) - b;
+  if (w <= 0 || h <= 0) return;
+  if (luzT.width < w || luzT.height < h) { luzT.width = Math.max(luzT.width, w); luzT.height = Math.max(luzT.height, h); }
+  lt.setTransform(1, 0, 0, 1, 0, 0); lt.globalCompositeOperation = 'source-over'; lt.clearRect(0, 0, w, h);
+  lt.setTransform(1, 0, 0, 1, dx - a, dy - b); lt.fillStyle = gr; lt.fillRect(a - dx, b - dy, w, h);
+  lt.setTransform(1, 0, 0, 1, 0, 0); lt.globalCompositeOperation = 'destination-in'; lt.drawImage(f.m, -a, -b);
+  cx.drawImage(luzT, 0, 0, w, h, Math.round(X + a), Math.round(Y + b), w, h);
 }
 // a sombra que o fogo faz de cada pessoa e coisa, no chão, para o lado contrário
 function sombrasDoFogo(visivel) {
@@ -6386,7 +6389,7 @@ function luzDoDia(ox, oy) {
         const x = (z.x - ox) / 4, y = (z.y - oy) / 4, r = z.r / 4, d = z.cor.map((v, i) => Math.max(0, Math.round((255 - (255 - v) * 0.4 - c[i]) * 0.45)));
         const gr = lg.createRadialGradient(x, y, 0, x, y, r);
         gr.addColorStop(0, `rgba(${d.join(',')},1)`); gr.addColorStop(0.5, `rgba(${d.join(',')},.6)`); gr.addColorStop(1, `rgba(${d.join(',')},0)`);
-        if (viva) { const q = lt.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, `rgba(${d.join(',')},1)`); q.addColorStop(0.5, `rgba(${d.join(',')},.6)`); q.addColorStop(1, `rgba(${d.join(',')},0)`); pintaLuz(lg, z, q, ox, oy, 4); continue; }
+        if (viva) { const q = lt.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, `rgba(${d.join(',')},1)`); q.addColorStop(0.5, `rgba(${d.join(',')},.6)`); q.addColorStop(1, `rgba(${d.join(',')},0)`); pintaLuz(lg, z, q, ox, oy, r); continue; }
         lg.fillStyle = gr; lg.fillRect(Math.floor(x - r), Math.floor(y - r), Math.ceil(r * 2) + 1, Math.ceil(r * 2) + 1);
       }
       g.imageSmoothingEnabled = false; g.drawImage(luzQ, -fx, -fy, w * 4, h * 4); g.imageSmoothingEnabled = false;
@@ -6403,22 +6406,23 @@ function luzDoDia(ox, oy) {
       if (x < -r || y < -r || x > w + r || y > h + r) continue;
       const gr = ng.createRadialGradient(x, y, 0, x, y, r);
       gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.45, 'rgba(0,0,0,.75)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-      if (viva) { const q = lt.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, 'rgba(0,0,0,1)'); q.addColorStop(0.45, 'rgba(0,0,0,.75)'); q.addColorStop(1, 'rgba(0,0,0,0)'); pintaLuz(ng, z, q, ox, oy, 4); continue; }
+      if (viva) { const q = lt.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, 'rgba(0,0,0,1)'); q.addColorStop(0.45, 'rgba(0,0,0,.75)'); q.addColorStop(1, 'rgba(0,0,0,0)'); pintaLuz(ng, z, q, ox, oy, r); continue; }
       ng.fillStyle = gr; ng.beginPath(); ng.arc(x, y, r, 0, 6.283); ng.fill();
     }
     g.imageSmoothingEnabled = false; g.drawImage(noite, -fx, -fy, w * 4, h * 4);
   }
   g.globalCompositeOperation = 'lighter';
   if (viva) { lg.globalCompositeOperation = 'copy'; lg.fillStyle = '#000'; lg.fillRect(0, 0, luzQ.width, luzQ.height); lg.globalCompositeOperation = 'lighter'; }   // o brilho de todas junta num quadro só
+  let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
   for (const z of L) {
     const x = z.x - ox, y = z.y - oy, r = z.r * 0.5, a = 0.1 + 0.18 * esc;
     if (x < -r || y < -r || x > VW + r || y > VH + r) continue;
     const gr = g.createRadialGradient(x, y, 0, x, y, r);
     gr.addColorStop(0, `rgba(${z.cor.join(',')},${a})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
-    if (viva) { const q = lt.createRadialGradient(0, 0, 0, 0, 0, r / 4); q.addColorStop(0, `rgba(${z.cor.join(',')},${a})`); q.addColorStop(1, 'rgba(0,0,0,0)'); pintaLuz(lg, z, q, ox, oy, 4); continue; }
+    if (viva) { const q = lt.createRadialGradient(0, 0, 0, 0, 0, r / 4); q.addColorStop(0, `rgba(${z.cor.join(',')},${a})`); q.addColorStop(1, 'rgba(0,0,0,0)'); pintaLuz(lg, z, q, ox, oy, r / 4); bx0 = Math.min(bx0, x - r); by0 = Math.min(by0, y - r); bx1 = Math.max(bx1, x + r); by1 = Math.max(by1, y + r); continue; }
     g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
   }
-  if (viva && L.length) { g.imageSmoothingEnabled = false; g.drawImage(luzQ, -fx, -fy, luzQ.width * 4, luzQ.height * 4); g.imageSmoothingEnabled = false; }
+  if (viva && L.length) { g.imageSmoothingEnabled = false; const a = clamp(Math.floor(bx0 / 4), 0, luzQ.width), b = clamp(Math.floor(by0 / 4), 0, luzQ.height), w = clamp(Math.ceil(bx1 / 4), 0, luzQ.width) - a, h = clamp(Math.ceil(by1 / 4), 0, luzQ.height) - b; if (w > 0 && h > 0) g.drawImage(luzQ, a, b, w, h, a * 4 - fx, b * 4 - fy, w * 4, h * 4); }
   g.globalCompositeOperation = 'source-over';
   ox += fx; oy += fy;
   for (const z of L) if (z.chama) { const x = Math.round(z.x - ox), y = Math.round(z.y - oy); g.fillStyle = '#ffd25a'; g.fillRect(x - 2, y - 3, 4, 6); g.fillStyle = '#fff6d0'; g.fillRect(x - 1, y - 2, 2, 3); }
