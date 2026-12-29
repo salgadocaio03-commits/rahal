@@ -39,7 +39,7 @@ export function criaDinheiro(C) {
 
   // ---------- a Odete: o cofre e as caravanas ----------
   function menuCofre(volta, quem = 'Odete') {
-    const d = D(), b = bolso(), metade = Math.floor(b / 2), poe = n => { const corte = Math.max(1, Math.round(n * TAXA_COFRE)); paga(n); d.cofre += n - corte; aviso(quem === 'Odete' ? 'A Odete tranca o cofre e risca o livro.' : 'O selo da Guilda estala no papel. A conta é a mesma em todo lugar.', 2.5); menuCofre(volta, quem); };
+    const d = D(), b = bolso(), metade = Math.floor(b / 2), poe = n => { const corte = C.semTaxa() ? 0 : Math.max(1, Math.round(n * TAXA_COFRE)); paga(n); d.cofre += n - corte; aviso(quem === 'Odete' ? 'A Odete tranca o cofre e risca o livro.' : 'O selo da Guilda estala no papel. A conta é a mesma em todo lugar.', 2.5); menuCofre(volta, quem); };
     const tira = n => { d.cofre -= n; recebe(n); menuCofre(volta, quem); };
     escolhas('Cofre da Guilda', [
       b >= 20 && { txt: 'Guardar tudo (' + b + ' cunhas)', f: () => poe(b) },
@@ -47,7 +47,7 @@ export function criaDinheiro(C) {
       d.cofre > 0 && { txt: 'Tirar tudo (' + d.cofre + ' cunhas)', f: () => tira(d.cofre) },
       d.cofre >= 40 && { txt: 'Tirar metade (' + Math.floor(d.cofre / 2) + ' cunhas)', f: () => tira(Math.floor(d.cofre / 2)) },
       { txt: 'Voltar', f: volta },
-    ].filter(Boolean), d.cofre ? 'Guardado: ' + d.cofre + ' cunhas.' : 'De cada vinte cunhas, uma fica com a Guilda.');
+    ].filter(Boolean), d.cofre ? 'Guardado: ' + d.cofre + ' cunhas.' : C.semTaxa() ? 'Para quem é da casa, a Guilda não cobra.' : 'De cada vinte cunhas, uma fica com a Guilda.');
   }
   function menuAposta(volta) {
     const quem = C.caravanas();   // [{ id, nome, perdida }]

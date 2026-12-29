@@ -62,7 +62,7 @@ export function criaDestino(C) {
   const guardas = k => C.bandidos.filter(b => doGrupo[k](b) && !b.caido && !b.oculto);
   const aberta = k => ['correntes', 'correntes2'].includes(G.donos.l[k].dono) && guardas(k).length > 0;
   function ondePrende(por) {   // para onde levam (ou null: não têm mais onde prender ninguém)
-    if (!por || !['correntes', 'raspagem', 'patrulha'].includes(por.grupo)) return null;
+    if (!por || C.solto() || !['correntes', 'raspagem', 'patrulha'].includes(por.grupo)) return null;
     const l = Object.keys(CELA).filter(aberta), perto = por.grupo === 'raspagem' ? 'raspagem' : por.grupo === 'correntes' ? 'tuneis' : dist(eu, W) < dist(eu, CELA.tuneis.fora) ? 'raspagem' : 'tuneis';
     return l.includes(perto) ? perto : l[0] || null;
   }

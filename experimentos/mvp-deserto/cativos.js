@@ -146,7 +146,7 @@ export function criaCativos(C) {
   }
   function vende(f, c) {
     const n = quem(f), q = preco(f, 1), era = morador(f); f.no === 'algemas' && guarda(bolsa(), 'algemas', 1); fim(f, 'vendido'); eu.corpo.cunhas += q; som.moeda();
-    C.fato('vendeu', { x: era ? 1.4 : 1 }); C.mudaFama('imperio', 0.05); C.mudaFama('moradores', era ? -0.3 : -0.1); if (G.fendas) G.fendas.conf = Math.max(-1, (G.fendas.conf || 0) - 0.12); C.mudaFama('peregrinos', -0.05); noticia(era ? 'vendeuMorador' : 'vendeu', n);
+    C.fato('vendeu', { x: era ? 1.4 : 1 }); C.vendeuGente(); C.mudaFama('imperio', 0.05); C.mudaFama('moradores', era ? -0.3 : -0.1); if (G.fendas) G.fendas.conf = Math.max(-1, (G.fendas.conf || 0) - 0.12); C.mudaFama('peregrinos', -0.05); noticia(era ? 'vendeuMorador' : 'vendeu', n);
     C.lembra('Vendi ' + n + ' às Correntes. ' + (era ? 'Tinha uma casa, uma porta, um nome.' : 'O dinheiro é igual a qualquer outro. Contei duas vezes.'));
     abreFala(c.nome, [um(['Dentes bons. Costas boas. Serve.', 'Assina aqui. Não sabe? Então aperta o dedo.', 'O sal não pergunta de onde vem.']), 'Toma. Se aparecer mais, você sabe onde a gente passa.']);
   }

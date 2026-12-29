@@ -268,7 +268,7 @@ export function criaCinzas(C) {
     if (c === quiteria) {
       if (!direito()) { alarme = alarme || { est: 'aviso', t: 6 }; som.alerta(); return abreFala(c.nome, ['Você não está no meu livro.', 'Eu vou contar até dez, e depois vou gritar.']); }
       return abreFala(c.nome, n ? [Z().falta >= G.dia ? 'O comboio não chegou. Se você tem ferro, hoje eu pago bem.' : 'Bota na balança. Eu conto.'] : ['Quitéria. Intendência. Ferro entra por aqui, cunha sai por aqui.', 'Não encosta em nada que não seja seu.'], () => escolhas(c.nome, [loja,
-        { txt: 'Dormir num beliche (três cunhas)', off: corpo.cunhas < 3, porque: 'Faltam cunhas.', f: () => { if (eu.need.sono < 0.3) return aviso('Você não está com sono.', 2); corpo.cunhas -= 3; som.moeda(); C.dormir(true); } }, prosa, tchau]));
+        { txt: C.cama() ? 'Dormir no seu beliche' : 'Dormir num beliche (três cunhas)', off: !C.cama() && corpo.cunhas < 3, porque: 'Faltam cunhas.', f: () => { if (eu.need.sono < 0.3) return aviso('Você não está com sono.', 2); if (!C.cama()) { corpo.cunhas -= 3; som.moeda(); } C.dormir(true); } }, prosa, tchau]));
     }
     if (c === tenaz) {
       const f = conta(bolsa(), 'ferro'), a = conta(bolsa(), 'aco'), it = corpo.eq.arma1, pode = it && C.podeRefinar(it), na = it && it.rar ? 4 : 2, nc = it && it.rar ? 75 : 30, sumiu = Object.values(Z().soltos).some(d => G.dia - d < 5) && Z().agrad !== 1;

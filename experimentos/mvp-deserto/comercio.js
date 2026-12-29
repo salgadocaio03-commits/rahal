@@ -33,7 +33,7 @@ export function criaComercio(C) {
   // ---------- as pessoas: três condutores, duas escoltas para cada um, o dono da concorrência ----------
   const P = COND.map((q, k) => ({ q, k,
     c: C.cid('cond' + k, q.nome, 'andarilho', 600, 1500 + k * 60, { arte: q.arte, ela: !!q.ela, oculto: true, daCar: k, alcance: 125 }),
-    g: [0, 1].map(i => C.cid('condg' + k + i, i ? 'Escolta sua' : 'Escolta sua', 'andarilho', 600, 1700 + k * 60 + i * 20, { arte: 'escolta', oculto: true, daCar: k, alcance: 105, guarda: true, vidaMax: 1.8, equilMax: 1.4, equil: 1.4, corpo: C.corpoDeGuarda(i ? 'espada' : 'lanca', 'capacete') })), b: null, tipo: null, visivel: false }));
+    g: [0, 1].map(i => C.cid('condg' + k + i, i ? 'Escolta sua' : 'Escolta sua', 'andarilho', 600, 1700 + k * 60 + i * 20, { arte: 'escoltasua', oculto: true, daCar: k, alcance: 105, guarda: true, vidaMax: 1.8, equilMax: 1.4, equil: 1.4, corpo: C.corpoDeGuarda(i ? 'espada' : 'lanca', 'capacete') })), b: null, tipo: null, visivel: false }));
   const rival = C.cid('rival', 'Balbino Meia-Conta', 'andarilho', 600, 2000, { arte: 'balbino', oculto: true, daCar: 'rival', alcance: 125 });
   const VEND = [0, 1, 2].map(i => C.cid('vendp' + i, ['Dalva', 'Nico', 'Dona Benta'][i], 'andarilho', 600, 2100 + i * 40, { arte: ['carregadora', 'caravaneiro', 'carregadora'][i], ela: i !== 1, oculto: true, daCar: 'ponto', alcance: 120 }));
   C.cidadaos.push(...P.flatMap(p => [p.c, ...p.g]), rival, ...VEND); C.gente.push(...P.flatMap(p => [p.c, ...p.g]), rival, ...VEND);
@@ -216,7 +216,7 @@ export function criaComercio(C) {
       { txt: 'Desfazer a caravana', info: 'metade do que custou', f: () => escolhas('Desfazer?', [{ txt: 'Não, deixa como está', f: volta }, { txt: 'Desfazer', f: () => { for (const e of f.grade.l) C.largaIt(e.it, P[f.k].c.x, P[f.k].c.y + 40); recebe(f); eu.corpo.cunhas += Math.round((f.pago || 200) / 2); Z().l.splice(Z().l.indexOf(f), 1); some(P[f.k]); som.moeda(); aviso(q.nome.split(' ')[0] + ' tira o chapéu e leva o bicho pela corda.', 3); } }]) }, tchau].filter(Boolean));
   }
   function viagem(f) {
-    const volta = () => viagem(f), G1 = 30, D = destinos(f), d = D.find(d => d.lug === f.escolheu), q = COND[f.k];
+    const volta = () => viagem(f), G1 = C.escolta(), D = destinos(f), d = D.find(d => d.lug === f.escolheu), q = COND[f.k];
     escolhas('A viagem', [
       { txt: d ? 'Destino: ' + nomeP(d.lug) : 'Escolher o destino', info: d ? tempo(d.r.L) + ', ' + perigo(f, d.r) : D.length ? '' : 'nenhum caminho', off: !D.length, porque: 'Só vou por estrada que você conhece: andando, ou no mapa.', f: () => escolhas('Para onde?', [...D.slice(0, 12).map(d => { const p = d.lug !== 'base' && pedidoDe(d.lug); return { txt: nomeP(d.lug), info: tempo(d.r.L) + ', ' + perigo(f, d.r), desc: d.lug === 'base' ? 'Leva a carga para os seus baús, e passa a sair de lá.' : p && p.aberto ? 'Dizem que falta ' + miudo(p.id) + ' lá.' : '', f: () => { f.escolheu = d.lug; f.traz = null; viagem(f); } }; }), { txt: 'Voltar', f: volta }]) },
       d && d.lug !== 'base' && { txt: f.traz ? 'Trazer de volta: ' + miudo(f.traz) : 'Trazer de volta: só as cunhas', f: () => traz(f, d.lug, volta) },
