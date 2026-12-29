@@ -314,7 +314,7 @@ export function criaEstradas(C) {
     const t = C.agoraMin();
     for (const c of CARA) passoCaravana(c, dt);
     passoPatrulhas(t); passoDestrocos(t);
-    if (!E().car.some(e => e.est === 'atacada')) for (const b of ladroes) if (!b.cobra && !b.oculto && !b.caido && b.ia !== 'luta' && !C.naTela(b) && dist(b, eu) > 900) sai(b);
+    if (!E().car.some(e => e.est === 'atacada')) for (const b of ladroes) if (!b.cobra && b.assalta !== 'sua' && !b.oculto && !b.caido && b.ia !== 'luta' && !C.naTela(b) && dist(b, eu) > 900) sai(b);
     if (E().conta && t > E().conta) { const k = E().tam || 0.35; E().conta = 0; E().tam = 0; mudaFama('guilda', -k); mudaFama('moradores', -k * 0.35); }
   }
   // o tempo pulou (dormiu, desmaiou): todo mundo que não está com você segue viagem

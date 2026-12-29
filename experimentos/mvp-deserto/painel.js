@@ -159,7 +159,7 @@ const cheio = it => (PN.loja && PN.loja.nivel ? PN.loja.nivel(it.id) : 0);
 const compra = it => Math.max(ITENS[it.id].val > 0 ? 1 : 0, Math.ceil(precoIt(it) * fator(it) * ((PN.loja && PN.loja.mul) || 1) * raro(it, 0.85)));
 const venda = it => Math.min(compra(it), Math.max(ITENS[it.id].val > 0 ? 1 : 0, Math.floor(precoVendaIt(it) * fator(it) * (1 - 0.5 * cheio(it)) * ((PN.loja && PN.loja.mulV) || 1) * raro(it, 1.35))));   // nunca mais que o preço de compra: ninguém lucra indo e voltando no mesmo balcão
 // vender uma pilha: cada peça já sai um pouco mais barata que a anterior
-function vende(it, q) { let v = 0; for (let i = 0; i < q; i++) { v += venda(it); if (PN.loja.vendeu) PN.loja.vendeu(it.id); } return v; }
+function vende(it, q) { let v = 0; for (let i = 0; i < q; i++) { const um = venda(it); v += um; if (PN.loja.vendeu) PN.loja.vendeu(it.id); if (PN.loja.vendi) PN.loja.vendi(um, it.id); } return v; }
 function quantoDa(it, q) { if (!PN.loja || !PN.loja.somaNivel) return venda(it) * q; let v = 0; const n0 = PN.loja.nivel; let n = n0(it.id); PN.loja.nivel = () => n; for (let i = 0; i < q; i++) { v += venda(it); n = PN.loja.somaNivel(it.id, n); } PN.loja.nivel = n0; return v; }
 // levou o último: o vendedor só repõe depois de uns dias (avisa o jogo, que guarda o dia no save)
 function acabou(id) {

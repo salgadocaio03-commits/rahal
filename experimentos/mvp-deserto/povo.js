@@ -54,7 +54,7 @@ export function criaPovo(C) {
   function fala(c) {
     const corpo = eu.corpo, volta = () => fala(c), n = G.conversa[c.id] || 0, prosa = { txt: 'Conversar', f: () => C.prosa(c.id, c.nome, volta) };
     if (c.id === 'jandira') return abreFala(c.nome, n ? [['Entra na sombra. O preço é o mesmo, mas a conversa melhora.'], ['Ainda inteiro. O cânion gostou de você.']][G.dia % 2] : ['Gente de fora! Cuidado com a cabeça, a porta é baixa. Todas são.', 'Jandira. Troco de tudo, menos ovo.'], () => escolhas(c.nome, [
-      { txt: 'Negociar', f: () => C.abreLoja('jandira') },
+      { txt: 'Negociar', f: () => C.abreLoja('jandira') }, ...C.caravana('jandira', volta),
       { txt: 'Dormir na casa fresca (quatro cunhas)', off: corpo.cunhas < 4, porque: 'Faltam cunhas.', f: () => {
         if (eu.need.sono < 0.3) return C.aviso('Você não está com sono.', 2);
         corpo.cunhas -= 4; som.moeda(); C.dormir(true);

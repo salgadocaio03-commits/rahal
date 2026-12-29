@@ -1,6 +1,7 @@
 # Três caminhos mais fundos: comerciante, facções e carreira solo (plano, 29/12/2026)
 
-Pedido do Caio: "Vamos melhorar a campanha do comerciante e da carreira solo e das facções também". **Espera o sim dele.**
+Pedido do Caio: "Vamos melhorar a campanha do comerciante e da carreira solo e das facções também". **Aprovado em 29/12/2026,
+inteiro, com os duelos e a luta de aposta de volta ("isso é legal e quero testar"). Só ficou de fora ensinar golpe novo.**
 "Campanha" aqui não vira história em ordem nem lista de tarefas: é cada caminho ter começo, meio e topo. Tudo se descobre
 conversando e andando, nada tranca nada, dá para misturar os três e largar quando quiser.
 
@@ -61,7 +62,9 @@ Cinco dão para entrar: Ferrugem, Império, Guilda, bandidos do Covil e Filhos d
 - Quem manda na Arca, por que a Guilda nega a rota das Dunas e os outros mistérios continuam sem resposta.
 
 ## Entrega 3: a carreira solo
-- **Sem mestres, golpes novos, duelos nem luta de aposta:** o Caio não gostou (29/12/2026).
+- **Quatro mestres, em duelo:** um contra um, difíceis, cada um com um jeito de lutar. Quem vence fica com a arma ou a roupa
+  dele. Nenhum ensina golpe: a luta é a mesma de sempre.
+- **Luta de aposta:** de noite, numa roda no chão, sem morte. Você põe cunhas em si ou nos outros.
 - **A sua arma ganha história:** escolhida uma, ela aguenta até três encaixes, feitos no Bento, na Forja ou na bancada. As peças
   vêm de lugares e bichos difíceis (dente, casco, vidro de raio, ferro do céu) e aparecem no desenho. A luta continua igual.
 - **Lugares fechados:** cofres e salas antigas que pedem gazua, corda, luz ou fôlego, com as melhores coisas lá dentro.
