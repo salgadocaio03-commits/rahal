@@ -6336,18 +6336,20 @@ function luzes() {
 const LUZ = criaLuz({ M, AREAS: SALAS_E_CASAS, TUNEIS: SALAS.length, sil: c => { const N = NIT.da(c.img); return N ? [N.sil, N.ox, N.oy, N.w, N.h] : [silhueta(c.img), c.ox, c.oy, c.img.width, c.img.height]; } });
 let LQ = [];   // as luzes deste quadro (contadas uma vez só: a chama pisca por sorteio)
 const luzesNaTela = (ox, oy) => luzes().filter(z => z.x + z.r > ox && z.x - z.r < ox + VW && z.y + z.r > oy && z.y - z.r < oy + VH);
-const luzT = document.createElement('canvas'), lt = luzT.getContext('2d');
-// pinta a luz num quadro à parte e recorta pelo molde: só fica onde ela chega de verdade
-function pintaLuz(cx, z, gr, ox, oy, r) {   // tudo em quartos de ponto do mundo; r: até onde esta pintura vai. Só mexe no pedaço que aparece na tela
-  const f = LUZ.forma(z, eu.sub), m = f.meio, X = (f.x - ox) / 4 - m, Y = (f.y - oy) / 4 - m, dx = (z.x - f.x) / 4 + m, dy = (z.y - f.y) / 4 + m;
-  const a = Math.max(0, Math.floor(dx - r), Math.floor(-X)), b = Math.max(0, Math.floor(dy - r), Math.floor(-Y)), w = Math.min(m * 2, Math.ceil(dx + r), Math.ceil(cx.canvas.width - X)) - a, h = Math.min(m * 2, Math.ceil(dy + r), Math.ceil(cx.canvas.height - Y)) - b;
-  if (w <= 0 || h <= 0) return;
-  if (luzT.width < w || luzT.height < h) { luzT.width = Math.max(luzT.width, w); luzT.height = Math.max(luzT.height, h); }
-  lt.setTransform(1, 0, 0, 1, 0, 0); lt.globalCompositeOperation = 'source-over'; lt.clearRect(0, 0, w, h);
-  lt.setTransform(1, 0, 0, 1, dx - a, dy - b); lt.fillStyle = gr; lt.fillRect(a - dx, b - dy, w, h);
-  lt.setTransform(1, 0, 0, 1, 0, 0); lt.globalCompositeOperation = 'destination-in'; lt.drawImage(f.m, -a, -b);
-  cx.drawImage(luzT, 0, 0, w, h, Math.round(X + a), Math.round(Y + b), w, h);
+// cada luz guarda a sua pintura já recortada pelo molde (LUZ.forma) e só refaz quando o molde ou a cor mudam. A chama treme no brilho
+function pintaLuz(cx, z, tipo, cor, partes, k, alfa, ox, oy) {   // em quartos de ponto do mundo; k: até que parte do raio esta pintura vai
+  const f = LUZ.forma(z, eu.sub), r0 = z.r0 || z.r, r = Math.ceil(r0 / 4 * k), dx = Math.round((z.x - f.x) / 4), dy = Math.round((z.y - f.y) / 4), n = r * 2;
+  let T = f.t[tipo];
+  if (!T || T.v !== f.v || T.r !== r || T.dx !== dx || T.dy !== dy || cor.some((v, i) => Math.abs(v - T.cor[i]) > 3)) {
+    const c = T ? T.c : document.createElement('canvas'), t = c.getContext('2d'); if (c.width !== n) c.width = c.height = n;
+    const q = t.createRadialGradient(r, r, 0, r, r, r); for (const [p, a] of partes) q.addColorStop(p, `rgba(${cor.join(',')},${a})`);
+    t.globalCompositeOperation = 'copy'; t.fillStyle = q; t.fillRect(0, 0, n, n); t.globalCompositeOperation = 'destination-in'; t.drawImage(f.m, r - f.meio - dx, r - f.meio - dy);
+    T = f.t[tipo] = { c, v: f.v, r, dx, dy, cor };
+  }
+  const x = Math.round((f.x - ox) / 4) + dx - r, y = Math.round((f.y - oy) / 4) + dy - r; if (x > cx.canvas.width || y > cx.canvas.height || x < -n || y < -n) return;
+  cx.globalAlpha = clamp(alfa * (z.r0 ? 0.95 * z.r / z.r0 : 1), 0, 1); cx.drawImage(T.c, x, y); cx.globalAlpha = 1;
 }
+const BRILHO = { cor: [[0, 1], [0.5, 0.6], [1, 0]], breu: [[0, 1], [0.45, 0.75], [1, 0]], halo: [[0, 1], [1, 0]] };
 // a sombra que o fogo faz de cada pessoa e coisa, no chão, para o lado contrário
 function sombrasDoFogo(visivel) {
   const esc = eu.sub ? 1 : clamp((escuridao() - 0.15) * 2, 0, 1); if (esc <= 0) return;
@@ -6387,9 +6389,9 @@ function luzDoDia(ox, oy) {
       lg.globalCompositeOperation = 'source-over'; lg.fillStyle = `rgb(${c.join(',')})`; lg.fillRect(0, 0, w, h); lg.globalCompositeOperation = 'lighter';
       for (const z of L) {
         const x = (z.x - ox) / 4, y = (z.y - oy) / 4, r = z.r / 4, d = z.cor.map((v, i) => Math.max(0, Math.round((255 - (255 - v) * 0.4 - c[i]) * 0.45)));
+        if (viva) { pintaLuz(lg, z, 'cor', d, BRILHO.cor, 1, 1, ox, oy); continue; }
         const gr = lg.createRadialGradient(x, y, 0, x, y, r);
         gr.addColorStop(0, `rgba(${d.join(',')},1)`); gr.addColorStop(0.5, `rgba(${d.join(',')},.6)`); gr.addColorStop(1, `rgba(${d.join(',')},0)`);
-        if (viva) { const q = lt.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, `rgba(${d.join(',')},1)`); q.addColorStop(0.5, `rgba(${d.join(',')},.6)`); q.addColorStop(1, `rgba(${d.join(',')},0)`); pintaLuz(lg, z, q, ox, oy, r); continue; }
         lg.fillStyle = gr; lg.fillRect(Math.floor(x - r), Math.floor(y - r), Math.ceil(r * 2) + 1, Math.ceil(r * 2) + 1);
       }
       g.imageSmoothingEnabled = false; g.drawImage(luzQ, -fx, -fy, w * 4, h * 4); g.imageSmoothingEnabled = false;
@@ -6404,9 +6406,9 @@ function luzDoDia(ox, oy) {
     for (const z of L) {
       const x = (z.x - ox) / 4, y = (z.y - oy) / 4, r = z.r / 4;
       if (x < -r || y < -r || x > w + r || y > h + r) continue;
+      if (viva) { pintaLuz(ng, z, 'breu', [0, 0, 0], BRILHO.breu, 1, 1, ox, oy); continue; }
       const gr = ng.createRadialGradient(x, y, 0, x, y, r);
       gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.45, 'rgba(0,0,0,.75)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-      if (viva) { const q = lt.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, 'rgba(0,0,0,1)'); q.addColorStop(0.45, 'rgba(0,0,0,.75)'); q.addColorStop(1, 'rgba(0,0,0,0)'); pintaLuz(ng, z, q, ox, oy, r); continue; }
       ng.fillStyle = gr; ng.beginPath(); ng.arc(x, y, r, 0, 6.283); ng.fill();
     }
     g.imageSmoothingEnabled = false; g.drawImage(noite, -fx, -fy, w * 4, h * 4);
@@ -6417,9 +6419,9 @@ function luzDoDia(ox, oy) {
   for (const z of L) {
     const x = z.x - ox, y = z.y - oy, r = z.r * 0.5, a = 0.1 + 0.18 * esc;
     if (x < -r || y < -r || x > VW + r || y > VH + r) continue;
+    if (viva) { pintaLuz(lg, z, 'halo', z.cor, BRILHO.halo, 0.5, a, ox, oy); bx0 = Math.min(bx0, x - r); by0 = Math.min(by0, y - r); bx1 = Math.max(bx1, x + r); by1 = Math.max(by1, y + r); continue; }
     const gr = g.createRadialGradient(x, y, 0, x, y, r);
     gr.addColorStop(0, `rgba(${z.cor.join(',')},${a})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
-    if (viva) { const q = lt.createRadialGradient(0, 0, 0, 0, 0, r / 4); q.addColorStop(0, `rgba(${z.cor.join(',')},${a})`); q.addColorStop(1, 'rgba(0,0,0,0)'); pintaLuz(lg, z, q, ox, oy, r / 4); bx0 = Math.min(bx0, x - r); by0 = Math.min(by0, y - r); bx1 = Math.max(bx1, x + r); by1 = Math.max(by1, y + r); continue; }
     g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
   }
   if (viva && L.length) { g.imageSmoothingEnabled = false; const a = clamp(Math.floor(bx0 / 4), 0, luzQ.width), b = clamp(Math.floor(by0 / 4), 0, luzQ.height), w = clamp(Math.ceil(bx1 / 4), 0, luzQ.width) - a, h = clamp(Math.ceil(by1 / 4), 0, luzQ.height) - b; if (w > 0 && h > 0) g.drawImage(luzQ, a, b, w, h, a * 4 - fx, b * 4 - fy, w * 4, h * 4); }

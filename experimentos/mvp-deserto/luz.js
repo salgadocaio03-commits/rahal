@@ -5,12 +5,18 @@ const EMBAIXO = 110000;
 const VAZADO = /jaula|gaiola|varal|cerca|escada|boca|bandeira|tenda|toldo|corda|trilho|ninho|ponte|arvore|palmeira|cacto|moita|lampiao|poste|fogueira|estabulo|placa|caixa_dagua|cais|jardim|estatua|fonte|mesa_serra|beliche|curral|roldana|guindaste|costela|estaca|carroca|vagoneta|fardo|barricada|bomba|ferro_velho|palafita|barco|pilha_toras/;
 export function criaLuz({ M, AREAS, TUNEIS, sil }) {
   AREAS = AREAS.map(([x, y, w, h], i) => { const k = i < TUNEIS ? 24 : 60; return [x - k, y - 24, w + 2 * k, h + 24 + k, i < TUNEIS ? 60 : 230]; });   // nos túneis a parede do fundo é baixa; nas casas, alta
-  const guardadas = new Map(); let quadro = 0, contas = 0;
+  const guardadas = new Map(); let quadro = 0, contas = 0, versao = 0, refez = 0;
   const alto = (c, base) => Math.max(30, Math.min(460, base - (c.y - c.oy)));
   const parede = c => c.tipo === 'peca' && !c.chao && !c.oculto && c.caixas && c.img && !VAZADO.test(c.nome || '') && (c.oy > 130 || c.base && /muro|portao/.test(c.base.t));
+  // as paredes em volta de onde se olha: a lista do mapa inteiro só é varrida de vez em quando
+  let muros = [], mx = 1e9, my = 1e9, mq = -99, mn = -1;
+  function perto(x, y) {
+    if (quadro - mq < 30 && mn === M.coisas.length && Math.abs(x - mx) < 1500 && Math.abs(y - my) < 1500) return;
+    mx = x; my = y; mq = quadro; mn = M.coisas.length; muros = M.coisas.filter(c => Math.abs(c.x - x) < 4000 + (c.vao || 0) && Math.abs(c.y - y) < 4000 + (c.vao || 0) && parede(c));
+  }
   function caixas(x, y, r) {   // as paredes ao alcance: [x0, y0, x1, y1, altura]
-    const l = []; if (y > EMBAIXO) return l;   // lá embaixo quem segura a luz é a rocha e a parede da casa; móvel só faz sombra
-    for (const c of M.coisas) { const v = r + 700 + (c.vao || 0); if (Math.abs(c.x - x) > v || Math.abs(c.y - y) > v || !parede(c)) continue;
+    const l = []; if (y > EMBAIXO) return l; perto(x, y);   // lá embaixo quem segura a luz é a rocha e a parede da casa; móvel só faz sombra
+    for (const c of muros) { const v = r + 700 + (c.vao || 0); if (Math.abs(c.x - x) > v || Math.abs(c.y - y) > v) continue;
       for (const [a, b, w, h] of c.caixas) { const q = [c.x + a, c.y + b, c.x + a + w, c.y + b + h]; if (w < 26 && h < 26 || q[2] < x - r || q[0] > x + r || q[3] < y - r || q[1] > y + r) continue; q.push(alto(c, q[3]), c); l.push(q); } }
     return l;
   }
@@ -41,9 +47,11 @@ export function criaLuz({ M, AREAS, TUNEIS, sil }) {
     }
     return Math.min(t, R);
   }
-  function calcula(x, y, r, sub, f0) {
+  // o que decide o molde: se nada disso mudou, não há por que pintar de novo
+  const marca = B => B.map(q => { const s = sil(q[5]); return q[5].x + ',' + q[5].y + ',' + q[0] + ',' + q[1] + ',' + q[2] + ',' + (s ? s[0].width : 0); }).join(';');
+  function calcula(x, y, r, sub, f0, B, mk) {
     contas++;
-    const R = r * 1.1 + 130, B = caixas(x, y, R), A = sub ? areas(x, y, R) : null, ang = [], ret = sub ? A.map(([a, b, w, h]) => [a, b, a + w, b + h]) : [];
+    const R = r * 1.1 + 130, A = sub ? areas(x, y, R) : null, ang = [], ret = sub ? A.map(([a, b, w, h]) => [a, b, a + w, b + h]) : [];
     for (const p of B) for (const q of B) if (p[5] !== q[5] && p[0] < q[2] + 30 && q[0] < p[2] + 30 && p[1] < q[3] && q[1] < p[3] && Math.abs(p[3] - q[3]) < 60) p[3] = Math.max(p[3], q[3]);   // parede encostada em parede: uma face só
     for (let i = 0; i < 96; i++) ang.push(i / 96 * 6.28319 - 3.14159);
     for (const q of [...B, ...ret]) for (const [a, b] of [[0, 1], [2, 1], [0, 3], [2, 3]]) { const g = Math.atan2(q[b] - y, q[a] - x); ang.push(g - 0.0008, g, g + 0.0008); }
@@ -71,15 +79,20 @@ export function criaLuz({ M, AREAS, TUNEIS, sil }) {
       cx.save(); cx.beginPath(); for (const f of F) cx.rect(f.x0 - 34, f.y - f.H - 4, f.x1 - f.x0 + 68, f.H + 64); cx.clip(); cx.drawImage(im, px, py, w, h); cx.restore();
     }
     cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = 'copy'; cx.filter = 'blur(1.1px)'; cx.drawImage(m, 0, 0); cx.filter = 'none'; cx.globalCompositeOperation = 'source-over';   // beira macia, sem serrinha
-    return { x, y, m, meio, n: quadro };
+    return { x, y, r, m, meio, n: quadro, mk, v: ++versao, t: f0 ? f0.t : {} };   // t: as pinturas prontas (jogo.js), refeitas quando v muda
   }
   function forma(z, sub) {   // guardada enquanto a luz não se mexe; refeita de tempos em tempos, porque o mundo muda
     const r = z.r0 || z.r, k = z.mao ? 'mao' : `${z.x | 0}|${z.y | 0}|${Math.round(r / 30)}|${sub ? 1 : 0}`; let f = guardadas.get(k);
-    if (z.mao && f && (f.zx !== z.x || f.zy !== z.y || f.sub !== sub)) { if (f.uso === quadro) return f; f.n = -999; }
-    if (f && quadro - f.n < 240 + (z.x & 63)) { f.uso = quadro; return f; }
+    const andou = f && z.mao && (f.zx !== z.x || f.zy !== z.y || f.sub !== sub || Math.abs(f.r - r) > 6);
+    if (f && !andou && (quadro - f.n < 240 + (z.x & 63) || refez === quadro)) { f.uso = quadro; return f; }
+    if (andou && f.uso === quadro) return f;
     let [x, y] = pe(z, sub); x = Math.round(x / 4) * 4; y = Math.round(y / 4) * 4;
-    f = calcula(x, y, r, sub, f); f.zx = z.x; f.zy = z.y; f.sub = sub; f.uso = quadro; guardadas.set(k, f);
-    if (guardadas.size > 80) for (const [a, b] of guardadas) if (quadro - b.uso > 60) guardadas.delete(a);
+    const B = caixas(x, y, r * 1.1 + 130), mk = marca(B); if (f && !andou) refez = quadro;
+    // parada e com as mesmas paredes, ou andando em campo aberto: a pintura guardada serve
+    if (f && f.mk === mk && f.sub === sub && Math.abs(f.r - r) <= 6 && (f.x === x && f.y === y || !sub && !B.length)) { f.x = x; f.y = y; f.n = quadro; }
+    else f = calcula(x, y, r, sub, f, B, mk);
+    f.zx = z.x; f.zy = z.y; f.sub = sub; f.uso = quadro; guardadas.set(k, f);
+    if (guardadas.size > 40) for (const [a, b] of guardadas) if (quadro - b.uso > 60) guardadas.delete(a);
     return f;
   }
   const ve = (f, x, y, B) => { const dx = x - f.x || 1e-6, dy = y - f.y || 1e-6; return bate(f.x, f.y, dx, dy, 1, B)[0] >= 1; };
