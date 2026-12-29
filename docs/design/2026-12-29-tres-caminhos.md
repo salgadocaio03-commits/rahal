@@ -1,0 +1,67 @@
+# Três caminhos mais fundos: comerciante, facções e carreira solo (plano, 29/12/2026)
+
+Pedido do Caio: "Vamos melhorar a campanha do comerciante e da carreira solo e das facções também". **Espera o sim dele.**
+"Campanha" aqui não vira história em ordem nem lista de tarefas: é cada caminho ter começo, meio e topo. Tudo se descobre
+conversando e andando, nada tranca nada, dá para misturar os três e largar quando quiser.
+
+## O que existe hoje
+- **Comerciante:** preço por lugar, mercado que cai e volta (`G.mercado`), caixa das lojas, cofre, banca por cinco dias no Ponto
+  Final, cunhas postas na caravana dos outros (`dinheiro.js`), três caravanas da Guilda (`estradas.js`). Não há caravana sua.
+- **Facções:** fama com sete grupos (`GRUPOS`, `RIVAL` em `jogo.js`) que muda preço, portão e conversa, e lugares que trocam
+  de dono (`donos.js`). Não dá para entrar em nenhuma.
+- **Solo:** 18 habilidades até o nível 30, com o último marco no 25, e 12 armas lendárias (`LENDARIAS`). Nenhuma roupa
+  lendária, e nenhum lugar mostra o que você já juntou.
+
+## Caminhos pensados
+1. Uma campanha para cada um, em ordem (recusada: vira jogo linear).
+2. Só ajustar números, pagar mais e bater mais forte (recusada: não dá coisa nova para fazer).
+3. **Escolhida:** aproveitar o que já anda sozinho (caravanas, donos, habilidades) e deixar o jogador entrar nisso.
+
+## Entrega 1: o comerciante com caravana própria
+- **Começo:** com um bicho de carga e uma pessoa paga, no Posto da Guilda ou na loja de qualquer região, monta-se a caravana.
+- **Carga:** a mesma tela de troca das lojas. Você escolhe o que vai, até onde, e o que comprar lá para trazer.
+- **Caminho:** só estradas que você conhece (andou ou tem o mapa). Água e comida contam, e o Vazio é o mais perigoso e o que paga mais.
+- **Viagem:** anda de verdade no mundo, igual às da Guilda. Dá para ir junto ou mandar sozinha; longe é conta, perto é gente.
+- **Perigo:** decide pela escolta e pela estrada. Assaltada longe de você, deixa os destroços no lugar e dá para recuperar o resto.
+- **Notícia:** chega por boato e por quem voltou, nunca por aviso na tela.
+- **Meio:** até três caravanas, e um ponto comprado (não alugado) em cada região, com quem atenda.
+- **Pedido de loja:** o vendedor comenta o que falta; quem leva primeiro recebe bem mais.
+- **Topo:** praça que você abastece por muito tempo melhora à vista (mais mercadoria, mais gente, banca nova), e um rival com
+  nome começa a baixar preço e a pagar bandido contra você. Dá para comprar a parte dele, fazer trato ou arruinar o negócio.
+
+## Entrega 2: pertencer a uma facção
+Cinco dão para entrar: Ferrugem, Império, Guilda, bandidos do Covil e Filhos do Sal. Moradores e peregrinos continuam só fama.
+- **Entrada:** alguém de lá chama, quando a fama está boa. Você pode dizer não e voltar depois.
+- **Uma por vez:** sair é possível; trair sai caro e eles lembram.
+- **Três postos**, que se leem no emblema da roupa e no jeito como falam com você, nunca em barra ou número.
+
+| Facção | O que só ela dá | O que cobra |
+|---|---|---|
+| Ferrugem | armadura e aço, cama no Forte, soldado que anda com você | nada de contrabando; o Império fecha a cara |
+| Império | portas da Arca, água, papel que faz guarda obedecer | dízimo, e fechar os olhos para o que as Correntes fazem |
+| Guilda | desconto em bicho, escolta mais barata, cofre sem taxa | entregar o que prometeu; bandido marca você |
+| Bandidos do Covil | pedágio dividido, esconderijo, comprador para tudo | cidade desconfia, cartaz com a sua cara |
+| Filhos do Sal | guias no sal, água escondida, gente que esconde você | não vender ninguém às Correntes, nunca |
+
+- **Serviço:** sem quadro e sem lista. Você pergunta ao chefe se falta gente, ele conta o que está acontecendo, você vai ou não.
+- **Topo:** chamar gente para tomar um lugar junto com você (usa `donos.js`), decidir quem fica lá e ver a cidade mudar.
+- Quem manda na Arca, por que a Guilda nega a rota das Dunas e os outros mistérios continuam sem resposta.
+
+## Entrega 3: a carreira solo
+- **Cinco mestres** espalhados e longe, um por jeito de lutar: lâmina, lança, clava, arco e mão leve. Só levam a sério quem já
+  treinou; testam em duelo e ensinam um golpe que ninguém mais ensina. Dá sentido aos níveis 25 a 30.
+- **Seis peças de roupa lendárias**, cada uma num lugar difícil, com um efeito que muda o jeito de jogar.
+- **Três bichos únicos**, velhos e enormes, cada um numa região, que se acham pelo rastro e pelo medo dos outros.
+- **A roda:** luta de aposta, de noite, com gente que vai ficando mais dura. Sem morte.
+- **A parede:** na sua casa ou base, suportes para armas, roupas e troféus. O lugar vazio mostra só a sombra do que falta.
+- **Andar só:** sem ninguém junto, os outros demoram mais para notar você; você dorme leve e percebe emboscada antes. A gente do mundo comenta.
+
+## Regras das três
+- O mundo não escala com o jogador. Nada de número novo na tela durante o jogo. Tudo no controle, teclado e mouse.
+- Save novo a cada entrega, com conversão do antigo; nada do que o jogador tem se perde.
+- Cada entrega tem teste próprio, passa pelos testes de peso e do jogo inteiro, e só vai ao ar com o sim do Caio.
+- Desenhos novos no Blender: emblemas e fardas, os cinco mestres, o rival, os três bichos, as seis roupas e a parede.
+
+## Ordem
+Comerciante, facções, solo. As facções mexem na caravana (escolta, pedágio), então a caravana vem antes; e parte das roupas
+lendárias mora nas facções, então o solo vem por último.
