@@ -2144,10 +2144,10 @@ function passoFera(f, dt) {
   if (!f.caido && UTI.fora(f, dt)) return;
   if (f.caido) return;
   if (f.presa) { f.vx = f.vy = 0; f.anda = false; f.estado = 'livre'; f.ia = 'anda'; if (naTela(f) && R() < dt * 0.25) { f.dir = f.dir === 2 ? 6 : 2; f.ang = f.dir * Math.PI / 4; som.em(f.x).ganido(); } return; }   // v62: no laço da Dona Serra
+  if (SOLO.fera(f, dt)) return;   // os três grandes (solo.js): antes da mordida, que é quando eles fazem o que é deles
   if (f.estado === 'morde') { passoMordida(f, dt); move(f, dt); return; }
   if (f.estado !== 'livre') { move(f, dt); return; }
   f.cd -= dt; f.recua -= dt; f.espera -= dt;
-  if (SOLO.fera(f, dt)) return;   // os três grandes (solo.js)
   const noite = escuridao() > 0.55;
   const vai = (x, y, vel) => { const dx = x - f.x, dy = y - f.y, dd = Math.hypot(dx, dy); if (dd < 10) { anda(f, 0, 0, dt); return true; } anda(f, dx / dd * vel, dy / dd * vel * 0.78, dt); return false; };
   let alvo = null;
@@ -5241,7 +5241,7 @@ function areiaMexe() {
   const tipo = R() < 0.4 ? 'casco' : 'ossada', a = poeAchado(tipo, lugarAberto(eu, 700, 2200));
   const longe = G.achados.filter(o => (o.tipo === 'ossada' || o.tipo === 'casco') && o !== a && dist(o, eu) > 3000);
   if (longe.length && R() < 0.6) G.achados.splice(G.achados.indexOf(longe[0]), 1);
-  if (a && !eu.sub) IMS.sinal('mexeu', 'A areia mexeu: dá para ver ' + ACH[tipo].nome + ' que antes estava coberto, não muito longe.', eu, null, 'revoada', 5);
+  if (a && !eu.sub) IMS.sinal('mexeu', 'A areia mexeu. Não muito longe daqui, agora dá para ver ' + ACH[tipo].nome + '.', eu, null, 'revoada', 5);
   if (a) { if (!DUN.semMapa() && !VAZ.semMapa()) descobre(G.visto, a.x, a.y, 260); for (let i = 0; i < 12; i++) G.brilhos.push({ x: a.x + entre(-40, 40), y: a.y - entre(5, 40), t: 0, v: entre(0.5, 1.2) }); }
 }
 const cofreVisivel = a => a.tipo !== 'cofre' || a.marcado || dist(a, eu) < 260;

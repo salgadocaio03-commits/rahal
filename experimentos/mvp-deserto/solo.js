@@ -30,11 +30,11 @@ const RODA = { tamanco: { nome: 'Tamanco', arma: 'porrete', vida: 1.5, eq: 1.4, 
 const QR = Object.keys(RODA);
 export const LUTA_SOLO = [...QM.map((k, i) => ({ arma: MESTRES[k].arma, x: 800, y: 3400 + i * 60, nome: MESTRES[k].nome, grupo: 'mestre', papel: k, vida: MESTRES[k].vida, manha: 3, roupa: MESTRES[k].roupa })),
   ...QR.map((k, i) => ({ arma: RODA[k].arma, x: 800, y: 3700 + i * 60, nome: RODA[k].nome, grupo: 'roda', papel: k, vida: RODA[k].vida, manha: RODA[k].manha, roupa: RODA[k].roupa }))];
-const ARENA = { x: 16760, y: 7340, r: 230 };   // a roda no chão, no Ponto Final
+const ARENA = { x: 17010, y: 7190, r: 230 };   // a roda no chão, no Ponto Final
 
 // ---------- os três bichos: onde dormem (mudam de toca) e o que largam ----------
 export const UNICOS = {
-  avo: { nome: 'a Avó', tocas: [[58800, 29500], [54800, 37600], [60200, 36400], [47000, 34600]], larga: [['crinaAvo', 1], ['denteGrande', 1], ['couroVelho', 1]], boato: 'Nos Cânions as hienas andam quietas. Diz que a mais velha delas ainda está viva, e que as outras saem do caminho.', fim: 'Matei a Avó. Naquela noite, nenhuma hiena uivou.' },
+  avo: { nome: 'a Avó', tocas: [[58800, 29500], [54800, 37600], [60200, 36400], [47480, 34600]], larga: [['crinaAvo', 1], ['denteGrande', 1], ['couroVelho', 1]], boato: 'Nos Cânions as hienas andam quietas. Diz que a mais velha delas ainda está viva, e que as outras saem do caminho.', fim: 'Matei a Avó. Naquela noite, nenhuma hiena uivou.' },
   nevoa: { nome: 'Olho-de-Névoa', tocas: [[7600, 47600], [12900, 46600], [8000, 54000], [13900, 51800]], larga: [['peleNevoa', 1], ['denteGrande', 1], ['perneira', 1]], boato: 'A onça preta do Verde tem um olho só. Já comeu dois caçadores. O terceiro voltou para dizer que as capivaras avisam antes.', fim: 'Matei a Olho-de-Névoa. As capivaras voltaram para a beira.' },
   cinzento: { nome: 'o Cinzento', tocas: [[74600, 9200], [83800, 17600], [91000, 12000], [76800, 18000]], larga: [['presaCinzento', 1], ['denteGrande', 2]], boato: 'Nas Cinzas tem um fuçador do tamanho de uma carroça, com brasa no couro. Onde ele dorme, o chão fica quente até de tarde.', fim: 'Matei o Cinzento. A brasa dele demorou a noite inteira para apagar.' },
 };
@@ -154,7 +154,7 @@ export function criaSolo(C) {
   }
 
   // ================= os bichos =================
-  function aloja(k, ja = false) { const f = unico[k], b = Z().b[k], t = TOCA[k][b.i % 4]; if (!f) return; if (b.morto) { Object.assign(f, { morto: true, caido: true, oculto: true, ia: 'morto', morreuDia: 1e9 }); return; } f.casa = C.perto(t.x, t.y); if (ja || !f.anda) Object.assign(f, { x: f.casa.x, y: f.casa.y, ia: 'ronda', vida: 1, morto: false, caido: false, oculto: false, estado: 'livre', acao: null, sumiu: 0, raivou: false }); }
+  function aloja(k, ja = false) { const f = unico[k], b = Z().b[k], t = TOCA[k][b.i % 4]; if (!f) return; if (b.morto) { Object.assign(f, { morto: true, caido: true, oculto: true, ia: 'morto', morreuDia: 1e9 }); return; } f.casa = C.perto(t.x, t.y); if (ja || !f.anda) Object.assign(f, { x: f.casa.x, y: f.casa.y, ia: 'ronda', vida: 1, morto: false, caido: false, oculto: false, estado: 'livre', acao: null, sumiu: 0, raivou: false, uivou: 0, s1: 0, s2: 0 }); }
   const vivo = k => unico[k] && !Z().b[k].morto;
   // rastro: pegadas grandes que saem da toca para quatro lados. Quem as segue no sentido contrário acha o dono
   const PEGADAS = {};
@@ -174,7 +174,7 @@ export function criaSolo(C) {
     for (let i = 0; i < 34; i++) { const a = i / 34 * 6.283, q = Math.sin(i * 12.9) * 0.5 + 0.5, px = Math.round(x + Math.cos(a) * (r + 6 + q * 6)), py = Math.round(y + Math.sin(a) * (r + 6 + q * 6) * 0.6), w = 9 + Math.round(q * 7); g.fillStyle = 'rgba(70,40,24,.35)'; g.fillRect(px - w / 2 + 1, py + 3, w, 3); g.fillStyle = '#7a6250'; g.fillRect(px - w / 2, py - 5, w, 8); g.fillStyle = '#a08870'; g.fillRect(px - w / 2 + 1, py - 5, w - 3, 3); }
     g.fillStyle = 'rgba(120,30,20,.28)'; for (let i = 0; i < 9; i++) g.fillRect(Math.round(x + Math.sin(i * 51.3) * r * 0.7), Math.round(y + Math.cos(i * 37.1) * r * 0.4), 4 + i % 3 * 3, 2);
   }
-  const TOCHAS = [[-1, 0.02], [1, 0.02], [-0.62, -0.8], [0.62, -0.8]].map(([u, v]) => ({ x: Math.round(ARENA.x + u * (ARENA.r + 40)), y: Math.round(ARENA.y + v * (ARENA.r + 40) * 0.6) }));
+  const TOCHAS = [[-1, -0.12], [1, -0.12], [-0.6, -0.84], [0.6, -0.84], [-0.72, 0.74], [0.72, 0.74]].map(([u, v]) => ({ x: Math.round(ARENA.x + u * (ARENA.r + 40)), y: Math.round(ARENA.y + v * (ARENA.r + 40) * 0.6) }));
   function luzes(l) { if (aberta() && !eu.sub && Math.abs(ARENA.x - eu.x) < 2400) for (const t of TOCHAS) l.push({ x: t.x, y: t.y - 84, h: 84, r: 330 * (1 + Math.sin(G.t * 11 + t.x) * 0.03), r0: 330, cor: [255, 160, 70], chama: true }); if (vivo('cinzento')) { const f = unico.cinzento; if (!f.oculto && dist(f, eu) < 1800) l.push({ x: f.x, y: f.y - 70, h: 70, r: 210, cor: [255, 110, 40] }); } for (const b of brasas) l.push({ x: b.x, y: b.y - 8, h: 8, r: 90, cor: [255, 120, 40] }); }
   function lista(visivel) {   // o que entra na fila de desenho, por ordem de y
     const l = []; if (!eu.sub && Math.abs(ARENA.x - eu.x) < 2200) for (const t of TOCHAS) if (visivel(t)) l.push({ x: t.x, y: t.y, elo: g => { g.fillStyle = '#2a1a10'; g.fillRect(t.x - 4, t.y - 82, 8, 84); g.fillStyle = '#6a4a2c'; g.fillRect(t.x - 3, t.y - 80, 4, 80); g.fillStyle = '#3a2a22'; g.fillRect(t.x - 7, t.y - 92, 14, 14); if (aberta()) for (let i = 0; i < 5; i++) { const q = Math.sin(G.t * 9 + i * 1.7 + t.x) * 3; g.fillStyle = ['#ffd860', '#ff9a30', '#ff7a28', '#ffb040', '#fff0b0'][i]; g.fillRect(Math.round(t.x - 6 + i * 2.4 + q * 0.4), Math.round(t.y - 100 - (i % 3) * 7 + q), 6 - i % 3, 12 - i % 3 * 2); } } });
@@ -241,7 +241,7 @@ export function criaSolo(C) {
   function desenhaParede(g, x, y) {
     const q = (cor, ...r) => { g.fillStyle = cor; g.fillRect(...r); }; q('#2a1a14', x - 90, y - 99, 180, 80); q('#7a5230', x - 88, y - 97, 176, 76);   // a tábua, igual em casa e na base
     for (let i = 0; i < 4; i++) { q('#8c6238', x - 88, y - 97 + i * 19, 176, 2); q('#5a3a22', x - 88, y - 80 + i * 19, 176, 2); q('#6a4628', x - 60 + i * 37, y - 90 + i * 19, 26, 1); }
-    PAREDE.forEach((_, i) => { const tem = Z().par[i], id = tem ? desIt(tem).id : iconeDe(i); if (!id || !ICONE[id]) return; const im = tem ? ICONE[id] : sombra(id), w = im.width || 16, h = im.height || 16, k = Math.min(23 / w, 32 / h, 2), px = x - 72 + (i % 6) * 29, py = y - 78 + (i / 6 | 0) * 38; g.globalAlpha = tem ? 1 : 0.34; g.imageSmoothingEnabled = k < 1; g.drawImage(im, Math.round(px - w * k / 2), Math.round(py - h * k / 2), Math.round(w * k), Math.round(h * k)); g.imageSmoothingEnabled = false; g.globalAlpha = 1; });
+    PAREDE.forEach((_, i) => { const tem = Z().par[i], id = tem ? desIt(tem).id : iconeDe(i); if (!id || !ICONE[id]) return; const im = tem ? ICONE[id] : sombra(id), w = im.width || 16, h = im.height || 16, k = Math.min(23 / w, 32 / h, 2), px = x - 72 + (i % 6) * 29, py = y - 78 + (i / 6 | 0) * 38; g.globalAlpha = tem ? 1 : 0.5; g.imageSmoothingEnabled = k < 1; g.drawImage(im, Math.round(px - w * k / 2), Math.round(py - h * k / 2), Math.round(w * k), Math.round(h * k)); g.imageSmoothingEnabled = false; g.globalAlpha = 1; });
   }
   function parede() {
     const z = Z(), volta = () => depois(parede, 40), P = 'Parede de troféus', tenho = Object.keys(z.par), l = [];
