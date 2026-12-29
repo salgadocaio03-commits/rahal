@@ -14,7 +14,7 @@ def mestres(J):
     for k, (t, v) in MS.items():
         r = J.e("""([k, t, v]) => { novoS(); zeraEu(); const p = Q.pessoa[k]; chega(p); roda(.3); const livre = Math.hypot(p.x - Q.MESTRES[k].onde.x, p.y - Q.MESTRES[k].onde.y); m.usa(p); const f = passaF(), o = ops(); const foi = menu('Aceitar'); const b = Q.lutador[k]; const v0 = [p.oculto, !b.oculto, b.arena === eu, b.arte, b.corpo.eq.arma1.id]; roda(1); vence(b); const depois = [b.oculto, p.oculto, eu.caido]; const tem = eu.corpo.grade.l.some(e => t === 'lend' ? e.it.lend === v : e.it.id === v); roda(1.6); const f2 = passaF();
           m.usa(p); const f3 = passaF(); limpa(); G.dia += 1; m.usa(p); passaF(); menu('Aceitar'); vence(b); const n = eu.corpo.grade.l.filter(e => t === 'lend' ? e.it.lend === v : e.it.id === v).length; return { livre: Math.round(livre), f: f.length, o, foi, v0, depois, tem, f2, f3, n }; }""", [k, t, v])
-        ok(r['foi'] and r['v0'][:3] == [True]*3 and r['depois'] == [True, False, False] and r['tem'] and r['f2'] and r['n'] == 1 and r['livre'] < 200, f'{k}: conversa, luta, prêmio uma vez só {r}')
+        ok(r['foi'] and r['v0'][:3] == [True]*3 and r['v0'][3] == k and r['depois'] == [True, False, False] and r['tem'] and r['f2'] and r['n'] == 1 and r['livre'] < 200, f'{k}: conversa, luta, prêmio uma vez só {r}')
 def duelo(J):
     comum(J)
     r = J.e("""() => { novoS(); zeraEu(); const p = Q.pessoa.setecortes; chega(p); m.usa(p); passaF(); menu('Aceitar'); const b = Q.lutador.setecortes; for (let i = 0; i < 60 && !b.oculto; i++) { apanha(b); roda(.05); } const d = G.solo.d.setecortes; const a = [b.oculto, p.oculto, eu.caido, eu.vida >= .28, eu.corpo.grade.l.length, G.solo.v.setecortes || 0, !!G.evento]; roda(1.6); return [a, passaF(), d === G.dia]; }""")

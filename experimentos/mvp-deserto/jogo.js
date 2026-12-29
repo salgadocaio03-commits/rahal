@@ -584,7 +584,7 @@ const PROCURADOS = [
 const procAtual = () => PROCURADOS[G.presos] || null;
 const CARA_DE = { 'Cobra-Estrada': 'cobra_estrada', Cascalho: 'cascalho', Brasa: 'brasa', 'O Capataz': 'capataz', 'Dente-de-Ferro': 'dente', 'Zé Faísca': 'ze_faisca', 'Rato do Sal': 'rato', 'Cão Velho': 'cao_velho', 'Mão-Torta': 'mao_torta', 'Viúva do Sal': 'viuva', 'Gordo Ilário': 'ilario',
   'Escolta da Guilda': 'escolta', Raspador: 'raspador', 'Casco selvagem': 'selvagem', 'O Riscado': 'riscado', 'Tição': 'ticao', Fagulha: 'fagulha', Borralho: 'borralho', Cinza: 'cinza', 'Carvão': 'carvao', 'Tenente Cravo': 'cravo', 'Soldado do Forte': 'soldado', 'Patrulha do Forte': 'guarda_ferrugem', 'Capitã Áurea': 'aurea', 'Guarda Dourado': 'dourado', 'Dona Serra': 'serra', Folheiro: 'folheiro', Sangrador: 'sangrador', 'O Desmanchador': 'rebite', 'Fiscal da Arca': 'dourado', 'O Craca': 'craca', 'O Falso Guia': 'falso', Corisca: 'corisca', Machadeiro: 'serrador_a', Toreiro: 'serrador_b' };
-function caraDe(b) { b.arte = CARA_DE[b.nome] || b.arte0; }   // o nome muda quando o procurado ou o herdeiro é outro
+function caraDe(b) { b.arte = CARA_DE[b.nome] || ((b.grupo === 'mestre' || b.grupo === 'roda') && b.papel) || b.arte0; }   // o nome muda quando o procurado ou o herdeiro é outro
 function vestePronto(b) {   // veste o procurado da vez e põe no lugar dele
   const P = procAtual(); if (!P) return; b.kg = P.kg;
   b.nome = P.nome; b.casa = { x: P.x, y: P.y };
