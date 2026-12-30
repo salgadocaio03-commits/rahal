@@ -37,7 +37,8 @@ MODULO = {**{n: 'gente5' for n in ('ravi brita pequi guarda_ferrugem guarda_pf e
           'cobra_estrada': 'gente7', 'cascalho': 'gente7', 'cravo': 'gente8', 'soldado': 'gente8', 'dourado': 'gente9', 'aurea': 'gente9',
           'serra': 'gente10', 'serrador_a': 'gente10', 'serrador_b': 'gente10', 'cida': 'gente13', 'no_cego': 'gente13',
           'jurema': 'gente14', 'sangrador': 'gente14', 'folheiro': 'gente14', 'grauna': 'gente15', 'rebite': 'gente15', 'nina': 'gente15', 'craca': 'gente15', 'fiscal': 'gente15',
-          'sume': 'gente16', 'falso': 'gente16', 'pedra': 'gente16', 'corisca': 'gente16'}
+          'sume': 'gente16', 'falso': 'gente16', 'pedra': 'gente16', 'corisca': 'gente16',
+          'setecortes': 'gente17', 'calado': 'gente17', 'bigorna': 'gente17', 'ilda': 'gente17', 'tamanco': 'gente17', 'faisca': 'gente17', 'escoltasua': 'gente17'}
 RACA_DE = {'pequi': 'escamado', 'selvagem': 'casco', 'escamado': 'escamado', 'sarko': 'escamado', 'casco': 'casco'}
 RACA = ['humano']
 FUNDO = [0]                # quem tem barriga grande: a mão pousa mais para a frente

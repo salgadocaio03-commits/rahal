@@ -1,8 +1,8 @@
 // Rahal, mini jogo: o que toda região viva tem em comum (26/12/2026): a gente com hora para tudo (povoado.js), a confiança escondida, as
 // novidades que cada um comenta uma vez, os serviços de sempre (cama, prato, curativo, loja, boato, bicho de carga), quem anda com você,
 // o procurado que mora no fundo e a visita que chega pela estrada. Cada região só diz o que tem de seu.
-import { ITENS } from './itens.js?v=85';
-import { criaPovoado } from './povoado.js?v=85';
+import { ITENS } from './itens.js?v=86';
+import { criaPovoado } from './povoado.js?v=86';
 
 // carrega um pedaço do save por cima do novo, sem deixar entrar coisa de outro tipo
 export function enche(novo, d) {
@@ -26,7 +26,7 @@ export function criaRegiao(C, D) {
 
   function servicos(c, volta) {
     const S = (D.SERV || {})[c.id] || {}, corpo = eu.corpo, op = [], maq = C.maquina();
-    if (S.loja) op.push({ txt: S.lojaTxt || 'Negociar', f: () => C.abreLoja(S.loja) });
+    if (S.loja) op.push({ txt: S.lojaTxt || 'Negociar', f: () => C.abreLoja(S.loja) }, ...(C.caravana ? C.caravana(S.loja, volta) : []));
     if (S.cama) op.push({ txt: S.camaTxt + ' (' + C.extenso(S.cama) + ' cunhas)', off: falta(S.cama) || frio(), porque: frio() ? 'Hoje não tem lugar para você.' : 'Faltam cunhas.', f: () => { if (eu.need.sono < 0.3) return aviso('Você não está com sono.', 2); paga(S.cama); C.dormir(true); } });
     if (S.prato) { const [p, fome, sede, txt, fala] = S.prato; op.push({ txt: txt + ' (' + C.extenso(p) + ' cunhas)', off: falta(p) || maq || eu.need.fome < 0.15, porque: maq ? 'Você não come.' : falta(p) ? 'Faltam cunhas.' : 'Você não está com fome.', f: () => { paga(p); som.come(); eu.need.fome = Math.max(0, eu.need.fome - fome); eu.need.sede = Math.max(0, Math.min(1, eu.need.sede + sede)); abreFala(c.nome, fala, volta); } }); }
     if (S.cura) { const mal = eu.sangra > 0.02 || eu.vida < 0.9 || Object.values(eu.ferida).some(v => v > 0.1), [p, quanto, fala] = S.cura; op.push({ txt: 'Pedir que cuide das feridas (' + C.extenso(p) + ' cunhas)', off: !mal || falta(p) || maq, porque: maq ? 'Chapa não se costura.' : !mal ? 'Você não está machucado.' : 'Faltam cunhas.', f: () => { paga(p); C.cura(quanto); som.enfaixa(); C.passaHoras(1); abreFala(c.nome, fala, volta); } }); }

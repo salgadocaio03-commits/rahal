@@ -2,10 +2,10 @@
 // caravana, alugar banca no Ponto Final, pagar por um boato que presta, pedir emprestado à Lua e mandar remendar a roupa.
 // Também mora aqui o caixa das lojas, que é contado e volta aos poucos.
 // Nada disto é tarefa: não tem aviso, marca no mapa nem lista. O jogo passa o que este arquivo precisa por C (contexto).
-import { ITENS, LUGAR_DA_LOJA, fatorDe, precoIt, conta, guarda, guardaIt, novaGrade } from './itens.js?v=85';
+import { ITENS, LUGAR_DA_LOJA, fatorDe, precoIt, conta, guarda, guardaIt, novaGrade } from './itens.js?v=86';
 
 // quanto cada vendedor junta para comprar o que você traz; por dia volta um terço disso
-const CAIXA = { cumbuca: 150, olinda: 90, maresia: 240, vidro: 180, feira: 260, zuleica: 110, celeste: 70, tonha: 90, bento: 320, lauro: 220, iris: 240, lua: 380, joana: 70, ferrugem: 460, guilda: 420, fendas: 180, jandira: 170, firma: 80, mosteiro: 90, zinco: 280, quartel: 520, tenaz: 260, nilza: 60, parafuso: 200, perolino: 950, alva: 120, marola: 260, seiva: 140, remanso: 90, serra: 420, zaira: 210 };
+export const CAIXA = { cumbuca: 150, olinda: 90, maresia: 240, vidro: 180, feira: 260, zuleica: 110, celeste: 70, tonha: 90, bento: 320, lauro: 220, iris: 240, lua: 380, joana: 70, ferrugem: 460, guilda: 420, fendas: 180, jandira: 170, firma: 80, mosteiro: 90, zinco: 280, quartel: 520, tenaz: 260, nilza: 60, parafuso: 200, perolino: 950, alva: 120, marola: 260, seiva: 140, remanso: 90, serra: 420, zaira: 210 };
 // quanto rende a mais cada caravana quando chega ao fim da estrada (a do sal é a mais assaltada)
 const RENDE = { oeste: 0.15, sal: 0.3, sul: 0.2 };
 const BANCA = { preco: 25, dias: 5, paga: 0.8, porDia: 140 }, TAXA_COFRE = 0.05, PRAZO = 6, JURO = 1.3;
@@ -39,7 +39,7 @@ export function criaDinheiro(C) {
 
   // ---------- a Odete: o cofre e as caravanas ----------
   function menuCofre(volta, quem = 'Odete') {
-    const d = D(), b = bolso(), metade = Math.floor(b / 2), poe = n => { const corte = Math.max(1, Math.round(n * TAXA_COFRE)); paga(n); d.cofre += n - corte; aviso(quem === 'Odete' ? 'A Odete tranca o cofre e risca o livro.' : 'O selo da Guilda estala no papel. A conta é a mesma em todo lugar.', 2.5); menuCofre(volta, quem); };
+    const d = D(), b = bolso(), metade = Math.floor(b / 2), poe = n => { const corte = C.semTaxa() ? 0 : Math.max(1, Math.round(n * TAXA_COFRE)); paga(n); d.cofre += n - corte; aviso(quem === 'Odete' ? 'A Odete tranca o cofre e risca o livro.' : 'O selo da Guilda estala no papel. A conta é a mesma em todo lugar.', 2.5); menuCofre(volta, quem); };
     const tira = n => { d.cofre -= n; recebe(n); menuCofre(volta, quem); };
     escolhas('Cofre da Guilda', [
       b >= 20 && { txt: 'Guardar tudo (' + b + ' cunhas)', f: () => poe(b) },
@@ -47,7 +47,7 @@ export function criaDinheiro(C) {
       d.cofre > 0 && { txt: 'Tirar tudo (' + d.cofre + ' cunhas)', f: () => tira(d.cofre) },
       d.cofre >= 40 && { txt: 'Tirar metade (' + Math.floor(d.cofre / 2) + ' cunhas)', f: () => tira(Math.floor(d.cofre / 2)) },
       { txt: 'Voltar', f: volta },
-    ].filter(Boolean), d.cofre ? 'Guardado: ' + d.cofre + ' cunhas.' : 'De cada vinte cunhas, uma fica com a Guilda.');
+    ].filter(Boolean), d.cofre ? 'Guardado: ' + d.cofre + ' cunhas.' : C.semTaxa() ? 'Para quem é da casa, a Guilda não cobra.' : 'De cada vinte cunhas, uma fica com a Guilda.');
   }
   function menuAposta(volta) {
     const quem = C.caravanas();   // [{ id, nome, perdida }]

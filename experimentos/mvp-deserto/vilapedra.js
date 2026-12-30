@@ -1,9 +1,9 @@
 // Rahal, mini jogo: a Vila na Pedra viva (26/12/2026). Dez pessoas com casa, trabalho e hora de tudo; o bar da Nhá Firma, o cofre do
 // Seu Abílio, o curral do Rosalvo e a briga da vila com o Cascalho. Nada aqui é tarefa nem avisa: a pessoa ouve, vê e mexe se quiser.
 // Estado que o save guarda: G.vp. A mina de cobre e a cidade velha ficam em cobre.js.
-import { LUGARES_NOVOS as N } from './terras.js?v=85';
-import { ITENS } from './itens.js?v=85';
-import { criaPovoado } from './povoado.js?v=85';
+import { LUGARES_NOVOS as N } from './terras.js?v=86';
+import { ITENS } from './itens.js?v=86';
+import { criaPovoado } from './povoado.js?v=86';
 
 const L = N.vilapedra, P = (dx, dy, ex) => ({ x: L.x + dx, y: L.y + dy, ...ex });
 export const SALA_BAR = [56400, 131000, 900, 600], SALA_ABILIO = [58700, 131000, 700, 420];
@@ -267,7 +267,7 @@ export function criaVilaPedra(C) {
   const interativos = () => { if (eu.sub || !noCovil()) return []; const c = C.bandidos.find(b => b.grupo === 'covil'); return c && !c.caido && !c.oculto && !c.dorme && !c.apagado && c.ia !== 'luta' && !c.irritado && G.fama('bandidos') >= 0.15 && dist(c, eu) < 130 ? [{ x: c.x, y: c.y, usa: 'contaCovil', alcance: 120, ref: c }] : []; };
   const rotulo = c => (c.usa === 'contaCovil' ? 'Falar com o Cascalho' : c.vpCobra ? 'Falar com ' + (c === cobra[1] ? 'o calado' : 'o cobrador') : c.usa === 'cofreP' ? 'Abrir o cofre' : c.usa === 'livroP' ? 'Ler o livro de contas' : null);
   function usa(c) {
-    if (c.usa === 'contaCovil') { abreFala('Cascalho', ['Fala. E fala andando.'], () => escolhas('Cascalho', [noCovil(), { txt: 'Nada, não', f: () => {} }].filter(Boolean))); return true; }
+    if (c.usa === 'contaCovil') { abreFala('Cascalho', ['Fala. E fala andando.'], () => escolhas('Cascalho', [noCovil(), C.doCovil() && { txt: 'Dormir no Covil', f: () => C.dormir(true) }, { txt: 'Nada, não', f: () => {} }].filter(Boolean))); return true; }
     if (c.usa === 'cofreP') { cofre(c); return true; }
     if (c.usa === 'livroP') { const z = Z(); abreFala('O livro do Seu Abílio', ['(Letra pequena, sem uma rasura.)', z.vit >= 2 ? '(A última página está em branco. No alto, sublinhado: "O que se faz com o que sobra".)' : z.cofre >= TAXA ? '("Completo." Embaixo, o nome de cada casa da vila, com um risquinho do lado.)' : '("Falta." Embaixo, uma lista de coisas vendidas: um relógio, uma sela, dois anéis.)', z.pobre > 0.4 ? '(Alguns nomes estão riscados. Do lado de cada um: "foi embora".)' : '(No fim, a lápis: "61. Todos vivos.")']); return true; }
     return false;

@@ -1,8 +1,8 @@
 // Rahal, mini teste: saves com número de versão desde o primeiro dia, 3 espaços, exportar e importar como texto.
 // Quando o formato mudar, suba SAVE_V e escreva em MIGRA[v] a conversão da versão v para a v+1.
-import { esticaVelha as estica, migraV46, MUDOU, CEL, GW as GW28, GH as GH28, GWS, GHS } from './mundo.js?v=85';
-import { leva } from './regioes.js?v=85';
-export const SAVE_V = 32;
+import { esticaVelha as estica, migraV46, MUDOU, CEL, GW as GW28, GH as GH28, GWS, GHS } from './mundo.js?v=86';
+import { leva } from './regioes.js?v=86';
+export const SAVE_V = 33;
 const GW = 200, GH = 140, GWN = 500, GHN = 340;   // o mapa de papel até a v11 e até a v27 (as conversões antigas contam com eles)
 // o que já foi visto, guardado curto: quantas células seguidas cobertas, quantas vistas, quantas cobertas...
 export function encurta(a) { const r = []; let v = 0, n = 0; for (let i = 0; i < a.length; i++) { const b = a[i] ? 1 : 0; if (b === v) n++; else { r.push(n.toString(36)); v = b; n = 1; } } r.push(n.toString(36)); return r.join(','); }
@@ -131,6 +131,7 @@ export const MIGRA = {
   28: d => { d.vaz = null; const c = d.cart; if (c && c.r) { c.n = {}; for (const k in c.r) c.n[k] = 'pbv'; } d.v = 29; return d; },
   30: d => { d.vp = null; d.cobre = null; d.v = 31; return d; },   // 26/12/2026: a Vila na Pedra viva, a mina de cobre e a cidade velha
   31: d => { d.reg = null; d.v = 32; return d; },   // 26/12/2026: as cinco regiões vivas
+  32: d => { d.com = null; d.fac = null; d.solo = null; d.v = 33; return d; },   // 29/12/2026: os três caminhos (caravana, facções, solo)
   29: d => { d.bio = null; d.v = 30; return d; },   // 26/12/2026: o que cada bioma vende e as casas de alugar longe
   17: d => { d.base = null; d.v = 18; return d; },   // v63: a base
     // v59: As Cinzas

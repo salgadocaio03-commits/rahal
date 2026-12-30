@@ -9,7 +9,7 @@ import json, re, sys, time
 from playwright.sync_api import sync_playwright
 ARGS = sys.argv[1:]; PORTA = next((a for a in ARGS if a.isdigit()), '8000'); JSON = next((a[5:] for a in ARGS if a.startswith('json=')), None)
 PERFIL = 'perfil' in ARGS; SEM_NITIDAS = 'semnitidas' in ARGS; PINTA = 'pinta' in ARGS
-QUAIS = next((a for a in ARGS if not a.isdigit() and '=' not in a and a not in ('perfil', 'semnitidas', 'pinta', 'prova')), 'tudo')
+QUAIS = next((a for a in ARGS if not a.isdigit() and '=' not in a and a not in ('perfil', 'semnitidas', 'pinta', 'prova', 'semluz')), 'tudo')
 
 INICIO = """(() => {
   const fila = []; let n = 0; window.__raf = window.requestAnimationFrame.bind(window);
@@ -93,6 +93,7 @@ def abre(p):
     pg.on('pageerror', lambda x: erros.append(str(x)[:500])); pg.on('console', lambda m: m.type == 'error' and erros.append(m.text[:300])); pg.add_init_script(INICIO)
     if SEM_NITIDAS:   # nada disto vai para o jogo: o arquivo é trocado só no caminho até este navegador
         pg.route('**/nitido.js*', lambda r: r.fulfill(body=re.sub(r'NITIDAS = \[[^\]]*\]', 'NITIDAS = []', open('nitido.js').read()), content_type='text/javascript'))
+    if 'semluz' in ARGS: pg.add_init_script("localStorage.setItem('rahal-mvp-opcoes', JSON.stringify({ luzviva: false }))")
     t = time.time(); pg.goto(f'http://localhost:{PORTA}/experimentos/mvp-deserto/'); pg.wait_for_function('window.__mvp', timeout=90000); pronto = time.time() - t
     for _ in range(20):
         if pg.evaluate('__mvp.G.modo') == 'jogo': break

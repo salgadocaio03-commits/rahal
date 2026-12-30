@@ -25,10 +25,11 @@ from gente import BASE, LADOS, F, anel, bola, caixa, em_volta, fio, franja, junt
 from gente2 import cone, lagarto  # noqa: E402
 from gente4 import CAB  # noqa: E402
 import roupas2  # noqa: E402
+import roupas3  # noqa: E402
 
 SAIDA = os.path.join(F.AQUI, '..', 'mvp-deserto', 'arte', 'heroi')
 CAMADAS = ['base', 'topo', 'trapo', 'calca', 'grevas', 'botas', 'botasAltas', 'sandalia', 'camisa', 'colete', 'jaqueta', 'placas', 'tunica', 'sobretudo', 'mochila',
-           'marca_rosto', 'marca_tronco', 'marca_braco', 'marca_perna_e', 'marca_perna_d', *roupas2.NOVAS]      # v61: o que cada queda deixa no corpo
+           'marca_rosto', 'marca_tronco', 'marca_braco', 'marca_perna_e', 'marca_perna_d', *roupas2.NOVAS, *roupas3.NOVAS]      # v61: o que cada queda deixa no corpo
 
 
 def G(cam):
@@ -727,6 +728,7 @@ def main():
     F.TONS, F.LIMIARES = N.TONS7, N.LIMIARES7
     F.COR.clear()
     F.COR.update(CORES[raca])
+    F.COR.update({c: v for c, v in roupas3.CORES.items() if c not in F.COR})
     F.refaz_paleta()
     F.MANCHAS.clear()
     if raca in ('escamado', 'sarko'):
@@ -743,6 +745,7 @@ def main():
     roupas(J, raca_roupa)
     pedido = op('junta') or op('camadas')
     roupas2.veste(J, raca_roupa, pedido and pedido.split(','))
+    roupas3.veste(J, raca_roupa, pedido and pedido.split(','))
     marcas(J, raca_roupa)
     F.animar(J)
     if ferido:
@@ -789,6 +792,7 @@ def main():
     COBRE['poncho'] = lambda o: tronco(o) or o.name.startswith('dorso') or pai(o).startswith('ombro') and not o.name.startswith(('algema', 'faixa', 'esporao'))
     COBRE['muda'] = COBRE['criado'] = COBRE['jaqueta']
     COBRE['botasFeltro'] = COBRE['botasLastro'] = COBRE['botas']
+    COBRE['mantoLuas'], COBRE['aventalForja'], COBRE['couroVelho'], COBRE['botasVento'], COBRE['perneira'] = COBRE['poncho'], COBRE['placas'], COBRE['jaqueta'], COBRE['botasAltas'], perna
     ATRAS = {'mochila': ('camisa', 'topo'), 'armacao': ('camisa', 'topo'), 'odre': ('camisa', 'topo')}      # o que também fica na frente da peça
     pedidas = (op('junta') or op('camadas') or ','.join(CAMADAS)).split(',')
     ficam = {'base', *pedidas, *(g for c in pedidas for g in ATRAS.get(c, ()))}

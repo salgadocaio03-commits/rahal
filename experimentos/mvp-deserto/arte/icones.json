@@ -538,5 +538,41 @@
  "arcoRaio": [
   40,
   100
+ ],
+ "denteGrande": [
+  20,
+  20
+ ],
+ "crinaAvo": [
+  40,
+  40
+ ],
+ "peleNevoa": [
+  40,
+  40
+ ],
+ "presaCinzento": [
+  20,
+  60
+ ],
+ "mantoLuas": [
+  40,
+  60
+ ],
+ "couroVelho": [
+  40,
+  60
+ ],
+ "perneira": [
+  40,
+  40
+ ],
+ "botasVento": [
+  40,
+  40
+ ],
+ "chapeuSal": [
+  40,
+  40
  ]
 }

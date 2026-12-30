@@ -3,7 +3,7 @@
 // da base, vira conversa, trabalho, resgate ou dinheiro sujo. Vale para bandido, chefe, rival e morador. Criança, não.
 // Quem foi pego vira uma ficha em G.cat.l e aparece num dos atores daqui (A); o original fica guardado até a história acabar.
 // Estado: G.cat = { l: fichas, n, fora: { morador: dia da volta }, magoa: { morador: até que dia }, novas, msg }.
-import { ITENS, conta, tira, guarda } from './itens.js?v=85';
+import { ITENS, conta, tira, guarda } from './itens.js?v=86';
 
 // quem tem desenho de mãos presas (sprite-detalhado/preso.py). As crianças (Pitu, Gaivota, Téo) não estão aqui, e por isso ninguém consegue pegá-las
 export const COM_PRESO = new Set(('bento celeste kesh seiva cipo tari remanso zelador serra serrador_a serrador_b zaira sadi mirra uba tome preso_sal zuleica ruco tonha anselmo vela dimas mirela ishka lauro iris cobrador tesh osha rukh sira joana tobias lua odete ' +
@@ -146,7 +146,7 @@ export function criaCativos(C) {
   }
   function vende(f, c) {
     const n = quem(f), q = preco(f, 1), era = morador(f); f.no === 'algemas' && guarda(bolsa(), 'algemas', 1); fim(f, 'vendido'); eu.corpo.cunhas += q; som.moeda();
-    C.fato('vendeu', { x: era ? 1.4 : 1 }); C.mudaFama('imperio', 0.05); C.mudaFama('moradores', era ? -0.3 : -0.1); if (G.fendas) G.fendas.conf = Math.max(-1, (G.fendas.conf || 0) - 0.12); C.mudaFama('peregrinos', -0.05); noticia(era ? 'vendeuMorador' : 'vendeu', n);
+    C.fato('vendeu', { x: era ? 1.4 : 1 }); C.vendeuGente(); C.mudaFama('imperio', 0.05); C.mudaFama('moradores', era ? -0.3 : -0.1); if (G.fendas) G.fendas.conf = Math.max(-1, (G.fendas.conf || 0) - 0.12); C.mudaFama('peregrinos', -0.05); noticia(era ? 'vendeuMorador' : 'vendeu', n);
     C.lembra('Vendi ' + n + ' às Correntes. ' + (era ? 'Tinha uma casa, uma porta, um nome.' : 'O dinheiro é igual a qualquer outro. Contei duas vezes.'));
     abreFala(c.nome, [um(['Dentes bons. Costas boas. Serve.', 'Assina aqui. Não sabe? Então aperta o dedo.', 'O sal não pergunta de onde vem.']), 'Toma. Se aparecer mais, você sabe onde a gente passa.']);
   }

@@ -4,9 +4,9 @@
 // Também moram aqui os destroços, os assaltantes e as patrulhas (a da Ferrugem e a das Correntes).
 // Nada disto é tarefa: não tem aviso, marca no mapa nem lista. Quem quiser, conversa com o mestre.
 // O jogo passa o que este arquivo precisa por C (contexto).
-import { ROTAS, VAGAS, pontoDaRota } from './mundo.js?v=85';
-import { ITENS, guarda, novoItem, tem, conta, tira } from './itens.js?v=85';
-import { segundos } from './relogio.js?v=85';
+import { ROTAS, VAGAS, pontoDaRota } from './mundo.js?v=86';
+import { ITENS, guarda, novoItem, tem, conta, tira } from './itens.js?v=86';
+import { segundos } from './relogio.js?v=86';
 
 const VEL = 58, VE = 2300, DIA = 1440;   // passo da caravana por segundo; a que distância ela vira gente; minutos num dia
 // o que cada rota entrega em cada parada: [loja, itens]
@@ -314,7 +314,7 @@ export function criaEstradas(C) {
     const t = C.agoraMin();
     for (const c of CARA) passoCaravana(c, dt);
     passoPatrulhas(t); passoDestrocos(t);
-    if (!E().car.some(e => e.est === 'atacada')) for (const b of ladroes) if (!b.cobra && !b.oculto && !b.caido && b.ia !== 'luta' && !C.naTela(b) && dist(b, eu) > 900) sai(b);
+    if (!E().car.some(e => e.est === 'atacada')) for (const b of ladroes) if (!b.cobra && b.assalta !== 'sua' && !b.oculto && !b.caido && b.ia !== 'luta' && !C.naTela(b) && dist(b, eu) > 900) sai(b);
     if (E().conta && t > E().conta) { const k = E().tam || 0.35; E().conta = 0; E().tam = 0; mudaFama('guilda', -k); mudaFama('moradores', -k * 0.35); }
   }
   // o tempo pulou (dormiu, desmaiou): todo mundo que não está com você segue viagem

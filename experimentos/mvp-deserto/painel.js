@@ -2,11 +2,11 @@
 // a carga e a defesa), Inventário (mochila em grade no estilo Kenshi, com o equipamento ao lado e, na loja, a grade do
 // vendedor para comprar e vender arrastando), Mapa (com zoom), Diário e Controles.
 // Funciona no controle (cursor), no teclado e no mouse (clicar pega e solta, botão direito usa).
-import { urlSimbolo } from './historia.js?v=85';
-import { anotado } from './cartas.js?v=85';
-import { cheioTxt } from './vazio.js?v=85';
-import { E, AP } from './entrada.js?v=85';
-import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia, fioDe, costuraDe, rearruma, fatorDe } from './itens.js?v=85';
+import { urlSimbolo } from './historia.js?v=86';
+import { anotado } from './cartas.js?v=86';
+import { cheioTxt } from './vazio.js?v=86';
+import { E, AP } from './entrada.js?v=86';
+import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia, fioDe, costuraDe, rearruma, fatorDe } from './itens.js?v=86';
 
 const $ = id => document.getElementById(id);
 const ABAS = [['personagem', 'Personagem'], ['inventario', 'Inventário'], ['treino', 'Treino'], ['mapa', 'Mapa'], ['diario', 'Diário'], ['mundo', 'Mundo'], ['controles', 'Controles']];
@@ -159,7 +159,7 @@ const cheio = it => (PN.loja && PN.loja.nivel ? PN.loja.nivel(it.id) : 0);
 const compra = it => Math.max(ITENS[it.id].val > 0 ? 1 : 0, Math.ceil(precoIt(it) * fator(it) * ((PN.loja && PN.loja.mul) || 1) * raro(it, 0.85)));
 const venda = it => Math.min(compra(it), Math.max(ITENS[it.id].val > 0 ? 1 : 0, Math.floor(precoVendaIt(it) * fator(it) * (1 - 0.5 * cheio(it)) * ((PN.loja && PN.loja.mulV) || 1) * raro(it, 1.35))));   // nunca mais que o preço de compra: ninguém lucra indo e voltando no mesmo balcão
 // vender uma pilha: cada peça já sai um pouco mais barata que a anterior
-function vende(it, q) { let v = 0; for (let i = 0; i < q; i++) { v += venda(it); if (PN.loja.vendeu) PN.loja.vendeu(it.id); } return v; }
+function vende(it, q) { let v = 0; for (let i = 0; i < q; i++) { const um = venda(it); v += um; if (PN.loja.vendeu) PN.loja.vendeu(it.id); if (PN.loja.vendi) PN.loja.vendi(um, it.id); } return v; }
 function quantoDa(it, q) { if (!PN.loja || !PN.loja.somaNivel) return venda(it) * q; let v = 0; const n0 = PN.loja.nivel; let n = n0(it.id); PN.loja.nivel = () => n; for (let i = 0; i < q; i++) { v += venda(it); n = PN.loja.somaNivel(it.id, n); } PN.loja.nivel = n0; return v; }
 // levou o último: o vendedor só repõe depois de uns dias (avisa o jogo, que guarda o dia no save)
 function acabou(id) {
@@ -484,6 +484,7 @@ function abaInventario() {
     if (d.tipo === 'arma' && d.classe === 'arco' && !d.tiro) linhas.push(d.diz || (d.arma ? 'Armar de novo leva dois segundos' : d.puxa > 1 ? 'Corda pesada de puxar' : 'Corda leve de puxar'));
     if (foco.id.startsWith('flecha') && corpo.eq && PN.quem === 'eu' && !PN.loja) linhas.push('Usar: põe esta na corda');
     if (d.tipo === 'arma' && d.classe !== 'arco') linhas.push('Lâmina ' + fioDe(foco));
+    if (foco.enc) for (const k of foco.enc) linhas.push(({ dente: 'Dente encaixado: morde mais fundo', casco: 'Chapa encaixada: tira mais o equilíbrio', raio: 'Vidro de raio encaixado: às vezes estala', ceu: 'Ferro do céu no fio: custa a cegar' })[k]);
     if (d.ilegal) linhas.push((lj ? (recusa(foco) ? '<b class="pior">✖ Aqui não compram isto.</b> ' : '<b class="melhor">✔ Aqui compram isto.</b> ') : '') + 'Contrabando: só quem vive fora da lei compra, como a Lua e a Armaria da Ferrugem. O Cobrador da Arca toma.');
     if (d.def) linhas.push('Defesa ' + pct(d.def * (1 - 0.45 * (foco.gasto || 0))) + (d.defClava !== undefined ? ' contra fio e ponta, ' + pct(d.defClava) + ' contra pancada' : '') + ' · ' + costuraDe(foco) + (d.lento ? ' · pesa nos movimentos' : ''));
     if (d.sol > 0) linhas.push(d.sol >= 0.3 ? 'Protege bem do sol' : 'Protege um pouco do sol');

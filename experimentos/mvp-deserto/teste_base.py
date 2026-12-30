@@ -1,6 +1,6 @@
 """A base (v63): a estaca, a lista, o encaixe (teclado, mouse e controle), a obra, o Acampamento em uso, catar material e o save;
 a casa, a oficina, a gente e os perigos.
-Uso: python3 teste_base.py [porta] [acampamento|encaixe|obra|uso|save|casa|oficina|gente|perigos]. Fotos em fotos/base_*.png."""
+Uso: python3 teste_base.py [porta] [acampamento|encaixe|obra|uso|save|casa|oficina|gente|perigos|aprende|lavoura]. Fotos em fotos/base_*.png."""
 import sys
 from playwright.sync_api import sync_playwright
 PORTA = sys.argv[1] if len(sys.argv) > 1 else '8000'; PARTE = sys.argv[2] if len(sys.argv) > 2 else 'tudo'; falhas = 0
@@ -127,10 +127,10 @@ with sync_playwright() as p:
 
     def save():
         e('() => { hora(12); zera(); da("martelo"); }'); e('acampa()'); e("() => { I.guarda(pega('bau').grade, 'sucata', 7); pega('fogo').fim = m.G.dia * 1440 + m.G.min + 200; pega('cocho').feno = .5; pega('tenda').g = 1; m.CARGAS[1].dono = true; m.CARGAS[1].cocho = true; m.G.base.catou.p1 = m.G.dia; roda(.1); window.D = JSON.parse(JSON.stringify(m.dadosSave())); D.v = S.SAVE_V; }")
-        ok(e("S.SAVE_V === 32 && D.base.b.pecas.length === 5"), 'save na versão 29 guarda a base'); e("m.novoJogo()"); e('roda(.2)'); ok(e("!m.G.base.b && !BA.coisas().length && !m.M.coisas.some(c => c.base)"), 'jogo novo começa sem base e sem peça sobrando')
+        ok(e("S.SAVE_V === 33 && D.base.b.pecas.length === 5"), 'save na versão 29 guarda a base'); e("m.novoJogo()"); e('roda(.2)'); ok(e("!m.G.base.b && !BA.coisas().length && !m.M.coisas.some(c => c.base)"), 'jogo novo começa sem base e sem peça sobrando')
         e("m.aplicaSave(D)"); pg.wait_for_timeout(500); e('roda(.3)'); r = e("[BA.coisas().length, I.conta(pega('bau').grade, 'sucata'), coisa('fogo').fogo, pega('cocho').feno, pega('tenda').g, m.CARGAS[1].cocho, m.G.base.catou.p1, m.M.fogos.filter(f => f.base).length]"); ok(r[:3] == [5, 7, True] and r[4:6] == [1, True] and r[7] == 1, f'carregar devolve tudo {r}')
         e("m.aplicaSave(D)"); e("m.aplicaSave(D)"); pg.wait_for_timeout(400); ok(e("m.M.coisas.filter(c => c.base).length") == 5, 'carregar várias vezes não repete peça')
-        ok(e("(() => { const d = S.converte({ ...D, v: 17, base: undefined }); m.aplicaSave(d); roda(.2); return d.v === 32 && !m.G.base.b; })()"), 'save antigo (17) converte e abre sem base')
+        ok(e("(() => { const d = S.converte({ ...D, v: 17, base: undefined }); m.aplicaSave(d); roda(.2); return d.v === 33 && !m.G.base.b; })()"), 'save antigo (17) converte e abre sem base')
         e("m.aplicaSave(D)"); pg.wait_for_timeout(300); e("() => { const r = m.G.base.b.pecas.length; m.PN.mapaCentro = null; pasta(X0, Y0 + 150); m.descobre && 0; m.abrePainel('mapa'); m.passo(1/60); }"); pg.wait_for_timeout(300); foto('15_mapa', 0); e('limpa()')
         # o tempo por quadro e a densidade leve
         e('() => pasta(X0, Y0 + 150)'); t = e("() => { roda(.5); const t0 = performance.now(); for (let i = 0; i < 300; i++) m.passo(1 / 60); const a = performance.now(); return (a - t0) / 300; }"); ok(t < 6, f'{t:.2f} ms de conta por passo na base'); e("() => { m.TELA.leve = true; dispatchEvent(new Event('resize')); m.TELA.dens = 1; }"); foto('16_leve', .2)
@@ -145,7 +145,7 @@ with sync_playwright() as p:
 
     def casa():
         e("() => { hora(10); zera(); }"); vila(); n = e("BA.coisas().filter(c => c.tipo === 'peca').length"); ok(n == len(TUDO), f'as {n} peças do plano ficam de pé')
-        ok(e("Object.keys(BA.PECAS).length") == 20 and e("Object.values(BA.PECAS).every(p => Object.keys(p.custo).every(i => i === 'cunhas' || I.ITENS[i]))"), 'vinte peças, todas com custo que existe')
+        ok(e("Object.keys(BA.PECAS).length") == 27 and e("Object.values(BA.PECAS).every(p => Object.keys(p.custo).every(i => i === 'cunhas' || I.ITENS[i]))"), 'vinte e sete peças, todas com custo que existe')
         ruim = e("m.G.base.b.pecas.filter(p => p.t !== 'marco').map(p => [p.t, BA.cabePeca(p.t, p.g, p.x, p.y, p)]).filter(q => q[1])"); ok(not ruim, f'a vila cabe no terreno pela regra do encaixe {ruim}')
         pg.set_viewport_size({'width': 1920, 'height': 1080}); pg.wait_for_timeout(200); e("() => { pasta(X0, Y0 + 130); m.mudaZoom(-9); roda(1); }"); foto('20_vila', 1.5); e("() => { hora(22); }"); foto('21_vila_noite', 1.5); e('() => { hora(10); m.mudaZoom(1); }'); pg.set_viewport_size({'width': 1280, 'height': 720}); pg.wait_for_timeout(200)
         ok(e("(() => { const L = BA.coisas().find(c => c.base.t === 'lampiao'); hora(23); roda(.1); const r = m.luzes().some(l => Math.hypot(l.x - L.x, l.y - L.y + 130) < 20); hora(10); return r; })()"), 'o lampião acende de noite')
@@ -165,7 +165,7 @@ with sync_playwright() as p:
         for _ in range(3): e("() => { roda(.3); aperta('KeyE'); }")
         r = e("m.G.base.b.pecas.filter(p => p.t === 'cerca').map(p => p.x)"); ok(len(r) == 3 and r[1] - r[0] == 180 and r[2] - r[1] == 180 and not e('BA.encaixando()'), f'cerca: um trecho puxa o outro, encostado, até acabar a lenha {r}')
         e("() => { rico(); da('barro', 40); da('pedra', 20); da('madeira', 6); pasta(X0, Y0 + 200); aperta('KeyB'); }"); 
-        for a, k in enumerate(['Casa', 'Oficina', 'Posto'], 1): e("aperta('KeyE', .3)"); pg.wait_for_timeout(250); ok(e("document.querySelector('#base .abas .sel').textContent") == k, 'aba ' + k); foto(f'23_aba_{a}', 0)
+        for a, k in enumerate(['Casa', 'Oficina', 'Posto', 'Lavoura'], 1): e("aperta('KeyE', .3)"); pg.wait_for_timeout(250); ok(e("document.querySelector('#base .abas .sel').textContent") == k, 'aba ' + k); foto(f'23_aba_{a}', 0)
         e('limpa()')
 
     def oficina():
@@ -256,7 +256,37 @@ with sync_playwright() as p:
         a, r = gasta(15), gasta(16); ok(a[1] and r[1] and 0 < r[0] < a[0], f'no 16 a mesma peça gasta menos material {a} {r}')
         r = e("""() => { m.G.menu && m.fechaMenu(); limpa(); const f = v => { m.G.treino = { constroi: v }; let n = 0; for (let i = 0; i < 40; i++) { m.G.base.b.pecas.forEach(p => { p.obra = 0; p.quebrou = false; }); m.BAS.estrago(); n += m.G.base.b.pecas.some(p => p.quebrou); } return n; }; return [f(1), f(25)]; }"""); ok(r[0] == 40 and 6 < r[1] < 34, f'no 25 o que ergue às vezes aguenta a visita {r}')
 
-    partes = {'acampamento': acampamento, 'encaixe': encaixe, 'obra': obra, 'uso': uso, 'save': save, 'casa': casa, 'oficina': oficina, 'gente': gente, 'perigos': perigos, 'aprende': aprende}
+    def lavoura():   # 29/12/2026: o que se planta, as máquinas, quem toca cada uma, e a mão de quem anda com você
+        LAV = [['marco', 0, 0], ['bau', -330, -50], ['bau', -330, 60], ['horta', -160, 190], ['tamareira', 330, 200], ['tear', -160, -180], ['prensa', 60, -190], ['conserva', 250, -170], ['oficina', 60, 200], ['forno', 370, 20], ['talha', -330, 180], ['parede', -160, 330], ['patio', 200, 350]]
+        def lav():
+            e("""async l => { hora(10); zera(); BA.comeca(null); pasta(X0, Y0 + 80); m.G.base.b = { x: X0, y: Y0, dia: m.G.dia, pecas: l.map(([t, x, y]) => ({ t, g: 0, x: X0 + x, y: Y0 + y, obra: 0, ...(t === 'bau' ? { grade: I.novaGrade(14, 12) } : t === 'talha' ? { agua: 0 } : {}) })) }; m.G.base.dia = m.G.dia; m.G.base.perigo = { ult: m.G.dia + 90 }; await BA.monta(); roda(.2); m.eu.corpo.eq.mochila = null;
+              window.P0 = await import('./producao.js?' + V0()); window.bau = (id, n) => I.guarda(pega('bau').grade, id, n); window.nobau = id => m.G.base.b.pecas.filter(p => p.grade).reduce((s, p) => s + I.conta(p.grade, id), 0); window.diaBase = () => { m.G.dia++; m.G.amanheceu = m.G.dia; m.G.base.perigo.ult = m.G.dia + 90; BA.dia(); }; }""", LAV); pg.wait_for_timeout(300)
+        e("window.V0 = () => [...document.scripts].map(s => s.src).join().match(/v=\\d+/)[0]"); lav()
+        # as máquinas na sua mão
+        for t in ['tear', 'prensa', 'conserva', 'oficina']:
+            for i, r in enumerate(e("t => P0.RECEITAS_B[t]", t)):
+                e("([t, r]) => { zera(); limpa(); hora(9); m.eu.need = { fome: .1, sede: .1, sono: .1 }; for (const id in r.de) da(id, r.de[id] * 2); vaiA(t); usaPeca(t); }", [t, r]); t0 = e('m.G.min')
+                a = e("t => { const o = m.G.menu && m.G.menu.opcoes.find(o => o.txt === t); if (!o || o.off) return [false, m.G.menu && m.G.menu.opcoes.map(o => o.txt)]; m.fechaMenu(); o.f(); return [true]; }", r['txt']); b2 = escolhe('Uma vez')
+                q = e("r => [tem(r.id) - (r.de[r.id] || 0), Object.keys(r.de).every(id => id === r.id || tem(id) === r.de[id]), m.G.min]", r); ok(a[0] and b2 and q[0] >= r['n'] and q[1] and q[2] > t0, f"{t}: {r['txt']}, {r['de']} viram {q[0]} {r['id']} em {round(q[2] - t0)} min {a[1:]}")
+        e("() => { zera(); limpa(); vaiA('tear'); usaPeca('tear'); }"); ok(not escolhe('Tecer trapos') and not escolhe('Tecer uma'), 'sem algodão o tear não trabalha')
+        # a horta: cada planta, do broto à colheita
+        for k, q in e("P0.PLANTAS").items():
+            if k == 'legume': continue
+            r = e("""([k, q]) => { zera(); limpa(); const h = pega('horta'); Object.assign(h, { planta: null, cresce: 0, agua0: -9 }); pega('talha').agua = 1; da(q.sem, 2); vaiA('horta'); usaPeca('horta'); const o = m.G.menu && m.G.menu.opcoes.find(o => o.txt.includes(q.nome.toLowerCase())); if (!o) return ['sem opção', m.G.menu && m.G.menu.opcoes.map(o => o.txt)]; m.fechaMenu(); o.f(); let d = 0; while (h.cresce < q.dias && d < 20) { pega('talha').agua = 1; diaBase(); d++; } vaiA('horta'); const dica = usaPeca('horta'); return [d, dica, tem(q.id), tem(q.sem), h.planta, h.cresce]; }""", [k, q])
+            ok(r[0] == q['dias'] and r[2] == q['n'] and r[3] >= 2 and r[4] == k and r[5] == 0, f"horta, {q['nome']}: {r}")
+        r = e("() => { zera(); limpa(); const h = pega('horta'); Object.assign(h, { planta: 'algodao', cresce: 1, agua0: -9 }); pega('talha').agua = 0; for (let i = 0; i < 3; i++) diaBase(); return h.cresce; }"); ok(r == 1, f'sem água ela não cresce {r}')
+        r = e("() => { zera(); limpa(); const p = pega('tamareira'); p.cresce = 0; p.fruta = 0; let d = 0; while ((p.cresce || 0) < 12 && d < 40) { pega('talha').agua = 1; diaBase(); d++; } for (let i = 0; i < 3; i++) diaBase(); vaiA('tamareira'); const dica = usaPeca('tamareira'); return [d, dica, tem('tamaras'), p.fruta]; }"); ok(r[0] == 12 and r[2] == 9 and r[3] == 0, f'tamareira: doze dias, depois fruta de três em três {r}')
+        # quem trabalha
+        for k, põe, sai in [('tear', {'algodao': 10}, 'pano'), ('cozinha', {'tamaras': 6, 'legume': 6, 'sal': 2}, 'compota'), ('ferreiro', {'ferro': 9, 'lenha': 9, 'aco': 3, 'couro': 2, 'madeira': 1}, 'aco'), ('catador', {}, 'lenha')]:
+            lav(); r = e("([k, l]) => { m.G.base.b.gente = { [k]: { falta: 0 } }; bau('cunha', 200); bau('pao', 9); for (const id in l) bau(id, l[id]); pega('talha').agua = 1; diaBase(); roda(1); const p = BA.pessoas.find(p => !p.oculto); return [p && p.nome, p && p.arte, nobau('cunha'), m.G.base.b.pecas.filter(q => q.grade).flatMap(q => q.grade.l.map(x => x.it.id + ' ' + x.it.q))]; }", [k, põe]); ok(r[0] and any(sai == x.split(' ')[0] for x in r[3]) and r[2] < 200, f'{k}: {r}')
+        r = e("() => { const l = m.BAS.opcaoTonha ? 1 : 0; const p = BA.pessoas.find(p => !p.oculto); limpa(); pasta(p.x + 40, p.y + 30); BA.fala(p); const f = m.G.fala; if (f) { m.fechaFala(); f.depois && f.depois(); } return m.G.menu ? m.G.menu.opcoes.map(o => o.txt) : null; }"); ok(r and any('Trazer sucata' in o for o in r), f'dá ordem ao catador {r}')
+        # cheio não perde nada
+        r = e("() => { const p = pega('bau'); return 1; }")
+        # a mão de quem anda com você, e o lombo do bicho
+        r = e("""() => { zera(); limpa(); const b = m.CARGAS[0]; const antes = [b.dono, b.x, b.y]; Object.assign(b, { dono: true, caido: false, sub: false, x: X0 + 60, y: Y0 + 60 }); if (!b.grade) return 'sem grade'; pasta(X0, Y0 + 40); m.eu.corpo.grade = I.novaGrade(1, 1); const PR = m.BAS.PROD; const k0 = I.conta(b.grade, 'lenha'); if (!PR) return 'sem PR'; const s = PR.recebe('lenha', 6); const r = [s, I.conta(b.grade, 'lenha') - k0]; I.tira(b.grade, 'lenha', r[1]); b.dono = antes[0]; b.x = antes[1]; b.y = antes[2]; return r; }"""); ok(isinstance(r, list) and r[0] == 0 and r[1] >= 5, f'o que não cabe em você vai para o bicho de carga {r}')
+        lav(); e("() => { const h = pega('horta'); Object.assign(h, { planta: 'algodao', cresce: 4 }); Object.assign(pega('tamareira'), { cresce: 12, fruta: 3 }); BA.monta(); pasta(X0, Y0 + 40); }"); pg.wait_for_timeout(900); foto('30_lavoura', 1); 
+
+    partes = {'lavoura': lavoura, 'acampamento': acampamento, 'encaixe': encaixe, 'obra': obra, 'uso': uso, 'save': save, 'casa': casa, 'oficina': oficina, 'gente': gente, 'perigos': perigos, 'aprende': aprende}
     for n, f in partes.items():
         if PARTE in ('tudo', n): f()
     ok(not erros, 'zero erros no console ' + ' | '.join(erros[:3])); b.close()

@@ -1,13 +1,13 @@
 // Rahal, mini jogo: as cinco regiões vivas num lugar só (26/12/2026). O jogo fala com este arquivo, e ele fala com cada região
 // (beirafunda.js, vilaqueimada.js, portoseco.js, feira.js, vigilia.js). Aqui mora também o que é de todas: o save, os preparos novos,
 // as armas dos procurados, a luz dos lugares grandes e os bichos de carga delas. Estado que o save guarda: G.reg.
-import * as Verde from './beirafunda.js?v=85';
-import * as Cinzas from './vilaqueimada.js?v=85';
-import * as Baia from './portoseco.js?v=85';
-import * as Dunas from './feira.js?v=85';
-import * as Tempestade from './vigilia.js?v=85';
-import { viva } from './salas.js?v=85';
-import { LAG, QUEI, PORTO, MOST, FEIRA, doLago } from './fora.js?v=85';
+import * as Verde from './beirafunda.js?v=86';
+import * as Cinzas from './vilaqueimada.js?v=86';
+import * as Baia from './portoseco.js?v=86';
+import * as Dunas from './feira.js?v=86';
+import * as Tempestade from './vigilia.js?v=86';
+import { viva } from './salas.js?v=86';
+import { LAG, QUEI, PORTO, MOST, FEIRA, doLago } from './fora.js?v=86';
 const T = [Verde, Cinzas, Baia, Dunas, Tempestade], junta = k => Object.assign({}, ...T.map(m => m[k] || {}));
 export const LUTA_VIDAS = T.flatMap(m => m.LUTA), MERCS_VIDAS = T.map(m => m.MERC), QUADRO_VIDAS = T.flatMap(m => m.QUADRO), PROSA_VIDAS = junta('PROSA'), DICA_VIDAS = junta('DICA');
 // os cinco bichos de carga: o que cada um tem de só seu fica na regra (cargas em jogo.js, C.CARGA[tipo].oleo, agua, calma...)
@@ -22,7 +22,7 @@ const F = (nome, vida, eq, anda, corre) => ({ nome, vida, eq, anda, corre, vista
 export const FERA_VIDAS = { capivarao: F('Capivarão', 2.2, 3, 50, 150), mulaferro: F('Mula-de-ferro', 2.8, 4, 56, 170), cascolargo: F('Casco-largo', 3.4, 5, 34, 88), pisaleve: F('Pisa-leve', 1.6, 1.8, 66, 215), lanudo: F('Lanudo', 2.3, 3, 48, 150) };
 export const CURRAIS = { capivarao: [LAG.x - 590, LAG.y + 770], mulaferro: [QUEI.x + 1040, QUEI.y + 260], cascolargo: [PORTO.x + 880, PORTO.y + 320], pisaleve: [FEIRA.x - 560, FEIRA.y + 190], lanudo: [MOST.x - 930, MOST.y + 410] };
 // a luz dos lugares grandes: [cor do ar, o quanto é escuro]
-const LUZ = { hospitalV: [[150, 190, 186], 0.5], imaC: [[178, 150, 128], 0.62], almiranteB: [[170, 178, 188], 0.5], enterradaD: [[206, 170, 120], 0.55], maquinasT: [[130, 140, 170], 0.66] };
+const LUZ = { hospitalV: [[150, 190, 186], 0.5], imaC: [[178, 150, 128], 0.62], almiranteB: [[170, 178, 188], 0.5], enterradaD: [[206, 170, 120], 0.55], maquinasT: [[130, 140, 170], 0.66], cofreCan: [[206, 170, 120], 0.6], cofreSal: [[190, 190, 200], 0.6], cofreCin: [[150, 120, 100], 0.86], cofreVer: [[130, 180, 180], 0.58] };
 const MEUS = ['folheiros', 'patrulhaV', 'fiscais'];
 
 export function criaVidas(C) {

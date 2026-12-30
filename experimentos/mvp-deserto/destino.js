@@ -3,8 +3,8 @@
 // 2) a pior ferida fica grave (não sara sozinha tão cedo) e deixa cicatriz no corpo;
 // 3) o diário lembra dos dias, em vez de dizer o que fazer.
 // Tudo o que precisa ir para o save fica em G.dest e G.lemb.
-import { LUGAR, TUNEL } from './mundo.js?v=85';
-import { ITENS, novaGrade, guardaIt, trocaMochila, novoItem } from './itens.js?v=85';
+import { LUGAR, TUNEL } from './mundo.js?v=86';
+import { ITENS, novaGrade, guardaIt, trocaMochila, novoItem } from './itens.js?v=86';
 
 const W = LUGAR.raspagem;
 const CELA = {
@@ -62,7 +62,7 @@ export function criaDestino(C) {
   const guardas = k => C.bandidos.filter(b => doGrupo[k](b) && !b.caido && !b.oculto);
   const aberta = k => ['correntes', 'correntes2'].includes(G.donos.l[k].dono) && guardas(k).length > 0;
   function ondePrende(por) {   // para onde levam (ou null: não têm mais onde prender ninguém)
-    if (!por || !['correntes', 'raspagem', 'patrulha'].includes(por.grupo)) return null;
+    if (!por || C.solto() || !['correntes', 'raspagem', 'patrulha'].includes(por.grupo)) return null;
     const l = Object.keys(CELA).filter(aberta), perto = por.grupo === 'raspagem' ? 'raspagem' : por.grupo === 'correntes' ? 'tuneis' : dist(eu, W) < dist(eu, CELA.tuneis.fora) ? 'raspagem' : 'tuneis';
     return l.includes(perto) ? perto : l[0] || null;
   }

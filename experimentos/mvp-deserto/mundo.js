@@ -3,16 +3,16 @@
 // o mapa é grande e quase vazio: a região do começo fica no canto noroeste, e o resto é deserto de verdade
 // O mapa foi desenhado menor e depois esticado: cada lugar (com tudo o que tem em volta) fica igual por dentro, mas a
 // distância entre os lugares dobra. As posições escritas aqui são da planta antiga; estica() leva para o mapa de verdade.
-import { REGIOES, VAZIO } from './regioes.js?v=85';
-import { CH, hash, criaPintor } from './chao.js?v=85';
-import { pintaLados } from './muros.js?v=85';
-import { CASAS_VILAS, VILAS, nasVilas, mobiliaVila } from './vilas.js?v=85';
-import { pintaVelha, mobiliaCobre } from './cobre.js?v=85';
-import { CASAS_FUNDO, FUNDO, mobiliaFundo, pintaFundo } from './fundo.js?v=85';
-import { sinaisDaqui } from './segredo.js?v=85';
-import { doLago, pintaPranchas } from './fora.js?v=85';
-import { pintaSala } from './salas.js?v=85';
-import { LUGARES_NOVOS, ESTRADAS_NOVAS, COMBOIO, LAGO, montaTerras, tingePecas, emprestaPecas, pertoDaEstrada } from './terras.js?v=85';
+import { REGIOES, VAZIO } from './regioes.js?v=86';
+import { CH, hash, criaPintor } from './chao.js?v=86';
+import { pintaLados } from './muros.js?v=86';
+import { CASAS_VILAS, VILAS, nasVilas, mobiliaVila } from './vilas.js?v=86';
+import { pintaVelha, mobiliaCobre } from './cobre.js?v=86';
+import { CASAS_FUNDO, FUNDO, mobiliaFundo, pintaFundo } from './fundo.js?v=86';
+import { sinaisDaqui } from './segredo.js?v=86';
+import { doLago, pintaPranchas } from './fora.js?v=86';
+import { pintaSala } from './salas.js?v=86';
+import { LUGARES_NOVOS, ESTRADAS_NOVAS, COMBOIO, LAGO, montaTerras, tingePecas, emprestaPecas, pertoDaEstrada } from './terras.js?v=86';
 export const K = 2;
 // v56: o mapa ficou seis vezes maior. O de antes (VW0 × VH0) é o canto noroeste, no mesmo lugar; o resto é terra nova
 export const VW0 = 20000 * K, VH0 = 14000 * K;
@@ -146,7 +146,7 @@ export const CASAS = [
   ...CASAS_VILAS,   // por dentro das casas das terras longe (vilas.js), noutra caixa
   ...CASAS_FUNDO,   // v65: por dentro do Farol Tombado e os três andares da Mina Funda (fundo.js), numa caixa só deles
 ];
-const SALAS_E_CASAS = [...SALAS, ...CASAS.flatMap(c => c.salas || [c.sala])];   // salas: quando a casa tem mais de um pedaço de chão
+export const SALAS_E_CASAS = [...SALAS, ...CASAS.flatMap(c => c.salas || [c.sala])];   // salas: quando a casa tem mais de um pedaço de chão
 const pisaEm = ([a, b, w, h], x, y) => x >= a - 40 && x <= a + w + 40 && y >= b - 60 && y <= b + h + 60;
 export const casaEm = (x, y) => CASAS.find(c => c.salas ? c.salas.some(s => pisaEm(s, x, y)) : pisaEm(c.sala, x, y)) || null;
 export const chaoSala = ([x, y, w, h]) => [x - 16, y - 60, w + 32, h + 70];
@@ -1098,7 +1098,7 @@ function criaChao(sais, AREIA, SAL) {
   // ---------- o ajudante: outra linha de trabalho do navegador, que pinta o que vem pela frente sem o jogo esperar ----------
   let aj = null; const pedidos = new Map(), chegou = [];
   try {
-    aj = new Worker(new URL('./chao_ajudante.js?v=85', import.meta.url), { type: 'module' });
+    aj = new Worker(new URL('./chao_ajudante.js?v=86', import.meta.url), { type: 'module' });
     aj.onmessage = ({ data: m }) => { if (m.papel) fazPapel(m.papel); else { const J = pedidos.get(m.k); J.d = m.d; chegou.push(J); } };
     aj.onerror = () => { aj = null; pedidos.clear(); fazPapel(); };   // sem ajudante, o jogo pinta sozinho, aos poucos
     aj.postMessage({ dados: DADOS }); aj.postMessage({ papel: [PW, PH] });

@@ -1,7 +1,7 @@
 // Rahal, mini teste: os animais das terras novas (v56): a ficha de cada um, onde moram e o jeito próprio de cada espécie.
 // O corpo comum (morder, levar golpe, cair, voltar) continua em jogo.js. Aqui fica só o que é diferente.
-import { PLANTA, REG, naPlanta, leva } from './regioes.js?v=85';
-import { NA_PLANTA as N, ESTRADAS0, ESTRADAS_NOVAS, PARADAS, PARADAS0, LAGO0 as LAGO } from './terras.js?v=85';
+import { PLANTA, REG, naPlanta, leva } from './regioes.js?v=86';
+import { NA_PLANTA as N, ESTRADAS0, ESTRADAS_NOVAS, PARADAS, PARADAS0, LAGO0 as LAGO } from './terras.js?v=86';
 
 const m = (dano, alc, prep, bote, rec, salto, eq, cd, mais = {}) => ({ dano, alc, prep, bote, rec, salto, eq, cd, ...mais });
 // voa: ave que levanta voo · enterra: some na areia · sob: nada debaixo da crosta · finge: parada, parece outra coisa · noturno: de dia mal se mexe
@@ -41,6 +41,13 @@ export const FERA_NOVA = {
     morde: m(0.05, 60, 0.3, 0.2, 0.6, 200, 0.1, [2, 3]), cai: [['carneBicho', 2], ['couro', 1]] },
   onca: { nome: 'Onça', vida: 2.1, eq: 1.7, anda: 66, corre: 290, vista: 480, vistaNoite: 560, territorio: 1300, noturno: true, raio: 26,
     morde: m(0.22, 88, 0.45, 0.28, 0.8, 620, 0.4, [1.4, 2.2]), cai: [['carneBicho', 2], ['couro', 2]] },
+  // 29/12/2026: os três grandes (solo.js): um de cada, e não voltam. A fama deles está em UNICOS
+  avo: { nome: 'A Avó', vida: 7, eq: 3.6, anda: 60, corre: 262, vista: 420, vistaNoite: 520, territorio: 1700, grande: true, raio: 44,
+    morde: m(0.24, 118, 0.5, 0.26, 0.8, 640, 0.55, [1.1, 1.9]), cai: [['carneBicho', 4], ['couro', 2]], cartaz: ['A Avó', 'Ela viu o deserto crescer.'], caiu: ['A Avó caiu', 'Nenhuma hiena uivou esta noite.'] },
+  nevoa: { nome: 'Olho-de-Névoa', vida: 5.4, eq: 2.6, anda: 62, corre: 300, vista: 460, vistaNoite: 600, territorio: 1700, grande: true, raio: 40,
+    morde: m(0.27, 112, 0.42, 0.28, 0.85, 760, 0.45, [1.2, 2]), cai: [['carneBicho', 3], ['couro', 2]], cartaz: ['Olho-de-Névoa', 'Ela já estava olhando você.'], caiu: ['Olho-de-Névoa caiu', 'O mato voltou a fazer barulho.'] },
+  cinzento: { nome: 'O Cinzento', vida: 8, eq: 4.4, anda: 50, corre: 236, vista: 380, vistaNoite: 380, territorio: 1500, grande: true, raio: 52,
+    morde: m(0.29, 122, 0.7, 0.75, 1.15, 640, 0.9, [1.6, 2.6], { investe: true, classe: 'clava', kg: 6 }), cai: [['carneBicho', 5], ['couro', 2]], cartaz: ['O Cinzento', 'O chão esquenta antes dele chegar.'], caiu: ['O Cinzento caiu', 'A brasa demorou a noite toda para apagar.'] },
 };
 // tamanho do passo de cada um (andar, correr) em pixels por quadro
 export const PASSOS_NOVOS = { cabra: [4.4, 15], quebraossos: [3.4, 12], orelhapreta: [4.4, 15.3], mastim: [4.6, 15.8], caranguejo: [3.4, 6], corticol: [1.6, 8], milhafre: [2.4, 10], pernalta: [4.6, 12], vigia: [4.6, 12],

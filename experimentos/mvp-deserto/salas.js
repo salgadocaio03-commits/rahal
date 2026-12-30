@@ -48,7 +48,7 @@ export function pintaSala(g, C, x0 = -1e9, y0 = -1e9, CH = 2e9) {
 }
 
 // ---------- as salas ----------
-import { porta, HOSPITAL, ALCAPAO, ESCOTILHA, ENTERRADA } from './fora.js?v=85';
+import { COFRES_SOLO, porta, HOSPITAL, ALCAPAO, ESCOTILHA, ENTERRADA } from './fora.js?v=86';
 const de = (O, l) => l.map(([x, y, w, h]) => [O[0] + x, O[1] + y, w, h]);
 export const H0 = [66400, 132800], F0 = [72600, 132800], A0 = [79000, 132800], K0 = [86600, 132800], Q0 = [90600, 132800];
 const HOSP = de(H0, [[1000, 1500, 900, 420], [300, 1120, 2600, 220], [1380, 1300, 180, 240], [200, 420, 900, 500], [560, 880, 160, 280], [1400, 420, 700, 500], [1660, 880, 160, 280], [2500, 300, 800, 600], [2700, 860, 180, 300], [2700, 1300, 180, 440], [2600, 1700, 900, 460]]);
@@ -63,6 +63,8 @@ export const CASAS_VIVAS = [
   c('poraoB', 'o Porão', 'casco', [80800, 131000, 900, 520]), c('estopaB', 'a casa da Mestra Estopa', 'chapa', [83400, 131000, 640, 400]), c('diqueB', 'o barraco do Seu Dique', 'chapa', [85800, 131000, 600, 400]),
   c('vigiliaT', 'a sala da vigília', 'monge', [88200, 131000, 820, 500]), c('vidroT', 'a oficina da Irmã Vidro', 'monge', [90700, 131000, 640, 400]), c('celasT', 'as celas', 'monge', [93100, 131000, 700, 420]),
   grande('hospitalV', 'o hospital alagado', 'hospital', HOSP, HOSPITAL, { agua: true, pinta: aguaDoHospital }), grande('imaC', 'embaixo do Ferro-velho', 'chapa', IMA, ALCAPAO), grande('almiranteB', 'o Almirante, por dentro', 'casco', ALMI, ESCOTILHA),
+  // 29/12/2026: os quatro lugares fechados (solo.js): entrada embaixo, um corredor e o fundo
+  ...[['can', 'a casa embaixo do poço', 'tijolo'], ['sal', 'atrás da porta de ferro', 'chapa'], ['cin', 'o túnel', 'tijolo'], ['ver', 'o outro lado da água', 'hospital']].map(([k, nome, estilo], i) => grande(COFRES_SOLO[k].casa, nome, estilo, de([52400 + i * 3400, 135700], [[300, 940, 620, 340], [i % 2 ? 640 : 420, 680, 170, 300], [120, 300, 1000, 420]]), { x: COFRES_SOLO[k].x + COFRES_SOLO[k].pt[0], y: COFRES_SOLO[k].y + COFRES_SOLO[k].pt[1] }, { solo: k })),
   grande('enterradaD', 'dentro da carroça', 'duna', CARR, { x: ENTERRADA.x, y: ENTERRADA.y + 70 }), grande('maquinasT', 'dentro das máquinas', 'chapa', MAQU, porta('maquinasT')),
 ];
 export const viva = id => CASAS_VIVAS.find(q => q.id === id), sala = id => viva(id).sala;
@@ -90,6 +92,14 @@ export function mobiliaViva(C, poe, luz, vela, coisas) {
   if (C.id === 'vigiliaT') { poe('radio_vigilia', x + w / 2, y + 200, { caixas: CX.radio_vigilia, usa: 'radioT', alcance: 130 }); poe('tapete', x + w / 2, y + 340, { chao: true }); for (const [dx, dy] of [[90, 130], [w - 90, 130]]) { poe('prateleira', x + dx, y + 16, PRAT); vela(x + dx, y + dy); } vela(x + 200, y + 420); vela(x + w - 200, y + 420); }
   if (C.id === 'vidroT') { poe('fornalha', x + 130, y + 100, { caixas: [[-104, -70, 208, 110]] }); poe('estante_frascos', x + 480, y + 14, { caixas: [[-110, -20, 220, 26]], expoe: { loja: 'vidro', n: 0, de: 1 } }); poe('bancada', x + 440, y + 220, { caixas: [[-90, -40, 180, 50]] }); vela(x + 500, y + 200); poe('barril', x + 40, y + h - 34); poe('caixote', x + w - 50, y + h - 30); }
   if (C.id === 'celasT') { for (const [i, dx] of [[0, 90], [1, 270], [2, 450], [3, 620]]) poe('beliche', x + dx, y + 130, { caixas: [[-72, -110, 144, 116]] }); poe('mesa_casa', x + 220, y + 320, { ...MESA, usa: 'cartaT', alcance: 95 }); vela(x + 250, y + 320, 1); poe('bau_casa', x + 540, y + 320, BAU); poe('jarro', x + 36, y + h - 34); }
+  if (C.solo) {   // os lugares fechados: o que há dentro muda de um para outro, os três achados não
+    const k = C.solo, X = x - 300, Y = y - 940, q = (nome, a, b, ex) => poe(nome, X + a, Y + b, ex), CX1 = { caixote: null, barril: null, bau_casa: BAU.caixas, estante_frascos: [[-110, -20, 220, 26]], caixa_ferramentas: null };
+    const L = { can: [['bau_casa', 260, 420], ['caixote', 960, 440], ['barril', 860, 400], ['cama', 560, 460], ['mesa_casa', 420, 1130], ['prateleira', 760, 316], ['jarro', 860, 1240]], sal: [['bau_casa', 240, 420], ['caixote', 1010, 460], ['caixa_ferramentas', 420, 1120], ['pilha_ferro', 620, 420], ['maquina_parada', 820, 420], ['barril', 360, 1230]],
+      cin: [['caixote', 250, 430], ['bau_casa', 940, 430], ['caixa_ferramentas', 840, 1120], ['vagoneta', 560, 520], ['pilha_ferro', 420, 1040], ['barril', 700, 380]], ver: [['estante_frascos', 300, 316], ['bau_casa', 940, 440], ['caixote', 380, 1090], ['cama_hospital', 600, 470], ['coluna_hera', 180, 640], ['coluna_hera', 1040, 640]] }[k];
+    const T0 = { cama: CAMA.caixas, mesa_casa: MESA.caixas, prateleira: PRAT.caixas, cama_hospital: [[-90, -44, 180, 58]] };
+    L.forEach(([nome, a, b], i) => { const cx = CX1[nome] || T0[nome]; q(nome, a, b, { ...(cx ? { caixas: cx } : {}), ...(i < 3 ? { usa: 'achaS', rgi: 'solodentro', sala: k, i, alcance: 115 } : {}) }); });
+    if (k !== 'cin') { vela(X + 600, Y + 330); vela(X + 340, Y + 980); } return;
+  }
   const O = { hospitalV: H0, imaC: F0, almiranteB: A0, enterradaD: K0, maquinasT: Q0 }[C.id]; if (!O) return;
   const q = (nome, a, b, ex) => poe(nome, O[0] + a, O[1] + b, ex), pt = (usa, a, b, al, ex) => ponto(usa, O[0] + a, O[1] + b, al, ex), acha = (campo, usa, l) => l.forEach(([nome, a, b, cx], i) => q(nome, a, b, { usa, rgi: campo, i, alcance: 100, ...(cx ? { caixas: cx } : {}) })), CB = [[-90, -44, 180, 58]];
   if (C.id === 'hospitalV') {
@@ -113,4 +123,4 @@ export function mobiliaViva(C, poe, luz, vela, coisas) {
     acha('tempmaq', 'achaT', [['caixote', 380, 1960], ['bau_casa', 2300, 940, BAU.caixas], ['caixa_ferramentas', 1500, 960], ['bau_casa', 3500, 1980, BAU.caixas], ['caixote', 3680, 1060]]);
   }
 }
-import { CX_FORA as CX } from './fora.js?v=85';
+import { CX_FORA as CX } from './fora.js?v=86';
