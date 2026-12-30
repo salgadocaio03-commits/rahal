@@ -5,8 +5,8 @@
 // No topo, dá para chamar gente e tomar um lugar (donos.js) e escolher quem fica nele.
 // Quem pertence é visto como amigo pelos seus e com cara feia pelo outro lado: isso entra em G.fama (jogo.js), e por ela
 // abre portão, baixa preço e muda conversa sem regra nova em cada lugar.
-import { LUGAR } from './mundo.js?v=86';
-import { ITENS, conta } from './itens.js?v=86';
+import { LUGAR } from './mundo.js?v=87';
+import { ITENS, conta } from './itens.js?v=87';
 
 const PERTO = 'onibus cisterna vila ferrugem pontofinal guilda'.split(' ');
 // quem briga nos serviços e quem vem atrás de quem traiu: sempre no fim da lista de quem luta

@@ -2,11 +2,11 @@
 // fechados, a arma com encaixes, a parede de troféus e o que muda para quem anda só. Sem DOM. Estado em G.solo.
 // Ninguém ensina golpe: a luta é a de sempre. Quem luta em duelo é um par: a pessoa (cid, que conversa) e o lutador (no fim de
 // BANDIDOS, escondido até a luta). b.arena = contra quem ele luta: só esse apanha dele, e só esse bate nele.
-import { LUGARES_NOVOS as N } from './terras.js?v=86';
-import { leva } from './regioes.js?v=86';
-import { ITENS, LENDARIAS, novaLendaria, novoItem, serIt, desIt, nomeIt, conta, tira, guardaIt } from './itens.js?v=86';
-import { ICONE } from './itens.js?v=86';
-import { COFRES_SOLO } from './fora.js?v=86';
+import { LUGARES_NOVOS as N } from './terras.js?v=87';
+import { leva } from './regioes.js?v=87';
+import { ITENS, LENDARIAS, novaLendaria, novoItem, serIt, desIt, nomeIt, conta, tira, guardaIt } from './itens.js?v=87';
+import { ICONE } from './itens.js?v=87';
+import { COFRES_SOLO } from './fora.js?v=87';
 
 const em = (x, y) => { const [a, b] = leva(x, y); return { x: a, y: b }; };
 // jeito: o que muda na cabeça de sempre. df: defende · rola · ritmo: espera entre um golpe e outro · vel: passo · combo: golpes a mais
