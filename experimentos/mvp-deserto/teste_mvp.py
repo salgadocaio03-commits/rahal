@@ -847,7 +847,7 @@ with sync_playwright() as p:
     ok(e("__mvp.FERAS.filter(f=>f.bando===0).every(f=>!f.morto)"), 'dois dias depois o bando volta')
     e("__mvp.eu.vida = 1; __mvp.eu.caido = false; __mvp.G.evento = null")
     c = e("(()=>{const f=__mvp.FERAS.find(f=>f.fera==='couraca'); return [f.casa.x,f.casa.y]})()")
-    vai(c[0] + 330, c[1]); e("__mvp.G.min = 12*60"); esp(3500)
+    vai(c[0] + 290, c[1]); e("__mvp.G.min = 12*60"); esp(3500)
     ok(e("__mvp.FERAS.find(f=>f.fera==='couraca').ia") == 'luta', 'a Couraça vê você e investe')
     pg.screenshot(path=os.path.join(FOTOS, 'couraca.png'))
     fecha_tudo(); e("__mvp.eu.vida = 1; __mvp.eu.caido = false; __mvp.G.evento = null; __mvp.eu.estado='livre'; __mvp.eu.acao=null")
