@@ -219,8 +219,8 @@ def monta(nome, J):
     e = J.get('e')
     if P is B2.pose_quatro:
         return quatro, e
-    if nome in ('hiena', 'couraca'):
-        return quatro, dict(alt=J['alt'], passo=11 if nome == 'hiena' else 17, sobe=7 if nome == 'hiena' else 9)
+    if nome in ('hiena', 'couraca', 'avo'):   # a Avó usa o corpo e a pose da hiena
+        return quatro, dict(alt=J['alt'], passo=17 if nome == 'couraca' else 11, sobe=9 if nome == 'couraca' else 7)
     if P is B2.pose_lagarto:
         return lagarto, e
     if P is B3.pose_ave:
