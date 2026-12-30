@@ -2190,7 +2190,7 @@ function passoFera(f, dt) {
         f.ia = 'luta'; som.em(f.x).rosna(!!T.grande);
         if (f.bando !== undefined) for (const o of FERAS) if (o.bando === f.bando && !o.caido) o.ia = 'luta';
         aprende(f.fera === 'couraca' ? 'couraca' : f.fera === 'hiena' ? 'hienas' : null);
-        if (T.cartaz) { if (!G.avisou[f.fera]) { G.avisou[f.fera] = 1; cartaz(...T.cartaz, urlSimbolo('bicho_couraca')); } }
+        if (T.cartaz) { if (!G.avisou[f.fera]) { G.avisou[f.fera] = 1; cartaz(...T.cartaz, f.fera in UNICOS ? `arte/retratos/${f.fera}.jpg?v=85` : urlSimbolo('bicho_couraca')); } }
         else if (T.grande && !G.avisou.couraca) { G.avisou.couraca = 1; cartaz('A Couraça', 'Grande demais. Fuja, ou ache o lado mole.', urlSimbolo('bicho_couraca')); }
       }
     }
@@ -2653,6 +2653,7 @@ gruposDeLonge().forEach(([tipo, x, y, n], b) => { for (let k = 0; k < n; k++) FE
 for (const [tipo, [x, y]] of Object.entries(CURRAIS)) { const f = fera(tipo, x, y, { inimigo: false, raioP: CARGA[tipo].raio * 0.8, ela: CARGA[tipo].ela, usa: 'carga', alcance: 150, carga: tipo, dono: false, modo: 'segue', caidoT: 0, fome: 0, sede: 0, ferido: 0, oleo: 0, grade: novaCarga(tipo) }); FERAS.push(f); gente.push(f); CARGAS.push(f); }
 // 29/12/2026: a carreira solo (mestres em duelo, a roda de aposta, os três bichos grandes, os lugares fechados, a parede): solo.js
 for (const k in UNICOS) FERAS.push(fera(k, 1000, 1000, { oculto: true }));   // sempre depois de todos: o save guarda os bichos pela ordem
+{ const ja = new Set(gente); for (const f of FERAS) if (!ja.has(f)) gente.push(f); }   // só quem está em `gente` é desenhado: os bichos de longe (v73) e os três grandes ficavam invisíveis
 const PAREDE_CASA = (() => { const [x, y] = CASA('casa').sala; M.coisas.push({ tipo: 'ponto', x: x + 232, y: y + 46, usa: 'paredeCasa', alcance: 70 }); return { x: x + 152, y: y - 16, sub: true, casa: true }; })();
 const SOLO = criaSolo({ G, eu, R, dist, som, aviso, balao, abreFala, escolhas, bandidos, gente, cidadaos, npc, cid, feras: FERAS, coisas: [...M.terras.todas.filter(c => c.rgi === 'solo'), ...M.coisas.filter(c => c.rgi === 'solodentro')], perto: livrePerto, angDe, dirDe, ergue: EST.ergue, anda: (...a) => anda(...a), move: (...a) => move(...a),
   briga: () => [...bandidos, ...ferasBravas()].some(o => !o.caido && !o.oculto && !o.arena && o.ia === 'luta' && !!o.sub === !!eu.sub && dist(o, eu) < 850), cartaz: (t, s, k) => cartaz(t, s, k && urlRetrato(k)), fato: (...a) => PRO.fato(...a), treina, mudaFama, lembra: t => DES.lembra(t), naTela: o => naTela(o) && !!o.sub === !!eu.sub,
