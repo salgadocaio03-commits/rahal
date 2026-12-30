@@ -60,6 +60,7 @@ import { criaFogos } from './fogos.js?v=86';
 import * as HEROI from './heroi.js?v=86';
 import * as SAVE from './salvar.js?v=86';
 import { PAGINAS, PAGINA, imagemDe, estiloImagem, ABERTURA, urlRetrato, urlSimbolo } from './historia.js?v=86';
+import * as SEMNET from './offline.js?v=86';
 // as letras precisam estar prontas antes de desenhar texto no canvas (balões e mapa)
 await Promise.all(['500 16px "Alegreya Sans"', '400 16px "Alegreya Sans"', '600 16px "Cinzel"', '700 16px "Cinzel"'].map(f => document.fonts.load(f).catch(() => null)));
 
@@ -4706,6 +4707,7 @@ function abreOpcoes(sel = 0, volta = () => abrePausa(6)) {
     volume('Música', () => (OPC.musica ? nivelDe(OPC.volMusica) || 3 : 0), v => { OPC.musica = v > 0; if (v) OPC.volMusica = v; }, 'Alaúde, flauta e tambor, compostos na hora. Alto, médio, baixo ou desligado.'),
     volume('Sons', () => nivelDe(OPC.volSons), v => { OPC.volSons = v; }, 'Golpes, passos, vento, bichos e fogueira. Alto, médio, baixo ou desligado.'),
     liga('fps', 'Contador de fps', 'Mostra no canto quantos quadros por segundo o jogo está desenhando.'),
+    { txt: 'Jogar sem internet', info: 'Guarda o jogo inteiro neste computador.', f: () => vaiSemNet(() => abreOpcoes(11, volta)) },
     { txt: 'Voltar', f: volta },
   ], aoVoltar: volta });
 }
@@ -4912,9 +4914,33 @@ function telaInicio() {
     { txt: 'Novo jogo', f: escolheRaca },
     { txt: 'Carregar jogo', off: !temSave, porque: 'Nenhum jogo salvo ainda.', f: () => abreMenu({ titulo: 'Carregar jogo', opcoes: [1, 2, 3].map(n => ({ txt: 'Espaço ' + n, info: SAVE.resumo(n), off: !SAVE.le(n), porque: 'Espaço vazio.', f: () => carregaEspaco(n) })).concat([{ txt: 'Voltar', f: telaInicio }]), aoVoltar: telaInicio }) },
     { txt: 'Opções', f: () => abreOpcoes(0, telaInicio) },
+    { txt: 'Jogar sem internet', f: () => vaiSemNet(telaInicio) },
     { txt: 'Créditos', f: creditos },
   ], aoVoltar: telaInicio });
 }
+// 30/12/2026: guardar o jogo inteiro no navegador, para jogar sem internet (offline.js e sw.js). O download continua com este menu fechado.
+let ondeSemNet = null;
+function abreSemNet(volta = telaInicio) {
+  ondeSemNet = volta; const o = SEMNET.est, c = SEMNET.conta();
+  const texto = !SEMNET.da() ? 'Este navegador não deixa guardar o jogo. Tente no Chrome ou no Edge, fora da janela anônima.'
+    : { nada: 'Guarda o jogo inteiro neste computador (uns 660 MB, uma vez só). Depois é só abrir este mesmo endereço, neste mesmo navegador, mesmo sem internet. Os jogos salvos continuam os mesmos.',
+      velho: 'Há uma versão nova. Baixe para ela também abrir sem internet: só vem o que mudou.',
+      baixando: 'Baixando. Não feche esta página até terminar.',
+      pronto: 'Pronto. O jogo inteiro está guardado aqui. Pode desligar a internet e abrir este mesmo endereço, neste mesmo navegador.',
+      erro: o.erro }[o.fase];
+  abreMenu({ titulo: 'Jogar sem internet', semnet: true, pausa: volta !== telaInicio, html: `<p class="semnetTexto">${texto}</p>${o.fase === 'baixando' || o.fase === 'erro' && o.total ? `<div class="semnetBarra"><i style="width:${(c.parte * 100).toFixed(1)}%"></i></div><p class="semnetConta">${c.feito} de ${c.total} MB</p>` : ''}`,
+    opcoes: [SEMNET.da() && ['nada', 'velho', 'erro'].includes(o.fase) && { txt: o.fase === 'erro' ? 'Continuar baixando' : o.fase === 'velho' ? 'Baixar a versão nova' : 'Baixar agora', f: () => { SEMNET.baixa(); abreSemNet(volta); } }, { txt: 'Voltar', f: volta }], aoVoltar: volta });
+}
+let faseSemNet = '';
+SEMNET.aoMudar(() => {
+  const o = SEMNET.est, mudou = o.fase !== faseSemNet; faseSemNet = o.fase;
+  if (G.menu && G.menu.semnet) {
+    const b = document.querySelector('.semnetBarra i');
+    if (mudou || !b) abreSemNet(ondeSemNet); else { const c = SEMNET.conta(); b.style.width = (c.parte * 100).toFixed(1) + '%'; document.querySelector('.semnetConta').textContent = `${c.feito} de ${c.total} MB`; }
+  } else if (mudou && o.fase === 'pronto') aviso('O jogo inteiro está guardado: já dá para jogar sem internet.', 6);
+  else if (mudou && o.fase === 'erro') aviso('O download parou. Abra "Jogar sem internet" para continuar.', 6);
+});
+const vaiSemNet = volta => { SEMNET.olha().then(() => abreSemNet(volta)); };
 function creditos() {
   abreMenu({ titulo: 'Créditos', aoVoltar: telaInicio, html: `<div class="creditos">
     <p><b>Rahal</b>: um jogo do Caio.</p>

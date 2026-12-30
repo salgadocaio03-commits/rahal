@@ -7,6 +7,7 @@ N=$(grep -o "?v=[0-9]*" index.html | head -1 | cut -d= -f2)
 M=$((N+1))
 sed -i "s/?v=$N/?v=$M/g" *.js index.html
 cd ../..
+python3 tools/offline.py   # a lista de quem joga sem internet, sempre depois do carimbo
 git add experimentos CLAUDE.md docs tools
 git commit -q -m "$1"
 git push -q origin HEAD
