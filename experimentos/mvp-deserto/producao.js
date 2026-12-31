@@ -1,8 +1,8 @@
 // Rahal, mini jogo: o que a base planta e fabrica (29/12/2026, plano em docs/design/2026-12-29-tres-caminhos.md).
 // Aqui moram as fichas: as sementes e o que sai delas, as peças novas da base, as receitas de cada máquina, quem trabalha nelas, e a mão que
 // quem anda com você dá na hora de cavar, cortar e catar. O estado fica nas peças de G.base (p.planta, p.cresce, p.fruta) e em g.faz de cada um.
-import { ITENS, LOJAS, PRECO_LUGAR, conta, guarda } from './itens.js?v=87';
-import { icone } from './biomas.js?v=87';
+import { ITENS, LOJAS, PRECO_LUGAR, conta, guarda } from './itens.js?v=88';
+import { icone } from './biomas.js?v=88';
 
 const m = (nome, w, h, kg, val, max, desc, ex = {}) => ({ nome, tipo: 'material', w, h, kg, val, max, desc, ...ex }), com = (nome, val, fome, sede, desc) => ({ nome, tipo: 'comida', w: 1, h: 1, kg: 0.4, val, max: 6, fome, sede, revenda: 0.5, desc });
 Object.assign(ITENS, {

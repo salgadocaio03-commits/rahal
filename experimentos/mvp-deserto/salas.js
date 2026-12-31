@@ -48,7 +48,7 @@ export function pintaSala(g, C, x0 = -1e9, y0 = -1e9, CH = 2e9) {
 }
 
 // ---------- as salas ----------
-import { COFRES_SOLO, porta, HOSPITAL, ALCAPAO, ESCOTILHA, ENTERRADA } from './fora.js?v=87';
+import { COFRES_SOLO, porta, HOSPITAL, ALCAPAO, ESCOTILHA, ENTERRADA } from './fora.js?v=88';
 const de = (O, l) => l.map(([x, y, w, h]) => [O[0] + x, O[1] + y, w, h]);
 export const H0 = [66400, 132800], F0 = [72600, 132800], A0 = [79000, 132800], K0 = [86600, 132800], Q0 = [90600, 132800];
 const HOSP = de(H0, [[1000, 1500, 900, 420], [300, 1120, 2600, 220], [1380, 1300, 180, 240], [200, 420, 900, 500], [560, 880, 160, 280], [1400, 420, 700, 500], [1660, 880, 160, 280], [2500, 300, 800, 600], [2700, 860, 180, 300], [2700, 1300, 180, 440], [2600, 1700, 900, 460]]);
@@ -123,4 +123,4 @@ export function mobiliaViva(C, poe, luz, vela, coisas) {
     acha('tempmaq', 'achaT', [['caixote', 380, 1960], ['bau_casa', 2300, 940, BAU.caixas], ['caixa_ferramentas', 1500, 960], ['bau_casa', 3500, 1980, BAU.caixas], ['caixote', 3680, 1060]]);
   }
 }
-import { CX_FORA as CX } from './fora.js?v=87';
+import { CX_FORA as CX } from './fora.js?v=88';

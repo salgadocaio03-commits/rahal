@@ -10,7 +10,7 @@ Complementa `docs/PASSAGEM.md`. Levantado a pedido do Caio, dos documentos, do B
 4. **A evolução do personagem (v67, save v22):** plano aprovado em 23/12/2026 (`design/2026-12-23-habilidades.md`) e publicado em 24/12/2026 (carimbo 65). Falta acertar o ritmo jogando.
 
 ## Esperando resposta
-- **Quatro miudezas (save v34):** prontas e testadas em 31/12/2026, esperando o sim para publicar. Acertar jogando: o preço da escolta e o quanto os bandidos têm medo.
+- **Quatro miudezas (save v34):** no ar em 31/12/2026 (carimbo 88). Acertar jogando: o preço da escolta e o quanto os bandidos têm medo.
 - **Criação de personagem:** plano em `design/2026-12-31-criacao-de-personagem.md`, esperando o sim.
 - **Teste antigo a rever:** `teste_bichos.py`, "o pé anda na mesma medida do corpo", já falhava na versão 87 com alguns animais (cão, Mula-de-ferro e outros mudam de uma rodada para outra). Falta saber se é o jogo ou a medição.
 - **O Vazio e as notas dos mapas (save v29):** publicados em 25/12/2026 (carimbo 74). Segue a entrega 3 (base estratégica e caravana). Acertar jogando: a sede ao meio-dia, a areia fofa e os preços do barril (95) e da tenda (120).

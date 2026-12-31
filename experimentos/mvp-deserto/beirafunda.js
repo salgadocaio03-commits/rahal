@@ -1,10 +1,10 @@
 // Rahal, mini jogo: Beira-Funda, a aldeia em cima do lago do Verde (26/12/2026). Nove pessoas com casa e hora para tudo, o ofício de
 // colher e misturar, a mata que recua ou volta em redor da serraria e o hospital alagado. Nada avisa nem vira lista.
 // Estado que o save guarda: G.reg.verde.
-import { criaRegiao } from './regiao.js?v=87';
-import { dentroDe, some, dicas } from './povoado.js?v=87';
-import { viva, sala, ALAGADO, H0 } from './salas.js?v=87';
-import { LAG, SERR, ENG, HOSPITAL, MATA, PLANTAS, porta, naPrancha } from './fora.js?v=87';
+import { criaRegiao } from './regiao.js?v=88';
+import { dentroDe, some, dicas } from './povoado.js?v=88';
+import { viva, sala, ALAGADO, H0 } from './salas.js?v=88';
+import { LAG, SERR, ENG, HOSPITAL, MATA, PLANTAS, porta, naPrancha } from './fora.js?v=88';
 const L = (dx, dy, ex) => ({ x: LAG.x + dx, y: LAG.y + dy, ...ex }), PB = porta('piabaV'), PC = porta('cumbucaV'), PN = porta('canicoV'), B = dentroDe(sala('piabaV'), PB), M = dentroDe(sala('cumbucaV'), PC), N = dentroDe(sala('canicoV'), PN), CURR = L(-620, 780);
 const GENTE = [
   ['piaba', 'Dona Piaba', 'a Dona Piaba', 'celeste', 1, [[5, B(400, 250)], [15, L(-300, 24, { ronda: 40, chato: 0.2 })], [17, B(400, 250)], [23, some(B(400, 150))]]],
