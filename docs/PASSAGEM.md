@@ -1,8 +1,19 @@
-# Passagem: onde paramos (23/12/2026)
+# Passagem: onde paramos (31/12/2026)
 
 Leia esta parte inteira, o `CLAUDE.md`, `docs/PENDENCIAS.md` e, para continuar a obra, `docs/design/2026-12-23-verde.md`.
 O trabalho atual é todo no **mini jogo** `experimentos/mvp-deserto/`, no ar em
 https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site sai do branch `main`).
+
+## 0. Comece por aqui (31/12/2026: o Caio vai continuar em outra conta)
+- **Nada pela metade.** O `main` está no ar com o carimbo 87 e o save v33. Só esta passagem está à frente, no branch `claude/charming-dirac-fggq08`.
+- **Em aberto: o save dele sumiu (30/12/2026).** Ele avisou logo depois de o 87 ir ao ar e ainda não disse o que aparece nos 3 espaços de "Carregar jogo". O que se sabe:
+  - Os saves ficam no `localStorage` do navegador (`rahal-mvp-espaco1` a `3`, em `salvar.js`). O botão de jogar sem internet não mexe neles. A causa não foi achada: pode ser outro navegador ou perfil, dados limpos, ou espaço salvo por cima.
+  - Um save que o jogo não consegue converter aparece como "vazio" (`le` devolve nulo), mas o texto continua guardado, e "Exportar save" não deixa pegar. Se for isso, é preciso dar um jeito de ele copiar o texto cru.
+  - Ele recebeu duas cópias em arquivo: `save-rahal-dia-20.txt` (26/12, a mais nova) e `save-rahal-dia-5.txt`. As duas entram no 87 por Novo jogo, pausa, Importar save, testado no link. Elas não estão no repositório, e save dele nunca entra aqui.
+- **Falta ele contar**, quando jogar: se os duelos e as apostas estão no ponto, se a caravana dá dinheiro demais ou de menos, se travou no PC dele, e se o jogo sem internet abriu depois de reiniciar o computador.
+- **Já recusado, não propor de novo** (além da lista mais abaixo): filtro ou textura na tela, pistola ou arma de fogo, mestre que ensina golpe, encher os vazios do mapa só por encher, missão que vire lista de tarefa. A sede e a fome mais lentas ele pediu em 24/12/2026 e já foram feitas.
+- **Parado, só se ele pedir:** o relevo (ele viu a amostra e deixou quieto), a Torre, a música nova e a terceira entrega do plano do Vazio.
+- **Como ele gosta:** publicar só com o sim dele a cada versão, dizer o que foi e o que não foi testado, mandar o link, avisar quando estiver no ar, textos curtos enquanto trabalha.
 
 ## 1. Onde está o código (importante)
 - **O `main` tem tudo e está no ar** (carimbo 87, save v33, 30/12/2026): jogar sem internet, os três caminhos (`comercio.js`, `producao.js`, `faccoes.js`, `solo.js`), a sombra do fogo (`luz.js`), as armas de longe (um arco por bioma) e o dano em número, as cinco regiões vivas (`vidas.js`), os Cânions com vida (`vilapedra.js`, `cobre.js`), as fogueiras e o menu Construir (`fogos.js`), o comércio de cada bioma (`biomas.js`), O Vazio, o mapa novo, prender gente, o Verde, as construções nítidas, a base, o jogo mais leve, as Dunas, o dia de 31 minutos, o norte do sal e os 28 itens. Comece dele:
