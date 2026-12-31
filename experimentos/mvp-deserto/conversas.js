@@ -219,6 +219,7 @@ export const RUA = [
   // sobre você
   { k: 'bom', voce: true, se: c => c.fama('moradores') > 0.45, f: ['É aquele ali, ó.', 'Mais baixo do que eu imaginava.', 'Fala baixo. Mas é boa gente.'] },
   { k: 'bom2', voce: true, se: c => c.fama('moradores') > 0.3, f: ['Foi quem ajudou a Celeste com a bomba.', 'E a Zuleica. Isso ainda acontece?'] },
+  { k: 'forte', voce: true, se: c => c.forte, f: ['Os da estrada saem da frente quando esse aí passa.', 'E você?', 'Eu já estava saindo.'] }, { k: 'forte2', voce: true, se: c => c.forte, f: ['Faz uma semana que não assaltam meu primo.', 'É por causa daquele ali.', 'Então dá bom dia. Anda, dá bom dia.'] },
   { k: 'mau', voce: true, se: c => c.fama('moradores') < -0.15, f: ['Não olha. Está passando.', 'Já escondi a galinha.', 'Você não tem galinha.', 'É. Alguém levou.'] },
   { k: 'ferrugem', voce: true, se: c => c.fama('ferrugem') > 0.45, f: ['Esse anda com a Ferrugem.', 'Então sorri. Sorri e não fala do ferro no quintal.'] },
   { k: 'imperio', voce: true, se: c => c.fama('imperio') < -0.5, f: ['O nome dele está no livro preto.', 'O meu também estaria, se soubessem.'] },

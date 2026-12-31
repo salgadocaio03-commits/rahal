@@ -21,7 +21,7 @@ export function criaProsa(C) {
     const h = G.min / 60, reg = eu.sub ? null : C.regiao(eu.x, eu.y), visto = C.visto;
     return { G, h, raca: eu.raca, noite: C.noite(), cedo: h >= 5.5 && h < 8, sol: !eu.sub && h > 10.5 && h < 15.5 && !(G.torm > 0.2), vento: G.torm > 0.25 && !eu.sub, chuva: C.chove(), reg, nasTerras: reg,
       branco: C.branco(), fendas: C.fendas(), ferido: eu.vida < 0.55 || Object.values(eu.ferida || {}).some(v => v > 0.45), brigou: G.t - brigouEm < 70 && G.t - brigouEm > 6,
-      perto: (l, r) => !eu.sub && dist(C.LUGAR[l], eu) < r, pesado: k => { const j = deles(k); return junto(j) && C.pesado(j); }, comigo: k => junto(deles(k)), solto: k => !deles(k).preso, visto, fama: k => G.fama(k), tem: C.tem };
+      perto: (l, r) => !eu.sub && dist(C.LUGAR[l], eu) < r, pesado: k => { const j = deles(k); return junto(j) && C.pesado(j); }, comigo: k => junto(deles(k)), solto: k => !deles(k).preso, visto, fama: k => G.fama(k), tem: C.tem, forte: C.forte ? C.forte() : false };
   }
   // pega da lista uma que ainda não saiu e que cabe no momento; quando todas já saíram, a lista roda de novo
   function pega(lista, nome, c) {

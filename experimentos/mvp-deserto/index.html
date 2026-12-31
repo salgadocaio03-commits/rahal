@@ -74,6 +74,10 @@
 <link rel="modulepreload" href="feira.js?v=87">
 <link rel="modulepreload" href="vigilia.js?v=87">
 <link rel="modulepreload" href="luz.js?v=87">
+<link rel="modulepreload" href="bolsos.js?v=87">
+<link rel="modulepreload" href="marcas.js?v=87">
+<link rel="modulepreload" href="respeito.js?v=87">
+<link rel="modulepreload" href="escolta.js?v=87">
 <link rel="preload" as="fetch" crossorigin="anonymous" href="arte/icones.json?v=87">
 <link rel="preload" as="fetch" crossorigin="anonymous" href="arte/cenario.json?v=87">
 <link rel="preload" as="fetch" crossorigin="anonymous" href="arte/nitido/cenario.json?v=87">
@@ -321,6 +325,12 @@
   .det p { margin: 4px 0; }
   .num { color: #c8b490; font-size: 15px; }
   #painelAviso { color: #ff8a6a; font-size: 16px; min-height: 20px; }
+  #mapaMira { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+  #mapaMira::before, #mapaMira::after { content: ''; position: absolute; background: #2a1a0e; box-shadow: 0 0 0 1px rgba(246, 234, 204, .8); }
+  #mapaMira::before { left: -13px; top: -1px; width: 26px; height: 2px; }
+  #mapaMira::after { left: -1px; top: -13px; width: 2px; height: 26px; }
+  #mapaMira.sobre::before, #mapaMira.sobre::after { background: #c0301c; }
+  #mapaMira img { position: absolute; left: 10px; top: -34px; width: 26px; height: 26px; opacity: .85; }
   #mapaPainel { display: block; box-sizing: border-box; width: 100%; height: 100%; object-fit: contain; border: 4px solid #6e4e2e; }
   #escuro { position: absolute; inset: 0; background: #0c0805; opacity: 0; pointer-events: none; transition: opacity 1.1s; }
   #escuro.on { opacity: 1; display: flex; align-items: center; justify-content: center; color: #cdb078; font: 600 22px 'Cinzel', serif; letter-spacing: 2px; }

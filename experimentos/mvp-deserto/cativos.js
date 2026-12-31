@@ -206,6 +206,7 @@ export function criaCativos(C) {
     if (!nos.length || cheio) op.push({ txt: 'Prender as mãos', off: true, porque: cheio ? 'Você já está puxando alguém.' : 'Precisa de algemas, de amarras ou de dois trapos.', f: () => {} }); else for (const k of nos.slice(0, 2)) op.push({ txt: diz[k], desc: { algemas: 'Ferro não afrouxa. Volta para você no fim.', amarras: 'Corda boa: segura o dia.', trapos: 'Segura umas horas.' }[k], f: () => prende(p, k) });
     if (!g.enfaixado) op.push({ txt: 'Enfaixar as feridas', off: !conta(bolsa(), 'trapos'), porque: 'Você não tem trapos.', f: () => C.gesto(p, 1.4, () => { tira(bolsa(), 'trapos', 1); som.enfaixa(); g.enfaixado = true; g.ferida = null; const q = f || pega(p, 'chao', { enfaixado: true, ferida: null }); if (q) { q.fraco = false; ganha(q, 0.18); } C.fato('enfaixou'); }) });
     if (!moral) op.push({ txt: 'Acabar com a vida ' + (p.ela ? 'dela' : 'dele'), f: () => C.gesto(p, 0.8, () => acaba(p)) });
+    if (C.bolsos && C.bolsos().resto(p)) op.push({ txt: 'Ver o que ficou nos bolsos', f: () => C.bolsos().mostra(p) });
     escolhas(cap(n === 'bandido' ? 'o bandido' : n), [...op, nada('Deixar aí')]);
   }
   function menuFoge(f) {

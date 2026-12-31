@@ -82,6 +82,7 @@ export function criaImersao(C) {
     rasteja: ['Eu tô te vendo, viu.', 'Perdeu alguma coisa no chão?', 'Que jeito de andar é esse?', 'Hum. Mão no bolso, pessoal.'],
     bom: ['Lá vem gente boa.', 'Ó quem é!', 'Bom te ver de pé.', 'Falaram bem de você hoje.', 'Deu sorte pra rua, passar aqui.'],
     mau: ['...', 'Baixa a voz. Olha quem vem.', 'Não olha. Não olha.', 'Esse aí. Foi esse aí.', 'Fecha a porta.'],
+    forte: ['Sai da frente, deixa passar.', 'É quem limpou a estrada.', 'Eu não queria dever nada para esse aí.', 'Olha como anda. Não olha para trás.', 'Dizem que os bandidos mudam de calçada.', 'Endireita as costas, menino. Olha quem vem.'],
     bicho: ['Bicho bonito.', 'Esse come mais que a gente.', 'Ele morde?'],
     noite: ['A essa hora na rua...', 'Noite ruim pra andar.', 'Quem é que anda aí?'],
     poeira: ['Trouxe o deserto inteiro na roupa.', 'Veio de longe, hein.'],
@@ -94,7 +95,7 @@ export function criaImersao(C) {
     return l[u.pop()];
   }
   const grupoDe = p => p.guarda ? 'ferrugem' : p.fendas ? 'fendas' : 'moradores';
-  const daPaz = p => !p.inimigo && !p.fera && !p.caido && !p.oculto && p !== eu && !p.preso && p.cativoN === undefined && !p.dorme && !p.contratado && !p.amigo && !p.nosso && !p.carregado && p.estado === 'livre' && !p.alvoLuta && !p.indo && !!p.sub === !!eu.sub;
+  const daPaz = p => !p.inimigo && !p.esco && !p.fera && !p.caido && !p.oculto && p !== eu && !p.preso && p.cativoN === undefined && !p.dorme && !p.contratado && !p.amigo && !p.nosso && !p.carregado && p.estado === 'livre' && !p.alvoLuta && !p.indo && !!p.sub === !!eu.sub;
   const emBriga = () => C.brigando().length > 0;
   function motivo(p) {
     const eq = eu.corpo.eq, rep = G.rep[grupoDe(p)] || 0, tr = eq.tronco && eq.tronco.id;
@@ -103,6 +104,7 @@ export function criaImersao(C) {
     if (eu.agachado && !p.guarda && C.escuridao() < 0.5) return 'rasteja';
     if (rep < -0.4) return 'mau';
     if (!C.maquina() && (!eq.pes || !tr) && G.dia <= 12) return 'trapo';
+    if (C.forte && C.forte() && R() < 0.4) return 'forte';
     if (rep > 0.45 && R() < 0.6) return 'bom';
     if (C.marcado && C.marcado() && R() < 0.35) return 'marca';
     if (tr === 'placas' && R() < 0.5) return 'armadura';

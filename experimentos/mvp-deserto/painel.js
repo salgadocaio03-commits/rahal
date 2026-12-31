@@ -5,6 +5,7 @@
 import { urlSimbolo } from './historia.js?v=87';
 import { anotado } from './cartas.js?v=87';
 import { cheioTxt } from './vazio.js?v=87';
+import { TIPOS, MAX, urlDe } from './marcas.js?v=87';
 import { E, AP } from './entrada.js?v=87';
 import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia, fioDe, costuraDe, rearruma, fatorDe } from './itens.js?v=87';
 
@@ -17,6 +18,8 @@ export const PN = { aberto: false, aba: 'personagem', cur: { area: 'bolsa', x: 0
 export function abrePainel(ctx, aba = 'personagem', loja = null, quem = 'eu') {
   Object.assign(PN, { quem: 'eu', balcao: loja, base: ctx, aberto: true, aba, ctx, loja, mao: null, espera: 0.12, cur: { area: 'bolsa', x: 0, y: 0 } });
   if (loja) PN.aba = 'inventario';
+  if (loja && loja.corpo && loja.grade.l[0]) PN.cur = { area: 'loja', x: loja.grade.l[0].x, y: loja.grade.l[0].y };   // os bolsos de quem caiu: o cursor já começa neles
+  MAPA.mira = MAPA.centro = null;
   $('painel').classList.add('on');
   if (quem !== 'eu') vai(quem);
   desenha();
@@ -71,8 +74,9 @@ export function painelPasso(dt) {
   stickAntes = [sx, sy];
   if (PN.aba === 'personagem') { if (dx) { PN.dir = (PN.dir + (dx > 0 ? 7 : 1)) % 8; desenha(); } return; }
   if (PN.aba === 'mapa') {
-    if (AP.zoomMais() || E.mouse.roda < 0) { PN.zoomMapa = Math.min(16, PN.zoomMapa * 2); desenha(); }
-    if (AP.zoomMenos() || E.mouse.roda > 0) { PN.zoomMapa = Math.max(1, PN.zoomMapa / 2); desenha(); }
+    if (AP.zoomMais() || E.mouse.roda < 0) zoomMapa(2);
+    if (AP.zoomMenos() || E.mouse.roda > 0) zoomMapa(0.5);
+    passoMapa(dt);
     return;
   }
   if (PN.aba === 'mundo') { const n = PN.ctx.mundoN(); if ((dy || dx) && n) { PN.mundoSel = (PN.mundoSel + (dy || dx) + n) % n; desenha(); } return; }
@@ -84,6 +88,62 @@ export function painelPasso(dt) {
   if (AP.larga()) { largaNoChao(); desenha(); }
   if (AP.gira() && PN.mao) { PN.mao.it.gira = !PN.mao.it.gira; desenha(); }
   if (AP.organiza()) { organiza(); desenha(); }
+}
+// ---------- o mapa: a mira que anda pelo papel e as marcas que você risca (marcas.js) ----------
+// mira e centro são pontos do mundo; v é o que o último desenho disse (para ir do papel para o mundo e voltar)
+const MAPA = { mira: null, centro: null, v: null, tipo: 0, vel: 0, puxa: null };
+const PERTO_MARCA = 15;   // a quantos pontos do papel a mira pega uma marca
+function pintaMapa() {
+  const cv = $('mapaPainel'); if (!cv) return;
+  MAPA.v = PN.ctx.desenhaMapa(cv, PN.zoomMapa, MAPA.centro); if (!MAPA.mira) MAPA.mira = { x: MAPA.v.EU.x, y: MAPA.v.EU.y };
+  poeMira();
+}
+const naMarca = () => PN.ctx.riscos && MAPA.v && PN.ctx.riscos.sob(MAPA.mira.x, MAPA.mira.y, PERTO_MARCA / MAPA.v.k, MAPA.v.baixo);
+function poeMira() {   // só a mira muda de lugar: o papel não é pintado de novo
+  const cv = $('mapaPainel'), el = $('mapaMira'), v = MAPA.v; if (!el || !v) return;
+  const e = cv.clientWidth / cv.width, x = (MAPA.mira.x * v.k - v.cx) * e, y = (MAPA.mira.y * v.k - v.cy) * e, m = naMarca();
+  el.style.transform = `translate(${Math.round(cv.offsetLeft + cv.clientLeft + x)}px, ${Math.round(cv.offsetTop + cv.clientTop + y)}px)`;
+  el.classList.toggle('sobre', !!m); const img = el.firstElementChild, u = urlDe(MAPA.tipo); if (img.src !== u) img.src = u;
+}
+function zoomMapa(k) { const z = Math.max(1, Math.min(16, PN.zoomMapa * k)); if (z === PN.zoomMapa) return; PN.zoomMapa = z; if (MAPA.mira) MAPA.centro = { ...MAPA.mira }; pintaMapa(); }
+function levaMira(dx, dy) {   // em pontos do papel; perto da beirada, é o papel que anda
+  const v = MAPA.v, cv = $('mapaPainel'), F = v.F, m = MAPA.mira;
+  m.x = Math.max(F.x0, Math.min(F.x0 + F.w, m.x + dx / v.k)); m.y = Math.max(F.y0, Math.min(F.y0 + F.h, m.y + dy / v.k));
+  const x = m.x * v.k - v.cx, y = m.y * v.k - v.cy, b = 70, fx = x < b ? x - b : x > cv.width - b ? x - cv.width + b : 0, fy = y < b ? y - b : y > cv.height - b ? y - cv.height + b : 0;
+  if ((fx || fy) && PN.zoomMapa > 1) desliza(fx, fy); else poeMira();
+}
+function desliza(dx, dy) {
+  const v = MAPA.v, cv = $('mapaPainel'), cx0 = v.cx, cy0 = v.cy; MAPA.centro = { x: (v.cx + cv.width / 2 + dx) / v.k, y: (v.cy + cv.height / 2 + dy) / v.k };
+  if (PN.zoomMapa > 1) pintaMapa(); return [MAPA.v.cx - cx0, MAPA.v.cy - cy0];
+}
+function riscaMapa() {
+  const m = PN.ctx.riscos; if (!m || !MAPA.v) return;
+  const r = m.toca(MAPA.mira.x, MAPA.mira.y, MAPA.tipo, PERTO_MARCA / MAPA.v.k, MAPA.v.baixo);
+  if (r === 'cheio') { PN.ctx.som('nao'); return aviso('O papel já tem ' + (MAX === 20 ? 'vinte' : MAX) + ' marcas. Apague uma antes.'); }
+  PN.ctx.som(r === 'pos' ? 'pagina' : 'menu'); pintaMapa();
+}
+function trocaMarca() {   // em cima de uma marca, muda o desenho dela; no papel limpo, o que você vai riscar
+  const m = naMarca(); MAPA.tipo = ((m ? m.t : MAPA.tipo) + 1) % TIPOS.length; if (m) { m.t = MAPA.tipo; pintaMapa(); } else poeMira();
+  PN.ctx.som('menu'); $('painelRodape').textContent = rodape();
+}
+function passoMapa(dt) {
+  if (!MAPA.v || !$('mapaPainel')) return;
+  const seg = c => E.teclas.has(c), x = E.pad.x + (seg('ArrowRight') || seg('KeyD') ? 1 : 0) - (seg('ArrowLeft') || seg('KeyA') ? 1 : 0), y = E.pad.y + (seg('ArrowDown') || seg('KeyS') ? 1 : 0) - (seg('ArrowUp') || seg('KeyW') ? 1 : 0), f = Math.hypot(x, y);
+  if (f > 0.2) { MAPA.vel = Math.min(1, MAPA.vel + dt * 2.2); const v = (130 + 430 * MAPA.vel) * dt / Math.max(1, f); levaMira(x * v, y * v); } else MAPA.vel = 0;   // começa devagar, para acertar o ponto
+  if (AP.pega()) riscaMapa();
+  if (AP.usa()) trocaMarca();
+}
+function ligaMouseMapa() {   // o mouse leva a mira; clicar risca ou apaga; arrastar puxa o papel; o botão direito troca o desenho
+  const cv = $('mapaPainel'), onde = ev => { const r = cv.getBoundingClientRect(), e = cv.width / (r.width * cv.clientWidth / cv.offsetWidth), z = r.width / cv.offsetWidth; return [(ev.clientX - r.left - cv.clientLeft * z) * e, (ev.clientY - r.top - cv.clientTop * z) * e]; };
+  const mira = ev => { const v = MAPA.v, F = v.F, [x, y] = onde(ev); MAPA.mira = { x: Math.max(F.x0, Math.min(F.x0 + F.w, (x + v.cx) / v.k)), y: Math.max(F.y0, Math.min(F.y0 + F.h, (y + v.cy) / v.k)) }; };
+  cv.onmousedown = ev => { if (ev.button === 2) { mira(ev); return trocaMarca(); } if (!ev.button) { const [x, y] = onde(ev); MAPA.puxa = { x, y, andou: false }; } };
+  cv.onmousemove = ev => {
+    const p = MAPA.puxa; if (!(ev.buttons & 1)) MAPA.puxa = null;
+    else if (p) { const [x, y] = onde(ev); if (p.andou || Math.hypot(x - p.x, y - p.y) > 7) { p.andou = true; desliza(p.x - x, p.y - y); p.x = x; p.y = y; } }
+    mira(ev); poeMira();
+  };
+  cv.onmouseup = ev => { const p = MAPA.puxa; MAPA.puxa = null; if (ev.button || !p || p.andou) return; mira(ev); riscaMapa(); };
+  cv.oncontextmenu = ev => ev.preventDefault();
 }
 // organizar: junta as pilhas e arruma a grade do maior para o menor (a mochila, ou o baú se o cursor está nele)
 export function organiza() {
@@ -97,7 +157,7 @@ export function organiza() {
   PN.cur = { area: PN.cur.area === 'eq' ? 'bolsa' : PN.cur.area, x: 0, y: 0 };
   PN.ctx.som('menu');
 }
-function trocaAba(aba) { if (PN.mao) devolveMao(); PN.aba = aba; desenha(); }
+function trocaAba(aba) { if (PN.mao) devolveMao(); PN.aba = aba; MAPA.mira = MAPA.centro = null; desenha(); }
 
 // áreas do inventário: equipamento (lista de lugares), mochila (grade) e loja (grade)
 function grade(area) { return area === 'bolsa' ? PN.ctx.corpo.grade : PN.loja ? PN.loja.grade : null; }
@@ -168,6 +228,7 @@ function acabou(id) {
 // comprar (loja -> mochila ou corpo) e vender (mochila -> loja)
 function comercio(de, para, it) {
   if (!PN.loja || de === para) return true;
+  if (PN.loja.corpo && para === 'loja') { aviso('Aqui só dá para tirar.'); return false; }
   if (PN.loja.minha) { if (de === 'loja' && ITENS[it.id].tipo === 'missao') { aviso('Melhor levar isso com você.'); return false; } return true; }   // da sua mochila para a do Sarko, e de volta
   if (PN.loja.bau) { const q = ITENS[it.id].tipo; if (q === 'missao' && (para === 'loja' || PN.quem !== 'eu')) { aviso('Melhor levar isso com você.'); return false; } if (q === 'dinheiro' && de === 'loja' && PN.quem !== 'eu') { aviso('As cunhas ficam na sua mochila.'); return false; } return true; }   // baú: guarda e tira de graça
   const corpo = PN.ctx.corpo;
@@ -229,6 +290,7 @@ function usaNoCursor() {
     const d = ITENS[e.it.id], slot = d.tipo === 'escudo' ? 'arma2' : d.tipo === 'arma' ? (corpo.eq.arma1 && !corpo.eq.arma2 && d.classe === 'arco' ? 'arma2' : 'arma1') : d.slot;
     g.l.splice(g.l.indexOf(e), 1); PN.mao = { it: e.it, de: c.area, ex: e.x, ey: e.y }; poeNoSlot(slot); if (PN.mao) devolveMao(); return;
   }
+  if (PN.loja && PN.loja.corpo && c.area !== 'loja') return aviso('Aqui só dá para tirar.');
   if (PN.loja && PN.loja.bau) {   // baú: um aperto passa o item inteiro para o outro lado
     const deleB = PN.quem !== 'eu' && !PN.loja.minha, para = c.area !== 'loja' ? PN.loja.grade : deleB && ITENS[e.it.id].tipo === 'dinheiro' ? PN.base.corpo.grade : corpo.grade;   // do baú, com a mochila dele aberta: as cunhas vêm para a sua
     if (((c.area === 'loja') === !!PN.loja.minha || deleB) && ITENS[e.it.id].tipo === 'missao') return aviso('Melhor levar isso com você.');
@@ -265,8 +327,15 @@ function usaNoCursor() {
   }
   PN.ctx.usaItem(e);
 }
+function pegaTudo() {   // dos bolsos de quem caiu, o que couber
+  if (PN.mao) devolveMao();
+  const g = PN.loja.grade, meu = PN.base.corpo.grade; let falta = false;
+  for (const e of [...g.l]) { const deles = PN.quem !== 'eu' && !['dinheiro', 'missao'].includes(ITENS[e.it.id].tipo) ? PN.ctx.corpo.grade : meu, s = guardaIt(deles, e.it); if (!s) g.l.splice(g.l.indexOf(e), 1); else { falta = true; if (ITENS[e.it.id].max && !e.it.rar) e.it.q = s; } }
+  PN.ctx.som('moeda'); if (falta) return aviso('O resto não cabe na mochila.'); fechaPainel();
+}
 function largaNoChao() {
   const c = PN.cur, corpo = PN.ctx.corpo;
+  if (PN.loja && PN.loja.corpo) return pegaTudo();
   if (PN.loja && !PN.loja.minha) return aviso(PN.loja.bau ? 'Guarde no baú ou feche antes de largar no chão.' : 'Aqui não: é a barraca de alguém.');
   let it = null;
   if (PN.mao) { it = PN.mao.it; PN.mao = null; }
@@ -289,7 +358,7 @@ export function desenha() {
   if (PN.aba === 'personagem') c.innerHTML = abaPersonagem();
   else if (PN.aba === 'treino') c.innerHTML = abaTreino();
   else if (PN.aba === 'inventario') c.innerHTML = abaInventario();
-  else if (PN.aba === 'mapa') c.innerHTML = '<canvas id="mapaPainel" width="760" height="518"></canvas>';
+  else if (PN.aba === 'mapa') c.innerHTML = '<canvas id="mapaPainel" width="760" height="518"></canvas><div id="mapaMira"><img alt=""></div>';
   else if (PN.aba === 'diario') c.innerHTML = PN.ctx.diarioHTML();
   else if (PN.aba === 'mundo') {
     const rol = c.querySelector('.mundoLista'), topo = rol ? rol.scrollTop : 0;
@@ -303,7 +372,7 @@ export function desenha() {
   if (PN.aba === 'personagem') PN.incompleto = PN.ctx.desenhaRetrato($('retrato'), PN.dir) === false ? 0.15 : 0;
   if (PN.aba === 'mapa') {   // o papel toma o painel inteiro: a largura do desenho acompanha a forma da tela
     const cv = $('mapaPainel'); if (cv.clientHeight > 50) { cv.height = 518; cv.width = Math.round(518 * cv.clientWidth / cv.clientHeight); }
-    PN.ctx.desenhaMapa(cv, PN.zoomMapa);
+    pintaMapa(); ligaMouseMapa();
   }
   if (PN.aba === 'inventario') ligaMouseInventario();
   void corpo;
@@ -323,8 +392,9 @@ function rodape() {
   const pad = E.usaPad;
   if (PN.aba === 'personagem') return pad ? 'Esquerda e direita giram o boneco · B fecha' : 'Setas giram o boneco · Tab ou Esc fecha';
   if (PN.aba === 'mundo') return pad ? 'Direcional: escolhe a página · B fecha' : 'Setas ou clique: escolhe a página · Tab ou Esc fecha';
-  if (PN.aba === 'mapa') return pad ? 'LT e RT: zoom · B fecha' : '+ e −, ou a roda do mouse: zoom · Tab fecha';
+  if (PN.aba === 'mapa') return pad ? 'Analógico: anda · A risca ou apaga · X troca o desenho (' + TIPOS[MAPA.tipo] + ') · LT e RT: zoom · B fecha' : 'Mouse ou setas: anda · clique ou Enter: risca ou apaga · botão direito ou U: troca o desenho (' + TIPOS[MAPA.tipo] + ') · + e −, ou a roda: zoom · Tab fecha';
   if (PN.aba !== 'inventario') return pad ? 'B fecha' : 'Tab ou Esc fecha';
+  if (PN.loja && PN.loja.corpo) return pad ? 'X pega · Y pega tudo · A leva na mão · B fecha' : 'U ou botão direito: pega · G pega tudo · clique e arraste · Tab fecha';
   return pad ? 'A pega e solta · X usa, veste, compra ou vende · Y larga no chão · RT gira · LT organiza · B fecha'
     : 'Enter ou clique: pega e solta · U ou botão direito: usa, veste, compra ou vende · G larga no chão · R gira · O organiza · Tab fecha';
 }
@@ -508,7 +578,7 @@ function abaInventario() {
     const grande = ic.novo ? `<div class="detIc" style="${foco.rar ? 'border-color:' + corIt(foco) : ''}"><img src="${ic.url}" style="width:${Math.round(ic.width * k)}px;height:${Math.round(ic.height * k)}px"></div>` : '';
     det = grande + `<h3 style="color:${foco.rar ? corIt(foco) : 'inherit'}">${ic.novo ? '' : `<img src="${ic.url}"> `}${nomeIt(foco)}${foco.q > 1 ? ' ×' + foco.q : ''}</h3><p>${descIt(foco)}</p><p class="num">${linhas.join('<br>')}</p>`;
   }
-  const loja = PN.loja ? `<div class="col"><h4>${PN.loja.nome}${PN.loja.bau ? '' : ` <small><img src="${ICONE.cunha.url}"> ${PN.loja.cunhas} em caixa</small>`}${PN.loja.peso ? ` <small${PN.loja.cheia() ? ' style="color:#e07a4a"' : ''}>${PN.loja.peso()}${PN.loja.cheia() ? ', pesado demais' : ''}</small>` : ''}</h4>${balcaoDeQuem()}${htmlGrade('loja', PN.loja.grade)}<p class="num">${PN.loja.minha ? 'Arraste para passar de uma mochila para a outra.' : PN.loja.bau ? 'Arraste, ou aperte ' + (E.usaPad ? 'X' : 'U ou o botão direito') + ', para guardar e tirar.' + trocaTxt() : 'Arraste para a ' + (PN.quem !== 'eu' ? 'mochila do ' + PN.ctx.eu.nome : 'sua mochila') + ' para comprar.' + trocaTxt()}</p></div>` : '';
+  const loja = PN.loja ? `<div class="col"><h4>${PN.loja.nome}${PN.loja.bau ? '' : ` <small><img src="${ICONE.cunha.url}"> ${PN.loja.cunhas} em caixa</small>`}${PN.loja.peso ? ` <small${PN.loja.cheia() ? ' style="color:#e07a4a"' : ''}>${PN.loja.peso()}${PN.loja.cheia() ? ', pesado demais' : ''}</small>` : ''}</h4>${balcaoDeQuem()}${htmlGrade('loja', PN.loja.grade)}<p class="num">${PN.loja.corpo ? 'O que você não pegar continua com ele. ' + (E.usaPad ? 'Y' : 'G') + ' pega tudo.' : PN.loja.minha ? 'Arraste para passar de uma mochila para a outra.' : PN.loja.bau ? 'Arraste, ou aperte ' + (E.usaPad ? 'X' : 'U ou o botão direito') + ', para guardar e tirar.' + trocaTxt() : 'Arraste para a ' + (PN.quem !== 'eu' ? 'mochila do ' + PN.ctx.eu.nome : 'sua mochila') + ' para comprar.' + trocaTxt()}</p></div>` : '';
   return `<div class="inv">
     <div class="col eq"><h4>Corpo</h4>${eq}${quadroLuta(corpo, foco)}</div>
     <div class="col"><h4>${PN.quem !== 'eu' ? 'Mochila do ' + PN.ctx.eu.nome : 'Mochila'} <button class="organiza" id="btOrganiza">Organizar (${E.usaPad ? 'LT' : 'O'})</button> <small${PN.ctx.pesado && PN.ctx.pesado() ? ' style="color:#e07a4a"' : ''}>${PN.ctx.pesoTxt ? PN.ctx.pesoTxt() + (PN.ctx.pesado() ? ', pesado demais' : '') : `${kg.toFixed(1)} / ${max} kg${nasCostas()}`} · <img src="${ICONE.cunha.url}"> ${corpo.cunhas}</small></h4>${htmlGrade('bolsa', corpo.grade)}

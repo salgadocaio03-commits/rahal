@@ -195,12 +195,12 @@ with sync_playwright() as p:
 
     if 'flechas' in PARTES:
         novo(); e("(()=>{const m=__mvp;m.eu.x=30000;m.eu.y=30000;m.G.noChao.length=0})()"); tiros = 40
-        e("n=>{const m=__mvp;for(let i=0;i<n;i++){const a=i/n*6.283;m.G.flechas.push({x:30000,y:30000,vx:Math.sin(a)*780,vy:Math.cos(a)*487,dono:m.eu,dano:.1,vida:1.3})}}", tiros); corre(2)
+        e("n=>{const m=__mvp;for(let i=0;i<n;i++){const a=i/n*6.283;m.G.flechas.push({x:30000,y:30000,vx:Math.sin(a)*780,vy:Math.cos(a)*487,dono:m.eu,mun:'flecha',dano:.1,vida:1.3})}}", tiros); corre(2)
         n = e("__mvp.G.noChao.filter(c=>c.id==='flecha').reduce((a,c)=>a+c.q,0)"); ok(n == tiros, 'toda flecha que erra fica no chão (%d de %d)' % (n, tiros))
-        e("(()=>{const m=__mvp;m.G.noChao.length=0;m.G.flechas.push({x:30000,y:30000,vx:780,vy:0,dono:m.eu,dano:.1,vida:1.3})})()"); corre(2); f = e("(({x,y})=>[x,y])(__mvp.G.noChao[0])")
+        e("(()=>{const m=__mvp;m.G.noChao.length=0;m.G.flechas.push({x:30000,y:30000,vx:780,vy:0,dono:m.eu,mun:'flecha',dano:.1,vida:1.3})})()"); corre(2); f = e("(({x,y})=>[x,y])(__mvp.G.noChao[0])")
         ok(f[0] - 30000 > 700, 'ela cai fora da tela (%.0f passos de mundo)' % (f[0] - 30000)); e("__mvp.desenha()"); pg.screenshot(path=os.path.join(FOTOS, 'flecha_mapa.png'))
         e("([x,y])=>{const m=__mvp;m.eu.x=x-30;m.eu.y=y;m.guarda(m.eu.corpo.grade,'arco',1)}", f); corre(0.1); q = e("__mvp.conta(__mvp.eu.corpo.grade,'flecha')"); usa(); ok(e("__mvp.conta(__mvp.eu.corpo.grade,'flecha')") == q + 1 and e("__mvp.G.noChao.length") == 0, 'indo até lá, dá para pegar de volta')
-        r = e('''()=>{const m=__mvp;m.G.noChao.length=0;let n=0;const L=[[16300,7600],[12400,6270],[23200,7900]];for(const [x,y] of L)for(let i=0;i<24;i++){const a=i/24*6.283;m.G.flechas.push({x:x+Math.sin(a)*400,y:y+500+Math.cos(a)*250,vx:Math.sin(a)*700,vy:Math.cos(a)*437,dono:m.eu,dano:0,vida:.9,acertou:0});n++}for(let i=0;i<90;i++)m.passo(1/60);
+        r = e('''()=>{const m=__mvp;m.G.noChao.length=0;let n=0;const L=[[16300,7600],[12400,6270],[23200,7900]];for(const [x,y] of L)for(let i=0;i<24;i++){const a=i/24*6.283;m.G.flechas.push({x:x+Math.sin(a)*400,y:y+500+Math.cos(a)*250,vx:Math.sin(a)*700,vy:Math.cos(a)*437,dono:m.eu,mun:'flecha',dano:0,vida:.9,acertou:0});n++}for(let i=0;i<90;i++)m.passo(1/60);
           let presas=0;for(const c of m.G.noChao){const p={x:c.x,y:c.y,raio:10,vx:0,vy:0};m.empurra(p);if(Math.hypot(p.x-c.x,p.y-c.y)>40)presas++}return [n,presas]}''')
         ok(r[1] == 0, 'na cidade, no acampamento e na vila nenhuma fica dentro de parede (%d tiros)' % r[0])
 

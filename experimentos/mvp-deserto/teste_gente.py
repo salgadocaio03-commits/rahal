@@ -48,7 +48,7 @@ with sync_playwright() as p:
             ok(info and not falta, f'{rc}: todas as camadas prontas {falta}')
     if parte('rua'):
         sem = e("(() => { const r = {}; for (const c of __mvp.gente) if (!c.arte && !c.fera && !c.bicho && c !== __mvp.eu && !c.nosso) r[c.nome] = c.folha; return r; })()")
-        humanos = {k: v for k, v in sem.items() if v in ('andarilho', 'zuleica', 'celeste', 'bandido', 'escamado', 'casco', 'joca')}
+        humanos = {k: v for k, v in sem.items() if v in ('andarilho', 'zuleica', 'celeste', 'bandido', 'escamado', 'casco', 'joca') and k not in ('Soldado', 'Alguém à espera')}   # os da facção (faccoes.js) só ganham a cara quando aparecem
         ok(not humanos, f'toda pessoa do mundo tem desenho próprio {humanos}')
         # fotografa cada um onde vive, em mosaico
         quem = e("[...new Set(__mvp.gente.filter(c => c.arte).map(c => c.arte))]"); tiras = []
