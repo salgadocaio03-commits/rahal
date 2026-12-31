@@ -11,7 +11,7 @@ Complementa `docs/PASSAGEM.md`. Levantado a pedido do Caio, dos documentos, do B
 
 ## Esperando resposta
 - **Quatro miudezas (save v34):** no ar em 31/12/2026 (carimbo 88). Acertar jogando: o preço da escolta e o quanto os bandidos têm medo.
-- **Criação de personagem:** plano em `design/2026-12-31-criacao-de-personagem.md`, esperando o sim.
+- **Criação de personagem:** ele pediu mais completo; plano 2, com amostras, em `design/2026-12-31-criacao-de-personagem.md`, esperando o sim.
 - **Teste antigo a rever:** `teste_bichos.py`, "o pé anda na mesma medida do corpo", já falhava na versão 87 com alguns animais (cão, Mula-de-ferro e outros mudam de uma rodada para outra). Falta saber se é o jogo ou a medição.
 - **O Vazio e as notas dos mapas (save v29):** publicados em 25/12/2026 (carimbo 74). Segue a entrega 3 (base estratégica e caravana). Acertar jogando: a sede ao meio-dia, a areia fofa e os preços do barril (95) e da tenda (120).
 - **O mapa novo (save v28):** publicado em 25/12/2026 (carimbo 73). Seguem as entregas 2 (O Vazio) e 3 (base estratégica e caravana). Falta o Caio dizer se as distâncias e os preços dos mapas estão bons.
