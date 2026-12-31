@@ -7,6 +7,7 @@ https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site 
 ## 0. Comece por aqui (31/12/2026: o Caio vai continuar em outra conta)
 - **Nada pela metade.** O `main` está no ar com o carimbo 87 e o save v33. Só esta passagem está à frente, no branch `claude/charming-dirac-fggq08`.
 - **O save está resolvido** (31/12/2026: ele disse que o carregamento está ok). Não precisa mexer nisso.
+- **31/12/2026, conta nova (branch `claude/modest-curie-ow3mrs`):** ele pediu a proposta da Torre. Foi mostrada (`docs/design/2026-12-31-torre.md`, com o mapa) e **espera o sim dele**. Nada construído.
 - **O que ele quer agora:** continuar as atualizações do jogo. Tudo o que ele aprovou até aqui está feito e no ar, então o próximo passo é propor a próxima atualização, em resumo, e esperar o sim.
 - **Falta ele contar**, quando jogar: se os duelos e as apostas estão no ponto, se a caravana dá dinheiro demais ou de menos, se travou no PC dele, e se o jogo sem internet abriu depois de reiniciar o computador.
 - **Já recusado, não propor de novo** (além da lista mais abaixo): filtro ou textura na tela, pistola ou arma de fogo, mestre que ensina golpe, encher os vazios do mapa só por encher, missão que vire lista de tarefa. A sede e a fome mais lentas ele pediu em 24/12/2026 e já foram feitas.
