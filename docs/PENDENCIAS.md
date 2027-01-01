@@ -11,7 +11,8 @@ Complementa `docs/PASSAGEM.md`. Levantado a pedido do Caio, dos documentos, do B
 
 ## Esperando resposta
 - **Quatro miudezas (save v34):** no ar em 31/12/2026 (carimbo 88). Acertar jogando: o preço da escolta e o quanto os bandidos têm medo.
-- **Criação de personagem (save v35):** plano 2 aprovado em 31/12/2026 ("faz tudo e depois revisa"). Construída no branch `claude/modest-curie-ow3mrs`, esperando o sim para publicar.
+- **Criação de personagem (save v35):** plano 2 aprovado em 31/12/2026 ("faz tudo e depois revisa"). Construída no branch `claude/modest-curie-ow3mrs`, esperando o sim para publicar. Arte completa (três raças, seis corpos) e bateria inteira passada em 01/01/2027.
+- **Espaço do site:** com a arte da criação o site fica com uns 905 MB, e o GitHub Pages aceita perto de 1.000. `mvp-deserto/fotos` (115 MB, 560 fotos de teste) não é usada pelo jogo: tirar do site com o sim do Caio antes da próxima leva grande de desenhos.
 - **Teste antigo a rever:** `teste_bichos.py`, "o pé anda na mesma medida do corpo", já falhava na versão 87 com alguns animais (cão, Mula-de-ferro e outros mudam de uma rodada para outra). Falta saber se é o jogo ou a medição.
 - **O Vazio e as notas dos mapas (save v29):** publicados em 25/12/2026 (carimbo 74). Segue a entrega 3 (base estratégica e caravana). Acertar jogando: a sede ao meio-dia, a areia fofa e os preços do barril (95) e da tenda (120).
 - **O mapa novo (save v28):** publicado em 25/12/2026 (carimbo 73). Seguem as entregas 2 (O Vazio) e 3 (base estratégica e caravana). Falta o Caio dizer se as distâncias e os preços dos mapas estão bons.

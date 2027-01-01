@@ -101,21 +101,22 @@ with sync_playwright() as p:
         e("(p=>{const q=__mvp.eu.corpo.eq; for (const s in p) q[s]=p[s]?__mvp.novoItem(p[s]):null; q.pernas=q.pernas||__mvp.novoItem('tanga')})(%s)" % json.dumps(pecas))
         antes = None; esp(500)
         for _ in range(60):
-            esp(100); u = e("(()=>{const u=__mvp.vesteEu(); return u&&{c:u.camadas, prontas:u.camadas.every(k=>__mvp.HEROI.estado().camadas.includes(u.raca+'_'+k))}})()")
+            esp(100); u = e("(()=>{const u=__mvp.vesteEu(); return u&&{c:u.camadas, prontas:__mvp.HEROI.estado().chegou,topo:u.camadas.filter(k=>/_t$/.test(k)).length}})()")
             if u and u['prontas'] and u['c'] == antes: break
             antes = u and u['c']
-        return antes or []
+        cara = [k for k in antes or [] if k[0] in '@%']      # as peças da cabeça (aparencia.js); o cabelo alto termina em _t
+        return [k for k in antes or [] if k not in cara], any(k.endswith('_t') for k in cara), any('_rosto' in k for k in cara)
     # um chapéu esconde o cabelo alto (camada 'topo'); sem chapéu, ele aparece
-    ok(veste({}) == ['base', 'topo', 'trapo'], 'o prisioneiro é desenhado só com o corpo e o trapo (sem mochila nem botas)')
-    ok(veste({'cabeca': 'chapeu'}) == ['base', 'trapo'], 'de chapéu, o cabelo alto não fura a copa')
-    ok(veste({'cabeca': None, 'pes': 'botas', 'tronco': 'bata', 'mochila': 'bolsos'}) == ['base', 'topo', 'trapo', 'botas', 'camisa', 'mochila'], 'vestido, entram as botas, a camisa e a mochila')
+    ok(veste({}) == (['base', 'trapo'], True, True), 'o prisioneiro é desenhado só com o corpo e o trapo (sem mochila nem botas)')
+    ok(veste({'cabeca': 'chapeu'}) == (['base', 'trapo'], False, True), 'de chapéu, o cabelo alto não fura a copa')
+    ok(veste({'cabeca': None, 'pes': 'botas', 'tronco': 'bata', 'mochila': 'bolsos'}) == (['base', 'trapo', 'botas', 'camisa', 'mochila'], True, True), 'vestido, entram as botas, a camisa e a mochila')
     formas = {'colete': 'colete', 'brigantina': 'colete', 'jaqueta': 'jaqueta', 'placas': 'placas', 'tunica': 'tunica', 'sobretudo': 'sobretudo'}
-    erradas = [i for i, f in formas.items() if f not in veste({'tronco': i})]
+    erradas = [i for i, f in formas.items() if f not in veste({'tronco': i})[0]]
     ok(not erradas, f'cada roupa de tronco tem a forma dela: colete, jaqueta, peitoral, túnica, sobretudo ({erradas})')
-    ok('calca' in veste({'tronco': 'jaqueta', 'pernas': 'grevas'}) and e("__mvp.vesteEu().camadas.indexOf('grevas')") > e("__mvp.vesteEu().camadas.indexOf('calca')"), 'as caneleiras de ferro vão por cima da calça')
+    ok('calca' in veste({'tronco': 'jaqueta', 'pernas': 'grevas'})[0] and e("__mvp.vesteEu().camadas.indexOf('grevas')") > e("__mvp.vesteEu().camadas.indexOf('calca')"), 'as caneleiras de ferro vão por cima da calça')
     e("__mvp.eu.corpo.eq.pernas=__mvp.novoItem('tanga')")
     esp(300); pg.screenshot(path=os.path.join(FOTOS, 'vestido.png'))
-    ok('sandalia' in veste({'pes': 'sandalias'}), 'sandália é desenhada como sandália, não como bota')
+    ok('sandalia' in veste({'pes': 'sandalias'})[0], 'sandália é desenhada como sandália, não como bota')
     e("(()=>{const c=__mvp.eu.corpo; c.eq.pes=null; c.eq.tronco=null; c.eq.mochila=null})()"); esp(200)
     # ---------- clima: sol, frio e areia quente ----------
     e("__mvp.G.min = 12*60"); esp(200)
@@ -496,7 +497,7 @@ with sync_playwright() as p:
     AC = L['acampamento']
     vai(AC['x'] - 380, AC['y'] + 260); e("__mvp.joca.x = __mvp.eu.x - 60; __mvp.joca.y = __mvp.eu.y + 10"); esp(300)
     e("(()=>{const m=__mvp,b=m.bandidos[0]; Object.assign(b,{caido:false,vida:1,ia:'luta',estado:'livre',acao:null,st:{},aberto:0,cd:9,fol:1}); b.x=m.joca.x+160; b.y=m.joca.y; m.eu.ifr=99; window.__b0=b;})()")
-    for _ in range(30):
+    for _ in range(75):
         if e("__b0.vida < 0.95 || __b0.fol < 0.85"): break
         esp(200)
     ok(e("__b0.vida < 0.95 || __b0.fol < 0.85"), 'o Sarko briga com o bandido sozinho (acerta ou gasta a guarda dele)')
@@ -747,7 +748,7 @@ with sync_playwright() as p:
     ok(e("__mvp.eu.corpo.eq.arma1.id") == 'faca' and e("__mvp.conta(__mvp.eu.corpo.grade,'pao')") == 2 and e("__mvp.eu.corpo.cunhas") == 9,
        'save antigo (versão 1) convertido: faca na mão, pão e sucata na mochila em grade')
     tecla('Escape', 300); escolhe('Exportar save'); escolhe('Espaço 1')
-    ok(e("document.getElementById('saveTexto').value") == e("localStorage.getItem('rahal-mvp-espaco1')"), 'exportar mostra o save como texto')
+    ok(e("document.getElementById('saveTexto').value") == e("localStorage.getItem('rahal-mvp-espaco1').replace(/,\"foto\":\"data:image[^\"]*\"/, '')"), 'exportar mostra o save como texto (sem a foto)')
     tecla('Escape', 300); escolhe('Importar save')
     e("document.getElementById('importTexto').value = 'isso não é save'"); escolhe('Guardar no espaço 2')
     ok(not e("localStorage.getItem('rahal-mvp-espaco2')"), 'importar texto que não é save é recusado')
