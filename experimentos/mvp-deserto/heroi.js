@@ -12,11 +12,18 @@ const PEDIDA = {};    // quem -> a roupa que o corpo está usando agora (pode ai
 const ULTIMO = {};    // quem -> a última roupa que apareceu inteira: fica no corpo enquanto a peça nova não chega
 const FERIDO = ['_manca', '_braco', '_costela', '_tonto'];   // o corpo machucado (sprite-detalhado/ferido.py)
 const SEPARADAS = ['_carga', '_cava', ...FERIDO];   // poses que moram em folhas à parte e só chegam quando são precisas
-const ROUPA_DE = { sarko: 'escamado', joca: 'andarilho' };
-const nomeDa = (raca, cam) => (ROUPA_DE[raca] && !/^(base|topo)(_|$)/.test(cam) ? ROUPA_DE[raca] : raca) + '_' + cam;
+const ROUPA_DE = { sarko: 'escamado', joca: 'andarilho', homem: 'andarilho', mulher: 'andarilho', lagarto: 'escamado', lagarta: 'escamado', cascoa: 'casco', cascob: 'casco' };
+// '@peça' e '%marca' são da criação de personagem (aparencia.js) e moram em arte/heroi/cara; a marca só pinta onde já há corpo
+const daCara = cam => cam[0] === '@' || cam[0] === '%', nomeDa = (raca, cam) => daCara(cam) ? 'cara/' + cam.slice(1) : (ROUPA_DE[raca] && !/^(base|topo)(_|$)/.test(cam) ? ROUPA_DE[raca] : raca) + '_' + cam;
 // as folhas que alguém ainda está usando: a roupa de agora de cada um, com as poses separadas dela
 const emUso = () => { const s = new Set(); for (const q in ULTIMO) if (ULTIMO[q]) for (const c of ULTIMO[q].camadas) { const n = nomeDa(ULTIMO[q].raca, c); s.add(n); for (const x of SEPARADAS) s.add(n + x); } return s; };
 const px = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+
+// as cores das peças da cara e quais folhas existem (uma marca que não aparece numa pose não tem folha, e isso não é erro)
+let CARA = null, caraIndo = false;
+function indice() { if (!CARA && !caraIndo) { caraIndo = true; fetch(PASTA + 'cara/indice.json' + V).then(r => r.json()).then(i => { CARA = { paleta: i.paleta, tem: new Set(i.folhas), maos: i.maos }; }).catch(() => { CARA = { paleta: {}, tem: new Set(), maos: {} }; }); } return CARA; }
+export const temCara = n => !!indice() && CARA.tem.has(n);
+export const paletaDaCara = () => (indice() ? CARA.paleta : null);
 
 export const estado = () => ({ camadas: Object.keys(CAMADA).filter(k => CAMADA[k].img), quadros: QUADROS.size, chegou: veio('eu'), chegouJoca: veio('joca'), chegouJoca2: veio('joca2') });
 const veio = q => !!ULTIMO[q] && ULTIMO[q].chave === PEDIDA[q];
@@ -30,17 +37,19 @@ function pedeRaca(raca) {
 }
 function pedeCamada(raca, cam) {
   const k = nomeDa(raca, cam); let c = CAMADA[k];
+  if (daCara(cam) && !indice()) return null;
   if (!c) {
     c = CAMADA[k] = {};
+    if (daCara(cam) && !CARA.tem.has(k.slice(5))) { c.nada = true; return c; }
     Promise.all([fetch(PASTA + k + '.json' + V).then(r => r.json()), abreImagem(PASTA + k + '.png' + V)]).then(([i, img]) => { c.quadros = i.quadros; c.img = img; }).catch(() => { c.falhou = true; });
   }
-  return c.img ? c : null;
+  return c.img || c.nada ? c : null;
 }
 // vestido: { raca, camadas: ['base', ...] na ordem de desenho, cores: { material: [cor, multiplicador] } }
 // devolve a roupa pronta para desenhar: a pedida, se as folhas já chegaram; senão a última que estava no corpo (ou null)
 export function veste(v, quem = 'eu') {
   const R = pedeRaca(v.raca), prontas = v.camadas.map(c => pedeCamada(v.raca, c)), U = ULTIMO[quem];
-  const chave = PEDIDA[quem] = v.raca + '|' + v.camadas.join() + '|' + JSON.stringify(v.cores);
+  const chave = PEDIDA[quem] = v.raca + '|' + v.camadas.join() + '|' + JSON.stringify(v.cores) + (v.esc ? v.esc.join() : '');
   if (R && prontas.every(Boolean)) {
     if (!U || U.chave !== chave) {
       ULTIMO[quem] = { ...v, chave, quem, R, mapa: null }; const usa = emUso(), chaves = Object.values(ULTIMO).filter(Boolean).map(u => u.chave);
@@ -71,7 +80,7 @@ function separada(s, quem) {
   const u = ULTIMO[quem]; if (!u) return false;
   const R = u.R;
   if (!R[s] && !R[s + 'Indo']) { R[s + 'Indo'] = true; fetch(PASTA + u.raca + s + '.json' + V).then(r => r.json()).then(i => { R[s + 'Col'] = Object.fromEntries(i.colunas.map((c, n) => [c, n])); R[s] = i; }).catch(() => {}); }
-  return u.camadas.map(c => { const f = pedeCamada(u.raca, c + s); return f || c.startsWith('marca_') && (CAMADA[nomeDa(u.raca, c) + s] || {}).falhou; }).every(Boolean) && !!R[s];
+  return u.camadas.map(c => { const f = pedeCamada(u.raca, c + s); return f || (c.startsWith('marca_') || daCara(c)) && (CAMADA[nomeDa(u.raca, c) + s] || {}).falhou; }).every(Boolean) && !!R[s];
 }
 export const soltaCarga = () => solta('_carga'), soltaCava = () => solta('_cava');
 export function soltaFerido() { const t = performance.now() / 1000; for (const s of FERIDO) if (t - (VISTA[s] || 0) > 20) solta(s); }
@@ -79,7 +88,7 @@ function solta(s) { for (const k of Object.keys(CAMADA)) if (k.endsWith(s) && CA
 export const passosDoFerido = (raca, grupo) => { const R = RACA[raca], i = R && R['_' + grupo]; return i ? i.passos : null; };
 export const passosDaCarga = raca => RACA[raca] && RACA[raca]._carga || null;
 export const tem = (u, q) => u.R.col[q] !== undefined;
-export const ancora = (u, q, linha) => { const l = (folhaDe(q) && u.R[folhaDe(q)] || u.R.info).ancoras[u.R.info.linhas[linha]]; return l[q] || l.parado; };
+export const ancora = (u, q, linha) => { const l = (folhaDe(q) && u.R[folhaDe(q)] || u.R.info).ancoras[u.R.info.linhas[linha]]; return ancoraEm(u, q, linha, l[q] || l.parado); };
 
 // ainda chegando? (se o arquivo falhou, o jogo desenha a folha comum da raça)
 export const vindo = raca => !(RACA[raca] && RACA[raca].falhou || Object.keys(CAMADA).some(k => (k.startsWith(raca + '_') || ROUPA_DE[raca] && k.startsWith(ROUPA_DE[raca] + '_')) && !SEPARADAS.some(s => k.endsWith(s)) && CAMADA[k].falhou));
@@ -92,27 +101,46 @@ export function soCamada(raca, cam, q, linha, quem = 'eu') {
   const cx = c.getContext('2d', { willReadFrequently: true }); cx.drawImage(f.img, sx, sy, w, h, 0, 0, w, h);
   const im = cx.getImageData(0, 0, w, h), d = im.data;
   if (u.mapa.size) { for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { const n = u.mapa.get((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]); if (n) { d[i] = n[0]; d[i + 1] = n[1]; d[i + 2] = n[2]; } } cx.putImageData(im, 0, 0); }
-  const a = { img: c, d: info.dens, ox: info.pes[0], oy: info.pes[1], k: [0, 0, w, h, x0, y0], u };
+  const P = u.esc && (u.esc[0] !== 1 || u.esc[1] !== 1) ? estica(im, x0, y0, info.pes, u.esc) : { x0, y0, w, h };
+  if (P.im) { c.width = P.w; c.height = P.h; cx.putImageData(P.im, 0, 0); }
+  const a = { img: c, d: info.dens, ox: info.pes[0], oy: info.pes[1], k: [0, 0, P.w, P.h, P.x0, P.y0], u };
   QUADROS.set(chave, { c, a }); return a;
+}
+// mais alto, mais baixo, mais largo ou mais magro: o desenho cresce a partir do pé, sempre na mesma grade (os pontos não dançam de um quadro para o outro)
+function estica(im, x0, y0, [ox, oy], [ex, ey]) {
+  const w = im.width, h = im.height, ax = Math.floor(ox + (x0 - ox) * ex), ay = Math.floor(oy + (y0 - oy) * ey), bx = Math.ceil(ox + (x0 + w - ox) * ex), by = Math.ceil(oy + (y0 + h - oy) * ey), W = bx - ax, H = by - ay;
+  const s = new Uint32Array(im.data.buffer), out = new ImageData(W, H), d = new Uint32Array(out.data.buffer), cx = new Int32Array(W);
+  for (let i = 0; i < W; i++) cx[i] = Math.floor(ox + (ax + i + 0.5 - ox) / ex) - x0;
+  for (let j = 0; j < H; j++) { const y = Math.floor(oy + (ay + j + 0.5 - oy) / ey) - y0; if (y < 0 || y >= h) continue; for (let i = 0; i < W; i++) { const x = cx[i]; if (x >= 0 && x < w) d[j * W + i] = s[y * w + x]; } }
+  return { im: out, x0: ax, y0: ay, w: W, h: H };
+}
+// a mão de quem é maior (ou menor) fica em outro lugar: a arma, o chapéu e o que vai nas costas vão junto
+function ancoraEm(u, q, linha, a) {
+  if (!u.esc || u.esc[0] === 1 && u.esc[1] === 1) return a;
+  const k = '_e' + q + linha; if (u[k]) return u[k];
+  const [ex, ey] = u.esc, m = CARA && CARA.maos[ROUPA_DE[u.raca] || u.raca], P = m && (m[linha + ',' + q] || m[linha + ',parado']) || [0, 0], f = v => [v[0] * ex, v[1] * ey];
+  const r = { ...a, cab: f(a.cab), cos: f(a.cos), mao: [Math.round(a.mao[0] + P[0] * (ex - 1)), Math.round(a.mao[1] + P[1] * (ey - 1))] }; if (a.pe) { r.pe = f(a.pe); r.pd = f(a.pd); }
+  return (u[k] = r);
 }
 // monta um quadro: { img, k } no mesmo jeito das folhas de arte.js
 export function quadro(u, q, linha, mapaDeCores) {
   const sep = folhaDe(q);   // trocou de roupa bem agora e a folha do gesto ainda não veio: um instante parado, nunca pela metade
-  if (sep && !(u.R[sep] && u.camadas.every(c => { const f = CAMADA[nomeDa(u.raca, c) + sep]; return f && (f.img || f.falhou); }))) q = 'parado';
+  if (sep && !(u.R[sep] && u.camadas.every(c => { const f = CAMADA[nomeDa(u.raca, c) + sep]; return f && (f.img || f.falhou || f.nada); }))) q = 'parado';
   const chave = u.chave + '|' + q + linha, ja = QUADROS.get(chave);
   if (ja) { QUADROS.delete(chave); QUADROS.set(chave, ja); return ja.a; }
   const cg = folhaDe(q), { info } = u.R, col = cg ? u.R[cg + 'Col'] : u.R.col, lc = linha + ',' + (col[q] ?? 0), ps = [];
   let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
   for (const c of u.camadas) {
     const f = CAMADA[nomeDa(u.raca, c) + cg], r = f && f.quadros && f.quadros[lc]; if (!r) continue;
-    ps.push([f.img, r]); x0 = Math.min(x0, r[4]); y0 = Math.min(y0, r[5]); x1 = Math.max(x1, r[4] + r[2]); y1 = Math.max(y1, r[5] + r[3]);
+    ps.push([f.img, r, c[0] === '%']); x0 = Math.min(x0, r[4]); y0 = Math.min(y0, r[5]); x1 = Math.max(x1, r[4] + r[2]); y1 = Math.max(y1, r[5] + r[3]);
   }
   if (!ps.length) return null;
   const w = x1 - x0, h = y1 - y0;
   if (px.canvas.width < w || px.canvas.height < h) { px.canvas.width = Math.max(px.canvas.width, w); px.canvas.height = Math.max(px.canvas.height, h); }
   px.clearRect(0, 0, w, h);
-  for (const [img, [sx, sy, sw, sh, dx, dy]] of ps) px.drawImage(img, sx, sy, sw, sh, dx - x0, dy - y0, sw, sh);
-  if (!u.mapa) u.mapa = mapaDeCores(info.paleta, u.cores);
+  for (const [img, [sx, sy, sw, sh, dx, dy], marca] of ps) { px.globalCompositeOperation = marca ? 'source-atop' : 'source-over'; px.drawImage(img, sx, sy, sw, sh, dx - x0, dy - y0, sw, sh); }
+  px.globalCompositeOperation = 'source-over';
+  if (!u.mapa) u.mapa = mapaDeCores(CARA ? { ...CARA.paleta, ...info.paleta } : info.paleta, u.cores);
   const im = px.getImageData(0, 0, w, h), d = im.data;
   if (u.mapa.size) for (let i = 0; i < d.length; i += 4) {
     if (!d[i + 3]) continue;
@@ -122,9 +150,10 @@ export function quadro(u, q, linha, mapaDeCores) {
   let c = null;
   if (QUADROS.size >= MAX) { const [velha, v] = QUADROS.entries().next().value; QUADROS.delete(velha); c = v.c; }
   if (!c) c = document.createElement('canvas');
-  c.width = w; c.height = h; c.getContext('2d').putImageData(im, 0, 0);
+  const P = u.esc && (u.esc[0] !== 1 || u.esc[1] !== 1) ? estica(im, x0, y0, info.pes, u.esc) : { im, x0, y0, w, h };
+  c.width = P.w; c.height = P.h; c.getContext('2d').putImageData(P.im, 0, 0);
   c.src = 'heroi:' + chave;   // o nome do desenho: a sombra é guardada por ele, e este papel é reaproveitado por outro quadro
-  const a = { img: c, d: info.dens, ox: info.pes[0], oy: info.pes[1], k: [0, 0, w, h, x0, y0], u, q };
+  const a = { img: c, d: info.dens, ox: info.pes[0], oy: info.pes[1], k: [0, 0, P.w, P.h, P.x0, P.y0], u, q };
   QUADROS.set(chave, { c, a });
   return a;
 }

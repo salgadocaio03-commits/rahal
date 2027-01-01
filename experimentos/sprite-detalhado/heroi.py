@@ -664,7 +664,126 @@ for _r, _c in {'andarilho': ('#d8937c', '#7e3a30'), 'escamado': ('#d6c89a', '#5c
 CORES['joca'] = {**CORES['andarilho'], 'pele': '#c4865a', 'pele_funda': '#985c3e', 'pele_clara': '#e4ae86', 'iris': '#5a3a1c', 'cabelo': '#2a1e1a', 'cabelo_claro': '#4a342a', 'cabelo_escuro': '#1c1412', 'pano_claro': '#d8c8a4'}
 CORES['sarko'] = {**CORES['escamado'], 'pele': '#5c7a86', 'escamas': '#3c545f', 'ventre': '#d2bf98', 'crista': '#7c3f52', 'crista_clara': '#a85e6c', 'olho_reptil': '#f2a53a',
                   'garra': '#e2d4b2', 'chifre': '#7e6a52', 'chifre_claro': '#b09a78', 'cego': '#d6dcd8'}
-CORPOS = {'sarko': lambda J: corpo_escamado(J, True), 'joca': lambda J: corpo_humano(J, True), 'andarilho': corpo_humano, 'escamado': corpo_escamado, 'casco': corpo_casco}
+# os corpos da criação de personagem: sem cabeça (ela é outra folha, de cara.py) e sem nada que seja só de uma pessoa
+def sem_cabeca(J, tira=()):
+    for o in [o for o in bpy.data.objects if o.parent == J['cabeca'] or o.name.startswith(tuple(tira) or ('\0',))]:
+        bpy.data.objects.remove(o)
+
+
+def algemas(J, r_=3.7):
+    """A faixa na mão direita e o que sobrou da algema na esquerda: todo mundo começa na corrente."""
+    for k in range(4):
+        anel('faixa_m%d' % k, r_ - k * 0.1, 0.95, (0, 0, -14 - k * 1.9), 'bandagem', J['cotovelo_dir'], rot=(r(9 * (-1) ** k), 0, 0))
+    tubo('algema', r_ + 0.6, r_ + 0.6, 3.6, (0, 0, -15.6), 'metal', J['cotovelo_esq'], lados=18)
+    for z in (-15.9, -18.9):
+        anel('algema_b%d' % z, r_ + 0.6, 0.55, (0, 0, z), 'metal', J['cotovelo_esq'])
+    anel('algema_e', 1.5, 0.5, (0, -r_ - 2.1, -19.4), 'metal', J['cotovelo_esq'], rot=(0, r(90), 0))
+
+
+def encolhe(J, ossos, sx, sy):
+    from mathutils import Matrix
+    for o in bpy.data.objects:
+        if o.type in ('MESH', 'CURVE') and o.parent in [J[n] for n in ossos]:
+            o.matrix_basis = Matrix.Diagonal((sx, sy, 1, 1)) @ o.matrix_basis
+
+
+PERNAS, BRACOS = [a + l for a in ('coxa_', 'joelho_') for l, _ in LADOS], [a + l for a in ('ombro_', 'cotovelo_') for l, _ in LADOS]
+
+
+def corpo_homem(J):
+    global cabeca_joca
+    guarda, cabeca_joca = cabeca_joca, lambda J, p, t, c: (p, t, c)
+    out = corpo_humano(J, True); cabeca_joca = guarda
+    sem_cabeca(J, ('cordao', 'dente')); algemas(J)
+    return out
+
+
+def corpo_mulher(J):
+    pel, tr, cab = junta(J, {})
+    caixa('quadril_nu', (24.4, 14, 14), (0, 0, 2), 'pele', pel, 6)
+    caixa('torso', (22, 13.4, 25), (0, 0, 32.5), 'pele', tr, 7)
+    caixa('cintura', (18.2, 11.8, 26), (0, 0.2, 17), 'pele', tr, 6)
+    bola('trapezio', 8.2, (0, 1.4, 44.2), 'pele', tr, esc=(1.25, 0.6, 0.5))
+    for s in (-1, 1):
+        fio('clavic_%d' % s, [(2 * s, -6.2, 44.4), (7 * s, -6.6, 45.4), (12.4 * s, -4, 44.8)], 0.7, 'pele_clara', tr)
+        bola('omoplata_%d' % s, 4.8, (6.0 * s, 5.4, 38), 'pele', tr, esc=(1.0, 0.36, 1.1))
+        fio('tendao_%d' % s, [(4 * s, -1.0, 53), (2.2 * s, -4.4, 46)], 0.7, 'pele', tr)
+        caixa('barriga_%d' % s, (0.8, 0.7, 12), (4.6 * s, -5.9, 18), 'pele_funda', tr, 0.3)
+    caixa('umbigo', (1.3, 0.8, 1.9), (0, -6.2, 13.6), 'pele_funda', tr, 0.4)
+    caixa('espinha', (1.0, 0.8, 30), (0, 6.8, 27), 'pele_funda', tr, 0.4)
+    tubo('pescoco', 4.3, 5.0, 11, (0, 0.5, 54), 'pele', tr)
+    caixa('peito_faixa', (23.2, 16.2, 13.4), (0, -1.0, 35.0), 'trapo', tr, 5.5)      # a faixa de trapo no peito, que ela já usa no começo
+    for k in range(4):
+        caixa('peito_fd%d' % k, (22.8, 16.8, 0.9), (0, -1.0, 30.6 + k * 3.0), ('trapo_claro', 'trapo_corda')[k % 2], tr, 0.4, rot=(0, r(5 * (-1) ** k), 0))
+    for lado, s in LADOS:
+        om, co, pu = J['ombro_' + lado], J['cotovelo_' + lado], J['punho_' + lado]
+        bola('delt_' + lado, 5.4, (-1.6 * s, 0, -2.0), 'pele', om, esc=(0.98, 1.0, 1.15))
+        tubo('braco_' + lado, 4.2, 3.6, 25, (0, 0, -1), 'pele', om)
+        bola('biceps_' + lado, 3.9, (0, -0.6, -12), 'pele', om, esc=(0.95, 0.95, 1.5))
+        bola('cot_' + lado, 3.6, (0, 0.5, 0), 'pele', co)
+        tubo('ante_' + lado, 3.8, 2.7, 21, (0, 0, 0), 'pele', co)
+        mao(lado, s, pu, 0.9)
+        cx, jo, to = J['coxa_' + lado], J['joelho_' + lado], J['tornozelo_' + lado]
+        tubo('coxa_' + lado, 7.6, 5.0, F.COXA + 1, (0, 0, 1), 'pele', cx)
+        bola('quadriceps_' + lado, 6.8, (0.4 * s, -0.8, -11), 'pele', cx, esc=(0.98, 0.94, 1.9))
+        bola('rotula_' + lado, 4.7, (0, -0.8, 0), 'pele', jo)
+        tubo('canela_' + lado, 4.6, 3.1, F.CANELA, (0, 0, 0), 'pele', jo)
+        bola('panturrilha_' + lado, 4.6, (0.3 * s, 1.5, -9.4), 'pele', jo, esc=(0.98, 0.95, 1.8))
+        caixa('pe_' + lado, (7.6, 13.4, 5.2), (0, -3.4, -6.4), 'pele', to, 2.4)
+        bola('peito_pe_' + lado, 3.6, (0, -1.4, -3.8), 'pele', to, esc=(0.9, 1.4, 0.8))
+        for i, (dx, q) in enumerate(((-2.6, 1.5), (-0.8, 1.2), (0.8, 1.1), (2.3, 1.0), (3.4, 0.9))):
+            bola('dedo_pe_%s%d' % (lado, i), q, (-dx * s, -10.8 + abs(i - 1) * 0.6, -7.6), 'pele', to, esc=(1, 1.4, 0.95))
+    algemas(J, 3.4)
+    return pel, tr, cab
+
+
+def corpo_lagarto(J, esguio=False):
+    out = corpo_escamado(J); sem_cabeca(J, ('algema', 'faixa_m') + (('dorso', 'esporao', 'grande_d') if esguio else ()))
+    if esguio:      # o corpo mais fino: cintura estreita, sem espinhos, com uma fileira de escamas miúdas nas costas
+        encolhe(J, ['tronco'], 0.87, 0.92); encolhe(J, BRACOS, 0.84, 0.84); encolhe(J, PERNAS, 0.9, 0.9)
+        for k in range(8):
+            bola('mi%d' % k, 1.5, (0, 7.2, 44 - k * 5), 'crista' if k % 2 else 'crista_clara', J['tronco'], esc=(1.3, 0.6, 1), seg=8)
+    algemas(J, 3.5 if esguio else 3.9)
+    return out
+
+
+def corpo_cascob(J):
+    """A outra montagem do Casco: barril de rebites no lugar do peitoral, caldeira nas costas e membros mais finos."""
+    pel, tr, cab = corpo_casco(J)
+    sem_cabeca(J, ('torso', 'peitoral', 'reb_p', 'grelha', 'costas_', 'cano_', 'relogio', 'ponteiro', 'luz_p', 'ante_ch', 'coxa_ch', 'canela_ch'))
+    encolhe(J, BRACOS, 0.86, 0.86); encolhe(J, PERNAS, 0.88, 0.88)
+    b = tubo('barril', 12.6, 11.4, 25, (0, 0, 45), 'pele', tr, lados=30)
+    b.scale = (1, 0.74, 1)
+    for k, z in enumerate((42.6, 33, 23.4)):
+        a = tubo('arco%d' % k, 13.3 - (k == 2) * 0.9, 13.3 - (k == 2) * 0.9, 2.6, (0, 0, z + 1.3), 'chapa', tr, lados=30)
+        a.scale = (1, 0.76, 1)
+        for q in range(10):
+            x, y = em_volta(13.4 - (k == 2) * 0.9, q * 36 + 18, 0.76)
+            bola('reb_b%d%d' % (k, q), 0.9, (x, y, z), 'metal', tr, seg=8)
+    bola('tampa', 11.6, (0, 0, 44), 'pele', tr, esc=(1, 0.74, 0.42))
+    caixa('forn', (11, 2.6, 7.6), (0, -9.4, 28.4), 'chapa', tr, 1.4)      # a portinhola da fornalha, com a brasa na grade
+    caixa('forn_l', (7.8, 1.2, 4.6), (0, -10.8, 28.4), 'olho_casco', tr, 0.5)
+    for k in range(4):
+        caixa('forn_g%d' % k, (0.9, 1.0, 5.4), (-3 + k * 2, -11.5, 28.4), 'junta_escura', tr, 0.2)
+    for s in (-1, 1):
+        tubo('cil%d' % s, 4.4, 4.4, 20, (5.2 * s, 11.4, 41), 'cobre', tr, lados=18)
+        bola('cil_c%d' % s, 4.4, (5.2 * s, 11.4, 41), 'cobre', tr, esc=(1, 1, 0.6))
+        anel('cil_a%d' % s, 4.5, 0.8, (5.2 * s, 11.4, 34), 'chapa', tr)
+        fio('cil_f%d' % s, [(5.2 * s, 11.4, 21), (6 * s, 9, 16), (4 * s, 6, 11)], 1.0, 'cobre', tr)
+    return pel, tr, cab
+
+
+def corpo_cascoa(J):
+    out = corpo_casco(J); sem_cabeca(J)
+    return out
+
+
+# corpo -> a raça das roupas, das cores e das poses
+DO_CORPO = {'joca': 'andarilho', 'sarko': 'escamado', 'homem': 'andarilho', 'mulher': 'andarilho', 'lagarto': 'escamado', 'lagarta': 'escamado', 'cascoa': 'casco', 'cascob': 'casco'}
+for _c in ('homem', 'mulher', 'lagarto', 'lagarta', 'cascoa', 'cascob'):
+    CORES[_c] = CORES[DO_CORPO[_c]]
+CORPOS = {'homem': corpo_homem, 'mulher': corpo_mulher, 'lagarto': corpo_lagarto, 'lagarta': lambda J: corpo_lagarto(J, True), 'cascoa': corpo_cascoa, 'cascob': corpo_cascob,
+          'sarko': lambda J: corpo_escamado(J, True), 'joca': lambda J: corpo_humano(J, True), 'andarilho': corpo_humano, 'escamado': corpo_escamado, 'casco': corpo_casco}
 QUADRO = (240, 260, 120, 208)
 
 
@@ -718,7 +837,7 @@ def main():
     pose0 = F.pose
     if ferido:
         import ferido as FE
-        FE.RACA[0] = FE.RACA_DE.get(raca, 'humano')
+        FE.RACA[0] = FE.RACA_DE.get(DO_CORPO.get(raca, raca), 'humano')
         F.QUADROS, F.pose = FE.QUADROS, FE.pose
     folha = '_carga' if carga else '_cava' if cava else ''
     cols = op('colunas').split(',') if op('colunas') else F.QUADROS
@@ -731,9 +850,9 @@ def main():
     F.COR.update({c: v for c, v in roupas3.CORES.items() if c not in F.COR})
     F.refaz_paleta()
     F.MANCHAS.clear()
-    if raca in ('escamado', 'sarko'):
+    if DO_CORPO.get(raca, raca) == 'escamado':
         F.MANCHAS['pele'] = (0.30, [(0.0, 'escamas'), (0.40, 'pele')])
-    if raca == 'casco':
+    if DO_CORPO.get(raca, raca) == 'casco':
         F.MANCHAS['pele'] = (0.16, [(0.0, 'ferrugem_casco'), (0.30, 'pele')])
         F.METAL.update({'pele', 'chapa', 'cobre'})
         F.SEM_TONS.update({'olho_casco', 'olho_casco_claro'})
@@ -741,7 +860,7 @@ def main():
     J = {}
     G('base')
     CORPOS[raca](J)
-    raca_roupa = {'joca': 'andarilho', 'sarko': 'escamado'}.get(raca, raca)
+    raca_roupa = DO_CORPO.get(raca, raca)
     roupas(J, raca_roupa)
     pedido = op('junta') or op('camadas')
     roupas2.veste(J, raca_roupa, pedido and pedido.split(','))

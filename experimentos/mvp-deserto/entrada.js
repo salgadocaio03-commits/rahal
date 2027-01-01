@@ -14,7 +14,7 @@ export const E = {
 const padAntes = [];
 
 addEventListener('keydown', e => {
-  if (e.target.tagName === 'TEXTAREA' && e.code !== 'Escape') return;   // digitando o save: não é comando
+  if (['TEXTAREA', 'INPUT'].includes(e.target.tagName) && e.code !== 'Escape') return;   // digitando o save: não é comando
   if (!E.teclas.has(e.code)) E.apertou.add(e.code);
   E.teclas.add(e.code); E.usaPad = false;
   if (e.code.startsWith('Arrow') || ['Space', 'Tab', 'F3', 'KeyQ'].includes(e.code)) e.preventDefault();
