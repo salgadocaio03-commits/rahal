@@ -122,6 +122,14 @@ function ancoraEm(u, q, linha, a) {
   const r = { ...a, cab: f(a.cab), cos: f(a.cos), mao: [Math.round(a.mao[0] + P[0] * (ex - 1)), Math.round(a.mao[1] + P[1] * (ey - 1))] }; if (a.pe) { r.pe = f(a.pe); r.pd = f(a.pd); }
   return (u[k] = r);
 }
+// montar uma pose nova custa uns 2 milésimos. Com várias pessoas trocando de pose no mesmo quadro da tela, só uma é montada por vez (fora a
+// sua): a outra fica com a pose de antes por um sessenta avos de segundo
+let montou = 0;
+export const novoQuadro = () => { montou = 0; };
+export function espera(p, u, q, linha) {
+  const a = p.ultA; if (!montou || !a || a.u.chave !== u.chave || !QUADROS.has(a.nome) || QUADROS.has(u.chave + '|' + q + linha) || p.esperou === 2) { p.esperou = 0; return null; }
+  p.esperou = (p.esperou || 0) + 1; return a;
+}
 // monta um quadro: { img, k } no mesmo jeito das folhas de arte.js
 export function quadro(u, q, linha, mapaDeCores) {
   const sep = folhaDe(q);   // trocou de roupa bem agora e a folha do gesto ainda não veio: um instante parado, nunca pela metade
@@ -153,7 +161,7 @@ export function quadro(u, q, linha, mapaDeCores) {
   const P = u.esc && (u.esc[0] !== 1 || u.esc[1] !== 1) ? estica(im, x0, y0, info.pes, u.esc) : { im, x0, y0, w, h };
   c.width = P.w; c.height = P.h; c.getContext('2d').putImageData(P.im, 0, 0);
   c.src = 'heroi:' + chave;   // o nome do desenho: a sombra é guardada por ele, e este papel é reaproveitado por outro quadro
-  const a = { img: c, d: info.dens, ox: info.pes[0], oy: info.pes[1], k: [0, 0, P.w, P.h, P.x0, P.y0], u, q };
+  montou++; const a = { nome: chave, img: c, d: info.dens, ox: info.pes[0], oy: info.pes[1], k: [0, 0, P.w, P.h, P.x0, P.y0], u, q };
   QUADROS.set(chave, { c, a });
   return a;
 }
