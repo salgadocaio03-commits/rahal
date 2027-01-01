@@ -9,7 +9,8 @@ import { LUGAR, RUAS, TRILHAS, ROTAS, OASIS, MURALHA, MW, MH } from './mundo.js?
 import { LAGO, PARADAS, COMBOIO, pertoDaEstrada } from './terras.js?v=91';
 
 import { regiaoEm } from './regioes.js?v=91';
-import { PECAS_NOVAS, NOMES_NOVOS, GENTE_NOVA, PLANTAS, pronta as prontaP, criaProducao } from './producao.js?v=91';
+import { PECAS_NOVAS, NOMES_NOVOS, GENTE_NOVA, PLANTAS, RECEITAS_B, pronta as prontaP, criaProducao } from './producao.js?v=91';
+import { onde } from './guia.js?v=91';
 
 const V = '?v=91', PASTA = 'arte/nitido/base/';
 export const TERRENO = { w: 1080, h: 620 };   // meia largura e meia altura do que é seu, contando da estaca
@@ -272,10 +273,12 @@ export function criaBase(C) {
   #base .det { flex: 1; font-size: 19px; line-height: 1.35; } #base h2 { margin: 0 0 6px; font: 700 27px Cinzel, serif; color: #f4d8a0; } #base .det p { margin: 0 0 12px; } #base .mat { display: flex; flex-wrap: wrap; gap: 8px 18px; }
   #base .mat span { display: flex; align-items: center; gap: 7px; } #base .mat img { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; } #base .tem { color: #9fd07e; } #base .fal { color: #e8937c; } #base .cinza { color: #c8b490; }
   #base .pe { border-top: 2px solid #5a3e24; padding-top: 12px; display: flex; gap: 10px 22px; align-items: center; flex-wrap: wrap; font-size: 18px; } #base .pe span, #baseDica span { display: inline-flex; gap: 7px; align-items: center; }
+  #base .onde { margin-top: 10px; font-size: 17px; line-height: 1.3; } #base .onde p { margin: 0 0 7px; color: #dcc9a4; } #base h3 { margin: 12px 0 6px; font: 700 19px Cinzel, serif; color: #f4c65a; } #base .guia > div { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 7px; } #base .guia img { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; } #base .guia p { margin: 0; flex: 1; font-size: 17px; line-height: 1.3; }
+  #base ol, #base ul { margin: 0; padding-left: 24px; font-size: 17px; line-height: 1.35; } #base li { margin-bottom: 4px; } #base.guiando .det { max-height: 60vh; overflow-y: auto; padding-right: 8px; } #base.guiando .pecas { max-height: 60vh; } #base.guiando .cx { min-height: min(700px, 86vh); } #base.guiando .meio { flex: 1; } #base.guiando .p.nao img { opacity: .8; filter: none; } #base.guiando .p.nao { color: #cdb88e; } #base .p img.ic { width: 72px; height: 72px; } #base.guiando .abas span { padding: 6px 12px; }
   #baseDica { position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%); display: none; gap: 20px; font-size: 20px; white-space: nowrap; } body.montando #dica { display: none; } #baseDica.on { display: flex; }`;
   document.head.append(css);
   const tela = document.createElement('div'); tela.id = 'base'; tela.innerHTML = '<div class="cx caixa"></div>'; const faixa = document.createElement('div'); faixa.id = 'baseDica'; faixa.className = 'caixa'; $('menu').parentNode.append(faixa, tela);
-  const T = { on: false, aba: 0, sel: 0, l: [], espera: 0 };
+  const T = { on: false, guia: null, aba: 0, sel: 0, l: [], espera: 0 };
   const bot = (tec, pad) => `<b class="botao${E.usaPad ? ' pad' : ''}">${E.usaPad ? pad : tec}</b>`;
   let dicaPad = null;
   function dica(on) {
@@ -283,38 +286,54 @@ export function criaBase(C) {
     faixa.innerHTML = `<span>${bot('WASD', 'L')} mover</span><span>${bot('R', 'X')} girar</span><span>${bot('E', 'A')} encaixar</span><span>${bot('B', 'B')} ${m && m.estaca ? 'desistir' : 'voltar'}</span>`;
     $('dica').classList.remove('on');
   }
-  const abas = () => [...ABAS, MEXE];
-  function abre(aba = 0) {
-    if (!B()) return; G.monta = null; dica(false); T.on = true; T.aba = typeof aba === 'string' ? abas().indexOf(aba) : aba; T.sel = 0; T.espera = 0.12; T.de = eu.vida;
+  const SOLTO = 'Qualquer lugar', abas = () => (T.guia ? [SOLTO, ...ABAS] : [...ABAS, MEXE]);
+  // guia: a mesma tela, aberta de qualquer lugar (menu de pausa e menu Construir): tudo o que existe, o que pede, onde se acha e como se faz
+  const veMais = () => { const q = tela.querySelector('.mais'), d = tela.querySelector('.det'); if (q) q.style.display = d.scrollHeight > d.clientHeight + 4 ? '' : 'none'; };
+  const comoConstruir = (pausa, volta) => abre(0, { pausa, volta });
+  function abre(aba = 0, guia = null) {
+    T.guia = guia; if (!B() && !guia) return; G.monta = null; dica(false); T.on = true; T.aba = typeof aba === 'string' ? abas().indexOf(aba) : aba; T.sel = 0; T.espera = 0.12; T.de = eu.vida;
     eu.vx = eu.vy = 0; $('dica').classList.remove('on'); tela.classList.add('on'); som.menu(); enche(); document.activeElement && document.activeElement.blur && document.activeElement.blur();
     Promise.all([...Object.keys(PECAS).filter(t => t !== 'marco'), 'gaiola_f'].map(carrega)).then(() => { if (T.on) mostra(); });
   }
-  function fecha() { if (T.on) { T.on = false; tela.classList.remove('on'); } }
+  function fecha(sai) { if (T.on) { const g = T.guia; T.on = false; T.guia = null; tela.classList.remove('on'); if (sai && g && g.volta) g.volta(); } }
   function enche() {
-    T.l = abas()[T.aba] === MEXE ? B().pecas.filter(p => p.t !== 'marco').sort((a, b) => dist(a, eu) - dist(b, eu)).map(p => ({ t: p.t, p }))
-      : Object.keys(PECAS).filter(t => PECAS[t].aba === T.aba).map(t => ({ t, falta: falta(custoDe(PECAS[t])), cheio: !!PECAS[t].max && B().pecas.filter(p => p.t === t).length >= PECAS[t].max }));
+    T.l = abas()[T.aba] === SOLTO ? C.soltos().map(r => ({ r, falta: falta(r.pede) })) : abas()[T.aba] === MEXE ? B().pecas.filter(p => p.t !== 'marco').sort((a, b) => dist(a, eu) - dist(b, eu)).map(p => ({ t: p.t, p }))
+      : Object.keys(PECAS).filter(t => PECAS[t].aba === ABAS.indexOf(abas()[T.aba])).map(t => ({ t, falta: falta(custoDe(PECAS[t])), cheio: !!PECAS[t].max && !!B() && B().pecas.filter(p => p.t === t).length >= PECAS[t].max }));
     T.sel = Math.max(0, Math.min(T.sel, T.l.length - 1)); mostra();
   }
   const ondeFica = p => { const dx = p.x - eu.x, dy = p.y - eu.y; if (Math.hypot(dx, dy) < 150) return 'Bem do seu lado.'; const v = Math.abs(dy) > 60 ? (dy < 0 ? 'para cima' : 'para baixo') : '', h = Math.abs(dx) > 60 ? (dx < 0 ? 'para a esquerda' : 'para a direita') : ''; return 'Fica ' + [v, h].filter(Boolean).join(' e ') + ' de onde você está.'; };
   function detalhe(o) {
-    if (!o) return '<p class="cinza">Nada de pé ainda, só a estaca.</p>'; const P = PECAS[o.t];
+    if (!o) return '<p class="cinza">Nada de pé ainda, só a estaca.</p>'; if (T.guia) return explica(o); const P = PECAS[o.t];
     if (o.p) return `<h2>${P.nome}</h2><p class="cinza">${o.p.obra > 0 ? 'Ainda em obra. ' : ''}${ondeFica(o.p)}</p><p>Mudar de lugar é de graça. Desmontar devolve metade do material${o.p.grade && o.p.grade.l.length ? ', e o que está dentro vai para o chão' : ''}.</p>`;
-    return `<h2>${P.nome}</h2><p>${P.desc}</p><div class="mat">${Object.entries(custoDe(P)).map(([id, n]) => { const t = tenho(id); return `<span class="${t >= n ? 'tem' : 'fal'}"><img src="${ICONE[id === 'cunhas' ? 'cunha' : id].url}">${(id === 'cunhas' ? 'Cunhas' : ITENS[id].nome.split(' ')[0])} ${Math.min(t, n)} de ${n}</span>`; }).join('')}</div>
-      <p class="cinza" style="margin-top:14px">${P.h > 1 ? 'Umas ' + EXTENSO[P.h] : 'Coisa de uma hora'} de trabalho.</p>${o.cheio ? '<p class="fal">Aqui já não cabe mais uma dessas.</p>' : o.falta.length ? `<p class="fal">Falta ${lista(o.falta.map(([id, n]) => diz(id, n)))}.</p>` : ''}`;
+    return `<h2>${P.nome}</h2><p>${P.desc}</p><div class="mat">${Object.entries(custoDe(P)).map(([id, n]) => { const t = tenho(id); return `<span class="${t >= n ? 'tem' : 'fal'}"><img src="${ICONE[id === 'cunhas' ? 'cunha' : id].url}">${maius(umDe(id))} ${Math.min(t, n)} de ${n}</span>`; }).join('')}</div>
+      <p class="cinza" style="margin-top:14px">${P.h > 1 ? 'Umas ' + EXTENSO[P.h] : 'Coisa de uma hora'} de trabalho.</p>${o.cheio ? '<p class="fal">Aqui já não cabe mais uma dessas.</p>' : o.falta.length ? `<p class="fal">Falta ${lista(o.falta.map(([id, n]) => diz(id, n)))}.</p><div class="onde">${o.falta.map(([id]) => `<p><b>${maius(umDe(id))}.</b> ${onde(id)}</p>`).join('')}</div>` : ''}`;
+  }
+  const maius = t => t[0].toUpperCase() + t.slice(1), umDe = id => (NOME[id] ? NOME[id][0] : ITENS[id].nome.toLowerCase());
+  // ---------- o guia: o que é, o que pede (com onde achar) e o passo a passo ----------
+  const pedidos = pede => `<h3>O que precisa</h3><div class="guia">${Object.entries(pede).map(([id, n]) => { const t = tenho(id); return `<div><img src="${ICONE[id === 'cunhas' ? 'cunha' : id].url}"><p><b class="${t >= n ? 'tem' : 'fal'}">${maius(umDe(id))}: ${Math.min(t, n)} de ${n}.</b> ${onde(id)}</p></div>`; }).join('')}</div>`;
+  const passos = l => `<h3>Como fazer</h3><ol>${l.filter(Boolean).map(p => `<li>${p}</li>`).join('')}</ol>`, tecla = () => (E.usaPad ? 'segure Select' : 'aperte B');
+  function explica(o) {
+    if (o.r) { const r = o.r, estaca = r.nome === 'Estaca da base';
+      return `<h2>${r.nome}</h2><p>${r.desc}</p>${pedidos(r.pede)}${passos([`Junte tudo na mochila.`, estaca ? 'Ache um canto vazio, longe de cidade, estrada, poço de viagem e lago. Onde não pode, o jogo diz por quê.' : '', `No mundo, ${tecla()} e escolha <b>${r.nome}</b>.`, estaca ? `Escolha o ponto e finque. Dali em diante, no seu terreno, ${tecla()} para abrir as obras.` : ''])}`; }
+    const P = PECAS[o.t], faz = [...(RECEITAS_B[o.t] || []).map(r => [maius(r.txt.replace(/^(Tecer|Fazer|Bater|Cozinhar|Prensar) /, '')), r.de]), ...(o.t === 'forno' ? [['Barra de aço', { ferro: 3, lenha: 2 }]] : [])];
+    return `<h2>${P.nome}</h2><p>${P.desc}</p>${pedidos(custoDe(P))}${passos([B() ? `Vá ao seu terreno com o material. Serve o que estiver na mochila, nos baús dali e no bicho de carga.` : 'Primeiro, um terreno seu: a <b>Estaca da base</b>, na aba Qualquer lugar.', `Dentro dele, ${tecla()}, abra <b>${ABAS[P.aba]}</b> e escolha <b>${P.nome}</b>.`,
+      o.t === 'poco' ? 'Ponha onde tem água embaixo: perto de chão rachado quase sempre tem.' : 'Escolha o lugar e encaixe. Verde cabe, vermelho não.', `Chegue perto da obra e trabalhe nela: ${P.h > 1 ? 'umas ' + EXTENSO[P.h] : 'coisa de uma hora'} no relógio do mundo.`])}${faz.length ? `<h3>O que sai dali</h3><ul>${faz.map(([n, de]) => `<li><b>${n}:</b> ${lista(Object.entries(de).map(([id, k]) => diz(id, k)))}</li>`).join('')}</ul>` : ''}`;
   }
   function mostra() {
     const im = t => { const i = IMGS[t === 'gaiola' ? 'gaiola_f' : t]; return i ? `<img src="${i.url || (i.url = i.N.img.toDataURL())}">` : ''; }, mexe = abas()[T.aba] === MEXE, o = T.l[T.sel];
     tela.firstChild.innerHTML = `<div class="abas">${abas().map((a, i) => `<span data-a="${i}" class="${i === T.aba ? 'sel' : ''}">${a}</span>`).join('')}<em>${bot('Q', 'LB')}${bot('E', 'RB')}</em></div>
-      <div class="meio"><div class="pecas">${T.l.map((q, i) => `<div class="p${i === T.sel ? ' sel' : ''}${q.cheio || q.falta && q.falta.length ? ' nao' : ''}" data-i="${i}">${im(q.t)}<span>${PECAS[q.t].nome}</span></div>`).join('')}</div><div class="det">${detalhe(o)}</div></div>
-      <div class="pe"><span data-f="ok">${bot('Enter', 'A')} ${mexe ? 'mudar de lugar' : 'pegar a peça'}</span>${mexe ? `<span data-f="tira">${bot('X', 'X')} desmontar</span>` : ''}<span data-f="sai">${bot('Esc', 'B')} fechar</span><span class="cinza" style="margin-left:auto">Conta a mochila, os baús daqui e o bicho de carga no terreno.</span></div>`;
-    const s = tela.querySelector('.p.sel'); if (s && s.scrollIntoView) s.scrollIntoView({ block: 'nearest' });
+      <div class="meio"><div class="pecas">${T.l.map((q, i) => `<div class="p${i === T.sel ? ' sel' : ''}${q.cheio || q.falta && q.falta.length ? ' nao' : ''}" data-i="${i}">${q.r ? (q.r.nome === 'Estaca da base' && im('marco')) || `<img class="ic" src="${ICONE[q.r.icone].url}">` : im(q.t)}<span>${(q.r || PECAS[q.t]).nome}</span></div>`).join('')}</div><div class="det">${detalhe(o)}</div></div>
+      <div class="pe"><span data-f="ok">${bot('Enter', 'A')} ${T.guia ? 'construir agora' : mexe ? 'mudar de lugar' : 'pegar a peça'}</span>${mexe ? `<span data-f="tira">${bot('X', 'X')} desmontar</span>` : ''}<span data-f="sai">${bot('Esc', 'B')} ${T.guia && T.guia.volta ? 'voltar' : 'fechar'}</span>${T.guia ? `<span class="mais">${bot('PgDn', 'R')} ler mais</span>` : ''}<span class="cinza" style="margin-left:auto">${T.guia && !noTerreno() ? 'Conta o que está na sua mochila.' : 'Conta a mochila, os baús daqui e o bicho de carga no terreno.'}</span></div>`; tela.classList.toggle('guiando', !!T.guia);
+    veMais(); const s = tela.querySelector('.p.sel'); if (s && s.scrollIntoView) s.scrollIntoView({ block: 'nearest' });
   }
-  tela.addEventListener('mousemove', e => { const p = e.target.closest('.p'); if (p && +p.dataset.i !== T.sel) { T.sel = +p.dataset.i; tela.querySelectorAll('.p').forEach((q, i) => q.classList.toggle('sel', i === T.sel)); tela.querySelector('.det').innerHTML = detalhe(T.l[T.sel]); } });
+  tela.addEventListener('mousemove', e => { const p = e.target.closest('.p'); if (p && +p.dataset.i !== T.sel) { T.sel = +p.dataset.i; tela.querySelectorAll('.p').forEach((q, i) => q.classList.toggle('sel', i === T.sel)); const d = tela.querySelector('.det'); d.innerHTML = detalhe(T.l[T.sel]); d.scrollTop = 0; veMais(); } });
   tela.addEventListener('click', e => { if (T.espera > 0) return; const p = e.target.closest('.p'), a = e.target.closest('[data-a]'), f = e.target.closest('[data-f]');
-    if (a) { T.aba = +a.dataset.a; T.sel = 0; som.menu(); enche(); } else if (p) { T.sel = +p.dataset.i; escolhe(); } else if (f) (f.dataset.f === 'ok' ? escolhe : f.dataset.f === 'tira' ? desmonta : () => { fecha(); som.menu(); })(); });
+    if (a) { T.aba = +a.dataset.a; T.sel = 0; som.menu(); enche(); } else if (p) { T.sel = +p.dataset.i; escolhe(); } else if (f) (f.dataset.f === 'ok' ? escolhe : f.dataset.f === 'tira' ? desmonta : () => { som.menu(); fecha(true); })(); });
   const comGente = p => p.t === 'gaiola' && C.noCativeiro(p) && (som.nao(), aviso('Com gente dentro, não.', 2), true);
   function escolhe() {
     const o = T.l[T.sel]; if (!o) return som.nao();
+    if (o.r) { const tr = o.r.trava ? o.r.trava() : ''; if (o.falta.length || tr) { som.nao(); aviso(o.falta.length ? 'Falta ' + lista(o.falta.map(([id]) => umDe(id))) + '.' : maius(tr) + '.', 2.4); return; } if (eu.sub && o.r.icone !== 'kitReparo' && !C.noCorpo(o.r)) { som.nao(); aviso('Aqui dentro não dá para montar nada.', 2); return; } som.menu(); fecha(); return o.r.f(); }
+    if (T.guia && !pode()) { som.nao(); aviso(B() ? 'Isso se constrói no seu terreno. Vá até a sua estaca.' : 'Primeiro, finque a Estaca da base.', 2.6); return; }
     if (o.p) { if (comGente(o.p)) return; som.menu(); return pega(o.t, { move: o.p }); }
     if (o.cheio) { som.nao(); aviso('Aqui já não cabe mais uma dessas.', 2.4); return; }
     if (o.falta.length) { som.nao(); aviso('Falta ' + lista(o.falta.map(([id]) => NOME[id][0])) + '.', 2.4); return; }
@@ -331,12 +350,13 @@ export function criaBase(C) {
   }
   let stick = 0;
   function passoLista(dt) {
-    T.espera -= dt; if (!pode() || eu.vida < T.de - 0.01) { fecha(); return; } T.de = eu.vida; if (T.espera > 0) return;
+    T.espera -= dt; if (T.guia ? eu.caido || G.evento || eu.vida < T.de - 0.01 : !pode() || eu.vida < T.de - 0.01) { fecha(); return; } T.de = eu.vida; if (T.espera > 0) return;
     const n = T.l.length, ax = E.pad.segura.size && [12, 13, 14, 15].some(i => E.pad.segura.has(i)) ? [0, 0] : [E.pad.x, E.pad.y], k = Math.abs(ax[0]) > Math.abs(ax[1]) ? (ax[0] > 0.55 ? 1 : ax[0] < -0.55 ? -1 : 0) : ax[1] > 0.55 ? 3 : ax[1] < -0.55 ? -3 : 0, d = k !== stick ? k : 0; stick = k;
     if (AP.abaAnt() || AP.abaProx()) { T.aba = (T.aba + (AP.abaProx() ? 1 : -1) + abas().length) % abas().length; T.sel = 0; som.menu(); enche(); return; }
     const v = (A.dir() ? 1 : 0) - (A.esq() ? 1 : 0) + (A.baixo() ? 3 : 0) - (A.cima() ? 3 : 0) + d; if (v && n) { const s = Math.max(0, Math.min(n - 1, T.sel + v)); if (s !== T.sel) { T.sel = s; som.menu(); mostra(); } }
     if (AP.pega()) escolhe(); else if (abas()[T.aba] === MEXE && (E.apertou.has('KeyX') || E.pad.aperta.has(2))) desmonta();
-    else if (E.apertou.has('KeyB') || E.apertou.has('KeyP') || AP.fecha()) { fecha(); som.menu(); }
+    else if (E.apertou.has('KeyB') || E.apertou.has('KeyP') || AP.fecha()) { som.menu(); fecha(true); }
+    const dt2 = tela.querySelector('.det'), ry = E.pad.ry || 0; if (dt2 && Math.abs(ry) > 0.3) dt2.scrollTop += ry * 600 * dt; if (dt2 && E.apertou.has('PageDown')) dt2.scrollTop += 220; if (dt2 && E.apertou.has('PageUp')) dt2.scrollTop -= 220;
   }
 
   // ---------- trabalhar numa obra: cada volta do relógio é até uma hora do dia; andar para ---------- 
@@ -745,6 +765,6 @@ export function criaBase(C) {
   function mapa(mg, k, cx, cy, rot) {
     if (!B()) return; const x = B().x * k - cx, y = B().y * k - cy; mg.fillStyle = '#2a1a0e'; mg.fillRect(x - 1.5, y - 13, 3, 15); mg.fillStyle = '#c8402e'; mg.beginPath(); mg.moveTo(x + 1, y - 13); mg.lineTo(x + 12, y - 9.5); mg.lineTo(x + 1, y - 6); mg.fill(); rot(mg, 'Meu lugar', x, y + 15, 12);
   }
-  return { cativos, opcaoOdete, cobrador, chamaHienas, hienas: () => bando, quemManda, taxa, vemCobrar, cobrando: () => cobra, conversaCobranca, dia, luzes, fala, opcaoTonha, guardas, pessoas: P, riqueza, ataca, quebra, estrago, leva, resolve, visita: () => ataque, feitas, minhaCasa, GENTE, comeca, PROD, dados, passo, interativos, rotulo, usa, martelo, pode, abre, fecha, aberto: () => T.on, passoLista, encaixando, encaixa, larga, fantasma, foco, mapa, noTerreno,
+  return { cativos, opcaoOdete, cobrador, chamaHienas, hienas: () => bando, quemManda, taxa, vemCobrar, cobrando: () => cobra, conversaCobranca, dia, luzes, fala, opcaoTonha, guardas, pessoas: P, riqueza, ataca, quebra, estrago, leva, resolve, visita: () => ataque, feitas, minhaCasa, GENTE, comeca, PROD, dados, passo, interativos, rotulo, usa, martelo, pode, abre, fecha, aberto: () => T.on, guiaParado: () => T.on && !!(T.guia && T.guia.pausa), comoConstruir, falta, passoLista, encaixando, encaixa, larga, fantasma, foco, mapa, noTerreno,
     porqueNaoAqui, cabePeca, pega, monta, tenho, coisas: () => coisas, tela: T, solta, PECAS, barreiros: () => barreiros, aguaEmbaixo, carrega, baus: () => (B() ? bausDaqui() : []), doTipo: t => (B() ? B().pecas.filter(p => p.t === t && !p.obra) : []), desenho: n => IMGS[n] };
 }

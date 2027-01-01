@@ -2631,7 +2631,7 @@ const VID = criaVidas({ caravana: (loja, volta) => COMC.opcoes(LUGAR_DA_LOJA[loj
   leva: (x, y, h) => { $('escuro').classList.add('on'); setTimeout(() => $('escuro').classList.remove('on'), 900); const l = [...amigos(), CAO, ...CARGAS].filter(o => o && !o.caido && !o.sub && (o !== CAO || CAO.dono) && (!o.carga || o.dono && o.modo === 'segue') && o.modo !== 'espera' && dist(o, eu) < 700); Object.assign(eu, { x, y, vx: 0, vy: 0 }); l.forEach((o, i) => { Object.assign(o, { x: x - 50 - i * 34, y: y + 30 + (i % 2) * 34, vx: 0, vy: 0, rota: null }); empurra(o, M.coisas, []); }); cam.x = x - VW / 2; cam.y = y - VH / 2; passaTempo(h * 60); mundoAnda(); },
   duasCheias: d => duasCheias(d), regiao: () => { const r = regiaoEm(eu.x, eu.y, 0.95); return r && r.id; }, aguaPerto: () => aguaPerto(eu), cidade: LUGAR.cidade, apagaRastros, pier: peloPier, senta: on => { eu.agachado = on; } });
 gente.push(...VID.gente.filter(c => !gente.includes(c))); cidadaos.push(...VID.gente.filter(c => !cidadaos.includes(c)));
-const BAS = criaBase({ G, M, eu, dist, entre, som, aviso, escolhas, serGrade: g => serGrade(g), desGrade: g => desGrade(g), CARGAS, TELA, bandidos, gente, companhia: () => equipe(), noSal: (x, y) => noBranco(x, y), patio: p => COMC.patio(p), parede: p => SOLO.parede(p), bravas: () => ferasBravas(), cam: () => cam, vista: () => ({ x: cam.x, y: cam.y, w: VW, h: VH }), semMao: () => G.semMao, temCru: () => temCru(), COZIDO, R, CASAS, entraCasa: id => entraCasa(id), cid, cidadaos, anda, move, naTela, balao, abreFala, hora, bebe: txt => bebe(txt), escuro: () => escuridao() > 0.55, bancada: () => bancada('casa'), mudouRoupa: () => vesteEu(), corpoDeGuarda, lugarAberto,
+const BAS = criaBase({ soltos: () => FOG.soltos(), noCorpo: r => MEMB.receitas().some(q => q.nome === r.nome), G, M, eu, dist, entre, som, aviso, escolhas, serGrade: g => serGrade(g), desGrade: g => desGrade(g), CARGAS, TELA, bandidos, gente, companhia: () => equipe(), noSal: (x, y) => noBranco(x, y), patio: p => COMC.patio(p), parede: p => SOLO.parede(p), bravas: () => ferasBravas(), cam: () => cam, vista: () => ({ x: cam.x, y: cam.y, w: VW, h: VH }), semMao: () => G.semMao, temCru: () => temCru(), COZIDO, R, CASAS, entraCasa: id => entraCasa(id), cid, cidadaos, anda, move, naTela, balao, abreFala, hora, bebe: txt => bebe(txt), escuro: () => escuridao() > 0.55, bancada: () => bancada('casa'), mudouRoupa: () => vesteEu(), corpoDeGuarda, lugarAberto,
   ladroes: () => EST.ladroes, ergue: EST.ergue, sai: DON.sai, feras: FERAS, visitaDaLua: () => DIN.visita(), sorteia, mudaFama: (q, d) => mudaFama(q, d), fala: () => !!G.fala || !!G.menu || PN.aberto,
   larga: (id, n) => largaChao(id, n), largaIt: (it, x, y) => largaChao(it.id, it.q, it, x + entre(-40, 40), y + entre(0, 40)), vibra: () => vibra(0.3, 80), descobre: (x, y) => descobre(G.visto, x, y, 700), lembra: txt => DES.lembra(txt), maquina: () => raca().maquina, chuva: () => VER.chove(), gaiola: p => CAT.menuGaiola(p), noCativeiro: p => CAT.dentro(p), nomeCativo: f => CAT.quem(f), naMao: () => CAT.naMao(), levaram: id => CAT.levaram(id),
   quebra: (c, dur, fim) => { eu.estado = 'abre'; eu.acao = { c, t: 0, dur, prox: 1e9, bate: 0.3, fim }; eu.vx = eu.vy = 0; }, passaHoras: h => passaTempo(h * 60), treina: h => treina('forca', 0.12 * h), aprende: (k, q) => treina(k, q), sabe, tk, empurra: () => empurra(eu, M.coisas, []),
@@ -4741,16 +4741,17 @@ function abrePausa(sel = 0) {
   abreMenu({ titulo: 'Pausa', sel, pausa: true, opcoes: [
     { txt: 'Continuar', f: () => {} },
     { txt: 'Personagem e mochila', f: () => abrePainel(ctxPainel, 'personagem') },
+    { txt: 'Como construir', f: () => BAS.comoConstruir(true, () => abrePausa(2)) },
     { txt: 'Salvar', f: () => menuEspacos('Salvar em qual espaço?', n => { SAVE.grava(n, dadosSave()); G.espaco = n; aviso('Jogo salvo.', 2); }, false) },
     { txt: 'Carregar', f: () => menuEspacos('Carregar qual espaço?', n => carregaEspaco(n), true) },
     { txt: 'Exportar save', f: () => menuEspacos('Exportar qual espaço?', n => mostraTexto(n), true) },
     { txt: 'Importar save', f: () => importar() },
     { txt: 'Opções', f: () => abreOpcoes() },
     { txt: 'Voltar ao início', f: () => abreMenu({ titulo: 'Voltar ao início?', pausa: true, rodape: 'O que não foi salvo se perde.', opcoes: [
-      { txt: 'Continuar jogando', f: () => abrePausa(7) }, { txt: 'Sair sem salvar', f: () => telaInicio() }], aoVoltar: () => abrePausa(7) }) },
+      { txt: 'Continuar jogando', f: () => abrePausa(8) }, { txt: 'Sair sem salvar', f: () => telaInicio() }], aoVoltar: () => abrePausa(8) }) },
   ] });
 }
-function abreOpcoes(sel = 0, volta = () => abrePausa(6)) {
+function abreOpcoes(sel = 0, volta = () => abrePausa(7)) {
   const liga = (k, nome, desc) => ({ txt: nome, info: OPC[k] ? 'ligado' : 'desligado', desc, manter: true, f: () => {
     OPC[k] = !OPC[k]; guardaOpc(); if (k === 'nitido') { TELA.leve = !OPC.nitido; ajusta(); } $('fps').classList.toggle('on', OPC.fps);
     if (G.modo === 'inicio') musica('menu', OPC.musica);
@@ -4784,14 +4785,14 @@ function menuEspacos(titulo, f, soCheios) {
 }
 function mostraTexto(n) {
   abreMenu({ titulo: 'Exportar save', pausa: true, html: '<p>Copie este texto e guarde onde quiser:</p><textarea id="saveTexto" readonly></textarea>',
-    opcoes: [{ txt: 'Voltar', f: () => abrePausa(4) }], aoVoltar: () => abrePausa(4) });
+    opcoes: [{ txt: 'Voltar', f: () => abrePausa(5) }], aoVoltar: () => abrePausa(5) });
   $('saveTexto').value = SAVE.texto(n); $('saveTexto').select();
 }
 function importar() {
   abreMenu({ titulo: 'Importar save', pausa: true, html: '<p>Cole o texto do save aqui e escolha o espaço:</p><textarea id="importTexto"></textarea>',
     opcoes: [1, 2, 3].map(n => ({ txt: 'Guardar no espaço ' + n, info: SAVE.resumo(n), manter: true, f: () => {
-      try { SAVE.importa(n, $('importTexto').value); aviso('Save importado.', 2); fechaMenu(); abrePausa(3); } catch (e) { som.nao(); aviso('Esse texto não é um save do mini teste.', 2.5); }
-    } })).concat([{ txt: 'Voltar', f: () => abrePausa(5) }]), aoVoltar: () => abrePausa(5) });
+      try { SAVE.importa(n, $('importTexto').value); aviso('Save importado.', 2); fechaMenu(); abrePausa(4); } catch (e) { som.nao(); aviso('Esse texto não é um save do mini teste.', 2.5); }
+    } })).concat([{ txt: 'Voltar', f: () => abrePausa(6) }]), aoVoltar: () => abrePausa(6) });
 }
 const serGrade = gr => ({ gw: gr.gw, gh: gr.gh, l: gr.l.map(e => { const x = serIt(e.it); return [e.it.id, e.it.q, e.x, e.y, e.it.gira ? 1 : 0, ...(typeof x === 'object' ? [x] : [])]; }) });
 const desGrade = s => { const gr = novaGrade(s.gw, s.gh); gr.l = s.l.map(([id, q, x, y, gira, ex]) => ({ it: Object.assign(ex ? desIt(ex) : novoItem(id), { q, gira: !!gira }), x, y })); return gr; };
@@ -5951,7 +5952,7 @@ function passoProsa(dt) {
   if (G.fala || G.menu || PN.aberto) p.t = 2.5; else p.t -= dt;   // terminou: ainda espera um instante, e segue
   if (p.t <= 0 || dist(p.c, eu) > 420) G.prosa = null;
 }
-const pausado = () => !!(G.menu && G.menu.pausa);
+const pausado = () => !!(G.menu && G.menu.pausa) || BAS.guiaParado();
 function passo(dt) {
   contaPasso(); NO_PASSO.n++; G.t += dt; passoProsa(dt); IMS.passoCorpo(dt, pausado());
   E.emMenu = !!(CRI.aberto() || G.menu || G.fala || G.modo !== 'jogo' || PN.aberto || BAS.aberto() || BAS.encaixando());
@@ -6898,7 +6899,7 @@ const FOG = criaFogos({ membros: () => MEMB.receitas(), flechaFogo: () => { cons
   deViagem: () => [VIAGEM.acampa, ...EST.fogos()].filter(Boolean), obras: () => (G.base && G.base.b ? G.base.b.pecas : []),
   assa: c => { if (temCru()) { eu.estado = 'assa'; eu.acao = { c, t: 0, dur: 2.4 }; eu.vx = eu.vy = 0; } }, ensopado: () => (HAB.temEnsopado() ? HAB.ensopado : null), podeSentar: f => PRO.podeSentar(f), senta: f => PRO.senta(f),
   lenha: f => { tira(eu.corpo.grade, 'lenha', 1); f.fim = Math.min(agoraMin() + 16 * 60, f.fim + 5 * 60); som.achou(); aviso('A lenha pega. A fogueira vai durar mais.', 2); },
-  monta: () => comecaMontar(), arma: () => { const e = eu.corpo.grade.l.find(o => o.it.id === 'tendaLevar'); if (e) usaItem(e); }, martelo: () => BAS.martelo(), podeBase: () => BAS.pode(), base: () => BAS.abre() });
+  monta: () => comecaMontar(), arma: () => { const e = eu.corpo.grade.l.find(o => o.it.id === 'tendaLevar'); if (e) usaItem(e); }, martelo: () => BAS.martelo(), podeBase: () => BAS.pode(), base: () => BAS.abre(), guia: () => BAS.comoConstruir(false) });
 FOG.semeia();
 novoJogo();
 telaInicio();

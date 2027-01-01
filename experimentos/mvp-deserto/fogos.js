@@ -60,8 +60,8 @@ export function criaFogos(C) {
     const corpo = C.membros().map(linha), fecha = { txt: 'Fechar', desc: ' ', f: () => {} };   // muleta, perna de pau: até debaixo da terra
     if (eu.sub && corpo.length) return escolhas('Construir', [...corpo, fecha]);
     if (eu.sub) { som.nao(); return aviso('Aqui dentro não dá para montar nada.', 2); }
-    escolhas('Construir', [...corpo, ...(C.podeBase() ? [{ txt: 'Obras do seu terreno', icone: 'martelo', info: '', desc: 'Tudo o que se ergue em volta da sua estaca.', f: () => C.base() }] : []), ...RECEITAS.filter(r => !(C.podeBase() && r.nome === 'Estaca da base')).map(linha), fecha]);
+    escolhas('Construir', [...corpo, ...(C.podeBase() ? [{ txt: 'Obras do seu terreno', icone: 'martelo', info: '', desc: 'Tudo o que se ergue em volta da sua estaca.', f: () => C.base() }] : []), ...RECEITAS.filter(r => !(C.podeBase() && r.nome === 'Estaca da base')).map(linha), { txt: 'Como construir cada coisa', icone: 'martelo', info: 'o que pede e onde achar', desc: 'Tudo o que dá para fazer: o que pede, onde se acha e o passo a passo.', f: () => C.guia() }, fecha]);
   }
   const serve = id => [...RECEITAS, ...C.membros()].filter(r => id in r.pede).map(r => { const l = falta(r.pede); return `<b>${r.nome}</b>: ${l.length ? 'falta ' + diz(l) : 'dá para montar'}`; });   // a linha da mochila
-  return { arruma, semeia, novos, acesos, interativos, menu, construir, serve, RECEITAS };
+  return { arruma, semeia, novos, acesos, interativos, menu, construir, serve, RECEITAS, soltos: () => [...C.membros(), ...RECEITAS] };
 }
