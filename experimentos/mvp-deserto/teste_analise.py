@@ -11,7 +11,7 @@ with sync_playwright() as p:
     e = g.evaluate
     for _ in range(14):
         if e('__mvp.G.modo') == 'jogo': break
-        g.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'Enter'); g.wait_for_timeout(400)
+        g.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'KeyC' if e('__mvp.CRI.aberto()') else 'Enter'); g.wait_for_timeout(400)
     fim = """n => { for (let i = 0; i < n * 60; i++) __mvp.passo(1 / 60); return !__mvp.G.evento && !__mvp.G.fala && !__mvp.G.menu && !__mvp.PN.aberto; }"""
     def abriu():   # a tela escura só abre com o lugar desenhado (até 2,5 s de verdade): espera por ela
         try: g.wait_for_function("() => !document.getElementById('escuro').classList.contains('on')", timeout=8000); return True

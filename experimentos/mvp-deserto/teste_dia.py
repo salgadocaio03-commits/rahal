@@ -12,7 +12,7 @@ with sync_playwright() as p:
     pg.goto(f'http://localhost:{PORTA}/experimentos/mvp-deserto/'); pg.wait_for_function('window.__mvp', timeout=60000); e = pg.evaluate
     for _ in range(14):
         if e('__mvp.G.modo') == 'jogo': break
-        pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'Enter'); pg.wait_for_timeout(400)
+        pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'KeyC' if e('__mvp.CRI.aberto()') else 'Enter'); pg.wait_for_timeout(400)
     e("""async () => { const m = __mvp, V = [...document.scripts].map(s => s.src).join().match(/v=\\d+/)[0]; window.R = await import('./relogio.js?' + V); window.G = m.G; window.eu = m.eu; m.pausaTeste = true;
       window.limpa = () => { m.fechaFala(); m.fechaMenu(); G.evento = null; G.parada = 0; Object.assign(eu, { vida: 1, sangra: 0, caido: false, estado: 'livre', furtivo: 99, ifr: 99 }); };
       window.poe = (x, y) => { limpa(); Object.assign(eu, { x, y, sub: false, acao: null, vx: 0, vy: 0 }); };

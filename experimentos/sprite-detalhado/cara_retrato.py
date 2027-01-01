@@ -23,13 +23,16 @@ def main(raca, so):
     tmp = os.path.join(tempfile.mkdtemp(prefix='rahal_retr_'), 'x'); pecas = {}
     base = {'humano': 'andarilho'}.get(raca, raca)
     novas = [c for c in (*roupas2.NOVAS, *roupas3.NOVAS)]
-    for n, corpo in enumerate(DUPLA[raca]):
+    todas = list(C.pecas(raca)); q = 7      # aos poucos: o Blender fica cada vez mais lento com muita peça na mesma cena
+    levas = [(DUPLA[raca][1], [], False), (DUPLA[raca][0], ['rosto1'], True)] + [(DUPLA[raca][0], ['rosto1'] + [p for p in todas[i:i + q] if p != 'rosto1'], False) for i in range(0, len(todas), q)]
+    for corpo, lista, veste in levas:
+        n = corpo == DUPLA[raca][1]
         C.limpa_cores(raca); F.COR.update({c: v for c, v in roupas3.CORES.items() if c not in F.COR}); F.refaz_paleta()
-        J = {}; G('base'); H.CORPOS[corpo](J); cab = J['cabeca']; lista = []
-        if n == 0:
-            lista = list(C.pecas(raca)); H.roupas(J, base); roupas2.veste(J, base, novas); roupas3.veste(J, base, novas)
-            for p in lista:
-                G('base'); C.monta(cab, raca, p)
+        J = {}; G('base'); H.CORPOS[corpo](J); cab = J['cabeca']
+        if veste:
+            H.roupas(J, base); roupas2.veste(J, base, novas); roupas3.veste(J, base, novas)
+        for p in lista:
+            G('base'); C.monta(cab, raca, p)
         F.animar(J); F.cena(); F.enquadra(*C.RETRATO); N.adensa(C.RETRATO)
         pai = lambda o: o.parent.name.split('.')[0] if o.parent else ''
         malhas = [o for o in bpy.data.objects if o.type in ('MESH', 'CURVE') and o.data.materials]
@@ -53,8 +56,7 @@ def main(raca, so):
             if len(xs):
                 a, b = int(ys.min()), int(xs.min()); pecas[nome] = (b, a, im[a:ys.max() + 1, b:xs.max() + 1].copy())
             return im, meus
-        im, meus = um(corpo, {'base'}, set())
-        mat = None
+        print('leva', lista, flush=True)
 
         def marcas(im, meus, quem, ossos):
             marca_lugar(meus); lug = le_lugar(meus, material_lugar(), tmp + '.exr'); T = MA.tabela(raca); tom, pele = MA.prepara(im, T)
@@ -62,19 +64,18 @@ def main(raca, so):
                 r = MA.aparado(MA.pinta(lug, tom, pele, regras if ossos else {'cabeca': regras}, nome in MA.TUDO, T), 0, 0)
                 if r:
                     pecas['%s_m_%s' % (quem, nome)] = r
-        for o in malhas:
-            o.hide_render = o not in meus
-        marcas(im, meus, corpo, True)
-        if n:
-            continue
+        if corpo not in pecas:
+            im, meus = um(corpo, {'base'}, set()); marcas(im, meus, corpo, True)
         for p in lista:
+            if p in pecas:
+                continue
             if p.startswith('rosto'):
                 r = um(p, {p}, {'base'})
                 if p == 'rosto1':
                     marcas(*r, raca, False)
             else:
                 um(p, {p}, {'base', 'rosto1'})
-        for p in dict.fromkeys(ROUPAS + novas):
+        for p in dict.fromkeys(ROUPAS + novas) if veste else ():
             um('r_' + p, {p}, {'base', 'camisa'} if p in ('mochila', 'armacao', 'odre') else {'base'}, True)
     larg, x, y, alto, pos = 2048, 0, 0, 0, {}
     for k, (fx, fy, im) in sorted(pecas.items(), key=lambda t: -t[1][2].shape[0]):

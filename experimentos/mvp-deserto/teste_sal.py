@@ -65,7 +65,7 @@ with sync_playwright() as p:
 
     for _ in range(10):   # entra pelo menu de verdade
         if e("__mvp.G.modo") == 'jogo': break
-        tecla('Escape' if e("__mvp.G.modo") == 'abertura' else 'Enter', 700)
+        tecla('Escape' if e('__mvp.G.modo') == 'abertura' else 'KeyC' if e('__mvp.CRI.aberto()') else 'Enter', 700)
     ok(e("__mvp.G.modo") == 'jogo', 'o jogo começa')
     q0 = e("JSON.stringify(__mvp.G.q)")
     novo('humano')

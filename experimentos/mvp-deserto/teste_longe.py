@@ -12,7 +12,7 @@ with sync_playwright() as p:
     g.goto(f'http://localhost:{P}/experimentos/mvp-deserto/#dev'); g.wait_for_function('window.__mvp', timeout=60000); e = g.evaluate
     for _ in range(40):
         if e('__mvp.G.modo') == 'jogo': break
-        g.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'Enter'); g.wait_for_timeout(300)
+        g.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'KeyC' if e('__mvp.CRI.aberto()') else 'Enter'); g.wait_for_timeout(300)
     e("""async () => { const m = __mvp, V = [...document.scripts].map(s => s.src).join().match(/v=\\d+/)[0]; window.I = await import('./itens.js?' + V); window.N = await import('./entrada.js?' + V); window.m = m; window.G = m.G; window.eu = m.eu; m.pausaTeste = true;
       window.ARCOS = ['arco', 'arcoLongo', 'arcoChifre', 'arcoCipo', 'arcoMola', 'arcoMastro', 'arcoOsso', 'arcoEspinha', 'arcoRaio']; window.TODAS = [...ARCOS, 'besta', 'cintoFacas'];
       window.lista = m.bandidos.filter(b => !b.grupo && !b.chefe && !b.procurado && !b.cacado);

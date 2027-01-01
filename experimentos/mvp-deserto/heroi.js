@@ -140,7 +140,7 @@ export function quadro(u, q, linha, mapaDeCores) {
   px.clearRect(0, 0, w, h);
   for (const [img, [sx, sy, sw, sh, dx, dy], marca] of ps) { px.globalCompositeOperation = marca ? 'source-atop' : 'source-over'; px.drawImage(img, sx, sy, sw, sh, dx - x0, dy - y0, sw, sh); }
   px.globalCompositeOperation = 'source-over';
-  if (!u.mapa) u.mapa = mapaDeCores(CARA ? { ...CARA.paleta, ...info.paleta } : info.paleta, u.cores);
+  if (!u.mapa) u.mapa = mapaDeCores(CARA && u.camadas.some(daCara) ? { ...info.paleta, ...CARA.paleta } : info.paleta, u.cores);
   const im = px.getImageData(0, 0, w, h), d = im.data;
   if (u.mapa.size) for (let i = 0; i < d.length; i += 4) {
     if (!d[i + 3]) continue;

@@ -32,7 +32,7 @@ with sync_playwright() as p:
     pg.goto(f'http://localhost:{PORTA}/experimentos/mvp-deserto/'); pg.wait_for_function('window.__mvp', timeout=60000); e = pg.evaluate
     for _ in range(14):
         if e('__mvp.G.modo') == 'jogo': break
-        pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'Enter'); pg.wait_for_timeout(400)
+        pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'KeyC' if e('__mvp.CRI.aberto()') else 'Enter'); pg.wait_for_timeout(400)
     e('() => { __mvp.pausaTeste = true; }'); tot = 0; gente = 0; ruim = []
     for hora, rico in ((11, True), (22.5, False)):
         i = 0

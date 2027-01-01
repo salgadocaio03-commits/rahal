@@ -5,7 +5,7 @@ const V = '?v=88', P = {};   // raça -> { img, pecas, tam }
 let PAL = null, palIndo = false, mapaDe = null;
 export const ligaRetrato = f => { mapaDe = f; };
 export function pede(raca) {
-  if (!PAL && !palIndo) { palIndo = true; fetch('arte/heroi/cara/indice.json' + V).then(r => r.json()).then(i => { PAL = { ...i.paleta, ...i.corpo }; }).catch(() => {}); }
+  if (!PAL && !palIndo) { palIndo = true; fetch('arte/heroi/cara/indice.json' + V).then(r => r.json()).then(i => { PAL = Object.fromEntries(Object.entries(i.corpo).map(([r, p]) => [r, { ...p, ...i.paleta }])); }).catch(() => {}); }
   const p = P[raca] || (P[raca] = {});
   if (!p.indo) { p.indo = true; const im = new Image(); im.src = 'arte/heroi/cara/retrato_' + raca + '.png' + V;
     Promise.all([fetch('arte/heroi/cara/retrato_' + raca + '.json' + V).then(r => r.json()), im.decode()]).then(([j]) => { p.pecas = j.pecas; p.tam = j.tam; p.img = im; }).catch(() => { p.falhou = true; }); }
@@ -26,7 +26,7 @@ export function pinta(c, cara, roupa = null, recorte = null) {
   papel.clearRect(0, 0, W, H);
   for (const [n, marca] of l) { const r = p.pecas[n]; if (!r) continue; papel.globalCompositeOperation = marca ? 'source-atop' : 'source-over'; papel.drawImage(p.img, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]); }
   papel.globalCompositeOperation = 'source-over';
-  const mapa = mapaDe(PAL, { ...f.cores, ...(roupa ? roupa.cores : {}) }), [x0, y0, w, h] = recorte || [0, 0, W, H], im = papel.getImageData(x0, y0, w, h), d = im.data;
+  const mapa = mapaDe(PAL[cara.raca], { ...f.cores, ...(roupa ? roupa.cores : {}) }), [x0, y0, w, h] = recorte || [0, 0, W, H], im = papel.getImageData(x0, y0, w, h), d = im.data;
   for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { const n = mapa.get((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]); if (n) { d[i] = n[0]; d[i + 1] = n[1]; d[i + 2] = n[2]; } }
   papel.putImageData(im, x0, y0);
   const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = c.width < w; g.imageSmoothingQuality = 'high'; g.drawImage(papel.canvas, x0, y0, w, h, 0, 0, c.width, c.height);

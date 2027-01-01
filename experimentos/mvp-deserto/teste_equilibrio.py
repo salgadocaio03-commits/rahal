@@ -27,7 +27,7 @@ with sync_playwright() as p:
         g=b.new_page(viewport={'width':960,'height':600}); g.on('pageerror',lambda x:er.append(str(x))); g.goto(f'http://localhost:{P}/experimentos/mvp-deserto/#dev'); g.wait_for_function('window.__mvp')
         for _ in range(40):
             if g.evaluate('__mvp.G.modo')=='jogo': break
-            g.keyboard.press('Enter'); g.wait_for_timeout(250)
+            g.keyboard.press('KeyC' if g.evaluate('__mvp.CRI.aberto()') else 'Enter'); g.wait_for_timeout(250)
         g.evaluate("async()=>{const u=performance.getEntriesByType('resource').find(r=>/entrada.js/.test(r.name)).name;window.__limpa=(await import(u)).limpa}")
         r=g.evaluate(JS,[a,c,vezes]); g.close(); return r
     print(f"{'(tempo em s, vida levada)':26}"+''.join(f'{c:>16}' for c in cenas))

@@ -21,7 +21,7 @@ class Jogo:
         pg.goto(f'http://localhost:{porta}/experimentos/mvp-deserto/'); pg.wait_for_function('window.__mvp', timeout=30000); s.e = pg.evaluate
         for _ in range(14):
             if s.e('__mvp.G.modo') == 'jogo': break
-            pg.keyboard.press('Escape' if s.e('__mvp.G.modo') == 'abertura' else 'Enter'); pg.wait_for_timeout(400)
+            pg.keyboard.press('Escape' if s.e('__mvp.G.modo') == 'abertura' else 'KeyC' if s.e('__mvp.CRI.aberto()') else 'Enter'); pg.wait_for_timeout(400)
         s.e(JS)
     def foto(s, n, espera=900):
         s.e('() => { roda(1.5); m.desenha(); }'); s.pg.wait_for_timeout(espera); s.e('() => m.desenha()'); s.pg.wait_for_timeout(300); s.e('() => m.desenha()'); s.pg.screenshot(path=f'fotos/{n}.png')

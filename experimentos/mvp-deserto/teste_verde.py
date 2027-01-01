@@ -12,7 +12,7 @@ with sync_playwright() as p:
     pg.goto(f'http://localhost:{PORTA}/experimentos/mvp-deserto/'); pg.wait_for_function('window.__mvp', timeout=60000); e = pg.evaluate
     for _ in range(14):
         if e('__mvp.G.modo') == 'jogo': break
-        pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'Enter'); pg.wait_for_timeout(400)
+        pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'KeyC' if e('__mvp.CRI.aberto()') else 'Enter'); pg.wait_for_timeout(400)
     e("""async () => { const m = __mvp, V = [...document.scripts].map(s => s.src).join().match(/v=\\d+/)[0]; window.I = await import('./itens.js?' + V); window.T = await import('./terras.js?' + V); window.S = await import('./salvar.js?' + V); window.M = await import('./mundo.js?' + V);
       window.C = m.VER; window.A = T.LUGARES_NOVOS.trepadeira; window.E = T.LUGARES_NOVOS.engolida; window.R = T.SERRARIA; window.P = T.TROCA; window.L = T.LAGO; m.pausaTeste = true;
       window.limpa = () => { m.fechaFala(); m.fechaMenu(); m.PN.aberto = false; document.getElementById('painel').classList.remove('on'); };
@@ -139,7 +139,7 @@ with sync_playwright() as p:
 
     def save():
         e("() => { zera(); pasta(P.x, P.y + 80); Object.assign(__mvp.G.verde, { conf: .5, manto: 3, serra: 2, bomba: 4, febre: __mvp.G.dia * 1440 + __mvp.G.min + 900 }); __mvp.G.verde.solto = { 1: __mvp.G.dia }; }")
-        r = e("""() => { const d = JSON.parse(JSON.stringify(__mvp.dadosSave())); window.g0 = d; return [d.v || S.SAVE_V, d.verde.conf]; }"""); ok(r[1] == .5 and e('S.SAVE_V') == 34, f'guarda: {r}')
+        r = e("""() => { const d = JSON.parse(JSON.stringify(__mvp.dadosSave())); window.g0 = d; return [d.v || S.SAVE_V, d.verde.conf]; }"""); ok(r[1] == .5 and e('S.SAVE_V') == 35, f'guarda: {r}')
         e("() => { S.grava(2, g0); }"); 
         v = e("""() => { const d = JSON.parse(JSON.stringify(g0)); d.v = 16; delete d.verde; d.feras = (d.feras || []).slice(0, -C.lacos.length); S.grava(3, d); const x = S.le ? S.le(3) : null; return x ? [x.v, x.verde] : Object.keys(S); }"""); print('     save velho convertido:', v)
         for t, esp in [("null", 0), ("{}", 0), ("{ conf: 'x', solto: null, pesca: null, chuva: 4 }", 0)]: ok(e(f"() => {{ C.comeca({t}); return __mvp.G.verde.conf === {esp} && !!__mvp.G.verde.solto && !!__mvp.G.verde.pesca && C.nos.every(b => !b.caido); }}"), f'verde estragado ou vazio: {t}')

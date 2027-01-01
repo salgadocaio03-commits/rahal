@@ -144,7 +144,7 @@ export function criaCriacao(C) {
     if (t('KeyG') || p(7)) { T.gesto = (T.gesto + 1) % GESTOS.length; T.t = 0; C.som.menu(); return monta(); }
     if (t('KeyX') || E.pad.vira && E.pad.vira[0] > 0.3) gira(1); else if (t('KeyZ') || E.pad.vira && E.pad.vira[0] < -0.3) gira(-1);
     if ((t('Delete') || p(11)) && T.l[T.sel].tipo === 'guardadas') return apaga();
-    if (p(9)) { C.som.menu(); return termina(); }
+    if (t('KeyC') || p(9)) { C.som.menu(); return termina(); }
     if (t('Enter') || t('Space') || p(0)) return ok(T.l[T.sel]);
     if (t('Escape') || t('Backspace') || p(1)) return volta();
   }

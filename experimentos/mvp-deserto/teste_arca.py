@@ -12,7 +12,7 @@ with sync_playwright() as p:
     pg.goto(f'http://localhost:{PORTA}/experimentos/mvp-deserto/'); pg.wait_for_function('window.__mvp', timeout=60000); e = pg.evaluate
     for _ in range(14):
         if e('__mvp.G.modo') == 'jogo': break
-        pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'Enter'); pg.wait_for_timeout(400)
+        pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'KeyC' if e('__mvp.CRI.aberto()') else 'Enter'); pg.wait_for_timeout(400)
     e("""async () => { const m = __mvp, V = [...document.scripts].map(s => s.src).join().match(/v=\\d+/)[0]; window.I = await import('./itens.js?' + V); window.T = await import('./terras.js?' + V); window.S = await import('./salvar.js?' + V);
       window.A = T.LUGARES_NOVOS.arca; window.D = T.LUGARES_NOVOS.debaixo; window.C = m.ARC; window.AR = await import('./arca.js?' + V); m.pausaTeste = true;
       window.limpa = () => { m.fechaFala(); m.fechaMenu(); m.PN.aberto = false; document.getElementById('painel').classList.remove('on'); };
@@ -116,7 +116,7 @@ with sync_playwright() as p:
     for q in ('jacinta', 'leocadia', 'celso', 'chapa', 'tampa'): fala(q); l = passa_fala(); ok(bool(l), f'{q}: {l[:2]}'); e('limpa()')
 
     # ---------- save ----------
-    ok(e("(() => { const d = S.MIGRA[14]({ v: 14 }); return d.v === 15 && d.arca === null && S.SAVE_V === 34; })()"), 'save antigo converte')
+    ok(e("(() => { const d = S.MIGRA[14]({ v: 14 }); return d.v === 15 && d.arca === null && S.SAVE_V === 35; })()"), 'save antigo converte')
     r = e("() => { __mvp.G.arca.banho = 7; __mvp.G.arca.tinta = 9; const d = JSON.parse(JSON.stringify(__mvp.dadosSave ? __mvp.dadosSave() : { arca: __mvp.G.arca })); C.comeca(null); const z = __mvp.G.arca.banho; C.comeca(d.arca); return [z, __mvp.G.arca.banho, __mvp.G.arca.tinta]; }"); ok(r == [0, 7, 9], f'guarda e carrega {r}')
     ok(e("(() => { for (const x of [{}, { carro: 3 }, { sem: null }, null]) { C.comeca(x); roda(1); } return true; })()"), 'save estragado não quebra')
     ok(not erros, f'sem erros no console {erros[:4]}'); print('falhas:', falhas); b.close(); sys.exit(falhas > 0)

@@ -12,7 +12,7 @@ with sync_playwright() as p:
     pg.goto(f'http://localhost:{PORTA}/experimentos/mvp-deserto/'); pg.wait_for_function('window.__mvp', timeout=60000); e = pg.evaluate
     for _ in range(14):
         if e('__mvp.G.modo') == 'jogo': break
-        pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'Enter'); pg.wait_for_timeout(400)
+        pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'KeyC' if e('__mvp.CRI.aberto()') else 'Enter'); pg.wait_for_timeout(400)
     e("""async () => { const m = __mvp, V = [...document.scripts].map(s => s.src).join().match(/v=\\d+/)[0]; window.I = await import('./itens.js?' + V); window.S = await import('./salvar.js?' + V); window.D = m.DES; window.L = m.LUGAR; m.pausaTeste = true;
       window.limpa = () => { m.fechaFala(); m.fechaMenu(); m.PN.aberto = false; document.getElementById('painel').classList.remove('on'); };
       window.roda = s => { for (let i = 0; i < s * 30; i++) { m.passo(1 / 30); if (m.G.tormenta) m.G.tormenta = null; } };
@@ -108,7 +108,7 @@ with sync_playwright() as p:
     n = e('__mvp.G.lemb.length'); e('() => { limpa(); roda(5); }'); ok(e('__mvp.G.lemb.length') == n, 'nada se repete')
     # save antigo
     e("""() => { const m = __mvp, d = JSON.parse(JSON.stringify(m.dadosSave())); delete d.dest; delete d.lemb; d.v = 15; S.MIGRA[15](d); novo(); m.aplicaSave(d); m.G.modo = 'jogo'; roda(1.2); }""")
-    ok(e("S.SAVE_V") == 34 and e("__mvp.G.lemb.some(l => l.d === 0 && l.t.includes('cinco pedaços'))"), 'save antigo: o que já foi feito entra como lembrança de antes')
+    ok(e("S.SAVE_V") == 35 and e("__mvp.G.lemb.some(l => l.d === 0 && l.t.includes('cinco pedaços'))"), 'save antigo: o que já foi feito entra como lembrança de antes')
     # Ferrugem
     e("() => { novo(); const m = __mvp; Object.assign(m.eu, { x: L.ferrugem.x, y: L.ferrugem.y + 100 }); m.eu.corpo.cunhas = 10; m.jogaFora(); roda(.3); }"); ok(e('Math.hypot(__mvp.eu.x - L.ferrugem.x, __mvp.eu.y - L.ferrugem.y)') > 900, 'pego furtando, a Ferrugem larga você longe do posto')
     ok(not erros, f'sem erros no console: {erros[:3]}'); b.close()

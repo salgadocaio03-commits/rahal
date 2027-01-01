@@ -13,7 +13,7 @@ with sync_playwright() as p:
     pg.goto(f'http://localhost:{PORTA}/experimentos/mvp-deserto/'); pg.wait_for_function('window.__mvp', timeout=60000); e = pg.evaluate
     for _ in range(12):
         if e('__mvp.G.modo') == 'jogo': break
-        pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'Enter'); pg.wait_for_timeout(500)
+        pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'KeyC' if e('__mvp.CRI.aberto()') else 'Enter'); pg.wait_for_timeout(500)
     e("""() => { const m = __mvp; window.D = m.DON; window.L = k => m.G.donos.l[k];
       window.ir = (x, y) => { Object.assign(m.eu, { x, y, sub: false, vida: 1, caido: false, estado: 'livre', acao: null }); m.eu.need = { fome: .1, sede: .1, sono: .1 }; };
       window.dia = n => { for (let i = 0; i < n; i++) { m.G.dia++; m.G.min = 480; m.amanhecer(m.G.dia); } };
@@ -26,7 +26,7 @@ with sync_playwright() as p:
     e('__mvp.mudaZoom(-1); __mvp.mudaZoom(-1)')
     A = e('__mvp.LUGAR.acampamento')
     if PARTE in ('', 'lugares'):
-        ok(e('__mvp.SAVE.SAVE_V') == 34 and e("L('acampamento').dono") == 'brasa', 'começa com o Brasa no acampamento')
+        ok(e('__mvp.SAVE.SAVE_V') == 35 and e("L('acampamento').dono") == 'brasa', 'começa com o Brasa no acampamento')
         ok(e("vis('acampamento')") == ['bandeira_bando', 'barricada'] and e("pe(b => b.papel && !['quartel', 'arca', 'serra'].includes(b.grupo))") == 0, 'só a bandeira do bando à vista, ninguém novo de pé')
         e(f"ir({A['x']} - 420, {A['y']} + 40)"); e("__mvp.eu.furtivo = 99; __mvp.eu.ifr = 99"); foto('v55_brasa')
         # quem cai, cai
@@ -92,7 +92,7 @@ with sync_playwright() as p:
         ok(e("pe(b => b.n < 4)") == 0 and e("__mvp.bandidos[3].oculto"), 'o Brasa continua caído ao carregar')
         r = e("""async () => { const S = await import('./salvar.js?v=56'), d = JSON.parse(JSON.stringify(__mvp.dadosSave())); const f = (q, b) => { const x = JSON.parse(JSON.stringify(d)); delete x.donos; x.v = 10; x.q = q; x.fendas = { conf: 0 }; x.bandidos = x.bandidos.slice(0, -6); x.bandidos[3].caido = b; return S.converte(x); };
           const a = f({ chefe: 3 }, false), b = f({ chefe: 1 }, false); __mvp.aplicaSave(a); const v = [a.v, a.donos.l.acampamento.dono, b.donos.l.acampamento.dono, __mvp.bandidos[3].oculto, pe(x => x.papel && !['quartel', 'arca', 'serra'].includes(x.grupo))]; __mvp.aplicaSave(b); return [...v, __mvp.bandidos[3].caido]; }""")
-        ok(r == [34, 'vazio', 'brasa', True, 0, False], f'save antigo convertido {r}')
+        ok(r == [35, 'vazio', 'brasa', True, 0, False], f'save antigo convertido {r}')
     if PARTE in ('', 'ruinas'):
         # ruínas
         R = e('__mvp.M.donos.ruinas'); ok(len(R) == 5, 'cinco ruínas no vazio')

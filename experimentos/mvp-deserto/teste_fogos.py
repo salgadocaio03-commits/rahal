@@ -18,7 +18,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/opt/pw-browsers/chromium'); erros = []
     def nova():
         g = b.new_page(viewport={'width': 1280, 'height': 720}); g.on('pageerror', lambda e: erros.append(str(e))); g.on('console', lambda c: erros.append(c.text) if c.type == 'error' else None)
-        g.goto(f'http://localhost:{PORTA}/experimentos/mvp-deserto/'); g.wait_for_function("window.__mvp && __mvp.FOG", timeout=60000); g.wait_for_timeout(1500); [(g.keyboard.press('Escape' if g.evaluate('__mvp.G.modo') == 'abertura' else 'Enter'), g.wait_for_timeout(400)) for _ in range(14) if g.evaluate('__mvp.G.modo') != 'jogo']; g.evaluate(JS); g.evaluate("() => { G.menu = null; G.modo = 'jogo'; G.evento = null; }"); return g
+        g.goto(f'http://localhost:{PORTA}/experimentos/mvp-deserto/'); g.wait_for_function("window.__mvp && __mvp.FOG", timeout=60000); g.wait_for_timeout(1500); [(g.keyboard.press('Escape' if g.evaluate('__mvp.G.modo') == 'abertura' else 'KeyC' if g.evaluate('__mvp.CRI.aberto()') else 'Enter'), g.wait_for_timeout(400)) for _ in range(14) if g.evaluate('__mvp.G.modo') != 'jogo']; g.evaluate(JS); g.evaluate("() => { G.menu = null; G.modo = 'jogo'; G.evento = null; }"); return g
     g = nova(); e = g.evaluate
     if 'onde' in PARTES:
         r = e("() => m.FOG.novos.map(f => [f.deQuem, f.x, f.y])"); print(len(r), [x[0] for x in r])

@@ -27,7 +27,7 @@ with sync_playwright() as p:
     pg.goto(f'http://localhost:{PORTA}/experimentos/mvp-deserto/'); pg.wait_for_function('window.__mvp', timeout=40000); e = pg.evaluate
     for _ in range(14):
         if e('__mvp.G.modo') == 'jogo': break
-        pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'Enter'); pg.wait_for_timeout(400)
+        pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'KeyC' if e('__mvp.CRI.aberto()') else 'Enter'); pg.wait_for_timeout(400)
     e("""async () => { const m = __mvp, V = [...document.scripts].map(s => s.src).join().match(/v=\\d+/)[0]; m.pausaTeste = true; window.L = (await import('./terras.js?' + V)).LUGARES_NOVOS;
       window.vai = (x, y) => { m.fechaFala(); m.fechaMenu(); m.G.evento = null; m.G.min = 660; Object.assign(m.eu, { x, y, vida: 1, sub: y > 122000, caido: false }); m.cam.x = x - m.cam.w / 2 || x - 320; m.cam.y = y - 180; for (let i = 0; i < 6; i++) m.passo(1 / 30); m.desenha(); };
       window.tem = n => m.NIT.prontas().some(k => k.split('#')[0] === n); }""")

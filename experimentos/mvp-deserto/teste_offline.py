@@ -24,7 +24,7 @@ with sync_playwright() as p:
         n = pg.evaluate("async () => { const l = await (await caches.open('rahal-lista')).keys(), a = await (await caches.open('rahal-arquivos')).keys(); return [l.length, a.length]; }"); ok(n[0] == 1 and n[1] > 4000, f'guardou {n}')
         cx.close(); S.desliga()   # fecha o navegador e desliga o "site"
         cx = p.chromium.launch_persistent_context(pasta, executable_path='/opt/pw-browsers/chromium', viewport={'width': 1280, 'height': 720}); er = []; t0 = time.time(); pg = abre(cx, 8151, er); ok(True, f'abriu sem internet em {time.time() - t0:.1f} s')
-        clica(pg, 'Novo jogo'); clica(pg, 'Escamado'); pg.wait_for_timeout(600)
+        clica(pg, 'Novo jogo'); pg.wait_for_timeout(300); pg.locator('#crLista [data-raca=escamado]').click(); pg.wait_for_timeout(1500); pg.keyboard.press('KeyC'); pg.wait_for_timeout(600)
         for _ in range(8):
             if pg.evaluate("__mvp.G.modo") == 'jogo': break
             pg.keyboard.press('Escape'); pg.wait_for_timeout(500)

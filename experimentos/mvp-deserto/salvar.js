@@ -2,7 +2,7 @@
 // Quando o formato mudar, suba SAVE_V e escreva em MIGRA[v] a conversão da versão v para a v+1.
 import { esticaVelha as estica, migraV46, MUDOU, CEL, GW as GW28, GH as GH28, GWS, GHS } from './mundo.js?v=88';
 import { leva } from './regioes.js?v=88';
-export const SAVE_V = 34;
+export const SAVE_V = 35;
 const GW = 200, GH = 140, GWN = 500, GHN = 340;   // o mapa de papel até a v11 e até a v27 (as conversões antigas contam com eles)
 // o que já foi visto, guardado curto: quantas células seguidas cobertas, quantas vistas, quantas cobertas...
 export function encurta(a) { const r = []; let v = 0, n = 0; for (let i = 0; i < a.length; i++) { const b = a[i] ? 1 : 0; if (b === v) n++; else { r.push(n.toString(36)); v = b; n = 1; } } r.push(n.toString(36)); return r.join(','); }
@@ -133,6 +133,7 @@ export const MIGRA = {
   31: d => { d.reg = null; d.v = 32; return d; },   // 26/12/2026: as cinco regiões vivas
   32: d => { d.com = null; d.fac = null; d.solo = null; d.v = 33; return d; },   // 29/12/2026: os três caminhos (caravana, facções, solo)
   // 31/12/2026: a escolta, as marcas no mapa e o respeito. Quem já era bom de briga não volta a ser um estranho: a conta sai do que treinou
+  34: d => { if (d.eu) d.eu.cara = null; d.pes = null; d.v = 35; return d; },   // 31/12/2026: a criação de personagem. Quem vem de antes fica com a cara de sempre, e o barbeiro muda tudo uma vez, de graça
   33: d => { const t = d.treino || {}; let n = 0; for (const k of ['lamina', 'lanca', 'clava', 'arco', 'bloqueio', 'esquiva']) n += Math.max(0, (+t[k] || 0) - 3) * 1.6; d.resp = { n: Math.round(Math.min(45, n)) }; d.esc = null; d.marcas = []; d.v = 34; return d; },
   29: d => { d.bio = null; d.v = 30; return d; },   // 26/12/2026: o que cada bioma vende e as casas de alugar longe
   17: d => { d.base = null; d.v = 18; return d; },   // v63: a base
@@ -170,5 +171,5 @@ export function resumo(n) {
   const d = le(n);
   if (!d) return 'vazio';
   const h = Math.floor(d.min / 60), m = Math.floor(d.min % 60);
-  return `dia ${d.dia}, ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} · ${d.eu.corpo.cunhas} cunhas`;
+  return `${d.eu.cara && d.eu.cara.nome ? d.eu.cara.nome.replace(/[<>&]/g, '') + ' · ' : ''}dia ${d.dia}, ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} · ${d.eu.corpo.cunhas} cunhas`;
 }

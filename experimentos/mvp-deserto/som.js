@@ -139,10 +139,10 @@ export const som = {
   quebra: () => { graos({ n: 14, janela: 0.12, f: 1100, vol: 0.12 }); onda({ f: 220, f2: 55, dur: 0.35, vol: 0.25, tipo: 'sawtooth', corte: 900 }); metal({ f: 340, dur: 0.6, vol: 0.06, brilho: 0.4 }); },
   rola: () => { sopro({ dur: 0.32, f: 1300, f2: 400, q: 0.8, vol: 0.12, ataque: 0.06 }); onda({ f: 80, f2: 45, dur: 0.12, vol: 0.25, quando: 0.18 }); graos({ n: 6, janela: 0.2, f: 2200, vol: 0.03, quando: 0.05 }); },
   // grito: um "ah" curto (serra passando por dois formantes de voz)
-  grito: () => {
-    if (!AC) return;
+  grito: voz => {   // voz: a de quem você criou
+    if (!AC) return; const m = voz ? voz.tom / 140 : 1;
     const t = AC.currentTime, o = AC.createOscillator(); o.type = 'sawtooth';
-    o.frequency.setValueAtTime(rnd(190, 240), t); o.frequency.exponentialRampToValueAtTime(rnd(110, 140), t + 0.45);
+    o.frequency.setValueAtTime(rnd(190, 240) * m, t); o.frequency.exponentialRampToValueAtTime(rnd(110, 140) * m, t + 0.45);
     const g = AC.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
     for (const [ff, q] of [[700, 6], [1150, 8]]) { const b = AC.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = ff; b.Q.value = q; o.connect(b).connect(g); }
     g.connect(busEf); o.start(t); o.stop(t + 0.55);

@@ -13,7 +13,7 @@ with sync_playwright() as p:
     pg.goto(f'http://localhost:{PORTA}/experimentos/mvp-deserto/'); pg.wait_for_function('window.__mvp', timeout=40000); e = pg.evaluate
     for _ in range(14):
         if e('__mvp.G.modo') == 'jogo': break
-        pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'Enter'); pg.wait_for_timeout(400)
+        pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'KeyC' if e('__mvp.CRI.aberto()') else 'Enter'); pg.wait_for_timeout(400)
     e("""() => { const m = __mvp; m.G.min = 660; window.limpa = () => { m.G.fala = null; m.fechaMenu(); };
       window.ir = (x, y) => { limpa(); Object.assign(m.eu, { x, y, sub: false, vida: 1, sangra: 0, caido: false, estado: 'livre', acao: null, vx: 0, vy: 0, correndo: false }); m.eu.need = { fome: .1, sede: .1, sono: .1 }; m.cam.x = x - 640; m.cam.y = y - 400; }; }""")
     tem = lambda n: PARTE in ('', n)

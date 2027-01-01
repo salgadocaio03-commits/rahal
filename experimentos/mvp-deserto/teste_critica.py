@@ -14,7 +14,7 @@ with sync_playwright() as p:
     pg.goto(f'http://localhost:{PORTA}/experimentos/mvp-deserto/'); pg.wait_for_function('window.__mvp', timeout=60000); e = pg.evaluate
     for _ in range(14):
         if e('__mvp.G.modo') == 'jogo': break
-        pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'Enter'); pg.wait_for_timeout(400)
+        pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'KeyC' if e('__mvp.CRI.aberto()') else 'Enter'); pg.wait_for_timeout(400)
     e("""async () => { const m = window.m = __mvp, V = [...document.scripts].map(s => s.src).join().match(/v=\\d+/)[0]; window.I = await import('./itens.js?' + V); window.MU = await import('./mundo.js?' + V); window.D = m.DES; window.L = m.LUGAR; m.pausaTeste = true;
       window.G = m.G; window.eu = m.eu;
       window.limpa = () => { m.fechaFala(); m.fechaMenu(); m.PN.aberto = false; m.PN.loja = null; document.getElementById('painel').classList.remove('on'); };

@@ -13,7 +13,7 @@ with sync_playwright() as p:
     pg.goto(f'http://localhost:{PORTA}/experimentos/mvp-deserto/'); pg.wait_for_function('window.__mvp', timeout=40000); e = pg.evaluate
     for _ in range(14):
         if e('__mvp.G.modo') == 'jogo': break
-        pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'Enter'); pg.wait_for_timeout(400)
+        pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'KeyC' if e('__mvp.CRI.aberto()') else 'Enter'); pg.wait_for_timeout(400)
     e("""() => { const m = __mvp; window.m = m; m.pausaTeste = true;
       window.anda = (s, cada) => { for (let i = 0; i < s * 60; i++) { m.passo(1 / 60); m.G.fala && cada !== 'fala' && m.fechaFala(); if (typeof cada === 'function' && cada(i)) return i / 60; } return -1; };
       window.poe = (x, y, sub = false) => { m.fechaMenu(); Object.assign(m.eu, { x, y, sub, vx: 0, vy: 0, vida: 1, sangra: 0, fol: 1, caido: false, estado: 'livre', acao: null, need: { fome: .1, sede: .1, sono: .1 } }); m.G.evento = null; };

@@ -107,4 +107,7 @@ export function pecasDoSolo({ p, l, tira }) {
   o = poe('cin', 'muro_rombo'); p('vagoneta', o.x + 270, o.y + 50); p('barricada', o.x - 260, o.y + 40);
   o = COFRES_SOLO.ver; tira(o.x, o.y, 380, 300); p('poca', o.x, o.y + 10, { chao: true, raio: 0 }); o = poe('ver', 'ruina_escada', { caixas: [[-122, -14, 238, 28]] }); p('coluna_hera', o.x - 300, o.y - 60); p('coluna_hera', o.x + 300, o.y - 40);
 }
+// 31/12/2026: a cadeira e o espelho de cada barbeiro (pessoal.js)
+export const BARBEARIAS = { navalha: { x: 16750, y: 9250 }, tesoura: { x: 53860, y: 51990 }, lixa: { x: DEB.x - 30, y: DEB.y + 630 } };
+export function pecasDosBarbeiros({ p, tira }) { for (const k in BARBEARIAS) { const o = BARBEARIAS[k]; tira(o.x + 30, o.y, 200, 130); p('cadeira_barbeiro', o.x + 96, o.y - 6); } }
 export function pecasDeColher({ l, tira }) { PLANTAS.forEach(([k, x, y], i) => { tira(x, y, 50, 40); l.push({ tipo: 'ponto', x: Math.round(x), y: Math.round(y), usa: 'colheV', alcance: 85, rgi: 'verdeplanta', i }); }); }

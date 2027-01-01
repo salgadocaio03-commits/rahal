@@ -36,7 +36,7 @@ with sync_playwright() as p:
         cx, pg = nova((60, 50)); e = pg.evaluate
         for _ in range(20):
             if e('__mvp.G.modo') == 'jogo': break
-            pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'Enter'); pg.wait_for_timeout(300)
+            pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'KeyC' if e('__mvp.CRI.aberto()') else 'Enter'); pg.wait_for_timeout(300)
         r = e("""async () => { const m = __mvp, out = []; const dorme = t => new Promise(r => setTimeout(r, t)); for (const id of ['armas', 'utilidades', 'roupas', 'bar', 'fendas', 'galeria']) { const c = m.CASAS.find(c => c.id === id); m.eu.furtivo = 99; m.eu.x = c.porta.x; m.eu.y = c.porta.y + 60; m.fechaFala(); await dorme(2600); const e = new Map(m.ARTE.estado()); m.eu.x = c.porta.x; m.eu.y = c.porta.y + 60; m.entraCasa(id); await dorme(60);
           const l = [...m.gente].filter(p => p.arte && !p.oculto && p.sub && Math.hypot(p.x - m.eu.x, p.y - m.eu.y) < 700); out.push([id, l.length, l.filter(p => !e.get(p.arte)).map(p => p.nome)]); m.saiCasa(id); await dorme(200); } return out; }""")
         ok(all(x[1] and not x[2] for x in r), f'quem está dentro das lojas já chega desenhado quando a porta abre {r}'); cx.close()

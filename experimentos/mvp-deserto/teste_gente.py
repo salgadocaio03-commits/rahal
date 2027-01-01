@@ -19,7 +19,7 @@ with sync_playwright() as p:
     pg.goto(f'http://localhost:{PORTA}/experimentos/mvp-deserto/'); pg.wait_for_function('window.__mvp', timeout=60000); e = pg.evaluate
     for _ in range(14):
         if e('__mvp.G.modo') == 'jogo': break
-        pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'Enter'); pg.wait_for_timeout(500)
+        pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'KeyC' if e('__mvp.CRI.aberto()') else 'Enter'); pg.wait_for_timeout(500)
     e("""() => { const m = __mvp; m.G.min = 11 * 60; m.eu.furtivo = 99; m.eu.ifr = 99; m.OPC && (m.G.torm = 0);
       window.calmo = () => { m.eu.need = { fome: 0, sede: 0, sono: 0 }; Object.assign(m.eu, { vida: 1, caido: false, furtivo: 99, ifr: 99 }); m.fechaMenu(); m.G.fala && m.fechaFala(); }; }""")
     com = e('[...__mvp.ARTE.COM_ARTE]')

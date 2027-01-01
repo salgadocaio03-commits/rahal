@@ -12,7 +12,7 @@ with sync_playwright() as p:
     pg.goto(f'http://localhost:{PORTA}/experimentos/mvp-deserto/'); pg.wait_for_function('window.__mvp', timeout=30000); e = pg.evaluate
     for _ in range(14):
         if e('__mvp.G.modo') == 'jogo': break
-        pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'Enter'); pg.wait_for_timeout(400)
+        pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'KeyC' if e('__mvp.CRI.aberto()') else 'Enter'); pg.wait_for_timeout(400)
     e("""async () => { const m = __mvp, V = [...document.scripts].map(s => s.src).join().match(/v=\\d+/)[0]; window.I = await import('./itens.js?' + V); window.T = await import('./terras.js?' + V); window.M = await import('./mundo.js?' + V); window.S = await import('./salvar.js?' + V); window.B0 = await import('./biomas.js?' + V);
       window.L = T.LUGARES_NOVOS; m.pausaTeste = true; window.m = m; window.G = m.G; window.eu = m.eu; window.B = m.BIO; window.V = m.VPE; window.VP = L.vilapedra;
       window.limpa = () => { m.fechaFala(); m.fechaMenu(); m.PN.aberto = false; document.getElementById('painel').classList.remove('on'); };
@@ -107,7 +107,7 @@ with sync_playwright() as p:
         e("() => { hora(8); pasta(VP.x, VP.y + 260); roda(.3); G.vp.cofre = 200; }"); e("() => { hora(8); roda(.2); }"); fala('abilio'); passa_fala(); fala('abilio'); passa_fala(); ok(escolhe('Dizer o que faria') and escolhe('Remédio'), 'o dinheiro guardado vira outra coisa'); r = e("[G.vp.gasto, G.vp.cofre]"); ok(r == ['remedio', 0], str(r)); passa_fala(); e('limpa(); G.emb.covil = 0')
 
     def save():
-        nova(); r = e("() => { G.vp.conf = .4; G.vp.armas = 2; G.vp.pobre = .3; const d = JSON.parse(JSON.stringify(m.dadosSave())); V.comeca(null); V.comeca(d.vp); return [d.v || S.SAVE_V, G.vp.conf, G.vp.armas, G.vp.pobre]; }"); ok(r[0] == 34 and r[1:] == [.4, 2, .3], f'o save guarda a vila {r}')
+        nova(); r = e("() => { G.vp.conf = .4; G.vp.armas = 2; G.vp.pobre = .3; const d = JSON.parse(JSON.stringify(m.dadosSave())); V.comeca(null); V.comeca(d.vp); return [d.v || S.SAVE_V, G.vp.conf, G.vp.armas, G.vp.pobre]; }"); ok(r[0] == 35 and r[1:] == [.4, 2, .3], f'o save guarda a vila {r}')
         r = e("() => { const d = S.MIGRA[30]({ v: 30 }); V.comeca(d.vp); return [d.v, G.vp.conf, G.vp.cofre]; }"); ok(r[0] == 31 and r[1] == 0 and r[2] > 0, f'save antigo começa do zero {r}')
         r = e("() => { V.comeca({ conf: 'x', cofre: null, cob: NaN }); return [G.vp.conf, G.vp.cofre, Number.isFinite(G.vp.cob)]; }"); ok(r == [0, 96, True], f'save estragado não quebra {r}')
 

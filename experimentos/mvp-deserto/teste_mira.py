@@ -12,7 +12,7 @@ with sync_playwright() as p:
     g.goto(f'http://localhost:{P}/experimentos/mvp-deserto/#dev'); g.wait_for_function('window.__mvp'); e = g.evaluate; esp = g.wait_for_timeout
     for _ in range(40):
         if e('__mvp.G.modo') == 'jogo': break
-        g.keyboard.press('Enter'); esp(300)
+        g.keyboard.press('KeyC' if e('__mvp.CRI.aberto()') else 'Enter'); esp(300)
     e("""() => { const m = window.m = __mvp, eu = window.eu = m.eu; m.G.evento = null; m.G.tormenta = null; m.G.min = 660; Object.assign(eu, { x: 30000, y: 24500, sub: false, caido: false, estado: 'livre', acao: null }); m.cam.x = eu.x - 960; m.cam.y = eu.y - 540;
       eu.corpo.eq.arma1 = m.novoItem('arco'); m.guarda(eu.corpo.grade, 'flecha', 20); eu.corpo.eq.arma2 = null;
       window.poe = (o, dx, dy) => { for (const q of [...m.bandidos, ...m.FERAS]) if (Math.hypot(q.x - eu.x, q.y - eu.y) < 2500 && q !== o) q.x += 9000; Object.assign(o, { x: eu.x + dx, y: eu.y + dy, vx: 0, vy: 0, caido: false, oculto: false, vida: 1, sangra: 0, ia: 'ronda', apagado: G.t + 1e4, estado: 'livre', acao: null, bloqueando: false }); o.casa = { x: o.x, y: o.y }; eu.trava = null; eu.estado = 'livre'; eu.acao = null; eu.vida = 1; eu.fol = 1; eu.need.sede = eu.need.fome = .1; window.O = o; }; window.G = m.G; for (let i = 0; i < 6; i++) m.mudaZoom(-1); }""")

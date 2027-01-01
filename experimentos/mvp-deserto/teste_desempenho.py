@@ -97,7 +97,7 @@ def abre(p):
     t = time.time(); pg.goto(f'http://localhost:{PORTA}/experimentos/mvp-deserto/'); pg.wait_for_function('window.__mvp', timeout=90000); pronto = time.time() - t
     for _ in range(20):
         if pg.evaluate('__mvp.G.modo') == 'jogo': break
-        pg.keyboard.press('Escape' if pg.evaluate('__mvp.G.modo') == 'abertura' else 'Enter'); pg.wait_for_timeout(300)
+        pg.keyboard.press('Escape' if pg.evaluate('__mvp.G.modo') == 'abertura' else 'KeyC' if pg.evaluate('__mvp.CRI.aberto()') else 'Enter'); pg.wait_for_timeout(300)
     pg.evaluate(AJUDA.replace('!PINTA', 'false' if PINTA else 'true')); return b, pg, erros, pronto
 
 # o mais que cada cena pode pesar: média, 99% dos quadros e quantos em cada cem passam de 33 ms (medido em 23/12/2026, com folga de umas duas vezes)
