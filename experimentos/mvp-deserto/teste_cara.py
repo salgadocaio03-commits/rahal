@@ -133,6 +133,7 @@ def desenho(J):   # toda opção tem desenho, e nenhuma pessoa fica sem cabeça
     ret = {r: json.load(open(f'arte/heroi/cara/retrato_{r}.json')) for r in ('humano', 'escamado', 'casco')}; ok(all(ret.values()), 'os três retratos existem')
     for i in range(12):
         e("i => { novaCom(PR(i)); pasta(21500, 17500); hora(12); eu.dir = 0; }", i); J.foto(f'cara_p{i}', 1200)
+        e('() => { m.meuRetrato(); }'); espera(J, 700 if i % 4 == 0 else 100)      # a folha da raça chega na primeira vez
         r = e("""() => { const u = m.HEROI.veste ? 1 : 0, A = m.retratoTeste ? 1 : 0; return [m.meuRetrato().slice(0, 15), m.meuRetrato(true).slice(0, 15)]; }"""); ok(r[0] == 'data:image/png;' and r[1].startswith('data:image/jpeg'[:15]), f'{i}: retrato próprio {r}')
 
 def tudojunto(J):   # cada roupa, ferida, carga e gesto com cada corpo

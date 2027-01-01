@@ -7,7 +7,7 @@ import cara as C
 from cara import F, G, H, N, bpy, np
 from mathutils import Vector
 
-PARTES = ['tronco', 'pelve', 'ombro_esq', 'ombro_dir', 'cotovelo_esq', 'cotovelo_dir', 'punho_esq', 'punho_dir', 'coxa_esq', 'coxa_dir', 'joelho_esq', 'joelho_dir', 'tornozelo_esq', 'tornozelo_dir', 'cabeca', 'outra']
+PARTES = ['tronco', 'pelve', 'ombro_esq', 'ombro_dir', 'cotovelo_esq', 'cotovelo_dir', 'punho_esq', 'punho_dir', 'coxa_esq', 'coxa_dir', 'joelho_esq', 'joelho_dir', 'tornozelo_esq', 'tornozelo_dir', 'cabeca', 'outra', 'cauda']
 
 
 def material_lugar():
@@ -25,7 +25,7 @@ def marca_lugar(malhas):
         if o.type != 'MESH':
             continue
         pai = o.parent.name.split('.')[0] if o.parent else 'outra'
-        n = PARTES.index(pai) if pai in PARTES else len(PARTES) - 1
+        n = PARTES.index('cauda' if pai.startswith('cauda') else pai if pai in PARTES else 'outra')
         co = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
         if o.matrix_basis != o.matrix_basis.Identity(4):
             mb = np.array(o.matrix_basis, np.float32); co = co @ mb[:3, :3].T + mb[:3, 3]

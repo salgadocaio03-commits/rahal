@@ -86,7 +86,7 @@ export function criaCriacao(C) {
   }
   // ---------- mexer ----------
   function poe(o, v) {
-    const n = AP.quantas(o); v = (v % n + n) % n; if (o.tipo === 'passo') v = Math.max(0, Math.min(n - 1, v)); if (c()[o.id] === v) return;
+    const n = AP.quantas(o); v = o.tipo === 'passo' ? Math.max(0, Math.min(n - 1, v)) : (v % n + n) % n; if (c()[o.id] === v) return;
     c()[o.id] = v; T.pronto = T.guardada = -1; const d = (VISTA[o.id] || {})[v]; if (d !== undefined) T.dir = d; else if (T.dir === 4 && VISTA[o.id]) T.dir = 0;
     C.som.menu(); if (o.id === 'voz') C.voz(c()); monta();
   }

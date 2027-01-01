@@ -107,6 +107,11 @@ CORPO_H = {      # osso -> [(conta, cor)]
 
 # ---------- Escamado ----------
 LISTRA = lambda p: (np.sin(p.z * 0.62 + np.sin(p.x * 0.35) * 1.1) > 0.42)
+def na_cauda(f):      # a cauda nasce virada: o lado de cima dela é o -y
+    def g(p):
+        p.y = -p.y; m = f(p); p.y = -p.y
+        return m
+    return g
 def manchas_e(jeito):
     def f(p):
         costas = p.y > -3.2 if p.r < 10 else p.z > -1 - p.y * 0.1
@@ -126,8 +131,8 @@ CAB_E = {
     'pin3': [(lambda p: (p.x > 0.2) & (p.y < 3), 'pintura')], 'pin4': [(dois(lambda u, p: (np.abs(p.x) < 1.5) & (p.z > -5)), 'pintura')],
     'pin5': [(dois(lambda u, p: np.any([(u - a) ** 2 + (p.z - b) ** 2 < 0.9 for a, b in ((12, 9.6), (15, 7.6), (17, 4.4), (17.4, 1), (16, -2.2), (13.4, -4.6))], 0)), 'pintura')],
 }
-CORPO_E = {
-    **{'manc%d' % k: {o: [(manchas_e(k), 'mancha')] for o in OSSOS} for k in (1, 2, 3)},
+CORPO_E = {      # 'outra': o pescoço
+    **{'manc%d' % k: {o: [(manchas_e(k), 'mancha')] for o in (*OSSOS, 'outra')} | {'cauda': [(na_cauda(manchas_e(k)), 'mancha')]} for k in (1, 2, 3)},
     'cic6': CORPO_H['cic6'],
     'pin6': {o: [(lambda p: (np.abs(p.z + 7) < 1.3) | (np.abs(p.z + 11.6) < 1.0), 'pintura')] for o in ('ombro_esq', 'ombro_dir')},
     'pin7': {'tronco': [(lambda p: (p.y < 2) & (np.abs(((p.z - np.abs(p.x) * 0.7) % 7.6) - 3.8) < 1.0) & (p.z > 22), 'pintura')]},
