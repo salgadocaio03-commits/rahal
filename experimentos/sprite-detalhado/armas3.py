@@ -654,7 +654,8 @@ def main():
         ys, xs = np.nonzero(im[..., 3])
         return None if not len(xs) else (int(xs.min()), int(ys.min()), im[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
     for nome in quais:
-        colunas, pecas = COLUNAS[nome], {}
+        agacha = '--agacha' in sys.argv      # só para costas, costas3 e costas4: a pose de cócoras, em extrasNAgacha
+        colunas, pecas = [c for c in COLUNAS[nome] if not agacha or c.startswith('costas')], {}
         for dnome, ang in dirs:
             li = [d[0] for d in F.DIRS].index(dnome)
             for ci, q in enumerate(colunas):
@@ -662,7 +663,7 @@ def main():
                     continue
                 if q == 'caido' and li:
                     continue      # deitado só tem um desenho
-                N.posiciona(J, 'parado' if nome.startswith('costas') else q, ang)
+                N.posiciona(J, 'agachado' if agacha else 'parado' if nome.startswith('costas') else q, ang)
                 bpy.context.view_layer.update()
                 corpo_some(nome.startswith('costas') and q.startswith(('voa', 'fincada')))      # no ar, sozinho: ninguém na frente
                 if nome in poe:
@@ -672,7 +673,7 @@ def main():
                 im = desenha(q if nome.startswith('costas') else nome)
                 if im:
                     pecas['%d,%d' % (li, ci)] = im
-        N.guarda(pecas, os.path.join(op('previa') or A.SAIDA, {'costas': 'extras2', 'costas3': 'extras3', 'costas4': 'extras4'}.get(nome, nome)), colunas)
+        N.guarda(pecas, os.path.join(op('previa') or A.SAIDA, {'costas': 'extras2', 'costas3': 'extras3', 'costas4': 'extras4'}.get(nome, nome) + ('Agacha' if agacha else '')), colunas)
 
 
 if __name__ == '__main__':
