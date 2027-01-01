@@ -47,11 +47,11 @@ export function ligaMouse(cv, tela) {
 const viraJa = {};
 export function lePad(dt) {
   const p = E.pad;
-  p.x = p.y = 0; p.vira = null; p.aperta.clear(); p.segura.clear(); p.solta.clear(); p.bToque = false;
+  p.x = p.y = p.ry = 0; p.vira = null; p.aperta.clear(); p.segura.clear(); p.solta.clear(); p.bToque = false;
   for (const g of navigator.getGamepads ? navigator.getGamepads() : []) {
     if (!g) continue;
     const ax = g.axes[0] || 0, ay = g.axes[1] || 0;
-    const rx = g.axes[2] || 0, ry = g.axes[3] || 0, rd = Math.hypot(rx, ry);   // v85: um empurrão no analógico direito troca o alvo da mira
+    const rx = g.axes[2] || 0, ry = g.axes[3] || 0, rd = Math.hypot(rx, ry); if (Math.abs(ry) > 0.3) p.ry = ry;   // v85: um empurrão no analógico direito troca o alvo da mira
     if (rd > 0.65 && !viraJa[g.index]) { viraJa[g.index] = true; p.vira = [rx / rd, ry / rd]; E.usaPad = true; } else if (rd < 0.35) viraJa[g.index] = false;
     if (Math.hypot(ax, ay) > 0.22) { p.x += ax; p.y += ay; E.usaPad = true; }
     g.buttons.forEach((b, i) => {

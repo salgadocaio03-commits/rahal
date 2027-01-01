@@ -1,7 +1,7 @@
 // Rahal, mini jogo: o fogo e o que se monta em qualquer lugar (26/12/2026, pedido do Caio).
 // Fogueiras acesas nas cidades, perto dos comerciantes de cada bioma e nos poços; toda fogueira cozinha, com um menu só. E o menu Construir (B, ou
 // segurar Select), que abre em qualquer lugar e diz o que cada coisa pede, o que falta e onde se acha. Não guarda nada no save.
-import { PARADAS, pertoDaEstrada } from './terras.js?v=91';
+import { PARADAS, pertoDaEstrada } from './terras.js?v=92';
 
 export function criaFogos(C) {
   const { G, eu, M, dist, som, aviso, escolhas, conta, tem } = C, bolsa = () => eu.corpo.grade;
@@ -57,8 +57,8 @@ export function criaFogos(C) {
     if (eu.caido || G.evento) return;
     if (eu.sub) { som.nao(); return aviso('Aqui dentro não dá para montar nada.', 2); }
     escolhas('Construir', [...(C.podeBase() ? [{ txt: 'Obras do seu terreno', icone: 'martelo', info: '', desc: 'Tudo o que se ergue em volta da sua estaca.', f: () => C.base() }] : []), ...RECEITAS.filter(r => !(C.podeBase() && r.nome === 'Estaca da base')).map(r => {
-      const l = falta(r.pede), onde = l.map(([id]) => ONDE[id]).join('; '); return { txt: r.nome, icone: r.icone, info: l.length ? 'falta ' + diz(l) : r.pronto || 'pronto para montar', off: l.length > 0, porque: onde && 'Onde achar: ' + onde + '.', desc: r.desc + (onde ? ' Onde achar: ' + onde + '.' : ''), f: r.f }; }), { txt: 'Fechar', desc: ' ', f: () => {} }]);
+      const l = falta(r.pede), onde = l.map(([id]) => ONDE[id]).join('; '); return { txt: r.nome, icone: r.icone, info: l.length ? 'falta ' + diz(l) : r.pronto || 'pronto para montar', off: l.length > 0, porque: onde && 'Onde achar: ' + onde + '.', desc: r.desc + (onde ? ' Onde achar: ' + onde + '.' : ''), f: r.f }; }), { txt: 'Como construir cada coisa', icone: 'martelo', info: 'o que pede e onde achar', desc: 'Tudo o que dá para fazer: o que pede, onde se acha e o passo a passo.', f: () => C.guia() }, { txt: 'Fechar', desc: ' ', f: () => {} }]);
   }
   const serve = id => RECEITAS.filter(r => id in r.pede).map(r => { const l = falta(r.pede); return `<b>${r.nome}</b>: ${l.length ? 'falta ' + diz(l) : 'dá para montar'}`; });   // a linha da mochila
-  return { arruma, semeia, novos, acesos, interativos, menu, construir, serve, RECEITAS };
+  return { arruma, semeia, novos, acesos, interativos, menu, construir, serve, RECEITAS, soltos: () => RECEITAS };
 }
