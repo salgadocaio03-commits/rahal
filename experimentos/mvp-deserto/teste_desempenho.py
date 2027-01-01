@@ -16,6 +16,7 @@ INICIO = """(() => {
   window.requestAnimationFrame = f => { fila.push(f); return ++n; };
   window.LONGAS = []; try { new PerformanceObserver(l => { for (const e of l.getEntries()) LONGAS.push([e.startTime, e.duration]); }).observe({ type: 'longtask', buffered: true }); } catch (e) {}
   let rel = 0; window.umQuadro = () => { rel += 1000 / 60; const l = fila.splice(0), t = performance.now(); for (const f of l) f(rel); return performance.now() - t; };
+  window.tremido = d => { rel += 1000 / 60 + d; for (const f of fila.splice(0)) f(rel); rel -= d; };   // um quadro que chega um pouco antes ou depois
   const c = new MessageChannel(); let solta = null; c.port1.onmessage = () => solta(); window.respira = () => new Promise(r => { solta = r; c.port2.postMessage(0); });
   window.vivo = true; (async () => { while (window.vivo) { await new Promise(r => __raf(r)); if (window.vivo) umQuadro(); } })();   // até a cena começar, o jogo anda sozinho
 })();"""

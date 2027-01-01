@@ -93,12 +93,26 @@ export function quadro(a, q, linha) {
   if (k) { k.img = img; k.vira = !!vira; }
   return k;
 }
+// 01/01/2027: só a pose que aparece vai para a placa de vídeo. A folha inteira (20 a 50 MB cada) fica fora dela: numa luta eram uns 300 MB
+// por quadro, mais do que o navegador guarda na placa, e ele reenviava tudo a cada quadro
+const RECORTES = new Map(), NUMERO = new WeakMap(), MAX_REC = 900; let nImg = 0;
+export const recortes = () => RECORTES.size;
+export function recorta(img, sx, sy, w, h) {   // o pedaço, num papel só dele; null: a imagem já é pequena
+  if (img.width * img.height < 1e6 || !(w > 0 && h > 0)) return null;
+  let n = NUMERO.get(img); if (!n) NUMERO.set(img, n = ++nImg);
+  const k = n * 268435456 + sx * 16384 + sy; let c = RECORTES.get(k);
+  if (c) { RECORTES.delete(k); RECORTES.set(k, c); return c; }
+  if (RECORTES.size >= MAX_REC) { const [v, velho] = RECORTES.entries().next().value; RECORTES.delete(v); c = velho; } else c = document.createElement('canvas');
+  c.width = w; c.height = h; c.getContext('2d', { willReadFrequently: true }).drawImage(img, sx, sy, w, h, 0, 0, w, h);
+  RECORTES.set(k, c); return c;
+}
 const SEM = { mao: [0, 0], cab: [0, 0], cos: [0, 0] };
 export const ancora = (a, q, linha) => { if (!a.info.ancoras) return SEM; if (EH_FERIDO.test(q)) { const W = FERIDO.get(a.nome), l = W && W.info && W.info.ancoras && W.info.ancoras[a.linhas[linha]]; if (l && l[q]) return l[q]; } const l = a.info.ancoras[a.linhas[linha]]; return l[q] || l['passo' + q.slice(5)] || l.parado; };
 // sobe: quanto a parte de cima do corpo (da cintura para cima) sai do lugar: -1 respirando, positivo mancando
 export function desenha(g, a, k, x, y, sobe = 0) {
   if (k.vira) { g.save(); g.translate(2 * Math.round(x), 0); g.scale(-1, 1); const k2 = k.slice(0, 6); k2.img = k.img; desenha(g, a, k2, Math.round(x), y, 0); g.restore(); return; }
-  const [sx, sy, w, h, dx, dy] = k, im = k.img || a.img, d = a.d, X = x + (dx - a.ox) / d, Y = y + (dy - a.oy) / d, corte = Math.min(h, Math.round(a.oy - 74 * d - dy));
+  let [sx, sy, w, h, dx, dy] = k, im = k.img || a.img; const rec = recorta(im, sx, sy, w, h); if (rec) { im = rec; sx = sy = 0; }
+  const d = a.d, X = x + (dx - a.ox) / d, Y = y + (dy - a.oy) / d, corte = Math.min(h, Math.round(a.oy - 74 * d - dy));
   if (!sobe || corte <= 0) { g.drawImage(im, sx, sy, w, h, X, Y, w / d, h / d); return; }
   const c0 = sobe < 0 ? Math.max(0, corte + sobe * d) : corte;   // ao subir, repete uma linha para não abrir fresta
   if (h > c0) g.drawImage(im, sx, sy + c0, w, h - c0, X, Y + c0 / d, w / d, (h - c0) / d);

@@ -160,7 +160,7 @@ function pecaTingida(cx, nome, de, filtro, linha, x, y) {
 function poePeca(cx, nome, q, linha, x, y) {
   if (nome === 'extras' && OUTRA_COR[q]) return pecaTingida(cx, q, ...OUTRA_COR[q], linha, x, y);
   const N = NITIDA[nome];
-  if (N) { const r = N.q[linha + ',' + N.col[q]]; if (r) cx.drawImage(N.img, r[0], r[1], r[2], r[3], x + (r[4] - N.ox) / N.d, y + (r[5] - N.oy) / N.d, r[2] / N.d, r[3] / N.d); return; }
+  if (N) { const r = N.q[linha + ',' + N.col[q]]; if (r) { const c = ARTE.recorta(N.img, r[0], r[1], r[2], r[3]); cx.drawImage(c || N.img, c ? 0 : r[0], c ? 0 : r[1], r[2], r[3], x + (r[4] - N.ox) / N.d, y + (r[5] - N.oy) / N.d, r[2] / N.d, r[3] / N.d); } return; }
   const A = nome === 'extras' ? EXTRA : ARMA_IMG[nome];
   if (A && A.col[q] !== undefined) cx.drawImage(A.img, A.col[q] * A.fw, linha * A.fh, A.fw, A.fh, x - A.ox, y - A.oy, A.fw, A.fh);
 }
@@ -6004,7 +6004,7 @@ function silhueta(img, sx = 0, sy = 0, w = img.width, h = img.height) {   // ped
   if (!c) {
     if (SIL.size > 600) for (const [v] of SIL) { SIL.delete(v); if (SIL.size <= 590) break; }   // a memória não cresce sem fim: saem as que estão paradas há mais tempo
     c = document.createElement('canvas'); c.width = w; c.height = h;
-    const cx = c.getContext('2d'); cx.drawImage(img, sx, sy, w, h, 0, 0, w, h);
+    const cx = c.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, sx, sy, w, h, 0, 0, w, h);   // fora da placa: senão a folha inteira iria para lá
     cx.globalCompositeOperation = 'source-in'; cx.fillStyle = 'rgb(84, 46, 26)'; cx.fillRect(0, 0, w, h);
   } else SIL.delete(k);
   SIL.set(k, c);   // a usada agora vai para o fim da fila
@@ -6699,7 +6699,7 @@ function minimapa(s) {
   if (!MINI.c) { MINI.c = document.createElement('canvas'); MINI.c.width = MINI.c.height = D * 2; }
   if (G.t - MINI.t > 0.25 || G.t < MINI.t) {
     MINI.t = G.t;
-    const c = MINI.c, mg = c.getContext('2d'), W2 = c.width, k = W2 / MINI.VIS, x0 = EU.x - MINI.VIS / 2, y0 = EU.y - MINI.VIS / 2;
+    const c = MINI.c, mg = c.getContext('2d', { willReadFrequently: true }), W2 = c.width, k = W2 / MINI.VIS, x0 = EU.x - MINI.VIS / 2, y0 = EU.y - MINI.VIS / 2;
     const kx = F.img.width / F.w, ky = F.img.height / F.h;
     mg.imageSmoothingEnabled = true; mg.fillStyle = '#cdb88c'; mg.fillRect(0, 0, W2, W2);
     mg.drawImage(F.img, (x0 - F.x0) * kx, (y0 - F.y0) * ky, MINI.VIS * kx, MINI.VIS * ky, 0, 0, W2, W2);
@@ -6777,13 +6777,14 @@ const TRAVA = [];   // o quadro mais demorado de cada segundo, dos últimos cinc
 document.addEventListener('visibilitychange', () => { antes = 0; });   // voltar de outra aba não é travada
 function laco(agora) {
   if (antes) { const s = Math.floor(agora / 1000), u = TRAVA[TRAVA.length - 1], d = agora - antes; if (u && u[0] === s) u[1] = Math.max(u[1], d); else TRAVA.push([s, d]); while (TRAVA[0][0] < s - 4) TRAVA.shift(); }
-  const dt = antes ? Math.min(0.1, (agora - antes) / 1000) : 0; antes = agora;
+  // 01/01/2027: a tela de 60 quadros não chega exata no relógio (16,5; 16,9...). Sem acertar, uns quadros andavam zero passos e o seguinte dois: um tremidinho
+  let dt = antes ? Math.min(0.07, (agora - antes) / 1000) : 0; antes = agora; { const n = Math.round(dt * 60); if (n && Math.abs(dt - n / 60) < 0.002) dt = n / 60; }
   sobra += G.lento > 0 ? dt * 0.3 : dt; G.lento = Math.max(0, G.lento - dt); G.flash = Math.max(0, G.flash - dt);
   if (window.__mvp.pausaTeste) sobra = 0;   // só nos testes: congela o mundo para a foto
   try {
     if (ESPERA && espera()) { sobra = 0; limpa(); }
     if (COBRE) { if (performance.now() < COBRE && !todosProntos()) sobra = 0; else { COBRE = 0; if (!ESPERA) $('escuro').classList.remove('on'); } }
-    while (sobra >= 1 / 60) { sobra -= 1 / 60; passo(1 / 60); limpa(); }
+    while (sobra >= 1 / 60 - 1e-6) { sobra -= 1 / 60; passo(1 / 60); limpa(); }
     M.chao.calmo = !!(ESPERA || COBRE);
     desenha();
     M.chao.segue(chaoQueVem());   // pede o chão que vem pela frente

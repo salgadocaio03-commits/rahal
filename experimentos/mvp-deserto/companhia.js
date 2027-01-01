@@ -82,9 +82,19 @@ export function criaCompanhia(C) {
     if (u && (u.sub !== !!eu.sub || d > 260)) trilha.length = 0;   // porta, carona ou save novo: a trilha antiga não leva até aqui
     if (!u || !trilha.length || d > 40) { trilha.push({ x: eu.x, y: eu.y, sub: !!eu.sub, n: ++passoN }); if (trilha.length > 600) trilha.splice(0, 100); }
   }
+  // só o que é sólido, em faixas de 2048 de largura: olhar o mapa inteiro a cada pergunta custava até 6 ms num quadro
+  const FX = { de: null, n: 0, t: -1, vao: 0, m: new Map() };
+  function* faixas(x0, x1) {
+    const l = C.coisas();
+    if (FX.de !== l || FX.n !== l.length || Math.abs(G.t - FX.t) > 5) {
+      FX.m.clear(); FX.vao = 0; for (const c of l) if (!c.chao && c.tipo === 'peca' && (c.caixas || c.raio)) { const k = Math.floor(c.x / 2048); let f = FX.m.get(k); if (!f) FX.m.set(k, f = []); f.push(c); FX.vao = Math.max(FX.vao, c.vao || 0); }
+      FX.de = l; FX.n = l.length; FX.t = G.t;
+    }
+    for (let k = Math.floor((x0 - 420 - FX.vao) / 2048); k <= Math.floor((x1 + 420 + FX.vao) / 2048); k++) { const f = FX.m.get(k); if (f) yield* f; }
+  }
   function paredes(x0, y0, x1, y1) {   // as caixas sólidas dentro deste retângulo, já com a folga do corpo
     const l = [];
-    for (const c of C.coisas()) { const v = 420 + (c.vao || 0); if (c.x < x0 - v || c.x > x1 + v || c.y < y0 - v || c.y > y1 + v || !solido(c)) continue;
+    for (const c of faixas(x0, x1)) { const v = 420 + (c.vao || 0); if (c.x < x0 - v || c.x > x1 + v || c.y < y0 - v || c.y > y1 + v || !solido(c)) continue;
       for (const [bx, by, bw, bh] of c.caixas || [[-c.raio, -c.raio * 0.55, c.raio * 2, c.raio * 1.1]]) { const q = [c.x + bx - R0, c.y + by - R0 * 0.6, c.x + bx + bw + R0, c.y + by + bh + R0 * 0.6]; if (q[2] > x0 && q[0] < x1 && q[3] > y0 && q[1] < y1) l.push(q); } }
     return l;
   }
