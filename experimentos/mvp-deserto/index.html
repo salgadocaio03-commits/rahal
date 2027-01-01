@@ -177,6 +177,7 @@
   #menuExtra p { margin: 0 0 6px; font-size: 18px; }
   #menuOpcoes { display: flex; flex-direction: column; gap: 6px; }
   #menuOpcoes button { font: inherit; font-size: 22px; color: #e8d6b0; background: #2a1c12; border: 3px solid #5a3e24; padding: 6px 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left; }
+  @media (max-height: 800px) { #menu:not([data-tipo="inicio"]) #menuOpcoes { gap: 4px; } #menu:not([data-tipo="inicio"]) #menuOpcoes button { padding: 3px 14px; } }   /* as Opções cabem em 720 */
   #menuOpcoes button img { width: 32px; height: 32px; image-rendering: pixelated; object-fit: contain; }
   #menuOpcoes button span { flex: 1; }
   #menuOpcoes button small { font-size: 17px; color: #c8b490; }
