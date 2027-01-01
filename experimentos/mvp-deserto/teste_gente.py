@@ -42,7 +42,7 @@ with sync_playwright() as p:
         sem = [n for n in luta if (le('arte/gente/' + n)[0] or {'colunas': []})['colunas'].count('golpe2') == 0]
         ok(not sem, f'quem luta tem os quadros de golpe {sem}')
         if mb: print(f'     maior folha aberta: {max(mb, key=mb.get)} {max(mb.values()):.0f} MB; média {sum(mb.values())/len(mb):.0f} MB')
-        for rc in RACAS:
+        for rc in ['andarilho', *RACAS[1:]]:   # a roupa do Humano mora em andarilho_
             i = le('arte/heroi/' + rc + '_base')[0]; info = json.load(open(f'arte/heroi/{rc}.json')) if os.path.exists(f'arte/heroi/{rc}.json') else None
             falta = [c for c in CAMADAS if not le(f'arte/heroi/{rc}_{c}')[0]]
             ok(info and not falta, f'{rc}: todas as camadas prontas {falta}')
