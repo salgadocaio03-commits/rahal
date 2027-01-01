@@ -483,7 +483,7 @@ function htmlGrade(area, g) {
     const cur = PN.cur.area === area && PN.cur.x === x && PN.cur.y === y;
     cels += `<div class="cel${cur ? ' cur' : ''}" data-area="${area}" data-x="${x}" data-y="${y}" style="left:${x * CEL}px;top:${y * CEL}px"></div>`;
   }
-  const itens = g.l.map(e => iconeItem(e.it, e.x, e.y, CEL, area === 'bolsa' && recusa(e.it) ? ' recusa' : '')).join('');
+  const itens = g.l.map(e => iconeItem(e.it, e.x, e.y, CEL, area === 'bolsa' && (recusa(e.it) || naoServe(e.it)) ? ' recusa' : '')).join('');
   let fantasma = '';
   if (PN.mao && PN.cur.area === area) {
     const ok = cabe(g, PN.mao.it, PN.cur.x, PN.cur.y);
@@ -529,7 +529,7 @@ function comparaCom(corpo, foco, d) {
 }
 const trocaTxt = () => (deles().some(d => !d.porque) ? ' ' + (E.usaPad ? 'L3' : 'C') + ' troca de mochila.' : '');
 // no balcão de quem? O símbolo da facção e se ali compram contrabando
-const recusa = it => !!(PN.loja && !PN.loja.bau && ITENS[it.id].ilegal && !PN.loja.ilegal);
+const recusa = it => !!(PN.loja && !PN.loja.bau && ITENS[it.id].ilegal && !PN.loja.ilegal), naoServe = it => !!(PN.ctx.naoUsa && PN.ctx.naoUsa(it));   // não serve: falta braço para usar
 function balcaoDeQuem() {
   const L = PN.loja, F = L.faccao; if (L.bau || !F) return '';
   const url = F.img && urlSimbolo(F.img);
@@ -555,6 +555,7 @@ function abaInventario() {
     if (foco.id.startsWith('flecha') && corpo.eq && PN.quem === 'eu' && !PN.loja) linhas.push('Usar: põe esta na corda');
     if (d.tipo === 'arma' && d.classe !== 'arco') linhas.push('Lâmina ' + fioDe(foco));
     if (foco.enc) for (const k of foco.enc) linhas.push(({ dente: 'Dente encaixado: morde mais fundo', casco: 'Chapa encaixada: tira mais o equilíbrio', raio: 'Vidro de raio encaixado: às vezes estala', ceu: 'Ferro do céu no fio: custa a cegar' })[k]);
+    if (naoServe(foco)) linhas.push('<b class="pior">✖ ' + PN.ctx.naoUsa(foco) + '</b>');
     if (d.ilegal) linhas.push((lj ? (recusa(foco) ? '<b class="pior">✖ Aqui não compram isto.</b> ' : '<b class="melhor">✔ Aqui compram isto.</b> ') : '') + 'Contrabando: só quem vive fora da lei compra, como a Lua e a Armaria da Ferrugem. O Cobrador da Arca toma.');
     if (d.def) linhas.push('Defesa ' + pct(d.def * (1 - 0.45 * (foco.gasto || 0))) + (d.defClava !== undefined ? ' contra fio e ponta, ' + pct(d.defClava) + ' contra pancada' : '') + ' · ' + costuraDe(foco) + (d.lento ? ' · pesa nos movimentos' : ''));
     if (d.sol > 0) linhas.push(d.sol >= 0.3 ? 'Protege bem do sol' : 'Protege um pouco do sol');

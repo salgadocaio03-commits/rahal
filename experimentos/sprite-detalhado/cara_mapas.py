@@ -70,6 +70,9 @@ def mapas(corpo):
             for i, q in enumerate(qs):
                 if fam == 'ferido':
                     FE.cauda(J, q)
+                elif fam == 'rasteja':
+                    import rasteja as RA
+                    RA.cauda(J, q)
                 else:
                     a = np.sin(2 * np.pi * (int(q[-1]) - 1) / 8) if q[:5] in ('passo', 'corre') else 0
                     J['cauda'].rotation_euler = (C.r(-138 + (10 if q.startswith('corre') else 0)), 0, C.r(13 * a))
@@ -89,7 +92,7 @@ def mapas(corpo):
                 fundo[k] = np.where(z < 1e8, z, 0).astype(np.float16); fundo[k + 'x'] = np.array([c, a], np.int32)
                 lugar[k] = l[a:b, c:d].astype(np.float16); lugar[k + 'x'] = np.array([c, a], np.int32)
         print(corpo, fam, 'pronto', flush=True)
-    np.savez_compressed(os.path.join(C.MAPAS, corpo + '.npz'), **fundo); np.savez_compressed(os.path.join(C.MAPAS, corpo + '_lugar.npz'), **lugar)
+    np.savez_compressed(C.mapa_de(corpo), **fundo); np.savez_compressed(C.mapa_de(corpo, '_lugar'), **lugar)
 
 
 def main(modo, quem, resto):

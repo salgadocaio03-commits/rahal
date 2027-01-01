@@ -537,12 +537,19 @@ def limpa_cores(raca):
 
 
 def familias(raca):
-    """As quatro folhas de poses: (nome, sufixo por quadro, quadros, pose)."""
+    """As folhas de poses: (nome, sufixo por quadro, quadros, pose)."""
     import carga as CA
     import cavar as CV
     import ferido as FE
     FE.RACA[0] = FE.RACA_DE.get(raca, 'humano')
+    if os.environ.get('RASTEJA'):      # RASTEJA=1: só as poses de quem se arrasta (rasteja.py)
+        import rasteja as RA
+        return [('rasteja', RA.QUADROS, RA.pose)]
     return [('', QUAD0, POSE0), ('carga', CA.QUADROS, CA.pose), ('cava', CV.QUADROS, CV.pose), ('ferido', FE.QUADROS, FE.pose)]
+
+
+def mapa_de(corpo, qual=''):
+    return os.path.join(MAPAS, corpo + ('_rasteja' if os.environ.get('RASTEJA') else '') + qual + '.npz')
 
 
 QUAD0, POSE0 = list(F.QUADROS), F.pose
@@ -661,7 +668,7 @@ def folhas(raca, lista):
     F.AMOSTRAS[0], F.SS = 11, 2
     qs = quadros_de(raca); reps = agrupa(qs)
     print(raca, len(qs), 'quadros em', len(reps), 'inclinações', flush=True)
-    corpo = np.load(os.path.join(MAPAS, CORPO[raca] + '.npz'))
+    corpo = np.load(mapa_de(CORPO[raca]))
     c, (ox, oy, oz), malhas = cena_de_cabeca(raca, lista, (180, 180, 90, 150))
     orig, hold, tmp = {o.name: o.data.materials[0] for o in malhas}, buraco(), tempfile.mkdtemp(prefix='rahal_cara_')
     for p in lista:

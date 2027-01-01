@@ -1,4 +1,4 @@
-# Perder um braço ou uma perna, e a peça mecânica (proposta, 01/01/2027; esperando o sim do Caio)
+# Perder um braço ou uma perna, e a peça mecânica (aprovado pelo Caio em 01/01/2027; em obra)
 
 Pedido: ferida muito grave pode custar o membro; peça mecânica cara devolve e até melhora; sem perna, arrastar ou ser carregado;
 sem braço, só arma de uma mão (nada de arco); e ninguém pode ficar com o jogo acabado por falta de dinheiro.
@@ -53,13 +53,14 @@ Assim a perda custa **uns dois dias ruins**, e não a partida. Quem não liga pa
 - Cada uma tem **um porém**, para não virar escolha óbvia: óleo de vez em quando, enferruja no Verde (chuva), esquenta no sol do Vazio, o ímã da
   Vila Queimada puxa, e na Arca quem tem peça barata é malvisto.
 - Instalam: o ferreiro do Ponto Final (sucata), a Guilda no Posto (sucata e oficina), a Forja das Cinzas (oficina) e a casa branca da Arca (todas).
-- **Trocar braço bom por máquina**: só na Arca, avisando duas vezes que não tem volta. (Kenshi deixa; é opcional, o Caio decide.)
+- **Trocar braço bom por máquina**: só na Arca, avisando duas vezes que não tem volta (o Caio decidiu: só lá).
 - **Casco**: perde peça, não carne. Não tem o prazo de dois dias; encaixa qualquer peça sozinho com um kit de reparo. Por isso sofre menos aqui,
   e paga com óleo. As peças de Casco de hoje viram a de oficina para ele; quem já instalou no save continua com ela.
 
 ## 6. Os outros
 - **Sarko, Joca e contratado** também podem perder, com as mesmas chances, e as mesmas saídas. Você compra a peça para eles.
-- Inimigos comuns não perdem membro (seriam 90 pessoas para redesenhar). Dois ou três rivais com nome já podem aparecer com braço de gancho.
+- Inimigos comuns não perdem membro (seriam 90 pessoas para redesenhar). 
+- **Moradores com braço ou perna mecânica** (pedido do Caio): cinco pessoas espalhadas pelo mapa, cada uma com a sua peça, a sua história e conversas que só ela tem; falam diferente com quem também perdeu um membro.
 
 ## 7. O que precisa ser desenhado
 Seis corpos, dois lados: membro sumido, de pau, sucata, oficina e Arca; mais as poses de arrastar, de muleta e de ser carregado. A roupa
@@ -70,6 +71,6 @@ A) regras, perda, salvar o membro, muleta, arrastar, ser carregado, save v36 · 
 serviços · D) companheiros e Casco · E) equilíbrio e testes (`teste_membros.py`: cada saída sem dinheiro é testada do chão até andar).
 Publica só tudo junto.
 
-## Perguntas ao Caio
-1. Pode trocar um membro bom por máquina, por querer?
-2. Perder membro vem ligado para todo mundo, com interruptor nas Opções?
+## Respostas do Caio (01/01/2027)
+1. Acordar **onde caiu**. 2. Trocar membro bom por máquina de propósito: **só na Arca**. 3. Ligado para todo mundo, com o interruptor nas Opções.
+4. Moradores com peça mecânica e conversas próprias. 5. Publicar só com outro sim dele, depois de pronto.

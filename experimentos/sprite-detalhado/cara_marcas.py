@@ -224,7 +224,7 @@ def tabela(raca):
 
 def da_cabeca(raca, so):
     F.AMOSTRAS[0], F.SS = 11, 2
-    qs = C.quadros_de(raca); reps = C.agrupa(qs); corpo = np.load(os.path.join(C.MAPAS, C.CORPO[raca] + '.npz'))
+    qs = C.quadros_de(raca); reps = C.agrupa(qs); corpo = np.load(C.mapa_de(C.CORPO[raca]))
     c, onde, malhas = C.cena_de_cabeca(raca, [], (180, 180, 90, 150)); T = tabela(raca)
     if raca == 'casco':      # a grade da boca é outra peça
         malhas = [o for o in malhas if o.get('g') != 'boca1' or bpy.data.objects.remove(o)]
@@ -244,7 +244,7 @@ def da_cabeca(raca, so):
 
 def do_corpo(corpo, so):
     raca = {'andarilho': 'humano'}.get(H.DO_CORPO[corpo], H.DO_CORPO[corpo])
-    lug = np.load(os.path.join(C.MAPAS, corpo + '_lugar.npz')); qs = C.quadros_de(raca); C.limpa_cores(raca); T = tabela(raca); folhas, L = {}, {}
+    lug = np.load(C.mapa_de(corpo, '_lugar')); qs = C.quadros_de(raca); C.limpa_cores(raca); T = tabela(raca); folhas, L = {}, {}
     for t in qs:
         if t['suf'] not in folhas:
             b = os.path.join(H.SAIDA, corpo + '_base' + t['suf']); folhas[t['suf']] = (json.load(open(b + '.json'))['quadros'], np.array(Image.open(b + '.png').convert('RGBA')))

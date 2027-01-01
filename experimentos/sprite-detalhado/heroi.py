@@ -839,7 +839,11 @@ def main():
         import ferido as FE
         FE.RACA[0] = FE.RACA_DE.get(DO_CORPO.get(raca, raca), 'humano')
         F.QUADROS, F.pose = FE.QUADROS, FE.pose
-    folha = '_carga' if carga else '_cava' if cava else ''
+    chao = '--rasteja' in sys.argv     # quem perdeu a perna: arrastar e ir nas costas de alguém (rasteja.py)
+    if chao:
+        import rasteja as RA
+        F.QUADROS, F.pose = RA.QUADROS, RA.pose
+    folha = '_carga' if carga else '_cava' if cava else '_rasteja' if chao else ''
     cols = op('colunas').split(',') if op('colunas') else F.QUADROS
     dirs = [d for d in F.DIRS if not op('so') or d[0] in op('so').split(',')]
     # a referência: onde a mão do boneco de sempre fica (as armas foram desenhadas para ela)
@@ -873,6 +877,11 @@ def main():
                 FE.cauda(J, q)
                 J['cauda'].keyframe_insert('rotation_euler', frame=i + 1)
         passos = FE.passos(J, FE.TIPOS)
+    elif chao:
+        for i, q in enumerate(F.QUADROS):
+            if 'cauda' in J:
+                RA.cauda(J, q)
+                J['cauda'].keyframe_insert('rotation_euler', frame=i + 1)
     elif 'cauda' in J:      # a cauda balança com o passo
         for i, q in enumerate(F.QUADROS):
             a = math.sin(2 * math.pi * (int(q[-1]) - 1) / 8) if q[:5] in ('passo', 'corre') else 0
@@ -880,7 +889,7 @@ def main():
             J['cauda'].keyframe_insert('rotation_euler', frame=i + 1)
     F.cena()
     F.enquadra(*QUADRO)
-    if ferido:              # onde a mão da arma fica com o boneco parado (a arma do jogo foi desenhada para lá)
+    if ferido or chao:      # onde a mão da arma fica com o boneco parado (a arma do jogo foi desenhada para lá)
         pose0(J, 'parado')
         from bpy_extras.object_utils import world_to_camera_view
         MAO0 = {}
@@ -892,8 +901,8 @@ def main():
     anc = N.medidas(J, N.posiciona, F.QUADROS)
     for d in anc:
         for q in anc[d]:
-            m, m0 = anc[d][q]['mao'], MAO0[d] if ferido else (0, 0)
-            anc[d][q]['mao'] = [round(m[0] - m0[0]), round(m[1] - m0[1])] if ferido else [0, 0]      # o esqueleto é o mesmo: a mão já está onde a arma espera
+            m, m0 = anc[d][q]['mao'], MAO0[d] if ferido or chao else (0, 0)
+            anc[d][q]['mao'] = [round(m[0] - m0[0]), round(m[1] - m0[1])] if ferido or chao else [0, 0]      # o esqueleto é o mesmo: a mão já está onde a arma espera
     N.adensa(QUADRO)
     sc = bpy.context.scene
     malhas = [o for o in bpy.data.objects if o.type in ('MESH', 'CURVE') and o.data.materials]

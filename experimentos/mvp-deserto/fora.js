@@ -100,6 +100,8 @@ export const PLANTAS = [['florNoite', LAG.x - 1090, LAG.y - 210], ['florNoite', 
   ['lodoAzul', LAG.x - 760, LAG.y + 330], ['lodoAzul', LAG.x + 800, LAG.y - 260], ['lodoAzul', ENG.x + 330, ENG.y + 80], ['lodoAzul', ENG.x - 500, ENG.y + 20], ['florNoite', ENG.x + 1080, ENG.y + 420], ['raizFunda', ENG.x + 700, ENG.y + 480]];
 // 29/12/2026: os quatro lugares fechados (solo.js). pt: onde se para, contado da peça; a sala tem o mesmo nome
 export const COFRES_SOLO = { can: { ...em(52200, 31300), casa: 'cofreCan', pt: [0, 60] }, sal: { ...em(53800, 17800), casa: 'cofreSal', pt: [-18, 60] }, cin: { ...em(72600, 17600), casa: 'cofreCin', pt: [40, 26] }, ver: { ...em(5200, 53200), casa: 'cofreVer', pt: [0, 70] } };
+// 01/01/2027: onde ficam os cinco moradores de braço ou perna mecânica (mecanicos.js)
+export const ONDE_MEC = { custodia: { x: 17092, y: 9000 }, legua: { x: 19110, y: 19110 }, zulmira: { x: 178150, y: 15080 }, heloisa: { x: 53140, y: 85377 }, issk: { x: 62650, y: 91740 } };
 export function pecasDoSolo({ p, l, tira }) {
   const poe = (k, peca, ex = {}) => { const o = COFRES_SOLO[k]; tira(o.x, o.y, 330, 260); p(peca, o.x, o.y, ex); l.push({ tipo: 'ponto', x: o.x + o.pt[0], y: o.y + o.pt[1], usa: 'cofreS', sala: k, alcance: 125, rgi: 'solo' }); return o; };
   let o = poe('can', 'poco_seco'); p('carroca_quebrada', o.x + 260, o.y - 60);

@@ -43,6 +43,7 @@ export function criaJoca(C) {
     if (d.tipo === 'cura') return joca.sangra < 0.03 && joca.vida > 0.97 ? 'Nenhum corte para enfaixar.' : faz('enfaixa', 1.6, x => { gasta(x); HAB.treinaDele(joca, 'cura', 0.3); joca.sangra = 0; joca.vida = Math.min(1, joca.vida + 0.1 + nv('cura') * 0.005); FER.alivia(joca, 0.06, FER.pior(joca)); if (C.naTela(joca)) som.enfaixa(); });
     if (d.tipo === 'remedio') { const p = FER.pior(joca); return joca.sangra < 0.03 && joca.vida > 0.97 && f[p] < 0.1 ? 'Nada doendo nele. Melhor guardar.' : faz('enfaixa', 1.2, x => { gasta(x); HAB.treinaDele(joca, 'cura', 0.3); joca.sangra = 0; joca.vida = Math.min(1, joca.vida + (d.forte ? 0.4 : 0.2)); FER.alivia(joca, d.forte ? 0.7 : 0.4, p); som.enfaixa(); }); }
     if (d.tipo === 'tala') return !joca.tala && !(Math.max(f.pernas || 0, f.braco || 0) >= 0.15) ? 'Nada para imobilizar nele.' : joca.tala ? 'Ele já está com tala.' : faz('enfaixa', 1.6, x => { gasta(x); HAB.treinaDele(joca, 'cura', 0.5); FER.tala(joca); som.enfaixa(); });
+    if (d.tipo === 'oleo' && G.membro.oleo(joca)) { gasta(e); return ''; }
     if (d.tipo === 'oleo' || d.tipo === 'reparo' || d.tipo === 'pecaCasco') return EU.carne;
     return 'Disso cuida você. Passe para a sua mochila.';
   }

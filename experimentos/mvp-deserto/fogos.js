@@ -43,8 +43,8 @@ export function criaFogos(C) {
   }
 
   // ---------- o menu Construir ----------
-  const LOJA = 'em loja de utilidades', ONDE = { flecha: 'flechas, em quase toda loja', oleo: 'óleo, no Armazém da Guilda', lenha: 'lenha, nos arbustos secos', pederneira: 'pederneira, ' + LOJA, martelo: 'martelo, ' + LOJA, trapos: 'trapo, em quase toda loja', tendaLevar: 'tenda de levar, ' + LOJA };
-  const NOME = { flecha: ['flecha', 'flechas'], oleo: ['lata de óleo', ''], lenha: ['lenha', 'lenhas'], pederneira: ['pederneira', ''], martelo: ['martelo', ''], trapos: ['trapo', 'trapos'], tendaLevar: ['tenda de levar', ''] };
+  const LOJA = 'em loja de utilidades', ONDE = { flecha: 'flechas, em quase toda loja', oleo: 'óleo, no Armazém da Guilda', lenha: 'lenha, nos arbustos secos', pederneira: 'pederneira, ' + LOJA, martelo: 'martelo, ' + LOJA, trapos: 'trapo, em quase toda loja', tendaLevar: 'tenda de levar, ' + LOJA, ossoLongo: 'osso comprido, na areia, onde bicho grande morreu', couro: 'couro, de hiena', kitReparo: 'kit de reparo, no Armazém da Guilda', sucata: 'sucata, nos montes de ferro velho' };
+  const NOME = { flecha: ['flecha', 'flechas'], oleo: ['lata de óleo', ''], lenha: ['lenha', 'lenhas'], pederneira: ['pederneira', ''], martelo: ['martelo', ''], trapos: ['trapo', 'trapos'], tendaLevar: ['tenda de levar', ''], ossoLongo: ['osso comprido', ''], couro: ['couro', 'couros'], lanca: ['lança', ''], kitReparo: ['kit de reparo', ''], sucata: ['sucata', 'sucatas'], bracoCasco: ['braço de Casco', ''], pernaCasco: ['perna de Casco', ''] };
   const falta = pede => Object.entries(pede).filter(([id, n]) => conta(bolsa(), id) < n && !(n === 1 && tem(eu.corpo, id)));
   const diz = l => l.map(([id, n]) => { const q = n - conta(bolsa(), id); return (q > 1 ? q + ' ' : '') + NOME[id][q > 1 ? 1 : 0]; }).join(', ').replace(/, ([^,]*)$/, ' e $1');
   const RECEITAS = [
@@ -53,12 +53,15 @@ export function criaFogos(C) {
     { nome: 'Estaca da base', icone: 'martelo', pede: { martelo: 1, lenha: 2, trapos: 1 }, desc: 'O chão em volta vira seu: ali dá para erguer casa, baú, forno, poço, muro e gaiola.', f: () => C.martelo() },
     { nome: 'Flechas de fogo', icone: 'flechaFogo', pede: { flecha: 5, trapos: 1, oleo: 1 }, pronto: 'pronto para fazer', desc: 'Trapo com óleo na ponta de cinco flechas. Quem leva uma pega fogo.', f: () => C.flechaFogo() },
   ];
+  const linha = r => { const l = falta(r.pede), onde = l.map(([id]) => ONDE[id]).filter(Boolean).join('; '), trava = r.trava ? r.trava() : '';
+    return { txt: r.nome, icone: r.icone, info: l.length ? 'falta ' + diz(l) : trava || r.pronto || 'pronto para montar', off: l.length > 0 || !!trava, porque: onde ? 'Onde achar: ' + onde + '.' : trava && trava[0].toUpperCase() + trava.slice(1) + '.', desc: r.desc + (onde ? ' Onde achar: ' + onde + '.' : ''), f: r.f }; };
   function construir() {
     if (eu.caido || G.evento) return;
+    const corpo = C.membros().map(linha), fecha = { txt: 'Fechar', desc: ' ', f: () => {} };   // muleta, perna de pau: até debaixo da terra
+    if (eu.sub && corpo.length) return escolhas('Construir', [...corpo, fecha]);
     if (eu.sub) { som.nao(); return aviso('Aqui dentro não dá para montar nada.', 2); }
-    escolhas('Construir', [...(C.podeBase() ? [{ txt: 'Obras do seu terreno', icone: 'martelo', info: '', desc: 'Tudo o que se ergue em volta da sua estaca.', f: () => C.base() }] : []), ...RECEITAS.filter(r => !(C.podeBase() && r.nome === 'Estaca da base')).map(r => {
-      const l = falta(r.pede), onde = l.map(([id]) => ONDE[id]).join('; '); return { txt: r.nome, icone: r.icone, info: l.length ? 'falta ' + diz(l) : r.pronto || 'pronto para montar', off: l.length > 0, porque: onde && 'Onde achar: ' + onde + '.', desc: r.desc + (onde ? ' Onde achar: ' + onde + '.' : ''), f: r.f }; }), { txt: 'Fechar', desc: ' ', f: () => {} }]);
+    escolhas('Construir', [...corpo, ...(C.podeBase() ? [{ txt: 'Obras do seu terreno', icone: 'martelo', info: '', desc: 'Tudo o que se ergue em volta da sua estaca.', f: () => C.base() }] : []), ...RECEITAS.filter(r => !(C.podeBase() && r.nome === 'Estaca da base')).map(linha), fecha]);
   }
-  const serve = id => RECEITAS.filter(r => id in r.pede).map(r => { const l = falta(r.pede); return `<b>${r.nome}</b>: ${l.length ? 'falta ' + diz(l) : 'dá para montar'}`; });   // a linha da mochila
+  const serve = id => [...RECEITAS, ...C.membros()].filter(r => id in r.pede).map(r => { const l = falta(r.pede); return `<b>${r.nome}</b>: ${l.length ? 'falta ' + diz(l) : 'dá para montar'}`; });   // a linha da mochila
   return { arruma, semeia, novos, acesos, interativos, menu, construir, serve, RECEITAS };
 }

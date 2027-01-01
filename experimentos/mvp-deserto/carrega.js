@@ -53,7 +53,7 @@ export function criaCarrega(C) {
   const dura = g => (g.sobe ? SOBE : DESCE).reduce((a, b) => a + b, 0);
   const naFrente = b => { b.x = eu.x + Math.sin(eu.ang) * 44; b.y = eu.y + Math.cos(eu.ang) * 20 + 14; };
   function pega(b) {
-    if (gesto || eu.carrega) return;
+    if (gesto || eu.carrega) return; if (C.naoDa()) { som.nao(); return aviso(C.naoDa(), 2.5); }
     eu.ang = C.angDe(b.x - eu.x, b.y - eu.y); eu.dir = C.dirDe(eu.ang); eu.trava = null;
     eu.carrega = b; b.sub = eu.sub; chamou = null; mexeu = false; pede(b);
     gesto = { t: 0, sobe: true }; Object.assign(eu, { estado: 'ergue', acao: null, vx: 0, vy: 0, agachado: false, bloqueando: false });

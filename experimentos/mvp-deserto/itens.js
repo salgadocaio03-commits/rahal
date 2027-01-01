@@ -165,6 +165,7 @@ export const ITENS = {
   seivaF: { nome: 'Cabaça de seiva', tipo: 'remedio', forte: true, w: 1, h: 1, kg: 0.3, val: 42, max: 2, desc: 'Grossa, da cor do mel, tampada com cera. Fecha o corte e baixa a febre. Gruda no dente.' },
   mantoF: { nome: 'Manto de folhas', tipo: 'roupa', slot: 'tronco', forma: 'tunica', w: 2, h: 3, kg: 0.9, val: 130, frio: 0.25, def: 0.05, cor: '#5c7e42', sol: 0.35, desc: 'Folha costurada em folha, com nervura de cipó. No meio do mato, some quem veste.' },
   // construção: o começo de montar o próprio canto
+  ossoLongo: { nome: 'Osso comprido', tipo: 'material', w: 1, h: 4, kg: 1.6, val: 3, max: 1, desc: 'De bicho grande, seco de sol, da altura de um ombro. Aguenta o peso de uma pessoa.' },
   lenha: { nome: 'Lenha', tipo: 'material', w: 1, h: 2, kg: 0.8, val: 1, max: 8, desc: 'Galho seco e tábua velha. Três montam uma fogueira. Na base, entra na estaca, na tenda, na cerca e em quase tudo.' },
   pederneira: { nome: 'Pederneira', tipo: 'ferramenta', w: 1, h: 1, kg: 0.2, val: 8, desc: 'Pedra e aço para tirar faísca. Com ela e lenha, dá para acender fogueira em qualquer lugar.' },
   // minério: pesa, empilha, e só vale alguma coisa para quem sabe trabalhar o ferro
@@ -472,6 +473,7 @@ const DESENHOS = {
   sopa: ['................', '.....w...w......', '......w.w.......', '................', '..kkkkkkkkkkk...', '..kBbdbBdbBbk...', '...kddddddddk...', '...kDDDDDDDk....', '....kDDDDDk.....', '.....kkkkk......'],
   espeto: ['.............M..', '............M...', '..........oO....', '.........oOOo...', '........oOo.....', '.......oOOo.....', '......oOOo......', '.....oOo........', '....d...........', '...d............', '..d.............', '.d..............'],
   boloTamara: ['................', '.....v.v.v......', '...dbbbbbbbd....', '..dBBBBBBBBBd...', '..dbvbbvbbvbd...', '..dBBBBBBBBBd...', '..dbbbbbbbbbd...', '...ddddddddd....'],
+  ossoLongo: ['...kkk.kkk......', '..kwwPkwwPk.....', '..kwPPPwPPk.....', '...kPwwPPk......', '....kwPPk.......', '....kwPpk.......', '....kwPpk.......', '....kwPpk.......', '....kwPpk.......', '....kwPPk.......', '...kwPPPpk......', '..kwPPpPPpk.....', '..kPPpkPPpk.....', '...kkk.kkk......'],
   lenha: ['................', '..dddd..........', '.dDDDDdddd......', '.dDdDDDDDDd.....', '..dddDDDDDd.....', '....dddddd......', '..dddddd........', '.dDDDDDDddd.....', '.dDDdDDDDDDd....', '..ddddddddd.....'],
   pederneira: ['................', '................', '.....mmm........', '....mtttm.......', '...mttMtttm.....', '...mtttttmm.....', '....mmmmm.......', '..........mm....', '.........mMMm...', '..........mm....'],
   cantil: ['......tt........', '.....tttt.......', '......gg........', '....gGGGGg......', '...gGGGGGGg.....', '...gGGGGGGg.....', '...eeeeeeee.....', '...gGGGGGGg.....', '...gGGGGGGg.....', '...gGGGGGGg.....', '...eeeeeeee.....', '...gGGGGGGg.....', '....gggggg......'],

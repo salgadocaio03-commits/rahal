@@ -118,7 +118,7 @@ export function criaArca(C) {
   const sangue = () => !C.maquina() && (eu.sangra > 0.05 || eu.vida < 0.4);
   // malvestido: sangue na roupa nunca passa; sem camisa ou descalço, só se estiver de banho tomado
   const criado = () => veste('tronco') === 'roupaCriado' && !armasAVista(eu.corpo) && !sangue();   // v66: de avental e sem arma, ninguém olha duas vezes
-  const malvisto = () => !criado() && (sangue() || !cheiroso() && !fino() && (!veste('tronco') || !veste('pes') || veste('pernas') === 'tanga'));
+  const malvisto = () => !criado() && (sangue() || G.membro.feia() || !cheiroso() && !fino() && (!veste('tronco') || !veste('pes') || veste('pernas') === 'tanga'));
   const manto = () => veste('tronco') === 'mantoB', ouro = () => veste('tronco') === 'couracaD' || veste('cabeca') === 'elmoD';
   const furo = () => sangue() ? 'sangue' : armasAVista(eu.corpo) > 1 ? 'armas' : eu.raca !== 'humano' && veste('cabeca') !== 'veuB' ? 'cara' : null;
   const amigo = () => G.fama('imperio') >= 0.45, passe = () => conta(bolsa(), 'passe') > 0, falso = () => conta(bolsa(), 'passeF') > 0;
@@ -290,7 +290,7 @@ export function criaArca(C) {
       return abreFala(c.nome, maq ? ['Eu estudei gente. Mas parafuso também aperta. Sente.'] : mal ? ['Isso foi faca? Não responda. Sente.'] : n ? ['Inteiro. Bom. Não se acostume.'] : ['Alva. Nome de médica rica, não é? Era do prédio.', 'Aqui se cura tudo, em uma hora. Lá fora, metade disso mata.'], () => escolhas(c.nome, [
         { txt: 'Pedir para tratar tudo (' + C.extenso(p) + ' cunhas)', off: !mal || corpo.cunhas < p, porque: mal ? 'Faltam cunhas.' : 'Você não está machucado.', f: () => { corpo.cunhas -= p; som.moeda(); C.curaTudo(); C.passaHoras(1); abreFala(c.nome, maq ? ['Pronto. Sobrou uma peça. Sempre sobra.'] : ['Pronto. Nem marca fica.', 'É isso que você pagou: a marca.']); } },
         { ...loja, txt: 'Comprar remédio' },
-        conta(bolsa(), 'remedio') > 0 && G.conversa.alvaDeu !== G.dia && { txt: 'Deixar um remédio para a rua de zinco', f: () => { G.conversa.alvaDeu = G.dia; tira(bolsa(), 'remedio', 1); som.achou(); C.mudaFama('moradores', 0.06); abreFala(c.nome, ['...A Jacinta desce às seis. Eu ponho no fundo do balde.', 'Obrigada. Eu não disse isso.']); } }, prosa, tchau].filter(Boolean)));
+        conta(bolsa(), 'remedio') > 0 && G.conversa.alvaDeu !== G.dia && { txt: 'Deixar um remédio para a rua de zinco', f: () => { G.conversa.alvaDeu = G.dia; tira(bolsa(), 'remedio', 1); som.achou(); C.mudaFama('moradores', 0.06); abreFala(c.nome, ['...A Jacinta desce às seis. Eu ponho no fundo do balde.', 'Obrigada. Eu não disse isso.']); } }, ...G.membro.opcoes(c, 'alva', volta), prosa, tchau].filter(Boolean)));
     }
     if (c === jacinta) { const fora = !noArca(c); return C.prosa(c.id, c.nome, fora && n && !G.conversa.jacintaF ? () => { G.conversa.jacintaF = 1; abreFala(c.nome, ['Aqui embaixo eu falo alto. Reparou?', 'Leva uma muda. Do canteiro deles. Aqui não pega, mas você anda por aí. Leva.'], () => { if (guarda(bolsa(), 'erva', 2)) C.largaChao('erva', 1); som.achou(); }); } : undefined); }
     if (c === leocadia || c === celso) { if (ruim) return abreFala(c.nome, c === celso ? ['Não tenho trocado. Nem sei o que é trocado.'] : ['Ai. Ai, não. Guarda? Tem um... tem um aqui.']); if (manto()) return abreFala(c.nome, c === celso ? ['Também veio ver o horizonte? Hoje está comprido.'] : ['Que corte bonito! É da Galeria? O meu é igual. O de todo mundo é igual.']); }

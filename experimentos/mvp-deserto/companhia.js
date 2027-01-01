@@ -25,7 +25,7 @@ export function criaCompanhia(C) {
   // o quanto do passo normal ele consegue agora
   const passo = j => passoDoPeso(peso(j), max(j)) * (1 - lentidao(j.corpo)) * (j.vida < 0.3 ? 0.82 : 1) * C.perna(j);
   // (4: a roupa e o cantil também pesam; os dois já carregavam carga antes)
-  const treinado = () => { for (const j of nossos) j.corpo.bonusKg = 4 + Math.round((C.nivel(j, 'carga') - 1) * 0.7); };
+  const treinado = () => { for (const j of nossos) j.corpo.bonusKg = 4 + Math.round((C.nivel(j, 'carga') - 1) * 0.7) + C.kg(j); };
 
   // ---------- o fôlego de quem corre ----------
   function corre(j, dt, quer) {   // pode correr agora? (sem fôlego, anda até recuperar metade)

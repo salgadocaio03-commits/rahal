@@ -168,5 +168,6 @@ export function criaDinheiro(C) {
     if (!l.length) { abreFala(quem, ['Essa roupa ainda aguenta. Volta quando a costura abrir.'], volta); return; }
     escolhas(quem, [...l.map(it => ({ txt: 'Remendar ' + ITENS[it.id].nome.toLowerCase() + ' (' + vale(it) + ' cunhas)', off: bolso() < vale(it), porque: FALTA, f: () => { paga(vale(it)); it.gasto = 0; C.passaTempo(20); C.mudouRoupa(); aviso('Ponto miúdo, linha dupla. Inteira de novo.', 2.5); setTimeout(() => { if (!G.fala && !G.menu) remenda(quem, volta); }, 50); } })), { txt: 'Pronto', f: volta }]);
   }
-  return { menuCofre, comeca, dados, dia, caixa, caravana, passo, chegou, perdeu, opcoesOdete, opcoesLauro, opcaoBoato, opcoesLua, remenda, levaram, vem, naBanca, visita: () => visita, CAIXA };
+  const deve = n => { D().divida = { deve: Math.round(n * JURO), ate: G.dia + PRAZO, vez: 0, dia: 0 }; };   // fiado (a peça de membros.js)
+  return { D, deve, menuCofre, comeca, dados, dia, caixa, caravana, passo, chegou, perdeu, opcoesOdete, opcoesLauro, opcaoBoato, opcoesLua, remenda, levaram, vem, naBanca, visita: () => visita, CAIXA };
 }

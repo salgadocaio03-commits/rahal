@@ -350,6 +350,7 @@ export function criaEstradas(C) {
       r > -0.15 && { txt: 'Ouvir as notícias', f: () => abreFala(m.nome, C.boato()) },
       !e.com && r > -0.5 && { txt: 'Posso ir junto?', f: () => abreFala(m.nome, !podeIr ? [lembra ? 'Da última vez você sumiu no meio do caminho. Vai sozinho.' : 'Com você por perto eu durmo com um olho aberto. Não.'] : ['A estrada é de todo mundo. Se vier bandido, uma mão a mais ajuda.', 'Quem chega com a gente sai com umas cunhas no bolso. Se quiser parar no meio, para. Só não some.'], () => { if (podeIr) { e.com = { s0: e.s, f0: e.f }; if (e.est === 'parada') e.ate = Math.min(e.ate, C.agoraMin() + 8); } }) },
       e.com && { txt: 'Vou ficar por aqui', f: () => { e.com = null; const cedo = alvo && Math.abs(alvo.s - e.s) > 900 && e.est !== 'parada'; if (cedo) { E().deixou = C.agoraMin() - DIA * 2.5; } abreFala(m.nome, [cedo ? 'Avisou, já é mais do que muita gente faz. Vai com sombra.' : 'Então tá. Vai com sombra.']); } },
+      e.est === 'acampa' && r > -0.15 && G.membro.servico('fogo', m, () => C.abreFala(m.nome, ['O fogo está bom. Senta aí.'])),
       e.est === 'acampa' && r > -0.15 && { txt: 'Dormir perto do fogo', f: () => C.dormir(true) },
       { txt: 'Mandar largar a carga', info: 'Isto é um assalto.', f: () => ameaca(c) },
       { txt: 'Até mais', f: () => {} },

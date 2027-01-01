@@ -111,7 +111,7 @@ export function cria(C) {
   // ---------- embaixo do Ferro-velho: o ímã ----------
   const IMAS = [[F0[0] + 1660, F0[1] + 1470], [F0[0] + 1600, F0[1] + 370]], im = { t: 0, on: false, corta: 0 }, reb = C.bandidos.find(b => b.cacado === 'rebite');
   const laDentro = () => { const q = eu.sub && C.casaEm(eu.x, eu.y); return !!q && q.id === 'imaC'; };
-  const ferroEm = o => { const e = o.corpo && o.corpo.eq; let v = C.maquinaDe(o) ? 5 : 0; if (e) for (const k in e) { const it = e[k]; if (!it) continue; v += DE_FERRO[it.id] || (P.ITENS[it.id].tipo === 'arma' && !['porrete', 'arco', 'zarabatana', 'funda'].includes(it.id) ? P.ITENS[it.id].kg * 0.8 : 0); } return v; };
+  const ferroEm = o => { const e = o.corpo && o.corpo.eq; let v = (C.maquinaDe(o) ? 5 : 0) + G.membro.metal(o); if (e) for (const k in e) { const it = e[k]; if (!it) continue; v += DE_FERRO[it.id] || (P.ITENS[it.id].tipo === 'arma' && !['porrete', 'arco', 'zarabatana', 'funda'].includes(it.id) ? P.ITENS[it.id].kg * 0.8 : 0); } return v; };
   function passoIma(dt) {
     if (!laDentro()) { im.on = false; im.t = 0; return; }
     im.corta = Math.max(0, im.corta - dt); im.t += dt; const luta = reb && reb.ia === 'luta' && !reb.caido;
