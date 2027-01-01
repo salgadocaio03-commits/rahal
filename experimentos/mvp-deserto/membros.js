@@ -2,8 +2,8 @@
 // Nunca do nada: a ferida grave, depois o membro por um fio (dois dias para salvar), e só então a perda. Você acorda onde caiu. Sem dinheiro
 // sempre há saída: arrastar-se, ser carregado, a muleta feita ali mesmo, a peça de pau, o trabalho sentado e o fiado.
 // O estado de cada um (você, o Sarko e o Joca) fica em G.memb e vai para o save. O desenho é de heroi.js (arte/heroi/membro).
-import { ITENS, conta, tira, tem, guardaIt, guarda } from './itens.js?v=90';
-import { OFICIO_M, FALA_M, GENTE_M } from './mecanicos.js?v=90';
+import { ITENS, conta, tira, tem, guardaIt, guarda } from './itens.js?v=91';
+import { OFICIO_M, FALA_M, GENTE_M } from './mecanicos.js?v=91';
 
 const PARTES = ['braco', 'perna'], DA_FERIDA = { braco: 'braco', perna: 'pernas' }, LADO_F = { braco: 'ladoB', perna: 'lado' };
 const PRAZO = 2;            // dias do mundo para salvar o que está por um fio
