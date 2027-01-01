@@ -5,6 +5,7 @@ fio da lâmina, cordão no cabo, rebites, costura, pena, ferrugem. Cada arma vir
 
     python3 experimentos/sprite-detalhado/armas2.py                       # tudo, em mvp-deserto/arte/armas/
     python3 experimentos/sprite-detalhado/armas2.py espada,extras --so=baixo --previa=/tmp/x
+    (extras: por cima da mochila; extrasPerto: as armas nas costas de quem está sem ela)
 """
 import json
 import math
@@ -163,7 +164,7 @@ def acaba_extras(EX):
 
 def main():
     op = lambda n, d=None: next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--%s=' % n)), d)
-    quais = sys.argv[1].split(',') if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else F.ARMAS + ['extras']
+    quais = sys.argv[1].split(',') if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else F.ARMAS + ['extras', 'extrasPerto']
     F.AMOSTRAS[0], F.SS = int(op('amostras', 16)), int(op('ss', 2))
     dirs = [d for d in F.DIRS if not op('so') or d[0] in op('so').split(',')]
     armas_cor = {k: v for k, v in F.COR.items() if k.startswith('arma_')}
@@ -203,13 +204,23 @@ def main():
         ys, xs = np.nonzero(im[..., 3])
         return None if not len(xs) else (int(xs.min()), int(ys.min()), im[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
     topo = [o for o in bpy.data.objects if o.get('g') == 'topo']
+    mochila = [o for o in bpy.data.objects if o.get('g') == 'mochila']
+    so_q = op('colunas')      # com --previa: só estas colunas
     for nome in quais:
-        colunas = F.EXTRAS if nome == 'extras' else F.QUADROS_CLASSE[F.CLASSE[nome]]
+        perto = nome == 'extrasPerto'      # as mesmas armas nas costas de quem está sem mochila: encostadas no corpo
+        for o in mochila:
+            o.hide_render = perto
+        if perto:
+            for a in F.EXTRAS_COSTAS:
+                EX['costas_' + a].location.y -= 17
+        colunas = ['costas_' + a for a in F.EXTRAS_COSTAS] if perto else F.EXTRAS if nome == 'extras' else F.QUADROS_CLASSE[F.CLASSE[nome]]
         pecas = {}
         for dnome, ang in dirs:
             li = [d[0] for d in F.DIRS].index(dnome)
             for ci, q in enumerate(colunas):
-                if nome == 'extras':
+                if so_q and q not in so_q.split(','):
+                    continue
+                if nome.startswith('extras'):
                     N.posiciona(J, 'parado', ang)
                     dono = EX[q]
                     for o in topo:

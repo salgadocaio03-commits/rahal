@@ -709,11 +709,12 @@ def montar_extras(J):
         for ch in o.children:
             copia(ch, c)
         return c
+    # (01/01/2027, pedido do Caio: estavam altas, passando da cabeça) Lâmina: cabo no ombro e ponta para baixo. Cabeça pesada: no ombro, cabo para baixo
     lugar = {   # posição no tronco (x, y = costas, z) e giro (x, y, z) em graus; o eixo -Y da arma é a ponta
-        'espada': ((9, 31, 46), (-62, 0, 34)), 'sabre': ((9, 31, 46), (-62, 0, 34)),
-        'lanca': ((-6, 31, 30), (-70, 0, -22)), 'porrete': ((-10, 30, 44), (-60, 0, -32)),
-        'maca': ((-10, 30, 44), (-60, 0, -32)), 'arco': ((0, 30, 28), (0, r(0), 90)),
-        'picareta': ((10, 30, 42), (-60, 0, 30)),
+        'espada': ((14, 31, 46), (90, 28, 0)), 'sabre': ((14, 31, 46), (90, 28, 0)),
+        'lanca': ((-2, 31, 18), (-90, -20, 0)), 'porrete': ((8, 31, 14), (-90, -26, 0)),
+        'maca': ((8, 32, 14), (-90, -26, 0)), 'arco': ((0, 30, 28), (0, r(0), 90)),
+        'picareta': ((-8, 31, 12), (-90, 24, 0)),
     }
     for nome in EXTRAS_COSTAS:
         loc, rot = lugar[nome]

@@ -1,8 +1,8 @@
 // Rahal, mini jogo: as estradas do mapa inteiro ligadas umas nas outras (29/12/2026), para a sua caravana achar o caminho sozinha.
 // Cada ponto de estrada é um nó; duas estradas que se encostam se juntam. Só vale passar por onde você já andou ou tem no mapa.
-import { ROTAS, RUAS, TRILHAS } from './mundo.js?v=89';
-import { ESTRADAS_NOVAS, pertoDaEstrada, PEDAGIOS } from './terras.js?v=89';
-import { ROTAS_C } from './cartas.js?v=89';
+import { ROTAS, RUAS, TRILHAS } from './mundo.js?v=90';
+import { ESTRADAS_NOVAS, pertoDaEstrada, PEDAGIOS } from './terras.js?v=90';
+import { ROTAS_C } from './cartas.js?v=90';
 
 const RISCO = { patrulha: 0.35, calma: 0.35, sol: 0.55, bichos: 0.7, bandos: 1, casa: 0.45 };   // o quanto cada estrada é perigosa
 const NOS = [], CANTO = 400, GRADE = new Map(), cel = (x, y) => Math.floor(x / CANTO) + ',' + Math.floor(y / CANTO);
