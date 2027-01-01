@@ -20,6 +20,8 @@ ROUPAS = ['camisa', 'colete', 'jaqueta', 'placas', 'tunica', 'sobretudo', 'mochi
 
 def main(raca, so):
     F.AMOSTRAS[0], F.SS = 16, 2
+    if raca == 'casco':      # antena e pluma sobem muito: o papel é mais alto
+        C.RETRATO = (70, 84, 35, 172)
     N.D = 5
     tmp = os.path.join(tempfile.mkdtemp(prefix='rahal_retr_'), 'x'); pecas = {}
     base = {'humano': 'andarilho'}.get(raca, raca)
@@ -28,9 +30,9 @@ def main(raca, so):
     levas = [(DUPLA[raca][1], [], False), (DUPLA[raca][0], ['rosto1'], True)] + [(DUPLA[raca][0], ['rosto1'] + [p for p in todas[i:i + q] if p != 'rosto1'], False) for i in range(0, len(todas), q)]
     troca = next((a[8:].split(',') for a in sys.argv if a.startswith('--troca=')), None)      # refaz só estas peças ('marcas': todas as marcas)
     if troca:
-        velho = json.load(open(os.path.join(C.SAIDA, 'retrato_' + raca + '.json')))['pecas']; im = np.array(Image.open(os.path.join(C.SAIDA, 'retrato_' + raca + '.png')).convert('RGBA'))
+        velho = json.load(open(os.path.join(C.SAIDA, 'retrato_' + raca + '.json'))); desce = C.RETRATO[1] * 5 - velho['tam'][1]; velho = velho['pecas']; im = np.array(Image.open(os.path.join(C.SAIDA, 'retrato_' + raca + '.png')).convert('RGBA'))
         so = {DUPLA[raca][0], DUPLA[raca][1], 'rosto1'} if 'marcas' in troca else set()
-        pecas.update({k: (fx, fy, im[y:y + h, x:x + w].copy()) for k, (x, y, w, h, fx, fy) in velho.items() if k not in troca and k not in so and not ('_m_' in k and so)})
+        pecas.update({k: (fx, fy + desce, im[y:y + h, x:x + w].copy()) for k, (x, y, w, h, fx, fy) in velho.items() if k not in troca and k not in so and not ('_m_' in k and so)})
         levas = ([(DUPLA[raca][1], [], False)] if so else []) + [(DUPLA[raca][0], ['rosto1'] + [t for t in troca if t != 'marcas'], False)]
     for corpo, lista, veste in levas:
         n = corpo == DUPLA[raca][1]

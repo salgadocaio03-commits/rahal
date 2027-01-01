@@ -12,6 +12,8 @@ export function pede(raca) {
   return p.img && PAL ? p : null;
 }
 export function solta(menos = null) { for (const k in P) if (k !== menos && P[k].img) delete P[k]; }   // quem saiu da tela não fica na memória
+// o papel do Casco é mais alto (antena e pluma): inteiro, ele encolhe para caber; em recorte, desce junto com a cabeça
+const encaixa = (r, W, H) => { const mais = H - 370; if (!r) return mais ? [-Math.round(mais * W / 740), 0, Math.round(W * H / 370), H] : [0, 0, W, H]; return mais ? [r[0] - 18, r[1] + mais - 36, r[2] + 36, r[3] + 36] : r; };
 const papel = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
 // pinta o retrato inteiro em c (do tamanho que c tiver); roupa: a lista de camadas vestidas e as cores delas. Devolve false se ainda está chegando
 export function pinta(c, cara, roupa = null, recorte = null) {
@@ -26,7 +28,7 @@ export function pinta(c, cara, roupa = null, recorte = null) {
   papel.clearRect(0, 0, W, H);
   for (const [n, marca] of l) { const r = p.pecas[n]; if (!r) continue; papel.globalCompositeOperation = marca ? 'source-atop' : 'source-over'; papel.drawImage(p.img, r[0], r[1], r[2], r[3], r[4], r[5], r[2], r[3]); }
   papel.globalCompositeOperation = 'source-over';
-  const mapa = mapaDe(PAL[cara.raca], { ...f.cores, ...(roupa ? roupa.cores : {}) }), [x0, y0, w, h] = recorte || [0, 0, W, H], im = papel.getImageData(x0, y0, w, h), d = im.data;
+  const mapa = mapaDe(PAL[cara.raca], { ...f.cores, ...(roupa ? roupa.cores : {}) }), [x0, y0, w, h] = encaixa(recorte, W, H), im = papel.getImageData(x0, y0, w, h), d = im.data;
   for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { const n = mapa.get((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]); if (n) { d[i] = n[0]; d[i + 1] = n[1]; d[i + 2] = n[2]; } }
   papel.putImageData(im, x0, y0);
   const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = c.width < w; g.imageSmoothingQuality = 'high'; g.drawImage(papel.canvas, x0, y0, w, h, 0, 0, c.width, c.height);

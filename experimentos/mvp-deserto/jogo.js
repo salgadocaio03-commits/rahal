@@ -4858,9 +4858,9 @@ RET.ligaRetrato(mapaDeCores);
 // a pessoa viva no meio da tela: com a roupa de prova, andando, correndo ou lutando. false: ainda está chegando (fica a última que apareceu)
 function pintaProva(c, cara, rid, q, dir, armada) {
   const u = HEROI.veste({ raca: AP.corpoDe(cara), esc: AP.escala(cara), ...vestido(PROVAS[rid], [], '', null, cara) }, 'prova'), A = u && HEROI.quadro(u, q, dir, mapaDeCores); if (!A) return false;
-  if (c.width !== 600) { c.width = 600; c.height = 620; } const r = c.getContext('2d'); r.setTransform(4, 0, 0, 4, 0, 0); r.imageSmoothingEnabled = false; r.clearRect(0, 0, 150, 155);
-  r.fillStyle = 'rgba(20,10,4,.42)'; r.beginPath(); r.ellipse(75, 141, 34, 9, 0, 0, 6.283); r.fill(); ARTE.desenha(r, A, A.k, 75, 141);
-  const mao = HEROI.ancora(u, A.q, dir).mao, W = armada && ARMA_IMG.facao; if (W && W.col[A.q] !== undefined) poePeca(r, 'facao', A.q, dir, 75 + mao[0], 141 + mao[1]);
+  if (c.width !== 720) { c.width = 720; c.height = 832; } const r = c.getContext('2d'); r.setTransform(4, 0, 0, 4, 0, 0); r.imageSmoothingEnabled = false; r.clearRect(0, 0, 180, 208);
+  r.fillStyle = 'rgba(20,10,4,.42)'; r.beginPath(); r.ellipse(90, 189, 34, 9, 0, 0, 6.283); r.fill(); ARTE.desenha(r, A, A.k, 90, 189);
+  const mao = HEROI.ancora(u, A.q, dir).mao, W = armada && ARMA_IMG.facao; if (W && W.col[A.q] !== undefined) poePeca(r, 'facao', A.q, dir, 90 + mao[0], 189 + mao[1]);
   return HEROI.vestida('prova', u);
 }
 const CRI = criaCriacao({ racas: RACAS, som, aviso, abreMenu: o => abreMenu(o), fechaMenu: () => fechaMenu(), menuAberto: () => !!G.menu, pinta: pintaProva, roupa: (rid, cara) => vestido(PROVAS[rid], [], '', null, cara),
