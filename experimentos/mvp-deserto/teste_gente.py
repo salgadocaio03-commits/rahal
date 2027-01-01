@@ -11,7 +11,7 @@ def ok(c, t):
     global falhas
     falhas += not c; print('OK  ' if c else 'FALHA', t, flush=True)
 def parte(n): return PARTE in ('', n)
-RACAS = ['andarilho', 'escamado', 'casco']
+RACAS = ['humano', 'escamado', 'casco']
 CAMADAS = ['base', 'trapo', 'botasAltas', 'topo', 'camisa', 'sandalia', 'tunica', 'calca', 'botas', 'mochila', 'grevas', 'colete', 'jaqueta', 'placas', 'sobretudo']
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/opt/pw-browsers/chromium'); pg = b.new_page(viewport={'width': 1280, 'height': 720}); erros = []
@@ -47,7 +47,7 @@ with sync_playwright() as p:
             falta = [c for c in CAMADAS if not le(f'arte/heroi/{rc}_{c}')[0]]
             ok(info and not falta, f'{rc}: todas as camadas prontas {falta}')
     if parte('rua'):
-        sem = e("(() => { const r = {}; for (const c of __mvp.gente) if (!c.arte && !c.fera && !c.bicho && c !== __mvp.eu && !c.nosso) r[c.nome] = c.folha; return r; })()")
+        sem = e("(() => { const r = {}; for (const c of __mvp.gente) if (!c.arte && !c.cara && !c.fera && !c.bicho && c !== __mvp.eu && !c.nosso) r[c.nome] = c.folha; return r; })()")
         humanos = {k: v for k, v in sem.items() if v in ('andarilho', 'zuleica', 'celeste', 'bandido', 'escamado', 'casco', 'joca') and k not in ('Soldado', 'Alguém à espera')}   # os da facção (faccoes.js) só ganham a cara quando aparecem
         ok(not humanos, f'toda pessoa do mundo tem desenho próprio {humanos}')
         # fotografa cada um onde vive, em mosaico
@@ -88,8 +88,8 @@ with sync_playwright() as p:
             m = Image.new('RGB', (170 * len(Q), 200 * len(LOOKS)), (214, 170, 112)); lentos = []
             for li, L in enumerate(LOOKS):
                 L = {k: v for k, v in L.items() if v in ids}
-                r = e("""async ([rc, L]) => { const m = __mvp, q = m.eu.corpo.eq; calmo(); m.eu.folha = rc; m.eu.raca = rc; for (const s of ['tronco', 'pernas', 'pes', 'cabeca', 'mochila']) q[s] = L[s] ? m.novoItem(L[s]) : null; q.pernas = q.pernas || m.novoItem('tanga');
-                  const t0 = performance.now(); for (let i = 0; i < 160; i++) { const u = m.vesteEu(); if (u && u.raca === rc && m.HEROI.estado().chegou) return [u.camadas, performance.now() - t0]; await new Promise(r => setTimeout(r, 40)); } return null; }""", [rc, L])
+                r = e("""async ([rc, L]) => { const m = __mvp, q = m.eu.corpo.eq; calmo(); m.eu.folha = rc === 'humano' ? 'andarilho' : rc; m.eu.raca = rc; if (m.eu.cara.raca !== rc) m.eu.cara = { ...m.AP.PRONTOS[{ humano: 0, escamado: 4, casco: 8 }[rc]] }; for (const s of ['tronco', 'pernas', 'pes', 'cabeca', 'mochila']) q[s] = L[s] ? m.novoItem(L[s]) : null; q.pernas = q.pernas || m.novoItem('tanga');
+                  const t0 = performance.now(); for (let i = 0; i < 160; i++) { const u = m.vesteEu(); if (u && u.raca === m.corpoEu() && m.HEROI.estado().chegou) return [u.camadas, performance.now() - t0]; await new Promise(r => setTimeout(r, 40)); } return null; }""", [rc, L])
                 if not r: ok(False, f'{rc}: a roupa {L} não chegou'); continue
                 lentos.append(r[1])
                 for qi, (q, d) in enumerate(Q):

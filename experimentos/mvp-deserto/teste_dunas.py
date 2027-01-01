@@ -111,6 +111,7 @@ with sync_playwright() as p:
         e("""() => { window.LB = (dy, com = 1) => { hora(12); G.tormenta = null; G.poeira.length = 0; Object.assign(D.B, { fase: com ? 'passa' : 'ronda', at: 1, x: eu.x, y: eu.y + dy, t: .95, lado: 1, foi: 1, rastro: [] }); __mvp.cam.x = eu.x - 320; __mvp.cam.y = eu.y - 250; __mvp.desenha(); };
           window.COR = (dx, dy) => { const v = document.querySelector('canvas'), k = v.width / 640, d = v.getContext('2d').getImageData(Math.round((320 + dx) * k), Math.round((250 + dy) * k), 8, 8).data; let a = [0, 0, 0]; for (let i = 0; i < d.length; i++) if (i % 4 < 3) a[i % 4] += d[i] / 64; return a; };
           window.DIF = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i]))); pasta(F.x, F.y); roda(.2); for (const f of [...__mvp.bandidos, ...__mvp.FERAS]) if (!f.doPovo && Math.hypot(f.x - F.x, f.y - F.y) < 2500) f.oculto = true; }""")
+        pg.wait_for_function('() => __mvp.vesteEu()', timeout=15000)      # a pessoa já vestida
         medir = "() => { LB(-60, 0); const p0 = COR(-4, -100), l0 = COR(90, -100); LB(-60); const p1 = COR(-4, -100), l1 = COR(90, -100); LB(70); const p2 = COR(-4, -100); return [DIF(p0, p1), DIF(l0, l1), DIF(p0, p2)].map(Math.round); }"
         e("() => { Object.assign(D.B, { fase: 'longe' }); }"); r = e("() => { const m = " + medir + "; const l = m(); return [...l, __mvp.NIT.prontas().includes('lombo_duna')]; }")
         ok(not r[3] and r[0] < 12 and r[1] > 40 and r[2] > 25, f'antes de a nítida chegar: a pequena, na frente e atrás certos {r}')

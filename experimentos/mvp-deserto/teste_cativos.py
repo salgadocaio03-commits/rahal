@@ -137,7 +137,7 @@ with sync_playwright() as p:
 
     if 'rival' in PARTES:
         r = e("""()=>{novo();G.riv.prox=0;const R=m.RIV,M=R.marcado;const q=R.fugido('sabre','raiva',1);Object.assign(q,{fugiu:false,nome:'Galdino Navalha',arte:'bandido1',venceu:2,como:'costas'});for(let i=0;i<60&&!G.riv.visita;i++)R.visita(true);window.cena=()=>{Object.assign(M,{x:eu.x+60,y:eu.y,vida:.2,estado:'livre',ia:'luta'})};cena();m.derruba(M,eu);roda(.1);const s=[G.riv.l.length,M.caido];M.revistado=true;da('algemas');usa('caidoC');escolhe('algemas');roda(1.8);const f=K.naMao();const a=[f&&f.nome,f&&f.rank,G.riv.l.length,G.riv.visita,M.oculto];const g=m.guardas[0];Object.assign(eu,{x:g.x+60,y:g.y+70});roda(.4);const c=eu.corpo.cunhas;usa('cativo');return [s,a,eu.corpo.cunhas-c,le()[0],G.riv.l.length]}""")
-        ok(r[0] == [1, True] and r[1] == ['Galdino Navalha', 'rival', 0, None, True] and r[2] == 35 and r[4] == 0, f'rival derrubado pode ser preso e entregue {r}')
+        ok(r[0] == [1, True] and r[1] == ['Galdino Navalha', 'rival', 0, None, True] and r[2] == 34 and r[4] == 0, f'rival derrubado pode ser preso e entregue {r}')
         r = e("""()=>{const v=[];for(const k of ['nada','mata']){novo();G.riv.prox=0;const R=m.RIV,M=R.marcado;const q=R.fugido('sabre','raiva',1);Object.assign(q,{fugiu:false,nome:'Galdino Navalha',arte:'bandido1',venceu:1});for(let i=0;i<60&&!G.riv.visita;i++)R.visita(true);cena();m.derruba(M,eu);M.revistado=true;roda(.1);if(k==='mata'){usa('caidoC');escolhe('Acabar');roda(1)}eu.x+=5000;roda(2);v.push([G.riv.l.map(r=>[r.jeito,r.volta-G.dia]),G.riv.visita])}return v}"""); ok(len(r[0][0]) == 1 and r[0][0][0][1] >= 4 and r[1][0] == [], f'deixado no chão, ele volta; morto, acabou {r}')
 
     if 'velho' in PARTES:

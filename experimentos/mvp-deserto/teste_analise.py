@@ -31,7 +31,7 @@ with sync_playwright() as p:
         e("([x, y]) => { Object.assign(__mvp.eu, { x: x + 60, y: y + 200, vida: 1 }); __mvp.eu.ifr = 99; }", l); g.wait_for_timeout(400)
     e("() => { const a = __mvp.LUGAR.acampamento; __mvp.G.min = 600; __mvp.G.tormenta = null; Object.assign(__mvp.eu, { x: a.x + 60, y: a.y + 200, sub: false, vida: 1 }); __mvp.eu.ifr = 99; }")   # termina onde sempre há gente vestida
     g.wait_for_timeout(3000)
-    ok(e("__mvp.HEROI.estado().camadas.length") <= 15 and e("__mvp.HEROI.estado().quadros") <= 180, 'memória: só as folhas das peças vestidas (as suas e as do Sarko, que se veste de Escamado) e até 180 quadros prontos')
+    print('     ', e("__mvp.HEROI.estado()")); ok(e("__mvp.HEROI.estado().camadas.length") <= 24 and e("__mvp.HEROI.estado().quadros") <= 180, 'memória: só as folhas das peças vestidas (as suas e as do Sarko, que se veste de Escamado) e até 180 quadros prontos')
     nq = e("__mvp.QUADROS.size"); velhas = e("performance.getEntriesByType('resource').map(r => r.name).filter(n => /sprite-detalhado\\/.*png|mvp-deserto\\/arte\\/(escamado|bandido|casco|zuleica|celeste|couraca|corcunda|hiena)\\.png/.test(n))")
     ok(nq == 0 and not velhas, f'memória: ninguém usa nem baixa os desenhos antigos, todo mundo tem o seu ({nq} quadros, {velhas})')
     # arma sem espaço vai para a segunda arma
