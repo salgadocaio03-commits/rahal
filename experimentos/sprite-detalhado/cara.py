@@ -263,7 +263,8 @@ def e_pendente(c):
         fio('pd%d' % s, [(14.0 * s, 0.2, -5), (14.2 * s, 0.2, -9)], 0.5, 'enfeite', c); cone('pdc%d' % s, 1.7, 0.3, 4.6, 'enfeite', c, (14.2 * s, 0.2, -11.4), (r(180), 0, 0), 6)
 def e_tapa(c):
     bola('tapa', 4.2, (4.9, -10.4, 0.6), 'couro_olho', c, esc=(1.02, 0.62, 0.98), seg=18)
-    pts = [em_volta(13.5, g, 0.98) + (7.0 - 4.6 * math.cos(r(g - 24)),) for g in range(0, 361, 15)]
+    alt = lambda g: 6.2 - 3.9 * math.cos(r(g - 24))      # encostada no crânio: serve também em quem é careca
+    pts = [em_volta(13.0 * math.sqrt(1 - (alt(g) / 14.04) ** 2) + 0.45, g, 0.95) + (alt(g),) for g in range(0, 361, 15)]
     fio('tapa_c', pts, 0.75, 'couro_olho', c)
 def e_argola_nariz(c): anel('anr', 1.5, 0.45, (0, -14.2, -5.2), 'enfeite', c, rot=(r(78), 0, 0))
 
@@ -354,7 +355,11 @@ def e_argolas_e(c):
             anel('ae%d%d' % (s, k), 1.7, 0.55, (10.6 * s, 1.0 + k * 4, 9.6 - k * 1.0), 'enfeite', c, rot=(0, r(70 * s), 0))
 def e_tapa_e(c):
     bola('tapa', 5.4, (8.4, -8.8, 4.8), 'couro_olho', c, esc=(0.95, 0.98, 0.95), seg=18)
-    fio('tapa_c', [em_volta(13.6, g, 1.1) + (6.0 + 3.6 * math.cos(r(g - 40)),) for g in range(50, 400, 18)], 0.75, 'couro_olho', c)
+    pts = []
+    for g in range(50, 400, 14):      # encostada no crânio (raio 12,2 esticado, centro em 0, 2, 1)
+        z = 6.2 + 2.4 * math.cos(r(g - 40)); q = math.sqrt(1 - ((z - 1) / 11.96) ** 2)
+        pts.append((math.sin(r(g)) * (12.44 * q + 0.8), 2 - math.cos(r(g)) * (14.15 * q + 0.8), z))
+    fio('tapa_c', pts, 0.75, 'couro_olho', c)
 
 
 ENF_E = {'argolas': e_argolas_e, 'tapaolho': e_tapa_e}

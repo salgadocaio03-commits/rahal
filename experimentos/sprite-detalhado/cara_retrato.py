@@ -3,6 +3,7 @@
 import json
 import math
 import os
+import sys
 import tempfile
 
 import cara as C
@@ -25,6 +26,12 @@ def main(raca, so):
     novas = [c for c in (*roupas2.NOVAS, *roupas3.NOVAS)]
     todas = list(C.pecas(raca)); q = 7      # aos poucos: o Blender fica cada vez mais lento com muita peça na mesma cena
     levas = [(DUPLA[raca][1], [], False), (DUPLA[raca][0], ['rosto1'], True)] + [(DUPLA[raca][0], ['rosto1'] + [p for p in todas[i:i + q] if p != 'rosto1'], False) for i in range(0, len(todas), q)]
+    troca = next((a[8:].split(',') for a in sys.argv if a.startswith('--troca=')), None)      # refaz só estas peças ('marcas': todas as marcas)
+    if troca:
+        velho = json.load(open(os.path.join(C.SAIDA, 'retrato_' + raca + '.json')))['pecas']; im = np.array(Image.open(os.path.join(C.SAIDA, 'retrato_' + raca + '.png')).convert('RGBA'))
+        so = {DUPLA[raca][0], DUPLA[raca][1], 'rosto1'} if 'marcas' in troca else set()
+        pecas.update({k: (fx, fy, im[y:y + h, x:x + w].copy()) for k, (x, y, w, h, fx, fy) in velho.items() if k not in troca and k not in so and not ('_m_' in k and so)})
+        levas = ([(DUPLA[raca][1], [], False)] if so else []) + [(DUPLA[raca][0], ['rosto1'] + [t for t in troca if t != 'marcas'], False)]
     for corpo, lista, veste in levas:
         n = corpo == DUPLA[raca][1]
         C.limpa_cores(raca); F.COR.update({c: v for c, v in roupas3.CORES.items() if c not in F.COR}); F.refaz_paleta()

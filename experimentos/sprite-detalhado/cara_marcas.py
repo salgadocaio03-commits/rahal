@@ -53,7 +53,7 @@ def por_fazer(p):
     u, z = np.abs(p.u), p.z
     zona = (z < -4.6) & (z > -16.5) & (p.y < 4) & ((u > 5.2) | (z < -9.6) | (z > -6.9)) & (z < -4.6 - np.clip(6 - u, 0, 4) * 0.35) & ~((u < 4) & (z > -9.9) & (z < -7.0))
     zona |= (u > 13.5) & (u < 17) & (z < 2) & (z > -8)
-    return zona & (chia(p.x, p.y, p.z, 0.55) < 0.5)
+    return zona & (chia(p.x, p.y, p.z, 0.4) < 0.3)
 def idade(n):
     def f(p):
         u, z = np.abs(p.u), p.z
