@@ -1,8 +1,8 @@
 // A tela de criar personagem (e a do barbeiro): cinco abas, a pessoa viva no meio, o retrato ao lado e as opções em miniatura.
 // Tudo no controle, no teclado e no mouse. As escolhas e as cores ficam em aparencia.js; aqui é só a tela.
-import { E } from './entrada.js?v=88';
-import * as AP from './aparencia.js?v=88';
-import * as RET from './retrato.js?v=88';
+import { E } from './entrada.js?v=89';
+import * as AP from './aparencia.js?v=89';
+import * as RET from './retrato.js?v=89';
 const $ = id => document.getElementById(id), GUARDA = 'rahal-mvp-caras', MAX = 10;
 const ROUPAS = [['trapo', 'Trapo'], ['viajante', 'Viajante'], ['armadura', 'Armadura']], GESTOS = [['parado', 'Parado'], ['anda', 'Andando'], ['corre', 'Correndo'], ['luta', 'Lutando']];
 const QUADROS = { parado: [['parado'], 1], anda: [[1, 2, 3, 4, 5, 6, 7, 8].map(i => 'passo' + i), 11], corre: [[1, 2, 3, 4, 5, 6, 7, 8].map(i => 'corre' + i), 14], luta: [['parado', 'golpe1', 'golpe2', 'golpe3', 'golpe3', 'parado'], 6] };

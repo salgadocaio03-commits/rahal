@@ -11,7 +11,7 @@ Complementa `docs/PASSAGEM.md`. Levantado a pedido do Caio, dos documentos, do B
 
 ## Esperando resposta
 - **Quatro miudezas (save v34):** no ar em 31/12/2026 (carimbo 88). Acertar jogando: o preço da escolta e o quanto os bandidos têm medo.
-- **Criação de personagem (save v35):** plano 2 aprovado em 31/12/2026 ("faz tudo e depois revisa"). Construída no branch `claude/modest-curie-ow3mrs`, esperando o sim para publicar. Arte completa (três raças, seis corpos) e bateria inteira passada em 01/01/2027.
+- **Criação de personagem (save v35):** plano 2 aprovado em 31/12/2026 ("faz tudo e depois revisa"). No ar em 01/01/2027 (carimbo 89), junto com o jogo mais liso. Arte completa (três raças, seis corpos) e bateria inteira passada em 01/01/2027.
 - **Espaço do site:** em 01/01/2027 as 563 fotos de teste (`mvp-deserto/fotos`, 111 MB) saíram do projeto, com o sim do Caio; o site fica com uns 790 MB, e o GitHub Pages aceita perto de 1.000. Ainda há 28 MB em `mvp-deserto/prints`, também só de teste.
 - **Teste antigo a rever:** `teste_bichos.py`, "o pé anda na mesma medida do corpo", já falhava na versão 87 com alguns animais (cão, Mula-de-ferro e outros mudam de uma rodada para outra). Falta saber se é o jogo ou a medição.
 - **O Vazio e as notas dos mapas (save v29):** publicados em 25/12/2026 (carimbo 74). Segue a entrega 3 (base estratégica e caravana). Acertar jogando: a sede ao meio-dia, a areia fofa e os preços do barril (95) e da tenda (120).
@@ -60,7 +60,7 @@ O Joca voltou em 24/12/2026, preso no Covil do pedágio, e anda junto com o Sark
 - Escolta paga da Guilda.
 - Uma ou duas ruínas sem explicação por região nova.
 - O mundo nota que você ficou forte (bandido fraco desiste, gente cumprimenta).
-- **Perder um membro e a peça mecânica:** pedido do Caio em 01/01/2027. Plano em `docs/design/2027-01-01-perder-membro.md`, esperando o sim dele antes de construir.
+- **Perder um membro e a peça mecânica:** pedido do Caio em 01/01/2027. Plano em `docs/design/2027-01-01-perder-membro.md`, aprovado no mesmo dia, em obra. Falta o sim para publicar.
 - Retrato do Casco pintado (os outros dois são pintura); folha vestida dos Cascos selvagens com a coxa nova.
 - Backlog do `CLAUDE.md`: marcar pontos no mapa, pegar tudo de um corpo de uma vez, bonequinho do corpo na tela.
 

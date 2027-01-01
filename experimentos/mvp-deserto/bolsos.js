@@ -2,7 +2,7 @@
 // acabou); segurar abre os bolsos ao lado da mochila, para escolher. O que ficar continua com ele, menos o que não pode se
 // perder (arma lendária, prova do Quadro, o que era seu): isso fica na areia, do lado do corpo.
 // O conteúdo é sorteado uma vez só, na primeira busca, e mora em b.bolsos (uma grade, guardada no save).
-import { ITENS, guarda, guardaIt, novaGrade, novoItem, nomeIt } from './itens.js?v=88';
+import { ITENS, guarda, guardaIt, novaGrade, novoItem, nomeIt } from './itens.js?v=89';
 
 const JUNTO = 260, SEGURA = 0.32;   // até onde vai a mão; quanto tempo é "segurar"
 

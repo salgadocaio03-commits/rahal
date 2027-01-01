@@ -1,10 +1,10 @@
 // Rahal, mini jogo: a Vila Queimada que se levanta (26/12/2026). As casas voltam uma a uma se deixam a vila em paz, o forno faz aço
 // pela cor do fogo, o Forte vem atrás de quem fugiu, e embaixo do Ferro-velho um ímã puxa quem veste ferro.
 // Estado que o save guarda: G.reg.cinzas.
-import { criaRegiao } from './regiao.js?v=88';
-import { dentroDe, some, dicas } from './povoado.js?v=88';
-import { viva, sala, F0 } from './salas.js?v=88';
-import { QUEI, porta } from './fora.js?v=88';
+import { criaRegiao } from './regiao.js?v=89';
+import { dentroDe, some, dicas } from './povoado.js?v=89';
+import { viva, sala, F0 } from './salas.js?v=89';
+import { QUEI, porta } from './fora.js?v=89';
 const L = (dx, dy, ex) => ({ x: QUEI.x + dx, y: QUEI.y + dy, ...ex }), PO = porta('olindaC'), PB = porta('beneditoC'), PZ = porta('zitaC'), O = dentroDe(sala('olindaC'), PO), B = dentroDe(sala('beneditoC'), PB), T = dentroDe(sala('zitaC'), PZ), SINO = L(-770, 150), FORNO = L(842, 232);
 const GENTE = [
   ['olinda', 'Olinda', 'a Olinda', 'celeste', 1, [[4, O(360, 110)], [21, some(O(560, 110))]]],

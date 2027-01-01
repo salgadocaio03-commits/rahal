@@ -2,11 +2,11 @@
 // Estado em G.com = { l: [fichas], total, forn, pontos, feito, restos, novas, rival, n }. Uma ficha é uma caravana: um bicho, quem conduz, a carga,
 // para onde vai e o que traz. Longe do jogador ela é só conta; perto vira gente (condutor, bicho e escolta). Nada aqui avisa na tela: quem conta é
 // o condutor, quando você fala com ele, e os boatos. Regra de preço: a mesma das lojas (fatorDe, parteDaLoja, G.mercado).
-import { ITENS, PRECO_LUGAR, conta, tira, guarda, guardaIt, novaGrade, novoItem, precoIt, parteDaLoja, fatorDe, LOJAS, LUGAR_DA_LOJA } from './itens.js?v=88';
-import { LUGAR } from './mundo.js?v=88';
-import { CAIXA } from './dinheiro.js?v=88';
-import { segundos } from './relogio.js?v=88';
-import { caminhos, noCaminho } from './rotas.js?v=88';
+import { ITENS, PRECO_LUGAR, conta, tira, guarda, guardaIt, novaGrade, novoItem, precoIt, parteDaLoja, fatorDe, LOJAS, LUGAR_DA_LOJA } from './itens.js?v=89';
+import { LUGAR } from './mundo.js?v=89';
+import { CAIXA } from './dinheiro.js?v=89';
+import { segundos } from './relogio.js?v=89';
+import { caminhos, noCaminho } from './rotas.js?v=89';
 
 const VEL = 88, DIA = 1440, VE = 2300, MAX = 3;
 // onde uma caravana encosta: o lugar no mapa e as lojas que compram ali

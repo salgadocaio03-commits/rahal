@@ -1,10 +1,10 @@
 // Rahal, mini jogo: o Mosteiro do Rádio vivo e as Máquinas paradas por dentro (26/12/2026). À meia-noite todos se sentam em volta do
 // rádio; o vidro sai do raio; o Irmão Eco quer responder à Torre. A voz do rádio fica sem resposta, e a Torre espera a entrega dela.
 // Estado que o save guarda: G.reg.tempestade.
-import { criaRegiao } from './regiao.js?v=88';
-import { dentroDe, some, dicas } from './povoado.js?v=88';
-import { viva, sala, Q0 } from './salas.js?v=88';
-import { MOST, MAQ, porta } from './fora.js?v=88';
+import { criaRegiao } from './regiao.js?v=89';
+import { dentroDe, some, dicas } from './povoado.js?v=89';
+import { viva, sala, Q0 } from './salas.js?v=89';
+import { MOST, MAQ, porta } from './fora.js?v=89';
 const L = (dx, dy, ex) => ({ x: MOST.x + dx, y: MOST.y + dy, ...ex }), PV = porta('vigiliaT'), PW = porta('vidroT'), PC = porta('celasT'), V = dentroDe(sala('vigiliaT'), PV), W = dentroDe(sala('vidroT'), PW), S = dentroDe(sala('celasT'), PC), ANT = L(-480, 610);
 const VIG = (dx, dy) => V(dx, dy, { dir: 4, vela: 1 }), CAMA = i => some(S(90 + i * 170, 170));
 const GENTE = [

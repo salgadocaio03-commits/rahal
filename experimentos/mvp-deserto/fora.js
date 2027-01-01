@@ -1,6 +1,6 @@
 // Rahal, mini jogo: o que as cinco regiões vivas têm do lado de fora (26/12/2026): onde fica cada peça e cada porta, e as passarelas
 // de Beira-Funda, em cima do lago. Não importa terras.js, porque é terras.js que chama isto (no fim da lista: a ordem não muda).
-import { leva } from './regioes.js?v=88';
+import { leva } from './regioes.js?v=89';
 const em = (x, y) => { const [a, b] = leva(x, y); return { x: a, y: b }; };
 export const LAG = em(5500, 44500), ENG = em(9500, 49500), SERR = em(11800, 42600), QUEI = em(87500, 16500), FERV = em(69500, 13800), PORTO = em(46000, 60200), DEB = em(34000, 53200), ALM = em(28000, 60500), MOST = em(76000, 36000), MAQ = em(83500, 45000);
 export const FEIRA = em(72300, 56900), ENTERRADA = em(68300, 59000);

@@ -1,7 +1,7 @@
 // Rahal, mini jogo: a escolta da Guilda. Você fala com a Odete, escolhe um lugar que já conhece e paga pela distância. Dois
 // guardas vão junto, defendem o grupo e se despedem lá. Não recebem ordens, não entram em briga que você começou, não viajam
 // com contrabando e não ficam do lado de quem bate na Guilda. Estado em G.esc: { k: lugar, ate: último dia, rep }.
-import { LUGAR } from './mundo.js?v=88';
+import { LUGAR } from './mundo.js?v=89';
 
 const FORA = new Set(['tuneis', 'acampamento', 'raspagem', 'covil', 'torre', 'ninho', 'guilda', 'trepadeira', 'minafunda']);   // aonde a Guilda não leva ninguém (e nem no Mar de Dunas: essa rota ela nega)
 
