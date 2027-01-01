@@ -160,7 +160,7 @@ export function le(n) {
   try { return converte(JSON.parse(s)); } catch (e) { return null; }
 }
 export const ultimo = () => Number(localStorage.getItem('rahal-mvp-ultimo')) || 0;
-export const texto = n => localStorage.getItem(CHAVE(n)) || '';
+export const texto = n => (localStorage.getItem(CHAVE(n)) || '').replace(/,"foto":"data:image[^"]*"/, '');   // o retratinho do menu não vai junto: o jogo desenha de novo
 export function importa(n, txt) {
   const d = converte(JSON.parse(txt));   // joga erro se não for um save válido
   localStorage.setItem(CHAVE(n), JSON.stringify(d));

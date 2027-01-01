@@ -22,6 +22,10 @@ const PRESO = {
 const PERGUNTA = { zuleica: ['Eu te chamo de "ei" faz dias. Como é o seu nome?', '{n}? Combina. Vou escrever no vidro do ônibus, que é para eu não esquecer.'], celeste: ['Qual o seu nome, criatura? Não gosto de dar água para quem eu não sei o nome.', '{n}. Está bem, {n}. Bebe devagar.'], tonha: ['Freguês que volta três vezes eu chamo pelo nome. Diz aí.', '{n}. Pronto. Agora você existe aqui dentro.'] };
 const CHAMA = { joca: ['{n}. Ouve. O vento mudou.', 'Seu nome, {n}, na minha língua não quer dizer nada. Ainda.', '{n}, anda do lado da sombra.'], joca2: ['Ô {n}, a gente já comeu hoje?', '{n}, sabe o que eu queria? Um banco. Só um banco.', 'Se alguém perguntar, {n}, eu estava com você.'] };
 const DE_ELA = [[/\brapaz\b/g, 'moça'], [/\bRapaz\b/g, 'Moça'], [/\bmoço\b/g, 'moça'], [/\bMoço\b/g, 'Moça'], [/\bforasteiro\b/g, 'forasteira'], [/\bForasteiro\b/g, 'Forasteira'], [/, amigo\b/g, ', amiga'], [/\bmeu amigo\b/g, 'minha amiga'], [/\bmeu filho\b/g, 'minha filha'], [/, filho\b(?! de)/g, ', filha']];
+// a página "Você" do diário, na voz de quem escreve
+const FAZIA = { carregador: 'Antes eu carregava o que era dos outros, de um lado do deserto para o outro.', cacador: 'Antes eu caçava. Sabia ficar sem fazer barulho um dia inteiro.', ferreiro: 'Antes eu batia ferro. Ainda escuto o martelo quando durmo.', soldado: 'Antes eu andava em fila e fazia o que gritavam.', curandeiro: 'Antes eu fechava ferida alheia. As minhas ficaram para depois.', ladrao: 'Antes eu abria porta que não era minha.' };
+const FOI = { divida: 'Aí veio uma conta pequena, e no papel o que valia era eu.', briga: 'Aí bati em quem não podia. Faria de novo.', contrabando: 'Aí acharam o fundo falso. Alguém contou onde ficava.', engano: 'Aí procuravam outra pessoa. Servi eu.', nada: 'Depois disso lembro de uma festa, um copo, uma carroça no escuro. E da corrente.' };
+const FUGA = { humano: 'Fugi da mina com a roupa do corpo.', escamado: 'Me venderam por peso, com a cauda. Fugi com a roupa do corpo.', casco: 'Na mina quebrei, e me jogaram fora com a areia em cima. Religuei por conta própria.' };
 export const PRECO_BARBA = 30;
 
 export function criaPessoal(C) {
@@ -60,5 +64,6 @@ export function criaPessoal(C) {
         : { txt: O[0], info: PRECO_BARBA + ' cunhas, só se mudar alguma coisa', off: falta, porque: 'Faltam cunhas.', f: () => C.abreFala(quem, [O[1]], () => C.tela('barbeiro', () => { eu.corpo.cunhas -= PRECO_BARBA; V().dito.barba = G.dia; C.som.moeda(); C.abreFala(quem, ['Pronto. Se alguém perguntar, foi outro que fez.']); })) },
       { txt: 'Só olhando', f: () => {} }]));
   }
-  return { comeca, estreia, antes, trata, passo, voz, barbeiro, nome, cara };
+  const pagina = () => { const c = cara(); return c.antiga || V().velho ? null : [(c.nome ? c.nome + '. Ninguém. ' : 'Ninguém. ') + FAZIA[AP.PASSADOS[c.passado][0]] + ' ' + FOI[AP.MOTIVOS[c.motivo][0]] + ' ' + FUGA[c.raca], 'Não existe profecia nem escolhido. O que muda o mundo é o que eu faço.']; };
+  return { comeca, estreia, pagina, antes, trata, passo, voz, barbeiro, nome, cara };
 }

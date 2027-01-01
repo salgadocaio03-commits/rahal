@@ -1,15 +1,15 @@
-# Passagem: onde paramos (31/12/2026)
+# Passagem: onde paramos (01/01/2027)
 
 Leia esta parte inteira, o `CLAUDE.md`, `docs/PENDENCIAS.md` e, para continuar a obra, `docs/design/2026-12-23-verde.md`.
 O trabalho atual é todo no **mini jogo** `experimentos/mvp-deserto/`, no ar em
 https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site sai do branch `main`).
 
 ## 0. Comece por aqui (31/12/2026: o Caio vai continuar em outra conta)
-- **Nada pela metade.** O `main` está no ar com o carimbo 88 e o save v34. À frente dele só o plano 2 da criação de personagem e as amostras (`amostras_cara.py`), no branch `claude/modest-curie-ow3mrs`.
+- O `main` está no ar com o carimbo 88 e o save v34. À frente dele, no branch `claude/modest-curie-ow3mrs`, a criação de personagem inteira (save v35), **não publicada**.
 - **O save está resolvido** (31/12/2026: ele disse que o carregamento está ok). Não precisa mexer nisso.
 - **31/12/2026, conta nova (branch `claude/modest-curie-ow3mrs`):** ele pediu a proposta da Torre. Foi mostrada (`docs/design/2026-12-31-torre.md`, com o mapa) e ele disse "não quero fazer a Torre ainda". Fica parada até ele pedir. Nada construído.
 - **No ar desde 31/12/2026 (carimbo 88, save v34):** as quatro coisas pequenas que ele aprovou: escolta da Guilda, bandido comum que respeita quem ficou forte, marcas no mapa e escolher o que pegar de quem caiu. Detalhes no `CLAUDE.md`, teste em `teste_miudezas.py`. Para publicar: `tools/publica_mvp.sh` e depois `tools/offline.py`.
-- **Criação de personagem (pedido dele, "assim como no Kenshi"):** só o plano, em `docs/design/2026-12-31-criacao-de-personagem.md`. Não construir antes do sim.
+- **Criação de personagem (pedido dele, "assim como no Kenshi"):** plano em `docs/design/2026-12-31-criacao-de-personagem.md`, aprovado por ele ("pode construir, concordo com suas ideias, faz tudo e depois revisa"). Como funciona: `CLAUDE.md`, "Criação de personagem". Falta o sim para publicar.
 - **Para rodar os testes numa máquina nova:** o Playwright do Python não vem instalado. Num ambiente próprio, `pip install playwright==1.63.0 pillow numpy` (a versão que combina com o navegador instalado).
 - **O que ele quer agora:** continuar as atualizações do jogo. Tudo o que ele aprovou até aqui está feito e no ar, então o próximo passo é propor a próxima atualização, em resumo, e esperar o sim.
 - **Falta ele contar**, quando jogar: se os duelos e as apostas estão no ponto, se a caravana dá dinheiro demais ou de menos, se travou no PC dele, e se o jogo sem internet abriu depois de reiniciar o computador.

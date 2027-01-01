@@ -4908,7 +4908,7 @@ function mundoHTML(sel) {
   const ab = paginasAbertas(), p = ab[Math.min(sel, ab.length - 1)];
   const lista = PAGINAS.map(q => G.lore[q.id] ? `<li data-i="${ab.indexOf(q)}" class="${q === p ? 'sel' : ''}">${q.titulo}</li>` : '<li class="fechada">? ? ?</li>').join('');
   const simb = p && p.simbolo && urlSimbolo(p.simbolo), rostos = p && p.rostos ? `<div class="mundoRostos">${p.rostos.map(r => `<img src="${urlRetrato(r)}" alt="">`).join('')}</div>` : '';
-  const ver = p ? SEG.versoes(p.id) : [], fonte = p ? SEG.fonte(p) : '', textoDe = q => (q.porRaca ? q.porRaca[eu.raca] || q.texto : q.longe && !viuLugar(q) ? q.longe : q.texto);
+  const ver = p ? SEG.versoes(p.id) : [], fonte = p ? SEG.fonte(p) : '', textoDe = q => (q.porRaca ? PES.pagina() || q.porRaca[eu.raca] || q.texto : q.longe && !viuLugar(q) ? q.longe : q.texto);
   const pag = p ? `<div class="mundoQuadro" style="${estiloImagem(imagemEu(p))}">${simb ? `<img class="mundoSimbolo" src="${simb}" alt="">` : ''}</div>${rostos}<h3>${p.titulo}</h3>${fonte ? `<p class="fonte">${fonte}</p>` : ''}${textoDe(p).map(t => `<p>${t}</p>`).join('')}` : '';
   return `<div class="mundo"><ul class="mundoLista">${lista}</ul><div class="mundoPagina${ver.length ? ' estreita' : ''}">${pag}</div>${ver.length ? `<div class="mundoDitos"><h4>O que me contaram</h4>${ver.map(v => `<p>“${v.txt}”<small>${v.quem}</small></p>`).join('')}</div>` : ''}</div>`;
 }
