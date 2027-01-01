@@ -274,7 +274,7 @@ export function criaCinzas(C) {
       const f = conta(bolsa(), 'ferro'), a = conta(bolsa(), 'aco'), it = corpo.eq.arma1, pode = it && C.podeRefinar(it), na = it && it.rar ? 4 : 2, nc = it && it.rar ? 75 : 30, sumiu = Object.values(Z().soltos).some(d => G.dia - d < 5) && Z().agrad !== 1;
       const lin = farda() ? ['A cota sai amanhã. Diz ao Cravo que ferro não tem pressa.'] : sumiu ? ['Perdi gente esta semana. Corrente cortada, das boas.', 'Quem fez isso sabe usar uma picareta. Eu, eu não vi nada. Estava dormindo. Muito.'] : n ? ['Fala alto. Esse ouvido já era.'] : ['Tenaz. Trilho entra, espada sai.', 'Traz ferro que eu te faço aço.'];
       if (sumiu) Z().agrad = 1;
-      return abreFala(c.nome, lin, () => escolhas(c.nome, [loja,
+      return abreFala(c.nome, C.tempera.repara('tenaz') || lin, () => escolhas(c.nome, [loja, C.tempera.opcao('tenaz', c.nome, volta),
         { txt: 'Fazer aço (três minérios de ferro e cinco cunhas)', off: f < 3 || corpo.cunhas < 5, porque: f < 3 ? 'Falta ferro.' : 'Faltam cunhas.', f: () => { tira(bolsa(), 'ferro', 3); corpo.cunhas -= 5; som.forja(); if (guarda(bolsa(), 'aco', 1)) C.largaChao('aco', 1); abreFala(c.nome, ['Ouviu o estalo? Agora não é mais pedra.'], volta); } },
         pode && { txt: 'Bater a arma da mão com aço (' + (na === 2 ? 'dois' : 'quatro') + ' aços e ' + C.extenso(nc) + ' cunhas)', off: a < na || corpo.cunhas < nc, porque: a < na ? 'Falta aço.' : 'Faltam cunhas.', f: () => { tira(bolsa(), 'aco', na); corpo.cunhas -= nc; C.refina(it); abreFala(c.nome, ['Isso já segurou um trem inteiro.', 'Agora segura você.'], volta); } }, ...G.membro.opcoes(c, 'tenaz', volta), prosa, tchau].filter(Boolean)));
     }

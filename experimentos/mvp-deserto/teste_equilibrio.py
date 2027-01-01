@@ -1,16 +1,16 @@
 # quanto cada arma demora e quanto custa em vida: um bandido parado, um que briga, três, um bicho e um chefe
-#   python3 teste_equilibrio.py PORTA arma,arma [parado,um,tres,bicho,chefe] [vezes]
+#   python3 teste_equilibrio.py PORTA arma,arma+banho [parado,um,tres,bicho,chefe] [vezes]
 # "levou" é a vida perdida na briga (1 é a barra cheia). O robô é burro: não defende nem rola, de longe só recua quando chegam perto.
 import sys
 from playwright.sync_api import sync_playwright
 P=sys.argv[1]; armas=sys.argv[2].split(','); cenas=(sys.argv[3] if len(sys.argv)>3 else 'parado').split(','); vezes=int(sys.argv[4]) if len(sys.argv)>4 else 3
-JS = """([a,cena,vezes])=>{const m=__mvp,eu=m.eu,G=m.G;m.pausaTeste=true;const comuns=m.bandidos.filter(b=>!b.grupo&&!b.chefe&&!b.oculto&&!b.cacado&&m.ITENS[b.corpo.eq.arma1?.id]?.classe!=='arco');
+JS = """([a0,cena,vezes])=>{const [a,ban]=a0.split('+');const m=__mvp,eu=m.eu,G=m.G;m.pausaTeste=true;const comuns=m.bandidos.filter(b=>!b.grupo&&!b.chefe&&!b.oculto&&!b.cacado&&m.ITENS[b.corpo.eq.arma1?.id]?.classe!=='arco');
   const key=(t,c)=>dispatchEvent(new KeyboardEvent(t,{code:c,key:c,bubbles:true})),mov=(x,y)=>{for(const [c,on] of [['KeyA',x<-.3],['KeyD',x>.3],['KeyW',y<-.3],['KeyS',y>.3]])key(on?'keydown':'keyup',c)};
   const longe=m.ITENS[a].classe==='arco',T=[],D=[];window.__casas=window.__casas||new Map();
   window.__tr0=window.__tr0||JSON.stringify([G.treino,G.hab]);for(let r=0;r<vezes;r++){{const [t0,h0]=JSON.parse(__tr0);Object.assign(G.treino,t0);Object.assign(G.hab,h0)}G.evento=null;G.fala=null;G.modo='jogo';G.nums.length=0;Object.assign(eu,{x:30000,y:24500,sub:false,caido:false,estado:'livre',acao:null,vida:1,sangra:0,fol:1,trava:null});for(const k in eu.ferida)if(typeof eu.ferida[k]==='number')eu.ferida[k]=0;G.flechas.length=0;
     const alvos=cena==='tres'?comuns.slice(0,3):cena==='bicho'?[m.FERAS.find(f=>f.inimigo&&f.fera==='hiena')]:cena==='chefe'?[m.bandidos.find(b=>b.chefe&&!b.oculto)]:[comuns[0]];
     for(const q of [...m.bandidos,...m.FERAS])if(!alvos.includes(q)&&Math.hypot(q.x-eu.x,q.y-eu.y)<3000)q.x+=9000;
-    eu.corpo.eq.arma1=m.novoItem(a);eu.corpo.eq.arma2=null;eu.corpo.eq.tronco=m.novoItem('colete');const mun=m.ITENS[a].municao||'flecha';eu.corpo.grade.l.length=0;m.guarda(eu.corpo.grade,mun,20);
+    eu.corpo.eq.arma1=m.novoItem(a);if(ban)eu.corpo.eq.arma1.ef=ban;eu.corpo.eq.arma2=null;eu.corpo.eq.tronco=m.novoItem('colete');const mun=m.ITENS[a].municao||'flecha';eu.corpo.grade.l.length=0;m.guarda(eu.corpo.grade,mun,20);
     const parado=cena==='parado';alvos.forEach((O,i)=>{for(const k in O.ferida||{})if(typeof O.ferida[k]==='number')O.ferida[k]=0;O.leu=0;O.raiva=0;O.rendido=false;O.fugiu=false;if(O.corpo&&O.corpo.eq&&!O.corpo.eq.arma1&&!O.fera)O.corpo.eq.arma1=m.novoItem('porrete');Object.assign(O,{caido:false,morreuT:null,acordaEm:null,oculto:false,vivo:true,vida:1,sangra:0,estado:'livre',acao:null,apagado:0,amarrado:parado?G.t+999:0,fraco:false,furia:false,equil:O.equilMax,x:eu.x+(parado?(longe?300:60):380)+i*30,y:eu.y+(i-(alvos.length-1)/2)*110,ia:'luta',viu:1.2,sub:false,cacou:0,fugiu:false,aberto:0,ifr:0,fol:1,tipoMorte:null});O.casa={x:eu.x,y:eu.y};O.corpo&&O.corpo.eq&&O.st&&(O.st={});});
     let t=0,levou=0,seg=false,k=0;
     while(alvos.some(o=>!o.caido&&!o.fugiu&&o.vida>0)&&t<60){const O=alvos.filter(o=>!o.caido&&o.vida>0).sort((p,q)=>Math.hypot(p.x-eu.x,p.y-eu.y)-Math.hypot(q.x-eu.x,q.y-eu.y))[0];if(!O)break;

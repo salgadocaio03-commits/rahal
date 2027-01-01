@@ -286,7 +286,7 @@ export function criaBase(C) {
     faixa.innerHTML = `<span>${bot('WASD', 'L')} mover</span><span>${bot('R', 'X')} girar</span><span>${bot('E', 'A')} encaixar</span><span>${bot('B', 'B')} ${m && m.estaca ? 'desistir' : 'voltar'}</span>`;
     $('dica').classList.remove('on');
   }
-  const SOLTO = 'Qualquer lugar', abas = () => (T.guia ? [SOLTO, ...ABAS] : [...ABAS, MEXE]);
+  const SOLTO = 'Qualquer lugar', BANHO = 'Têmpera', abas = () => (T.guia ? [SOLTO, ...ABAS, ...(C.tempera.guia().length ? [BANHO] : [])] : [...ABAS, MEXE]);
   // guia: a mesma tela, aberta de qualquer lugar (menu de pausa e menu Construir): tudo o que existe, o que pede, onde se acha e como se faz
   const veMais = () => { const q = tela.querySelector('.mais'), d = tela.querySelector('.det'); if (q) q.style.display = d.scrollHeight > d.clientHeight + 4 ? '' : 'none'; };
   const comoConstruir = (pausa, volta) => abre(0, { pausa, volta });
@@ -297,7 +297,7 @@ export function criaBase(C) {
   }
   function fecha(sai) { if (T.on) { const g = T.guia; T.on = false; T.guia = null; tela.classList.remove('on'); if (sai && g && g.volta) g.volta(); } }
   function enche() {
-    T.l = abas()[T.aba] === SOLTO ? C.soltos().map(r => ({ r, falta: falta(r.pede) })) : abas()[T.aba] === MEXE ? B().pecas.filter(p => p.t !== 'marco').sort((a, b) => dist(a, eu) - dist(b, eu)).map(p => ({ t: p.t, p }))
+    T.l = abas()[T.aba] === SOLTO ? C.soltos().map(r => ({ r, falta: falta(r.pede) })) : abas()[T.aba] === BANHO ? C.tempera.guia().map(r => ({ r, falta: falta(r.pede) })) : abas()[T.aba] === MEXE ? B().pecas.filter(p => p.t !== 'marco').sort((a, b) => dist(a, eu) - dist(b, eu)).map(p => ({ t: p.t, p }))
       : Object.keys(PECAS).filter(t => PECAS[t].aba === ABAS.indexOf(abas()[T.aba])).map(t => ({ t, falta: falta(custoDe(PECAS[t])), cheio: !!PECAS[t].max && !!B() && B().pecas.filter(p => p.t === t).length >= PECAS[t].max }));
     T.sel = Math.max(0, Math.min(T.sel, T.l.length - 1)); mostra();
   }
@@ -314,7 +314,7 @@ export function criaBase(C) {
   const passos = l => `<h3>Como fazer</h3><ol>${l.filter(Boolean).map(p => `<li>${p}</li>`).join('')}</ol>`, tecla = () => (E.usaPad ? 'segure Select' : 'aperte B');
   function explica(o) {
     if (o.r) { const r = o.r, estaca = r.nome === 'Estaca da base';
-      return `<h2>${r.nome}</h2><p>${r.desc}</p>${pedidos(r.pede)}${passos([`Junte tudo na mochila.`, estaca ? 'Ache um canto vazio, longe de cidade, estrada, poço de viagem e lago. Onde não pode, o jogo diz por quê.' : '', `No mundo, ${tecla()} e escolha <b>${r.nome}</b>.`, estaca ? `Escolha o ponto e finque. Dali em diante, no seu terreno, ${tecla()} para abrir as obras.` : ''])}`; }
+      return `<h2>${r.nome}</h2><p>${r.desc}</p>${pedidos(r.pede)}${r.tempera ? passos(r.passos) : passos([`Junte tudo na mochila.`, estaca ? 'Ache um canto vazio, longe de cidade, estrada, poço de viagem e lago. Onde não pode, o jogo diz por quê.' : '', `No mundo, ${tecla()} e escolha <b>${r.nome}</b>.`, estaca ? `Escolha o ponto e finque. Dali em diante, no seu terreno, ${tecla()} para abrir as obras.` : ''])}`; }
     const P = PECAS[o.t], faz = [...(RECEITAS_B[o.t] || []).map(r => [maius(r.txt.replace(/^(Tecer|Fazer|Bater|Cozinhar|Prensar) /, '')), r.de]), ...(o.t === 'forno' ? [['Barra de aço', { ferro: 3, lenha: 2 }]] : [])];
     return `<h2>${P.nome}</h2><p>${P.desc}</p>${pedidos(custoDe(P))}${passos([B() ? `Vá ao seu terreno com o material. Serve o que estiver na mochila, nos baús dali e no bicho de carga.` : 'Primeiro, um terreno seu: a <b>Estaca da base</b>, na aba Qualquer lugar.', `Dentro dele, ${tecla()}, abra <b>${ABAS[P.aba]}</b> e escolha <b>${P.nome}</b>.`,
       o.t === 'poco' ? 'Ponha onde tem água embaixo: perto de chão rachado quase sempre tem.' : 'Escolha o lugar e encaixe. Verde cabe, vermelho não.', `Chegue perto da obra e trabalhe nela: ${P.h > 1 ? 'umas ' + EXTENSO[P.h] : 'coisa de uma hora'} no relógio do mundo.`])}${faz.length ? `<h3>O que sai dali</h3><ul>${faz.map(([n, de]) => `<li><b>${n}:</b> ${lista(Object.entries(de).map(([id, k]) => diz(id, k)))}</li>`).join('')}</ul>` : ''}`;
@@ -332,6 +332,7 @@ export function criaBase(C) {
   const comGente = p => p.t === 'gaiola' && C.noCativeiro(p) && (som.nao(), aviso('Com gente dentro, não.', 2), true);
   function escolhe() {
     const o = T.l[T.sel]; if (!o) return som.nao();
+    if (o.r && o.r.tempera) { som.nao(); aviso('Isso se faz numa forja, com a arma na mão.', 2.6); return; }
     if (o.r) { const tr = o.r.trava ? o.r.trava() : ''; if (o.falta.length || tr) { som.nao(); aviso(o.falta.length ? 'Falta ' + lista(o.falta.map(([id]) => umDe(id))) + '.' : maius(tr) + '.', 2.4); return; } if (eu.sub && o.r.icone !== 'kitReparo' && !C.noCorpo(o.r)) { som.nao(); aviso('Aqui dentro não dá para montar nada.', 2); return; } som.menu(); fecha(); return o.r.f(); }
     if (T.guia && !pode()) { som.nao(); aviso(B() ? 'Isso se constrói no seu terreno. Vá até a sua estaca.' : 'Primeiro, finque a Estaca da base.', 2.6); return; }
     if (o.p) { if (comGente(o.p)) return; som.menu(); return pega(o.t, { move: o.p }); }
@@ -576,7 +577,7 @@ export function criaBase(C) {
     },
     vigia() {},
   };
-  const PROD = criaProducao({ G, eu, som, aviso, balao: C.balao, escolhas, R: C.R, CARGAS, companhia: C.companhia, B, monta, gasta, entrega, tenho, diz, regada, temGente, feitas, tem1, tiraDos, poeNos, recado, pendurado, poeira, passaHoras: C.passaHoras, treina: C.treina, aprende: C.aprende, veios: () => M.veios, noSal: C.noSal, patio: C.patio, parede: C.parede });
+  const PROD = criaProducao({ tempera: C.tempera, G, eu, som, aviso, balao: C.balao, escolhas, R: C.R, CARGAS, companhia: C.companhia, B, monta, gasta, entrega, tenho, diz, regada, temGente, feitas, tem1, tiraDos, poeNos, recado, pendurado, poeira, passaHoras: C.passaHoras, treina: C.treina, aprende: C.aprende, veios: () => M.veios, noSal: C.noSal, patio: C.patio, parede: C.parede });
   Object.assign(OFICIO, PROD.OFICIO); Object.assign(TRABALHO, PROD.TRABALHO);
 
   // ---------- quem trabalha aqui ----------
@@ -765,6 +766,6 @@ export function criaBase(C) {
   function mapa(mg, k, cx, cy, rot) {
     if (!B()) return; const x = B().x * k - cx, y = B().y * k - cy; mg.fillStyle = '#2a1a0e'; mg.fillRect(x - 1.5, y - 13, 3, 15); mg.fillStyle = '#c8402e'; mg.beginPath(); mg.moveTo(x + 1, y - 13); mg.lineTo(x + 12, y - 9.5); mg.lineTo(x + 1, y - 6); mg.fill(); rot(mg, 'Meu lugar', x, y + 15, 12);
   }
-  return { cativos, opcaoOdete, cobrador, chamaHienas, hienas: () => bando, quemManda, taxa, vemCobrar, cobrando: () => cobra, conversaCobranca, dia, luzes, fala, opcaoTonha, guardas, pessoas: P, riqueza, ataca, quebra, estrago, leva, resolve, visita: () => ataque, feitas, minhaCasa, GENTE, comeca, PROD, dados, passo, interativos, rotulo, usa, martelo, pode, abre, fecha, aberto: () => T.on, guiaParado: () => T.on && !!(T.guia && T.guia.pausa), comoConstruir, falta, passoLista, encaixando, encaixa, larga, fantasma, foco, mapa, noTerreno,
+  return { cativos, opcaoOdete, cobrador, chamaHienas, hienas: () => bando, quemManda, taxa, vemCobrar, cobrando: () => cobra, conversaCobranca, dia, luzes, fala, opcaoTonha, guardas, pessoas: P, riqueza, ataca, quebra, estrago, leva, resolve, visita: () => ataque, feitas, minhaCasa, GENTE, comeca, PROD, dados, passo, interativos, rotulo, usa, martelo, pode, abre, fecha, aberto: () => T.on, guiaParado: () => T.on && !!(T.guia && T.guia.pausa), comoConstruir, falta, diz, passoLista, encaixando, encaixa, larga, fantasma, foco, mapa, noTerreno,
     porqueNaoAqui, cabePeca, pega, monta, tenho, coisas: () => coisas, tela: T, solta, PECAS, barreiros: () => barreiros, aguaEmbaixo, carrega, baus: () => (B() ? bausDaqui() : []), doTipo: t => (B() ? B().pecas.filter(p => p.t === t && !p.obra) : []), desenho: n => IMGS[n] };
 }

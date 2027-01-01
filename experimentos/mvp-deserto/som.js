@@ -185,6 +185,7 @@ export const som = {
   menu: () => { sopro({ dur: 0.012, f: 1900, q: 3, vol: 0.06 }); onda({ f: 950, dur: 0.03, vol: 0.02 }); },
   moeda: () => { for (let i = 0; i < 3; i++) metal({ f: rnd(2400, 3600), dur: 0.18, vol: 0.025, brilho: 0.3, quando: i * rnd(0.04, 0.07) }); },
   // pagamento contado na mão: um punhado de cunhas caindo umas sobre as outras, e as últimas mais devagar
+  canto: () => { for (const [f, q] of [[392, 0], [396, 0.02], [588, 0.08]]) onda({ f, f2: f * 1.02, dur: 1.5, vol: 0.05, ataque: 0.08, quando: q }); },   // a areia que canta dentro do ferro
   paga: () => { let q = 0; for (let i = 0; i < 11; i++) { metal({ f: rnd(2300, 3700), dur: rnd(0.16, 0.3), vol: rnd(0.04, 0.065), brilho: 0.35, quando: q }); q += i < 7 ? rnd(0.05, 0.1) : rnd(0.13, 0.22); } graos({ n: 8, janela: 0.5, f: 4200, vol: 0.03 }); },
   nao: () => { tocaOud(50, 0, 0.6, busEf, 0.12); },
   picareta: (min = 'ferro') => {

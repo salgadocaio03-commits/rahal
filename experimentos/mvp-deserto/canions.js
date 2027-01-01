@@ -11,7 +11,7 @@ export function criaCanions(C) {
   const pedras = [];
   let prox = 0;
   const nova = () => ({ ovos: 3, dia: 1 });
-  const veste = () => { const tem = G.can.ovos > 0; ninho.usa = tem ? 'ninho' : null; ninho.img = tem || !C.IMG.ninho_vazio ? cheio : C.IMG.ninho_vazio; };
+  const veste = () => { const tem = G.can.ovos > 0; ninho.usa = tem || C.temOvo() ? 'ninho' : null; ninho.img = tem || !C.IMG.ninho_vazio ? cheio : C.IMG.ninho_vazio; };
   function comeca(d) { G.can = { ...nova(), ...(d || {}) }; pedras.length = 0; prox = 0; veste(); }
   // a parede mais perto: só o pé dela, do lado de baixo, é que pega pedra
   const parede = (x, y) => paredes.find(p => Math.abs(p.x - x) < 270 && y > p.y - 20 && y < p.y + 190);
@@ -36,13 +36,23 @@ export function criaCanions(C) {
       }
       if (p.t > p.cai + 7) pedras.splice(i, 1);
     }
+    if (Math.abs(eu.x - ninho.x) < 500) veste();
     const m = mae();   // enquanto o ovo estiver com você, ela não larga
     if (m && !m.caido && C.temOvo() && dist(m, eu) < 2300 && Math.hypot(eu.x - ninho.x, eu.y - ninho.y) < 3300 && !G.evento) { if (m.ia !== 'luta') { m.ia = 'luta'; if (C.naTela(m)) som.em(m.x).rosna(true); } m.raiva = G.t + 20; }
   }
   function pega() {
     if (!C.guardaOvo()) { som.nao(); return C.aviso('Não cabe na mochila. É do tamanho de uma cabeça.', 2.5); }
-    G.can.ovos--; G.can.dia = G.dia; veste(); som.achou();
+    G.can.ovos--; G.can.paz = false; G.can.dia = G.dia; veste(); som.achou();
     const m = mae(); if (m && !m.caido && dist(m, eu) < 2300) { m.ia = 'luta'; m.raiva = G.t + 60; som.em(m.x).rosna(true); }
+  }
+  // 02/01/2027: quem devolve o ovo fica em paz com ela, até pegar outro ou bater nela
+  function devolve() {
+    C.tiraOvo(); G.can.ovos = Math.min(3, G.can.ovos + 1); G.can.paz = true; veste(); som.larga?.(); C.lembra('Devolvi um ovo ao ninho. A Mãe me deixou ir embora.');
+    const m = mae(), perto = m && !m.caido && dist(m, eu) < 1400; if (m) { m.ia = 'volta'; m.raiva = 0; } C.aviso(perto ? 'Ela cheira o ovo. Cheira você. E vira as costas.' : 'O ovo encaixa no lugar dele, ainda morno.', 3.6);
+  }
+  function usa() {
+    if (!C.temOvo()) return pega();
+    C.escolhas('O ninho', [{ txt: 'Pôr o ovo de volta', icone: 'ovoMae', f: devolve }, G.can.ovos > 0 && { txt: 'Pegar mais um', f: pega }, { txt: 'Sair daqui', f: () => {} }].filter(Boolean));
   }
   function dia() { const m = mae(); if (G.can.ovos < 3 && m && !m.caido && G.dia - G.can.dia >= 12 && dist(eu, ninho) > 2600) { G.can.ovos++; G.can.dia = G.dia; veste(); } }
   // chão: a sombra que cresce e a pedra já caída; alto: a pedra no ar
@@ -58,5 +68,5 @@ export function criaCanions(C) {
     }
     g.globalAlpha = 1;
   }
-  return { comeca, passo, barulho, pega, dia, desenha, dentro, paredes, pedras, ninho, solta };
+  return { usa, devolve, comOvo: () => C.temOvo(), comeca, passo, barulho, pega, dia, desenha, dentro, paredes, pedras, ninho, solta };
 }

@@ -22,6 +22,15 @@ export const ACHA = {
   ossoLongo: 'Na areia, onde bicho grande morreu.',
   bracoCasco: '', pernaCasco: '',
   semTamara: 'Às vezes cai uma quando se sacode uma tamareira.',
+  ovoMae: 'No ninho da Mãe-dos-Cânions. Ela vem atrás.',
+  enxofre: 'Raspe os veios amarelos das Cinzas, com a picareta.',
+  lodoAzul: 'Na água parada do Verde, perto de Beira-Funda.',
+  florNoite: 'No Verde. Só abre no escuro.',
+  vidroRaio: 'Na Tempestade, onde o raio cai na areia.',
+  salRosa: 'No fundo do Sal Branco, com a picareta.',
+  madreperola: 'Nos corais da Baía.',
+  areiaCanta: 'A Alvina só enche os frascos nas noites de feira.',
+  pluma: 'De ave grande. As pernaltas largam algumas quando fogem.',
   cunhas: 'O dinheiro. É o pagamento do poceiro.',
 };
 const FORA = { arca: 'na Arca', serraria: 'no Verde', povo: 'no Mar de Dunas' }, PERTO = ['zuleica', 'celeste', 'lauro', 'joana', 'guilda', 'ferrugem'];

@@ -1,6 +1,7 @@
 // Rahal, mini jogo: o que a base planta e fabrica (29/12/2026, plano em docs/design/2026-12-29-tres-caminhos.md).
 // Aqui moram as fichas: as sementes e o que sai delas, as peças novas da base, as receitas de cada máquina, quem trabalha nelas, e a mão que
 // quem anda com você dá na hora de cavar, cortar e catar. O estado fica nas peças de G.base (p.planta, p.cresce, p.fruta) e em g.faz de cada um.
+import { NOMES_BANHO } from './tempera.js?v=92';
 import { ITENS, LOJAS, PRECO_LUGAR, conta, guarda } from './itens.js?v=92';
 import { icone } from './biomas.js?v=92';
 
@@ -29,7 +30,7 @@ export const PECAS_NOVAS = {
   patio: { nome: 'Pátio da caravana', aba: 3, custo: { madeira: 5, lenha: 8, lona: 1 }, h: 5, max: 1, cx: [-80, -50, 174, 94], obra: 'obra_g', desc: 'Onde a sua caravana encosta e carrega. Ela pega nos baús daqui e volta para cá.' },
   parede: { nome: 'Parede de troféus', aba: 1, custo: { madeira: 4, ferro: 2 }, h: 3, max: 1, cx: [-92, -22, 184, 40], obra: 'obra_p', desc: 'Prego e tábua. O que você tirou de quem não queria dar.' },
 };
-export const NOMES_NOVOS = { algodao: ['algodão', 'algodões'], pano: ['pano', 'panos'], semAlgodao: ['semente de algodão', 'sementes de algodão'], semErva: ['semente de casca-amarga', 'sementes de casca-amarga'], semCacto: ['broto de cacto', 'brotos de cacto'], semTamara: ['muda de tamareira', 'mudas de tamareira'], tamaras: ['tâmara', 'tâmaras'], legume: ['legume', 'legumes'], aco: ['aço', 'aços'], cobre: ['cobre', 'cobres'], oleo: ['óleo', 'óleos'], compota: ['compota', 'compotas'], picles: ['conserva', 'conservas'] };
+export const NOMES_NOVOS = { ...NOMES_BANHO, algodao: ['algodão', 'algodões'], pano: ['pano', 'panos'], semAlgodao: ['semente de algodão', 'sementes de algodão'], semErva: ['semente de casca-amarga', 'sementes de casca-amarga'], semCacto: ['broto de cacto', 'brotos de cacto'], semTamara: ['muda de tamareira', 'mudas de tamareira'], tamaras: ['tâmara', 'tâmaras'], legume: ['legume', 'legumes'], aco: ['aço', 'aços'], cobre: ['cobre', 'cobres'], oleo: ['óleo', 'óleos'], compota: ['compota', 'compotas'], picles: ['conserva', 'conservas'] };
 
 // ---------- o que cresce na horta: dias, o que dá, e de quantos em quantos dias bebe ----------
 export const PLANTAS = {
@@ -72,7 +73,7 @@ export function criaProducao(C) {
   function maquina(p, titulo) {
     const faz = (r, k) => { C.gasta(Object.fromEntries(Object.entries(r.de).map(([id, n]) => [id, n * k]))); C.entrega(r.id, r.n * k); C.passaHoras(r.h * k * 0.75); C.treina(r.h * k * 0.5); C.aprende(SKILL[p.t][0], SKILL[p.t][1] * r.h * k); som.achou(); C.poeira(p.x, p.y, 6); aviso(FEITO[p.t], 2.8); };
     escolhas(titulo, [...RECEITAS_B[p.t].map(r => { const k = Math.min(6, daPraFazer(r.de, C.tenho));
-      return { txt: r.txt, info: lista(r.de), off: k < 1, porque: 'Precisa de ' + lista(r.de) + '.', f: () => (k < 2 ? faz(r, 1) : escolhas(titulo, [{ txt: 'Uma vez', info: nomeS(r), f: () => faz(r, 1) }, { txt: 'Tudo o que der, até cansar', info: C.diz(r.id, r.n * k), f: () => faz(r, k) }, { txt: 'Voltar', f: () => maquina(p, titulo) }])) }; }), { txt: 'Deixar para depois', f: () => {} }]);
+      return { txt: r.txt, info: lista(r.de), off: k < 1, porque: 'Precisa de ' + lista(r.de) + '.', f: () => (k < 2 ? faz(r, 1) : escolhas(titulo, [{ txt: 'Uma vez', info: nomeS(r), f: () => faz(r, 1) }, { txt: 'Tudo o que der, até cansar', info: C.diz(r.id, r.n * k), f: () => faz(r, k) }, { txt: 'Voltar', f: () => maquina(p, titulo) }])) }; }), ...(p.t === 'oficina' ? C.tempera.naOficina({ tenho: C.tenho, gasta: C.gasta }, () => maquina(p, titulo)) : []), { txt: 'Deixar para depois', f: () => {} }]);
   }
   // ---------- a horta ----------
   function horta(p) {

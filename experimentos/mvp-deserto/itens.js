@@ -230,7 +230,13 @@ export const EFEITOS = {
   fogo: { nome: 'Fogo', de: 'em brasa', cor: '#f08a2a', desc: 'Queima: tira vida enquanto o fogo dura.' },
   gelo: { nome: 'Gelo', de: 'gelado', cor: '#9ad6f2', desc: 'Deixa o alvo lento por um tempo.' },
   raio: { nome: 'Raio', de: 'de raio', cor: '#f4e45a', desc: 'Às vezes trava o alvo por um instante e tira o equilíbrio.' },
+  // 02/01/2027: só pelos banhos de forja (tempera.js), nunca no sorteio
+  furia: { nome: 'Fúria da Mãe', de: 'da Mãe', cor: '#e0603c', banho: true, desc: 'Quanto mais ferido você está, mais forte ela bate.' },
+  mare: { nome: 'Maré', de: 'da maré', cor: '#9ae0d0', banho: true, desc: 'Acertar devolve um pouco do fôlego.' },
+  canto: { nome: 'Canto', de: 'que canta', cor: '#f0c468', banho: true, desc: 'O golpe forte que acerta deixa tonto quem está em volta.' },
+  voo: { nome: 'Silêncio do voo', de: 'calada', cor: '#e8dcec', banho: true, desc: 'Quem leva sem ter te visto não sabe de onde veio, e demora a chamar os outros.' },
 };
+export const EFS_SORTE = Object.keys(EFEITOS).filter(k => !EFEITOS[k].banho);
 export const LENDARIAS = {
   brasaViva: { base: 'maca', nome: 'Brasa Viva', ef: 'fogo', desc: 'A maça do Brasa, com carvão aceso preso nos cravos. Ainda está quente.' },
   elo: { base: 'porrete', nome: 'Elo Partido', ef: 'raio', desc: 'O porrete do Capataz, enrolado na corrente que ele usava nos presos. Cada pancada dá um tranco que trava o corpo.' },
@@ -249,7 +255,7 @@ export function sorteia(id, sorte = 1) {
   const d = ITENS[id];
   if (d.tipo !== 'arma' || d.classe === 'arco' && sorte < 2) return novoItem(id);
   const r = Math.random(), rar = r < [0, 0.04, 0.14][sorte] ? 2 : r < [0, 0.22, 0.6][sorte] ? 1 : 0;
-  const efs = Object.keys(EFEITOS);
+  const efs = EFS_SORTE;
   return novoItem(id, 1, rar >= 2 ? { rar, ef: efs[Math.random() * efs.length | 0] } : rar ? { rar } : {});
 }
 export function nomeIt(it) {
