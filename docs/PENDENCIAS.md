@@ -10,7 +10,7 @@ Complementa `docs/PASSAGEM.md`. Levantado a pedido do Caio, dos documentos, do B
 4. **A evolução do personagem (v67, save v22):** plano aprovado em 23/12/2026 (`design/2026-12-23-habilidades.md`) e publicado em 24/12/2026 (carimbo 65). Falta acertar o ritmo jogando.
 
 ## Esperando resposta
-- **Guia Como construir e três sons (carimbo 92):** prontos em 01/01/2027, faltando o sim do Caio para publicar.
+- **Itens raros na forja e encantar armas:** pedido em 01/01/2027. Plano a mostrar e aprovar.
 - **Perder braço ou perna (save v36):** construído em 01/01/2027, no branch. Falta o sim do Caio para publicar. Acertar jogando: o prazo de dois dias, os preços (25, 180, 650, 1800) e o ritmo de quem se arrasta.
 - **Quatro miudezas (save v34):** no ar em 31/12/2026 (carimbo 88). Acertar jogando: o preço da escolta e o quanto os bandidos têm medo.
 - **Criação de personagem (save v35):** plano 2 aprovado em 31/12/2026 ("faz tudo e depois revisa"). No ar em 01/01/2027 (carimbo 89), junto com o jogo mais liso. Arte completa (três raças, seis corpos) e bateria inteira passada em 01/01/2027.

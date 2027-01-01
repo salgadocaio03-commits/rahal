@@ -4,72 +4,72 @@
 // Mochila em grade no estilo Kenshi, roupas que mudam o desenho, armas que aparecem na mão, menu do personagem,
 // zoom em níveis inteiros, dia e noite, fome, sede e sono, bandidos, moradores, tarefas e saves.
 // Controle de Xbox, teclado e mouse. Nenhum número na tela durante o jogo (só nos menus e no fps, F3).
-import { criaFeridas, novaFerida } from './feridas.js?v=91';
-import { criaJoca } from './joca.js?v=91';
-import { criaCartas } from './cartas.js?v=91';
-import { criaBolsos } from './bolsos.js?v=91';
-import { criaMarcas } from './marcas.js?v=91';
-import { criaRespeito } from './respeito.js?v=91';
-import { criaEscolta } from './escolta.js?v=91';
-import { criaVazio } from './vazio.js?v=91';
-import { FERA_NOVA, gruposNovos, gruposDeLonge, jeito, quadroNovo } from './feras.js?v=91';
-import { AGUADAS, PARADAS, LAGO, LUGARES_NOVOS, TINGE, pintaRegiao, naLaje, pertoDaEstrada } from './terras.js?v=91';
-import { criaNitido, NO_TAMANHO } from './nitido.js?v=91';
-import { REGIOES, naRegiao, regiaoEm } from './regioes.js?v=91';
-import { ritmo, segundos, soma, DIA_S } from './relogio.js?v=91';
-import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=91';
-import { volumes, ligaSom, som as somBase, ambiente, musica, lado, estadoMusica, agua as somAgua, ecoa, abafa, vozDe, estadoSom } from './som.js?v=91';
-import { ENCRUZILHADA, MW, MH, VW0, VH0, descobreSub, folhaDoMapa, GWS, GHS, LUGAR, montaMundo, empurra, contaPasso, descobre, CEL, GW, GH, entre, MINERIO, estica, K, TUNEL, dentroTunel, CASAS, casaEm, MURALHA, noBranco, naFenda, fendaN, fendaS, BRANCO, BRANCO2 } from './mundo.js?v=91';
-import { criaLuz, ACHATA } from './luz.js?v=91';
-import { SALAS, SALAS_E_CASAS } from './mundo.js?v=91';
-import { criaCarrega } from './carrega.js?v=91';
-import { criaCativos } from './cativos.js?v=91';
-import { criaCavar } from './cavar.js?v=91';
-import { criaCompanhia, passoDoPeso } from './companhia.js?v=91';
-import { precoVendaIt, armaDe as armaDoItem, LENDARIAS, FLECHAS, flechasNa, ITENS, LOJAS, ICONE, ICONE_P, novoCorpo, novoPreso, trocaMochila, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, frioDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt, fioDe, LUGAR_DA_LOJA, fatorDe, precoIt, aguaMax, veste, escudoNoBraco, semRosto, armasAVista, sempreTem } from './itens.js?v=91';
-import { monteDeTerra, criaUtensilios } from './utensilios.js?v=91';
-import { criaHabilidades } from './habilidades.js?v=91';
-import { criaVitrine, LOJA_POR_DENTRO } from './vitrine.js?v=91';
-import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=91';
-import { criaEstradas, LUTADORES } from './estradas.js?v=91';
-import { criaDonos, LUTA_DONOS } from './donos.js?v=91';
-import { criaCanions } from './canions.js?v=91';
-import { criaImersao } from './imersao.js?v=91';
-import { criaProsa } from './prosa.js?v=91';
-import { criaSegredo, FALAS, PARES } from './segredo.js?v=91';
-import { criaRivais } from './rivais.js?v=91';
-import { criaDinheiro } from './dinheiro.js?v=91';
-import { criaVilaPedra, PROSA_VILA, DICA_VILA, LUTA_VILA, CIDA, CURRAL } from './vilapedra.js?v=91';
-import { criaCobre, LUTA_VELHA } from './cobre.js?v=91';
-import { LEND_DE } from './vidaitens.js?v=91';
-import { criaVidas, LUTA_VIDAS, MERCS_VIDAS, QUADRO_VIDAS, PROSA_VIDAS, DICA_VIDAS, CARGA_VIDAS, FERA_VIDAS, CURRAIS } from './vidas.js?v=91';
-import { criaPovo, PROSA_POVO } from './povo.js?v=91';
-import { criaCinzas, LUTA_CINZAS, PROSA_CINZAS } from './cinzas.js?v=91';
-import { criaDestino } from './destino.js?v=91';
-import { criaArca, LUTA_ARCA, PROSA_ARCA, FONTE } from './arca.js?v=91';
-import { criaVerde, LUTA_VERDE, PROSA_VERDE } from './verde.js?v=91';
-import { criaDunas, PROSA_DUNAS } from './dunas.js?v=91';
-import { criaSalNorte, PROSA_SALNORTE } from './salnorte.js?v=91';
-import { peloPier, BARBEARIAS, ONDE_MEC } from './fora.js?v=91';
-import { criaComercio } from './comercio.js?v=91';
-import { criaFaccoes, LUTA_FAC } from './faccoes.js?v=91';
-import { criaSolo, LUTA_SOLO, UNICOS } from './solo.js?v=91';
-import { FUNDO, noFundo } from './fundo.js?v=91';
-import { VILAS, nasVilas } from './vilas.js?v=91';
-import { criaBiomas } from './biomas.js?v=91';
-import { criaBase } from './base.js?v=91';
-import { criaEmboscada, LUTA_ESTRADA } from './emboscada.js?v=91';
-import * as ARTE from './arte.js?v=91';
-import { criaFogos } from './fogos.js?v=91';
-import * as HEROI from './heroi.js?v=91';
-import { criaMembros } from './membros.js?v=91';
-import * as SAVE from './salvar.js?v=91';
-import * as AP from './aparencia.js?v=91';
-import * as RET from './retrato.js?v=91';
-import { criaCriacao } from './criacao.js?v=91';
-import { criaPessoal } from './pessoal.js?v=91';
-import { PAGINAS, PAGINA, imagemDe, estiloImagem, ABERTURA, urlRetrato, urlSimbolo } from './historia.js?v=91';
-import * as SEMNET from './offline.js?v=91';
+import { criaFeridas, novaFerida } from './feridas.js?v=92';
+import { criaJoca } from './joca.js?v=92';
+import { criaCartas } from './cartas.js?v=92';
+import { criaBolsos } from './bolsos.js?v=92';
+import { criaMarcas } from './marcas.js?v=92';
+import { criaRespeito } from './respeito.js?v=92';
+import { criaEscolta } from './escolta.js?v=92';
+import { criaVazio } from './vazio.js?v=92';
+import { FERA_NOVA, gruposNovos, gruposDeLonge, jeito, quadroNovo } from './feras.js?v=92';
+import { AGUADAS, PARADAS, LAGO, LUGARES_NOVOS, TINGE, pintaRegiao, naLaje, pertoDaEstrada } from './terras.js?v=92';
+import { criaNitido, NO_TAMANHO } from './nitido.js?v=92';
+import { REGIOES, naRegiao, regiaoEm } from './regioes.js?v=92';
+import { ritmo, segundos, soma, DIA_S } from './relogio.js?v=92';
+import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=92';
+import { volumes, ligaSom, som as somBase, ambiente, musica, lado, estadoMusica, agua as somAgua, ecoa, abafa, vozDe, estadoSom } from './som.js?v=92';
+import { ENCRUZILHADA, MW, MH, VW0, VH0, descobreSub, folhaDoMapa, GWS, GHS, LUGAR, montaMundo, empurra, contaPasso, descobre, CEL, GW, GH, entre, MINERIO, estica, K, TUNEL, dentroTunel, CASAS, casaEm, MURALHA, noBranco, naFenda, fendaN, fendaS, BRANCO, BRANCO2 } from './mundo.js?v=92';
+import { criaLuz, ACHATA } from './luz.js?v=92';
+import { SALAS, SALAS_E_CASAS } from './mundo.js?v=92';
+import { criaCarrega } from './carrega.js?v=92';
+import { criaCativos } from './cativos.js?v=92';
+import { criaCavar } from './cavar.js?v=92';
+import { criaCompanhia, passoDoPeso } from './companhia.js?v=92';
+import { precoVendaIt, armaDe as armaDoItem, LENDARIAS, FLECHAS, flechasNa, ITENS, LOJAS, ICONE, ICONE_P, novoCorpo, novoPreso, trocaMochila, guarda, guardaIt, tira, conta, tem, pesoTotal, cargaMax, arma, armaId, defesa, solDe, frioDe, lentidao, novoItem, novaGrade, sorteia, nomeIt, novaLendaria, EFEITOS, serIt, desIt, fioDe, LUGAR_DA_LOJA, fatorDe, precoIt, aguaMax, veste, escudoNoBraco, semRosto, armasAVista, sempreTem } from './itens.js?v=92';
+import { monteDeTerra, criaUtensilios } from './utensilios.js?v=92';
+import { criaHabilidades } from './habilidades.js?v=92';
+import { criaVitrine, LOJA_POR_DENTRO } from './vitrine.js?v=92';
+import { PN, abrePainel, fechaPainel, painelPasso, desenha as desenhaPainel, novaLoja } from './painel.js?v=92';
+import { criaEstradas, LUTADORES } from './estradas.js?v=92';
+import { criaDonos, LUTA_DONOS } from './donos.js?v=92';
+import { criaCanions } from './canions.js?v=92';
+import { criaImersao } from './imersao.js?v=92';
+import { criaProsa } from './prosa.js?v=92';
+import { criaSegredo, FALAS, PARES } from './segredo.js?v=92';
+import { criaRivais } from './rivais.js?v=92';
+import { criaDinheiro } from './dinheiro.js?v=92';
+import { criaVilaPedra, PROSA_VILA, DICA_VILA, LUTA_VILA, CIDA, CURRAL } from './vilapedra.js?v=92';
+import { criaCobre, LUTA_VELHA } from './cobre.js?v=92';
+import { LEND_DE } from './vidaitens.js?v=92';
+import { criaVidas, LUTA_VIDAS, MERCS_VIDAS, QUADRO_VIDAS, PROSA_VIDAS, DICA_VIDAS, CARGA_VIDAS, FERA_VIDAS, CURRAIS } from './vidas.js?v=92';
+import { criaPovo, PROSA_POVO } from './povo.js?v=92';
+import { criaCinzas, LUTA_CINZAS, PROSA_CINZAS } from './cinzas.js?v=92';
+import { criaDestino } from './destino.js?v=92';
+import { criaArca, LUTA_ARCA, PROSA_ARCA, FONTE } from './arca.js?v=92';
+import { criaVerde, LUTA_VERDE, PROSA_VERDE } from './verde.js?v=92';
+import { criaDunas, PROSA_DUNAS } from './dunas.js?v=92';
+import { criaSalNorte, PROSA_SALNORTE } from './salnorte.js?v=92';
+import { peloPier, BARBEARIAS, ONDE_MEC } from './fora.js?v=92';
+import { criaComercio } from './comercio.js?v=92';
+import { criaFaccoes, LUTA_FAC } from './faccoes.js?v=92';
+import { criaSolo, LUTA_SOLO, UNICOS } from './solo.js?v=92';
+import { FUNDO, noFundo } from './fundo.js?v=92';
+import { VILAS, nasVilas } from './vilas.js?v=92';
+import { criaBiomas } from './biomas.js?v=92';
+import { criaBase } from './base.js?v=92';
+import { criaEmboscada, LUTA_ESTRADA } from './emboscada.js?v=92';
+import * as ARTE from './arte.js?v=92';
+import { criaFogos } from './fogos.js?v=92';
+import * as HEROI from './heroi.js?v=92';
+import { criaMembros } from './membros.js?v=92';
+import * as SAVE from './salvar.js?v=92';
+import * as AP from './aparencia.js?v=92';
+import * as RET from './retrato.js?v=92';
+import { criaCriacao } from './criacao.js?v=92';
+import { criaPessoal } from './pessoal.js?v=92';
+import { PAGINAS, PAGINA, imagemDe, estiloImagem, ABERTURA, urlRetrato, urlSimbolo } from './historia.js?v=92';
+import * as SEMNET from './offline.js?v=92';
 // as letras precisam estar prontas antes de desenhar texto no canvas (balões e mapa)
 await Promise.all(['500 16px "Alegreya Sans"', '400 16px "Alegreya Sans"', '600 16px "Cinzel"', '700 16px "Cinzel"'].map(f => document.fonts.load(f).catch(() => null)));
 
@@ -84,10 +84,10 @@ const som = new Proxy(somBase, { get: (o, k) => k === 'em' ? x => { lado(camRef 
 // ---------- arte ----------
 async function carrega(src) { const i = new Image(); i.src = src; await i.decode(); return i; }
 const FOLHAS = { cao: 'arte/cao', hiena: 'arte/hiena', couraca: 'arte/couraca', escamado: 'arte/escamado', andarilho: '../sprite-detalhado/folha', zuleica: 'arte/zuleica', celeste: 'arte/celeste', bandido: 'arte/bandido', calango: 'arte/calango', raposa: 'arte/raposa', fucador: 'arte/fucador', corcunda: 'arte/corcunda', garapa: 'arte/garapa', casco: 'arte/casco' };
-const cen = await fetch('arte/cenario.json?v=91').then(r => r.json());
-{ const n = await fetch('arte/nitido/cenario.json?v=91').then(r => r.json()); for (const k of NO_TAMANHO) cen.pecas[k] = n.pecas[k]; }   // as sete que já vêm no tamanho certo
-const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=91').then(r => r.json());
-const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=91').then(r => r.json());
+const cen = await fetch('arte/cenario.json?v=92').then(r => r.json());
+{ const n = await fetch('arte/nitido/cenario.json?v=92').then(r => r.json()); for (const k of NO_TAMANHO) cen.pecas[k] = n.pecas[k]; }   // as sete que já vêm no tamanho certo
+const ARMAS_INFO = await fetch('../sprite-detalhado/armas/armas.json?v=92').then(r => r.json());
+const EXTRAS_INFO = await fetch('../sprite-detalhado/armas/extras.json?v=92').then(r => r.json());
 const IMG = {}, FOLHA = {}, ARMA_IMG = {};
 let MEMB = null;   // perder um braço ou uma perna (membros.js); criado depois de FER
 // o protagonista é montado em camadas (heroi.js): as raças que têm as folhas próprias
@@ -130,23 +130,23 @@ const VAZIO = document.createElement('canvas'); VAZIO.width = VAZIO.height = 1;
 function reserva(F, src) { let img = null, indo = false; return Object.defineProperty(F, 'img', { get() { if (!indo) { indo = true; carrega(src).then(i => (img = i)).catch(() => {}); } return img || VAZIO; } }); }
 const NITIDA = {};   // as armas, os chapéus e a capa com o dobro dos pixels
 await Promise.all([
-  ...[...Object.keys(ARMAS_INFO), 'extras'].map(n => Promise.all([fetch('arte/armas/' + n + '.json?v=91').then(r => r.json()), ARTE.abreImagem('arte/armas/' + n + '.png?v=91')])
+  ...[...Object.keys(ARMAS_INFO), 'extras'].map(n => Promise.all([fetch('arte/armas/' + n + '.json?v=92').then(r => r.json()), ARTE.abreImagem('arte/armas/' + n + '.png?v=92')])
     .then(([i, img]) => { NITIDA[n] = { nome: n, img, d: i.dens, ox: i.pes[0], oy: i.pes[1], q: i.quadros, col: Object.fromEntries(i.colunas.map((c, k) => [c, k])) }; }).catch(() => {})),
-  ...Object.keys(cen.pecas).map(n => ARTE.abreImagem('arte/' + (NO_TAMANHO.includes(n) ? 'nitido/' : '') + n + '.png?v=91').then(i => (IMG[n] = i))),
+  ...Object.keys(cen.pecas).map(n => ARTE.abreImagem('arte/' + (NO_TAMANHO.includes(n) ? 'nitido/' : '') + n + '.png?v=92').then(i => (IMG[n] = i))),
   ...Object.entries(FOLHAS).map(async ([n, cam]) => {
-    const info = await fetch(cam + '.json?v=91').then(r => r.json());
-    FOLHA[n] = reserva({ info, fw: info.quadro[0], fh: info.quadro[1], ox: info.pes[0], oy: info.pes[1], col: Object.fromEntries(info.colunas.map((c, i) => [c, i])) }, cam + '.png?v=91');
+    const info = await fetch(cam + '.json?v=92').then(r => r.json());
+    FOLHA[n] = reserva({ info, fw: info.quadro[0], fh: info.quadro[1], ox: info.pes[0], oy: info.pes[1], col: Object.fromEntries(info.colunas.map((c, i) => [c, i])) }, cam + '.png?v=92');
   }),
 ]);
-reserva(EXTRA, '../sprite-detalhado/armas/extras.png?v=91');
-for (const [n, inf] of Object.entries(ARMAS_INFO)) ARMA_IMG[n] = reserva({ fw: inf.quadro[0], fh: inf.quadro[1], ox: inf.pes[0], oy: inf.pes[1], col: Object.fromEntries(inf.colunas.map((c, i) => [c, i])) }, '../sprite-detalhado/armas/' + n + '.png?v=91');
+reserva(EXTRA, '../sprite-detalhado/armas/extras.png?v=92');
+for (const [n, inf] of Object.entries(ARMAS_INFO)) ARMA_IMG[n] = reserva({ fw: inf.quadro[0], fh: inf.quadro[1], ox: inf.pes[0], oy: inf.pes[1], col: Object.fromEntries(inf.colunas.map((c, i) => [c, i])) }, '../sprite-detalhado/armas/' + n + '.png?v=92');
 // v66: as folhas dos itens novos só vêm quando alguém por perto usa um deles
 const ARMA_NOVA = new Set(['funda', 'corrente', 'soqueira', 'furador', 'facasGemeas', 'arpao', 'zarabatana', 'boleadeira', 'pa', 'escudo', 'extras2', 'pa_cava', 'picareta_cava', 'arcoLongo', 'besta', 'cintoFacas', 'extras3', 'extras4', 'extrasPerto', 'extrasAgacha', 'extrasPertoAgacha', 'extras2Agacha', 'extras3Agacha', 'extras4Agacha', 'arcoChifre', 'arcoCipo', 'arcoMola', 'arcoMastro', 'arcoOsso', 'arcoEspinha', 'arcoRaio']), PEDIDA_N = new Set();
 function folhaNova(n) {
   if (!ARMA_NOVA.has(n)) return null;
   if (!PEDIDA_N.has(n)) {
     PEDIDA_N.add(n);
-    Promise.all([fetch('arte/armas/' + n + '.json?v=91').then(r => r.json()), ARTE.abreImagem('arte/armas/' + n + '.png?v=91')])
+    Promise.all([fetch('arte/armas/' + n + '.json?v=92').then(r => r.json()), ARTE.abreImagem('arte/armas/' + n + '.png?v=92')])
       .then(([i, img]) => { NITIDA[n] = { nome: n, img, d: i.dens, ox: i.pes[0], oy: i.pes[1], q: i.quadros, col: Object.fromEntries(i.colunas.map((c, k) => [c, k])) }; }).catch(() => PEDIDA_N.delete(n));
   }
   return NITIDA[n] || null;
@@ -2241,7 +2241,7 @@ function passoFera(f, dt) {
         f.ia = 'luta'; som.em(f.x).rosna(!!T.grande);
         if (f.bando !== undefined) for (const o of FERAS) if (o.bando === f.bando && !o.caido) o.ia = 'luta';
         aprende(f.fera === 'couraca' ? 'couraca' : f.fera === 'hiena' ? 'hienas' : null);
-        if (T.cartaz) { if (!G.avisou[f.fera]) { G.avisou[f.fera] = 1; cartaz(...T.cartaz, f.fera in UNICOS ? `arte/retratos/${f.fera}.jpg?v=91` : urlSimbolo('bicho_couraca')); } }
+        if (T.cartaz) { if (!G.avisou[f.fera]) { G.avisou[f.fera] = 1; cartaz(...T.cartaz, f.fera in UNICOS ? `arte/retratos/${f.fera}.jpg?v=92` : urlSimbolo('bicho_couraca')); } }
         else if (T.grande && !G.avisou.couraca) { G.avisou.couraca = 1; cartaz('A Couraça', 'Grande demais. Fuja, ou ache o lado mole.', urlSimbolo('bicho_couraca')); }
       }
     }
@@ -4619,7 +4619,7 @@ function desenhaMapaEm(c, zoom = 1, centro = null) {   // centro: o ponto do mun
 const ctxPainel = {
   nasCostas: () => eu.carrega && { nome: eu.carrega.nome, kg: CAR.extra() },
   get corpo() { return eu.corpo; }, eu, aviso: t => aviso(t, 2), som: n => som[n] && som[n](),
-  mudouRoupa: () => {}, esgotou: (k, id) => { (G.esgotou = G.esgotou || {})[k + ':' + id] = G.dia; }, largaChao: (id, q, it) => largaChao(id, q, it), fama: () => fama(), famaSimbolos: () => GRUPOS.map(g => urlSimbolo(g[2])), rep: () => GRUPOS.map(g => G.rep[g[0]]), raca: () => (eu.cara && eu.cara.nome ? { ...raca(), nome: eu.cara.nome + ', ' + raca().nome } : raca()), retrato: () => meuRetrato(), clima: () => ({ ...(G.clima || clima()), queima: G.queima || 0, descalco: !eu.corpo.eq.pes }), retrato: () => 'arte/retratos/jogador_' + eu.raca + '.jpg?v=91',
+  mudouRoupa: () => {}, esgotou: (k, id) => { (G.esgotou = G.esgotou || {})[k + ':' + id] = G.dia; }, largaChao: (id, q, it) => largaChao(id, q, it), fama: () => fama(), famaSimbolos: () => GRUPOS.map(g => urlSimbolo(g[2])), rep: () => GRUPOS.map(g => G.rep[g[0]]), raca: () => (eu.cara && eu.cara.nome ? { ...raca(), nome: eu.cara.nome + ', ' + raca().nome } : raca()), retrato: () => meuRetrato(), clima: () => ({ ...(G.clima || clima()), queima: G.queima || 0, descalco: !eu.corpo.eq.pes }), retrato: () => 'arte/retratos/jogador_' + eu.raca + '.jpg?v=92',
   companheiro: () => [CAO.dono ? 'Biscoito, ' + (CAO.caido ? 'caído' : estadoCao() || 'bem') : '', ...CARGAS.filter(f => f.dono).map(f => f.nome + ', ' + (f.caido ? 'caída' : estadoCarga(f) || 'bem') + (f.modo !== 'segue' ? ', esperando onde você deixou' : '')), ...soltos().map(joca => joca.nome + ', ' + (joca.caido ? 'desacordado' : joca.vida > 0.9 ? 'inteiro' : joca.vida > 0.5 ? 'machucado' : 'muito ferido') +
     (joca.modo === 'espera' ? ', esperando onde você deixou' : ', andando com você') + ' · ' + (joca.corpo.eq.arma1 ? nomeIt(joca.corpo.eq.arma1).toLowerCase() : 'de mãos vazias'))].filter(Boolean).join(' · '),
   serve: id => { const l = FOG.serve(id); return l.length ? [...l, (E.usaPad ? 'Segure Select' : 'Tecla B') + ' para montar'] : l; }, usaItem: e => usaItem(e), diarioHTML: () => DES.html(), marcas: () => DES.marcas(), graves: () => Object.keys(G.dest.grave).map(k => (raca().maquina ? { cabeca: 'chapa da cabeça amassada', tronco: 'peito rachado', pernas: 'joelho fora do eixo', braco: 'ombro solto' } : { cabeca: 'corte fundo na cabeça', tronco: 'costela quebrada', braco: 'braço quebrado', pernas: 'perna em mau estado' })[k]).concat(MEMB.linhas(eu)), naoUsa: it => MEMB.naoUsa(eu, it), mundoHTML, mundoN: () => paginasAbertas().length, controlesHTML: () => CONTROLES, desenhaRetrato, desenhaMapa: desenhaMapaEm, riscos: MRC,
@@ -4942,12 +4942,12 @@ function telaDoBarbeiro(jeito, mudou) {
 // o seu retrato, com a roupa que está vestindo: no menu, no diário, nas falas e nos saves. Enquanto não chega, o da raça
 const FOTO = { k: '', url: '', mini: '' };
 function meuRetrato(mini = false) {
-  const velha = `arte/retratos/jogador_${eu.raca}.jpg?v=91`; if (!eu.cara || eu.cara.antiga) return mini ? '' : velha;
+  const velha = `arte/retratos/jogador_${eu.raca}.jpg?v=92`; if (!eu.cara || eu.cara.antiga) return mini ? '' : velha;
   const v = vestido(eu.corpo, [], '', null, eu.cara), k = AP.texto(eu.cara) + v.camadas.join() + JSON.stringify(v.cores);
   if (k !== FOTO.k) { const c = RET.quadrado(eu.cara, v); if (!c) return mini ? FOTO.mini : velha; const p = document.createElement('canvas'); p.width = p.height = 72; const x = p.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, 72, 72); Object.assign(FOTO, { k, url: c.toDataURL('image/png'), mini: p.toDataURL('image/jpeg', 0.8) }); }
   return mini ? FOTO.mini : FOTO.url;
 }
-const fotoDoSave = n => { const d = SAVE.le(n); return d && d.eu.foto && /^data:image\/jpeg;base64,[\w+/=]+$/.test(d.eu.foto) ? d.eu.foto : d ? `arte/retratos/jogador_${RACAS[d.eu.raca] ? d.eu.raca : 'humano'}.jpg?v=91` : null; };
+const fotoDoSave = n => { const d = SAVE.le(n); return d && d.eu.foto && /^data:image\/jpeg;base64,[\w+/=]+$/.test(d.eu.foto) ? d.eu.foto : d ? `arte/retratos/jogador_${RACAS[d.eu.raca] ? d.eu.raca : 'humano'}.jpg?v=92` : null; };
 // ---------- a cena do menu inicial: só a pintura do Muse, com um zoom lento (feito no CSS) ----------
 // ---------- o diário do mundo (aba Mundo) e a abertura ----------
 const imagemEu = p => (p.retrato ? { url: meuRetrato(), inteira: true } : imagemDe(p, eu.raca));
@@ -4981,7 +4981,7 @@ function comecaAbertura(fim) {
 function quadroSeguinte() {
   const a = G.ab; a.i++; a.t = 0; a.espera = 0.35;
   if (a.i >= ABERTURA.length) { fimAbertura(); return; }
-  const q = ABERTURA[a.i], im = q.pagina ? imagemEu(PAGINA[q.pagina]) : { url: 'arte/menu/fundo_menu.jpg?v=91', inteira: true };
+  const q = ABERTURA[a.i], im = q.pagina ? imagemEu(PAGINA[q.pagina]) : { url: 'arte/menu/fundo_menu.jpg?v=92', inteira: true };
   const el = $('abQuadro'); el.classList.remove('on'); el.setAttribute('style', estiloImagem(im)); void el.offsetWidth; el.classList.add('on');
   a.dura = q.dura || 9.5;
   $('abTexto').innerHTML = q.linhas.map((l, k) => `<p style="animation-delay:${0.6 + k * 1.6}s">${l}</p>`).join('');
