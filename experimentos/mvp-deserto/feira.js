@@ -1,11 +1,11 @@
 // Rahal, mini jogo: o Mar de Dunas (26/12/2026). É a região mais vazia, de propósito: a feira do pano azul só existe em duas noites a
 // cada volta das luas, a carroça grande só aparece quando o vento quer, e de manhã não sobra nem a marca.
 // O que é o bicho de baixo e por que a Guilda nega a rota ficam sem resposta. Estado que o save guarda: G.reg.dunas.
-import { criaRegiao } from './regiao.js?v=90';
-import { some, dicas } from './povoado.js?v=90';
-import { viva, K0 } from './salas.js?v=90';
-import { FEIRA, ENTERRADA } from './fora.js?v=90';
-import { ESTACAS, PARADAS_POVO, LUGARES_NOVOS as N } from './terras.js?v=90';
+import { criaRegiao } from './regiao.js?v=91';
+import { some, dicas } from './povoado.js?v=91';
+import { viva, K0 } from './salas.js?v=91';
+import { FEIRA, ENTERRADA } from './fora.js?v=91';
+import { ESTACAS, PARADAS_POVO, LUGARES_NOVOS as N } from './terras.js?v=91';
 const L = (dx, dy, ex) => ({ x: FEIRA.x + dx, y: FEIRA.y + dy, ...ex }), DIA = 14;
 const GENTE = [
   ['faisco', 'Faísco', 'o Faísco', 'andarilho', 0, [[0, L(-110, 230, { ronda: 40, fogo: 1 })]]],

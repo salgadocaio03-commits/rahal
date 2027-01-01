@@ -176,6 +176,8 @@ with sync_playwright() as p:
         ms = e("() => { const l = []; for (let i = 0; i < 90; i++) { const t = performance.now(); __mvp.passo(1 / 60); __mvp.desenha(); l.push(performance.now() - t); } l.sort((a, b) => a - b); return l[45]; }"); ok(ms < 14, f'tudo junto: {ms:.1f} ms por quadro'); foto('tudo')
 
     def desenho():
+        for id, folha in (('espada', 'extrasPertoAgacha'), ('pa', 'extras2Agacha'), ('besta', 'extras3Agacha'), ('arcoOsso', 'extras4Agacha')):   # agachado, a arma nas costas se inclina com o corpo
+            nova(); r = e("async ([id, f]) => { eu.corpo.eq.mochila = null; eu.corpo.eq.arma2 = null; poe('arma1', id); for (let i = 0; i < 20 && !__mvp.NITIDA[f]; i++) { eu.agachado = true; eu.dir = 4; __mvp.desenha(); await new Promise(r => setTimeout(r, 150)); } eu.agachado = false; const N = __mvp.NITIDA[f]; return !!N && N.q['4,' + N.col['costas_' + id]] !== undefined; }", [id, folha]); ok(r, f'{id} nas costas, agachado: desenho próprio')
         for id in ('funda', 'corrente', 'soqueira', 'furador', 'facasGemeas', 'arpao', 'zarabatana', 'boleadeira', 'pa', 'escudo'):
             nova(); r = e("async id => { poe('tronco', 'tunica'); poe(id === 'escudo' ? 'arma2' : 'arma1', id); __mvp.desenha(); await new Promise(r => setTimeout(r, 700)); const N = __mvp.NITIDA[id]; return N && Object.keys(N.q).length; }", id); ok(r and r > 12, f'{id}: folha aberta ({r} quadros)')
             fo = []
