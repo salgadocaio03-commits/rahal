@@ -31,9 +31,12 @@ Três jeitos de andar, do pior ao melhor:
 | **Muleta** (uma mão ocupada) **ou perna de pau** | anda quase normal, não corre, rola curto |
 
 ## 4. Por que o jogo não acaba (a parte mais importante)
-Ao perder a perna você **acorda num lugar seguro**, nunca largado no deserto: quem te achou (a companhia, a Guilda, um mascate, o povo do
-lugar) te levou. A partir daí, sempre há saída **sem uma cunha no bolso**:
-1. **Muleta de graça**: feita no menu Construir com 1 madeira; e quem te socorreu já deixa um galho ao lado. Ninguém fica só arrastando por mais do que se quiser.
+**Mudou em 01/01/2027, a pedido do Caio: nada de acordar num lugar seguro.** Você acorda **onde caiu**, com a perna perdida, e sai dali por
+conta própria. (O que já existe hoje ao cair, como ser preso pelas Correntes, continua igual.) Há saída sem uma cunha no bolso:
+1. **Muleta**, no menu Construir (B ou segurar Select), em qualquer lugar, no chão mesmo: 2 lenhas (galho seco) e 1 trapo, **ou** 1 osso comprido e 1 trapo, **ou** uma lança que
+   você tenha (vira apoio e volta a ser lança depois). Dá para juntar galho e osso com a mão, se arrastando: moita seca, árvore morta, carcaça.
+   Ao cair, o jogo confere se existe um desses a uma distância curta de se arrastar; se não houver, a areia descobre uma ossada. Sem trapo também sai,
+   só machuca a mão e anda um pouco mais devagar. **Gritar** (segurar o botão de falar) chama quem estiver passando na estrada, amigo ou não.
 2. **Perna de pau / braço de gancho**: 3 madeiras, 1 pano e 1 corda, na bancada, ou 25 cunhas. Devolve quase tudo, menos correr a fundo.
 3. **Trabalhar sentado**: três serviços que se faz sem perna e sem dinheiro (separar sucata no Ponto Final, descascar na Cumbuca, vigiar o fogo da caravana): pagam pouco, mas pagam a perna de pau em um dia.
 4. **Fiado**: o mecânico instala a peça de sucata e cobra em partes, com a mesma regra da dívida da Lua (atrasou, vem gente cobrar).
