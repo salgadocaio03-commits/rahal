@@ -10,9 +10,8 @@ Casco que só somam força (`pecaCasco`), empréstimo da Lua (`dinheiro.js`).
 2. **Cair de novo com o mesmo membro já grave** deixa o membro **por um fio**: escurece, o boneco segura o braço, a pessoa
    sente e quem anda junto comenta. Há **dois dias do mundo** (uma hora de jogo, mais ou menos) para salvar: benzedeira, clínica, agulha,
    ou descanso com tala (esse salva metade das vezes). Passou o prazo, perde.
-3. **Perda na hora** só em três casos que a pessoa vê chegando: bicho grande que te derruba mordendo a perna já grave; o golpe final de
-   um chefe no membro já grave; e as máquinas (serra da Beira-Funda). Nunca no primeiro tombo, nunca por golpe comum, nunca com o
-   corpo inteiro.
+3. **Perda na hora** só em dois casos que a pessoa vê chegando: bicho grande que te derruba com a perna já grave, e um chefe que te
+   derruba com o membro já grave. Nunca no primeiro tombo, nunca por golpe comum, nunca com o corpo inteiro.
 4. No máximo **um membro por queda**, e **uma perna e um braço ao todo** (nunca as duas pernas). Nos primeiros três dias do mundo não acontece.
 5. Opções: interruptor **"Perder membros"** (ligado). Desligado, tudo fica como hoje.
 
@@ -36,8 +35,8 @@ conta própria. (O que já existe hoje ao cair, como ser preso pelas Correntes, 
 1. **Muleta**, no menu Construir (B ou segurar Select), em qualquer lugar, no chão mesmo: 2 lenhas (galho seco) e 1 trapo, **ou** 1 osso comprido e 1 trapo, **ou** uma lança que
    você tenha (vira apoio e volta a ser lança depois). Dá para juntar galho e osso com a mão, se arrastando: moita seca, árvore morta, carcaça.
    Ao cair, o jogo confere se existe um desses a uma distância curta de se arrastar; se não houver, a areia descobre uma ossada. Sem trapo também sai,
-   só machuca a mão e anda um pouco mais devagar. **Gritar** (segurar o botão de falar) chama quem estiver passando na estrada, amigo ou não.
-2. **Perna de pau / braço de gancho**: 3 madeiras, 1 pano e 1 corda, na bancada, ou 25 cunhas. Devolve quase tudo, menos correr a fundo.
+   só machuca a mão e anda um pouco mais devagar. **Gritar** (o botão de usar, quando não há nada perto) chama quem estiver passando na estrada, amigo ou não.
+2. **Perna de pau / braço de gancho**: 4 lenhas, 1 trapo e 1 couro, na bancada, ou 25 cunhas. Devolve quase tudo, menos correr a fundo.
 3. **Trabalhar sentado**: três serviços que se faz sem perna e sem dinheiro (separar sucata no Ponto Final, descascar na Cumbuca, vigiar o fogo da caravana): pagam pouco, mas pagam a perna de pau em um dia.
 4. **Fiado**: o mecânico instala a peça de sucata e cobra em partes, com a mesma regra da dívida da Lua (atrasou, vem gente cobrar).
 5. **Achar**: peças no Cemitério de Naves, em Cascos caídos e com chefes. Dá para levar a peça e pagar só a instalação.
@@ -58,7 +57,7 @@ Assim a perda custa **uns dois dias ruins**, e não a partida. Quem não liga pa
   e paga com óleo. As peças de Casco de hoje viram a de oficina para ele; quem já instalou no save continua com ela.
 
 ## 6. Os outros
-- **Sarko, Joca e contratado** também podem perder, com as mesmas chances, e as mesmas saídas. Você compra a peça para eles.
+- **O Sarko e o Joca** também podem perder, com as mesmas chances e as mesmas saídas. O contratado, não (ele vai embora em três dias). Você compra a peça para eles.
 - Inimigos comuns não perdem membro (seriam 90 pessoas para redesenhar). 
 - **Moradores com braço ou perna mecânica** (pedido do Caio): cinco pessoas espalhadas pelo mapa, cada uma com a sua peça, a sua história e conversas que só ela tem; falam diferente com quem também perdeu um membro.
 

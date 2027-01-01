@@ -443,7 +443,7 @@ function abaPersonagem() {
   return `<div class="pers">
     <div class="eqCol">${slot('cabeca', 'Cabeça')}${slot('tronco', 'Tronco')}${slot('pernas', 'Pernas')}${slot('pes', 'Pés')}</div>
     <div class="persBoneco"><canvas id="retrato" width="300" height="260"></canvas>
-      <div class="persEstado"><b class="${estado === 'Inteiro' ? '' : 'mal'}">${estado}</b>${eu.sangra > 0.03 ? '<span class="mal">sangrando</span>' : ''}${(ctx.graves ? ctx.graves() : []).map(t => `<span class="mal">${t}</span>`).join('')}${(partes ? partes.split(' · ') : []).map(t => `<span class="fer">${t}</span>`).join('')}</div>
+      <div class="persEstado"><b class="${estado === 'Inteiro' ? '' : 'mal'}">${estado}</b>${eu.sangra > 0.03 ? '<span class="mal">sangrando</span>' : ''}${(ctx.graves ? ctx.graves() : []).map(t => `<span class="${/^(braço|perna) (de|da) /.test(t) && !t.includes('emperrad') ? '' : 'mal'}">${t}</span>`).join('')}${(partes ? partes.split(' · ') : []).map(t => `<span class="fer">${t}</span>`).join('')}</div>
       ${ctx.marcas && ctx.marcas().length ? `<div class="persMarcas">${ctx.marcas().map(([onde, de]) => `<span><b>${onde}</b> ${de}</span>`).join('')}</div>` : ''}
       <small>gire com ${E.usaPad ? 'o direcional' : 'as setas'}</small></div>
     <div class="eqCol">${slot('arma1', 'Mão')}${slot('arma2', 'Segunda')}${slot('mochila', 'Mochila')}

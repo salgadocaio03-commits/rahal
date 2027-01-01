@@ -107,7 +107,7 @@ with sync_playwright() as p:
         e("() => { hora(8); pasta(VP.x, VP.y + 260); roda(.3); G.vp.cofre = 200; }"); e("() => { hora(8); roda(.2); }"); fala('abilio'); passa_fala(); fala('abilio'); passa_fala(); ok(escolhe('Dizer o que faria') and escolhe('Remédio'), 'o dinheiro guardado vira outra coisa'); r = e("[G.vp.gasto, G.vp.cofre]"); ok(r == ['remedio', 0], str(r)); passa_fala(); e('limpa(); G.emb.covil = 0')
 
     def save():
-        nova(); r = e("() => { G.vp.conf = .4; G.vp.armas = 2; G.vp.pobre = .3; const d = JSON.parse(JSON.stringify(m.dadosSave())); V.comeca(null); V.comeca(d.vp); return [d.v || S.SAVE_V, G.vp.conf, G.vp.armas, G.vp.pobre]; }"); ok(r[0] == 35 and r[1:] == [.4, 2, .3], f'o save guarda a vila {r}')
+        nova(); r = e("() => { G.vp.conf = .4; G.vp.armas = 2; G.vp.pobre = .3; const d = JSON.parse(JSON.stringify(m.dadosSave())); V.comeca(null); V.comeca(d.vp); return [d.v || S.SAVE_V, G.vp.conf, G.vp.armas, G.vp.pobre]; }"); ok(r[0] == 36 and r[1:] == [.4, 2, .3], f'o save guarda a vila {r}')
         r = e("() => { const d = S.MIGRA[30]({ v: 30 }); V.comeca(d.vp); return [d.v, G.vp.conf, G.vp.cofre]; }"); ok(r[0] == 31 and r[1] == 0 and r[2] > 0, f'save antigo começa do zero {r}')
         r = e("() => { V.comeca({ conf: 'x', cofre: null, cob: NaN }); return [G.vp.conf, G.vp.cofre, Number.isFinite(G.vp.cob)]; }"); ok(r == [0, 96, True], f'save estragado não quebra {r}')
 

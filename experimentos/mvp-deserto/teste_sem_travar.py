@@ -1,6 +1,6 @@
 """O jogo nunca pode travar nem prender você. Um robô joga sozinho, apertando de tudo em todo lugar, com o grupo todo junto, e de tempos em
 tempos solta os botões e confere: dá para fechar o que está aberto, dá para andar, ninguém do grupo sumiu, nenhum número quebrou, nenhum erro.
-    python3 teste_sem_travar.py [8000] [semente=1] [horas=6] [save=arquivo.json]     (horas do relógio do jogo; o jogo anda acelerado)"""
+    python3 teste_sem_travar.py [8000] [semente=1] [horas=6] [save=arquivo.json] [falta=1: sem braço ou perna, sempre trocando]     (horas do relógio do jogo; o jogo anda acelerado)"""
 import json, sys, time
 from playwright.sync_api import sync_playwright
 A = sys.argv[1:]; PORTA = next((a for a in A if a.isdigit()), '8000'); V = dict(a.split('=', 1) for a in A if '=' in a)
@@ -53,6 +53,8 @@ with sync_playwright() as p:
     pg.set_default_timeout(120000); e(ROBO, [SEM, json.load(open(V['save'])) if 'save' in V else None])
     t0 = time.time(); ini = e('m.G.dia*1440+m.G.min'); males = []; jogado = 0; lim = float(V.get('segundos', 1e9)); passos = 0
     while jogado < HORAS * 60 and time.time() - t0 < lim:
+        if 'falta' in V: e('''k => { const g = m.G, n = ['coto', 'coto', 'pau', 'sucata', 'oficina', 'arca'], um = a => a[Math.random() * a.length | 0], f = () => ({ perna: Math.random() < .7 ? { l: um(['e', 'd']), p: um(n), uso: Math.random() * 1.1 } : null, braco: Math.random() < .5 ? { l: um(['e', 'd']), p: um(n) } : null, muleta: um([0, 0, 1, 2]), fio: Math.random() < .2 ? { p: um(['braco', 'perna']), ate: g.dia + g.min / 1440 + .05, tala: 0 } : null });
+          if (k % 5 === 0 && !g.evento) { m.MEMB.comeca({ eu: f(), joca: f(), joca2: f() }); for (const o of [m.eu, ...m.NOSSOS]) m.MEMB.larga(o); m.guarda(m.eu.corpo.grade, um(['lenha', 'ossoLongo', 'trapos', 'oleo']), 2); m.eu.corpo.cunhas += 300; if (k % 10 === 0) { const j = m.joca; if (!m.eu.sub && !j.foi) Object.assign(j, { preso: false, modo: 'segue', caido: false, sub: false, x: m.eu.x + 40, y: m.eu.y }); if (m.MEMB.semPerna(m.eu) && m.eu.estado === 'livre') m.MEMB.leva(j); } } }''', passos)
         e('joga(12)'); mal = e('confere()'); e('vigora()'); passos += 1; jogado = e('m.G.dia*1440+m.G.min') - ini
         if mal:
             males.append(mal); print('   ', json.dumps(mal, ensure_ascii=False)[:900], flush=True)

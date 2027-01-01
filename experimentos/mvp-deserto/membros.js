@@ -74,16 +74,16 @@ export function criaMembros(C) {
   const calor = () => (metal(eu) >= 3 ? 1.12 : 1);   // chapa no sol do Vazio
 
   // ---------- perder ----------
-  // um tombo: o que já estava grave fica por um fio; nos três casos que se vê chegar, vai embora ali mesmo. Devolve o texto do que houve
+  // um tombo: o que já estava grave fica por um fio; nos dois casos que se vê chegar (bicho grande, chefe), vai embora ali mesmo. Devolve o texto do que houve
   // graveAntes: as partes que já estavam graves antes deste tombo
   function queda(o, por, graveAntes) {
     if (!C.ligado() || G.dia <= CEDO && !G.membCedo || !(o === eu || o.nosso)) return '';
     const m = M(o), f = FER.F(o), cand = PARTES.filter(p => graveAntes[DA_FERIDA[p]] && (f[DA_FERIDA[p]] || 0) >= 0.5 && !m[p]).sort((a, b) => f[DA_FERIDA[b]] - f[DA_FERIDA[a]]);
     for (const p of PARTES) if (m[p] && DIAS_OLEO[m[p].p] && (f[DA_FERIDA[p]] || 0) >= 0.55) m[p].uso = Math.max(m[p].uso || 0, 1);   // a peça apanhou no lugar da carne: emperra
     if (!cand.length) return '';
-    const bicho = por && por.fera && C.bichoGrande(por), chefe = por && por.chefe, naHora = maq(o) || chefe || por && por.serra;
+    const bicho = por && por.fera && C.bichoGrande(por), chefe = por && por.chefe, naHora = maq(o) || chefe;
     const p = bicho && cand.includes('perna') ? 'perna' : cand[0];
-    if (naHora || bicho && p === 'perna') return ' ' + perde(o, p, bicho ? 'bicho' : chefe ? 'chefe' : por && por.serra ? 'serra' : 'fio');
+    if (naHora || bicho && p === 'perna') return ' ' + perde(o, p, bicho ? 'bicho' : chefe ? 'chefe' : 'fio');
     if (m.fio) return '';
     m.fio = { p, ate: agora() + PRAZO, tala: 0 }; f[DA_FERIDA[p]] = Math.max(f[DA_FERIDA[p]], 0.7);
     return (o === eu ? ' ' + FALA_M.fio[p][R() * FALA_M.fio[p].length | 0] : '') + (o === eu ? ' Tem uns dois dias para alguém que entende olhar isso: benzedeira, clínica, ou uma agulha boa.' : '');
@@ -96,7 +96,7 @@ export function criaMembros(C) {
     if (o === eu) { C.lembra(maq(o) ? 'Perdi ' + (p === 'braco' ? 'um braço' : 'uma perna') + '. Era só ferro, eu fico dizendo.' : 'Perdi ' + (p === 'braco' ? 'o ' : 'a ') + nomeDe(o, p, l) + '. Acordei no mesmo lugar, com menos.'); setTimeout(() => comenta(p), 9000); }
     const N = (p === 'braco' ? 'o ' : 'a ') + nomeDe(o, p, l);
     if (o !== eu) { balao(o, FALA_M.deles[o.nosso][p], 4, 1); return 'O ' + o.nome + ' perdeu ' + N + '.'; }
-    return (maq(o) ? 'Você perdeu ' + N + ': o encaixe partiu. ' : por === 'bicho' ? 'O bicho levou ' + N + '. ' : por === 'chefe' ? 'O último golpe levou ' + N + '. ' : por === 'serra' ? 'A serra levou ' + N + '. ' : 'Não deu para salvar ' + N + '. ')
+    return (maq(o) ? 'Você perdeu ' + N + ': o encaixe partiu. ' : por === 'bicho' ? 'O bicho levou ' + N + '. ' : por === 'chefe' ? 'O último golpe levou ' + N + '. ' : 'Não deu para salvar ' + N + '. ')
       + (p === 'perna' ? 'Dá para se arrastar. Com dois galhos e um trapo se faz uma muleta: ' + C.botaoConstruir() + '.' : 'Com uma mão só dá para segurar faca, espada, porrete.' + (caiu ? ' O que pedia duas ficou na mochila.' : ''));
   }
   // onde cair sem perna tem de haver de que fazer uma muleta: se não há galho por perto, a areia mostra uma ossada
