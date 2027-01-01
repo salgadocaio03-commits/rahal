@@ -8,7 +8,7 @@ const SOBE = [0.34, 0.3, 0.26], DESCE = [0.22, 0.28, 0.3];   // segundos de cada
 
 export function criaCarrega(C) {
   const { G, eu, som, aviso, balao, ARTE, HEROI, clamp } = C;
-  let gesto = null, chamou = null, mexeu = false;
+  let gesto = null, chamou = null, mexeu = false, arfa = 0;
 
   // ---------- o peso ----------
   const pesoDele = b => (b.kg || 70) + (b.corpo ? pesoTotal(b.corpo) : 0);
@@ -55,7 +55,7 @@ export function criaCarrega(C) {
   function pega(b) {
     if (gesto || eu.carrega) return; if (C.naoDa()) { som.nao(); return aviso(C.naoDa(), 2.5); }
     eu.ang = C.angDe(b.x - eu.x, b.y - eu.y); eu.dir = C.dirDe(eu.ang); eu.trava = null;
-    eu.carrega = b; b.sub = eu.sub; chamou = null; mexeu = false; pede(b);
+    eu.carrega = b; b.sub = eu.sub; arfa = 1.6; chamou = null; mexeu = false; pede(b);
     gesto = { t: 0, sobe: true }; Object.assign(eu, { estado: 'ergue', acao: null, vx: 0, vy: 0, agachado: false, bloqueando: false });
     som.em(b.x).acerto(0.4, false);
     if (total() > (cargaMax(eu.corpo) + COSTAS) * 1.25) aviso('Pesado demais, com tudo o que você já leva. Dá para andar, bem devagar.', 3.5);
@@ -87,6 +87,7 @@ export function criaCarrega(C) {
     if (gesto) { passoGesto(dt); if (eu.carrega) { if (eu.carrega.carregado) junto(eu.carrega); dica(null); return true; } }
     const b = eu.carrega; if (!b) return false;
     junto(b);
+    if (eu.anda && (arfa -= dt) < 0) { arfa = 1.5 + 2.2 * passada(); som.ofego(3); }   // andando com o peso: quanto mais pesado, mais ele arfa
     const f = C.ficha(b), falta = f ? C.falta(b) : b.acorda ? b.acorda - G.t : 1e9;
     if (falta < 0) { chamou = null; C.acordou(b); return true; }
     if (falta < 30 && !mexeu) { mexeu = true; balao(b, 'Hmm... que... onde...', 2.6, 0); }

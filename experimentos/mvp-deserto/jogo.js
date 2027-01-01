@@ -1267,7 +1267,7 @@ function pisa(f, pe, col) {
   if (G.pegadas.length > 340) G.pegadas.shift();
   const n = f.correndo || f === eu && eu.carrega ? 7 : f.agachado ? 1 : 3, cor = C.po || AREIA[3 + (R() < 0.4 ? 1 : 0)];
   if (C.tipo !== 'tabua') for (let i = 0; i < (C.tipo === 'pedra' ? n >> 1 : n); i++) G.poeira.push({ x: x + entre(-6, 6), y: y - 1, vx: entre(-24, 24) - f.vx * (f.correndo ? 0.35 : 0.12), vy: entre(-30, -6), t: 0, v: entre(0.35, 0.7), tam: 1 + (R() * (f.correndo ? 3 : 2) | 0), c: cor });
-  if (f === eu && !eu.agachado && !UTI.mudo()) som.passo(f.correndo, C.tipo);
+  if (f === eu && !eu.agachado && !UTI.mudo()) som.passo(f.correndo, C.tipo, eu.carrega ? 2.2 : 1);
   else if (f !== eu && Math.hypot(f.x - eu.x, f.y - eu.y) < 420) som.em(f.x).passo(f.correndo, C.tipo, 0.35);
 }
 // arrastar os pés (freada, golpe com avanço): um leque de areia na frente
@@ -4010,7 +4010,7 @@ function entregaProcurado(b, gd) {
   eu.carrega = null; if (gd) { gd.ang = angDe(eu.x - gd.x, eu.y - gd.y); gd.dir = dirDe(gd.ang); }
   Object.assign(b, { carregado: false, oculto: true, caido: true, revistado: true });
   const P = procAtual();
-  G.presos++; G.proxProcurado = G.dia + 2; eu.corpo.cunhas += P.paga; mudaFama('ferrugem', 0.2); som.missao(); tarefaFeita('Procura-se: ' + P.nome);
+  G.presos++; G.proxProcurado = G.dia + 2; eu.corpo.cunhas += P.paga; mudaFama('ferrugem', 0.2); som.paga(); tarefaFeita('Procura-se: ' + P.nome);
   const valor = extensoF(P.paga); const doPF = gd && gd.id === 'guardaPF';
   abreFala(gd ? gd.nome : 'Guarda da Ferrugem', [doPF ? 'O ' + P.nome + '! Achei que ele ia sumir no oeste para sempre. Tem cartaz dele em tudo quanto é parede.' : 'Olha só quem chegou! O ' + P.nome + '.', valor[0].toUpperCase() + valor.slice(1) + ' cunhas, como no cartaz. ' + (doPF ? 'Eu mando a conta para a Ferrugem.' : 'A Ferrugem paga o que promete.')]);
 }

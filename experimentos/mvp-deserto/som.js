@@ -184,6 +184,8 @@ export const som = {
   sussurro: () => { for (let i = 0; i < 5; i++) sopro({ dur: 0.07, f: rnd(1400, 2400), q: 4, vol: 0.025, quando: i * 0.09 }); },
   menu: () => { sopro({ dur: 0.012, f: 1900, q: 3, vol: 0.06 }); onda({ f: 950, dur: 0.03, vol: 0.02 }); },
   moeda: () => { for (let i = 0; i < 3; i++) metal({ f: rnd(2400, 3600), dur: 0.18, vol: 0.025, brilho: 0.3, quando: i * rnd(0.04, 0.07) }); },
+  // pagamento contado na mão: um punhado de cunhas caindo umas sobre as outras, e as últimas mais devagar
+  paga: () => { let q = 0; for (let i = 0; i < 11; i++) { metal({ f: rnd(2300, 3700), dur: rnd(0.16, 0.3), vol: rnd(0.04, 0.065), brilho: 0.35, quando: q }); q += i < 7 ? rnd(0.05, 0.1) : rnd(0.13, 0.22); } graos({ n: 8, janela: 0.5, f: 4200, vol: 0.03 }); },
   nao: () => { tocaOud(50, 0, 0.6, busEf, 0.12); },
   picareta: (min = 'ferro') => {
     sopro({ dur: 0.01, f: 4000, tipo: 'highpass', vol: 0.3 });
@@ -193,7 +195,7 @@ export const som = {
     onda({ f: 110, f2: 60, dur: 0.08, vol: 0.2 });
   },
   // ofego: puxa o ar e solta, curto (quando o fôlego acaba)
-  ofego: () => { sopro({ dur: 0.22, f: 1100, f2: 1400, q: 1.2, vol: 0.05, ataque: 0.1 }); sopro({ dur: 0.28, f: 800, f2: 600, q: 1.2, vol: 0.06, ataque: 0.05, quando: 0.3 }); },
+  ofego: (k = 1) => { sopro({ dur: 0.22, f: 1100, f2: 1400, q: 1.2, vol: 0.05 * k, ataque: 0.1 }); sopro({ dur: 0.28, f: 800, f2: 600, q: 1.2, vol: 0.06 * k, ataque: 0.05, quando: 0.3 }); },
   // bichos: latido curto, rosnado grave, ganido e a risada da hiena
   late: () => { for (let i = 0; i < 2; i++) { onda({ f: rnd(380, 460), f2: rnd(220, 260), dur: 0.09, vol: 0.18, tipo: 'sawtooth', corte: 1400, quando: i * 0.19 }); sopro({ dur: 0.07, f: 900, q: 1.5, vol: 0.1, quando: i * 0.19 }); } },
   rosna: (grande = false) => { onda({ f: grande ? 55 : 95, f2: grande ? 42 : 80, dur: grande ? 1.2 : 0.7, vol: grande ? 0.4 : 0.22, tipo: 'sawtooth', corte: grande ? 260 : 520, ataque: 0.12 }); sopro({ dur: grande ? 1.1 : 0.6, f: grande ? 220 : 420, tipo: 'lowpass', vol: grande ? 0.3 : 0.12, ataque: 0.1, grave: grande }); },
