@@ -126,7 +126,7 @@ def save(J):
     r = J.e("""() => { zeraM(); const d = JSON.parse(JSON.stringify(m.dadosSave())); d.v = 35; delete d.memb; const n = S.importa ? 0 : 0; const x = m.MIGRA[35](d); m.aplicaSave(x); return [x.v, B.M(eu).perna, B.M(eu).braco]; }"""); ok(r == [36, None, None], 'save de antes abre inteiro')
 
 def menu(J):
-    pre(J); J.e("() => { tira('perna'); roda(.6); }"); J.pg.keyboard.press('Tab'); J.e('roda(.2)'); J.pg.wait_for_timeout(300); t = J.e("document.getElementById('painel').textContent"); ok('sem a perna' in t, 'o menu do corpo mostra o que falta'); J.pg.screenshot(path='prints/membros_menu.png'); J.e("limpa()")
+    pre(J); J.e("() => { tira('perna'); roda(.6); }"); J.pg.keyboard.press('Tab'); J.e('roda(.2)'); J.pg.wait_for_timeout(300); t = J.e("document.getElementById('painel').textContent"); ok('sem a perna' in t, 'o menu do corpo mostra o que falta'); J.pg.screenshot(path='../../tests/out/mvp/membros_menu.png'); J.e("limpa()")
 
 def controle(J):   # se arrastar no teclado
     pre(J); J.e("() => { tira('perna'); roda(.6); }"); x = J.e("eu.x"); J.pg.keyboard.down('KeyD'); J.pg.wait_for_timeout(60); J.e("roda(3)"); J.pg.keyboard.up('KeyD'); v = (J.e("eu.x") - x) / 3; ok(20 < v < 48, f'arrastando, o corpo anda devagar ({v:.0f})')
