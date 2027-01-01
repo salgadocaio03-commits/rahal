@@ -132,12 +132,16 @@ def cores():
     F.COR.update(CORES); F.METAL.update({'m_ferro', 'm_lata', 'm_ferrugem', 'm_aco', 'm_latao', 'm_ouro', 'm_escuro'}); F.SEM_TONS.update({'m_luz'}); F.refaz_paleta()
 
 
+def raca_de(corpo):
+    c = H.DO_CORPO.get(corpo, corpo); return {'andarilho': 'humano'}.get(c, c)
+
+
 def prepara(corpo, qs, pose, fam):
     """O boneco do corpo pedido, na cena, com todas as poses da família."""
     import ferido as FE
     import rasteja as RA
-    base = {'andarilho': 'humano'}.get(H.DO_CORPO[corpo], H.DO_CORPO[corpo])
-    C.limpa_cores(base); cores(); F.QUADROS, F.pose = qs, pose
+    base = raca_de(corpo)
+    C.limpa_cores(base); F.COR.update({k: v for k, v in H.CORES[corpo].items() if k not in F.COR}); cores(); F.QUADROS, F.pose = qs, pose
     J = {}; G('base'); H.CORPOS[corpo](J); F.animar(J)
     if 'cauda' in J:
         for i, q in enumerate(qs):
@@ -156,7 +160,7 @@ def prepara(corpo, qs, pose, fam):
 def familias(corpo):
     import rasteja as RA
     os.environ.pop('RASTEJA', None)
-    return C.familias({'andarilho': 'humano'}.get(H.DO_CORPO[corpo], H.DO_CORPO[corpo])) + [('rasteja', RA.QUADROS, RA.pose)]
+    return C.familias(raca_de(corpo)) + [('rasteja', RA.QUADROS, RA.pose)]
 
 
 def chave_de(fam, qs, q, li):
