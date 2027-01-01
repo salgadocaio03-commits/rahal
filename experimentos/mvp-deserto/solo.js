@@ -1,4 +1,4 @@
-// Rahal, mini jogo: a carreira solo (29/12/2026): quatro mestres em duelo, a luta de aposta, três bichos enormes, quatro lugares
+// Rahal, mini jogo: a carreira solo (29/12/2026): quatro mestres em duelo, três bichos enormes, quatro lugares
 // fechados, a arma com encaixes, a parede de troféus e o que muda para quem anda só. Sem DOM. Estado em G.solo.
 // Ninguém ensina golpe: a luta é a de sempre. Quem luta em duelo é um par: a pessoa (cid, que conversa) e o lutador (no fim de
 // BANDIDOS, escondido até a luta). b.arena = contra quem ele luta: só esse apanha dele, e só esse bate nele.
@@ -25,12 +25,7 @@ export const MESTRES = {
     comeca: 'Não prende a respiração. Eu escuto.', ganhei: ['Você olhou para a minha mão. Todo mundo olha.', 'Volta. De noite é mais justo.'], perdi: ['Silêncio... Que coisa boa. Fazia tempo.', 'O manto é seu. De noite, ninguém vai saber de onde você veio.'], fugiu: 'Correu na ponta dos pés. Gentil.', boato: 'No Porto Seco, para os lados do navio encalhado, mora uma cega. Os ladrões dão a volta por fora.' },
 };
 const QM = Object.keys(MESTRES);
-const RODA = { tamanco: { nome: 'Tamanco', arma: 'porrete', vida: 1.5, eq: 1.4, manha: 1, paga: 1.5, jeito: { df: 0.9, rola: 0.4, ritmo: 1.1, vel: 0.95, combo: 0 }, roupa: { tronco: 'colete' }, diz: ['Vou devagar. Só no começo.', 'Meu pé pesa, minha mão mais.'], perdeu: 'Tá bom! Tá bom! Valeu!', venceu: 'Senta. Bebe uma água.' },
-  faisca: { nome: 'Faísca', ela: true, arma: 'faca', vida: 1.25, eq: 1, manha: 2, paga: 2, jeito: { df: 0.6, rola: 1.8, ritmo: 0.7, vel: 1.2, combo: 1 }, roupa: { tronco: 'jaqueta' }, diz: ['Pisca. Vai. Pisca uma vez só.', 'Hoje eu estou de bom humor. Azar o seu.'], perdeu: 'Ai. Tá. Essa eu não vi.', venceu: 'Piscou!' } };
-const QR = Object.keys(RODA);
-export const LUTA_SOLO = [...QM.map((k, i) => ({ arma: MESTRES[k].arma, x: 800, y: 3400 + i * 60, nome: MESTRES[k].nome, grupo: 'mestre', papel: k, vida: MESTRES[k].vida, manha: 3, roupa: MESTRES[k].roupa })),
-  ...QR.map((k, i) => ({ arma: RODA[k].arma, x: 800, y: 3700 + i * 60, nome: RODA[k].nome, grupo: 'roda', papel: k, vida: RODA[k].vida, manha: RODA[k].manha, roupa: RODA[k].roupa }))];
-const ARENA = { x: 17010, y: 7190, r: 230 };   // a roda no chão, no Ponto Final
+export const LUTA_SOLO = QM.map((k, i) => ({ arma: MESTRES[k].arma, x: 800, y: 3400 + i * 60, nome: MESTRES[k].nome, grupo: 'mestre', papel: k, vida: MESTRES[k].vida, manha: 3, roupa: MESTRES[k].roupa }));
 
 // ---------- os três bichos: onde dormem (mudam de toca) e o que largam ----------
 export const UNICOS = {
@@ -63,21 +58,17 @@ const cabe = (i, it) => { const [t, v] = PAREDE[i]; return t === 'lend' ? it.len
 export function criaSolo(C) {
   const { G, eu, R, dist, som, aviso, balao, abreFala, escolhas, bandidos, gente } = C;
   const Z = () => G.solo, um = l => l[R() * l.length | 0], bolsa = () => eu.corpo.grade, hora = () => G.min / 60, tchau = { txt: 'Até mais', f: () => {} };
-  const lutador = Object.fromEntries(bandidos.filter(b => b.grupo === 'mestre' || b.grupo === 'roda').map(b => [b.papel, b]));
-  for (const [k, D] of [...Object.entries(MESTRES), ...Object.entries(RODA)]) Object.assign(lutador[k], { arte: k, jeito: D.jeito, equilMax: D.eq, equil: D.eq, oculto: true, caido: true, nome: D.nome });
+  const lutador = Object.fromEntries(bandidos.filter(b => b.grupo === 'mestre').map(b => [b.papel, b]));
+  for (const [k, D] of Object.entries(MESTRES)) Object.assign(lutador[k], { arte: k, jeito: D.jeito, equilMax: D.eq, equil: D.eq, oculto: true, caido: true, nome: D.nome });
   const pessoa = {};
   for (const k of QM) { const D = MESTRES[k], q = C.perto(D.onde.x, D.onde.y); pessoa[k] = C.cid('mestre_' + k, D.nome, 'andarilho', q.x, q.y, { arte: k, solo: 'mestre', mk: k, ela: !!D.ela, alcance: 125 }); }
-  for (const [i, k] of QR.entries()) pessoa[k] = C.cid('roda_' + k, RODA[k].nome, 'andarilho', ARENA.x + (i ? 70 : -70), ARENA.y - 150, { arte: k, solo: 'roda', mk: k, ela: !!RODA[k].ela, alcance: 105, oculto: true });
-  const rufino = C.cid('rufino', 'Rufino', 'andarilho', ARENA.x - 300, ARENA.y + 20, { arte: 'rufino', solo: 'rufino', alcance: 125, oculto: true });
-  const PLATEIA = ['caravaneiro', 'carregador', 'carregadora', 'peregrino', 'raspador', 'aguadeiro'].map((a, i) => { const g = -2.6 + i * 0.62; return C.npc('Alguém na roda', 'andarilho', Math.round(ARENA.x + Math.cos(g) * (ARENA.r + 62)), Math.round(ARENA.y + Math.sin(g) * (ARENA.r + 62) * 0.6), { arte: a, alcance: 0, oculto: true }); });
-  for (const p of PLATEIA) { p.ang = C.angDe(ARENA.x - p.x, ARENA.y - p.y); p.dir = C.dirDe(p.ang); }
-  gente.push(...Object.values(pessoa), rufino, ...PLATEIA); C.cidadaos.push(...Object.values(pessoa), rufino);
+  gente.push(...Object.values(pessoa)); C.cidadaos.push(...Object.values(pessoa));
   const unico = Object.fromEntries(QU.map(k => [k, C.feras.find(f => f.fera === k)]));
   const portas = C.coisas.filter(c => c.rgi === 'solo'), revirar = C.coisas.filter(c => c.rgi === 'solodentro');
 
   const fila = [], depois = (f, ms) => fila.push([G.t + ms / 1000, f]);
-  let duelo = null;   // { t: 'mestre' | 'roda' | 'ver', l: [lutadores], aposta, em, x, y }
-  const novo = () => ({ v: {}, d: {}, roda: { dia: 0, n: 0, g: 0, p: 0 }, b: Object.fromEntries(QU.map((k, i) => [k, { i: i % 4, dia: 1, morto: 0 }])), c: { can: 0, sal: 0, cin: 0, ver: 0 }, r: { can: [0, 0, 0], sal: [0, 0, 0], cin: [0, 0, 0], ver: [0, 0, 0] }, par: {}, viu: {}, conte: 0 });
+  let duelo = null;   // { t: 'mestre', l: [lutador], em, x, y }
+  const novo = () => ({ v: {}, d: {}, b: Object.fromEntries(QU.map((k, i) => [k, { i: i % 4, dia: 1, morto: 0 }])), c: { can: 0, sal: 0, cin: 0, ver: 0 }, r: { can: [0, 0, 0], sal: [0, 0, 0], cin: [0, 0, 0], ver: [0, 0, 0] }, par: {}, viu: {}, conte: 0 });
   function comeca(d) {
     const z = novo(), v = d ? JSON.parse(JSON.stringify(d)) : {}; for (const k in z) if (v[k] !== undefined) z[k] = z[k] && typeof z[k] === 'object' && !Array.isArray(z[k]) ? { ...z[k], ...v[k] } : v[k]; G.solo = z; duelo = null; fila.length = 0;
     for (const k in lutador) some(lutador[k]); for (const k of QM) pessoa[k].oculto = false;
@@ -88,9 +79,9 @@ export function criaSolo(C) {
   function arruma() { for (const c of revirar) c.usa = Z().r[c.sala][c.i] ? null : 'achaS'; }
 
   // ================= os duelos =================
-  const armado = k => { const D = MESTRES[k] || RODA[k]; return D.lenda && !Z().v[k] ? novaLendaria(D.lenda) : novoItem(D.reserva || D.arma); };
+  const armado = k => { const D = MESTRES[k]; return D.lenda && !Z().v[k] ? novaLendaria(D.lenda) : novoItem(D.reserva || D.arma); };
   function entra(k, x, y, contra) {
-    const b = lutador[k], D = MESTRES[k] || RODA[k]; C.ergue(b, x, y, 'luta'); Object.assign(b, { arena: contra, inimigo: true, fraco: false, furia: false, fol: 1, cd: 0.9 + R() * 0.5, pronto: G.t + 0.9, plano: 0, viu: 0, sub: !!eu.sub, ferida: null, st: {}, equil: D.eq, ifr: 0 });
+    const b = lutador[k], D = MESTRES[k]; C.ergue(b, x, y, 'luta'); Object.assign(b, { arena: contra, inimigo: true, fraco: false, furia: false, fol: 1, cd: 0.9 + R() * 0.5, pronto: G.t + 0.9, plano: 0, viu: 0, sub: !!eu.sub, ferida: null, st: {}, equil: D.eq, ifr: 0 });
     b.corpo.eq.arma1 = armado(k); b.ang = C.angDe(contra.x - x, contra.y - y); b.dir = C.dirDe(b.ang); pessoa[k].oculto = true; return b;
   }
   const podeLutar = () => !duelo && !eu.carrega && eu.vida > 0.45 && !C.briga();
@@ -105,7 +96,7 @@ export function criaSolo(C) {
     if (!duelo || !(o === eu || duelo.l.includes(o))) return false;
     if (o === eu && por && por !== eu && !duelo.l.includes(por)) { encerra(); return false; }   // foi outra coisa que derrubou você: a luta acabou, a queda é de verdade
     const d = duelo; duelo = null; G.lento = Math.max(G.lento || 0, 0.7); som.quebra();
-    if (d.t === 'mestre') {
+    {
       const D = MESTRES[d.k], z = Z(); z.d[d.k] = G.dia;
       if (o === eu) { respira(); const p = fecha(d.k); aviso(D.nome + ' para o golpe no último dedo.', 2.6); C.fato('duelo_perdeu'); depois(() => abreFala(p.nome, D.ganhei), 1100); }
       else { const p = fecha(d.k), nova = !z.v[d.k]; if (nova) z.v[d.k] = G.dia; C.treina('resist', 0.6); C.fato('duelo_venceu', { x: 1.2 }); C.mudaFama('moradores', nova ? 0.08 : 0.01);
@@ -113,44 +104,12 @@ export function criaSolo(C) {
         if (nova) { som.achou(); C.daIt(D.lenda ? novaLendaria(D.lenda) : novoItem(D.premio)); C.lembra('Venci ' + (D.ela ? 'a ' : 'o ') + D.nome + ' num duelo. ' + (D.lenda ? 'A arma agora é minha.' : D.premio === 'aventalForja' ? 'O avental agora é meu.' : 'O manto agora é meu.')); } }
       return true;
     }
-    // a roda: quem caiu perdeu. Com dois contra você, precisam cair os dois
-    const z = Z().roda;
-    if (o !== eu && d.t === 'roda' && d.l.length > 1) { d.l = d.l.filter(b => b !== o); const p = fecha(o.papel, canto(o.papel)); balao(p, RODA[o.papel].perdeu, 2, 0); duelo = d; return true; }
-    const venceuEu = d.t === 'roda' && o !== eu, quem = d.t === 'ver' ? d.l.find(b => b !== o).papel : null; if (o === eu) respira();
-    for (const b of [...d.l]) { const p = fecha(b.papel, d.t === 'ver' || true ? canto(b.papel) : null); balao(p, b === o ? RODA[b.papel].perdeu : RODA[b.papel].venceu, 2.4, 0); }
-    if (d.t === 'roda') { z[venceuEu ? 'g' : 'p']++; if (venceuEu) { C.treina('resist', 0.25); C.fato('roda_venceu'); } }
-    const ganhou = d.t === 'ver' ? quem === d.em1 : venceuEu;
-    for (const p of PLATEIA) if (!p.oculto) balao(p, um(ganhou ? ['Êêê!', 'Paga! Paga!', 'Eu sabia!', 'Que mão!'] : ['Ih...', 'Perdi o jantar.', 'Outra! Outra!', 'Eu avisei.']), 1.8, 0);
-    if (ganhou && d.paga) { eu.corpo.cunhas += d.paga; som.moeda(); }
-    depois(() => abreFala('Rufino', [ganhou ? um(['Pagou, pagou! Aqui está, contado duas vezes.', 'Eu só perco com você. Toma.', 'Bonito! Caro, mas bonito.']) : um(['A casa agradece.', 'Acontece com os bons. Com os ruins, mais.', 'Amanhã a sorte acorda do outro lado.'])]), 1200);
-    return true;
   }
-  const canto = k => ({ x: ARENA.x + (k === 'tamanco' ? -70 : 70), y: ARENA.y - 150, ang: 0, dir: 0 });
-  function encerra(diz) { const d = duelo; if (!d) return; duelo = null; for (const b of [...d.l]) { const p = fecha(b.papel, RODA[b.papel] ? canto(b.papel) : null); if (diz && d.t === 'mestre') balao(p, MESTRES[d.k].fugiu, 2.6, 0); } if (d.t === 'mestre') Z().d[d.k] = G.dia; else if (diz) aviso(d.t === 'ver' ? 'Você deixou a roda. A aposta ficou.' : 'Você saiu da roda. A aposta ficou.', 2.6); }
+  function encerra(diz) { const d = duelo; if (!d) return; duelo = null; for (const b of [...d.l]) { const p = fecha(b.papel); if (diz) balao(p, MESTRES[d.k].fugiu, 2.6, 0); } Z().d[d.k] = G.dia; }
   const emDuelo = () => !!duelo;
   function falaMestre(c) {
     const k = c.mk, D = MESTRES[k], z = Z(), hoje = z.d[k] === G.dia; if (hoje) return abreFala(D.nome, k === 'calado' ? ['(Ele aponta para o sol. Outro dia.)'] : ['Uma por dia. O corpo cobra depois.']);
     abreFala(D.nome, z.v[k] || z.viu[k] ? D.de : D.oi, () => escolhas(D.nome, [{ txt: 'Aceitar o duelo', off: !podeLutar(), porque: 'Assim, machucado, não.', f: () => desafia(k) }, { txt: 'Hoje não', f: () => {} }])); z.viu[k] = 1;
-  }
-
-  // ================= a luta de aposta =================
-  const aberta = () => { const h = hora(); return h >= 20 || h < 4; };
-  const restam = () => { const z = Z().roda, n = noiteDe(); if (z.dia !== n) { z.dia = n; z.n = 0; } return 4 - z.n; };
-  const noiteDe = () => (hora() < 12 ? G.dia - 1 : G.dia);
-  function falaRufino() {
-    const N0 = 'Rufino'; if (restam() <= 0) return abreFala(N0, ['Por hoje chega. Osso também dorme.', 'Amanhã, depois que escurecer.']);
-    const quanto = (txt, f, k) => abreFala(N0, [txt], () => escolhas(N0, [[10, 'Dez cunhas'], [30, 'Trinta cunhas'], [80, 'Oitenta cunhas']].map(([n, t]) => ({ txt: t, info: 'paga ' + Math.round(n * k), off: eu.corpo.cunhas < n, f: () => { eu.corpo.cunhas -= n; som.moeda(); f(n, Math.round(n * k)); } })).concat([{ txt: 'Deixa para lá', f: falaRufino }])));
-    const luta = (l, k) => quanto(l.length > 1 ? 'Os dois? Ao mesmo tempo? ...Quanto?' : 'Você contra ' + (RODA[l[0]].ela ? 'a ' : 'o ') + RODA[l[0]].nome + '. Quanto você põe em você?', (n, paga) => abre('roda', l, { paga }), k);
-    abreFala(N0, [um(['Chega, chega! Aqui ninguém morre, só passa vergonha.', 'Entrar na roda ou apostar em quem entra?', 'Regra só tem uma: quem senta, perdeu.'])], () => escolhas(N0, [
-      { txt: 'Entrar contra o Tamanco', off: !podeLutar(), porque: 'Assim, machucado, não.', f: () => luta(['tamanco'], RODA.tamanco.paga) }, { txt: 'Entrar contra a Faísca', off: !podeLutar(), porque: 'Assim, machucado, não.', f: () => luta(['faisca'], RODA.faisca.paga) },
-      { txt: 'Entrar contra os dois', off: !podeLutar(), porque: 'Assim, machucado, não.', f: () => luta(['tamanco', 'faisca'], 4) },
-      { txt: 'Apostar em quem luta', off: !!duelo, f: () => abreFala(N0, ['Tamanco e Faísca. Em quem?'], () => escolhas(N0, [...QR.map(q => ({ txt: RODA[q].nome, f: () => quanto('Quanto?', (n, paga) => abre('ver', ['tamanco', 'faisca'], { paga, em1: q }), 1.8) })), { txt: 'Deixa para lá', f: falaRufino }])) }, tchau]));
-  }
-  function abre(t, l, ex) {
-    Z().roda.n++; duelo = { t, l: [], em: G.t, x: ARENA.x, y: ARENA.y, ...ex };
-    if (t === 'roda') { Object.assign(eu, { x: ARENA.x, y: ARENA.y + 110, vx: 0, vy: 0, dir: 4, ang: Math.PI, trava: null }); duelo.l = l.map((k, i) => entra(k, ARENA.x + (l.length > 1 ? (i ? 110 : -110) : 0), ARENA.y - 70, eu)); }
-    else { duelo.l = l.map((k, i) => entra(k, ARENA.x + (i ? 110 : -110), ARENA.y, eu)); duelo.l[0].arena = duelo.l[1]; duelo.l[1].arena = duelo.l[0]; duelo.l.forEach((b, i) => { b.ang = i ? -1.57 : 1.57; b.dir = C.dirDe(b.ang); }); }
-    som.alerta(); for (const b of duelo.l) if (R() < 0.7) balao(b, um(RODA[b.papel].diz), 2.2, 0);
   }
 
   // ================= os bichos =================
@@ -167,17 +126,10 @@ export function criaSolo(C) {
     if (eu.sub) return;
     for (const k of QU) if (vivo(k)) { const t = TOCA[k][Z().b[k].i % 4]; if (Math.abs(t.x - eu.x) > 5000 || Math.abs(t.y - eu.y) > 4200) continue; for (const p of pegadas(k)) if (visivel(p)) { g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.scale(1, 0.72); g.globalAlpha = 0.16 + p.f * 0.24; g.fillStyle = k === 'cinzento' ? '#241a18' : k === 'nevoa' ? '#22301e' : '#5a3a22';
       g.beginPath(); g.ellipse(-3, 0, 11, 10, 0, 0, 6.283); for (const [u, v] of [[9, -10], [14, -3.5], [14, 3.5], [9, 10]]) { g.moveTo(u + 4, v); g.ellipse(u, v, 4.6, 3.2, 0, 0, 6.283); } g.fill(); g.restore(); } }
-    if (Math.abs(ARENA.x - eu.x) < 2200 && Math.abs(ARENA.y - eu.y) < 1700) desenhaRoda(g);
   }
-  function desenhaRoda(g) {   // riscada na areia, com pedras em volta e um cordão
-    const { x, y, r } = ARENA; g.save(); g.translate(x, y); g.scale(1, 0.6); g.fillStyle = 'rgba(120,72,40,.16)'; g.beginPath(); g.arc(0, 0, r, 0, 6.283); g.fill(); g.lineWidth = 5; g.strokeStyle = 'rgba(92,52,28,.5)'; g.stroke(); g.lineWidth = 2; g.strokeStyle = 'rgba(92,52,28,.35)'; g.beginPath(); g.arc(0, 0, r - 26, 0, 6.283); g.stroke(); g.restore();
-    for (let i = 0; i < 34; i++) { const a = i / 34 * 6.283, q = Math.sin(i * 12.9) * 0.5 + 0.5, px = Math.round(x + Math.cos(a) * (r + 6 + q * 6)), py = Math.round(y + Math.sin(a) * (r + 6 + q * 6) * 0.6), w = 9 + Math.round(q * 7); g.fillStyle = 'rgba(70,40,24,.35)'; g.fillRect(px - w / 2 + 1, py + 3, w, 3); g.fillStyle = '#7a6250'; g.fillRect(px - w / 2, py - 5, w, 8); g.fillStyle = '#a08870'; g.fillRect(px - w / 2 + 1, py - 5, w - 3, 3); }
-    g.fillStyle = 'rgba(120,30,20,.28)'; for (let i = 0; i < 9; i++) g.fillRect(Math.round(x + Math.sin(i * 51.3) * r * 0.7), Math.round(y + Math.cos(i * 37.1) * r * 0.4), 4 + i % 3 * 3, 2);
-  }
-  const TOCHAS = [[-1, -0.12], [1, -0.12], [-0.6, -0.84], [0.6, -0.84], [-0.72, 0.74], [0.72, 0.74]].map(([u, v]) => ({ x: Math.round(ARENA.x + u * (ARENA.r + 40)), y: Math.round(ARENA.y + v * (ARENA.r + 40) * 0.6) }));
-  function luzes(l) { if (aberta() && !eu.sub && Math.abs(ARENA.x - eu.x) < 2400) for (const t of TOCHAS) l.push({ x: t.x, y: t.y - 84, h: 84, r: 330 * (1 + Math.sin(G.t * 11 + t.x) * 0.03), r0: 330, cor: [255, 160, 70], chama: true }); if (vivo('cinzento')) { const f = unico.cinzento; if (!f.oculto && dist(f, eu) < 1800) l.push({ x: f.x, y: f.y - 70, h: 70, r: 210, cor: [255, 110, 40] }); } for (const b of brasas) l.push({ x: b.x, y: b.y - 8, h: 8, r: 90, cor: [255, 120, 40] }); }
+  function luzes(l) { if (vivo('cinzento')) { const f = unico.cinzento; if (!f.oculto && dist(f, eu) < 1800) l.push({ x: f.x, y: f.y - 70, h: 70, r: 210, cor: [255, 110, 40] }); } for (const b of brasas) l.push({ x: b.x, y: b.y - 8, h: 8, r: 90, cor: [255, 120, 40] }); }
   function lista(visivel) {   // o que entra na fila de desenho, por ordem de y
-    const l = []; if (!eu.sub && Math.abs(ARENA.x - eu.x) < 2200) for (const t of TOCHAS) if (visivel(t)) l.push({ x: t.x, y: t.y, elo: g => { g.fillStyle = '#2a1a10'; g.fillRect(t.x - 4, t.y - 82, 8, 84); g.fillStyle = '#6a4a2c'; g.fillRect(t.x - 3, t.y - 80, 4, 80); g.fillStyle = '#3a2a22'; g.fillRect(t.x - 7, t.y - 92, 14, 14); if (aberta()) for (let i = 0; i < 5; i++) { const q = Math.sin(G.t * 9 + i * 1.7 + t.x) * 3; g.fillStyle = ['#ffd860', '#ff9a30', '#ff7a28', '#ffb040', '#fff0b0'][i]; g.fillRect(Math.round(t.x - 6 + i * 2.4 + q * 0.4), Math.round(t.y - 100 - (i % 3) * 7 + q), 6 - i % 3, 12 - i % 3 * 2); } } });
+    const l = [];
     for (const p of C.paredes()) if (visivel(p)) l.push({ x: p.x, y: p.y + 1, elo: g => desenhaParede(g, p.x, p.y) }); return l;
   }
   const brasas = [];
@@ -260,12 +212,12 @@ export function criaSolo(C) {
   const perna = () => (veste('perneira') ? 0.15 : 1);
   function emboscada(l) { if (!so() || Z().avisou > G.t || !l.length) return; Z().avisou = G.t + 180; aviso(um(['Os pássaros calaram. Tem gente ali na frente.', 'Pegada fresca, atravessando a estrada. Mais de uma.', 'Um brilho, longe, onde não devia ter brilho.']), 3.4); }
   function boato() {
-    const l = [...QM.filter(k => !Z().v[k]).map(k => MESTRES[k].boato), ...QU.filter(vivo).map(k => UNICOS[k].boato), !Z().c.can && 'Nos Cânions tem um poço seco que não é poço. Jogaram um balde, o balde pousou em madeira.', !Z().c.sal && 'Lá no norte do sal tem uma porta de ferro sem casa. Três trincos. Meu tio foi com uma gazua só.', !Z().c.cin && 'Nas Cinzas, perto do trilho, tem um túnel que come luz de vela. Diz que lampião aguenta.', !Z().c.ver && 'No Verde há uma escada que desce para dentro da água. Quem mergulha conta que ela sobe de novo.', 'No Ponto Final, depois que escurece, o Rufino risca uma roda no chão. Leva cunha.'].filter(Boolean); return um(l);
+    const l = [...QM.filter(k => !Z().v[k]).map(k => MESTRES[k].boato), ...QU.filter(vivo).map(k => UNICOS[k].boato), !Z().c.can && 'Nos Cânions tem um poço seco que não é poço. Jogaram um balde, o balde pousou em madeira.', !Z().c.sal && 'Lá no norte do sal tem uma porta de ferro sem casa. Três trincos. Meu tio foi com uma gazua só.', !Z().c.cin && 'Nas Cinzas, perto do trilho, tem um túnel que come luz de vela. Diz que lampião aguenta.', !Z().c.ver && 'No Verde há uma escada que desce para dentro da água. Quem mergulha conta que ela sobe de novo.'].filter(Boolean); return um(l);
   }
   function comenta() {   // a rua fala de quem anda só e do que já fez
     const z = Z(), v = Object.keys(z.v).length, mortos = QU.filter(k => z.b[k].morto).length, l = [];
     if (so()) l.push('Sozinho no mundo? Coragem ou falta de amigo.', 'Lá vem quem anda sem ninguém.', 'Vai só? Leva água por dois.');
-    if (v) l.push('É essa pessoa. A do duelo.', 'Diz que um dos mestres sentou no chão.'); if (v >= 4) l.push('Os quatro. Venceu os quatro.'); if (mortos) l.push('Olha o que matou o bicho grande.', 'Eu vi a pegada daquilo. E isso aí matou.'); if (z.roda.g >= 3) l.push('Vi na roda do Rufino. Perdi vinte cunhas por sua causa.'); return um(l);
+    if (v) l.push('É essa pessoa. A do duelo.', 'Diz que um dos mestres sentou no chão.'); if (v >= 4) l.push('Os quatro. Venceu os quatro.'); if (mortos) l.push('Olha o que matou o bicho grande.', 'Eu vi a pegada daquilo. E isso aí matou.'); return um(l);
   }
 
   // ================= o passo =================
@@ -274,20 +226,15 @@ export function criaSolo(C) {
     for (let i = fila.length - 1; i >= 0; i--) if (G.t >= fila[i][0] && !G.fala) { const [[, f]] = fila.splice(i, 1); f(); break; }
     for (let i = brasas.length - 1; i >= 0; i--) { const b = brasas[i]; b.t -= dt; if (b.t <= 0) { brasas.splice(i, 1); continue; } if (R() < dt * 6) G.poeira.push({ x: b.x + (R() - 0.5) * 14, y: b.y - 4, vx: (R() - 0.5) * 8, vy: -26 - R() * 20, t: 0, v: 0.45, tam: 2, c: [255, 140, 50] }); if (!eu.caido && Math.abs(b.x - eu.x) < 24 && Math.abs(b.y - eu.y) < 16 && !(eu.ifr > 0)) { eu.vida -= dt * 0.05; if (eu.vida <= 0) C.derruba(eu, unico.cinzento); } }
     if (duelo) {
-      const d = duelo; for (const b of d.l) { b.ia = 'luta'; b.viu = 0; if (b.arena && b.arena.oculto && b.arena !== eu) b.arena = d.l.find(o => o !== b) || eu; prende(b, d); }
-      if (eu.sub !== !!d.l[0].sub || eu.caido || G.evento || Math.hypot(eu.x - d.x, eu.y - d.y) > (d.t === 'mestre' ? 1000 : 620)) encerra(true);
-      else if (d.t === 'ver' && G.t - d.em > 90) { const b = d.l.reduce((a, c) => (a.vida < c.vida ? a : c)); caiu(b, d.l.find(o => o !== b)); }   // ninguém cede: o juiz decide por quem está pior
+      const d = duelo; for (const b of d.l) { b.ia = 'luta'; b.viu = 0; }
+      if (eu.sub !== !!d.l[0].sub || eu.caido || G.evento || Math.hypot(eu.x - d.x, eu.y - d.y) > 1000) encerra(true);
     }
-    // a roda abre e fecha com a noite, sem ninguém aparecer na sua frente
-    const ab = aberta(), perto = !eu.sub && Math.hypot(ARENA.x - eu.x, ARENA.y - eu.y) < 1500; if (rufino.oculto === ab && (!perto || !C.naTela(rufino)) && !duelo) { for (const p of [rufino, ...PLATEIA, pessoa.tamanco, pessoa.faisca]) p.oculto = !ab; for (const k of QR) if (ab) Object.assign(pessoa[k], canto(k)); }
-    if (perto && ab && !eu.sub) { olha(rufino, eu, 260); if (duelo && duelo.t !== 'mestre') { const a = duelo.l[0]; for (const p of PLATEIA) olha(p, a, 900); if (R() < dt * 0.5) balao(um(PLATEIA), um(['Bate!', 'Na perna!', 'Vai, vai!', 'Levanta essa mão!', 'Uuuh!', 'Agora!']), 1.3, 0); } }
     for (const k of QM) { const p = pessoa[k]; if (p.oculto || Math.abs(p.x - eu.x) > 1600) continue; olha(p, eu, 330); if (p.volta && !G.falando(p) && !C.briga()) { const dx = p.volta.x - p.x, dy = p.volta.y - p.y, q = Math.hypot(dx, dy); if (q < 8) { p.volta = null; p.anda = false; p.vx = p.vy = 0; } else { C.anda(p, dx / q * 58, dy / q * 45, dt); C.move(p, dt); } } }
     tFera -= dt; if (tFera <= 0) { tFera = 1; cheiro(); if (so() && !eu.sub && !C.briga() && !eu.correndo) emboscada(C.hostis().filter(b => { const d = dist(b, eu); return d > 620 && d < 1150; })); }
     if ((z.conte -= dt) <= 0) { z.conte = 40 + R() * 60; if (!eu.sub && !C.briga()) { const p = gente.find(p => p.npc && !p.oculto && !p.caido && !p.nosso && !p.contratado && !p.solo && dist(p, eu) < 260 && C.cidade(p) && !G.falando(p)), t = p && comenta(); if (t) balao(p, t, 2.6, 0); } }
   }
   let tFera = 1;
   const olha = (p, o, r) => { if (dist(p, o) < r && !p.anda) { p.ang = C.angDe(o.x - p.x, o.y - p.y); p.dir = C.dirDe(p.ang); } };
-  function prende(b, d) { if (d.t === 'mestre') return; const dx = b.x - ARENA.x, dy = (b.y - ARENA.y) / 0.6, q = Math.hypot(dx, dy); if (q > ARENA.r - 14) { b.x = ARENA.x + dx / q * (ARENA.r - 14); b.y = ARENA.y + dy / q * (ARENA.r - 14) * 0.6; } }
   function cheiro() {   // perto de um deles, o mundo avisa antes: um som, o cachorro, o silêncio
     if (eu.sub || C.briga()) return; const z = Z(); for (const k of QU) if (vivo(k)) { const d = dist(unico[k], eu); if (d > 2100 || d < 700 || z['s' + k] > G.t) continue; z['s' + k] = G.t + 240; const c = C.cao();
       aviso(c ? 'O Biscoito encosta na sua perna e não sai de perto.' : { avo: 'Uma hiena passa correndo por você. Ela não estava atrás de você.', nevoa: 'As cigarras param, todas de uma vez.', cinzento: 'O chão está morno, e faz horas que o sol não bate aqui.' }[k], 3.6); }
@@ -297,8 +244,8 @@ export function criaSolo(C) {
     if (duelo) encerra();
   }
   const pula = () => { encerra(); };
-  function rotulo(c) { if (c.solo) return 'Falar com ' + (c.solo === 'rufino' ? 'o Rufino' : (c.ela ? 'a ' : 'o ') + c.nome); if (c.usa === 'cofreS') return Z().c[c.sala] ? { can: 'Descer no poço', sal: 'Entrar pela porta de ferro', cin: 'Entrar no túnel', ver: 'Mergulhar' }[c.sala] : PEDE[c.sala][0]; if (c.usa === 'achaS') return 'Procurar aqui'; if (c.usa === 'paredeCasa') return 'A parede de troféus'; return null; }
+  function rotulo(c) { if (c.solo) return 'Falar com ' + (c.ela ? 'a ' : 'o ') + c.nome; if (c.usa === 'cofreS') return Z().c[c.sala] ? { can: 'Descer no poço', sal: 'Entrar pela porta de ferro', cin: 'Entrar no túnel', ver: 'Mergulhar' }[c.sala] : PEDE[c.sala][0]; if (c.usa === 'achaS') return 'Procurar aqui'; if (c.usa === 'paredeCasa') return 'A parede de troféus'; return null; }
   function usa(c) { if (c.usa === 'cofreS') { abreCofre(c); return true; } if (c.usa === 'achaS') { revira(c); return true; } if (c.usa === 'paredeCasa') { parede(); return true; } return false; }
-  function fala(c) { if (!c.solo) return false; if (c.solo === 'mestre') falaMestre(c); else if (c.solo === 'rufino') falaRufino(); else abreFala(c.nome, [c.mk === 'tamanco' ? 'Quer lutar? Fala com o Rufino. Eu só bato em quem paga.' : 'Aposta em mim. Ou contra mim. Só não fica aí parado.']); return true; }
-  return { comeca, dados, passo, dia, pula, rotulo, usa, fala, caiu, emDuelo, encerra, boato, visto, firme, cansa, sede, perna, so, emboscada, manso, medo, fera, matou, desenhaChao, lista, luzes, opEncaixe, pintaEncaixe, parede, veste, abre, desafia, unico, lutador, pessoa, rufino, plateia: PLATEIA, ARENA, TOCA, portas, aberta, UNICOS, MESTRES, get duelo() { return duelo; } };
+  function fala(c) { if (!c.solo) return false; falaMestre(c); return true; }
+  return { comeca, dados, passo, dia, pula, rotulo, usa, fala, caiu, emDuelo, encerra, boato, visto, firme, cansa, sede, perna, so, emboscada, manso, medo, fera, matou, desenhaChao, lista, luzes, opEncaixe, pintaEncaixe, parede, veste, desafia, unico, lutador, pessoa, TOCA, portas, UNICOS, MESTRES, get duelo() { return duelo; } };
 }

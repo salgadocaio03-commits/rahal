@@ -20,7 +20,6 @@ import { ritmo, segundos, soma, DIA_S } from './relogio.js?v=92';
 import { E, A, ligaMouse, lePad, limpa, rotulo } from './entrada.js?v=92';
 import { volumes, ligaSom, som as somBase, ambiente, musica, lado, estadoMusica, agua as somAgua, ecoa, abafa, vozDe, estadoSom } from './som.js?v=92';
 import { ENCRUZILHADA, MW, MH, VW0, VH0, descobreSub, folhaDoMapa, GWS, GHS, LUGAR, montaMundo, empurra, contaPasso, descobre, CEL, GW, GH, entre, MINERIO, estica, K, TUNEL, dentroTunel, CASAS, casaEm, MURALHA, noBranco, naFenda, fendaN, fendaS, BRANCO, BRANCO2 } from './mundo.js?v=92';
-import { criaLuz, ACHATA } from './luz.js?v=92';
 import { SALAS, SALAS_E_CASAS } from './mundo.js?v=92';
 import { criaCarrega } from './carrega.js?v=92';
 import { criaCativos } from './cativos.js?v=92';
@@ -471,7 +470,7 @@ const BANDIDOS = [
   ...LUTA_VELHA,   // e o Nó-Cego, na cidade velha (cobre.js)
   ...LUTA_VIDAS,   // as cinco regiões vivas (vidas.js)
   ...LUTA_FAC,   // 29/12/2026: quem os serviços das facções põem no caminho (faccoes.js), sempre no fim
-  ...LUTA_SOLO,   // 29/12/2026: os mestres e a roda de aposta (solo.js)
+  ...LUTA_SOLO,   // 29/12/2026: os mestres (solo.js)
 ];
 // a manha: o quanto cada um sabe brigar (0 a 3). É do lugar e da pessoa, e nunca muda com o jogador: a estrada tem gente verde, o Forte
 // e a Arca têm gente treinada, e continuam assim até o fim. Ela decide a defesa, o ritmo, o contragolpe e o aproveitar de quem se distrai.
@@ -537,7 +536,7 @@ const noBrancoVivo = o => !o.sub && noBranco(o.x, o.y, 0.97) && !naFenda(o.x, o.
 const noSal = (x, y) => (noBranco(x, y, 0.95) && !naFenda(x, y)) || (SAIS || (SAIS = M.coisas.filter(c => c.nome === 'sal' || c.nome === 'laje_sal'))).some(s => Math.abs(s.x - x) < 70 && Math.abs(s.y - y) < 38);
 const naTela = c => c.x > cam.x - 200 && c.x < cam.x + VW + 200 && c.y > cam.y - 100 && c.y < cam.y + VH + 300;
 for (let i = 0; i < 50; i++) G.areiaVento.push({ x: R() * 2000, y: R() * 1200, v: entre(90, 190), c: entre(6, 16) });
-const OPC = Object.assign({ calor: true, tremor: true, vibrar: true, fps: false, musica: true, sombras: true, minimapa: true, nitido: true, numeros: true, luzviva: true, membros: true }, JSON.parse(localStorage.getItem('rahal-mvp-opcoes') || '{}'));
+const OPC = Object.assign({ calor: true, tremor: true, vibrar: true, fps: false, musica: true, sombras: true, minimapa: true, nitido: true, numeros: true, membros: true }, JSON.parse(localStorage.getItem('rahal-mvp-opcoes') || '{}'));
 if (OPC.nitido === false) { TELA.leve = true; ajusta(); }
 const guardaOpc = () => localStorage.setItem('rahal-mvp-opcoes', JSON.stringify(OPC));
 // volume em degraus com nome (sem número na tela); música desligada continua sendo OPC.musica = false, como já era guardado
@@ -1047,7 +1046,7 @@ function anel(x, y, cor, raio = 60, v = 0.35) { G.aneis.push({ x, y, cor, raio, 
 function chuta(x, y) { if (!OPC.tremor) return; G.kick.x = clamp(G.kick.x + x, -14, 14); G.kick.y = clamp(G.kick.y + y, -10, 10); }
 function faisca(x, y, c, n) { for (let i = 0; i < n; i++) G.faiscas.push({ x, y, vx: entre(-160, 160), vy: entre(-160, 80), t: 0, v: entre(0.12, 0.28), c }); }
 function derruba(o, por) {
-  if (SOLO.caiu(o, por)) return;   // no duelo e na roda ninguém cai de verdade
+  if (SOLO.caiu(o, por)) return;   // no duelo ninguém cai de verdade
   if (o.cravadas) { for (const id in o.cravadas) largaChao(id, o.cravadas[id], null, o.x + entre(-20, 20), o.y + 14); o.cravadas = null; }
   if (o.fera) return caiFera(o, por);
   o.vida = 0; o.caido = true; o.acao = null; o.estado = 'livre'; o.bloqueando = false; o.vx = o.vy = 0; o.apagado = o.amarrado = 0; if (o === eu) UTI.tranco();
@@ -2740,7 +2739,7 @@ gruposDeLonge().forEach(([tipo, x, y, n], b) => { for (let k = 0; k < n; k++) FE
   CARGAS.push(novo(30, -10, { usa: 'carga', alcance: 140, carga: 'bode', dono: false, modo: 'segue', caidoT: 0, fome: 0, sede: 0, ferido: 0, grade: novaCarga('bode') })); novo(-110, 4, { curral: true }); novo(130, 14, { curral: true }); }
 // 26/12/2026: os bichos de carga das cinco regiões vivas (vidas.js), sempre no fim
 for (const [tipo, [x, y]] of Object.entries(CURRAIS)) { const f = fera(tipo, x, y, { inimigo: false, raioP: CARGA[tipo].raio * 0.8, ela: CARGA[tipo].ela, usa: 'carga', alcance: 150, carga: tipo, dono: false, modo: 'segue', caidoT: 0, fome: 0, sede: 0, ferido: 0, oleo: 0, grade: novaCarga(tipo) }); FERAS.push(f); gente.push(f); CARGAS.push(f); }
-// 29/12/2026: a carreira solo (mestres em duelo, a roda de aposta, os três bichos grandes, os lugares fechados, a parede): solo.js
+// 29/12/2026: a carreira solo (mestres em duelo, os três bichos grandes, os lugares fechados, a parede): solo.js
 for (const k in UNICOS) FERAS.push(fera(k, 1000, 1000, { oculto: true }));   // sempre depois de todos: o save guarda os bichos pela ordem
 { const ja = new Set(gente); for (const f of FERAS) if (!ja.has(f)) gente.push(f); }   // só quem está em `gente` é desenhado: os bichos de longe (v73) e os três grandes ficavam invisíveis
 const PAREDE_CASA = (() => { const [x, y] = CASA('casa').sala; M.coisas.push({ tipo: 'ponto', x: x + 232, y: y + 46, usa: 'paredeCasa', alcance: 70 }); return { x: x + 152, y: y - 16, sub: true, casa: true }; })();
@@ -4778,7 +4777,6 @@ function abreOpcoes(sel = 0, volta = () => abrePausa(7)) {
     liga('vibrar', 'Vibração do controle', 'O controle vibra nos golpes e no tremor da areia.'),
     liga('nitido', 'Personagens nítidos', 'Pessoas e bichos com todos os detalhes. Desligue se o jogo ficar lento.'),
     liga('sombras', 'Sombras do sol', 'Cada coisa deita uma sombra que gira com o sol: comprida de manhã e de tarde, curta ao meio-dia. Desligue se o jogo pesar.'),
-    liga('luzviva', 'Sombras do fogo', 'Fogueira e lampião fazem sombra de noite e lá embaixo, e a parede segura a luz. Desligue se o jogo pesar.'),
     liga('minimapa', 'Minimapa', 'Um mapa redondo no canto de baixo à esquerda, com o que você já viu, os lugares e a seta de para onde está olhando.'),
     volume('Música', () => (OPC.musica ? nivelDe(OPC.volMusica) || 3 : 0), v => { OPC.musica = v > 0; if (v) OPC.volMusica = v; }, 'Alaúde, flauta e tambor, compostos na hora. Alto, médio, baixo ou desligado.'),
     volume('Sons', () => nivelDe(OPC.volSons), v => { OPC.volSons = v; }, 'Golpes, passos, vento, bichos e fogueira. Alto, médio, baixo ou desligado.'),
@@ -6404,7 +6402,6 @@ function desenha() {
       if (!vemAi(p)) sombraLonga(S, F.img, col * F.fw, linha * F.fh, F.fw, F.fh, p.x, p.y, F.ox, F.oy);
     }
   }
-  if (OPC.luzviva && escuridao() > 0.02) { LUZ.passo(); LQ = luzesNaTela(ox, oy); sombrasDoFogo(visivel); }
   for (const c of G.noChao) if (visivel(c)) {
     const ic = ICONE[c.id] || ICONE.sucata, iw = ic.width, ih = ic.height;
     sombra(c.x, c.y, Math.max(10, iw * 0.4), 3); g.drawImage(ic, Math.round(c.x - iw / 2), Math.round(c.y - ih + 4));
@@ -6556,54 +6553,11 @@ function luzes() {
   else if ((casaEm(eu.x, eu.y) || {}).id === 'gruta') { const [gx, gy, gw] = CASA('gruta').sala; l.push({ x: gx + gw / 2 + 120, y: gy + 300, r: (G.fendas.canta ? 620 : 400) + 20 * Math.sin(G.t * 0.9), cor: [90, 180, 210] }); }
   return l;
 }
-const LUZ = criaLuz({ M, AREAS: SALAS_E_CASAS, TUNEIS: SALAS.length, sil: c => { const N = NIT.da(c.img); return N ? [N.sil, N.ox, N.oy, N.w, N.h] : [silhueta(c.img), c.ox, c.oy, c.img.width, c.img.height]; } });
-let LQ = [];   // as luzes deste quadro (contadas uma vez só: a chama pisca por sorteio)
 const luzesNaTela = (ox, oy) => luzes().filter(z => z.x + z.r > ox && z.x - z.r < ox + VW && z.y + z.r > oy && z.y - z.r < oy + VH);
-// cada luz guarda a sua pintura já recortada pelo molde (LUZ.forma) e só refaz quando o molde ou a cor mudam. A chama treme no brilho
-function pintaLuz(cx, z, tipo, cor, partes, k, alfa, ox, oy) {   // em quartos de ponto do mundo; k: até que parte do raio esta pintura vai
-  const f = LUZ.forma(z, eu.sub), r0 = z.r0 || z.r, r = Math.ceil(r0 / 4 * k), dx = Math.round((z.x - f.x) / 4), dy = Math.round((z.y - f.y) / 4), n = r * 2;
-  let T = f.t[tipo];
-  if (!T || T.v !== f.v || T.r !== r || T.dx !== dx || T.dy !== dy || cor.some((v, i) => Math.abs(v - T.cor[i]) > 3)) {
-    const c = T ? T.c : document.createElement('canvas'), t = c.getContext('2d'); if (c.width !== n) c.width = c.height = n;
-    const q = t.createRadialGradient(r, r, 0, r, r, r); for (const [p, a] of partes) q.addColorStop(p, `rgba(${cor.join(',')},${a})`);
-    t.globalCompositeOperation = 'copy'; t.fillStyle = q; t.fillRect(0, 0, n, n); t.globalCompositeOperation = 'destination-in'; t.drawImage(f.m, r - f.meio - dx, r - f.meio - dy);
-    T = f.t[tipo] = { c, v: f.v, r, dx, dy, cor };
-  }
-  const x = Math.round((f.x - ox) / 4) + dx - r, y = Math.round((f.y - oy) / 4) + dy - r; if (x > cx.canvas.width || y > cx.canvas.height || x < -n || y < -n) return;
-  cx.globalAlpha = clamp(alfa * (z.r0 ? 0.95 * z.r / z.r0 : 1), 0, 1); cx.drawImage(T.c, x, y); cx.globalAlpha = 1;
-}
-const BRILHO = { cor: [[0, 1], [0.5, 0.6], [1, 0]], breu: [[0, 1], [0.45, 0.75], [1, 0]], halo: [[0, 1], [1, 0]] };
-// a sombra que o fogo faz de cada pessoa e coisa, no chão, para o lado contrário
-function sombrasDoFogo(visivel) {
-  const esc = eu.sub ? 1 : clamp((escuridao() - 0.15) * 2, 0, 1); if (esc <= 0) return;
-  const F = LQ.map(z => ({ z, f: LUZ.forma(z, eu.sub), B: null })), alvos = [];
-  for (const c of M.coisas) if (c.tipo === 'peca' && !c.chao && !c.oculto && !c.semSombra && c.img && c.oy > 24 && !c.fogo && !LUZ.parede(c) && visivel(c)) alvos.push(c);
-  for (const p of gente) if (!p.oculto && (!p.carregado || CAR.desenho(p)) && visivel(p) && !VER.some(p)) alvos.push(p);
-  for (const o of alvos) {
-    const perto = [];
-    for (const k of F) { const dx = o.x - k.f.x, dy = (o.y - k.f.y) / ACHATA, d = Math.hypot(dx, dy), R = k.z.r * 1.05; if (d > 34 && d < R) perto.push([(1 - d / R), k, dx / d, dy / d, d]); }
-    if (!perto.length) continue;
-    perto.sort((a, b) => b[0] - a[0]); const soma = perto.reduce((n, a) => n + a[0], 0);
-    for (const [v, k, ux0, uy0, d] of perto.slice(0, 2)) {
-      if (!LUZ.ve(k.f, o.x, o.y, k.B ||= LUZ.caixas(k.f.x, k.f.y, k.z.r))) continue;
-      const t = G.t, tr = k.z.chama || k.z.r0 ? 1 : 0.25, w = (Math.sin(t * 11 + k.f.x) * 0.02 + Math.sin(t * 17.3) * 0.016) * tr, ux = ux0 - uy0 * w, uy = uy0 + ux0 * w;
-      const L = clamp(0.45 + d / k.z.r * 1.5, 0.5, 1.7) * (1 + Math.sin(t * 13.7 + k.f.y) * 0.035 * tr) * (o.folha ? 1 : Math.min(1, 200 / o.oy));
-      g.save(); g.globalAlpha = 0.72 * esc * Math.min(1, v * 2.2) * (v / soma); g.translate(Math.round(o.x), Math.round(o.y));
-      const vira = uy < 0 ? -1 : 1; g.transform(-uy * 0.9 * vira, ux * ACHATA * 0.9 * vira, -ux * L, -uy * ACHATA * L, 0, 0);
-      const poe = (img, sx, sy, w, h, px, py, dd = 1, esp) => { if (esp) g.scale(-1, 1); g.drawImage(silhueta(img, sx, sy, w, h), -px, -py, w / dd, h / dd); };
-      if (o.folha) {
-        const A0 = FOLHA[o.folha], q = quadroDe(o), linha = o.caido || o.apagado ? 0 : o.dir, D = desenhoDe(o, q, linha), A = D && D.A, K = D && D.k;
-        if (K) poe(K.img || A.img, K[0], K[1], K[2], K[3], (A.ox - K[4]) / A.d, (A.oy - K[5]) / A.d, A.d, K.vira); else if (!vemAi(o)) poe(A0.img, (A0.col[q] ?? 0) * A0.fw, linha * A0.fh, A0.fw, A0.fh, A0.ox, A0.oy);
-      } else { const N = NIT.da(o.img); if (N) poe(N.sil, 0, 0, N.sil.width, N.sil.height, N.ox, N.oy, 0.5); else poe(o.img, 0, 0, o.img.width, o.img.height, o.ox, o.oy); }
-      g.restore();
-    }
-  }
-}
 function luzDoDia(ox, oy) {
   const c = eu.sub && NOR.dentro() ? NOR.cor() : eu.sub && COB.dentro() ? COB.cor() : eu.sub && VID.grande() ? VID.cor().slice() : eu.sub ? (casaEm(eu.x, eu.y) ? (casaEm(eu.x, eu.y).id === 'gruta' ? [168, 196, 214] : [236, 214, 186]) : [150, 128, 112]) : corDoCeu(hora()), esc = escuridao();
   if (G.amarelo && !eu.sub) { const k = 0.55 * G.amarelo; for (let i = 0; i < 3; i++) c[i] = Math.round(c[i] * (1 - k + k * [1, 0.86, 0.58][i])); }   // v58: a véspera da tempestade é amarela
-  const viva = OPC.luzviva && esc > 0.02, L = viva ? LQ : luzesNaTela(ox, oy);
-  const fx = viva ? ((ox % 4) + 4) % 4 : 0, fy = viva ? ((oy % 4) + 4) % 4 : 0; ox -= fx; oy -= fy;   // a grade da luz fica presa no mundo
+  const L = luzesNaTela(ox, oy);
   if (c.some(v => v < 255)) {
     // v58: perto do fogo a cor da noite dá lugar à cor da chama; onde não há luz fica exatamente como antes
     g.globalCompositeOperation = 'multiply';
@@ -6612,12 +6566,11 @@ function luzDoDia(ox, oy) {
       lg.globalCompositeOperation = 'source-over'; lg.fillStyle = `rgb(${c.join(',')})`; lg.fillRect(0, 0, w, h); lg.globalCompositeOperation = 'lighter';
       for (const z of L) {
         const x = (z.x - ox) / 4, y = (z.y - oy) / 4, r = z.r / 4, d = z.cor.map((v, i) => Math.max(0, Math.round((255 - (255 - v) * 0.4 - c[i]) * 0.45)));
-        if (viva) { pintaLuz(lg, z, 'cor', d, BRILHO.cor, 1, 1, ox, oy); continue; }
         const gr = lg.createRadialGradient(x, y, 0, x, y, r);
         gr.addColorStop(0, `rgba(${d.join(',')},1)`); gr.addColorStop(0.5, `rgba(${d.join(',')},.6)`); gr.addColorStop(1, `rgba(${d.join(',')},0)`);
         lg.fillStyle = gr; lg.fillRect(Math.floor(x - r), Math.floor(y - r), Math.ceil(r * 2) + 1, Math.ceil(r * 2) + 1);
       }
-      g.imageSmoothingEnabled = false; g.drawImage(luzQ, -fx, -fy, w * 4, h * 4); g.imageSmoothingEnabled = false;
+      g.imageSmoothingEnabled = false; g.drawImage(luzQ, 0, 0, w * 4, h * 4);
     } else { g.fillStyle = `rgb(${c.join(',')})`; g.fillRect(0, 0, VW, VH); }
     g.globalCompositeOperation = 'source-over';
   }
@@ -6629,27 +6582,21 @@ function luzDoDia(ox, oy) {
     for (const z of L) {
       const x = (z.x - ox) / 4, y = (z.y - oy) / 4, r = z.r / 4;
       if (x < -r || y < -r || x > w + r || y > h + r) continue;
-      if (viva) { pintaLuz(ng, z, 'breu', [0, 0, 0], BRILHO.breu, 1, 1, ox, oy); continue; }
       const gr = ng.createRadialGradient(x, y, 0, x, y, r);
       gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.45, 'rgba(0,0,0,.75)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
       ng.fillStyle = gr; ng.beginPath(); ng.arc(x, y, r, 0, 6.283); ng.fill();
     }
-    g.imageSmoothingEnabled = false; g.drawImage(noite, -fx, -fy, w * 4, h * 4);
+    g.imageSmoothingEnabled = false; g.drawImage(noite, 0, 0, w * 4, h * 4);
   }
   g.globalCompositeOperation = 'lighter';
-  if (viva) { lg.globalCompositeOperation = 'copy'; lg.fillStyle = '#000'; lg.fillRect(0, 0, luzQ.width, luzQ.height); lg.globalCompositeOperation = 'lighter'; }   // o brilho de todas junta num quadro só
-  let bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
   for (const z of L) {
     const x = z.x - ox, y = z.y - oy, r = z.r * 0.5, a = 0.1 + 0.18 * esc;
     if (x < -r || y < -r || x > VW + r || y > VH + r) continue;
-    if (viva) { pintaLuz(lg, z, 'halo', z.cor, BRILHO.halo, 0.5, a, ox, oy); bx0 = Math.min(bx0, x - r); by0 = Math.min(by0, y - r); bx1 = Math.max(bx1, x + r); by1 = Math.max(by1, y + r); continue; }
     const gr = g.createRadialGradient(x, y, 0, x, y, r);
     gr.addColorStop(0, `rgba(${z.cor.join(',')},${a})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
   }
-  if (viva && L.length) { g.imageSmoothingEnabled = false; const a = clamp(Math.floor(bx0 / 4), 0, luzQ.width), b = clamp(Math.floor(by0 / 4), 0, luzQ.height), w = clamp(Math.ceil(bx1 / 4), 0, luzQ.width) - a, h = clamp(Math.ceil(by1 / 4), 0, luzQ.height) - b; if (w > 0 && h > 0) g.drawImage(luzQ, a, b, w, h, a * 4 - fx, b * 4 - fy, w * 4, h * 4); }
   g.globalCompositeOperation = 'source-over';
-  ox += fx; oy += fy;
   for (const z of L) if (z.chama) { const x = Math.round(z.x - ox), y = Math.round(z.y - oy); g.fillStyle = '#ffd25a'; g.fillRect(x - 2, y - 3, 4, 6); g.fillStyle = '#fff6d0'; g.fillRect(x - 1, y - 2, 2, 3); }
 }
 // HUD em pixel art, com moldura de madeira como a dos menus. Fica do mesmo tamanho na tela em qualquer zoom.
@@ -6922,5 +6869,5 @@ requestAnimationFrame(laco);
 // v68: as falas do segredo e os boatos em par (segredo.js), no fim da lista de cada um
 for (const [k, l] of Object.entries(FALAS)) PROSA[k].push(l);
 { const n = BOATOS.length / 4; PARES.forEach((l, i) => BOATOS.splice(Math.round(n * (i + 1)) + i, 0, () => l)); }   // as duas versões nunca saem juntas
-window.__mvp = { TEM, CAN, recebe, aplicaEfeito, MEMB, MECANICOS, SUAVE, mapaDeCores, AP, CRI, PES, RET, BARBEIROS, criaPersonagem, meuRetrato, corpoEu, ESC, RESP, BOL, MRC, textoDica, SOLO, FAC, LUGAR_TOMA: { acampamento: LUGAR.acampamento, encruzilhada: ENCRUZILHADA, tuneis: TUNEL.boca, raspagem: LUGAR.raspagem }, COMC, EST, largaChao, LUZ, SALAS_E_CASAS, viraAlvo, miraveis, naVista, VID, FOG, PARADAS, BIO, VPE, COB, corDoCeu, cargaDe, FERAS, CASAS, dispensa, naTela, abasteceLojas, falaQuadro, sombras: () => [...SIL.keys()].filter(k => k.startsWith('heroi:')).map(k => k.slice(6, 40)).filter((k, i, l) => l.findIndex(o => o.split('|')[0] === k.split('|')[0]) === i), VAZ, CART, desenhaMapaEm, CAT, RIV, eventoPasso, assalta, redesenhaPainel: () => desenhaPainel(), PRO, SEG, mundoHTML, PROSA, BOATOS, PAGINAS, abreAchado, falaJoca, abreJaulas, postosDe, prosa, falaZuleica, boatoBom, leMapa, passoLutador, mundoAnda, VIT, vista: () => [VW, VH], fechaPainel, abreLoja, joca_diz, MANHAS: { DEFENDE, ROLA, RITMO, REVIDA, AFOITO }, assobia, comEscamado, comGuarda, FER, JOC, HEROI, ARTE, arrumaJoca, quadroDe, CAV, COM, usa, comecaViagem, fimDaViagem, empurra: p => empurra(p, M.coisas, []), CAR, limpaToques: () => limpa(), joca, joca2, NOSSOS, HAB, bancada, barulho, comecaRola, UTI, NIT, DUN, NOR, DES, novoJogo, jogaFora, DIN, IMS, estadoSom, vozDe, passantes, luzes, naCadeira, gesto, zuleica, celeste, precoVendaIt, extenso: n => extenso(n), repoeAchados, pausaTeste: false, desenha, moveBicho: move, comecaMordida, passoMordida, quadroFera, QUADROS, comecaFala: abreFala, armaNoCorpo, EST, DON, ARTE, HEROI, NITIDA, OPC, TELA, boato, amanhecer, derruba, levanta, gente, novoContrato, fechaFala, fechaMenu, mudaZoom, passo, patrulhaF, amistoso, protegido, passaTempo, falaCidadao, falaViajante, recebe, dadosSave, confia, confiado, falaFendas, falaJarro, usaNascente, paraBomba, dormePouso, usaCorda, fatorDe, noBranco, naFenda, BRANCO, abasteceLojas, LOJAS, vesteEu, desenhoDe, desenhaExtras, caraDe, falaCarga, CARGAS, CARGA, compraCarga, falaGuilda, revistaNave, consertaCasco, odete, RACAS, LUAS, brilhoLua, duasCheias, noiteBrava, luar, passoMiragem, tocas, trilhaAte, trilhasDoDia, cenaDeBriga, VIAGEM, viajantes, comecaViagem, fimDaViagem, forcaTormenta, tempestadeDoDia, abrigado, areiaMexe, semeiaAchados, abreAchado, poeAchado, lugarAberto, ACH, abreOrdens, ordensDe, daOrdem, mochilaDoJoca, arrumaJoca, TATICAS, merc, passoAmigo, pesoAlvo, armaPraTatica, deixaCarcaca, idadeC, cheira, carcacaPerto, FERA, agoraDia, assalta, passoCao, estadoCao, caoRitmo, estica, MURALHA, MW, MH, clima, trocasDaRoupa, BAR, CASAS, casaEm, ondeNoMapa, entraCasa, saiCasa, dentroTunel, aprende, comecaAbertura, ABERTURA, MIGRA: SAVE.MIGRA, FERAS, CAO, ferasBravas, voltamFeras, aplicaSave, acendeFogueira, passoFogueiras, cen, cidadaos, falaCidadao, boato, eu, G, M, bandidos, zuleica, celeste, armeiro, guardas, cam, LUGAR, SAVE, dadosSave, passaTempo, usaItem, abreLoja, abrePausa, pertoDe, escuridao,
+window.__mvp = { TEM, CAN, recebe, aplicaEfeito, MEMB, MECANICOS, SUAVE, mapaDeCores, AP, CRI, PES, RET, BARBEIROS, criaPersonagem, meuRetrato, corpoEu, ESC, RESP, BOL, MRC, textoDica, SOLO, FAC, LUGAR_TOMA: { acampamento: LUGAR.acampamento, encruzilhada: ENCRUZILHADA, tuneis: TUNEL.boca, raspagem: LUGAR.raspagem }, COMC, EST, largaChao, SALAS_E_CASAS, viraAlvo, miraveis, naVista, VID, FOG, PARADAS, BIO, VPE, COB, corDoCeu, cargaDe, FERAS, CASAS, dispensa, naTela, abasteceLojas, falaQuadro, sombras: () => [...SIL.keys()].filter(k => k.startsWith('heroi:')).map(k => k.slice(6, 40)).filter((k, i, l) => l.findIndex(o => o.split('|')[0] === k.split('|')[0]) === i), VAZ, CART, desenhaMapaEm, CAT, RIV, eventoPasso, assalta, redesenhaPainel: () => desenhaPainel(), PRO, SEG, mundoHTML, PROSA, BOATOS, PAGINAS, abreAchado, falaJoca, abreJaulas, postosDe, prosa, falaZuleica, boatoBom, leMapa, passoLutador, mundoAnda, VIT, vista: () => [VW, VH], fechaPainel, abreLoja, joca_diz, MANHAS: { DEFENDE, ROLA, RITMO, REVIDA, AFOITO }, assobia, comEscamado, comGuarda, FER, JOC, HEROI, ARTE, arrumaJoca, quadroDe, CAV, COM, usa, comecaViagem, fimDaViagem, empurra: p => empurra(p, M.coisas, []), CAR, limpaToques: () => limpa(), joca, joca2, NOSSOS, HAB, bancada, barulho, comecaRola, UTI, NIT, DUN, NOR, DES, novoJogo, jogaFora, DIN, IMS, estadoSom, vozDe, passantes, luzes, naCadeira, gesto, zuleica, celeste, precoVendaIt, extenso: n => extenso(n), repoeAchados, pausaTeste: false, desenha, moveBicho: move, comecaMordida, passoMordida, quadroFera, QUADROS, comecaFala: abreFala, armaNoCorpo, EST, DON, ARTE, HEROI, NITIDA, OPC, TELA, boato, amanhecer, derruba, levanta, gente, novoContrato, fechaFala, fechaMenu, mudaZoom, passo, patrulhaF, amistoso, protegido, passaTempo, falaCidadao, falaViajante, recebe, dadosSave, confia, confiado, falaFendas, falaJarro, usaNascente, paraBomba, dormePouso, usaCorda, fatorDe, noBranco, naFenda, BRANCO, abasteceLojas, LOJAS, vesteEu, desenhoDe, desenhaExtras, caraDe, falaCarga, CARGAS, CARGA, compraCarga, falaGuilda, revistaNave, consertaCasco, odete, RACAS, LUAS, brilhoLua, duasCheias, noiteBrava, luar, passoMiragem, tocas, trilhaAte, trilhasDoDia, cenaDeBriga, VIAGEM, viajantes, comecaViagem, fimDaViagem, forcaTormenta, tempestadeDoDia, abrigado, areiaMexe, semeiaAchados, abreAchado, poeAchado, lugarAberto, ACH, abreOrdens, ordensDe, daOrdem, mochilaDoJoca, arrumaJoca, TATICAS, merc, passoAmigo, pesoAlvo, armaPraTatica, deixaCarcaca, idadeC, cheira, carcacaPerto, FERA, agoraDia, assalta, passoCao, estadoCao, caoRitmo, estica, MURALHA, MW, MH, clima, trocasDaRoupa, BAR, CASAS, casaEm, ondeNoMapa, entraCasa, saiCasa, dentroTunel, aprende, comecaAbertura, ABERTURA, MIGRA: SAVE.MIGRA, FERAS, CAO, ferasBravas, voltamFeras, aplicaSave, acendeFogueira, passoFogueiras, cen, cidadaos, falaCidadao, boato, eu, G, M, bandidos, zuleica, celeste, armeiro, guardas, cam, LUGAR, SAVE, dadosSave, passaTempo, usaItem, abreLoja, abrePausa, pertoDe, escuridao,
   interativos, usa, LENDARIAS, EMB, CAN, CIN, ARC, VER, BAS, abreFala, comecaEvento, amanhecer, OPC, TELA, mudaZoom, PN, abrePainel: aba => abrePainel(ctxPainel, aba), ITENS, guarda, tem, conta, novoItem, quadroDe, comecaGolpe, sorteia, nomeIt, novaLendaria, guardaIt, EXTRA, PASSADA, PASSO_Q, MINERIO, oficina, joca, mudaFama, fama, machuca, guardas, abreLoja, renovaMural, textoContrato, CALANGOS, estadoMusica, QUADRO, TUNEL, temCasa, bancada, armasGastas, gastaFio, trocaArma, revistaCobrador, cidadao, derruba };
