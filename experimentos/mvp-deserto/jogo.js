@@ -141,7 +141,7 @@ await Promise.all([
 reserva(EXTRA, '../sprite-detalhado/armas/extras.png?v=89');
 for (const [n, inf] of Object.entries(ARMAS_INFO)) ARMA_IMG[n] = reserva({ fw: inf.quadro[0], fh: inf.quadro[1], ox: inf.pes[0], oy: inf.pes[1], col: Object.fromEntries(inf.colunas.map((c, i) => [c, i])) }, '../sprite-detalhado/armas/' + n + '.png?v=89');
 // v66: as folhas dos itens novos só vêm quando alguém por perto usa um deles
-const ARMA_NOVA = new Set(['funda', 'corrente', 'soqueira', 'furador', 'facasGemeas', 'arpao', 'zarabatana', 'boleadeira', 'pa', 'escudo', 'extras2', 'pa_cava', 'picareta_cava', 'arcoLongo', 'besta', 'cintoFacas', 'extras3', 'extras4', 'arcoChifre', 'arcoCipo', 'arcoMola', 'arcoMastro', 'arcoOsso', 'arcoEspinha', 'arcoRaio']), PEDIDA_N = new Set();
+const ARMA_NOVA = new Set(['funda', 'corrente', 'soqueira', 'furador', 'facasGemeas', 'arpao', 'zarabatana', 'boleadeira', 'pa', 'escudo', 'extras2', 'pa_cava', 'picareta_cava', 'arcoLongo', 'besta', 'cintoFacas', 'extras3', 'extras4', 'extrasPerto', 'arcoChifre', 'arcoCipo', 'arcoMola', 'arcoMastro', 'arcoOsso', 'arcoEspinha', 'arcoRaio']), PEDIDA_N = new Set();
 function folhaNova(n) {
   if (!ARMA_NOVA.has(n)) return null;
   if (!PEDIDA_N.has(n)) {
@@ -6165,8 +6165,14 @@ function desenhaExtras(cx, corpo, q, linha, x, y, naMao, A = null, anc2 = null, 
   };
   const costas = naMao || escudoNoBraco(corpo) && !corpo.eq.arma1 ? corpo.eq.arma2 : corpo.eq.arma1;
   if (costas && !soCabeca && !/^(carrega|rasteja|levado)/.test(q) && !(costas.id === 'escudo' && escudoNoBraco(corpo))) {   // as armas foram desenhadas por cima da mochila: sem ela, encostam no corpo
-    const junto = corpo.eq.mochila && (!A || emCamadas(corpo)) ? 0 : costas.id === 'arco' ? 17 : 9, an = linha * Math.PI / 4;
-    poe('costas_' + costas.id, 'cos', Math.round(Math.sin(an) * junto), Math.round(Math.cos(an) * junto * 0.5));
+    const semM = !(corpo.eq.mochila && (!A || emCamadas(corpo))), nome = 'costas_' + costas.id, P = semM && !ARMA_NOVA.has(costas.id) ? folhaNova('extrasPerto') : null, an = linha * Math.PI / 4;
+    if (P && P.col[nome] !== undefined) {   // sem mochila há um desenho próprio, já encostado no corpo
+      const d = P.d, k = i => Math.round((cur.cos[i] - ref.cos[i]) * d) / d;
+      poePeca(cx, 'extrasPerto', nome, linha, x + k(0), y + k(1));
+    } else {
+      const junto = !semM ? 0 : { zarabatana: 9, besta: 9, arcoLongo: 22, arcoMastro: 21 }[costas.id] || 16;   // o tanto que a mochila ocuparia
+      poe(nome, 'cos', Math.round(Math.sin(an) * junto), Math.round(Math.cos(an) * junto * 0.5));
+    }
   }
   const tr = corpo.eq.tronco && ITENS[corpo.eq.tronco.id];
   if (tr && tr.capa && !soCabeca) poe(tr.capa, 'cos');
