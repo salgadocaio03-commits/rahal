@@ -10,7 +10,7 @@ import sys
 import fazer_icones2 as f2
 from fazer_icones2 import anel, bola, caixa, cone, cordel, fi, haste, item, r, vazio
 
-NOVOS = {'arcoLongo': (2, 6, 'deita'), 'cintoFacas': (2, 2, ''), 'facaArr': (1, 2, 'deita'), 'flechaFerro': (1, 2, 'deita'), 'flechaFogo': (1, 2, 'deita'),
+NOVOS = {'arco': (2, 4, 'deita'), 'arcoLongo': (2, 6, 'deita'), 'cintoFacas': (2, 2, ''), 'facaArr': (1, 2, 'deita'), 'flechaFerro': (1, 2, 'deita'), 'flechaFogo': (1, 2, 'deita'),
          'arcoChifre': (2, 4, 'deita'), 'arcoCipo': (2, 5, 'deita'), 'arcoMola': (2, 4, 'deita'), 'arcoMastro': (2, 5, 'deita'), 'arcoOsso': (2, 4, 'deita'), 'arcoEspinha': (2, 6, 'deita'), 'arcoRaio': (2, 5, 'deita')}
 fi.fs.COR.update({'ba_canico': '#a8924e', 'ba_canico_c': '#ccb878', 'ba_folha': '#5e9a48', 'ba_mastro': '#8a4a30', 'ba_cabo': '#a8845a', 'ba_cobre': '#b0683a', 'ba_latao': '#e0b45c', 'ba_zin': '#5a9a86', 'ba_vidro': '#cfe8ff'})
 fi.fs.refaz_paleta()
@@ -33,6 +33,7 @@ def arco_longo(raiz):
 
 # os arcos de bioma: (meia altura, barriga, volta da ponta, grossura, cor, cor da ponta, punho)
 BIO = {
+    'arco': (37, 14, 5, 3.0, 'arma_madeira', 'arma_escuro', 'arma_couro'),   # o curto, de sempre: o desenho antigo saía com poucos pontos e sumia na mochila
     'arcoChifre': (37, 15, 9, 3.6, 'osso_p', 'arma_escuro', 'arma_couro'), 'arcoCipo': (46, 15, 0, 2.4, 'ba_canico', 'ba_canico_c', 'ba_folha'),
     'arcoMola': (37, 11, 0, 3.0, 'trilho', 'arma_metal', 'arma_escuro'), 'arcoMastro': (47, 12, 0, 3.0, 'ba_mastro', 'ba_cabo', 'arma_corda'),
     'arcoOsso': (37, 15, 6, 2.8, 'osso_p', 'osso_p', 'indigo_c'), 'arcoEspinha': (56, 15, 0, 2.8, 'osso_p', 'sal_flor', 'arma_couro'),
@@ -54,6 +55,8 @@ def arco_bioma(raiz, nome):
             x, y, z = pt(s * k / 10)
             if nome == 'arcoChifre' and k < 7:
                 anel('v%d%d' % (s, k), gr + 0.4, 0.7, (x, y, 2), 'arma_couro' if k < 4 else 'cabra_c', raiz, rot=(r(90), 0, r(-18 * s)))
+            if nome == 'arco' and k in (3, 7):
+                anel('v%d%d' % (s, k), gr + 0.6, 1.1, (x, y, 2), 'arma_corda', raiz, rot=(r(90), 0, 0))
             if nome == 'arcoCipo':
                 anel('v%d%d' % (s, k), gr + 0.4, 0.8, (x, y, 2), 'ba_canico_c', raiz, rot=(r(90), 0, r(25)))
                 if k in (3, 5, 7):

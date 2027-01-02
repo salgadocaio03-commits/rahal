@@ -1,8 +1,8 @@
 // Rahal: o que toda região viva tem em comum (26/12/2026): a gente com hora para tudo (povoado.js), a confiança escondida, as
 // novidades que cada um comenta uma vez, os serviços de sempre (cama, prato, curativo, loja, boato, bicho de carga), quem anda com você,
 // o procurado que mora no fundo e a visita que chega pela estrada. Cada região só diz o que tem de seu.
-import { ITENS } from './itens.js?v=95';
-import { criaPovoado } from './povoado.js?v=95';
+import { ITENS } from './itens.js?v=96';
+import { criaPovoado } from './povoado.js?v=96';
 
 // carrega um pedaço do save por cima do novo, sem deixar entrar coisa de outro tipo
 export function enche(novo, d) {

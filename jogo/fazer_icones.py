@@ -149,15 +149,7 @@ def maca(raiz):
         fs._fim(bpy.context.active_object, 'esp%d' % k, 'arma_metal', raiz, tuple(Vector((0, -18, 7)) + d * 8), d.to_track_quat('Z', 'Y').to_euler(), liso=False)
 
 
-@item('arco')
-def arco(raiz):
-    for s in (-1, 1):
-        junta = vazio('braco%d' % s, (0, 0, 1.5), raiz, (0, 0, r(90 * s)))
-        for k, (comp, curva) in enumerate(((16, 14), (15, 16), (14, 18))):
-            tubo('seg%d_%d' % (s, k), 1.6 - k * 0.25, 1.4 - k * 0.25, comp + 1, (0, 0, 0), 'arma_madeira', junta, rot=(r(90), 0, 0), lados=6)
-            junta = vazio('j%d_%d' % (s, k), (0, -comp, 0), junta, (0, 0, r(curva * s)))
-    caixa('empunhadura', (4, 8, 3.4), (0, 0, 1.5), 'arma_couro', raiz, 0.8)
-    caixa('corda', (0.6, 76, 0.6), (12, 0, 1.5), 'arma_corda', raiz, 0)
+# o arco curto está em fazer_icones3.py, com os outros arcos
 
 
 @item('picareta')
@@ -940,8 +932,6 @@ def de_um(id_):
     f(raiz, id_) if f.__code__.co_argcount == 2 else f(raiz)
     if id_ in ARMAS or id_ in ROUPAS:
         raiz.rotation_euler = (0, 0, math.pi)
-    if id_ == 'arco':
-        raiz.rotation_euler = (0, 0, math.pi / 2)
     fs.cena()
     encaixa(raiz, fw, fh)
     tmp = tempfile.mkdtemp(prefix='rahal_ic_')

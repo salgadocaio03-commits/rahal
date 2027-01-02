@@ -33,7 +33,7 @@ ROBO = r"""async ([sem, save]) => {
     p(8 + (r() * 60 | 0)); const f = foto(); for (const k of ['estado', 'evento', 'menu', 'fala', 'casa']) if (f[k]) VISTO[k + ':' + f[k]] = 1; }); };
   // solta tudo, fecha tudo e tenta andar: em dez segundos, nalguma direção, tem que sair do lugar
   window.confere = () => { let mal = null; tenta(() => {
-    const q = []; for (let i = 0; i < 80; i++) { E.teclas.clear(); const g = m.G; if (g.modo === 'jogo' && !g.menu && !g.fala && !m.PN.aberto && !m.BAS.aberto() && !m.SAB.aberto() && !g.evento && !g.monta && !m.eu.caido) break; E.apertou.add(g.evento ? 'Enter' : i % 3 === 2 ? 'Enter' : 'Escape'); p(15); if (i > 55) q.push(foto()); }
+    const q = []; for (let i = 0; i < 80; i++) { E.teclas.clear(); const g = m.G; if (g.modo === 'jogo' && !g.menu && !g.fala && !m.PN.aberto && !m.BAS.aberto() && !m.SAB.aberto() && !g.evento && !g.monta && !m.eu.caido) break; E.apertou.add(g.evento ? 'Enter' : i < 30 && i % 5 === 2 ? 'Enter' : 'Escape'); p(15); if (i > 55) q.push(foto()); }
     const g = m.G; if (g.modo !== 'jogo' || g.menu || g.fala || m.PN.aberto || m.BAS.aberto() || m.SAB.aberto() || g.evento) { mal = ['não fecha', foto(), HIST.slice(-12)]; return; }
     if (g.dest && g.dest.preso) { if (++window.JAULA > 6) { window.JAULA = 0; g.dest.preso = null; } return; }   // preso na jaula é do jogo, e tem saídas testadas à parte
     let melhor = 0; const e0 = foto(); m.eu.vida = Math.max(m.eu.vida, .6); m.eu.sangra = 0; m.eu.agachado = false;   // agachado e com o dobro do peso ele anda 36 px em três segundos: devagar, não preso

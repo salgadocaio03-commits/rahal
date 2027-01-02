@@ -1,7 +1,7 @@
 // Rahal: gente do mundo fazendo o que você também pode fazer (02/01/2027, parte 5 de "mais intuitivo").
 // Três cenas, perto do começo: uma horta, alguém na pedra com a picareta, e um guarda levando um preso pela estrada.
 // Nada vai no save: cada um está onde a hora manda. Ninguém aparece nem some com você olhando.
-import { ROTAS, pontoDaRota, LUGAR } from './mundo.js?v=95';
+import { ROTAS, pontoDaRota, LUGAR } from './mundo.js?v=96';
 
 export const HORTA_C = { x: LUGAR.cisterna.x - 420, y: LUGAR.cisterna.y + 250 }, PEDRA_C = { x: LUGAR.pedreira.x - 300, y: LUGAR.pedreira.y + 330 };
 // [id, nome, cara, roupa, x, y, gesto, para que lado olha, das horas, até as horas]

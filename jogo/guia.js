@@ -1,7 +1,7 @@
 // Rahal: de onde vem cada material (01/01/2027, pedido do Caio: o jogo precisa dizer como se constrói cada coisa e o que é preciso).
 // Aparece no menu Como construir e nas Obras (base.js). Material novo num custo ou receita ganha uma linha em ACHA; quem vende sai sozinho de LOJAS.
-import { LOJAS, LUGAR_DA_LOJA } from './itens.js?v=95';
-import { PRACA } from './comercio.js?v=95';
+import { LOJAS, LUGAR_DA_LOJA } from './itens.js?v=96';
+import { PRACA } from './comercio.js?v=96';
 
 export const ACHA = {
   lenha: 'Quebre os galhos de um arbusto seco. Tem em todo canto do deserto.',

@@ -2,7 +2,7 @@
 // vida que ELA teve, com o que aconteceu de verdade nesta partida. Depois dá para continuar vivendo, como se nada fosse. Não é tarefa nem prêmio,
 // e nenhum mistério ganha resposta aqui. Cada frase sai do estado do jogo; frase nova entra em capitulos().
 // As histórias encerradas ficam na parede do menu inicial (localStorage 'rahal-historias', as doze últimas).
-import { PASSADOS } from './aparencia.js?v=95';
+import { PASSADOS } from './aparencia.js?v=96';
 const CHAVE = 'rahal-historias';
 const DE_ONDE = { carregador: 'quem levava o peso dos outros', cacador: 'quem caçava nas dunas', ferreiro: 'quem batia ferro onde mandavam', soldado: 'quem aprendeu a sair da linha', curandeiro: 'quem fechava ferida', ladrao: 'quem tinha a mão leve' };
 const DONO = { moradores: 'virou rua, com roupa no varal', ferrugem: 'ganhou bandeira vermelha e guarda na porta', brasa: 'continuou do Brasa', correntes: 'continuou das Correntes', vazio: 'ficou para o vento', fendas: 'voltou para os Filhos do Sal', bandidos: 'trocou de bandido, e só' };
