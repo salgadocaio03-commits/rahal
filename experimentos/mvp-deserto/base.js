@@ -4,7 +4,7 @@
 // Desenhos em arte/nitido/base/ (fazer_base.py), no dobro da resolução, carregados só quando fazem falta.
 // PEÇA NOVA: uma linha em PECAS, o desenho em fazer_base.py e, se ela faz alguma coisa, um caso em rotulo() e em usa().
 import { ITENS, ICONE, conta, tira, guarda, novaGrade, novoItem, precoIt } from './itens.js?v=94';
-import { E, A, AP } from './entrada.js?v=94';
+import { E, A, AP, tecla as tecDe, letra } from './entrada.js?v=94';
 import { LUGAR, RUAS, TRILHAS, ROTAS, OASIS, MURALHA, MW, MH } from './mundo.js?v=94';
 import { LAGO, PARADAS, COMBOIO, pertoDaEstrada } from './terras.js?v=94';
 
@@ -236,7 +236,7 @@ export function criaBase(C) {
       gasta(custoDe(P)); G.monta = null; dica(false); S().b = { x, y, dia: G.dia, pecas: [{ t: 'marco', g: 0, x, y, obra: 0 }] }; Object.assign(S(), { dia: G.dia, perigo: { ult: G.dia }, imposto: null, recados: [] }); limpaGente();
       monta(); som.picareta('ferro'); poeira(x, y, 14); C.vibra(); C.descobre(x, y);
       C.lembra(m.troca ? 'Larguei o lugar antigo e finquei a estaca em outro canto.' : 'Finquei uma estaca na areia. Pela primeira vez, um pedaço de chão é meu.');
-      aviso('A estaca entra fundo. Este pedaço de chão é seu. ' + (E.usaPad ? 'Segure Select' : 'B') + ' para construir.', 5); return;
+      aviso('A estaca entra fundo. Este pedaço de chão é seu. ' + (E.usaPad ? 'Segure ' : '') + tecDe('B', 'Select') + ' para construir.', 5); return;
     }
     if (m.move) { Object.assign(m.move, { x, y, g: m.g }); G.monta = null; dica(false); monta(); som.cata(); poeira(x, y, 10); return; }
     if (falta(custoDe(P)).length) { larga(true); som.nao(); return; }
@@ -279,7 +279,7 @@ export function criaBase(C) {
   document.head.append(css);
   const tela = document.createElement('div'); tela.id = 'base'; tela.innerHTML = '<div class="cx caixa"></div>'; const faixa = document.createElement('div'); faixa.id = 'baseDica'; faixa.className = 'caixa'; $('menu').parentNode.append(faixa, tela);
   const T = { on: false, guia: null, aba: 0, sel: 0, l: [], espera: 0 };
-  const bot = (tec, pad) => `<b class="botao${E.usaPad ? ' pad' : ''}">${E.usaPad ? pad : tec}</b>`;
+  const bot = (tec, pad) => `<b class="botao${E.usaPad ? ' pad' : ''}">${letra(E.usaPad ? pad : tec, E.usaPad)}</b>`;
   let dicaPad = null;
   function dica(on) {
     faixa.classList.toggle('on', on); document.body.classList.toggle('montando', on); if (!on) { dicaPad = null; return; } if (dicaPad === E.usaPad) return; dicaPad = E.usaPad; const m = G.monta;
@@ -311,7 +311,7 @@ export function criaBase(C) {
   const maius = t => t[0].toUpperCase() + t.slice(1), umDe = id => (NOME[id] ? NOME[id][0] : ITENS[id].nome.toLowerCase());
   // ---------- o guia: o que é, o que pede (com onde achar) e o passo a passo ----------
   const pedidos = pede => `<h3>O que precisa</h3><div class="guia">${Object.entries(pede).map(([id, n]) => { const t = tenho(id); return `<div><img src="${ICONE[id === 'cunhas' ? 'cunha' : id].url}"><p><b class="${t >= n ? 'tem' : 'fal'}">${maius(umDe(id))}: ${Math.min(t, n)} de ${n}.</b> ${onde(id)}</p></div>`; }).join('')}</div>`;
-  const passos = l => `<h3>Como fazer</h3><ol>${l.filter(Boolean).map(p => `<li>${p}</li>`).join('')}</ol>`, tecla = () => (E.usaPad ? 'segure Select' : 'aperte B');
+  const passos = l => `<h3>Como fazer</h3><ol>${l.filter(Boolean).map(p => `<li>${p}</li>`).join('')}</ol>`, tecla = () => (E.usaPad ? 'segure ' : 'aperte ') + tecDe('B', 'Select');
   function explica(o) {
     if (o.r) { const r = o.r, estaca = r.nome === 'Estaca da base';
       return `<h2>${r.nome}</h2><p>${r.desc}</p>${pedidos(r.pede)}${r.tempera ? passos(r.passos) : passos([`Junte tudo na mochila.`, estaca ? 'Ache um canto vazio, longe de cidade, estrada, poço de viagem e lago. Onde não pode, o jogo diz por quê.' : '', `No mundo, ${tecla()} e escolha <b>${r.nome}</b>.`, estaca ? `Escolha o ponto e finque. Dali em diante, no seu terreno, ${tecla()} para abrir as obras.` : ''])}`; }

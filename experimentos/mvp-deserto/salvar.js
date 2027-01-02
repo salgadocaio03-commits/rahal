@@ -143,24 +143,28 @@ export const MIGRA = {
 const CHAVE = n => 'rahal-mvp-espaco' + n;
 
 export function converte(d) {
-  if (!d || typeof d !== 'object' || typeof d.v !== 'number') throw new Error('não é um save do mini teste');
+  if (!d || typeof d !== 'object' || typeof d.v !== 'number') throw new Error('não é um save do Rahal');
   if (d.v > SAVE_V) throw new Error('save de uma versão mais nova');
   while (d.v < SAVE_V) { if (!MIGRA[d.v]) throw new Error('sem conversão da versão ' + d.v); d = MIGRA[d.v](d); }
   if (!d.eu || typeof d.eu !== 'object' || !Number.isFinite(d.eu.x) || !Number.isFinite(d.eu.y)) throw new Error('save sem o personagem');
   return d;
 }
+// devolve false quando o navegador não deixou gravar (sem espaço, janela anônima): quem chama avisa, e o save de antes continua inteiro
 export function grava(n, dados) {
   const d = { ...dados, v: SAVE_V, quando: Date.now() };
-  localStorage.setItem(CHAVE(n), JSON.stringify(d));
-  localStorage.setItem('rahal-mvp-ultimo', String(n));
+  try { localStorage.setItem(CHAVE(n), JSON.stringify(d)); if (n !== AUTO) localStorage.setItem('rahal-mvp-ultimo', String(n)); } catch (e) { return false; }
   return d;
 }
+export const AUTO = 'auto';   // o espaço do salvamento automático: fora dos três, que só você grava
 export function le(n) {
   const s = localStorage.getItem(CHAVE(n));
   if (!s) return null;
   try { return converte(JSON.parse(s)); } catch (e) { return null; }
 }
-export const ultimo = () => Number(localStorage.getItem('rahal-mvp-ultimo')) || 0;
+// o jogo mais novo, entre os três e o automático
+export const ultimo = () => { let m = 0, q = -1; for (const n of [Number(localStorage.getItem('rahal-mvp-ultimo')) || 0, 1, 2, 3, AUTO]) { const d = n && le(n), t = d && (d.quando || 0); if (d && t > q) { q = t; m = n; } } return m; };
+// há alguma coisa escrita ali, mas não dá para ler: o menu avisa, em vez de dizer que está vazio
+export const quebrado = n => !!localStorage.getItem(CHAVE(n)) && !le(n);
 export const texto = n => (localStorage.getItem(CHAVE(n)) || '').replace(/,"foto":"data:image[^"]*"/, '');   // o retratinho do menu não vai junto: o jogo desenha de novo
 export function importa(n, txt) {
   const d = converte(JSON.parse(txt));   // joga erro se não for um save válido
@@ -170,7 +174,7 @@ export function importa(n, txt) {
 // resumo do espaço para o menu (aqui pode ter número: é menu)
 export function resumo(n) {
   const d = le(n);
-  if (!d) return 'vazio';
+  if (!d) return quebrado(n) ? 'não deu para ler' : 'vazio';
   const h = Math.floor(d.min / 60), m = Math.floor(d.min % 60);
   return `${d.eu.cara && d.eu.cara.nome ? d.eu.cara.nome.replace(/[<>&]/g, '') + ' · ' : ''}dia ${d.dia}, ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} · ${d.eu.corpo.cunhas} cunhas`;
 }

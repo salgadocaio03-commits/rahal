@@ -6,7 +6,7 @@ import { urlSimbolo } from './historia.js?v=94';
 import { anotado } from './cartas.js?v=94';
 import { cheioTxt } from './vazio.js?v=94';
 import { TIPOS, MAX, urlDe } from './marcas.js?v=94';
-import { E, AP } from './entrada.js?v=94';
+import { E, AP, tecla } from './entrada.js?v=94';
 import { ITENS, SLOTS, SLOT_NOME, ICONE, tam, noLugar, cabe, guarda, guardaIt, pesoTotal, cargaMax, defesa, arma, armaDe, novaGrade, trocaMochila, nomeIt, corIt, descIt, precoIt, precoVendaIt, RARIDADE, EFEITOS, sorteia, fioDe, costuraDe, rearruma, fatorDe } from './itens.js?v=94';
 
 const $ = id => document.getElementById(id);
@@ -350,8 +350,8 @@ function largaNoChao() {
 export function desenha() {
   if (!PN.aberto) return;
   const J = deles();
-  $('painelAbas').innerHTML = (J.length ? `<span class="quem${DELE.includes(PN.aba) ? '' : ' fora'}"><button data-quem="eu" class="${PN.quem === 'eu' ? 'sel' : ''}">Você</button>${J.map(d => `<button data-quem="${d.quem}" class="${PN.quem === d.quem ? 'sel' : ''}${d.porque ? ' longe' : ''}">${d.nome}</button>`).join('')}<small>${E.usaPad ? 'L3' : 'C'}</small></span>` : '') + ABAS.map(([k, n]) => `<button data-aba="${k}" class="${k === PN.aba ? 'sel' : ''}">${n}</button>`).join('') +
-    `<span class="dicaAbas">${E.usaPad ? 'LB / RB' : 'Q / E'}</span>`;
+  $('painelAbas').innerHTML = (J.length ? `<span class="quem${DELE.includes(PN.aba) ? '' : ' fora'}"><button data-quem="eu" class="${PN.quem === 'eu' ? 'sel' : ''}">Você</button>${J.map(d => `<button data-quem="${d.quem}" class="${PN.quem === d.quem ? 'sel' : ''}${d.porque ? ' longe' : ''}">${d.nome}</button>`).join('')}<small>${tecla('C', 'L3')}</small></span>` : '') + ABAS.map(([k, n]) => `<button data-aba="${k}" class="${k === PN.aba ? 'sel' : ''}">${n}</button>`).join('') +
+    `<span class="dicaAbas">${tecla('Q', 'LB')} / ${tecla('E', 'RB')}</span>`;
   $('painelAbas').querySelectorAll('button').forEach(b => (b.onclick = () => (b.dataset.quem ? trocaQuem(b.dataset.quem) : trocaAba(b.dataset.aba))));
   const corpo = PN.ctx.corpo, c = $('painelCorpo');
   $('painelCaixa').dataset.aba = PN.aba;
@@ -527,7 +527,7 @@ function comparaCom(corpo, foco, d) {
   }
   return '';
 }
-const trocaTxt = () => (deles().some(d => !d.porque) ? ' ' + (E.usaPad ? 'L3' : 'C') + ' troca de mochila.' : '');
+const trocaTxt = () => (deles().some(d => !d.porque) ? ' ' + tecla('C', 'L3') + ' troca de mochila.' : '');
 // no balcão de quem? O símbolo da facção e se ali compram contrabando
 const recusa = it => !!(PN.loja && !PN.loja.bau && ITENS[it.id].ilegal && !PN.loja.ilegal), naoServe = it => !!(PN.ctx.naoUsa && PN.ctx.naoUsa(it));   // não serve: falta braço para usar
 function balcaoDeQuem() {
@@ -579,10 +579,10 @@ function abaInventario() {
     const grande = ic.novo ? `<div class="detIc" style="${foco.rar ? 'border-color:' + corIt(foco) : ''}"><img src="${ic.url}" style="width:${Math.round(ic.width * k)}px;height:${Math.round(ic.height * k)}px"></div>` : '';
     det = grande + `<h3 style="color:${foco.rar ? corIt(foco) : 'inherit'}">${ic.novo ? '' : `<img src="${ic.url}"> `}${nomeIt(foco)}${foco.q > 1 ? ' ×' + foco.q : ''}</h3><p>${descIt(foco)}</p><p class="num">${linhas.join('<br>')}</p>`;
   }
-  const loja = PN.loja ? `<div class="col"><h4>${PN.loja.nome}${PN.loja.bau ? '' : ` <small><img src="${ICONE.cunha.url}"> ${PN.loja.cunhas} em caixa</small>`}${PN.loja.peso ? ` <small${PN.loja.cheia() ? ' style="color:#e07a4a"' : ''}>${PN.loja.peso()}${PN.loja.cheia() ? ', pesado demais' : ''}</small>` : ''}</h4>${balcaoDeQuem()}${htmlGrade('loja', PN.loja.grade)}<p class="num">${PN.loja.corpo ? 'O que você não pegar continua com ele. ' + (E.usaPad ? 'Y' : 'G') + ' pega tudo.' : PN.loja.minha ? 'Arraste para passar de uma mochila para a outra.' : PN.loja.bau ? 'Arraste, ou aperte ' + (E.usaPad ? 'X' : 'U ou o botão direito') + ', para guardar e tirar.' + trocaTxt() : 'Arraste para a ' + (PN.quem !== 'eu' ? 'mochila do ' + PN.ctx.eu.nome : 'sua mochila') + ' para comprar.' + trocaTxt()}</p></div>` : '';
+  const loja = PN.loja ? `<div class="col"><h4>${PN.loja.nome}${PN.loja.bau ? '' : ` <small><img src="${ICONE.cunha.url}"> ${PN.loja.cunhas} em caixa</small>`}${PN.loja.peso ? ` <small${PN.loja.cheia() ? ' style="color:#e07a4a"' : ''}>${PN.loja.peso()}${PN.loja.cheia() ? ', pesado demais' : ''}</small>` : ''}</h4>${balcaoDeQuem()}${htmlGrade('loja', PN.loja.grade)}<p class="num">${PN.loja.corpo ? 'O que você não pegar continua com ele. ' + (tecla('G', 'Y')) + ' pega tudo.' : PN.loja.minha ? 'Arraste para passar de uma mochila para a outra.' : PN.loja.bau ? 'Arraste, ou aperte ' + (E.usaPad ? tecla('U', 'X') : tecla('U', 'X') + ' ou o botão direito') + ', para guardar e tirar.' + trocaTxt() : 'Arraste para a ' + (PN.quem !== 'eu' ? 'mochila do ' + PN.ctx.eu.nome : 'sua mochila') + ' para comprar.' + trocaTxt()}</p></div>` : '';
   return `<div class="inv">
     <div class="col eq"><h4>Corpo</h4>${eq}${quadroLuta(corpo, foco)}</div>
-    <div class="col"><h4>${PN.quem !== 'eu' ? 'Mochila do ' + PN.ctx.eu.nome : 'Mochila'} <button class="organiza" id="btOrganiza">Organizar (${E.usaPad ? 'LT' : 'O'})</button> <small${PN.ctx.pesado && PN.ctx.pesado() ? ' style="color:#e07a4a"' : ''}>${PN.ctx.pesoTxt ? PN.ctx.pesoTxt() + (PN.ctx.pesado() ? ', pesado demais' : '') : `${kg.toFixed(1)} / ${max} kg${nasCostas()}`} · <img src="${ICONE.cunha.url}"> ${corpo.cunhas}</small></h4>${htmlGrade('bolsa', corpo.grade)}
+    <div class="col"><h4>${PN.quem !== 'eu' ? 'Mochila do ' + PN.ctx.eu.nome : 'Mochila'} <button class="organiza" id="btOrganiza">Organizar (${tecla('O', 'LT')})</button> <small${PN.ctx.pesado && PN.ctx.pesado() ? ' style="color:#e07a4a"' : ''}>${PN.ctx.pesoTxt ? PN.ctx.pesoTxt() + (PN.ctx.pesado() ? ', pesado demais' : '') : `${kg.toFixed(1)} / ${max} kg${nasCostas()}`} · <img src="${ICONE.cunha.url}"> ${corpo.cunhas}</small></h4>${htmlGrade('bolsa', corpo.grade)}
       <div class="det">${det}</div><div id="painelAviso"></div></div>
     ${loja}</div>`;
 }

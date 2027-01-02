@@ -1,13 +1,13 @@
 // A tela de criar personagem (e a do barbeiro): cinco abas, a pessoa viva no meio, o retrato ao lado e as opções em miniatura.
 // Tudo no controle, no teclado e no mouse. As escolhas e as cores ficam em aparencia.js; aqui é só a tela.
-import { E } from './entrada.js?v=94';
+import { E, letra } from './entrada.js?v=94';
 import * as AP from './aparencia.js?v=94';
 import * as RET from './retrato.js?v=94';
 const $ = id => document.getElementById(id), GUARDA = 'rahal-mvp-caras', MAX = 10;
 const ROUPAS = [['trapo', 'Trapo'], ['viajante', 'Viajante'], ['armadura', 'Armadura']], GESTOS = [['parado', 'Parado'], ['anda', 'Andando'], ['corre', 'Correndo'], ['luta', 'Lutando']];
 const QUADROS = { parado: [['parado'], 1], anda: [[1, 2, 3, 4, 5, 6, 7, 8].map(i => 'passo' + i), 11], corre: [[1, 2, 3, 4, 5, 6, 7, 8].map(i => 'corre' + i), 14], luta: [['parado', 'golpe1', 'golpe2', 'golpe3', 'golpe3', 'parado'], 6] };
 const VISTA = { cic: { 6: 4 }, tat: { 7: 4 } };   // marca nas costas: a pessoa vira para mostrar
-const TECLA = (t, p) => `<kbd>${E.usaPad ? p : t}</kbd>`;
+const TECLA = (t, p) => `<kbd>${letra(E.usaPad ? p : t, E.usaPad)}</kbd>`;
 export const guardadas = () => { try { return JSON.parse(localStorage.getItem(GUARDA) || '[]').map(t => { try { return AP.deTexto(t); } catch (e) { return null; } }).filter(Boolean); } catch (e) { return []; } };
 const grava = l => { try { localStorage.setItem(GUARDA, JSON.stringify(l.slice(0, MAX).map(AP.texto))); } catch (e) { /* sem espaço no navegador */ } };
 
