@@ -183,7 +183,7 @@ def perto(a, r_):
     return np.where(d <= r_, a[iy, ix], -1)
 
 
-def corte_do_quadro(cheio, sem, ossos):
+def corte_do_quadro(cheio, sem, ossos, rabo=()):
     """cheio e sem: o lugar de cada ponto do corpo (x, y, z, osso), inteiro e sem o membro. Devolve (x0, y0, mapa RGBA)."""
     h, w = cheio.shape[:2]
     bo = np.pad(cheio[..., 3], RAIO + 1, constant_values=-1).astype(int)
@@ -206,6 +206,8 @@ def corte_do_quadro(cheio, sem, ossos):
         for i in range(0, len(py), 256):
             a = A[i:i + 256]
             d3 = np.sqrt(((a[:, None, :3] - B[None, :, :3]) ** 2).sum(-1)) * 2 + np.where(a[:, None, 3] == B[None, :, 3], 0, 40)
+            if rabo:      # o rabo só copia do rabo que está à mostra: a raiz fica debaixo da camisa e traria a cor dela
+                d3 = np.where(np.isin(a[:, None, 3], rabo), np.where(np.isin(B[None, :, 3], rabo[1:]), 0, 1e3), d3 + np.where(np.isin(B[None, :, 3], rabo), 1e3, 0))
             d2 = np.hypot(py[i:i + 256, None] - fy[None], (px[i:i + 256, None] - fx[None]) * 1.0)
             k = (d3 + d2 * 0.6 + np.where(d2 > 120, 1e6, 0)).argmin(1)
             out[py[i:i + 256], px[i:i + 256]] = np.stack([fx[k] - px[i:i + 256] + 128, fy[k] - py[i:i + 256] + 128, np.zeros(len(k), int), np.full(len(k), 255)], -1).astype(np.uint8)
@@ -297,7 +299,7 @@ def corte(corpo, so=None):
                         if passa == 'a':      # o outro membro, que esta passada também escondeu, volta
                             outro = [n for n, v in enumerate(base) if v in CORTES['pernae' if nome == 'braco' else 'braco']]; v = np.isin(cheio[..., 3], outro)
                             sem = np.where(v[..., None], cheio, l); zs = np.where(v, z0, z)
-                        c = corte_do_quadro(cheio, sem, meus)
+                        c = corte_do_quadro(cheio, sem, meus, [n for n, v in enumerate(base) if v.startswith('cauda')])
                         if c is not None:
                             folhas[nome][chave_de(fam, qs, q, li)] = (c[2].tobytes() + str(c[2].shape).encode(), c[0] + x0, c[1] + y0, c[2])
                         kk = '%s|%s|%d|%s' % (fam, q, li, nome); fundos[kk] = np.where(zs < 1e8, zs, 0).astype(np.float16); fundos[kk + 'x'] = np.array([x0, y0], np.int32)
