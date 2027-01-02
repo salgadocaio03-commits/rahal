@@ -100,6 +100,8 @@ export function criaCativos(C) {
       if (!V().viu) { V().viu = 1; aviso((no === 'algemas' ? 'As algemas fecham, e a corrente fica na sua mão. ' : 'O nó fica firme por umas horas. ') + 'Ande, e a pessoa vem atrás.', 4.5); }
     }; if (ja) fecha(); else C.gesto(p, 1.5, fecha);
   }
+  // você caiu: quem ia na corrente aproveita
+  function dono() { const f = naMao(); if (!f) return; V().recado = cap(quem(f)) + ' aproveitou que você caiu, e sumiu com a corrente e tudo.'; f.no = null; fim(f, 'fugiu'); }
   function solta(f, quieto) {   // vai embora andando
     const p = ator(f); if (f.no === 'algemas' && guarda(bolsa(), 'algemas', 1)) C.largaChao('algemas', 1); f.no = null; Object.assign(f, { onde: 'foge', livre: true, x: p.x, y: p.y, sub: !!p.sub, t: 0, fraco: false }); veste(f);
     if (!quieto) balao(p, um(morador(f) ? ['Eu vou contar para todo mundo.', 'Nunca mais chega perto de mim.'] : f.conf > 0.4 ? ['Eu... não vou esquecer disso.', 'Você é um tipo estranho de gente.'] : ['Sério? ...Sério!', 'Você não vai se arrepender. Eu acho.']), 2.6, 0.2);
@@ -416,6 +418,6 @@ export function criaCativos(C) {
     if (V().alg) { delete V().alg; const b = bandidos.find(b => b.procurado); if (b) { C.vesteProcurado(b); b.arte = b.arte || 'dente'; Object.assign(b, { x: eu.x + 50, y: eu.y + 20, sub: eu.sub }); const f = pega(b, 'mao', { no: 'algemas', acorda: 0 }); if (f) { aperta(f); veste(f); } } }
   }
   const vel = () => { const f = naMao(); return !f ? 1e9 : empaca > 0 ? 34 : f.enfaixado || !f.ferida ? 1e9 : 82; };
-  return { linha, comeca, dados, passo, dia, interativos, rotulo, usa, quadro, folha, elo, prepara, apaga, acordam, acaba, mata, pega, prende, entrega, vende, fim, solta, liberta, engaiola, nasCostas, doOmbro, pousou, falta, acordouNasCostas, menuCaido, menuGaiola, menuMao, dentro, levaram, vel, naMao, fichaDe, ator, presos, boato, nuca, podePegar, comprador, guardaPerto, conversa, pergunta, resgate, trabalho, cuida, escapa, aperta, falaMsg, CARTEIRO, A, quem,
+  return { dono, linha, comeca, dados, passo, dia, interativos, rotulo, usa, quadro, folha, elo, prepara, apaga, acordam, acaba, mata, pega, prende, entrega, vende, fim, solta, liberta, engaiola, nasCostas, doOmbro, pousou, falta, acordouNasCostas, menuCaido, menuGaiola, menuMao, dentro, levaram, vel, naMao, fichaDe, ator, presos, boato, nuca, podePegar, comprador, guardaPerto, conversa, pergunta, resgate, trabalho, cuida, escapa, aperta, falaMsg, CARTEIRO, A, quem,
     trapo: () => conta(bolsa(), 'trapos') };
 }

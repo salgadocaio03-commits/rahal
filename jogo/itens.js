@@ -276,7 +276,9 @@ export const precoVendaIt = it => ehSeca(it) ? 0 : Math.max(ITENS[it.id].val > 0
 export const fioDe = it => { const g = it.gasto || 0; return g < 0.15 ? 'afiada' : g < 0.4 ? 'com fio bom' : g < 0.75 ? 'com o fio gasto' : 'cega'; };
 // para o save: item comum vira só o nome; com raridade, vira um objeto
 export const serIt = it => (it.rar || it.ef || it.lend || it.gasto || it.cor || it.sede || it.agua || it.de || it.enc ? { id: it.id, rar: it.rar || 0, ef: it.ef || null, lend: it.lend || null, ...(it.gasto ? { g: Math.round(it.gasto * 1000) / 1000 } : {}), ...(it.cor ? { c: it.cor } : {}), ...(it.sede ? { s: it.sede } : {}), ...(it.agua ? { a: it.agua } : {}), ...(it.de ? { m: it.de } : {}), ...(it.enc ? { e: it.enc.slice() } : {}) } : it.id);
-export const desIt = x => (typeof x === 'string' ? novoItem(x) : novoItem(x.id, 1, { rar: x.rar || 0, ...(x.ef ? { ef: x.ef } : {}), ...(x.lend ? { lend: x.lend } : {}), ...(x.g ? { gasto: x.g } : {}), ...(x.c ? { cor: x.c } : {}), ...(x.s ? { sede: x.s } : {}), ...(x.a ? { agua: x.a } : {}), ...(x.m ? { de: x.m } : {}), ...(x.e ? { enc: x.e.slice() } : {}) }));
+const existe = x => { const id = typeof x === 'string' ? x : x && x.id; return ITENS[id] ? x : 'sucata'; };   // coisa que o jogo não conhece vira sucata, em vez de quebrar tudo
+export const desIt = y => desIt1(existe(y));
+const desIt1 = x => (typeof x === 'string' ? novoItem(x) : novoItem(x.id, 1, { rar: x.rar || 0, ...(x.ef && EFEITOS[x.ef] ? { ef: x.ef } : {}), ...(x.lend && LENDARIAS[x.lend] ? { lend: x.lend } : {}), ...(x.g ? { gasto: x.g } : {}), ...(x.c ? { cor: x.c } : {}), ...(x.s ? { sede: x.s } : {}), ...(x.a ? { agua: x.a } : {}), ...(x.m ? { de: x.m } : {}), ...(x.e ? { enc: x.e.slice() } : {}) }));
 
 export const SLOTS = ['arma1', 'arma2', 'cabeca', 'tronco', 'pernas', 'pes', 'mochila'];
 export const SLOT_NOME = { arma1: 'Mão', arma2: 'Segunda arma', cabeca: 'Cabeça', tronco: 'Tronco', pernas: 'Pernas', pes: 'Pés', mochila: 'Mochila' };

@@ -86,7 +86,7 @@ export function criaSolo(C) {
   }
   const podeLutar = () => !duelo && !eu.carrega && eu.vida > 0.45 && !C.briga();
   function desafia(k) {
-    const p = pessoa[k]; duelo = { t: 'mestre', k, l: [], em: G.t, x: p.x, y: p.y }; duelo.l = [entra(k, p.x, p.y, eu)];
+    const p = pessoa[k]; Z().d[k] = G.dia; duelo = { t: 'mestre', k, l: [], em: G.t, x: p.x, y: p.y }; duelo.l = [entra(k, p.x, p.y, eu)];
     som.alerta(); if (MESTRES[k].comeca) balao(duelo.l[0], MESTRES[k].comeca, 2.4, 0); C.cartaz(MESTRES[k].nome, 'Um contra um');
   }
   function fecha(k, onde = null) { const b = lutador[k], p = pessoa[k]; if (!b.oculto) { Object.assign(p, { x: b.x, y: b.y, ang: b.ang, dir: b.dir, vx: 0, vy: 0, anda: false }); } if (onde) Object.assign(p, onde); p.volta = MESTRES[k] ? C.perto(MESTRES[k].onde.x, MESTRES[k].onde.y) : null; some(b); p.oculto = false; return p; }
@@ -247,5 +247,5 @@ export function criaSolo(C) {
   function rotulo(c) { if (c.solo) return 'Falar com ' + (c.ela ? 'a ' : 'o ') + c.nome; if (c.usa === 'cofreS') return Z().c[c.sala] ? { can: 'Descer no poço', sal: 'Entrar pela porta de ferro', cin: 'Entrar no túnel', ver: 'Mergulhar' }[c.sala] : PEDE[c.sala][0]; if (c.usa === 'achaS') return 'Procurar aqui'; if (c.usa === 'paredeCasa') return 'A parede de troféus'; return null; }
   function usa(c) { if (c.usa === 'cofreS') { abreCofre(c); return true; } if (c.usa === 'achaS') { revira(c); return true; } if (c.usa === 'paredeCasa') { parede(); return true; } return false; }
   function fala(c) { if (!c.solo) return false; falaMestre(c); return true; }
-  return { comeca, dados, passo, dia, pula, rotulo, usa, fala, caiu, emDuelo, encerra, boato, visto, firme, cansa, sede, perna, so, emboscada, manso, medo, fera, matou, desenhaChao, lista, luzes, opEncaixe, pintaEncaixe, parede, veste, desafia, unico, lutador, pessoa, TOCA, portas, UNICOS, MESTRES, get duelo() { return duelo; } };
+  return { desafia, comeca, dados, passo, dia, pula, rotulo, usa, fala, caiu, emDuelo, encerra, boato, visto, firme, cansa, sede, perna, so, emboscada, manso, medo, fera, matou, desenhaChao, lista, luzes, opEncaixe, pintaEncaixe, parede, veste, desafia, unico, lutador, pessoa, TOCA, portas, UNICOS, MESTRES, get duelo() { return duelo; } };
 }

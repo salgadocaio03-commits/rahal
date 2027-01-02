@@ -16,7 +16,7 @@ Pixel art vista de cima, feito para jogar no navegador, no teclado ou no control
 | Esquivar | Espaço | B (um toque) |
 | Mirar alto / baixo | Q (alto); agachado mira nas pernas | Analógico direito para cima ou para baixo |
 | Ficha do corpo | F | R3 (apertar o analógico direito) |
-| Agachar | Ctrl ou C | LB |
+| Agachar | C | LB |
 | Interagir / falar | E | Y |
 | Aproximar / afastar | Roda do mouse, X e Z | LT e RT |
 | Mapa de papel | M | RT no zoom mais longe |

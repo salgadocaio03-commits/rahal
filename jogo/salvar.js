@@ -147,6 +147,9 @@ export function converte(d) {
   if (d.v > SAVE_V) throw new Error('save de uma versão mais nova');
   while (d.v < SAVE_V) { if (!MIGRA[d.v]) throw new Error('sem conversão da versão ' + d.v); d = MIGRA[d.v](d); }
   if (!d.eu || typeof d.eu !== 'object' || !Number.isFinite(d.eu.x) || !Number.isFinite(d.eu.y)) throw new Error('save sem o personagem');
+  const c = d.eu.corpo; if (!c || typeof c !== 'object' || !c.grade || !Array.isArray(c.grade.l) || !c.eq || !d.eu.need) throw new Error('save pela metade');
+  for (const k of ['min', 'dia']) { d[k] = Number(d[k]); if (!Number.isFinite(d[k])) throw new Error('save pela metade'); }
+  c.cunhas = Number(c.cunhas) || 0;
   return d;
 }
 // devolve false quando o navegador não deixou gravar (sem espaço, janela anônima): quem chama avisa, e o save de antes continua inteiro
@@ -166,8 +169,11 @@ export const ultimo = () => { let m = 0, q = -1; for (const n of [Number(localSt
 // há alguma coisa escrita ali, mas não dá para ler: o menu avisa, em vez de dizer que está vazio
 export const quebrado = n => !!localStorage.getItem(CHAVE(n)) && !le(n);
 export const texto = n => (localStorage.getItem(CHAVE(n)) || '').replace(/,"foto":"data:image[^"]*"/, '');   // o retratinho do menu não vai junto: o jogo desenha de novo
+// save que veio de fora é texto de outra pessoa: nenhuma frase dele pode virar página
+const limpo = o => { if (typeof o === 'string') return o.replace(/[<>]/g, ''); if (o && typeof o === 'object') for (const k of Object.keys(o)) { const v = limpo(o[k]); if (/[<>]/.test(k)) delete o[k]; else o[k] = v; } return o; };
+export const confere = txt => converte(limpo(JSON.parse(txt)));
 export function importa(n, txt) {
-  const d = converte(JSON.parse(txt));   // joga erro se não for um save válido
+  const d = confere(txt);   // joga erro se não for um save válido
   localStorage.setItem(CHAVE(n), JSON.stringify(d));
   return d;
 }

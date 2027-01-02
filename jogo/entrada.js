@@ -26,7 +26,7 @@ export const E = {
   pad: { x: 0, y: 0, aperta: new Set(), segura: new Set(), solta: new Set(), bTempo: 0, bToque: false, bNoJogo: false },
   aoUsar: null, captura: null, caiuPad: null,   // captura: quem espera a próxima tecla (trocar botões); caiuPad: o controle desligou
 };
-const padAntes = [];
+const antesDe = [];
 
 addEventListener('keydown', e => {
   if (['TEXTAREA', 'INPUT'].includes(e.target.tagName) && e.code !== 'Escape') return;   // digitando o save: não é comando
@@ -38,7 +38,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { const c = de(e.code); E.teclas.delete(c); E.soltou.add(c); });
 addEventListener('blur', () => { E.teclas.clear(); E.mouse.direito = E.mouse.esquerdo = false; });
-addEventListener('gamepaddisconnected', () => { E.pad.segura.clear(); padAntes.length = 0; if (E.usaPad && E.caiuPad) E.caiuPad(); });
+addEventListener('gamepaddisconnected', () => { E.pad.segura.clear(); antesDe.length = 0; if (E.usaPad && E.caiuPad) E.caiuPad(); });
 addEventListener('contextmenu', e => { if (e.target.tagName === 'CANVAS' || e.target.closest('#painel')) e.preventDefault(); });
 
 export function ligaMouse(cv, tela) {
@@ -71,6 +71,7 @@ export function lePad(dt) {
     const rx = g.axes[2] || 0, ry = g.axes[3] || 0, rd = Math.hypot(rx, ry); if (Math.abs(ry) > 0.3) p.ry = ry;   // v85: um empurrão no analógico direito troca o alvo da mira
     if (rd > 0.65 && !viraJa[g.index]) { viraJa[g.index] = true; p.vira = [rx / rd, ry / rd]; E.usaPad = true; } else if (rd < 0.35) viraJa[g.index] = false;
     if (Math.hypot(ax, ay) > 0.22) { p.x += ax; p.y += ay; E.usaPad = true; }
+    const padAntes = antesDe[g.index] || (antesDe[g.index] = []);
     g.buttons.forEach((b, f) => {
       const on = b.pressed || b.value > 0.5, i = deP(f);
       if (E.captura) { if (on && !padAntes[i]) { padAntes[i] = on; E.captura('p', f); } else padAntes[i] = on; return; }
@@ -108,7 +109,7 @@ export const A = {
   forteSegura: () => seg('KeyK') || ps(2),
   golpeSegura: () => seg('KeyJ') || ps(0) || E.mouse.esquerdo,
   bloqueia: () => seg('KeyL') || E.mouse.direito || ps(5),
-  agacha: () => tem('ControlLeft') || tem('ControlRight') || tem('KeyC') || pa(4),
+  agacha: () => tem('KeyC') || pa(4),
   trava: () => tem('KeyQ') || pa(11) || E.mouse.meio,
   trocaArma: () => tem('KeyF') || pa(10),
   zoomPerto: () => tem('KeyX') || pa(6) || E.mouse.roda < 0,
