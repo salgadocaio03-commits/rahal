@@ -26,9 +26,9 @@ export function criaPovoado(C, { L, marca, gente, salas = [], raio = 2600, saida
   const vejo = (x, y, sub) => !!sub === !!eu.sub && naTela({ x, y });
   // anda até um ponto; com parede no meio, dá a volta. Devolve verdadeiro ao chegar
   function vai(c, x, y, vel, dt, folga = 12) {
-    const w = !c.sub && C.pier && C.pier(c.x, c.y, x, y); if (w) { const a = w.x - c.x, b = w.y - c.y, m = Math.hypot(a, b) || 1; anda(c, a / m * vel, b / m * vel * 0.78, dt); move(c, dt); return false; }   // no lago, pela passarela
-    const d = Math.hypot(x - c.x, y - c.y); if (d < folga) { anda(c, 0, 0, dt); c.rota = null; return true; }
-    c.preso = (c.preso || 0) + dt; if (c.preso > 1) { c.preso = 0; if (Math.hypot(c.x - (c.px || 0), c.y - (c.py || 0)) < vel * 0.3 && !c.sub) { c.rota = C.procura(c, { x, y }) || c.rota; } c.px = c.x; c.py = c.y; }
+    const w = !c.sub && C.pier && C.pier(c.x, c.y, x, y); if (w) { x = w.x; y = w.y; }   // no lago, pela passarela
+    const d = Math.hypot(x - c.x, y - c.y); if (!w && d < folga) { anda(c, 0, 0, dt); c.rota = null; return true; }
+    c.preso = (c.preso || 0) + dt; if (c.preso > 1) { c.preso = 0; const naVolta = c.rota && c.rota.length, parou = Math.hypot(c.x - (c.px || 0), c.y - (c.py || 0)) < vel * 0.3, raspa = !naVolta && c.pd !== undefined && c.pa === x + y && d > c.pd - vel * 0.3; if ((parou || raspa) && !c.sub) c.rota = C.procura(c, { x, y }) || c.rota; c.px = c.x; c.py = c.y; c.pd = d; c.pa = x + y; }   // raspa: anda de lá para cá na cerca e não chega mais perto
     let tx = x, ty = y; if (c.rota && c.rota.length) { const p = c.rota[0]; tx = p.x; ty = p.y; if (Math.hypot(tx - c.x, ty - c.y) < 18) c.rota.shift(); }
     const dx = tx - c.x, dy = ty - c.y, m = Math.hypot(dx, dy) || 1; anda(c, dx / m * vel, dy / m * vel * 0.78, dt); move(c, dt); return false;
   }
@@ -42,7 +42,8 @@ export function criaPovoado(C, { L, marca, gente, salas = [], raio = 2600, saida
     }
     if (q.sub && !c.sub && eu.sub) { Object.assign(c, { sub: true, x: q.sala[0] + q.sala[2] / 2, y: q.sala[1] + q.sala[3] - 16, rota: null }); c.sala = q.sala; som.em(c.x).porta(); }   // visto lá de dentro: a porta abre e ele entra
     const a = q.sub && !c.sub ? q.porta : q;
-    if (!vai(c, a.x, a.y, 66, dt, q.alto ? 10 : 12)) return;
+    const naPorta = a !== q && Math.abs(c.x - a.x) < 24 && c.y > a.y && c.y - a.y < 90;   // a porta pode ficar para dentro da caixa da casa: parado bem na frente dela, já chegou
+    if (!naPorta && !vai(c, a.x, a.y, 66, dt, q.alto ? 10 : 12)) return;
     if (a !== q) { if (vejo(c.x, c.y, false)) som.em(c.x).porta(); if (!eu.sub) return poe(c, q); Object.assign(c, { sub: true, x: q.sala[0] + q.sala[2] / 2, y: q.sala[1] + q.sala[3] - 16 }); return; }
     if (q.alto) { if (c.alto < q.alto) { c.x = q.x; c.y = q.y; c.dir = 4; c.ang = Math.PI; c.anda = true; c.ph = (c.ph || 0) + dt * 7; c.alto = Math.min(q.alto, c.alto + 66 * dt); return; } }
     if (q.some && vejo(c.x, c.y, false) && !q.quieto) som.em(c.x).porta();

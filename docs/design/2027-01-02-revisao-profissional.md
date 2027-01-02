@@ -13,7 +13,7 @@ A abertura e a escrita; a derrota que vira história; a criação de personagem;
 
 **Especialista 3, brechas (18 pontos).** Todas fechadas. Testes em `teste_brechas.py`; as regras de luta e dinheiro, em `teste_justo.py`; o acabamento, em `teste_acabamento.py`.
 
-**Minha passada.** Encerrar a própria história quando quiser (`fim.js`), tela de abertura que diz quando algo deu errado, o mundo espera quando a janela sai da frente, endereço novo com o link antigo funcionando.
+**Minha passada.** Encerrar a própria história quando quiser (`fim.js`), tela de abertura que diz quando algo deu errado, o mundo espera quando a janela sai da frente, endereço novo com o link antigo funcionando. Moradores que empacavam na cerca do curral ou na frente da própria porta chegam ao destino (`procura` tenta uma grade mais fina; `povoado.js` percebe quem não chega mais perto). Balões de fala no tempo do mundo (numa tela de 144 quadros sumiam em pouco mais de um segundo), um por pessoa, sem cobrir o do lado. Dica que espera a briga acabar. Opções em duas colunas. Cartão com foto quando o link é mandado a alguém.
 
 ## O que ficou para o Caio decidir
 1. **A Torre:** o especialista 2 acha que é ela que falta para o jogo parecer terminado. O Caio já disse que não quer fazer agora.

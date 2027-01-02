@@ -3,16 +3,16 @@
 // Nada aqui avisa ou tranca: o martelo está à venda, e quem quiser finca a estaca.
 // Desenhos em arte/nitido/base/ (fazer_base.py), no dobro da resolução, carregados só quando fazem falta.
 // PEÇA NOVA: uma linha em PECAS, o desenho em fazer_base.py e, se ela faz alguma coisa, um caso em rotulo() e em usa().
-import { ITENS, ICONE, conta, tira, guarda, novaGrade, novoItem, precoIt } from './itens.js?v=94';
-import { E, A, AP, tecla as tecDe, letra } from './entrada.js?v=94';
-import { LUGAR, RUAS, TRILHAS, ROTAS, OASIS, MURALHA, MW, MH } from './mundo.js?v=94';
-import { LAGO, PARADAS, COMBOIO, pertoDaEstrada } from './terras.js?v=94';
+import { ITENS, ICONE, conta, tira, guarda, novaGrade, novoItem, precoIt } from './itens.js?v=95';
+import { E, A, AP, tecla as tecDe, letra } from './entrada.js?v=95';
+import { LUGAR, RUAS, TRILHAS, ROTAS, OASIS, MURALHA, MW, MH } from './mundo.js?v=95';
+import { LAGO, PARADAS, COMBOIO, pertoDaEstrada } from './terras.js?v=95';
 
-import { regiaoEm } from './regioes.js?v=94';
-import { PECAS_NOVAS, NOMES_NOVOS, GENTE_NOVA, PLANTAS, RECEITAS_B, pronta as prontaP, criaProducao } from './producao.js?v=94';
-import { onde } from './guia.js?v=94';
+import { regiaoEm } from './regioes.js?v=95';
+import { PECAS_NOVAS, NOMES_NOVOS, GENTE_NOVA, PLANTAS, RECEITAS_B, pronta as prontaP, criaProducao } from './producao.js?v=95';
+import { onde } from './guia.js?v=95';
 
-const V = '?v=94', PASTA = 'arte/nitido/base/';
+const V = '?v=95', PASTA = 'arte/nitido/base/';
 export const TERRENO = { w: 1080, h: 620 };   // meia largura e meia altura do que é seu, contando da estaca
 const MALHA = 20;
 
@@ -306,7 +306,7 @@ export function criaBase(C) {
     if (!o) return '<p class="cinza">Nada de pé ainda, só a estaca.</p>'; if (T.guia) return explica(o); const P = PECAS[o.t];
     if (o.p) return `<h2>${P.nome}</h2><p class="cinza">${o.p.obra > 0 ? 'Ainda em obra. ' : ''}${ondeFica(o.p)}</p><p>Mudar de lugar é de graça. Desmontar devolve metade do material${o.p.grade && o.p.grade.l.length ? ', e o que está dentro vai para o chão' : ''}.</p>`;
     return `<h2>${P.nome}</h2><p>${P.desc}</p><div class="mat">${Object.entries(custoDe(P)).map(([id, n]) => { const t = tenho(id); return `<span class="${t >= n ? 'tem' : 'fal'}"><img src="${ICONE[id === 'cunhas' ? 'cunha' : id].url}">${maius(umDe(id))} ${Math.min(t, n)} de ${n}</span>`; }).join('')}</div>
-      <p class="cinza" style="margin-top:14px">${P.h > 1 ? 'Umas ' + EXTENSO[P.h] : 'Coisa de uma hora'} de trabalho.</p>${o.cheio ? '<p class="fal">Aqui já não cabe mais uma dessas.</p>' : o.falta.length ? `<p class="fal">Falta ${lista(o.falta.map(([id, n]) => diz(id, n)))}.</p><div class="onde">${o.falta.map(([id]) => `<p><b>${maius(umDe(id))}.</b> ${onde(id)}</p>`).join('')}</div>` : ''}`;
+      <p class="cinza" style="margin-top:14px">${P.h > 1 ? 'Umas ' + EXTENSO[P.h] : 'Coisa de uma hora'} de trabalho.</p>${o.cheio ? '<p class="fal">Aqui já não cabe mais uma dessas.</p>' : o.falta.length ? `<p class="fal">${o.falta.length > 1 || o.falta[0][1] > 1 ? 'Faltam' : 'Falta'} ${lista(o.falta.map(([id, n]) => diz(id, n)))}.</p><div class="onde">${o.falta.map(([id]) => `<p><b>${maius(umDe(id))}.</b> ${onde(id)}</p>`).join('')}</div>` : ''}`;
   }
   const maius = t => t[0].toUpperCase() + t.slice(1), umDe = id => (NOME[id] ? NOME[id][0] : ITENS[id].nome.toLowerCase());
   // ---------- o guia: o que é, o que pede (com onde achar) e o passo a passo ----------

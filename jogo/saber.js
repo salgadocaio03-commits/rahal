@@ -4,9 +4,9 @@
 // 5) a ajuda da primeira vez, que se desliga nas Opções (OPC.ajuda).
 // Regras: nada aqui vira tarefa, lista para cumprir ou marca no mapa. Mistério do mundo e marco do Treino não aprendido ficam de fora.
 // ASSUNTO NOVO: uma linha em TEMAS. Os botões entram como {nome}, de TECLA. O que já foi dito fica em G.ens (ens_, dica_), no save.
-import { E, A, AP , letra } from './entrada.js?v=94';
-import { ICONE, ITENS } from './itens.js?v=94';
-import { onde, poeConhece } from './guia.js?v=94';
+import { E, A, AP , letra } from './entrada.js?v=95';
+import { ICONE, ITENS } from './itens.js?v=95';
+import { onde, poeConhece } from './guia.js?v=95';
 
 const TECLA = { golpe: ['J', 'A'], forte: ['K', 'X'], bloqueia: ['L', 'RB'], mira: ['Q', 'R3'], troca: ['F', 'L3'], quem: ['C', 'L3'], rola: ['Espaço', 'B'], corre: ['Shift', 'segurar B'], agacha: ['C', 'LB'], usar: ['E', 'Y'], menu: ['Tab', 'Select'], usaItem: ['U', 'X'], larga: ['G', 'Y'],
   ordens: ['O', 'segurar Select'], construir: ['B', 'segurar Select'], mapa: ['M', 'RT'], pausa: ['Esc', 'Start'], marca: ['Enter', 'A'], zoom: ['Z', 'LT'] };
@@ -135,7 +135,7 @@ export function criaSaber(C) {
   #saber .p { display: flex; gap: 12px; align-items: center; padding: 5px 10px; border: 3px solid #5a3e24; background: #1e130b; cursor: pointer; font-size: 19px; line-height: 1.15; } #saber .p.sel { border-color: #f4c65a; background: #3a2616; color: #fff2cc; } #saber .p img { width: 36px; height: 36px; object-fit: contain; image-rendering: pixelated; }
   #saber .det { flex: 1; overflow-y: auto; font-size: 20px; line-height: 1.42; padding-right: 8px; } #saber h2 { margin: 0 0 8px; font: 700 28px Cinzel, serif; color: #f4d8a0; } #saber h3 { margin: 16px 0 6px; font: 700 19px Cinzel, serif; color: #f4c65a; } #saber p { margin: 0; } #saber ul { margin: 0; padding-left: 24px; } #saber li { margin-bottom: 7px; }
   #saber .det .botao { font-size: 16px; padding: 1px 7px; } #saber .pe { border-top: 2px solid #5a3e24; padding-top: 12px; display: flex; gap: 22px; font-size: 18px; } #saber .pe span { display: inline-flex; gap: 7px; align-items: center; cursor: pointer; }
-  #ajuda { position: absolute; left: 50%; bottom: calc(7% + 66px); transform: translateX(-50%); display: none; align-items: center; gap: 9px; font-size: 21px; max-width: 86%; pointer-events: none; } #ajuda.on { display: flex; } #ajuda > span { display: inline; line-height: 1.5; } #ajuda .botao, #saber .det .botao { vertical-align: 1px; margin: 0 3px; }`;
+  #ajuda { position: absolute; left: 50%; bottom: calc(7% + 84px); transform: translateX(-50%); display: none; align-items: center; gap: 9px; font-size: 21px; max-width: 86%; pointer-events: none; } #ajuda.on { display: flex; } #ajuda > span { display: inline; line-height: 1.5; } #ajuda .botao, #saber .det .botao { vertical-align: 1px; margin: 0 3px; }`;
   document.head.append(css);
   const tela = document.createElement('div'); tela.id = 'saber'; tela.innerHTML = '<div class="cx caixa"></div>';
   const faixa = document.createElement('div'); faixa.id = 'ajuda'; faixa.className = 'caixa'; $('menu').parentNode.append(faixa, tela);
@@ -213,7 +213,7 @@ export function criaSaber(C) {
   function passo(dt) {
     if (agora) { agora.t -= dt; if (agora.t <= 0 || !C.ligada() || quieto() || agora.fim && agora.t < agora.v - 1.5 && agora.fim(C.estado())) { esconde(); pausa = 12; } }
     if ((tCheca -= dt) > 0) return; tCheca = 0.5; pausa -= 0.5; if (quieto()) return;
-    const s = C.estado();
+    const s = C.estado(); if (agora && s.luta && !/^(sangra|luta|folego)$/.test(agora.k)) { delete G.ens['dica_' + agora.k]; esconde(); pausa = 6; }   // começou uma briga: a dica espera
     if (!s.luta) for (const [k, c] of [['sangra', s.sangra > 0.2], ['apagado', s.caido], ['grave', s.grave], ['cega', s.cega], ['peso', s.peso > 1], ['rara', RARAS.some(id => C.conta(id) > 0)], ['rico', eu.corpo.cunhas > 400], ['noite', s.noite && !s.dentro && !s.fogo]]) if (c && ensina(k)) break;
     if (agora || pausa > 0 || !C.ligada()) return;
     const d = DICAS.find(([k, c]) => !ja('dica_' + k) && c(s)); if (!d) return;

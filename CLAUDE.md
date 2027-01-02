@@ -77,6 +77,7 @@ Num terminal, na pasta do projeto: `python3 -m http.server 8000`. Depois abra ht
 Abra com `#dev` no fim do endereço para ligar `window.__dev` (teleporte, hora, zoom, estatísticas).
 
 ## Testes
+Os do jogo: `bash tools/testa.sh` (tudo, uma meia hora) e `bash tools/testa.sh geral` (sozinho). Os de baixo são só da versão 0.4.0, guardada em `antigo/`.
 `python3 tests/rodar_todos.py` roda tudo. Cada teste sozinho:
 - `test_versao.py`: carimbo `?v=` em todo lugar.
 - `test_passeio.py`: fotos de cada lugar, de cada zoom, de dia e de noite, do mapa e do mirante. Zero erros no console.
@@ -91,7 +92,7 @@ Abra com `#dev` no fim do endereço para ligar `window.__dev` (teleporte, hora, 
 Atenção: o navegador dos testes desenha sem placa de vídeo (SwiftShader). Em 1920×1080 ele faz uns 10 fps, o que não diz nada
 sobre uma placa de verdade. O número que vale é o fps no PC do Caio (Opções > Contador de fps).
 
-## Histórico
+## Histórico (versão 0.4.0, em `antigo/`)
 - **0.1.0** (Etapa 1 da Fase 1, "O mundo e o andar"): deserto no visual do protótipo. Andar, correr (com fôlego) e agachar,
   no teclado e no controle. 4 níveis de zoom e mapa de papel com o que foi descoberto. Dia e noite com cor por hora, sombras
   que giram com o sol e lampiões. Os três gigantes na borda da tela e o mirante com a cena pintada. Posto 7, Cisterna,
@@ -114,7 +115,7 @@ sobre uma placa de verdade. O número que vale é o fps no PC do Caio (Opções 
   Poço e cantil. Montes de sucata para catar uma vez por dia. Cama alugada na pousada e curandeira com tala. Faca.
   Habilidades novas: Lâminas, Coleta e Comércio. Save v4.
 
-## Próximas etapas da Fase 1 (aprovadas)
+## Próximas etapas da Fase 1 (da versão 0.4.0, parada)
 4. Parte B: moradores com rotina, conversas com escolhas, posto avançado da Ferrugem, bandidos nas dunas
 (desfecho "roubado") e uma criatura grande para fugir. 5. Acabamento (ar tremendo de calor, testes de estresse, revisão deste arquivo).
 

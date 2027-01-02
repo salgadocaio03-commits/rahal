@@ -1,11 +1,11 @@
 // Rahal: por dentro das casas das terras longe (26/12/2026). Ficam numa caixa só delas (VILAS), ao lado da caixa da mina.
 // Casa nova: uma linha em CASAS_VILAS (sala a mais de 1700 px da vizinha na horizontal e 1100 na vertical) e a mobília embaixo.
-import { LUGARES_NOVOS as N } from './terras.js?v=94';
+import { LUGARES_NOVOS as N } from './terras.js?v=95';
 
-import { SALA_BAR, SALA_ABILIO, PORTA_BAR, PORTA_ABILIO } from './vilapedra.js?v=94';
+import { SALA_BAR, SALA_ABILIO, PORTA_BAR, PORTA_ABILIO } from './vilapedra.js?v=95';
 
-import { CASAS_VIVAS, mobiliaViva } from './salas.js?v=94';
-import { VELHA_CASA } from './cobre.js?v=94';
+import { CASAS_VIVAS, mobiliaViva } from './salas.js?v=95';
+import { VELHA_CASA } from './cobre.js?v=95';
 export const VILAS = { box: [51600, 130400, 96800, 137200] };
 export const nasVilas = (x, y) => x > VILAS.box[0] && x < VILAS.box[2] && y > VILAS.box[1] && y < VILAS.box[3];
 export const CASAS_VILAS = [

@@ -2,8 +2,8 @@
 // demais, anda devagar e fica para trás; correr cansa; brigar e rolar com peso custa mais. Ninguém aparece do nada ao seu
 // lado: quem ficou longe vem andando, passa pela mesma porta e chega quando chegar. Na ordem "Andar juntos", o grupo vai no
 // passo de quem está mais lento.
-import { peloPier } from './fora.js?v=94';
-import { pesoTotal, cargaMax, lentidao } from './itens.js?v=94';
+import { peloPier } from './fora.js?v=95';
+import { pesoTotal, cargaMax, lentidao } from './itens.js?v=95';
 
 const PERTO = 700;   // quem está a esta distância atravessa a porta junto com você
 // passou do limite, o passo cai; no dobro do limite, quase se arrasta (vale para você também)
@@ -120,13 +120,20 @@ export function criaCompanhia(C) {
       for (const [x, y, w, h] of c.caixas) if (w >= 50 && h >= 24 && !livre(ax, ay, bx, by, [[c.x + x, c.y + y, c.x + x + w, c.y + y + h]])) return true; }
     return false;
   }
-  const CEL = 48, LADO = 120;
-  function procura(o, p) { // a volta por uma grade larga
+  // a volta por uma grade larga; não achou (porteira de curral, beco), tenta de novo com a grade fina
+  const procura = (o, p) => volta(o, p, 48, 120) || volta(o, p, 24, 240) || Math.hypot(o.x - p.x, o.y - p.y) < 2400 && volta(o, p, 12, 240) || null;
+  function volta(o, p, CEL, LADO) {
     const ox = (o.x + p.x) / 2 - LADO * CEL / 2, oy = (o.y + p.y) / 2 - LADO * CEL / 2, cheio = new Uint8Array(LADO * LADO), de = new Int32Array(LADO * LADO).fill(-1), F = LADO * CEL;
-    const lim = v => Math.max(0, Math.min(LADO - 1, v));
-    for (const [x0, y0, x1, y1] of paredes(ox, oy, ox + F, oy + F)) for (let gy = lim(Math.floor((y0 - 8 - oy) / CEL)); gy <= lim(Math.floor((y1 + 8 - oy) / CEL)); gy++) for (let gx = lim(Math.floor((x0 - 8 - ox) / CEL)); gx <= lim(Math.floor((x1 + 8 - ox) / CEL)); gx++) cheio[gy * LADO + gx] = 1;
+    const M0 = CEL > 30 ? 8 : 1; const lim = v => Math.max(0, Math.min(LADO - 1, v));
+    for (const [x0, y0, x1, y1] of paredes(ox, oy, ox + F, oy + F)) for (let gy = lim(Math.floor((y0 - M0 - oy) / CEL)); gy <= lim(Math.floor((y1 + M0 - oy) / CEL)); gy++) for (let gx = lim(Math.floor((x0 - M0 - ox) / CEL)); gx <= lim(Math.floor((x1 + M0 - ox) / CEL)); gx++) cheio[gy * LADO + gx] = 1;
     const cel = q => lim(Math.floor((q.y - oy) / CEL)) * LADO + lim(Math.floor((q.x - ox) / CEL)), px = i => ({ x: ox + (i % LADO + 0.5) * CEL, y: oy + (Math.floor(i / LADO) + 0.5) * CEL });
-    const ini = cel(o), fim = cel(p), fila = [ini]; de[ini] = ini; let bom = ini, bd = 1e9;
+    const fim = cel(p); let ini = cel(o);
+    if (cheio[ini]) {   // encostado na cerca: começa do chão livre mais perto que dá para alcançar em linha reta
+      const V = paredes(o.x - 99, o.y - 99, o.x + 99, o.y + 99), gx = ini % LADO, gy = (ini - gx) / LADO; let m = 1e9, k = ini;
+      for (let b = Math.max(0, gy - 3); b <= Math.min(LADO - 1, gy + 3); b++) for (let a = Math.max(0, gx - 3); a <= Math.min(LADO - 1, gx + 3); a++) { const n = b * LADO + a, q = px(n), d = Math.hypot(q.x - o.x, q.y - o.y); if (!cheio[n] && d < m && livre(o.x, o.y, q.x, q.y, V)) { m = d; k = n; } }
+      ini = k;
+    }
+    const fila = [ini]; de[ini] = ini; let bom = ini, bd = 1e9;
     for (let k = 0; k < fila.length; k++) {
       const i = fila[k], q = px(i), d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd) { bd = d; bom = i; } if (i === fim) break;
       const x = i % LADO, y = (i - x) / LADO;

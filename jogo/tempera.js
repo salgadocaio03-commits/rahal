@@ -3,7 +3,7 @@
 // Uma por arma (outra apaga a anterior); as lendárias ficam de fora. O efeito mora em it.ef, como o das armas achadas, então o save já o guarda.
 // Estado em G.temp = { viu: { banho: 1 } }: os banhos que um ferreiro já explicou (são os que aparecem em Como construir).
 // BANHO NOVO: uma linha em BANHOS, o efeito em EFEITOS (itens.js), o que ele faz em acertou() ou forca(), e o material em guia.js (ACHA).
-import { ITENS, EFEITOS, nomeIt } from './itens.js?v=94';
+import { ITENS, EFEITOS, nomeIt } from './itens.js?v=95';
 
 export const BANHOS = {
   furia: { nome: 'Banho do ovo', pede: { ovoMae: 1 }, cunhas: 180, quem: ['bento'],
@@ -52,7 +52,7 @@ export function criaTempera(C) {
       const faco = () => faz(k, F, cunhas, seu, volta);
       return { txt: B.nome, icone: principal(k), info: diz(B.pede) + (cunhas ? ', ' + cunhas + ' cunhas' : ''), off: !!nao || falta.length > 0 || eu.corpo.cunhas < cunhas,
         desc: EFEITOS[k].nome + ': ' + EFEITOS[k].desc[0].toLowerCase() + EFEITOS[k].desc.slice(1) + (it && it.ef && !it.lend ? ' A arma perde o que já tem.' : ''),
-        porque: nao || (falta.length ? 'Falta ' + lista(falta.map(([id, n]) => C.diz(id, n - F.tenho(id)))) + '.' : 'Faltam cunhas.'),
+        porque: nao || (falta.length ? (falta.length > 1 || falta[0][1] - F.tenho(falta[0][0]) > 1 ? 'Faltam ' : 'Falta ') + lista(falta.map(([id, n]) => C.diz(id, n - F.tenho(id)))) + '.' : 'Faltam cunhas.'),
         f: () => (it.ef ? escolhas('Uma arma só guarda um banho', [{ txt: 'Apagar ' + EFEITOS[it.ef].nome.toLowerCase() + ' e fazer este', f: faco }, { txt: 'Deixar como está', f: () => volta && volta() }]) : faco()) };
     }), { txt: 'Agora não', desc: ' ', f: () => volta && volta() }]);
   }
