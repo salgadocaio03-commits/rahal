@@ -171,7 +171,7 @@ function poePeca(cx, nome, q, linha, x, y) {
 }
 const cor = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const AREIA = cen.areia.map(cor), SAL = cen.sal.map(cor);
-$('carregando').textContent = 'Pintando o deserto...';
+$('carregaTxt').textContent = 'Pintando o deserto...';
 await new Promise(r => setTimeout(r, 30));
 const M = montaMundo(cen, IMG, AREIA, SAL);
 // as construções no dobro da resolução: chegam quando estão perto, no lugar das pequenas
@@ -4812,12 +4812,12 @@ function salvaNo(n, depois) {
   abreMenu({ titulo: 'Gravar por cima?', pausa: true, rodape: 'O jogo que estava no Espaço ' + n + ' se perde.', opcoes: [{ txt: 'Gravar por cima', info: SAVE.resumo(n), f: vai }, { txt: 'Escolher outro espaço', f: () => menuEspacos('Salvar em qual espaço?', m => salvaNo(m, depois), false) }], aoVoltar: () => menuEspacos('Salvar em qual espaço?', m => salvaNo(m, depois), false) });
 }
 // 02/01/2027: o jogo se salva sozinho num espaço só dele, de cinco em cinco minutos, ao acordar e quando você sai da janela
-let autoT = 0, disseCtrl = false;
+let autoT = 0, disseCtrl = false, FORA = false;   // FORA: a janela do jogo não está na frente, e o mundo espera (mesmo no meio de uma conversa)
 const podeAuto = () => G.modo === 'jogo' && !G.evento && !eu.caido && !CRI.aberto() && !ESPERA;
 function salvaSozinho(ja) { if (!podeAuto() || !ja && (eu.vida < 0.3 || bandidos.some(b => !b.caido && !b.oculto && b.ia === 'luta' && !!b.sub === !!eu.sub && dist(b, eu) < 900))) return; autoT = 0; SAVE.grava(SAVE.AUTO, { ...dadosSave(), de: G.espaco || 0 }); }
 // saiu da janela, ou o controle desligou: o jogo se guarda e abre a pausa, para ninguém apanhar sozinho
 function saiu(porque) { if (G.modo !== 'jogo' || window.__mvp && __mvp.pausaTeste) return; if (!porque) salvaSozinho(true); if (!G.menu && !G.fala && !PN.aberto && !G.evento && !eu.caido && !BAS.aberto() && !SAB.aberto() && !CRI.aberto() && !ESPERA) { abrePausa(); if (porque) aviso(porque, 4); } }
-document.addEventListener('visibilitychange', () => { if (document.hidden) saiu(); }); addEventListener('blur', () => saiu()); addEventListener('pagehide', () => salvaSozinho(true));
+document.addEventListener('visibilitychange', () => { if (document.hidden) saiu(); }); addEventListener('blur', () => { FORA = true; saiu(); }); addEventListener('focus', () => { FORA = false; }); addEventListener('pointerdown', () => { FORA = false; }, true); addEventListener('keydown', () => { FORA = false; }, true); addEventListener('pagehide', () => salvaSozinho(true));
 addEventListener('storage', ev => { if (G.modo === 'jogo' && ev.newValue && (ev.key === 'rahal-mvp-espaco' + G.espaco || ev.key === 'rahal-mvp-espacoauto')) aviso('O Rahal está aberto em outra aba, e ela gravou por cima do mesmo jogo. Feche uma das duas.', 7); });
 E.caiuPad = () => saiu('O controle desligou.');
 // trocar botões: escolhe a linha, aperta a tecla (ou o botão) nova; quem estava lá fica com a antiga
@@ -6904,6 +6904,7 @@ function laco(agora) {
   let dt = antes ? Math.min(0.07, (agora - antes) / 1000) : 0; antes = agora; { const n = Math.round(dt * 60); if (n && Math.abs(dt - n / 60) < 0.002) dt = n / 60; }
   SUAVE.med += (Math.min(0.03, dt) - SUAVE.med) * 0.03;   // o ritmo desta tela
   sobra += G.lento > 0 ? dt * 0.3 : dt; G.lento = Math.max(0, G.lento - dt); G.flash = Math.max(0, G.flash - dt);
+  if (FORA && G.modo === 'jogo') sobra = 0;
   if (window.__mvp.pausaTeste) sobra = 0;   // só nos testes: congela o mundo para a foto
   try {
     if (ESPERA && espera()) { sobra = 0; limpa(); }

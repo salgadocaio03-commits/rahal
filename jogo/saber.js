@@ -61,7 +61,8 @@ export const TEMAS = [
   { a: 4, n: 'Pescar', i: 'peixe', q: 'Onde há água parada e funda há peixe, e metade do deserto nunca viu um.', c: ['Precisa de uma lança.', 'Chegue na beira e use {usar}. Mexer demais espanta: volte amanhã.'], o: 'No lago do Verde.' },
   { a: 4, n: 'Cavar e enterrar', i: 'pa', q: 'O deserto guarda coisa dos outros, e pode guardar a sua.', c: ['Com a pá na mão, agache num chão mole e use {usar}.', 'O buraco vira um esconderijo: ponha o que quiser, alise a areia e lembre onde foi.'], o: 'O Seu Lauro vende pá.' },
   { a: 4, n: 'Pegar o que não é seu', i: 'gazuas', q: 'De noite, os caixotes atrás das lojas ficam sozinhos. Nem sempre os guardas.', c: ['Agache, sem lampião, longe de quem olha, e use {usar}.', 'Gazuas abrem caixote e cadeado mais depressa e sem barulho.', 'Pego, você paga multa e a fama cai.'], o: 'A Lua e o Zinco vendem gazuas.' },
-  { a: 4, n: 'Jogar sem perder nada', i: 'fardo', q: 'O jogo só se salva quando você manda e, depois disso, toda vez que você dorme, por cima do último espaço.', c: ['Salve no menu de pausa ({pausa}): são três espaços.', 'Exportar save dá um texto para guardar fora do computador.', 'Nas Opções dá para guardar o jogo inteiro e jogar sem internet.'] },
+  { a: 4, n: 'Jogar sem perder nada', i: 'fardo', q: 'O jogo se guarda sozinho de cinco em cinco minutos, ao dormir e quando você sai. Os três espaços são seus: só mudam quando você salva, ou quando dorme depois de ter salvado.', c: ['No menu inicial, Continuar abre o mais novo. Em Carregar jogo, o que se guardou sozinho aparece como Salvo sozinho.', 'Salve no menu de pausa ({pausa}) antes de uma coisa arriscada.', 'Exportar save dá um texto para guardar em outro lugar. Importar põe de volta.'] },
+  { a: 4, n: 'Encerrar a história', i: 'botas', q: 'Ninguém manda você terminar. Quando achar que esta vida já deu o que tinha de dar, o jogo conta como ela foi.', c: ['Na pausa ({pausa}), Voltar ao início, Encerrar a minha história.', 'Depois dá para continuar vivendo, ou começar outra pessoa.', 'As histórias encerradas ficam no menu inicial.'] },
 ];
 
 // ---------- 2. para que serve (a linha da mochila). Receitas, obras, banhos e encaixes saem sozinhos das tabelas deles ----------
@@ -194,7 +195,7 @@ export function criaSaber(C) {
     ['sangra', s => s.sangra > 0.12 && !s.perigo, () => (C.conta('trapos') ? 'Sangrando. Abra {menu}, vá aos trapos e use com {usaItem}.' : 'Sangrando, e sem trapos. Quase toda loja vende; o sangue devagar também para.'), s => s.sangra < 0.03],
     ['luta', s => s.novo && s.luta, () => '{golpe} bate, {bloqueia} defende, {rola} rola. Dá também para correr: {corre}.', s => !s.luta],
     ['folego', s => s.novo && s.luta && eu.fol < 0.12, () => 'Sem fôlego o golpe não sai. Recue um pouco e ele volta.', () => eu.fol > 0.7],
-    ['anda', s => s.novo && !s.luta && G.t > 4, () => (E.usaPad ? 'O analógico anda, {corre} corre, {usar} mexe nas coisas.' : 'WASD anda, {corre} corre, {usar} mexe nas coisas.')],
+    ['anda', s => s.novo && !s.luta && G.t > 4, () => (E.usaPad ? 'O analógico anda, {corre} corre, {usar} mexe nas coisas.' : ['W', 'A', 'S', 'D'].map(l => letra(l)).join('') + ' anda, {corre} corre, {usar} mexe nas coisas.')],
     ['escuro', s => s.noite && !s.luta && C.conta('lampiao') > 0 && !eu.corpo.lampiaoAceso, () => 'Você tem um lampião. Abra {menu} e use com {usaItem} para acender.', () => !!eu.corpo.lampiaoAceso],
     ['peso', s => s.peso > 1, () => 'Peso demais: o passo encurta. Largue alguma coisa pela mochila, com {larga}, ou divida a carga.', s => s.peso < 0.95],
     ['caido', s => !s.luta && s.caido, () => '{usar} leva o que a pessoa tem. Segurando, você escolhe. Depois, dá para prender ou carregar.'],
