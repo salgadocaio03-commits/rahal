@@ -50,7 +50,7 @@ with sync_playwright() as p:
 
     TIPOS = ['mancae', 'mancad', 'bracoe', 'bracod', 'costela', 'tonto']
     if 'roupas' in PARTES:   # cada peça de roupa (e cada cicatriz) desenhada em todas as feridas, com os mesmos quadros do corpo
-        H = os.path.join(AQUI, 'arte', 'heroi'); sep = ('manca', 'braco', 'costela', 'tonto', 'carga', 'cava')
+        H = os.path.join(AQUI, 'arte', 'heroi'); sep = ('manca', 'braco', 'costela', 'tonto', 'carga', 'cava', 'rasteja')
         for raca in ('andarilho', 'escamado', 'casco', 'sarko'):
             pecas = sorted(f[len(raca) + 1:-4] for f in os.listdir(H) if f.startswith(raca + '_') and f.endswith('.png') and f[:-4].split('_')[-1] not in sep)
             falta, curta = [], []

@@ -129,7 +129,7 @@ def desenho(J):   # toda opção tem desenho, e nenhuma pessoa fica sem cabeça
     I = json.load(open('arte/heroi/cara/indice.json')); tem = set(I['folhas'])
     r = e("() => { const s = new Set(); for (const r of ['humano', 'escamado', 'casco']) for (let i = 0; i < 9000; i++) { const c = AP.sorteia({ ...AP.padrao(r) }, null), f = AP.folhas(c); for (const n of [...f.baixo, ...f.cima, ...f.topo]) s.add(n); } return [...s]; }")
     falta = sorted({n[1:] for n in r if n[0] in '@%'} - tem); ok(not falta, f'{len(r)} peças que podem ser escolhidas, todas desenhadas {falta[:20]}')
-    suf = ['_carga', '_cava', '_manca', '_braco', '_costela', '_tonto']; rostos = [n for n in tem if '_rosto' in n and not any(n.endswith(x) for x in suf)]; f2 = [n + x for n in rostos for x in suf if n + x not in tem]; ok(rostos and not f2, f'os rostos existem ferido, cavando e carregando {f2[:12]}')
+    suf = ['_carga', '_cava', '_manca', '_braco', '_costela', '_tonto', '_rasteja']; rostos = [n for n in tem if '_rosto' in n and not any(n.endswith(x) for x in suf)]; f2 = [n + x for n in rostos for x in suf if n + x not in tem]; ok(rostos and not f2, f'os rostos existem ferido, cavando e carregando {f2[:12]}')
     ret = {r: json.load(open(f'arte/heroi/cara/retrato_{r}.json')) for r in ('humano', 'escamado', 'casco')}; ok(all(ret.values()), 'os três retratos existem')
     for i in range(12):
         e("i => { novaCom(PR(i)); pasta(21500, 17500); hora(12); eu.dir = 0; }", i); J.foto(f'cara_p{i}', 1200)

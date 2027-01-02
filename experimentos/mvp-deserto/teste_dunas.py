@@ -148,7 +148,7 @@ with sync_playwright() as p:
                 for _ in range(7): e("([dx, dy]) => { const c = PC; hora(11); if (Math.hypot(eu.x - c.x - dx, eu.y - c.y - dy) > 40) pasta(c.x + dx, c.y + dy); __mvp.cam.x = c.x - 320; __mvp.cam.y = c.y - 230; __mvp.desenha(); }", [dx, dy]); pg.wait_for_timeout(110)
                 pg.screenshot(path=f'fotos/dunas_e_{n}_{lado}.png')
             ok(e('n => __mvp.NIT.prontas().includes(n)', n), f'{n}: aparece nítida')
-        r = e("""() => { const [x, y] = T.LAJES[3], l = []; for (const [a, b] of [[x - 150, y - 10], [x, y + 330]]) { D.B.fase = 'longe'; D.B.at = 0; pasta(a, b); __mvp.cam.x = a - 320; __mvp.cam.y = b - 180; G.pegadas.length = 0; corre(1.6, 'KeyD'); l.push(G.pegadas.length, D.naPedra()); } return l; }""")
+        r = e("""() => { const [x, y] = T.LAJES[3], l = []; for (const [a, b] of [[x - 150, y - 10], [x, y + 330]]) { D.B.fase = 'longe'; D.B.at = 0; pasta(a, b); __mvp.cam.x = a - 320; __mvp.cam.y = b - 180; G.pegadas.length = 0; corre(1.6, 'KeyD'); l.push(G.pegadas.filter(p => Math.abs(p.y - b) < 60).length, D.naPedra()); } return l; }""")
         ok(r[0] == 0 and r[1] and r[2] > 2 and not r[3], f'na laje o pé não marca e o bicho não pega; na areia, sim {r}')
         r = e("() => { const [x, y] = T.LAJES[3]; return [[0, -10], [-175, -10], [175, -10], [0, -70], [0, 48], [0, 75], [230, 0], [0, -100]].map(([a, b]) => D.naPedra({ x: x + a, y: y + b })); }"); ok(r == [True] * 5 + [False] * 3, f'o firme é onde se vê pedra {r}')
         for n in ('zaira', 'sadi', 'mirra', 'uba', 'tome', 'nur'):

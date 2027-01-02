@@ -49,7 +49,11 @@ with sync_playwright() as p:
             if not c: ok(False, f'{m} não está no mapa'); continue
             vai(c[0] + 40, c[1] + (75 if c[1] > 122000 else 120))
             if c[4]: print('     (escondida agora)', m); continue
-            foi = espera(f"tem('{m}')"); N = e(f"(() => {{ const c = __mvp.M.coisas.filter(c => c.nome === '{m}' && !c.oculto).sort((a, b) => Math.hypot(a.x - __mvp.eu.x, a.y - __mvp.eu.y) - Math.hypot(b.x - __mvp.eu.x, b.y - __mvp.eu.y))[0], N = __mvp.NIT.da(c.img); return N && [N.w, N.h, N.ox, N.oy, N.d]; }})()")
+            foi = espera(f"tem('{m}')")
+            for _ in range(30):   # há mais de uma igual no mapa, cada uma com a cor do lugar: espera a que está perto
+                N = e(f"(() => {{ const c = __mvp.M.coisas.filter(c => c.nome === '{m}' && !c.oculto).sort((a, b) => Math.hypot(a.x - __mvp.eu.x, a.y - __mvp.eu.y) - Math.hypot(b.x - __mvp.eu.x, b.y - __mvp.eu.y))[0], N = __mvp.NIT.da(c.img); return N && [N.w, N.h, N.ox, N.oy, N.d]; }})()")
+                if N: break
+                e('__mvp.desenha()'); pg.wait_for_timeout(200)
             ok(foi and N == cen[m]['tam'] + cen[m]['pe'] + [2], f'{m}: nítida, no tamanho e no pé da antiga {N}'); maior = max(maior, e('__mvp.NIT.mega()'))
             for hora, t in ((660, 'dia'), (1410, 'noite')):
                 e(f'(() => {{ __mvp.fechaFala(); __mvp.G.min = {hora}; for (let i = 0; i < 3; i++) __mvp.passo(1 / 60); __mvp.desenha(); }})()'); pg.wait_for_timeout(120); e('__mvp.desenha()'); pg.screenshot(path=f'fotos/nitido_{m}_{t}.png')
