@@ -187,7 +187,7 @@ export function criaCativos(C) {
   function menuMao(f) {
     const p = ator(f), gd = guardaPerto(f), c = comprador(), g = C.base().perto(), n = quem(f);
     escolhas(cap(n), [gd && { txt: 'Entregar aos guardas', f: () => entrega(f, gd) }, g && { txt: 'Pôr na gaiola', f: () => engaiola(f, g) }, 
-      { txt: 'Pôr nas costas', off: !!eu.carrega, f: () => nasCostas(p) }, ...opcaoVida(f), f.no !== 'algemas' && { txt: 'Apertar o nó', f: () => C.gesto(p, 0.9, () => { aperta(f); som.enfaixa(); balao(p, 'Ai.', 1.4, 0); }) },
+      { txt: 'Pôr nas costas', off: !!eu.carrega, porque: 'Você já leva alguém nas costas.', f: () => nasCostas(p) }, ...opcaoVida(f), f.no !== 'algemas' && { txt: 'Apertar o nó', f: () => C.gesto(p, 0.9, () => { aperta(f); som.enfaixa(); balao(p, 'Ai.', 1.4, 0); }) },
       c && { txt: 'Vender para as Correntes', desc: 'Pagam bem, e não dizem para onde vai.', f: () => vende(f, c) }, { txt: 'Soltar', f: () => liberta(f) }, nada('Seguir andando')].filter(Boolean));
   }
   function menuGaiola(p) {
@@ -201,7 +201,7 @@ export function criaCativos(C) {
     C.fato(g || f.conf > 0.3 ? 'soltouCativo' : 'poupou'); if (!morador(f)) C.mudaFama('bandidos', 0.05); else if (f.rosto) C.mudaFama('moradores', -0.04); C.lembra('Deixei ' + quem(f) + ' ir embora.'); const y = p.y; solta(f); p.y = y; noticia('soltou', quem(f));
   }
   function menuCaido(p) {
-    const f = fichaDe(p), n = nomeDe(p), nos = temNo(), moral = f ? morador(f) : !bandidos.includes(p), g = f || p, op = [{ txt: 'Pôr nas costas', off: !!eu.carrega, f: () => nasCostas(p) }];
+    const f = fichaDe(p), n = nomeDe(p), nos = temNo(), moral = f ? morador(f) : !bandidos.includes(p), g = f || p, op = [{ txt: 'Pôr nas costas', off: !!eu.carrega, porque: 'Você já leva alguém nas costas.', f: () => nasCostas(p) }];
     const cheio = !!naMao(), diz = { algemas: 'Prender com as algemas', amarras: 'Amarrar as mãos', trapos: 'Amarrar com dois trapos' };
     if (!nos.length || cheio) op.push({ txt: 'Prender as mãos', off: true, porque: cheio ? 'Você já está puxando alguém.' : 'Precisa de algemas, de amarras ou de dois trapos.', f: () => {} }); else for (const k of nos.slice(0, 2)) op.push({ txt: diz[k], desc: { algemas: 'Ferro não afrouxa. Volta para você no fim.', amarras: 'Corda boa: segura o dia.', trapos: 'Segura umas horas.' }[k], f: () => prende(p, k) });
     if (!g.enfaixado) op.push({ txt: 'Enfaixar as feridas', off: !conta(bolsa(), 'trapos'), porque: 'Você não tem trapos.', f: () => C.gesto(p, 1.4, () => { tira(bolsa(), 'trapos', 1); som.enfaixa(); g.enfaixado = true; g.ferida = null; const q = f || pega(p, 'chao', { enfaixado: true, ferida: null }); if (q) { q.fraco = false; ganha(q, 0.18); } C.fato('enfaixou'); }) });
@@ -382,7 +382,7 @@ export function criaCativos(C) {
 
   // ---------- o desenho ----------
   function quadro(p) {   // o quadro de quem está preso (null: o de sempre)
-    if (p.cativoN === undefined || p.caido || p.carregado) return null; if (p.engaiolado) return p.pose || 'senta'; if (!p.atado) return null; return p.anda ? 'atado' + (1 + Math.floor(p.ph) % 8) : 'atado0';
+    if (p.cativoN === undefined && !p.cena || p.caido || p.carregado) return null; if (p.engaiolado) return p.pose || 'senta'; if (!p.atado) return null; return p.anda ? 'atado' + (1 + Math.floor(p.ph) % 8) : 'atado0';
   }
   const folha = p => (p.engaiolado || p.atado) && !p.caido ? 'preso/' + p.arte : null;
   function linha(g, a, b, no) {   // a corrente, ou a corda, da sua mão até os punhos
@@ -416,6 +416,6 @@ export function criaCativos(C) {
     if (V().alg) { delete V().alg; const b = bandidos.find(b => b.procurado); if (b) { C.vesteProcurado(b); b.arte = b.arte || 'dente'; Object.assign(b, { x: eu.x + 50, y: eu.y + 20, sub: eu.sub }); const f = pega(b, 'mao', { no: 'algemas', acorda: 0 }); if (f) { aperta(f); veste(f); } } }
   }
   const vel = () => { const f = naMao(); return !f ? 1e9 : empaca > 0 ? 34 : f.enfaixado || !f.ferida ? 1e9 : 82; };
-  return { comeca, dados, passo, dia, interativos, rotulo, usa, quadro, folha, elo, prepara, apaga, acordam, acaba, mata, pega, prende, entrega, vende, fim, solta, liberta, engaiola, nasCostas, doOmbro, pousou, falta, acordouNasCostas, menuCaido, menuGaiola, menuMao, dentro, levaram, vel, naMao, fichaDe, ator, presos, boato, nuca, podePegar, comprador, guardaPerto, conversa, pergunta, resgate, trabalho, cuida, escapa, aperta, falaMsg, CARTEIRO, A, quem,
+  return { linha, comeca, dados, passo, dia, interativos, rotulo, usa, quadro, folha, elo, prepara, apaga, acordam, acaba, mata, pega, prende, entrega, vende, fim, solta, liberta, engaiola, nasCostas, doOmbro, pousou, falta, acordouNasCostas, menuCaido, menuGaiola, menuMao, dentro, levaram, vel, naMao, fichaDe, ator, presos, boato, nuca, podePegar, comprador, guardaPerto, conversa, pergunta, resgate, trabalho, cuida, escapa, aperta, falaMsg, CARTEIRO, A, quem,
     trapo: () => conta(bolsa(), 'trapos') };
 }

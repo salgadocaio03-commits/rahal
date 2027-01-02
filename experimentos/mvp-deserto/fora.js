@@ -109,6 +109,11 @@ export function pecasDoSolo({ p, l, tira }) {
   o = poe('cin', 'muro_rombo'); p('vagoneta', o.x + 270, o.y + 50); p('barricada', o.x - 260, o.y + 40);
   o = COFRES_SOLO.ver; tira(o.x, o.y, 380, 300); p('poca', o.x, o.y + 10, { chao: true, raio: 0 }); o = poe('ver', 'ruina_escada', { caixas: [[-122, -14, 238, 28]] }); p('coluna_hera', o.x - 300, o.y - 60); p('coluna_hera', o.x + 300, o.y - 40);
 }
+// 02/01/2027: a placa de cada ofício [desenho, x, y] (os desenhos em mundo.js, SIMB). Sem colisão, para não tapar o caminho de ninguém; placa nova vai no fim
+export const PLACAS_OFICIO = [['comida', 2330, 1500], ['bigorna', 11340, 1700], ['comida', 24420, 8400], ['fardo', 19280, 18460], ['corda', 54150, 51340], ['bigorna', 178140, 14860], ['panela', 177560, 24860], ['roda', 159660, 21950], ['ancora', 62710, 92030], ['peixe', 6950, 75600],
+  ['cura', 54130, 86160], ['quadro', 52100, 86160], ['agua', 54200, 85430], ['bar', 55106, 51674], ['tesoura', 16668, 9262], ['tesoura', 53778, 52002], ['tesoura', 50388, 85342]];
+export function pecasDeOficio({ p }) { for (const [t, x, y] of PLACAS_OFICIO) p('placa_' + t, x, y);
+  p('canteiro', 1580, 1650); p('canteiro', 1580, 1760); p('pedra_grande', 9712, 1040); }   // a horta da Iaiá e a pedra do Tito (cenas.js)
 // 31/12/2026: a cadeira e o espelho de cada barbeiro (pessoal.js)
 export const BARBEARIAS = { navalha: { x: 16750, y: 9250 }, tesoura: { x: 53860, y: 51990 }, lixa: { x: DEB.x - 30, y: DEB.y + 630 } };
 export function pecasDosBarbeiros({ p, tira }) { for (const k in BARBEARIAS) { const o = BARBEARIAS[k]; tira(o.x + 30, o.y, 200, 130); p('cadeira_barbeiro', o.x + 96, o.y - 6); } }

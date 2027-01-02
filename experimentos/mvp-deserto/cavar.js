@@ -28,5 +28,5 @@ export function criaCavar(C) {
   }
   // chega antes de precisar e sai da memória 20 segundos depois
   function prepara(t, perto) { if (perto || gesto()) { visto = t; HEROI.cava(); for (const f of perto && perto !== true ? [perto] : []) C.folha(f + '_cava'); } else if (t - visto > 20) HEROI.soltaCava(); }
-  return { gesto, quadro, ferramenta, marca, bate, passo, prepara, RITMO };
+  return { mantem: t => { visto = Math.max(visto, t); }, gesto, quadro, ferramenta, marca, bate, passo, prepara, RITMO };
 }

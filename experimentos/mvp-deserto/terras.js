@@ -2,7 +2,7 @@
 // Tudo aqui é sorteado por conta própria (rnd), sem mexer no sorteio do mapa antigo: o que já existia fica onde estava.
 // As peças ficam guardadas em quadras de 2500; só as que estão em volta do jogador entram na lista viva do jogo.
 import { pecasDeLonge, sinaisDeLonge } from './segredo.js?v=93';
-import { pecasDeFora, pecasDeColher, pecasDoSolo, pecasDosBarbeiros, CX_FORA } from './fora.js?v=93';
+import { pecasDeOficio, pecasDeFora, pecasDeColher, pecasDoSolo, pecasDosBarbeiros, CX_FORA } from './fora.js?v=93';
 import { PLANTA, REGIOES, naPlanta, plantaEm, naRegiao, regiaoEm, leva, desloca, VAZIO } from './regioes.js?v=93';
 
 // v73: as medidas daqui são as da planta (o mapa de antes de as regiões se afastarem). O que sai para o jogo já saiu do lugar: leva()
@@ -415,7 +415,7 @@ export function montaTerras({ cen, IMG, MONTES, veios, MINERIO, W0, H0, noBranco
     limpa(V.x + 690, V.y + 40, 300, 170); p('bigorna', V.x + 690, V.y - 58, { caixas: [[-40, -24, 80, 40]] }); p('lampiao', V.x + 1310, V.y + 170, { luz: true }); p('lampiao', V.x - 640, V.y - 190, { luz: true });
     l.push({ tipo: 'ponto', x: V.x + 1080 - 84, y: V.y + 60 + 104, usa: 'entrar', casa: 'barP', alcance: 115 }, { tipo: 'ponto', x: V.x + 423, y: V.y - 136, usa: 'entrar', casa: 'abilioP', alcance: 115 });
     // 26/12/2026: as cinco regiões vivas (fora.js), sempre no fim da lista
-    { const tira = (x, y, rx, ry) => { for (let i = l.length - 1; i >= 0; i--) if (/^(pedra_|arbusto|cacto|coral|osso|moita|costela|arvore|mato_alto|capim|palmeira|poca|agulha)/.test(l[i].nome || '') && !l[i].usa && !l[i].rgi && !l[i].marco && Math.abs(l[i].x - x) < rx && Math.abs(l[i].y - y) < ry) l.splice(i, 1); }; pecasDeFora({ p, l, tira }); pecasDeColher({ l, tira }); pecasDoSolo({ p, l, tira }); pecasDosBarbeiros({ p, l, tira }); } }
+    { const tira = (x, y, rx, ry) => { for (let i = l.length - 1; i >= 0; i--) if (/^(pedra_|arbusto|cacto|coral|osso|moita|costela|arvore|mato_alto|capim|palmeira|poca|agulha)/.test(l[i].nome || '') && !l[i].usa && !l[i].rgi && !l[i].marco && Math.abs(l[i].x - x) < rx && Math.abs(l[i].y - y) < ry) l.splice(i, 1); }; pecasDeFora({ p, l, tira }); pecasDeColher({ l, tira }); pecasDoSolo({ p, l, tira }); pecasDosBarbeiros({ p, l, tira }); pecasDeOficio({ p }); } }
   // ---------- as quadras: o jogo só enxerga o que está em volta ----------
   const fim = fechadas.slice();
   const LADO = 2500, quadras = new Map();
