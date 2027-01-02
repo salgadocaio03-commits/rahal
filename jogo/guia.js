@@ -36,8 +36,10 @@ export const ACHA = {
 const FORA = { arca: 'na Arca', serraria: 'no Verde', povo: 'no Mar de Dunas' }, PERTO = ['zuleica', 'celeste', 'lauro', 'joana', 'guilda', 'ferrugem'];
 const DE = { posto: 'no', pontofinal: 'no', guilda: 'no', ferrugem: 'no', porto: 'no', forte: 'no', ferrovelho: 'no', mosteiro: 'no' };
 export const quemVende = id => Object.keys(LUGAR_DA_LOJA).filter(k => LOJAS[k] && LOJAS[k].vende.includes(id)).sort((a, b) => (PERTO.includes(a) ? PERTO.indexOf(a) : 9) - (PERTO.includes(b) ? PERTO.indexOf(b) : 9));
-export function venda(id) {   // as duas lojas mais à mão
-  const l = quemVende(id).slice(0, 2).map(k => { const q = LUGAR_DA_LOJA[k]; return LOJAS[k].nome + (PRACA[q] && !LOJAS[k].nome.includes(PRACA[q].nome) ? ', ' + (DE[q] || 'na') + ' ' + PRACA[q].nome : FORA[q] ? ', ' + FORA[q] : ''); });
-  return l.length ? 'À venda: ' + l.join('; ') + '.' : '';
+let conhece = () => false; export const poeConhece = f => { conhece = f; };
+export function venda(id) {   // as duas lojas mais à mão: as da região do começo e as de onde você já esteve. Longe, só se não houver outro jeito
+  const todas = quemVende(id), perto = todas.filter(k => PERTO.includes(k) || conhece(LUGAR_DA_LOJA[k]));
+  const l = (perto.length || ACHA[id] ? perto : todas).slice(0, 2).map(k => { const q = LUGAR_DA_LOJA[k]; return LOJAS[k].nome + (PRACA[q] && !LOJAS[k].nome.includes(PRACA[q].nome) ? ', ' + (DE[q] || 'na') + ' ' + PRACA[q].nome : FORA[q] ? ', ' + FORA[q] : ''); });
+  return l.length ? (perto.length ? 'À venda: ' : 'Só longe daqui: ') + l.join('; ') + '.' : '';
 }
 export const onde = id => [ACHA[id], venda(id)].filter(Boolean).join(' ');

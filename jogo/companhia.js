@@ -112,6 +112,14 @@ export function criaCompanhia(C) {
   const entreOs = (o, p) => paredes(Math.min(o.x, p.x) - 1, Math.min(o.y, p.y) - 1, Math.max(o.x, p.x) + 1, Math.max(o.y, p.y) + 1);
   // tem parede entre os dois? (para não brigar com quem está do outro lado do muro)
   const tapado = (o, p) => !o.sub && !p.sub && !livre(o.x, o.y, p.x, p.y, entreOs(o, p));
+  // a flecha para em casa, muro e coisa alta; por cima de barril, cerca baixa e barricada ela passa
+  const alta = c => c.caixas && c.img && (c.img.height >= 130 || c.muro) && !/^(jaula|gaiola)/.test(c.nome || '');
+  function parede(ax, ay, bx, by) {
+    const x0 = Math.min(ax, bx) - 1, x1 = Math.max(ax, bx) + 1, y0 = Math.min(ay, by) - 1, y1 = Math.max(ay, by) + 1;
+    for (const c of faixas(x0, x1)) { const v = 420 + (c.vao || 0); if (c.x < x0 - v || c.x > x1 + v || c.y < y0 - v || c.y > y1 + v || !solido(c) || !alta(c)) continue;
+      for (const [x, y, w, h] of c.caixas) if (w >= 50 && h >= 24 && !livre(ax, ay, bx, by, [[c.x + x, c.y + y, c.x + x + w, c.y + y + h]])) return true; }
+    return false;
+  }
   const CEL = 48, LADO = 120;
   function procura(o, p) { // a volta por uma grade larga
     const ox = (o.x + p.x) / 2 - LADO * CEL / 2, oy = (o.y + p.y) / 2 - LADO * CEL / 2, cheio = new Uint8Array(LADO * LADO), de = new Int32Array(LADO * LADO).fill(-1), F = LADO * CEL;
@@ -129,23 +137,23 @@ export function criaCompanhia(C) {
   }
   const reto = (o, p) => [p.x, o.y + (p.y - o.y) / 0.78];   // o passo para cima e para baixo é mais curto: sem isto ele faz curva e bate na quina
   // para onde ele anda agora: [tx, ty] em linha reta, ou o próximo ponto da volta
-  function guia(o, tx, ty, dt) {
+  function guia(o, tx, ty, dt, quem = eu) {   // quem: de quem ele está atrás (os inimigos também dão a volta)
     if (!o.sub && !o.nada) { const w = peloPier(o.x, o.y, tx, ty); if (w) return [w.x, w.y]; }   // o Porto da Beira-Funda: em volta do lago, pela passarela
     const g = o.guia || (o.guia = { t: 0, p: null, l: null, busca: 0, ate: null, preso: false, m: 0, x: 0, y: 0 });
-    if (o.sub || eu.sub || dist(o, eu) > 6000) { g.p = g.l = null; return [tx, ty]; }
+    if (o.sub || quem.sub || dist(o, quem) > 6000) { g.p = g.l = null; return [tx, ty]; }
     g.t -= dt; g.busca -= dt;
     if ((g.m += dt) > 1) { g.preso = !!g.p && Math.hypot(o.x - g.x, o.y - g.y) < 45; g.m = 0; g.x = o.x; g.y = o.y; }   // empacou: procura de novo
     if (g.t > 0 && !(g.p && Math.hypot(g.p.x - o.x, g.p.y - o.y) < 14)) return g.p ? reto(o, g.p) : [tx, ty];
     g.t = 0.3 + Math.random() * 0.1;
     const alvo = { x: tx, y: ty }, l = entreOs(o, alvo);
-    if (livre(o.x, o.y, tx, ty, l)) { g.p = g.l = null; return [tx, ty]; }
+    if (livre(o.x, o.y, tx, ty, l)) { g.p = g.l = null; g.fechado = false; return [tx, ty]; }
     const V = paredes(o.x - VE, o.y - VE, o.x + VE, o.y + VE);
     // o ponto mais à frente que ele enxerga, e nunca um atrás do que já escolheu (senão fica indo e voltando na quina)
     const ve = (lista, folga, n) => { for (let i = lista.length - 1; i >= 0 && lista[i].n >= n; i--) { const q = lista[i]; if (Math.abs(q.x - o.x) < VE && Math.abs(q.y - o.y) < VE && livre(o.x, o.y, q.x, q.y, V, folga)) return Math.hypot(q.x - o.x, q.y - o.y) < 14 ? lista[i + 1] || null : q; } return null; };
     const ate = lista => { const n = g.p ? g.p.n : 0; return ve(lista, 6, n) || ve(lista, 0, n) || n && (ve(lista, 6, 0) || ve(lista, 0, 0)) || null; };
     // a volta calculada primeiro (ela desvia dos apertos); se não houver, os seus passos
-    if (g.busca <= 0 && (!g.l || Math.hypot(g.ate.x - eu.x, g.ate.y - eu.y) > 260 || g.preso)) { g.busca = 1.6; g.preso = false; g.p = null; g.l = procura(o, eu); g.ate = { x: eu.x, y: eu.y }; }
-    g.p = g.l && ate(g.l) || ate(trilha);
+    if (g.busca <= 0 && (!g.l || Math.hypot(g.ate.x - quem.x, g.ate.y - quem.y) > 260 || g.preso)) { g.busca = quem === eu && !o.inimigo ? 1.6 : 2; g.preso = false; g.p = null; g.l = procura(o, quem); g.ate = { x: quem.x, y: quem.y }; }
+    g.p = g.l && ate(g.l) || (quem === eu ? ate(trilha) : null); g.fechado = !g.p;
     return g.p ? reto(o, g.p) : [tx, ty];
   }
 
@@ -180,5 +188,5 @@ export function criaCompanhia(C) {
     else if (j.ofega && dist(j, eu) > 420) { fala = 40; C.balao(j, C.um(['Espera... deixa eu respirar.', 'Calma, não some.']), 2.2, 0); }
   }
   const conta = j => `${peso(j).toFixed(1).replace('.', ',')} / ${max(j)} kg`;
-  return { segue, equipe, ajuda, peso, max, pesado, passo, treinado, corre, destino, andou, portas, pula, limite, pisou, procura, guia, tapado, fuga, foge, reclama, conta, passoDoPeso };
+  return { segue, equipe, ajuda, peso, max, pesado, passo, treinado, corre, destino, andou, portas, pula, limite, pisou, procura, guia, tapado, parede, fuga, foge, reclama, conta, passoDoPeso };
 }

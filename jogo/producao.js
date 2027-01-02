@@ -71,7 +71,8 @@ export function criaProducao(C) {
 
   // ---------- as máquinas na sua mão ----------
   function maquina(p, titulo) {
-    const faz = (r, k) => { C.gasta(Object.fromEntries(Object.entries(r.de).map(([id, n]) => [id, n * k]))); C.entrega(r.id, r.n * k); C.passaHoras(r.h * k * 0.75); C.treina(r.h * k * 0.5); C.aprende(SKILL[p.t][0], SKILL[p.t][1] * r.h * k); som.achou(); C.poeira(p.x, p.y, 6); aviso(FEITO[p.t], 2.8); };
+    const cansa = h => { const n = C.eu.need; for (const [q, v] of [['sede', 0.05], ['fome', 0.035], ['sono', 0.035]]) n[q] = Math.max(n[q], Math.min(0.95, n[q] + v * h)); };   // trabalho dá sede, fome e sono, como erguer uma obra
+    const faz = (r, k) => { C.gasta(Object.fromEntries(Object.entries(r.de).map(([id, n]) => [id, n * k]))); C.entrega(r.id, r.n * k); C.passaHoras(r.h * k * 0.75); cansa(r.h * k * 0.75); C.treina(r.h * k * 0.5); C.aprende(SKILL[p.t][0], SKILL[p.t][1] * r.h * k); som.achou(); C.poeira(p.x, p.y, 6); aviso(FEITO[p.t], 2.8); };
     escolhas(titulo, [...RECEITAS_B[p.t].map(r => { const k = Math.min(6, daPraFazer(r.de, C.tenho));
       return { txt: r.txt, info: lista(r.de), off: k < 1, porque: 'Precisa de ' + lista(r.de) + '.', f: () => (k < 2 ? faz(r, 1) : escolhas(titulo, [{ txt: 'Uma vez', info: nomeS(r), f: () => faz(r, 1) }, { txt: 'Tudo o que der, até cansar', info: C.diz(r.id, r.n * k), f: () => faz(r, k) }, { txt: 'Voltar', f: () => maquina(p, titulo) }])) }; }), ...(p.t === 'oficina' ? C.tempera.naOficina({ tenho: C.tenho, gasta: C.gasta }, () => maquina(p, titulo)) : []), { txt: 'Deixar para depois', f: () => {} }]);
   }

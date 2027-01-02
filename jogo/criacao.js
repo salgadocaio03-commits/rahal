@@ -55,7 +55,7 @@ export function criaCriacao(C) {
     T.l = linhas(); T.sel = Math.max(0, Math.min(T.l.length - 1, T.sel));
     $('crAbas').innerHTML = `<small>${TECLA('Q', 'LB')}</small>` + abas().map(([id, n]) => `<button data-aba="${id}" class="${id === T.aba ? 'sel' : ''}">${n}</button>`).join('') + `<small>${TECLA('E', 'RB')}</small>`;
     $('crLista').innerHTML = T.l.map((o, i) => `<div class="crL${i === T.sel ? ' sel' : ''}${o.tipo === 'botao' ? ' bt' : ''}${o.grande ? ' gr' : ''}" data-i="${i}"><span>${o.nome}</span>${valor(o)}</div>`).join('');
-    const inp = $('crNome'); if (inp) { inp.value = c().nome; inp.oninput = () => { c().nome = AP.limpaNome(inp.value); $('crQuem').textContent = c().nome; }; inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter' || e.key === 'Escape') { inp.blur(); E.apertou.clear(); } }; inp.onblur = () => { if (T) inp.value = c().nome; }; }
+    const inp = $('crNome'); if (inp) { inp.value = c().nome; inp.oninput = () => { c().nome = T.nomeMeu = AP.limpaNome(inp.value); $('crQuem').textContent = c().nome; }; inp.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter' || e.key === 'Escape') { inp.blur(); E.apertou.clear(); } }; inp.onblur = () => { if (T) inp.value = c().nome; }; }
     $('crConta').innerHTML = conta(); $('crQuem').textContent = c().nome;
     $('crTitulo').textContent = T.titulo; seloPad = E.usaPad;
     $('crPe').innerHTML = `<span>${TECLA('Z X', 'analógico direito')} gira</span><span>${TECLA('F', 'X')} roupa: ${ROUPAS[T.roupa][1]}</span><span>${TECLA('G', 'RT')} ${GESTOS[T.gesto][1].toLowerCase()}</span>` + (T.sorteia ? `<span>${TECLA('R', 'Y')} sorteia tudo</span><span>${TECLA('T', 'LT')} sorteia esta aba</span>` : '') + `<span>${TECLA('Esc', 'B')} volta</span>`;
@@ -91,13 +91,13 @@ export function criaCriacao(C) {
     C.som.menu(); if (o.id === 'voz') C.voz(c()); monta();
   }
   function trocaCara(n, extra = {}) { T.cara = AP.arruma(n); Object.assign(T, { pronto: -1, guardada: -1 }, extra); C.som.menu(); monta(); }
-  function trocaRaca(k) { if (k === c().raca) return; T.rascunho[c().raca] = c(); trocaCara(T.rascunho[k] || AP.PRONTOS.find(p => p.raca === k)); }
+  function trocaRaca(k) { if (k === c().raca) return; T.rascunho[c().raca] = c(); const meu = T.nomeMeu; trocaCara(T.rascunho[k] || AP.PRONTOS.find(p => p.raca === k)); if (meu) { c().nome = meu; monta(); } }
   function muda(o, d) {
     if (!o || o.tipo === 'botao') return;
     if (o.tipo === 'raca') { const k = Object.keys(C.racas), i = k.indexOf(c().raca); return trocaRaca(k[(i + d + k.length) % k.length]); }
     if (o.tipo === 'prontos') { const l = AP.PRONTOS.map((p, i) => i).filter(i => AP.PRONTOS[i].raca === c().raca), i = l.indexOf(T.pronto), n = l[(i + (i < 0 && d < 0 ? 0 : d) + l.length) % l.length]; return trocaCara(AP.PRONTOS[n], { pronto: n }); }
     if (o.tipo === 'guardadas') { const g = guardadas(); if (!g.length) return C.som.nao(); const n = ((T.guardada < 0 && d < 0 ? 0 : T.guardada) + d + g.length) % g.length; return trocaCara(g[n], { guardada: n }); }
-    if (o.tipo === 'nome') { let n; do n = AP.nomeAoAcaso(c()); while (n === c().nome); c().nome = n; C.som.menu(); return monta(); }
+    if (o.tipo === 'nome') { let n; do n = AP.nomeAoAcaso(c()); while (n === c().nome); c().nome = n; T.nomeMeu = null; C.som.menu(); return monta(); }
     poe(o, c()[o.id] + d);
   }
   function aba(d) { const i = T.abas.indexOf(T.aba); T.aba = T.abas[(i + d + T.abas.length) % T.abas.length]; T.sel = 0; T.dica = ''; C.som.menu(); monta(); }

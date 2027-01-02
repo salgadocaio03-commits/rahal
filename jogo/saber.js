@@ -6,10 +6,10 @@
 // ASSUNTO NOVO: uma linha em TEMAS. Os botões entram como {nome}, de TECLA. O que já foi dito fica em G.ens (ens_, dica_), no save.
 import { E, A, AP , letra } from './entrada.js?v=94';
 import { ICONE, ITENS } from './itens.js?v=94';
-import { onde } from './guia.js?v=94';
+import { onde, poeConhece } from './guia.js?v=94';
 
 const TECLA = { golpe: ['J', 'A'], forte: ['K', 'X'], bloqueia: ['L', 'RB'], mira: ['Q', 'R3'], troca: ['F', 'L3'], quem: ['C', 'L3'], rola: ['Espaço', 'B'], corre: ['Shift', 'segurar B'], agacha: ['C', 'LB'], usar: ['E', 'Y'], menu: ['Tab', 'Select'], usaItem: ['U', 'X'], larga: ['G', 'Y'],
-  ordens: ['O', 'segurar Select'], construir: ['B', 'segurar Select'], mapa: ['M', 'RT'], pausa: ['Esc', 'Start'], marca: ['Enter', 'A'] };
+  ordens: ['O', 'segurar Select'], construir: ['B', 'segurar Select'], mapa: ['M', 'RT'], pausa: ['Esc', 'Start'], marca: ['Enter', 'A'], zoom: ['Z', 'LT'] };
 const bot = (t, p) => `<b class="botao${E.usaPad && p.length < 3 ? ' pad' : ''}">${letra(E.usaPad ? p : t, E.usaPad)}</b>`;
 export const comTecla = txt => txt.replace(/\{(\w+)\}/g, (_, k) => bot(...TECLA[k]));
 
@@ -61,7 +61,7 @@ export const TEMAS = [
   { a: 4, n: 'Pescar', i: 'peixe', q: 'Onde há água parada e funda há peixe, e metade do deserto nunca viu um.', c: ['Precisa de uma lança.', 'Chegue na beira e use {usar}. Mexer demais espanta: volte amanhã.'], o: 'No lago do Verde.' },
   { a: 4, n: 'Cavar e enterrar', i: 'pa', q: 'O deserto guarda coisa dos outros, e pode guardar a sua.', c: ['Com a pá na mão, agache num chão mole e use {usar}.', 'O buraco vira um esconderijo: ponha o que quiser, alise a areia e lembre onde foi.'], o: 'O Seu Lauro vende pá.' },
   { a: 4, n: 'Pegar o que não é seu', i: 'gazuas', q: 'De noite, os caixotes atrás das lojas ficam sozinhos. Nem sempre os guardas.', c: ['Agache, sem lampião, longe de quem olha, e use {usar}.', 'Gazuas abrem caixote e cadeado mais depressa e sem barulho.', 'Pego, você paga multa e a fama cai.'], o: 'A Lua e o Zinco vendem gazuas.' },
-  { a: 4, n: 'Jogar sem perder nada', i: 'fardo', q: 'O jogo se guarda sozinho de cinco em cinco minutos, ao dormir e quando você sai. Os três espaços são seus: só mudam quando você salva, ou quando dorme depois de ter salvado.', c: ['No menu inicial, Continuar abre o mais novo. Em Carregar jogo, o que se guardou sozinho aparece como Salvo sozinho.', 'Salve no menu de pausa ({pausa}) antes de uma coisa arriscada.', 'Exportar save dá um texto para guardar em outro lugar. Importar põe de volta.'] },
+  { a: 4, n: 'Jogar sem perder nada', i: 'fardo', q: 'O jogo se guarda sozinho de cinco em cinco minutos, ao dormir e quando você sai. Os três espaços são seus: só mudam quando você salva, ou quando dorme depois de ter salvado.', c: ['No menu inicial, Continuar abre o mais novo. Em Carregar jogo, o que se guardou sozinho aparece como Salvo sozinho.', 'Salve no menu de pausa ({pausa}) antes de uma coisa arriscada.', 'Levar jogo salvo dá um texto para guardar em outro lugar. Trazer põe de volta.'] },
   { a: 4, n: 'Encerrar a história', i: 'botas', q: 'Ninguém manda você terminar. Quando achar que esta vida já deu o que tinha de dar, o jogo conta como ela foi.', c: ['Na pausa ({pausa}), Voltar ao início, Encerrar a minha história.', 'Depois dá para continuar vivendo, ou começar outra pessoa.', 'As histórias encerradas ficam no menu inicial.'] },
 ];
 
@@ -125,6 +125,7 @@ export function completa(txt) {
 export const motivo = o => { const t = o.porque || (/cunhas?\b/.test(o.txt || '') ? 'Faltam cunhas.' : ''); return t === 'Faltam cunhas.' ? 'Faltam cunhas. ' + SEM_CUNHA[vezC++ % SEM_CUNHA.length] : t; };
 
 export function criaSaber(C) {
+  poeConhece(q => C.visto(q));
   const { G, eu, som, $ } = C;
   const css = document.createElement('style'); css.textContent = `
   #saber { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(12,7,4,.72); z-index: 6; } #saber.on { display: flex; }
@@ -202,6 +203,8 @@ export function criaSaber(C) {
     ['grupo', s => !s.luta && !!C.junto(), () => 'Ordens para quem anda com você: {ordens}. No menu, {quem} mostra a mochila deles.'],
     ['mapa', s => !s.luta && C.mapaNovo(), () => 'Mapa comprado se lê na mochila, com {usaItem}.'],
     ['ferida', s => !s.luta && s.pior > 0.45 && !eu.tala && C.conta('tala') > 0, () => 'Uma tala ajuda o braço ou a perna a sarar. Use pela mochila, com {usaItem}.', () => !!eu.tala],
+    ['zoom', s => !s.luta && G.t > 100, () => '{zoom} olha mais de longe, ou mais de perto.'],
+    ['aneis', s => !s.luta && Math.max(eu.need.fome, eu.need.sede, eu.need.sono) > 0.5, () => 'Os sinais na borda da tela são o corpo: fome, sede, sono e sol. Quanto mais cheio, pior.'],
     ['guia', s => G.t > 240 && !s.luta, () => 'Ficou uma dúvida? {pausa} tem Como funciona e Como construir.'],
   ];
   let tCheca = 1, calado = 0, agora = null, pausa = 3;

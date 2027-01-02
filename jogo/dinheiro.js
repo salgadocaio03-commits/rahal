@@ -8,7 +8,7 @@ import { ITENS, LUGAR_DA_LOJA, fatorDe, precoIt, conta, guarda, guardaIt, novaGr
 export const CAIXA = { cumbuca: 150, olinda: 90, maresia: 240, vidro: 180, feira: 260, zuleica: 110, celeste: 70, tonha: 90, bento: 320, lauro: 220, iris: 240, lua: 380, joana: 70, ferrugem: 460, guilda: 420, fendas: 180, jandira: 170, firma: 80, mosteiro: 90, zinco: 280, quartel: 520, tenaz: 260, nilza: 60, parafuso: 200, perolino: 950, alva: 120, marola: 260, seiva: 140, remanso: 90, serra: 420, zaira: 210 };
 // quanto rende a mais cada caravana quando chega ao fim da estrada (a do sal é a mais assaltada)
 const RENDE = { oeste: 0.15, sal: 0.3, sul: 0.2 };
-const BANCA = { preco: 25, dias: 5, paga: 0.8, porDia: 140 }, TAXA_COFRE = 0.05, PRAZO = 6, JURO = 1.3;
+const BANCA = { preco: 35, dias: 5, paga: 0.7, porDia: 90, cada: 6 }, TAXA_COFRE = 0.05, PRAZO = 6, JURO = 1.3;
 
 export function criaDinheiro(C) {
   const { G, eu, dist, som, aviso, balao, abreFala, escolhas, extenso, R } = C;
@@ -72,12 +72,12 @@ export function criaDinheiro(C) {
   const naBanca = () => D().banca && G.dia < D().banca.ate;
   function vendeBanca() {   // o sobrinho do Lauro vende um pouco por dia, a preço de rua
     const B = D().banca; if (!B || G.dia > B.ate) return;
-    let sobra = BANCA.porDia;
+    let sobra = BANCA.porDia; const merc = G.mercado.pontofinal || (G.mercado.pontofinal = {}), hoje = {};   // a rua é a mesma das lojas: muito da mesma coisa, e o preço cai
     for (const e of B.grade.l.slice().sort(() => R() - 0.5)) {
-      const it = e.it, um = Math.max(1, Math.floor(precoIt(it) * fatorDe('lauro', it.id) * BANCA.paga * (['arma', 'roupa', 'mochila'].includes(ITENS[it.id].tipo) ? 0.5 : 1) * (1 - 0.5 * (it.gasto || 0))));
+      const it = e.it, um = Math.max(1, Math.floor(precoIt(it) * fatorDe('lauro', it.id) * BANCA.paga * (['arma', 'roupa', 'mochila'].includes(ITENS[it.id].tipo) ? 0.5 : 1) * (1 - 0.5 * (it.gasto || 0)) * (1 - 0.5 * (merc[it.id] || 0))));
       if (!ITENS[it.id].val || ITENS[it.id].tipo === 'dinheiro') continue;
       if (ITENS[it.id].ilegal) { if (R() < 0.4) { B.grade.l.splice(B.grade.l.indexOf(e), 1); B.levou = 1; } continue; }
-      let n = 0; while (n < it.q && um <= sobra && (it.q > 1 ? R() < 0.75 : R() < 0.45)) { n++; sobra -= um; B.gaveta += um; }
+      let n = 0; while (n < it.q && (hoje[it.id] || 0) < BANCA.cada && um <= sobra && (it.q > 1 ? R() < 0.75 : R() < 0.45)) { n++; hoje[it.id] = (hoje[it.id] || 0) + 1; merc[it.id] = Math.min(1, (merc[it.id] || 0) + 0.03 + (ITENS[it.id].val || 0) / 800); sobra -= um; B.gaveta += um; }
       it.q -= n; if (it.q <= 0) B.grade.l.splice(B.grade.l.indexOf(e), 1);
     }
   }

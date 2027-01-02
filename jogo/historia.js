@@ -105,7 +105,7 @@ export const urlSimbolo = nome => (LISTA.includes(nome) ? `arte/mundo/${nome}.jp
 export const urlVideo = nome => `arte/video/${nome}.webm?v=94`;
 // estilo CSS de um quadro com a imagem (o recorte vira tamanho e posição do fundo)
 export function estiloImagem(im) {
-  if (im.inteira) return `background-image:url('${im.url}');background-size:${im.contem ? 'contain' : 'cover'};background-repeat:no-repeat;background-position:center`;
+  if (im.inteira) return `background-image:url('${im.url}');background-size:${im.contem ? 'contain' : 'cover'};background-repeat:no-repeat;background-position:${im.contem ? 'center' : 'center 18%'}`;
   const [x, y, w, f] = im.recorte, h = w;
   return `background-image:url('${im.url}');background-size:${(100 / w).toFixed(2)}% auto;background-position:${(x / (1 - w) * 100).toFixed(1)}% ${(y / Math.max(0.0001, 1 - h) * 100).toFixed(1)}%;${f ? 'filter:' + f : ''}`;
 }

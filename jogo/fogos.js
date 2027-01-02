@@ -47,6 +47,7 @@ export function criaFogos(C) {
   const NOME = { flecha: ['flecha', 'flechas'], oleo: ['lata de óleo', ''], lenha: ['lenha', 'lenhas'], pederneira: ['pederneira', ''], martelo: ['martelo', ''], trapos: ['trapo', 'trapos'], tendaLevar: ['tenda de levar', ''], ossoLongo: ['osso comprido', ''], couro: ['couro', 'couros'], lanca: ['lança', ''], kitReparo: ['kit de reparo', ''], sucata: ['sucata', 'sucatas'], bracoCasco: ['braço de Casco', ''], pernaCasco: ['perna de Casco', ''] };
   const falta = pede => Object.entries(pede).filter(([id, n]) => conta(bolsa(), id) < n && !(n === 1 && tem(eu.corpo, id)));
   const diz = l => l.map(([id, n]) => { const q = n - conta(bolsa(), id); return (q > 1 ? q + ' ' : '') + NOME[id][q > 1 ? 1 : 0]; }).join(', ').replace(/, ([^,]*)$/, ' e $1');
+  const f2 = t => (/\d|, | e /.test(t) ? 'faltam ' : 'falta ') + t;
   const RECEITAS = [
     { nome: 'Fogueira', icone: 'lenha', pede: { lenha: 3, pederneira: 1 }, desc: 'Esquenta, clareia e assa carne. O fogo come três lenhas; a pederneira fica com você.', f: () => C.monta() },
     { nome: 'Tenda', icone: 'tendaLevar', pede: { tendaLevar: 1 }, desc: 'Sombra de dia e cama de noite. Depois você enrola e leva.', f: () => C.arma() },
@@ -54,7 +55,7 @@ export function criaFogos(C) {
     { nome: 'Flechas de fogo', icone: 'flechaFogo', pede: { flecha: 5, trapos: 1, oleo: 1 }, pronto: 'pronto para fazer', desc: 'Trapo com óleo na ponta de cinco flechas. Quem leva uma pega fogo.', f: () => C.flechaFogo() },
   ];
   const linha = r => { const l = falta(r.pede), onde = l.map(([id]) => ONDE[id]).filter(Boolean).join('; '), trava = r.trava ? r.trava() : '';
-    return { txt: r.nome, icone: r.icone, info: l.length ? 'falta ' + diz(l) : trava || r.pronto || 'pronto para montar', off: l.length > 0 || !!trava, porque: onde ? 'Onde achar: ' + onde + '.' : trava && trava[0].toUpperCase() + trava.slice(1) + '.', desc: r.desc + (onde ? ' Onde achar: ' + onde + '.' : ''), f: r.f }; };
+    return { txt: r.nome, icone: r.icone, info: l.length ? f2(diz(l)) : trava || r.pronto || 'pronto para montar', off: l.length > 0 || !!trava, porque: onde ? 'Onde achar: ' + onde + '.' : trava && trava[0].toUpperCase() + trava.slice(1) + '.', desc: r.desc + (onde ? ' Onde achar: ' + onde + '.' : ''), f: r.f }; };
   function construir() {
     if (eu.caido || G.evento) return;
     const corpo = C.membros().map(linha), fecha = { txt: 'Fechar', desc: ' ', f: () => {} };   // muleta, perna de pau: até debaixo da terra
@@ -62,6 +63,6 @@ export function criaFogos(C) {
     if (eu.sub) { som.nao(); return aviso('Aqui dentro não dá para montar nada.', 2); }
     escolhas('Construir', [...corpo, ...(C.podeBase() ? [{ txt: 'Obras do seu terreno', icone: 'martelo', info: '', desc: 'Tudo o que se ergue em volta da sua estaca.', f: () => C.base() }] : []), ...RECEITAS.filter(r => !(C.podeBase() && r.nome === 'Estaca da base')).map(linha), { txt: 'Como construir cada coisa', icone: 'martelo', info: 'o que pede e onde achar', desc: 'Tudo o que dá para fazer: o que pede, onde se acha e o passo a passo.', f: () => C.guia() }, fecha]);
   }
-  const serve = id => [...RECEITAS, ...C.membros()].filter(r => id in r.pede).map(r => { const l = falta(r.pede); return `<b>${r.nome}</b>: ${l.length ? 'falta ' + diz(l) : 'dá para montar'}`; });   // a linha da mochila
+  const serve = id => [...RECEITAS, ...C.membros()].filter(r => id in r.pede).map(r => { const l = falta(r.pede); return `<b>${r.nome}</b>: ${l.length ? f2(diz(l)) : 'dá para montar'}`; });   // a linha da mochila
   return { arruma, semeia, novos, acesos, interativos, menu, construir, serve, RECEITAS, soltos: () => [...C.membros(), ...RECEITAS] };
 }

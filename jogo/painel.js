@@ -95,7 +95,7 @@ const MAPA = { mira: null, centro: null, v: null, tipo: 0, vel: 0, puxa: null };
 const PERTO_MARCA = 15;   // a quantos pontos do papel a mira pega uma marca
 function pintaMapa() {
   const cv = $('mapaPainel'); if (!cv) return;
-  MAPA.v = PN.ctx.desenhaMapa(cv, PN.zoomMapa, MAPA.centro); if (!MAPA.mira) MAPA.mira = { x: MAPA.v.EU.x, y: MAPA.v.EU.y };
+  MAPA.v = PN.ctx.desenhaMapa(cv, PN.zoomMapa, MAPA.centro); if (!MAPA.mira) MAPA.mira = { x: MAPA.v.EU.x + 26 / MAPA.v.k, y: MAPA.v.EU.y + 26 / MAPA.v.k };   // ao lado da seta, para não cobrir onde você está
   poeMira();
 }
 const naMarca = () => PN.ctx.riscos && MAPA.v && PN.ctx.riscos.sob(MAPA.mira.x, MAPA.mira.y, PERTO_MARCA / MAPA.v.k, MAPA.v.baixo);
@@ -174,8 +174,8 @@ function moveCursor(dx, dy) {
   else if (c.x >= g.gw) { if (c.area === 'bolsa' && PN.loja) { c.area = 'loja'; c.x = 0; c.y = Math.min(c.y, grade('loja').gh - 1); } else c.x = g.gw - 1; }
 }
 const dinheiro = () => PN.ctx.corpo.cunhas;
-function aviso(t) { PN.ctx.aviso(t); const el = $('painelAviso'), r = $('painelRodape'); if (el) el.textContent = t; else { r.textContent = t; r.classList.add('aviso'); }   // fora da mochila, o recado sai no rodapé
-  clearTimeout(aviso.t); aviso.t = setTimeout(() => { const e2 = $('painelAviso'); if (e2) e2.textContent = ''; if (r.classList.contains('aviso')) { r.classList.remove('aviso'); r.textContent = rodape(); } }, 2200); }
+function aviso(t) { PN.ctx.aviso(t); aviso.txt = t; aviso.ate = performance.now() + Math.max(2200, 900 + t.length * 52); const el = $('painelAviso'), r = $('painelRodape'); if (el) el.textContent = t; else { r.textContent = t; r.classList.add('aviso'); }   // fora da mochila, o recado sai no rodapé
+  clearTimeout(aviso.t); aviso.t = setTimeout(() => { const e2 = $('painelAviso'); if (e2) e2.textContent = ''; if (r.classList.contains('aviso')) { r.classList.remove('aviso'); r.textContent = rodape(); } }, Math.max(2200, 900 + t.length * 52)); }
 
 // pegar e soltar com o cursor (ou o mouse): a mão leva {it, de, ex, ey} para devolver se precisar
 function pegaSolta() {
@@ -483,7 +483,8 @@ function htmlGrade(area, g) {
     const cur = PN.cur.area === area && PN.cur.x === x && PN.cur.y === y;
     cels += `<div class="cel${cur ? ' cur' : ''}" data-area="${area}" data-x="${x}" data-y="${y}" style="left:${x * CEL}px;top:${y * CEL}px"></div>`;
   }
-  const itens = g.l.map(e => iconeItem(e.it, e.x, e.y, CEL, area === 'bolsa' && (recusa(e.it) || naoServe(e.it)) ? ' recusa' : '')).join('');
+  const sob = PN.cur.area === area ? noLugar(g, PN.cur.x, PN.cur.y) : null;
+  const itens = g.l.map(e => iconeItem(e.it, e.x, e.y, CEL, (area === 'bolsa' && (recusa(e.it) || naoServe(e.it)) ? ' recusa' : '') + (e === sob ? ' foco' : ''))).join('');
   let fantasma = '';
   if (PN.mao && PN.cur.area === area) {
     const ok = cabe(g, PN.mao.it, PN.cur.x, PN.cur.y);
@@ -569,7 +570,7 @@ function abaInventario() {
     if (d.maos === 2) linhas.push('Ocupa as duas mãos: o escudo vai para as costas');
     if (d.gw) linhas.push(`Grade ${d.gw} × ${d.gh} · aguenta mais ${d.carga} kg`);
     const cmp = comparaCom(corpo, foco, d); if (cmp) linhas.push(cmp);
-    linhas.push(`${(d.kg * foco.q).toFixed(1)} kg · vale ${lj && PN.cur.area === 'loja' ? qtCunhas(compra(foco)) : qtCunhas(lj && !recusa(foco) ? venda(foco) : precoVendaIt(foco)) + (recusa(foco) ? ' para quem compra' : ' na venda')}${leOlho(foco)}`);
+    linhas.push(`${(d.kg * foco.q).toFixed(1)} kg · ${lj && !lj.bau && (PN.mao ? PN.mao.de === 'loja' : PN.cur.area === 'loja') ? 'custa ' + qtCunhas(compra(foco)) : 'vale ' + ( qtCunhas(lj && !recusa(foco) ? venda(foco) : precoVendaIt(foco)) + (recusa(foco) ? ' para quem compra' : ' na venda'))}${leOlho(foco)}`);
     if (lj && d.tipo !== 'dinheiro' && d.tipo !== 'missao') {   // v53: o preço do lugar, em palavras
       const f = fator(foco);
       if (f < 0.85) linhas.push('<b style="color:#8fb0b8">Aqui sobra</b>: vale pouco neste lugar.'); else if (f > 1.2) linhas.push('<b style="color:#e2b33a">Aqui falta</b>: dão mais por isso.');
@@ -583,7 +584,7 @@ function abaInventario() {
   return `<div class="inv">
     <div class="col eq"><h4>Corpo</h4>${eq}${quadroLuta(corpo, foco)}</div>
     <div class="col"><h4>${PN.quem !== 'eu' ? 'Mochila do ' + PN.ctx.eu.nome : 'Mochila'} <button class="organiza" id="btOrganiza">Organizar (${tecla('O', 'LT')})</button> <small${PN.ctx.pesado && PN.ctx.pesado() ? ' style="color:#e07a4a"' : ''}>${PN.ctx.pesoTxt ? PN.ctx.pesoTxt() + (PN.ctx.pesado() ? ', pesado demais' : '') : `${kg.toFixed(1)} / ${max} kg${nasCostas()}`} · <img src="${ICONE.cunha.url}"> ${corpo.cunhas}</small></h4>${htmlGrade('bolsa', corpo.grade)}
-      <div class="det">${det}</div><div id="painelAviso"></div></div>
+      <div class="det">${det}</div><div id="painelAviso">${aviso.ate > performance.now() ? aviso.txt : ''}</div></div>
     ${loja}</div>`;
 }
 function ligaMouseInventario() {

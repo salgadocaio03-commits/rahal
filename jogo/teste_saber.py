@@ -31,7 +31,7 @@ def itens(J):
     J.e("() => { zera(); da('enxofre', 3); pasta(3000, 6000); m.abrePainel('inventario'); }"); J.pg.wait_for_timeout(300); ok('numa arma' in e("() => { m.PN.cur = { x: 0, y: 0 }; return m.SAB.serve('enxofre')[0]; }"), 'a mochila tem a linha'); e("limpa()")
 def motivos(J):
     e = J.e; r = e("() => { const l = []; for (let i = 0; i < 4; i++) l.push(m.completa('Faltam cunhas.')); return l; }"); ok(len(set(r)) == 4 and all(len(x) > 25 for x in r), f'sem cunhas: uma ideia de cada vez {r[0]}')
-    for t, q in [('Não cabe na mochila.', 'Largue'), ('Falta lenha.', 'arbusto'), ('Você não tem gazua.', 'À venda'), ('Precisa de uma picareta.', 'À venda'), ('Faltam sucatas.', 'montes'), ('Você não está com sono.', 'fim do dia')]: x = e("t => m.completa(t)", t); ok(q in x, x)
+    for t, q in [('Não cabe na mochila.', 'Largue'), ('Falta lenha.', 'arbusto'), ('Você não tem gazua.', 'À venda'), ('Precisa de uma picareta.', 'À venda'), ('Falta sucata.', 'montes'), ('Você não está com sono.', 'fim do dia')]: x = e("t => m.completa(t)", t); ok(q in x, x)
     r = e("() => { m.fechaMenu(); eu.corpo.cunhas = 0; const mau = []; let n = 0; for (const c of m.cidadaos.filter(c => !c.cena)) { try { limpa(); pasta(c.x + 40, c.y + 30, !!c.sub); m.usa(c); for (let k = 0; k < 8 && G.fala; k++) { const f = G.fala; m.fechaFala(); if (f.depois) f.depois(); } if (G.menu) for (const o of G.menu.opcoes) if (o.off) { n++; if (!o.porque && !/cunhas?/.test(o.txt)) mau.push(c.nome + ': ' + o.txt); } } catch (x) { mau.push(c.nome + ' ' + x); } } limpa(); return [n, mau]; }"); ok(not r[1], f'{r[0]} escolhas apagadas na cidade, todas dizem o motivo {r[1][:6]}'); e("() => { eu.corpo.cunhas = 3000; }")
 def dicas(J):
     e = J.e

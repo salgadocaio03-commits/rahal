@@ -22,7 +22,7 @@ export const ITENS = {
   // v85: mais armas de longe. puxa: segundos até a corda cheia; voa: [velocidade, quanto a puxada soma, segundos no ar]; arma: segundos para armar de novo
   arcoLongo: { nome: 'Arco longo', tipo: 'arma', classe: 'arco', maos: 2, w: 2, h: 6, kg: 1.9, val: 240, dano: 0.35, vel: 1, alc: 1000, fol: 0.1, eq: 0.12, puxa: 1.3, voa: [560, 420, 1.35], mira: 1150,
     desc: 'Da altura de quem usa. A corda demora a chegar no fim, mas a flecha vai longe e chega pesada. De perto, atrapalha.' },
-  besta: { nome: 'Besta', tipo: 'arma', classe: 'arco', maos: 2, w: 3, h: 4, kg: 4.2, val: 330, dano: 0.42, vel: 1, alc: 800, fol: 0.04, eq: 0.3, puxa: 0.16, voa: [900, 0, 0.95], arma: 2.1, fura: 0.45, rompe: 1.6, cheia: true,
+  besta: { nome: 'Besta', tipo: 'arma', classe: 'arco', maos: 2, w: 3, h: 4, kg: 4.2, val: 330, dano: 0.42, vel: 1, alc: 800, fol: 0.04, eq: 0.55, puxa: 0.16, voa: [900, 0, 0.95], arma: 1.7, fura: 0.45, rompe: 1.6, cheia: true,
     desc: 'O arco é mola de caminhão. Armada, atira na hora e entra em chapa. Desarmada, são dois segundos de joelho no chão com a corda na mão.' },
   // um arco por bioma, cada um com um jeito. perto/longe: corte a mais de perto ou de longe; manso: em quem ainda não te viu; solto: atira andando
   arcoChifre: { nome: 'Arco de chifre', tipo: 'arma', classe: 'arco', maos: 2, bioma: 'canions', w: 2, h: 4, kg: 1.2, val: 150, dano: 0.17, vel: 1, alc: 560, fol: 0.07, eq: 0.1, puxa: 0.6, voa: [480, 260, 1.05], perto: 1.4, mira: 760,
@@ -321,13 +321,13 @@ export const PRECO_LUGAR = {
   povo: { moringa: 6, cantil: 2.2, ferroCeu: 1.7, tamaras: 1.8, lona: 1.4, madeira: 2, lenha: 2, bronze: 1.3, sal: 1.5, sucata: 0.3, carne: 1.5, pao: 1.6, turbante: 0.8, tunica: 0.9, oculos: 0.8 },   // v64: água custa o que pesa nas costas
   lago: { sal: 2.2, peixe: 0.8, peixeAssado: 0.8, moringa: 0.4, cantil: 1.2, pao: 1.8, carne: 1.4, trapos: 1.3, remedio: 0.9, madeira: 0.7 },
   serraria: { madeira: 1.1, lenha: 0.6, oleo: 1.5, picareta: 1.3, pao: 1.6, carne: 1.6, cerveja: 2, remedio: 1.1, sal: 1.8, couro: 1.2 },
-  arca: { salRosa: 2.1, pluma: 2.1, madreperola: 1.9, vidroRaio: 1.9, ovoMae: 1.7, ferroCeu: 1.6, couro: 1.4, remedio: 0.8, sucata: 0.4, trapos: 0.5, carne: 0.8, moringa: 0.6, muda: 8, tintaAzul: 3.9 },
+  arca: { salRosa: 2.1, pluma: 2.1, madreperola: 1.9, vidroRaio: 1.9, ovoMae: 1.7, ferroCeu: 1.6, couro: 1.4, remedio: 0.8, sucata: 0.4, trapos: 0.5, carne: 0.8, moringa: 0.6, muda: 8, tintaAzul: 2.2 },
   porto: { bronze: 1.6, sucata: 1.5, ferro: 1.3, cobre: 1.4, madreperola: 0.8, oleo: 1.2, carne: 1.4, pao: 1.4, moringa: 1.6, perfume: 0.6 },
   forte: { algemas: 0.9, ferro: 1.8, aco: 1.7, bronze: 1.9, enxofre: 1.9, cobre: 1.3, madeira: 1.6, remedio: 1.7, carne: 1.3, pao: 1.3, couro: 1.5, chapaCasco: 1.5 },
   forja: { ferro: 1.3, aco: 0.8, bronze: 1.4, sucata: 1.5, madeira: 1.7, espada: 0.85, lanca: 0.85, maca: 0.85, couro: 1.3 },
   queimada: { sal: 1.6, madeira: 1.5, moringa: 0.8, remedio: 0.9, tamaras: 1.7, carne: 1.4, trapos: 1.3 },
   ferrovelho: { sucata: 0.8, chapaCasco: 1.3, bracoCasco: 0.85, pernaCasco: 0.85, oleo: 0.8, cobre: 1.4, vidroRaio: 1.5, ferro: 1.2 },
-  pontofinal: { perfume: 1.4, vinhoArca: 1.5, salRosa: 1.8, pluma: 1.7, ovoMae: 1.2, ferroCeu: 1.5, vidroRaio: 1.3, madeira: 1.7, remedio: 1.6, madreperola: 1.4, sal: 2, cobre: 1.4, couro: 1.4, moringa: 1.3, tintaAzul: 3.9 },
+  pontofinal: { perfume: 1.4, vinhoArca: 1.5, salRosa: 1.8, pluma: 1.7, ovoMae: 1.2, ferroCeu: 1.5, vidroRaio: 1.3, madeira: 1.7, remedio: 1.6, madreperola: 1.4, sal: 2, cobre: 1.4, couro: 1.4, moringa: 1.3, tintaAzul: 2.2 },
   posto: { madeira: 1.6, remedio: 1.6, sal: 1.4, sucata: 1.4, lenha: 1.4 },
   cisterna: { madeira: 1.6, remedio: 1.8, moringa: 0.5, sal: 1.5, lenha: 1.5 },
   vila: { madeira: 1.5, remedio: 1.8, sal: 1.6, pao: 1.4, carne: 1.4, lenha: 0.8 },

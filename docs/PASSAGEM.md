@@ -1,8 +1,8 @@
 # Passagem: onde paramos (01/01/2027)
 
 Leia esta parte inteira, o `CLAUDE.md`, `docs/PENDENCIAS.md` e, para continuar a obra, `docs/design/2026-12-23-verde.md`.
-O trabalho atual é todo no **mini jogo** `experimentos/mvp-deserto/`, no ar em
-https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site sai do branch `main`).
+O trabalho atual é todo na pasta `jogo/`, no ar em
+https://salgadocaio03-commits.github.io/rahal/ (o site sai do branch `main`).
 
 ## 0. Comece por aqui (31/12/2026: o Caio vai continuar em outra conta)
 - O `main` está no ar com o carimbo 94 e o save v36 (02/01/2027): a têmpera, perder braço ou perna, a criação de personagem inteira e o jogo mais liso, publicados com o sim dele. O 90 trouxe as armas nas costas na altura certa, e o 91 as inclina com quem se agacha.
@@ -13,7 +13,7 @@ https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site 
 - **Falta ele dizer** se o jogo ficou liso no PC dele (F3 mostra os quadros e a pior travada): aqui não há placa de vídeo para medir.
 - **O save está resolvido** (31/12/2026: ele disse que o carregamento está ok). Não precisa mexer nisso.
 - **31/12/2026, conta nova (branch `claude/modest-curie-ow3mrs`):** ele pediu a proposta da Torre. Foi mostrada (`docs/design/2026-12-31-torre.md`, com o mapa) e ele disse "não quero fazer a Torre ainda". Fica parada até ele pedir. Nada construído.
-- **No ar desde 31/12/2026 (carimbo 88, save v34):** as quatro coisas pequenas que ele aprovou: escolta da Guilda, bandido comum que respeita quem ficou forte, marcas no mapa e escolher o que pegar de quem caiu. Detalhes no `CLAUDE.md`, teste em `teste_miudezas.py`. Para publicar: `tools/publica_mvp.sh` e depois `tools/offline.py`.
+- **No ar desde 31/12/2026 (carimbo 88, save v34):** as quatro coisas pequenas que ele aprovou: escolta da Guilda, bandido comum que respeita quem ficou forte, marcas no mapa e escolher o que pegar de quem caiu. Detalhes no `CLAUDE.md`, teste em `teste_miudezas.py`. Para publicar: `tools/publica.sh` e depois `tools/offline.py`.
 - **Criação de personagem (pedido dele, "assim como no Kenshi"):** plano em `docs/design/2026-12-31-criacao-de-personagem.md`, aprovado por ele ("pode construir, concordo com suas ideias, faz tudo e depois revisa"). Como funciona: `CLAUDE.md`, "Criação de personagem". No ar desde 01/01/2027 (carimbo 89).
 - **Para rodar os testes numa máquina nova:** o Playwright do Python não vem instalado. Num ambiente próprio, `pip install playwright==1.63.0 pillow numpy` (a versão que combina com o navegador instalado).
 - **O que ele quer agora:** continuar as atualizações do jogo. Tudo o que ele aprovou até aqui está feito e no ar, então o próximo passo é propor a próxima atualização, em resumo, e esperar o sim.
@@ -28,7 +28,7 @@ https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ (o site 
 - **O Mar de Dunas está no ar desde 23/12/2026 (carimbo 63, save v19)**, com as 16 peças do Verde. Fora do `main`: a Entrega 1 da Torre (`claude/admiring-cori-8ta7j4`), os desenhos da Torre (`claude/blissful-archimedes-54l6r4`), e a música com os efeitos (`claude/gallant-noether-cb7lvv`). Só publicar com o sim do Caio.
 - **Os 28 itens novos, o dia de 31 minutos e o norte do sal estão no ar desde 23/12/2026** (`utensilios.js`, `teste_itens.py`). **A evolução do personagem (v67, save v22, `habilidades.js`)** está no ar desde 24/12/2026 (carimbo 65). Os outros três da lista esperam a Torre. Ficaram de fora o varal da casa branca (a roupa de criado se compra no Zinco) e a luneta nos destroços da baía (a Marola vende).
 - O F3 no PC do Caio mostra 144 fps e pior travada de 8 ms (24/12/2026). A memória subiu, até uns 2,2 GB em uma hora.
-- Para publicar: `tools/publica_mvp.sh`, que sobe o carimbo. **O 90 já foi ao ar:** um branch antigo pode trazer carimbo menor; confira com o `main` antes. publicar sem subir faria o navegador misturar arquivos velhos e novos.
+- Para publicar: `tools/publica.sh`, que sobe o carimbo. **O 90 já foi ao ar:** um branch antigo pode trazer carimbo menor; confira com o `main` antes. publicar sem subir faria o navegador misturar arquivos velhos e novos.
 
 - **No ar desde 30/12/2026 (carimbo 86, save v33):** a sombra do fogo, os três caminhos e o conserto de 69 animais de longe que estavam invisíveis desde a v73. Detalhes no fim deste arquivo.
 - **No ar desde 26/12/2026 (carimbo 85, save continua v32):** o conserto da mira, as armas de longe com um arco por bioma e o dano em número. `docs/design/2026-12-26-arcos.md`. Ele recusou de vez filtro ou textura na tela e arma de fogo.
@@ -88,8 +88,8 @@ O Caio disse em 23/12/2026: "Depois que terminar o que esta sendo feito, pode fa
 - Para decidir, ele costuma pedir para ver: print do mapa, amostra de alguns personagens antes de fazer todos.
 
 ## 5. Como testar (o computador da nuvem tem 4 núcleos)
-- `bash tools/testa_mvp.sh`: todos os testes do mini jogo, três por vez, menos o geral. `bash tools/testa_mvp.sh "sal teste_sal.py" "mapa_gente teste_mapa.py 8000 gente"`: só esses.
-- `bash tools/testa_mvp.sh mvp`: o teste geral, **sozinho** e sem Blender rodando (uns 10 minutos; ocupado, ele erra tempos). Se uma falha
+- `bash tools/testa.sh`: todos os testes do mini jogo, três por vez, menos o geral. `bash tools/testa.sh "sal teste_sal.py" "mapa_gente teste_mapa.py 8000 gente"`: só esses.
+- `bash tools/testa.sh geral`: o teste geral, **sozinho** e sem Blender rodando (uns 10 minutos; ocupado, ele erra tempos). Se uma falha
   for de tempo (corrida, fogo da Brasa Viva), repita antes de mexer.
 - `python3 tests/test_versao.py`. Depois de publicar, abra o site e veja o carimbo e zero erros no console.
 - Os testes refazem as fotos. Antes do commit: `git checkout -- $(git ls-files -m | grep -E '/(fotos|prints)/')`.
@@ -146,7 +146,7 @@ O Caio disse em 23/12/2026: "Depois que terminar o que esta sendo feito, pode fa
 - Opcional pendente: refazer `arte/casco.png` (folha vestida dos Cascos selvagens) com a placa da coxa nova (~25 min).
 
 ## Como cada parte funciona (da v42 à v55)
-- (Antigo) carimbo `?v=52` (antes `?v=51`: (v50, Carga e máquinas, mais a revisão de 21/12, abaixo, save continua 8 com campos novos opcionais). Save na versão 8 (v46: lugares espalhados, `MIGRA[7]`). Antes, versão 7 (`SAVE_V` em `experimentos/mvp-deserto/salvar.js`, com `MIGRA`;
+- (Antigo) carimbo `?v=52` (antes `?v=51`: (v50, Carga e máquinas, mais a revisão de 21/12, abaixo, save continua 8 com campos novos opcionais). Save na versão 8 (v46: lugares espalhados, `MIGRA[7]`). Antes, versão 7 (`SAVE_V` em `jogo/salvar.js`, com `MIGRA`;
   a v7 trouxe `treino`, os atributos e habilidades).
 - Última entrega (19/12/2026, pedidos do Caio):
   - Sem vídeos: menu, abertura, sono e diário só com imagens com zoom lento. Título com **Carregar jogo**.
@@ -383,11 +383,11 @@ O Caio disse em 23/12/2026: "Depois que terminar o que esta sendo feito, pode fa
 
 ## Como testar e publicar
 1. Na raiz: `python3 -m http.server 8000`.
-2. `python3 experimentos/mvp-deserto/teste_mvp.py`: precisa terminar com `FALHAS: 0` (uns 9 minutos).
+2. `python3 jogo/teste_geral.py`: precisa terminar com `FALHAS: 0` (uns 9 minutos).
    No Playwright, abra o Chromium com `executable_path='/opt/pw-browsers/chromium'` se o padrão falhar.
-3. `sh tools/publica_mvp.sh "mensagem"`: sobe o carimbo, faz o commit e publica no `main`.
-4. Uns 2 minutos depois, rode o teste contra o site: `URL=https://salgadocaio03-commits.github.io/rahal/experimentos/mvp-deserto/ python3 experimentos/mvp-deserto/teste_mvp.py`.
-5. As fotos do teste ficam em `experimentos/mvp-deserto/prints/` e entram no git.
+3. `sh tools/publica.sh "mensagem"`: sobe o carimbo, faz o commit e publica no `main`.
+4. Uns 2 minutos depois, rode o teste contra o site: `URL=https://salgadocaio03-commits.github.io/rahal/ python3 jogo/teste_geral.py`.
+5. As fotos do teste ficam em `jogo/prints/` e entram no git.
 
 Dicas: o teste do fogo da Brasa Viva às vezes falha por tempo; rode de novo antes de mexer. Fontes: Cinzel nos títulos e Alegreya Sans no texto, em `fonts/`.
 

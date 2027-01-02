@@ -55,7 +55,7 @@ export function criaDestino(C) {
   const cura = k => { if (k) delete D().grave[k]; else D().grave = {}; };   // v66: a agulha fecha uma só
   const camadas = () => D() ? D().marcas.map(m => 'marca_' + m.l) : [];
   const recente = () => !!D() && D().marcas.some(m => G.dia - m.dia < 6);
-  const marcas = () => D().marcas.map(m => [NOME_MARCA[m.l], m.de + ', no dia ' + m.dia]);
+  const marcas = () => D().marcas.map(m => [NOME_MARCA[m.l], 'coisa ' + m.de + ', no dia ' + m.dia]);
 
   // ---------- a jaula das Correntes ----------
   const doGrupo = { tuneis: b => b.grupo === 'correntes', raspagem: b => b.grupo === 'raspagem' };

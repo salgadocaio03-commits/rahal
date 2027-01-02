@@ -747,9 +747,9 @@ with sync_playwright() as p:
     tecla('Escape', 300); escolhe('Carregar'); escolhe('Espaço 3')
     ok(e("__mvp.eu.corpo.eq.arma1.id") == 'faca' and e("__mvp.conta(__mvp.eu.corpo.grade,'pao')") == 2 and e("__mvp.eu.corpo.cunhas") == 9,
        'save antigo (versão 1) convertido: faca na mão, pão e sucata na mochila em grade')
-    tecla('Escape', 300); escolhe('Exportar save'); escolhe('Espaço 1')
+    tecla('Escape', 300); escolhe('Levar jogo salvo'); escolhe('Espaço 1')
     ok(e("document.getElementById('saveTexto').value") == e("localStorage.getItem('rahal-mvp-espaco1').replace(/,\"foto\":\"data:image[^\"]*\"/, '')"), 'exportar mostra o save como texto (sem a foto)')
-    tecla('Escape', 300); escolhe('Importar save')
+    tecla('Escape', 300); escolhe('Trazer jogo salvo')
     e("document.getElementById('importTexto').value = 'isso não é save'"); escolhe('Guardar no espaço 2')
     ok(not e("localStorage.getItem('rahal-mvp-espaco2')"), 'importar texto que não é save é recusado')
     fecha_tudo()
