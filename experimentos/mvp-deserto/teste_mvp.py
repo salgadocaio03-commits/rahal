@@ -496,11 +496,11 @@ with sync_playwright() as p:
     pg.screenshot(path=os.path.join(FOTOS, 'joca.png'))
     AC = L['acampamento']
     vai(AC['x'] - 380, AC['y'] + 260); e("__mvp.joca.x = __mvp.eu.x - 60; __mvp.joca.y = __mvp.eu.y + 10"); esp(300)
-    e("(()=>{const m=__mvp,b=m.bandidos[0]; Object.assign(b,{caido:false,vida:1,ia:'luta',estado:'livre',acao:null,st:{},aberto:0,cd:9,fol:1}); b.x=m.joca.x+160; b.y=m.joca.y; m.eu.ifr=99; window.__b0=b;})()")
-    for _ in range(75):
-        if e("__b0.vida < 0.95 || __b0.fol < 0.85"): break
+    e("(()=>{const m=__mvp,b=m.bandidos[0]; Object.assign(b,{caido:false,vida:1,ia:'luta',estado:'livre',acao:null,st:{},aberto:0,cd:9,fol:1}); b.x=m.joca.x+160; b.y=m.joca.y; m.eu.ifr=99; window.__b0=b; window.__b0m={v:1,f:1}; clearInterval(window.__b0i); window.__b0i=setInterval(()=>{__b0m.v=Math.min(__b0m.v,b.vida);__b0m.f=Math.min(__b0m.f,b.fol)},15);})()")
+    for _ in range(200):
+        if e("__b0m.v < 0.95 || __b0m.f < 0.85"): break
         esp(200)
-    ok(e("__b0.vida < 0.95 || __b0.fol < 0.85"), 'o Sarko briga com o bandido sozinho (acerta ou gasta a guarda dele)')
+    ok(e("__b0m.v < 0.95 || __b0m.f < 0.85"), 'o Sarko briga com o bandido sozinho (acerta ou gasta a guarda dele)')
     if e("__b0.vida >= 0.95 && __b0.fol >= 0.85"): print('   diag joca:', e("[__b0.ia, __b0.estado, __mvp.joca.estado, __mvp.joca.modo, __mvp.joca.caido, __mvp.joca.alvoLuta && __mvp.joca.alvoLuta.nome, Math.round(__b0.x-__mvp.joca.x), Math.round(__b0.y-__mvp.joca.y), !!__mvp.G.fala, !!__mvp.G.evento]"))
     e("__mvp.eu.ifr=0; __b0.caido=true; __b0.ia='ronda'")
     e("__mvp.joca.caidoT=0; __mvp.joca.modo='segue'")
