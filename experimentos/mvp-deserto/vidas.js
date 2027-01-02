@@ -1,13 +1,13 @@
 // Rahal, mini jogo: as cinco regiões vivas num lugar só (26/12/2026). O jogo fala com este arquivo, e ele fala com cada região
 // (beirafunda.js, vilaqueimada.js, portoseco.js, feira.js, vigilia.js). Aqui mora também o que é de todas: o save, os preparos novos,
 // as armas dos procurados, a luz dos lugares grandes e os bichos de carga delas. Estado que o save guarda: G.reg.
-import * as Verde from './beirafunda.js?v=92';
-import * as Cinzas from './vilaqueimada.js?v=92';
-import * as Baia from './portoseco.js?v=92';
-import * as Dunas from './feira.js?v=92';
-import * as Tempestade from './vigilia.js?v=92';
-import { viva } from './salas.js?v=92';
-import { LAG, QUEI, PORTO, MOST, FEIRA, doLago } from './fora.js?v=92';
+import * as Verde from './beirafunda.js?v=93';
+import * as Cinzas from './vilaqueimada.js?v=93';
+import * as Baia from './portoseco.js?v=93';
+import * as Dunas from './feira.js?v=93';
+import * as Tempestade from './vigilia.js?v=93';
+import { viva } from './salas.js?v=93';
+import { LAG, QUEI, PORTO, MOST, FEIRA, doLago } from './fora.js?v=93';
 const T = [Verde, Cinzas, Baia, Dunas, Tempestade], junta = k => Object.assign({}, ...T.map(m => m[k] || {}));
 export const LUTA_VIDAS = T.flatMap(m => m.LUTA), MERCS_VIDAS = T.map(m => m.MERC), QUADRO_VIDAS = T.flatMap(m => m.QUADRO), PROSA_VIDAS = junta('PROSA'), DICA_VIDAS = junta('DICA');
 // os cinco bichos de carga: o que cada um tem de só seu fica na regra (cargas em jogo.js, C.CARGA[tipo].oleo, agua, calma...)

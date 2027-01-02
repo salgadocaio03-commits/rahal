@@ -1,7 +1,7 @@
 // Quem você é no mundo: de onde veio, por que foi preso, o nome que os próximos usam, a voz e o barbeiro.
 // A cara mora em eu.cara (aparencia.js); a tela é criacao.js. Aqui é só o que isso muda no mundo: duas habilidades que começam
 // um pouco acima e conversas. Nada disso vira tarefa nem aviso. Estado em G.pes (o que já foi dito, quem já sabe o seu nome).
-import * as AP from './aparencia.js?v=92';
+import * as AP from './aparencia.js?v=93';
 
 // quem lembra do que você fazia: uma vez só, numa conversa qualquer
 const LEMBRA = {

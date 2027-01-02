@@ -62,7 +62,7 @@ O Joca voltou em 24/12/2026, preso no Covil do pedágio, e anda junto com o Sark
 - Escolta paga da Guilda.
 - Uma ou duas ruínas sem explicação por região nova.
 - O mundo nota que você ficou forte (bandido fraco desiste, gente cumprimenta).
-- **Perder um membro e a peça mecânica:** pedido do Caio em 01/01/2027. Plano em `docs/design/2027-01-01-perder-membro.md`, aprovado no mesmo dia. **Pronto em 02/01/2027**: todos os desenhos, bateria inteira e teste geral sem falha. Falta só o sim para publicar.
+- **Perder um membro e a peça mecânica:** pedido do Caio em 01/01/2027. Plano em `docs/design/2027-01-01-perder-membro.md`, aprovado no mesmo dia. **No ar desde 02/01/2027 (carimbo 93), com o sim dele.**
 - Retrato do Casco pintado (os outros dois são pintura); folha vestida dos Cascos selvagens com a coxa nova.
 - Backlog do `CLAUDE.md`: marcar pontos no mapa, pegar tudo de um corpo de uma vez, bonequinho do corpo na tela.
 

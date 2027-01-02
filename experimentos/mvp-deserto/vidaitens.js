@@ -1,7 +1,7 @@
 // Rahal, mini jogo: as coisas que só as cinco regiões vivas têm (26/12/2026): o que se colhe, se bate, se desmancha e se sopra, mais
 // as cinco peças dos procurados. A regra de cada preparo mora em vidas.js; aqui ficam a ficha, o ícone e as lojas novas.
-import { ITENS, LENDARIAS, LOJAS, LUGAR_DA_LOJA, PRECO_LUGAR, BIOMA_DE } from './itens.js?v=92';
-import { icone, pote, lata, PREPAROS } from './biomas.js?v=92';
+import { ITENS, LENDARIAS, LOJAS, LUGAR_DA_LOJA, PRECO_LUGAR, BIOMA_DE } from './itens.js?v=93';
+import { icone, pote, lata, PREPAROS } from './biomas.js?v=93';
 const m = (nome, bioma, w, h, kg, val, max, desc, ex = {}) => ({ nome, tipo: 'material', bioma, w, h, kg, val, max, desc, ...ex }), pre = (nome, bioma, val, dura, diz, fim, desc, ex = {}) => ({ nome, tipo: 'preparo', bioma, w: 1, h: 1, kg: 0.2, val, max: 4, dura, diz, fim, desc, ...ex });
 Object.assign(ITENS, {
   florNoite: m('Flor-da-noite', 'verde', 1, 1, 0.1, 6, 8, 'Só abre no escuro. De dia é um botão feio que ninguém olha. O Mestre Cumbuca usa em quase tudo.'),
