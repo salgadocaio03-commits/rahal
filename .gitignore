@@ -1,5 +1,6 @@
 tests/out/
 __pycache__/
 *.pyc
-experimentos/mvp-deserto/fotos/*
-!experimentos/mvp-deserto/fotos/.gitkeep
+jogo/fotos/*
+!jogo/fotos/.gitkeep
+antigo/tests/out/

@@ -1,5 +1,5 @@
 """Deixa os desenhos do mini jogo menores para baixar, sem mudar um pixel: quem usa até 256 cores passa a guardar a lista de cores (PNG de paleta).
-    python3 tools/encolhe_arte.py [pasta ou arquivos]   (sem nada: experimentos/mvp-deserto/arte)   Rode depois de desenhar qualquer folha nova.
+    python3 tools/encolhe_arte.py [pasta ou arquivos]   (sem nada: jogo/arte)   Rode depois de desenhar qualquer folha nova.
 Só troca o arquivo quando ele fica menor e quando, aberto de novo, cada ponto visível é igual ao de antes."""
 import io, os, sys, glob
 from multiprocessing import Pool
@@ -24,7 +24,7 @@ def um(f):
     os.replace(f + '.novo', f); return f, antes, b.tell(), 'menor'
 
 if __name__ == '__main__':
-    A = sys.argv[1:] or [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'experimentos', 'mvp-deserto', 'arte')]
+    A = sys.argv[1:] or [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'jogo', 'arte')]
     l = [f for x in A for f in (glob.glob(os.path.join(x, '**', '*.png'), recursive=True) if os.path.isdir(x) else [x])]; conta = {}; a = d = 0
     with Pool(4) as P:
         for f, x, y, q in P.imap_unordered(um, l, 4):

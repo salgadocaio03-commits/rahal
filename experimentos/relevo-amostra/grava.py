@@ -4,7 +4,7 @@ S=os.path.dirname(os.path.abspath(__file__)); cena=sys.argv[1]; modo=sys.argv[2]
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/opt/pw-browsers/chromium'); g=b.new_page(viewport={'width':1280,'height':720}); er=[]; g.on('pageerror',lambda e:er.append(str(e)[:300]))
     g.add_init_script("const pm=Worker.prototype.postMessage;Worker.prototype.postMessage=function(m,...r){if(m&&m.dados)window.DADOS=m.dados;return pm.call(this,m,...r)}")
-    g.goto('http://localhost:8011/experimentos/mvp-deserto/#dev'); g.wait_for_function("window.__mvp&&__mvp.G.menu&&__mvp.G.menu.opcoes",timeout=60000)
+    g.goto('http://localhost:8011/#dev'); g.wait_for_function("window.__mvp&&__mvp.G.menu&&__mvp.G.menu.opcoes",timeout=60000)
     print(g.evaluate(open(S+'/demo.js').read())); t0=time.time(); dur=g.evaluate("n=>abreCena(n)",cena); print('dur',dur,'monta',round(time.time()-t0,1))
     f=lambda i: base64.b64decode(g.evaluate("([t,d])=>foto(t,d)",[i/FPS,1/FPS]).split(',')[1])
     N=int(dur*FPS)
