@@ -37,6 +37,7 @@ for x in "planta verde" "save cartas" "tesouro papel"; do echo "mapanovo_${x%% *
 for x in estradas gente canions bandos encarar esconde viagem abrigo riquezas feras save; do echo "mapa_$x teste_mapa.py 8000 $x"; done
 for x in abrir portas; do echo "abrir_$x teste_abrir.py 8000 $x"; done
 for x in 1 2 3; do echo "robo_$x teste_sem_travar.py 8000 semente=$x segundos=60 horas=9999"; done
+for x in "guia controle itens motivos" "dicas falas mundo save desenho"; do echo "saber_${x%% *} teste_saber.py 8000 $x"; done
 for x in "bolsos save peso" toque mapa "respeito desenho" escolta; do echo "miudezas_${x%% *} teste_miudezas.py 8000 $x"; done
 for x in tela "mouse controle" "guarda comeca mundo" "barbeiro save antigo" desenho tudojunto peso; do echo "cara_${x%% *} teste_cara.py 8000 $x"; done
 for x in arquivos rua luta heroi memoria; do echo "gente_$x teste_gente.py 8000 $x"; done; fi; } | xargs -d '\n' -P3 -I{} bash -c 'um "{}"'

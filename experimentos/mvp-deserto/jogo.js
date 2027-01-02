@@ -1198,7 +1198,7 @@ function sangramento(p, dt) {
   if (p.caido || p.sangra <= 0) return;
   p.vida -= p.sangra * 0.022 * dt / (p.vidaMax || 1);
   p.sangra = Math.max(0, p.sangra - 0.006 * dt);
-  if (R() < p.sangra * 3 * dt) G.sangue.push({ x: p.x + entre(-10, 10), y: p.y + entre(-3, 3), t: 0, tam: 1 + (R() * 3 | 0) });
+  if (R() < p.sangra * 3 * dt) G.sangue.push({ x: p.x + entre(-10, 10), y: p.y + entre(-3, 3), t: 0, tam: 1 + (R() * 3 | 0), oleo: p === eu && !!raca().maquina });
   if (G.sangue.length > 260) G.sangue.shift();
   if (p.vida <= 0) derruba(p, null);
 }
@@ -3084,12 +3084,13 @@ function textoDica(c) {
   return '';
 }
 function usa(c) {
-  const corpo = eu.corpo; if (c.nome) SAB.vaiFalar(c.nome);
+  const corpo = eu.corpo; 
   if (c.usa === 'grita') return MEMB.grita(); if (c.usa === 'restoB') return BOL.mostra(c.ref); if (c.usa === 'escoltaG') return ESC.fala(c);
   if (c.usa === 'cela') return DES.olha();
   if (c.usa === 'bauPreso') return DES.abreBau(c);
   if (c.usa === 'ninho') return CAN.usa();
-  if (CAT.usa(c) || VER.usa(c) || BAS.usa(c) || DUN.usa(c) || NOR.usa(c) || UTI.usa(c) || PRO.usa(c) || RIV.usa(c) || SEG.usa(c) || VAZ.usa(c) || BIO.usa(c) || VPE.usa(c) || COB.usa(c) || VID.usa(c) || COMC.usa(c) || FAC.usa(c) || SOLO.usa(c)) return;
+  if (CAT.usa(c)) return; if (c.nome) SAB.vaiFalar(c.nome);   // o ofício se conta a quem ele aceita ouvir; quem está magoado já respondeu na linha de cima
+  if (VER.usa(c) || BAS.usa(c) || DUN.usa(c) || NOR.usa(c) || UTI.usa(c) || PRO.usa(c) || RIV.usa(c) || SEG.usa(c) || VAZ.usa(c) || BIO.usa(c) || VPE.usa(c) || COB.usa(c) || VID.usa(c) || COMC.usa(c) || FAC.usa(c) || SOLO.usa(c)) return;
   if (c.usa === 'rombo') return CIN.rombo();
   if (c.usa === 'cadeiraF') return CIN.cadeira();
   if (c.usa === 'portao' && c.qual === 'forte') return CIN.portao();

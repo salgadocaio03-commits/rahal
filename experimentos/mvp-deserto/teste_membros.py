@@ -6,7 +6,7 @@ PRE = """() => { const B = m.MEMB; window.B = B; window.zeraM = () => { B.comeca
   window.tira = (p, l) => { eu.ferida[p === 'braco' ? 'ladoB' : 'lado'] = l || 'e'; return B.perde(eu, p, 'fio'); }; window.it = id => I.novoItem ? I.novoItem(id) : m.novoItem(id);
   window.acaba = (s = 12) => { for (let i = 0; i < s * 30 && G.evento; i++) m.passo(1 / 30); return !G.evento; }; window.vazio = () => { zeraM(); pasta(15000, 60000); };
   window.anda = (dx, dy, s) => { const x = eu.x, y = eu.y; m.E.teclas && 0; return [x, y]; }; }"""
-LIMPO = "() => { vazio(); }"
+LIMPO = "() => { limpa(); m.limpaToques(); vazio(); }"   # a tecla B da parte anterior não pode abrir menu nesta
 def pre(J): J.e(PRE); J.e(LIMPO)
 def msg(J): return J.e("document.getElementById('aviso') ? document.getElementById('aviso').textContent : ''")
 

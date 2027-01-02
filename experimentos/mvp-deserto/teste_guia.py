@@ -36,7 +36,7 @@ with sync_playwright() as p:
     if 'controle' in PARTES:
         e("() => { window.pad = { axes: [0,0,0,0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), connected: true, mapping: 'standard', id: 'x', index: 0, timestamp: 1 }; navigator.getGamepads = () => [pad]; window.bt = (i, v) => { pad.buttons[i] = { pressed: v, value: v ? 1 : 0 }; }; }")
         def toca(i): e(f"bt({i}, true)"); g.wait_for_timeout(120); e(f"bt({i}, false)"); g.wait_for_timeout(160)
-        toca(9); ok(e("G.menu && G.menu.titulo") == 'Pausa', 'Start abre a pausa'); toca(13); toca(13); toca(0); g.wait_for_timeout(250); ok(e("T.on && !!T.guia"), 'o guia abre no controle')
+        toca(9); ok(e("G.menu && G.menu.titulo") == 'Pausa', 'Start abre a pausa'); toca(13); toca(13); toca(13); toca(0); g.wait_for_timeout(250); ok(e("T.on && !!T.guia"), 'o guia abre no controle')
         a = e("T.aba"); toca(5); ok(e("T.aba") == a + 1, 'RB troca de aba'); s = e("T.sel"); toca(15); ok(e("T.sel") == s + 1, 'a seta anda nas peças'); ok('Select' in e(txt), 'o texto fala dos botões do controle')
         e("() => { T.aba = 3; T.sel = 0; }"); toca(5); toca(4); toca(15); d = "document.querySelector('#base .det')"; alto = e(f"{d}.scrollHeight - {d}.clientHeight"); e("() => { pad.axes[3] = 1; }"); g.wait_for_timeout(500); e("() => { pad.axes[3] = 0; }"); ok(alto <= 2 or e(f"{d}.scrollTop") > 0, 'o analógico direito desce o texto', alto)
         toca(1); ok(e("!T.on && G.menu && G.menu.titulo === 'Pausa'"), 'B volta para a pausa'); toca(1); e("() => { navigator.getGamepads = () => []; m.fechaMenu(); }")

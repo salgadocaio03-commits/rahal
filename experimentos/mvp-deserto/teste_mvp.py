@@ -1104,7 +1104,7 @@ with sync_playwright() as p:
     e("__mvp.guarda(__mvp.eu.corpo.grade,'erva',2)"); no_cursor('erva'); tecla('KeyU', 300)
     ok(e("__mvp.conta(__mvp.eu.corpo.grade,'erva')") == 2 and 'contrabando' in e("document.getElementById('aviso').textContent"), 'a Zuleica não compra contrabando (erva-de-sal)')
     e("__mvp.PN.loja.cunhas = 1; __mvp.guarda(__mvp.eu.corpo.grade,'faca',1)"); no_cursor('faca'); c0 = e("__mvp.eu.corpo.cunhas"); tecla('KeyU', 300)
-    ok(e("__mvp.eu.corpo.cunhas") == c0 and 'não tem cunhas' in e("document.getElementById('aviso').textContent"), 'sem cunhas em caixa, o vendedor não compra')
+    ok(e("__mvp.eu.corpo.cunhas") == c0 and 'caixa daqui acabou' in e("document.getElementById('aviso').textContent"), 'sem cunhas em caixa, o vendedor não compra')
     fecha_tudo()
     # v49: o estoque muda por dia, e o que você levou por último demora a voltar
     e("__mvp.abasteceLojas(true)"); e("__mvp.abreLoja('zuleica')"); esp(300)
