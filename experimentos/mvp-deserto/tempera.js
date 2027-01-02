@@ -3,7 +3,7 @@
 // Uma por arma (outra apaga a anterior); as lendárias ficam de fora. O efeito mora em it.ef, como o das armas achadas, então o save já o guarda.
 // Estado em G.temp = { viu: { banho: 1 } }: os banhos que um ferreiro já explicou (são os que aparecem em Como construir).
 // BANHO NOVO: uma linha em BANHOS, o efeito em EFEITOS (itens.js), o que ele faz em acertou() ou forca(), e o material em guia.js (ACHA).
-import { ITENS, EFEITOS, nomeIt } from './itens.js?v=93';
+import { ITENS, EFEITOS, nomeIt } from './itens.js?v=94';
 
 export const BANHOS = {
   furia: { nome: 'Banho do ovo', pede: { ovoMae: 1 }, cunhas: 180, quem: ['bento'],

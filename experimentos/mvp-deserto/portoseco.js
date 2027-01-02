@@ -1,10 +1,10 @@
 // Rahal, mini jogo: o Porto seco vivo (26/12/2026): o desmanche dos navios, o Porão da Nhá Maresia, o balde que desce do muro de
 // noite, a água do cano entre a Arca e Os de Baixo, e o Almirante por dentro, que deita para um lado ou para o outro.
 // De onde vem a água da Arca ninguém sabe dizer: fica sem resposta. Estado que o save guarda: G.reg.baia.
-import { criaRegiao } from './regiao.js?v=93';
-import { dentroDe, some, dicas } from './povoado.js?v=93';
-import { viva, sala, A0 } from './salas.js?v=93';
-import { PORTO, DEB, porta } from './fora.js?v=93';
+import { criaRegiao } from './regiao.js?v=94';
+import { dentroDe, some, dicas } from './povoado.js?v=94';
+import { viva, sala, A0 } from './salas.js?v=94';
+import { PORTO, DEB, porta } from './fora.js?v=94';
 const L = (dx, dy, ex) => ({ x: PORTO.x + dx, y: PORTO.y + dy, ...ex }), PP = porta('poraoB'), PE = porta('estopaB'), PD = porta('diqueB'), P0 = dentroDe(sala('poraoB'), PP), E0 = dentroDe(sala('estopaB'), PE), D0 = dentroDe(sala('diqueB'), PD), CASCO = [PORTO.x - 300, PORTO.y + 700], BALDE = { x: DEB.x + 660, y: DEB.y - 330 }, CANO = { x: DEB.x - 180, y: DEB.y - 395 };
 const GENTE = [
   ['estopa', 'Mestra Estopa', 'a Mestra Estopa', 'celeste', 1, [[6, L(-60, 800, { ronda: 60, manda: 1 })], [17.5, P0(150, 390)], [20.5, E0(430, 220)], [22, some(PE)]]],

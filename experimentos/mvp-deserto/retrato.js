@@ -1,7 +1,7 @@
 // O retrato de quem você criou: as mesmas peças do corpo, grandes, num papel só por raça (arte/heroi/cara/retrato_*.png, de cara_retrato.py).
 // Monta na hora, com as cores escolhidas e a roupa que a pessoa estiver usando.
-import { folhas, corpoDe } from './aparencia.js?v=93';
-const V = '?v=93', P = {};   // raça -> { img, pecas, tam }
+import { folhas, corpoDe } from './aparencia.js?v=94';
+const V = '?v=94', P = {};   // raça -> { img, pecas, tam }
 let PAL = null, palIndo = false, mapaDe = null;
 export const ligaRetrato = f => { mapaDe = f; };
 export function pede(raca) {

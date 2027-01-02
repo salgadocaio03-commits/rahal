@@ -4,9 +4,9 @@
 // 5) a ajuda da primeira vez, que se desliga nas Opções (OPC.ajuda).
 // Regras: nada aqui vira tarefa, lista para cumprir ou marca no mapa. Mistério do mundo e marco do Treino não aprendido ficam de fora.
 // ASSUNTO NOVO: uma linha em TEMAS. Os botões entram como {nome}, de TECLA. O que já foi dito fica em G.ens (ens_, dica_), no save.
-import { E, A, AP } from './entrada.js?v=93';
-import { ICONE, ITENS } from './itens.js?v=93';
-import { onde } from './guia.js?v=93';
+import { E, A, AP } from './entrada.js?v=94';
+import { ICONE, ITENS } from './itens.js?v=94';
+import { onde } from './guia.js?v=94';
 
 const TECLA = { golpe: ['J', 'A'], forte: ['K', 'X'], bloqueia: ['L', 'RB'], mira: ['Q', 'R3'], troca: ['F', 'L3'], quem: ['C', 'L3'], rola: ['Espaço', 'B'], corre: ['Shift', 'segurar B'], agacha: ['C', 'LB'], usar: ['E', 'Y'], menu: ['Tab', 'Select'], usaItem: ['U', 'X'], larga: ['G', 'Y'],
   ordens: ['O', 'segurar Select'], construir: ['B', 'segurar Select'], mapa: ['M', 'RT'], pausa: ['Esc', 'Start'], marca: ['Enter', 'A'] };
