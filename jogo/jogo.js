@@ -4875,7 +4875,7 @@ function mostraTexto(n) {
 function importar() {
   abreMenu({ titulo: 'Trazer jogo salvo', pausa: true, html: '<p>Cole o texto do jogo salvo aqui e escolha o espaço:</p><textarea id="importTexto"></textarea>',
     opcoes: [1, 2, 3].map(n => ({ txt: 'Guardar no espaço ' + n, info: SAVE.resumo(n), manter: true, f: () => {
-      try { const t = $('importTexto').value, entra = () => { SAVE.importa(n, t); aviso('Jogo trazido.', 2); fechaMenu(); abrePausa(4); }; SAVE.confere(t); if (SAVE.le(n) || SAVE.quebrado(n)) abreMenu({ titulo: 'Gravar por cima?', pausa: true, rodape: 'O jogo que estava no Espaço ' + n + ' se perde.', opcoes: [{ txt: 'Gravar por cima', info: SAVE.resumo(n), f: entra }, { txt: 'Voltar', f: () => abrePausa(6) }], aoVoltar: () => abrePausa(6) }); else entra(); } catch (e) { som.nao(); aviso('Esse texto não é um save do Rahal, ou veio cortado.', 2.5); }
+      try { const t = $('importTexto').value, entra = () => { SAVE.importa(n, t); aviso('Jogo trazido.', 2); fechaMenu(); abrePausa(4); }; SAVE.confere(t); if (SAVE.le(n) || SAVE.quebrado(n)) abreMenu({ titulo: 'Gravar por cima?', pausa: true, rodape: 'O jogo que estava no Espaço ' + n + ' se perde.', opcoes: [{ txt: 'Gravar por cima', info: SAVE.resumo(n), f: entra }, { txt: 'Voltar', f: () => abrePausa(6) }], aoVoltar: () => abrePausa(6) }); else entra(); } catch (e) { som.nao(); aviso('Esse texto não é um jogo salvo do Rahal, ou veio cortado.', 2.5); }
     } })).concat([{ txt: 'Voltar', f: () => abrePausa(6) }]), aoVoltar: () => abrePausa(6) });
 }
 const serGrade = gr => ({ gw: gr.gw, gh: gr.gh, l: gr.l.map(e => { const x = serIt(e.it); return [e.it.id, e.it.q, e.x, e.y, e.it.gira ? 1 : 0, ...(typeof x === 'object' ? [x] : [])]; }) });
