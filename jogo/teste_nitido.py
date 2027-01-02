@@ -24,7 +24,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/opt/pw-browsers/chromium'); pg = b.new_page(viewport={'width': 1280, 'height': 720}); erros = []
     pg.on('pageerror', lambda x: erros.append(str(x)[:500])); pg.on('console', lambda m: m.type == 'error' and erros.append(m.text[:300]))
     pg.route('**/nitido.js*', serve); pg.route('**/arte/nitido/**', serve)
-    pg.goto(f'http://localhost:{PORTA}/'); pg.wait_for_function('window.__mvp', timeout=40000); e = pg.evaluate
+    pg.goto(f'http://localhost:{PORTA}/'); pg.wait_for_function('window.__mvp', timeout=40000); pg.evaluate("() => { __mvp.TELA.zoom = 2; dispatchEvent(new Event('resize')); }"); e = pg.evaluate
     for _ in range(14):
         if e('__mvp.G.modo') == 'jogo': break
         pg.keyboard.press('Escape' if e('__mvp.G.modo') == 'abertura' else 'KeyC' if e('__mvp.CRI.aberto()') else 'Enter'); pg.wait_for_timeout(400)

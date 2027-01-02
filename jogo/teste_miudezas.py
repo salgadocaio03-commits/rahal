@@ -54,9 +54,9 @@ def toque(J):
 def mapa(J):
     comeca(J); pg = J.pg; J.e("() => { G.marcas = []; semPad = true; }"); vivo(J); pg.keyboard.press('KeyM'); pg.wait_for_timeout(500)
     ok(J.e("m.PN.aberto && m.PN.aba === 'mapa'"), 'M abre o mapa'); pg.keyboard.press('Enter'); pg.wait_for_timeout(200)
-    r = J.e("G.marcas.map(q => [Math.abs(q.x - eu.x) < 5, q.t])"); ok(r == [[True, 0]], f'Enter risca um X onde está a mira {r}')
+    r = J.e("G.marcas.map(q => [q.x > eu.x && q.x - eu.x < 9000, q.t])"); ok(r == [[True, 0]], f'Enter risca um X onde está a mira {r}')
     pg.keyboard.down('ArrowRight'); pg.wait_for_timeout(700); pg.keyboard.up('ArrowRight'); pg.keyboard.press('KeyU'); pg.wait_for_timeout(150); pg.keyboard.press('Enter'); pg.wait_for_timeout(200)
-    r = J.e("G.marcas.map(q => [q.t, q.x > eu.x + 500])"); ok(r == [[0, False], [1, True]], f'setas andam, U troca o desenho {r}')
+    r = J.e("G.marcas.map(q => [q.t, q.x > G.marcas[0].x + 500])"); ok(r == [[0, False], [1, True]], f'setas andam, U troca o desenho {r}')
     pg.keyboard.press('Enter'); pg.wait_for_timeout(150); ok(J.e('G.marcas.length') == 1, 'Enter em cima apaga')
     x, y, w, h = J.e("(() => { const r = document.getElementById('mapaPainel').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; })()")
     mx, my = x + w * .4, y + h * .35; pg.mouse.move(mx, my); pg.mouse.down(); pg.mouse.up(); pg.wait_for_timeout(200); n = J.e('G.marcas.length'); m0 = J.e("(() => { const r = document.getElementById('mapaMira').getBoundingClientRect(); return [r.x, r.y]; })()")

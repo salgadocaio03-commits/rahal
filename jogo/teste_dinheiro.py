@@ -49,7 +49,7 @@ with sync_playwright() as p:
     e("() => { limpa(); const m = __mvp; m.G.din.aposta.oeste.t -= 2000; m.DIN.chegou('oeste'); }"); fala('odete'); escolhe('Receber a sua parte'); ok(cun() == 148, f'recebeu a parte: {cun()}')
     e("() => { limpa(); poe(100); __mvp.G.din.aposta.sal = { q: 40, t: 0 }; __mvp.DIN.perdeu('sal'); }"); op = fala('odete'); ok(any('Perguntar da caravana' in o for o in op) and not e('__mvp.G.din.aposta.sal'), 'a caravana perdida leva o que estava nela')
     # banca
-    e('poe(25)'); op = fala('lauro'); foto('lauro'); escolhe('Alugar uma banca'); ok(e('!!__mvp.DIN.naBanca()') and cun() == 0, f'alugou a banca {op}')
+    e('poe(35)'); op = fala('lauro'); foto('lauro'); escolhe('Alugar uma banca'); ok(e('!!__mvp.DIN.naBanca()') and cun() == 0, f'alugou a banca {op}')
     fala('lauro'); escolhe('Arrumar a banca'); pg.wait_for_timeout(300); foto('banca'); ok(e('!!__mvp.PN.aberto'), 'a grade da banca abre'); pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
     r = e("() => { const m = __mvp, B = m.G.din.banca; I.guarda(B.grade, 'sal', 8); I.guarda(B.grade, 'ferro', 6); const a = B.grade.l.reduce((s, x) => s + x.it.q, 0); m.G.dia++; m.DIN.dia(); m.G.dia++; m.DIN.dia(); return [a, B.grade.l.reduce((s, x) => s + x.it.q, 0), B.gaveta]; }")
     ok(r[1] < r[0] and r[2] > 0, f'o menino vendeu: {r}'); fala('lauro'); escolhe('Receber da banca'); ok(cun() >= r[2], f'recebeu {cun()} (pode ter vendido mais uma manhã)')

@@ -4275,7 +4275,8 @@ function menuPasso(dt) {
   stickAntes = sy;
   if (n && sobe) { m.sel = (m.sel + n - 1) % n; marcaMenu(); som.menu(); }
   if (n && desce) { m.sel = (m.sel + 1) % n; marcaMenu(); som.menu(); }
-  if (m.tipo === 'botoes' && (A.esq() || A.dir())) { m.sel = (m.sel + (m.sel < 10 ? 10 : -10)) % n; if (m.sel >= n) m.sel = n - 1; marcaMenu(); som.menu(); }
+  const L = m.tipo === 'botoes' ? 10 : m.tipo === 'opcoes' ? 8 : 0; if (L && (A.esq() || A.dir())) { m.sel = (m.sel + (m.sel < L ? L : -L)) % n;   // duas colunas
+    if (m.sel >= n) m.sel = n - 1; marcaMenu(); som.menu(); }
   if (n && A.ok() && document.activeElement.tagName !== 'TEXTAREA') { escolhe(m.sel); return; }
   const naCaixa = document.activeElement.tagName === 'TEXTAREA';
   if (A.volta() && (!naCaixa || E.apertou.has('Escape') || E.pad.aperta.has(1))) { som.menu(); const v = m.aoVoltar; fechaMenu(); if (v) v(); }
@@ -4815,7 +4816,7 @@ function abreOpcoes(sel = 0, volta = () => abrePausa(8)) {
     if (G.modo === 'inicio') musica('menu', OPC.musica);
     abreOpcoes(G.menu.sel, volta);
   } });
-  abreMenu({ titulo: 'Opções', sel, pausa: true, opcoes: [
+  abreMenu({ titulo: 'Opções', sel, pausa: true, tipo: 'opcoes', opcoes: [
     liga('calor', 'Ar tremendo de calor', 'Perto do meio-dia, o longe ondula. Desligue se incomodar.'),
     liga('numeros', 'Dano em número', 'Quanto cada golpe tirou, em cima de quem apanhou. O mesmo número da ficha da arma.'),
     liga('tremor', 'Tela tremendo', 'A tela treme quando você leva um golpe ou quando o chão estremece.'),
@@ -4830,12 +4831,12 @@ function abreOpcoes(sel = 0, volta = () => abrePausa(8)) {
     { txt: 'Trocar botões', info: 'teclado e controle', desc: 'Põe cada comando na tecla ou no botão que você preferir.', f: () => { const i = document.fullscreenEnabled ? 11 : 10; abreBotoes(() => abreOpcoes(i, volta)); } },
     liga('fps', 'Contador de fps', 'Mostra no canto quantos quadros por segundo o jogo está desenhando.'),
     liga('membros', 'Perder membros', 'Quem cai de novo com o braço ou a perna já em mau estado pode perder. Dá para pôr uma peça no lugar. Desligado, ninguém perde nada.'),
-    { txt: 'Jogar sem internet', info: 'Guarda o jogo inteiro neste computador.', f: () => vaiSemNet(() => abreOpcoes(99, volta)) },
+    { txt: 'Jogar sem internet', info: 'guardar', desc: 'Guarda o jogo inteiro neste computador.', f: () => vaiSemNet(() => abreOpcoes(99, volta)) },
     { txt: 'Voltar', f: volta },
   ], aoVoltar: volta });
 }
 function salvaNo(n, depois) {
-  const vai = () => { if (!SAVE.grava(n, dadosSave())) { som.nao(); aviso('O navegador não deixou gravar: falta espaço, ou a janela é anônima. Use Exportar save e guarde o texto.', 7); return; } G.espaco = n; aviso('Jogo salvo.', 2); if (typeof depois === 'function') depois(); };
+  const vai = () => { if (!SAVE.grava(n, dadosSave())) { som.nao(); aviso('O navegador não deixou gravar: falta espaço, ou a janela é anônima. Use Levar jogo salvo e guarde o texto.', 7); return; } G.espaco = n; aviso('Jogo salvo.', 2); if (typeof depois === 'function') depois(); };
   const d = SAVE.le(n); if (n === G.espaco || !d && !SAVE.quebrado(n)) return vai();
   abreMenu({ titulo: 'Gravar por cima?', pausa: true, rodape: 'O jogo que estava no Espaço ' + n + ' se perde.', opcoes: [{ txt: 'Gravar por cima', info: SAVE.resumo(n), f: vai }, { txt: 'Escolher outro espaço', f: () => menuEspacos('Salvar em qual espaço?', m => salvaNo(m, depois), false) }], aoVoltar: () => menuEspacos('Salvar em qual espaço?', m => salvaNo(m, depois), false) });
 }

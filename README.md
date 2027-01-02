@@ -1,31 +1,37 @@
 # Rahal
 
-Um andarilho foge de uma mina de sal e atravessa um deserto onde três gigantes antigos marcam o horizonte.
-Pixel art vista de cima, feito para jogar no navegador, no teclado ou no controle de Xbox.
+O mundo acabou devagar. O deserto, não.
+
+Um jogo de sobrevivência em mundo aberto, visto de cima, que roda no navegador. Você cria alguém, acorda no deserto com quase nada e decide o resto:
+negociar, lutar, erguer uma base, viajar com uma caravana, entrar numa facção ou andar sozinho. Ninguém manda você fazer nada.
 
 **Jogar:** https://salgadocaio03-commits.github.io/rahal/
 
+Precisa de um computador com navegador atual, no teclado e mouse ou num controle de Xbox. Dá para guardar o jogo inteiro e jogar sem internet (Opções).
+
 ## Controles
-| | Teclado | Controle |
+| | Teclado e mouse | Controle |
 |---|---|---|
-| Andar | WASD ou setas | Analógico esquerdo |
-| Correr | Shift (segurar) | B (segurar) |
-| Golpe fraco | J ou clique esquerdo | A |
-| Golpe forte | K | X |
-| Bloquear | L ou clique direito (segurar) | RB (segurar) |
-| Esquivar | Espaço | B (um toque) |
-| Mirar alto / baixo | Q (alto); agachado mira nas pernas | Analógico direito para cima ou para baixo |
-| Ficha do corpo | F | R3 (apertar o analógico direito) |
+| Andar | WASD, setas ou clique | Analógico esquerdo |
+| Correr | Shift | segurar B |
+| Golpe fraco, golpe forte | J ou clique, K | A, X |
+| Bloquear, rolar | L ou botão direito, Espaço | RB, B |
+| Travar a mira | Q ou botão do meio | R3 |
 | Agachar | C | LB |
-| Interagir / falar | E | Y |
-| Aproximar / afastar | Roda do mouse, X e Z | LT e RT |
-| Mapa de papel | M | RT no zoom mais longe |
-| Mochila | Tab ou I | Select (botão das duas janelas) |
-| Na mochila: pegar e soltar | Enter ou clique | A |
-| Na mochila: usar, vestir, comprar, vender | U ou clique direito | X |
-| Na mochila: largar no chão | G | Y |
+| Usar, falar | E | Y |
+| Mochila e personagem | Tab | Select |
+| Mapa | M | RT no zoom mais longe |
+| Construir | B | segurar Select |
+| Zoom | Z e X, ou a roda | LT e RT |
 | Pausa | Esc | Start |
 
-Fase 1, Etapa 4 parte A (versão 0.4.0): fuja da mina e viva na cidade do sal: mochila, loja, comida, água, cama e curandeira. As regras de trabalho e a lista de arquivos estão em `CLAUDE.md`.
+As teclas e os botões podem ser trocados em Opções. O resto está no próprio jogo: pausa, **Como funciona** e **Como construir**.
 
-Licenças: PixiJS (MIT) em `vendor/`, fontes Nunito e Pixelify Sans (OFL) em `fonts/`.
+## Pastas
+- `index.html`, `sw.js`, `offline.json`: a página e o jogo sem internet.
+- `jogo/`: o código (sem etapa de compilação), a arte e os testes.
+- `desenhos/`: os roteiros do Blender que desenham a arte.
+- `antigo/`: a primeira versão (0.4.0), guardada. Usa PixiJS (MIT).
+- `docs/`: planos e a passagem de trabalho. As regras estão em `CLAUDE.md`.
+
+Fontes em `fonts/` (licença OFL ao lado).
